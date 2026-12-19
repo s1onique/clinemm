@@ -1,0 +1,8 @@
+== identity ==
+HEAD=190ff4f808305cbf628d5f04b45db1742bab9f5d
+TREE=52a5c1ca040d5fa5cb715dfc5fcaac7467bd5f80
+TRACKED_STATUS=0 dirty
+
+== bun run verify:repository-hygiene (at SUBJECT_HEAD) ==
+repository-root hygiene gate PASS: 21628 tracked paths, 0 ephemeral root fixtures
+HYGIENE_EXIT=0

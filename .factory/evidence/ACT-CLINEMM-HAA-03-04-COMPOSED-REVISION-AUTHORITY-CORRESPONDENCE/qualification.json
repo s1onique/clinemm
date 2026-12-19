@@ -1,0 +1,76 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-04",
+  "terminal_disposition": "D1 HAA03_04_COMPOSED_REVISION_AUTHORITY_SOURCE_QUALIFIED",
+  "entry_head": "4b9e13cdf452f558fface4b1a019a9e8c5e159c1",
+  "entry_tree": "a858de561caeef0cc0516706a5bb204bab9b8c5b",
+  "subject_head": "190ff4f808305cbf628d5f04b45db1742bab9f5d",
+  "subject_tree": "52a5c1ca040d5fa5cb715dfc5fcaac7467bd5f80",
+  "fix_forward": {
+    "F1_lossless_encoding_scope": "CLOSED — declared strict-UTF-8 policy (source-revision.ts isSupportedSourceRevisionEncoding + createLosslessTextValidator/isLosslesslyDecodableText); producer mints only from complete + in-policy + lossless (finalized) observation; guard independently refuses out-of-policy configuration and non-lossless source with revision_unsupported_scope before planning/writing; legacy replacement unchanged; 12 controls in editor.revision-lossless-scope.haa0304.test.ts",
+    "F2_actual_consumer_delivery": "CLOSED — the assertion IS preserved in the real serialized model-facing request (read_files -> MessageBuilder.buildForApi -> messagesToAgentMessages -> agentMessagesToMessages -> formatMessagesForAiSdk) for eligible reads and absent for unqualified ones: no serializer change needed for that path. TWO real shaping leaks found and fixed in MessageBuilder (budget truncation; stale-read OUTDATED rewrite retained sourceRevision on removed content): sourceRevision is now dropped when shaping changed the entry or replaced the content.",
+    "F3_refusal_and_result_conservation": "CLOSED — refusal guidance no longer suggests omitting expected_revision; expected_revision remains optional (legacy omission valid); refusal = success:false with no effect; incumbent HAA-01 occurrence-bound approval authority unchanged (decline still prevents editor dispatch)."
+  },
+  "selected_composed_route": {
+    "components": [
+      "real createReadFilesTool via real createDefaultTools + real createFileReadExecutor",
+      "real AgentRuntime tool-result message assembly (scripted transport reads the delivered revision)",
+      "real EditFileInputSchema + createEditorTool",
+      "real SdkInteractionCoordinator occurrence-bound pending ASK + mintApprovalRequestId",
+      "real webview response ingress (AskResponseRequest) replacing the human click",
+      "transparent dispatch observer at the real editor executor boundary + real createEditorExecutor guarded replacement",
+      "real occurrence-bound tool result + fixture readback"
+    ],
+    "controlled_substitutions": [
+      "scripted model transport (ScriptedModel, inert, no provider call)",
+      "fixture 'this' + inert StateManager reader owned by the incumbent aa01-c3-c3-c2 host seam",
+      "canonical AskResponseRequest decision through the real ingress"
+    ],
+    "evidence_grade": "REAL_PRODUCTION_SEAM for producer/guard/carrier; SYNTHETIC_REAL for the composed host route (inert scripted transport + fixture decision)"
+  },
+  "read_to_provider_assertion_correspondence": "ESTABLISHED — exact assertion delivered in the serialized provider-facing body and in the AgentRuntime model request; unqualified reads carry none",
+  "occurrence_bound_approval_and_effective_arg_correspondence": "ESTABLISHED — pending occurrence identity (toolCallId + minted approvalRequestId), 0 dispatches before decision, dispatched effective argument carries the delivered revision verbatim, own YES admits exactly one, own NO admits none",
+  "dispatch_to_guarded_editor_correspondence": "ESTABLISHED — the dispatch observer sits on the real editor executor boundary and the real guarded replacement performs the write",
+  "observed_effect_and_result_correlation": "ESTABLISHED — CA03 fixture becomes alpha\\nBETA\\ngamma\\n with success:true; CA04 unchanged with success:false typed refusal; CA05 unchanged with denial; all occurrence-correlated by toolCallId in the runtime snapshot",
+  "legacy_and_unqualified_scope_conservation": "ESTABLISHED — legacy replacement without expected_revision byte-identical; range/truncated/cached/invalid-encoding observations mint no assertion; shaped results no longer advertise removed content; parent RP01-RP10 green",
+  "witness_results": {
+    "CA01": "PASS (REAL_PRODUCTION_SEAM)",
+    "CA02": "PASS (REAL_PRODUCTION_SEAM)",
+    "CA03": "PASS (SYNTHETIC_REAL composed real route)",
+    "CA04": "PASS (SYNTHETIC_REAL composed real route + core typed-refusal controls)",
+    "CA05": "PASS (SYNTHETIC_REAL composed real route)",
+    "CA06": "PASS (REAL_PRODUCTION_SEAM)",
+    "CA07": "PASS (REAL_PRODUCTION_SEAM + composed)",
+    "CA08": "PASS (REAL_PRODUCTION_SEAM)"
+  },
+  "gates": {
+    "repository_hygiene": "PASS exit 0 at SUBJECT_HEAD (raw/01-identity-and-repository-hygiene.txt)",
+    "extension_typecheck": "PASS exit 0 at SUBJECT_HEAD (raw/05-extension-typecheck.txt)",
+    "sdk_artifact_freshness": "FRESH_AFTER_REBUILD exit 0 at SUBJECT_HEAD (raw/07-sdk-artifact-freshness.txt)",
+    "act_owned_core_tests": "38 passed / 38 exit 0 (raw/02-act-owned-tests.txt)",
+    "incumbent_affected_core_tests": "211 passed / 211 exit 0 across 8 files (raw/03-incumbent-core-tests.txt)",
+    "composed_host_witness": "3 passed / 3 exit 0 (raw/04-composed-witness.txt)",
+    "vscode_coordinator_tests": "43 passed / 43 exit 0 (raw/06-coordinator-test.txt)",
+    "formal_verification": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "push": "NOT_PERFORMED"
+  },
+  "changed_paths": [
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+    "sdk/packages/core/src/session/services/message-builder.ts",
+    "sdk/packages/core/src/extensions/tools/executors/editor.revision-lossless-scope.haa0304.test.ts (new)",
+    "sdk/packages/core/src/session/services/read-result-source-revision-carrier.haa0304.test.ts (new)",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (new)",
+    "apps/vscode/src/test/cline-core-vitest-stub.ts (additive test-stub re-exports only)"
+  ],
+  "limitations": [
+    "External-writer atomicity: NOT_ESTABLISHED (ordinary async write; no CAS/lock/transaction).",
+    "Model attention / seen-source attestation: NOT_ESTABLISHED.",
+    "Compaction/resume provenance, durable effects, ALS spans: NOT_ESTABLISHED.",
+    "Only the selected local AI-SDK-formatted serialization route is qualified; other provider routes not exercised.",
+    "No live model behavior claim: the scripted transport is inert and is not evidence of model adherence.",
+    "No global default strict mode; no VSIX/release/push."
+  ]
+}
+

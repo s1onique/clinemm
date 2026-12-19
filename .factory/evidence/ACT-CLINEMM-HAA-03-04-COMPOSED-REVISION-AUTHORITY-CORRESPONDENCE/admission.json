@@ -1,0 +1,79 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-04",
+  "title": "Composed Revision Authority Correspondence",
+  "date": "2026-12-20",
+  "track": "HAA-03 / HAR C11 — revision-safe semantic editing",
+  "repository": {
+    "root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+    "branch": "main",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "entry_head": "4b9e13cdf452f558fface4b1a019a9e8c5e159c1",
+    "entry_tree": "a858de561caeef0cc0516706a5bb204bab9b8c5b",
+    "subject_head": "190ff4f808305cbf628d5f04b45db1742bab9f5d",
+    "subject_tree": "52a5c1ca040d5fa5cb715dfc5fcaac7467bd5f80"
+  },
+  "admission_checks": {
+    "tracked_status_clean_at_entry": true,
+    "staged_status_clean_at_entry": true,
+    "active_git_operations": "none (MERGE_HEAD / rebase-merge / rebase-apply / CHERRY_PICK_HEAD / BISECT_LOG / REVERT_HEAD all absent; a benign leftover .git/AUTO_MERGE ref only)",
+    "protected_stashes_preserved": [
+      "stash@{0}: On main: daf01-wip",
+      "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+    ],
+    "foreign_worktrees": "13 prunable detached entries under /private/tmp — untouched"
+  },
+  "parent_custody": {
+    "parent_act": "ACT-CLINEMM-HAA-03-03",
+    "parent_evidence_root": ".factory/evidence/ACT-CLINEMM-HAA-03-03-REVISION-PRECONDITION-IMPLEMENTATION/",
+    "parent_manifest": "8 regular files (README.md, SHA256SUMS, admission.json, artifact-freshness.md, implementation-contract.md, qualification.json, witness-matrix.json, raw/) — preserved UNCHANGED",
+    "parent_disposition": "D1 HAA03_03_REVISION_PRECONDITION_SOURCE_QUALIFIED",
+    "parent_limitations_carried": [
+      "occurrence-bound approval -> dispatch route SOURCE_MAPPED_ONLY in the parent",
+      "model-facing consumer delivery of ToolOperationResult.sourceRevision SOURCE_MAPPED_ONLY in the parent",
+      "lossless-encoding scope not enforced in the parent"
+    ],
+    "historical_shas_role": "reconciliation anchors only; actual current identities re-derived (ENTRY_HEAD != parent SUBJECT_HEAD because later ACTs landed)",
+    "reused_incumbent_evidence": [
+      "ACT-CLINEMM-HAA-01-C1 (occurrence-bound approval authority semantics)",
+      "ACT-CLINEMM-HAA-01-C2 (decline / stop / result correlation)",
+      "ACT-CLINEMM-VTK-AA-01 (response ownership)",
+      "ACT-CLINEMM-SDK-AFV-01-C1 (artifact freshness authority)"
+    ]
+  },
+  "selected_source_context": {
+    "read_producer": "sdk/packages/core/src/extensions/tools/executors/file-read.ts (createFileReadExecutor)",
+    "read_tool_envelope": "sdk/packages/core/src/extensions/tools/definitions.ts (createReadFilesTool via createDefaultTools)",
+    "revision_contract_module": "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+    "guarded_editor": "sdk/packages/core/src/extensions/tools/executors/editor.ts (createEditorExecutor -> replaceInFile)",
+    "edit_schema": "sdk/packages/core/src/extensions/tools/schemas.ts (EditFileInputSchema.expected_revision)",
+    "result_carrier": "sdk/packages/core/src/session/services/message-builder.ts (MessageBuilder.buildForApi) -> @cline/shared toProviderVisibleMessages / toPersistedToolResultContent -> formatMessagesForAiSdk",
+    "approval_authority": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts + apps/vscode/src/sdk/approval-request-identity.ts (unchanged; HAA-01 semantics)",
+    "runtime": "sdk/packages/agents/src/agent-runtime.ts (AgentRuntime approval/dispatch)",
+    "composed_witness": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts"
+  },
+  "changed_blobs_at_subject": {
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts": "98019985d29d07f2cbfb82bedbea30335149c391",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts": "1808ae712f924babc740531c54006db6812d7577",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts": "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+    "sdk/packages/core/src/session/services/message-builder.ts": "2b572b8bf066a603e9193a91ee1b6761e9800e6d",
+    "sdk/packages/core/src/extensions/tools/executors/editor.revision-lossless-scope.haa0304.test.ts": "0b6cb72504ccae4d6843802d70295f0acae9ade3",
+    "sdk/packages/core/src/session/services/read-result-source-revision-carrier.haa0304.test.ts": "28960413165e5d42366d1013d1074b51fcdb0898",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts": "422bbf477f7dfbc4f57b0fa865f092306291a494",
+    "apps/vscode/src/test/cline-core-vitest-stub.ts": "01e090e81572e72869ce10363605ec06c370a917"
+  },
+  "unchanged_relevant_boundaries_at_subject": {
+    "sdk/packages/core/src/extensions/tools/definitions.ts": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "sdk/packages/core/src/extensions/tools/schemas.ts": "6b6f4270eb185cd5e1bcc07cce457734c8691d99",
+    "sdk/packages/core/src/extensions/tools/types.ts": "5947c844db848908fcd80cf8ca37a4a65af8b091",
+    "apps/vscode/src/sdk/approval-request-identity.ts": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+    "apps/vscode/src/sdk/sdk-interaction-coordinator.ts": "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a"
+  },
+  "fixture_scope": "disposable mkdtemp / seam-owned workspace tmp dir; benign ordinary text fixtures only; no real user workspace, no live model, no network, no race induction",
+  "prohibitions_observed": {
+    "live_model_invocation": "NOT_EXECUTED",
+    "external_network_requests": "NOT_EXECUTED",
+    "real_user_file_changes": "NOT_EXECUTED",
+    "vsix_build_or_install": "NOT_EXECUTED",
+    "push": "NOT_PERFORMED"
+  }
+}

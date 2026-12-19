@@ -1,0 +1,137 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-04",
+  "subject_head": "190ff4f808305cbf628d5f04b45db1742bab9f5d",
+  "subject_tree": "52a5c1ca040d5fa5cb715dfc5fcaac7467bd5f80",
+  "evidence_grades_legend": {
+    "REAL_PRODUCTION_SEAM": "actual relevant selected production module/path and independently observed local fixture effect",
+    "SYNTHETIC_REAL": "inert scripted provider/UI ingress input with real production handling; substituted edge stated",
+    "STRUCTURAL_REAL_SOURCE": "actual source correspondence only",
+    "NOT_EXECUTED": "not safely exercised"
+  },
+  "rows": [
+    {
+      "id": "CA01",
+      "requirement": "Read producer and real envelope",
+      "route": "real createReadFilesTool (via real createDefaultTools, which installs the additive source-revision reporter) over real createFileReadExecutor on a disposable mkdtemp fixture; assertion read from the real ToolOperationResult",
+      "controlled_substitutions": "none for this row (fixture file only)",
+      "expected": "eligible complete read => sourceRevision present matching cline-source-revision:1:<64hex>:<64hex>; range read => no sourceRevision",
+      "observed": "PASS: complete read result success:true, result '1 | alpha\\n2 | beta\\n3 | gamma', sourceRevision the exact byte/subject digest (confirmed by independent probe read and by guarded edit applying); range read sourceRevision undefined",
+      "tests": [
+        "sdk/packages/core/src/session/services/read-result-source-revision-carrier.haa0304.test.ts (CA01: 2 tests)",
+        "sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts (RP01 RP06, parent controls reused)"
+      ],
+      "receipts": ["raw/02-act-owned-tests.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "REAL_PRODUCTION_SEAM"
+    },
+    {
+      "id": "CA02",
+      "requirement": "Consumer delivery",
+      "route": "real read_files result -> session Message tool_result block -> real MessageBuilder.buildForApi -> messagesToAgentMessages -> agentMessagesToMessages (toProviderVisibleMessages) -> formatMessagesForAiSdk (serialized provider-facing body, local non-network capture)",
+      "controlled_substitutions": "local JSON serialization capture instead of a provider transport (no network, no model call)",
+      "expected": "exact assertion present in serialized body with query/result association for eligible read; absent for unqualified read; no assertion advertised through a shaped result whose content shaping removed",
+      "observed": "PASS: serialized body contains the exact sourceRevision and 'read_files'/'beta'; range read body has no 'cline-source-revision'. Probe exposed TWO REAL shaping leaks (budget truncation; stale-read OUTDATED rewrite) that retained sourceRevision on removed content; both corrected in MessageBuilder and re-observed (truncated/outdated bodies no longer carry the assertion).",
+      "tests": [
+        "sdk/packages/core/src/session/services/read-result-source-revision-carrier.haa0304.test.ts (CA02: 4 tests)",
+        "apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (CA03 reads delivered revision from the AgentRuntime model request)"
+      ],
+      "receipts": ["raw/02-act-owned-tests.txt", "raw/04-composed-witness.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "REAL_PRODUCTION_SEAM"
+    },
+    {
+      "id": "CA03",
+      "requirement": "Connected authorized positive",
+      "route": "real read_files -> real AgentRuntime model request (scripted transport reads the DELIVERED revision) -> ordinary editor tool call with expected_revision=delivered -> real createEditorTool schema validation -> real SdkInteractionCoordinator occurrence-bound pending ASK -> own YES via real webview ingress (AskResponseRequest) -> dispatch observer at the real editor executor boundary -> real createEditorExecutor guarded replacement -> fixture readback + occurrence-bound result",
+      "controlled_substitutions": "scripted model transport (ScriptedModel, inert); fixture 'this'/inert StateManager reader owned by incumbent aa01-c3-c3-c2 host seam; human click replaced by canonical AskResponseRequest through the real ingress; fixture file under the seam workspace tmp dir",
+      "expected": "0 dispatches before decision; after own YES exactly 1 dispatch whose effective argument carries the delivered revision; fixture becomes 'alpha\\nBETA\\ngamma\\n'; occurrence-bound result success:true",
+      "observed": "PASS: pending owner toolCallId tc_haa0304_edit with minted approvalRequestId; 0 dispatches and fixture unchanged while pending; after YES 1 dispatch with expected_revision === delivered === independent probe assertion; fixture 'alpha\\nBETA\\ngamma\\n'; tool result success:true containing 'Edited' and 'BETA'",
+      "tests": ["apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (CA03)"],
+      "receipts": ["raw/04-composed-witness.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "SYNTHETIC_REAL"
+    },
+    {
+      "id": "CA04",
+      "requirement": "Guarded refusal",
+      "route": "same composed route; the edit request carries the well-formed assertion the SAME file produced before its content changed (real producer probe on the earlier content), approved with own YES",
+      "controlled_substitutions": "same as CA03; the outdated assertion obtained by an ordinary bench write sequence on the disposable fixture (no concurrent-write race induction)",
+      "expected": "authorized dispatch reaches the guarded executor; typed refusal; fixture unchanged; occurrence-bound result success:false with 'No edit performed'/'Re-read' guidance and no 'without `expected_revision`' suggestion",
+      "observed": "PASS: 1 dispatch carrying the stale assertion; fixture unchanged 'alpha\\nbeta\\ngamma\\ndelta\\n'; tool result success:false, error contains 'No edit performed' and 'Re-read', does not match /without `expected_revision`/i",
+      "tests": [
+        "apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (CA04)",
+        "sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts (RP03 RP04 typed categories)"
+      ],
+      "receipts": ["raw/04-composed-witness.txt", "raw/02-act-owned-tests.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "SYNTHETIC_REAL"
+    },
+    {
+      "id": "CA05",
+      "requirement": "Authorization conservation",
+      "route": "same composed route with a DELIVERED source assertion present; own NO delivered through the real webview ingress",
+      "controlled_substitutions": "same as CA03",
+      "expected": "declined occurrence stays declined irrespective of the source assertion; editor executor never invoked; fixture unchanged; occurrence-bound result is an honest denial",
+      "observed": "PASS: delivered revision present in the model request; after NO 0 dispatches; fixture unchanged 'alpha\\nbeta\\ngamma\\n'; occurrence-bound tool-result part for tc_haa0304_edit_declined isError true",
+      "tests": ["apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (CA05)"],
+      "receipts": ["raw/04-composed-witness.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "SYNTHETIC_REAL"
+    },
+
+    {
+      "id": "CA06",
+      "requirement": "Lossless scope",
+      "route": "real producer (createFileReadExecutor) and real guard (createEditorExecutor) lossless policy controls on disposable fixtures",
+      "controlled_substitutions": "none (fixture inputs only: valid multibyte UTF-8, literal U+FFFD, invalid bytes, truncated trailing sequence, latin1 configuration, BOM+CRLF)",
+      "expected": "valid declared text (incl. literal U+FFFD, BOM/CRLF) => assertion minted and guarded edit applies conserving bytes; invalid encodings / non-lossless source / out-of-policy configuration => no assertion from the producer and typed revision_unsupported_scope refusal from the guard; legacy replacement unchanged",
+      "observed": "PASS: 12/12 controls (producer 6, guard 4 + legacy, refusal guidance 2). Invalid-byte and truncated-sequence fixtures mint NO assertion while the legacy read still succeeds; guard refuses even when the caller supplies an exact-byte assertion (no edit; bytes equal the invalid fixture); latin1 configuration refused; BOM+CRLF guarded edit conserves U+FEFF, CRLF and unaffected text",
+      "tests": ["sdk/packages/core/src/extensions/tools/executors/editor.revision-lossless-scope.haa0304.test.ts"],
+      "receipts": ["raw/02-act-owned-tests.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "REAL_PRODUCTION_SEAM"
+    },
+    {
+      "id": "CA07",
+      "requirement": "Effective argument and result integrity",
+      "route": "real EditFileInputSchema validation + real createEditorTool wrapper + real createEditorExecutor; effective argument observed at the real executor boundary; occurrence-bound result correlation; F3 guidance check",
+      "controlled_substitutions": "none beyond the transparent dispatch observer (records the validated input and delegates unchanged)",
+      "expected": "supplied precondition survives validation to the dispatched effective argument verbatim; results distinguish applied / typed refusal / ordinary legacy; refusal guidance does not encourage dropping the obligation; expected_revision remains optional",
+      "observed": "PASS: dispatched effective argument expected_revision === delivered assertion in CA03 and === stale assertion in CA04; success:true result for CA03; success:false typed refusal for CA04; refusal messages contain no 'omit/without expected_revision' guidance; EditFileInputSchema safeParse accepts omitted and supplied expected_revision; legacy replacement result unchanged",
+      "tests": [
+        "apps/vscode/src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (CA03 CA04 CA05)",
+        "sdk/packages/core/src/extensions/tools/executors/editor.revision-lossless-scope.haa0304.test.ts (legacy + refusal guidance + schema)",
+        "sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts (RP07 schema/tool correspondence)"
+      ],
+      "receipts": ["raw/04-composed-witness.txt", "raw/02-act-owned-tests.txt"],
+      "status": "EXECUTED_PASS",
+      "grade": "REAL_PRODUCTION_SEAM"
+    },
+    {
+      "id": "CA08",
+      "requirement": "Conservation and boundaries",
+      "route": "parent RP01-RP10 suite + affected incumbent core suites + vscode coordinator suite + extension typecheck + repository hygiene + SDK-AFV gate at SUBJECT_HEAD",
+      "controlled_substitutions": "none",
+      "expected": "parent controls remain green; no legacy semantic regression; no assertion for partial/cached/truncated results; no fabricated assertion when unavailable; existing tool identities/output limits preserved",
+      "observed": "PASS: RP suite 20/20; ACT-owned core 38/38; incumbent core affected 211/211; composed witness 3/3; vscode coordinator 43/43; extension typecheck exit 0; repository hygiene exit 0; SDK-AFV FRESH_AFTER_REBUILD exit 0 at SUBJECT_HEAD",
+      "tests": [
+        "raw/02-act-owned-tests.txt",
+        "raw/03-incumbent-core-tests.txt",
+        "raw/04-composed-witness.txt",
+        "raw/06-coordinator-test.txt"
+      ],
+      "receipts": [
+        "raw/01-identity-and-repository-hygiene.txt",
+        "raw/02-act-owned-tests.txt",
+        "raw/03-incumbent-core-tests.txt",
+        "raw/04-composed-witness.txt",
+        "raw/05-extension-typecheck.txt",
+        "raw/06-coordinator-test.txt",
+        "raw/07-sdk-artifact-freshness.txt"
+      ],
+      "status": "EXECUTED_PASS",
+      "grade": "REAL_PRODUCTION_SEAM"
+    }
+  ]
+}
+

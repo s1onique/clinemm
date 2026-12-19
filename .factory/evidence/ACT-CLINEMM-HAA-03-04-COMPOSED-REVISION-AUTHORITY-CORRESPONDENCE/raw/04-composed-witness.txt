@@ -1,0 +1,22 @@
+== composed witness at SUBJECT_HEAD 190ff4f808305cbf628d5f04b45db1742bab9f5d ==
+(node:86295) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:86321) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts > ACT-CLINEMM-HAA-03-04 W2 — composed revision authority correspondence > CA03: delivered read assertion -> incumbent occurrence-bound approval -> real guarded replacement -> correlated result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-haa-03-04.composed-revision-authority.host.test.ts (3 tests) 50ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  02:02:41
+   Duration  6.05s (transform 4.12s, setup 2.53s, import 3.36s, tests 50ms, environment 0ms)
+
+COMPOSED_WITNESS_EXIT=0

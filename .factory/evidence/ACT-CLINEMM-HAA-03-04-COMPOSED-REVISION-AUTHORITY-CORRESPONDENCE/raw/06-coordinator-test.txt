@@ -1,0 +1,20 @@
+== vscode coordinator test at SUBJECT_HEAD 190ff4f808305cbf628d5f04b45db1742bab9f5d ==
+(node:86776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:86795) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdk-diff-edit-coordinator.test.ts (43 tests) 766ms
+     ✓ renders immediately when many small hunks would exceed the global animation budget  403ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  02:02:48
+   Duration  3.37s (transform 1.75s, setup 2.46s, import 33ms, tests 766ms, environment 0ms)
+
+COORDINATOR_EXIT=0

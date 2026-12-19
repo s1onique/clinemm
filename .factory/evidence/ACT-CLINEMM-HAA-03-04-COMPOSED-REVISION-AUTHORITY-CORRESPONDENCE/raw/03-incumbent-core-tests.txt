@@ -1,0 +1,37 @@
+== incumbent affected core tests at SUBJECT_HEAD 190ff4f808305cbf628d5f04b45db1742bab9f5d ==
+(node:84661) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+(node:84679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84682) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84686) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/extensions/tools/executors/file-read.test.ts (19 tests) 74ms
+ ✓ src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts (2 tests) 9ms
+ ✓ src/extensions/tools/executors/editor.realpath-authority.test.ts (7 tests) 26ms
+ ✓ src/extensions/tools/executors/editor.test.ts (13 tests) 30ms
+ ✓ src/extensions/tools/executors/apply-patch.test.ts (11 tests) 28ms
+ ✓ src/extensions/tools/executors/edit-efficiency-trace01.test.ts (19 tests) 48ms
+ ✓ src/session/services/message-builder.test.ts (53 tests) 61ms
+ ✓ src/extensions/tools/definitions.test.ts (87 tests) 49ms
+
+ Test Files  8 passed (8)
+      Tests  211 passed (211)
+   Start at  02:02:19
+   Duration  2.95s (transform 7.58s, setup 0ms, import 10.29s, tests 325ms, environment 1ms)
+
+INCUMBENT_CORE_TESTS_EXIT=0
