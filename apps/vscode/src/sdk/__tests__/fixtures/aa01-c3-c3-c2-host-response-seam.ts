@@ -70,6 +70,14 @@ export interface WireFrame {
 export interface ExecutorAdmission {
 	toolCallId: string
 	input: unknown
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W2): production-owned runtime
+	 * identity read from the REAL `AgentToolContext` the runtime passes to
+	 * `tool.execute` (never synthesized by the fixture).
+	 */
+	runId?: string
+	sessionId?: string
+	iteration?: number
 }
 
 export interface DecisionRecord {
@@ -78,6 +86,11 @@ export interface DecisionRecord {
 	kind: string | undefined
 	source: string | undefined
 	reason: string | undefined
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W2): digest of the exact
+	 * model-proposed input the REAL decision saw (sha256 of the JSON encoding).
+	 */
+	inputDigest?: string
 }
 
 export interface PendingApprovalOwner {
@@ -208,8 +221,24 @@ export interface HostSeam {
 	setDecisionObserver: (fn: ((record: DecisionRecord) => void) | undefined) => void
 	setExecutorObserver: (fn: ((admission: ExecutorAdmission) => void) | undefined) => void
 	setAuthorityWriteObserver: (
-		fn: ((info: { sessionId: string | undefined; requested: "none" | "all"; bound: "none" | "all" }) => void) | undefined,
+		fn:
+			| ((info: {
+					op: "set" | "clear"
+					sessionId: string | undefined
+					requested: "none" | "all" | undefined
+					bound: "none" | "all"
+					generation: number
+			  }) => void)
+			| undefined,
 	) => void
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W2): transparent synchronous
+	 * observer fired immediately AFTER the real epoch fence commit
+	 * (`minter.bumpEpoch()`), with the committed epoch value.
+	 */
+	setEpochFenceObserver: (fn: ((info: { source: "cancel_fence" | "owner_switch"; epoch: number }) => void) | undefined) => void
+	/** Current bound-authority write generation (real store read). */
+	authorityGeneration: () => number
 	/**
 	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3: switch the LIVE active owner — the active
 	 * session id moves to `nextSessionId` and the epoch fence bumps (the frozen
@@ -313,15 +342,40 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3: transparent synchronous observer
 	// of the REAL authority write commit. Wrap the store's own `setOverride`
 	// (no await, no return change) so a witness can record the ACTUAL commit
-	// instant — not a callback entry. `bound` is read back AFTER the real write.
+	// instant — not a callback entry. `bound` and `generation` are read back
+	// AFTER the real write (never inferred chronology).
 	let authorityWriteObserver:
-		| ((info: { sessionId: string | undefined; requested: "none" | "all"; bound: "none" | "all" }) => void)
+		| ((info: {
+				op: "set" | "clear"
+				sessionId: string | undefined
+				requested: "none" | "all" | undefined
+				bound: "none" | "all"
+				generation: number
+		  }) => void)
 		| undefined
 	const originalSetOverride = store.setOverride.bind(store)
+	const originalClearActiveOverride = store.clearActiveOverride.bind(store)
+	store.clearActiveOverride = (): void => {
+		originalClearActiveOverride()
+		authorityWriteObserver?.({
+			op: "clear",
+			sessionId: undefined,
+			requested: undefined,
+			bound: store.getOverride(sessionId),
+			generation: store.getAuthorityGeneration(),
+		})
+	}
 	store.setOverride = (sid: string | undefined, override: "none" | "all"): void => {
 		originalSetOverride(sid, override)
-		authorityWriteObserver?.({ sessionId: sid, requested: override, bound: store.getOverride(sid) })
+		authorityWriteObserver?.({
+			op: "set",
+			sessionId: sid,
+			requested: override,
+			bound: store.getOverride(sid),
+			generation: store.getAuthorityGeneration(),
+		})
 	}
+	let epochFenceObserver: ((info: { source: "cancel_fence" | "owner_switch"; epoch: number }) => void) | undefined
 	const settings = {
 		// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): per-seam CLONE of the default
 		// settings. The seam exposes `persistedSettings()` so a witness can
@@ -638,6 +692,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 				kind: result.decision?.kind,
 				source: result.decision?.source,
 				reason: result.decision?.reason,
+				inputDigest: sha256(JSON.stringify(request.input ?? null)),
 			}
 			decisions.push(record)
 			decisionObserver?.(record)
@@ -667,9 +722,13 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	const executorInvocations: ExecutorAdmission[] = []
 	let executorObserver: ((admission: ExecutorAdmission) => void) | undefined
 	const executor = vi.fn(async (input: unknown, context: AgentToolContext) => {
+		const ctx = context as { toolCallId?: string; runId?: string; sessionId?: string; iteration?: number }
 		const admission = {
-			toolCallId: String((context as { toolCallId?: string }).toolCallId ?? ""),
+			toolCallId: String(ctx.toolCallId ?? ""),
 			input,
+			runId: ctx.runId,
+			sessionId: ctx.sessionId,
+			iteration: ctx.iteration,
 		}
 		executorInvocations.push(admission)
 		executorObserver?.(admission)
@@ -857,6 +916,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			getTurnPhase: () => turnStateTracker.currentPhase,
 			raiseCancelFence: () => {
 				minter.bumpEpoch()
+				epochFenceObserver?.({ source: "cancel_fence", epoch: minter.epoch })
 			},
 			resolveCancelledTerminalTelemetryReport: () => undefined,
 		})
@@ -1092,9 +1152,14 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		setAuthorityWriteObserver: (fn) => {
 			authorityWriteObserver = fn
 		},
+		setEpochFenceObserver: (fn) => {
+			epochFenceObserver = fn
+		},
+		authorityGeneration: () => store.getAuthorityGeneration(),
 		switchActiveOwner: (nextSessionId: string) => {
 			liveSessionId = nextSessionId
 			minter.bumpEpoch()
+			epochFenceObserver?.({ source: "owner_switch", epoch: minter.epoch })
 		},
 		currentSessionId: () => liveSessionId,
 		hostCancelTask,

@@ -281,6 +281,60 @@ describe("C3-C4-C1-C2-C2-C3 W1 — R11-P5 residual decision-to-executor ordering
 		}
 	})
 
+	it("R11-P5f safe-only base-authority ALLOW (no bound ALL override): a late host cancel at the decision boundary never admits the stale occurrence; lawful no-invalidation control admits once", async () => {
+		const seam = await buildHostSeam("task-c3c4c1-r11p5f")
+		try {
+			// persisted safe-only base: allows safe command shapes. No task-scoped
+			// ALL override is bound (the store starts at "none"), so the decision
+			// is composed from BASE authority only and carries no scoped-ALL
+			// admission guard (`admissionRevalidation` is undefined on this path).
+			const persisted = seam.persistedSettings()
+			;(persisted.actions as { executeSafeCommands?: boolean }).executeSafeCommands = true
+			expect(seam.boundOverride()).toBe("none")
+
+			const toolCallId = "tc_r11p5f"
+			const events: string[] = []
+			const epochBefore = seam.minter.epoch
+			let scheduled = false
+			seam.setDecisionObserver((record) => {
+				if (record.toolCallId === toolCallId && !scheduled) {
+					scheduled = true
+					events.push(`decision:${record.kind}:${record.approved}`)
+					queueMicrotask(() => {
+						void seam.hostCancelTask()
+						events.push(`epoch_commit:${epochBefore}->${seam.minter.epoch}`)
+					})
+				}
+			})
+			seam.setExecutorObserver((a) => {
+				events.push(`executor:${a.toolCallId}:epoch=${seam.minter.epoch}`)
+			})
+
+			await runOne(seam, toolCallId, { command: `head -20 ${seam.pkgPath}`, requires_approval: false })
+
+			// the decision itself was a genuine base-authority ALLOW with no own ask
+			const decision = seam.decisions.find((d) => d.toolCallId === toolCallId)
+			expect(decision?.kind).toBe("allow")
+			expect(decision?.approved).toBe(true)
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+			// the real host cancel ingress committed the terminal epoch fence
+			expect(seam.minter.epoch).toBeGreaterThan(epochBefore)
+			// contract: the stale occurrence never enters the executor
+			expect(admissionsFor(seam, toolCallId), "RP06_BASE_AUTO_OWNER_INVALIDATED_ADMISSION").toBe(0)
+			expect(events).toEqual([`decision:allow:true`, `epoch_commit:${epochBefore}->${epochBefore + 1}`])
+
+			// lawful control: a fresh occurrence under the same base authority
+			// with NO invalidation admits exactly once
+			const controlId = "tc_r11p5f_control"
+			await runOne(seam, controlId, { command: `head -20 ${seam.pkgPath}`, requires_approval: false })
+			expect(admissionsFor(seam, controlId)).toBe(1)
+			expect(admissionsFor(seam, toolCallId)).toBe(0)
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+		} finally {
+			seam.cleanup()
+		}
+	})
+
 	it("R11-P5e no authority change: two distinct automatic occurrences under valid ALL admit each exactly once with correct source-owned identity; hard DENY and manual controls remain fail-closed", async () => {
 		const seam = await buildHostSeam("task-c3c4c1-r11p5e")
 		try {

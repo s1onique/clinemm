@@ -11,14 +11,24 @@ export const AA01C3C4_POLICY_SOURCE = "apps/vscode/src/sdk/sdk-tool-policies.ts"
 export const AA01C3C4_COORDINATOR_SOURCE = "apps/vscode/src/sdk/sdk-interaction-coordinator.ts"
 export const AA01C3C4_IDENTITY_SOURCE = "apps/vscode/src/sdk/approval-request-identity.ts"
 
-export const AA01C3C4_E01A_SUITE =
-	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts"
+export const AA01C3C4_E01A_SUITE = "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts"
 export const AA01C3C4_RESPONSE_SUITE =
 	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts"
 export const AA01C3C4_R11P_SUITE =
 	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts"
-export const AA01C3C4_P09_SUITE =
-	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts"
+export const AA01C3C4_P09_SUITE = "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts"
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W3): the RP-06 residual witness
+ * suite (decision→executor linearization + automatic identity order) and the
+ * incumbent R11-P parser-boundary suite. Both drive the repaired coordinator
+ * AND the repaired `AgentRuntime` source, so both are source-bound to the
+ * owned worktree's `@cline/agents` source for every phase (baseline / variant
+ * / restoration) — never the prebuilt package dist.
+ */
+export const AA01C3C4_R11P5_SUITE =
+	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3.r11p5-residual.host.test.ts"
+/** SdkController host authorization source (bound-ALL admission guard). */
+export const AA01C3C4_SDK_CONTROLLER_SOURCE = "apps/vscode/src/sdk/SdkController.ts"
 
 /**
  * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — CROSS-PACKAGE SOURCE BINDING.
@@ -67,7 +77,7 @@ export const AA01C3C4_AGENTS_DIST_ALLOWED_DEEP = "sdk/packages/agents/dist/inter
  * expected runtime digest; any other variant in the suite must still load the
  * FROZEN runtime source digest.
  */
-export const AA01C3C4_SOURCE_BOUND_SUITES: readonly string[] = [AA01C3C4_P09_SUITE]
+export const AA01C3C4_SOURCE_BOUND_SUITES: readonly string[] = [AA01C3C4_P09_SUITE, AA01C3C4_R11P_SUITE, AA01C3C4_R11P5_SUITE]
 
 /** The registered binding config for a suite, or null when the suite is unbound. */
 export function aa01c3c4SuiteSourceBindingConfig(suite: string): string | null {
@@ -166,6 +176,47 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		suite: AA01C3C4_R11P_SUITE,
 		designatedCase: "R11-P4b",
 		expectedTokens: ["expected 1 to be +0"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W3) — RP-06 residual
+		// decision→executor admission guard. The governing production branch is
+		// the LAST-SYNCHRONOUS-POINT revalidation in the runtime's
+		// `executePreparedTool`: when the host's synchronous admission guard
+		// (`ToolApprovalResult.admissionRevalidation`) reads false, the runtime
+		// fails closed (`host_policy_denied`, executor never invoked). Bypassing
+		// ONLY its consumption reproduces the known stale admission: the
+		// automatic ALLOW composed before an ALL removal (P5a) enters the
+		// executor anyway (admissions 1 instead of 0).
+		id: "PM-M06-ADMISSION",
+		families: ["M06"],
+		defect: "synchronous pre-admission revalidation guard bypassed (stale automatic ALLOW admitted after bound-authority loss)",
+		file: AA01C3C4_AGENTS_SOURCE_RUNTIME,
+		from: "\t\t} else if (prepared.admissionRevalidation && !prepared.admissionRevalidation()) {",
+		to: "\t\t} else if (false && prepared.admissionRevalidation && !prepared.admissionRevalidation()) {",
+		suite: AA01C3C4_R11P5_SUITE,
+		designatedCase: "R11-P5a",
+		expectedTokens: ["expected 1 to be +0"],
+		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W3) — RP-06 ABA
+		// discriminator. The bound-authority write generation equality is the
+		// ONLY clause that separates "authority stayed live" from
+		// "authority lost and re-enabled to the same value" (same owner session,
+		// same epoch, override "all" again). Disabling ONLY that comparison
+		// keeps P5a/P5b/P5c green (same owner/epoch/override predicates still
+		// fire) and makes the nonterminal ABA half of R11-P5d admit the stale
+		// pre-loss decision (admissions 1 instead of 0).
+		id: "PM-M06-ABA",
+		families: ["M06"],
+		defect: "bound-authority generation comparison disabled (loss-then-re-enable ABA stale decision admitted)",
+		file: AA01C3C4_SDK_CONTROLLER_SOURCE,
+		from: "\t\t\t\t\t\t\t(options.getAuthorityGeneration?.() ?? guardGeneration) === guardGeneration",
+		to: "\t\t\t\t\t\t\ttrue",
+		suite: AA01C3C4_R11P5_SUITE,
+		designatedCase: "R11-P5d",
+		expectedTokens: ["expected 1 to be +0"],
+		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
 	},
 	{
 		id: "PM-M11",
