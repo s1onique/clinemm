@@ -1,0 +1,390 @@
+{
+  "act": "ACT-CLINEMM-VE-BRQ-01",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "probeSourceSha256": "f269c096987c4f27a0a31c67a5cfc510cfd84e5a5109f3f76c3dab7da5ac7a62",
+  "runtimeVersion": "1.4.4",
+  "witnesses": [
+    {
+      "witness": "clean",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "pass",
+      "producerCause": null,
+      "exitCode": 0,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testCaseElements": 3,
+        "failureElements": 0,
+        "skippedElements": 0,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 3
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero"
+        ],
+        "failureMessages": []
+      },
+      "rawJunitSha256": "f27d5183cd849543bdcc3bf8fa68f9c64c60becfe7d4cd49fe14824c11e49eab",
+      "executionLogSha256": "a92625e3b1d95af84e14d34f710096c7ca40d95229f129524cae998ee117464e",
+      "manifestSha256": "3bbab3243b5e0e2f63cc4e10712a215f1b558993f125a9e402c615a004455df8",
+      "validatorCause": null,
+      "validatorAuthority": "authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "baseline-failing",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "fail",
+      "producerCause": "check_success_criteria_not_satisfied",
+      "exitCode": 1,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 4,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "testCaseElements": 4,
+        "failureElements": 1,
+        "skippedElements": 0,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 4
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero",
+          "legacy defect"
+        ],
+        "failureMessages": [
+          "expect(received).toBe(expected)&#10;&#10;Expected: 5&#10;Received: 4&#10;"
+        ]
+      },
+      "rawJunitSha256": "7472d72a10e94aafcd7e6bd5ce19c659d30e4f1831f7152e7162e54680a297ac",
+      "executionLogSha256": "85d68a5a1662b566175e18a7c2f0e55c8a330ef34d3064667d97d0aebfb65dd6",
+      "manifestSha256": "36f4df0aca3bcb0829650b2f5ace8a51771d2a969401e5cbc587135eccc3b83a",
+      "validatorCause": "outcome_not_pass",
+      "validatorAuthority": "non_authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "baseline-failing-repeat",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "fail",
+      "producerCause": "check_success_criteria_not_satisfied",
+      "exitCode": 1,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 4,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "testCaseElements": 4,
+        "failureElements": 1,
+        "skippedElements": 0,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 4
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero",
+          "legacy defect"
+        ],
+        "failureMessages": [
+          "expect(received).toBe(expected)&#10;&#10;Expected: 5&#10;Received: 4&#10;"
+        ]
+      },
+      "rawJunitSha256": "4b1ee11b3654274dfccf405a3d9d52b25c845b15e1755958b1950942982451a6",
+      "executionLogSha256": "063c197ea0fad501d73012d11fdd3a15bd1ac0a8e7c78e03b8825b3b84cf9985",
+      "manifestSha256": "01009024c732e34d606dda9b300b19b943a774bc29365578112a487a8b379fdc",
+      "validatorCause": "outcome_not_pass",
+      "validatorAuthority": "non_authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "replaced-failure",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "fail",
+      "producerCause": "check_success_criteria_not_satisfied",
+      "exitCode": 1,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 5,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "testCaseElements": 5,
+        "failureElements": 1,
+        "skippedElements": 0,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 5
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero",
+          "legacy defect",
+          "new defect"
+        ],
+        "failureMessages": [
+          "expect(received).toBe(expected)&#10;&#10;Expected: 3&#10;Received: 2&#10;"
+        ]
+      },
+      "rawJunitSha256": "ac878adc8c8718901b9233806bf005303bc42195f869d5748eb80c54e3724a30",
+      "executionLogSha256": "2a56777d8b39ea70436592abb81b0fe27c0684400142ac8808e9fabf505a4344",
+      "manifestSha256": "c78a88695869425cacc777da9cc5705c142fa8ed4db934af3dc974c36ad58cbf",
+      "validatorCause": "outcome_not_pass",
+      "validatorAuthority": "non_authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "removed-failing",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "pass",
+      "producerCause": null,
+      "exitCode": 0,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testCaseElements": 3,
+        "failureElements": 0,
+        "skippedElements": 0,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 3
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero"
+        ],
+        "failureMessages": []
+      },
+      "rawJunitSha256": "6f737cb361e8ffa32279a4508acc92471085376da62cc18f441b825ead625ba6",
+      "executionLogSha256": "b7222c3f9a35b261a57bbf236aa1fa2dadad7ff3b00a960f389b96ea69f40079",
+      "manifestSha256": "c140392aea5cb56db5e61bc7c87d31c988aae26a34c277f4bed1d2c5cdf50712",
+      "validatorCause": null,
+      "validatorAuthority": "authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "skipped-failing",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "pass",
+      "producerCause": null,
+      "exitCode": 0,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "testCaseElements": 4,
+        "failureElements": 0,
+        "skippedElements": 1,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 4
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero",
+          "legacy defect"
+        ],
+        "failureMessages": []
+      },
+      "rawJunitSha256": "504bee11494468d162615c6d843c240504b61ddf46a45bb21a6bbb40586903e2",
+      "executionLogSha256": "a7d061886a591555d557bffcc283f755ecffc9657391b0be7b6a493f98ac2004",
+      "manifestSha256": "4c6e518f3864942bc6497732fb9b959aebffff0babd3e8a836c5a0d4cffd8f67",
+      "validatorCause": null,
+      "validatorAuthority": "authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "changed-failure-signature",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "fail",
+      "producerCause": "check_success_criteria_not_satisfied",
+      "exitCode": 1,
+      "terminalState": "exited",
+      "checkCounts": {
+        "tests": 4,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "testCaseElements": 4,
+        "failureElements": 1,
+        "skippedElements": 0,
+        "suites": [
+          {
+            "file": "test/calc.test.ts",
+            "tests": 4
+          }
+        ]
+      },
+      "rawJunit": {
+        "testcaseNames": [
+          "adds",
+          "adds negatives",
+          "adds zero",
+          "legacy defect"
+        ],
+        "failureMessages": [
+          "expect(received).toBe(expected)&#10;&#10;Expected: &quot;beta&quot;&#10;Received: &quot;alpha&quot;&#10;"
+        ]
+      },
+      "rawJunitSha256": "56b2768b6e38fe350b294fca0825e8346648de307a131e47887ec91af23d8858",
+      "executionLogSha256": "0e8f68aac8baab2cd1f408ae4d1412e10cba1a0bf70d4808737c41c8be9fc266",
+      "manifestSha256": "c398aebeb5d619ff27d4885b4c300b40c9f903c112abcb569f3188010fa3a1d5",
+      "validatorCause": "outcome_not_pass",
+      "validatorAuthority": "non_authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "absent-selection",
+      "committedFiles": [
+        "src/calc.ts"
+      ],
+      "producerOutcome": "invalid_evidence",
+      "producerCause": "check_selection_absent_from_subject",
+      "exitCode": null,
+      "terminalState": null,
+      "checkCounts": null,
+      "rawJunit": null,
+      "rawJunitSha256": null,
+      "executionLogSha256": null,
+      "manifestSha256": null,
+      "validatorCause": null,
+      "validatorAuthority": null,
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    },
+    {
+      "witness": "syntax-error-report-gap",
+      "committedFiles": [
+        "src/calc.ts",
+        "test/calc.test.ts"
+      ],
+      "producerOutcome": "fail",
+      "producerCause": "check_success_criteria_not_satisfied",
+      "exitCode": 1,
+      "terminalState": "exited",
+      "checkCounts": null,
+      "rawJunit": null,
+      "rawJunitSha256": null,
+      "executionLogSha256": "cc1ebc026301887772cef2024568ce634e30028a8c731955c30a7916288deadb",
+      "manifestSha256": "7f61231ddfc1b6c8a9b7176051f2ea1f882f3713f2f68e9fee5c403fcd995a6b",
+      "validatorCause": "outcome_not_pass",
+      "validatorAuthority": "non_authoritative",
+      "runtimeVersion": "1.4.4",
+      "subjectContentDigest": null,
+      "checkDefinitionDigest": "a4aa1597bad8a4a88c652f2f803599085f578c8c045afc1640bef871b80e4bc5"
+    }
+  ],
+  "parserControls": {
+    "emptyString": null,
+    "truncated": null,
+    "wellFormedZeroTests": {
+      "tests": 0,
+      "assertions": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testCaseElements": 0,
+      "failureElements": 0,
+      "errorElements": 0,
+      "skippedElements": 0,
+      "suites": []
+    },
+    "passShapedNoCases": {
+      "tests": 2,
+      "assertions": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testCaseElements": 0,
+      "failureElements": 0,
+      "errorElements": 0,
+      "skippedElements": 0,
+      "suites": [
+        {
+          "file": "a",
+          "tests": null
+        }
+      ]
+    }
+  }
+}
