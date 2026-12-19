@@ -30,6 +30,11 @@ import {
 	validateReportSchema,
 } from "./aa01c3c4.production-mutants.report"
 import {
+	AA01C5_REPORT_NAME,
+	runAa01C5Producer,
+} from "./aa01c3c4c1c2c7c3c2c2.c5-producer"
+import { aa01ScopeSemanticReceiptDigest } from "./aa01c3c4c1c2c7c3c2c1.scope-adapters"
+import {
 	AA01_CONFIGS,
 	AA01_CORRESPONDENCE_ROWS,
 	AA01_MODEL_PATH,
@@ -129,6 +134,14 @@ function runGroup(key: AaConfigKey): GroupResult {
 	]
 	const argvSha = sha256(canonicalArgv.join("\u0000"))
 	const jsonPath = join(outDir, reportName)
+	if (key === "agents-source") {
+		// SHARED C5 PRODUCER: the SAME real agents-source group run emits the raw
+		// report AND both C5 scope observations (parser + Seatbelt barrier) in one
+		// execution. The complete C5 suite is never re-run per SP.
+		const c5 = runAa01C5Producer({ outDir, head: subjectHead, tree: subjectTree, runId })
+		if (!c5.ok) failures.push(`C5_PRODUCER: ${c5.tokens.join(",")}`)
+		return { key, reportName, exit: c5.exit, argvSha }
+	}
 	const r = spawnSync(
 		process.execPath,
 		["x", "vitest", "run", "--config", configBase, "--reporter=json", `--outputFile=${jsonPath}`, ...suiteArgs],
@@ -317,6 +330,28 @@ for (const rv of rowVerdicts) {
 if (pairLine.length > 0) rowDetail.push(pairLine)
 
 
+// ---- 6. C5 SCOPE records (two validated scopes ONLY; no fabricated records) --
+// The shared C5 producer wrote ONE raw agents-source report carrying the real
+// C5 witness run. Only the two scopes whose canonical semantic adapters are
+// registered emit a SCOPE record here; the remaining four scopes have no
+// semantic adapter yet and are deliberately NOT fabricated.
+const c5ScopeDetailLines: string[] = []
+{
+	const c5ReportPath = join(outDir, AA01C5_REPORT_NAME)
+	const c5ReportBytes = existsSync(c5ReportPath) ? readFileSync(c5ReportPath) : Buffer.alloc(0)
+	const c5ReportSha = sha256(c5ReportBytes)
+	for (const spec of [
+		{ id: "SP-X14-3D-REAL-PARSER", parentRow: "P14" },
+		{ id: "SP-S02-BARRIER", parentRow: "C-SEATBELT" },
+	] as const) {
+		const sem = aa01ScopeSemanticReceiptDigest(spec.id, outDir)
+		const semanticSuffix = "token" in sem ? "" : ` SEMANTIC=${sem.file} SEMANTIC_SHA256=${sem.sha256}`
+		c5ScopeDetailLines.push(
+			`SCOPE ${spec.id} ROW=${spec.parentRow} RUN=${runId} HEAD=${subjectHead} TREE=${subjectTree} REPORT=${AA01C5_REPORT_NAME} REPORT_SHA256=${c5ReportSha}${semanticSuffix}`,
+		)
+	}
+}
+
 // ---- 6. detail + receipt ----
 const detailLines = [
 	`RUN=${runId}`,
@@ -325,6 +360,7 @@ const detailLines = [
 	...groupLines,
 	...rowDetail.filter((l) => l.startsWith("ROW ")),
 	...joinLines,
+	...c5ScopeDetailLines,
 	...(pairLine.length > 0 ? [pairLine] : []),
 ]
 const detailBytes = Buffer.from(`${detailLines.join("\n")}\n`, "utf8")

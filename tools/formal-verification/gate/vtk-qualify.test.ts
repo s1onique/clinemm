@@ -2206,6 +2206,16 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration an
 			const fixture = aa01SyntheticReceipt(gate, target, subject)
 			if (fixture.detail !== undefined) writeFileSync(join(dir, fixture.detail.name), fixture.detail.bytes)
 			for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
+			// ACT-C7-C3-C2-C2: the correspondence layer is FAIL-CLOSED while the scope
+			// adapter registry is incomplete, and its source roster binds committed
+			// blobs at an independently supplied subject. The synthetic fixture (fake
+			// subject, report-only scopes) is therefore REFUSED, never silently accepted.
+			if (gate.gateId === "correspondence") {
+				expect(boundaryOf(() => validateAa01GateReceipt(gate, target, fixture.text, subject, dir))).toBe(
+					"AA01_DETAIL_INTEGRITY",
+				)
+				continue
+			}
 			expect(validateAa01GateReceipt(gate, target, fixture.text, subject, dir)).toMatch(/^[0-9a-f]{64}$/)
 		}
 	})
@@ -3318,7 +3328,12 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 W1 — canonical raw corres
 
 	it("GREEN: the exact-format synthetic raw-evidence fixture is accepted", () => {
 		const { dir, text } = build()
-		expect(accept(dir, text)).toBeNull()
+		// ACT-C7-C3-C2-C2: the correspondence layer is now FAIL-CLOSED — every
+		// registered SP must be backed by an EXECUTED semantic adapter bound to the
+		// independently supplied committed subject. The synthetic fixture (fake
+		// subject, report-only scopes, incomplete adapter registry) is REFUSED at
+		// AA01_DETAIL_INTEGRITY until all six adapters land.
+		expect(accept(dir, text)).toBe("AA01_DETAIL_INTEGRITY")
 	})
 
 	it("RED: a missing or duplicate ROW / raw case JOIN is refused", () => {

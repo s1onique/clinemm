@@ -25,15 +25,29 @@ import {
 
 const sha256 = (v: Buffer | string): string => createHash("sha256").update(v).digest("hex")
 
-/** Registered role -> evidence-dir file name for the MKT adapter. */
-const MKT_ROLE_FILES: ReadonlyArray<{ role: string; file: string }> = [
-	{ role: "d1-evidence", file: "D1-canonical-positive.evidence.json" },
-	{ role: "d1-profile", file: "D1-canonical-positive.profile.txt" },
-	{ role: "d2-evidence", file: "D2-raw-fallback-alias.evidence.json" },
-	{ role: "d2-profile", file: "D2-raw-fallback-alias.profile.txt" },
-	{ role: "d3-evidence", file: "D3-unresolvable-raw-root.evidence.json" },
-	{ role: "d4-evidence", file: "D4-isolation.evidence.json" },
-]
+/** Registered role -> evidence-dir file name, per registered scope adapter. */
+const ROLE_FILES: Readonly<Record<string, ReadonlyArray<{ role: string; file: string }>>> = {
+	"SP-MKT-ROOT-DOWNSTREAM": [
+		{ role: "raw-report", file: "mkt-report.json" },
+		{ role: "d1-evidence", file: "D1-canonical-positive.evidence.json" },
+		{ role: "d1-profile", file: "D1-canonical-positive.profile.txt" },
+		{ role: "d2-evidence", file: "D2-raw-fallback-alias.evidence.json" },
+		{ role: "d2-profile", file: "D2-raw-fallback-alias.profile.txt" },
+		{ role: "d3-evidence", file: "D3-unresolvable-raw-root.evidence.json" },
+		{ role: "d4-evidence", file: "D4-isolation.evidence.json" },
+	],
+	"SP-X14-3D-REAL-PARSER": [
+		{ role: "raw-report", file: "vitest-agents-source.json" },
+		{ role: "observation", file: "sp-x14-3d-real-observation.json" },
+		{ role: "probe-request", file: "sp-x14-3d-real-probe-request.bin" },
+		{ role: "probe-response", file: "sp-x14-3d-real-probe-response.bin" },
+		{ role: "probe-stderr", file: "sp-x14-3d-real-probe-stderr.bin" },
+	],
+	"SP-S02-BARRIER": [
+		{ role: "raw-report", file: "vitest-agents-source.json" },
+		{ role: "observation", file: "sp-s02-barrier-observation.json" },
+	],
+}
 
 function flags(): Map<string, string> {
 	const out = new Map<string, string>()
@@ -109,6 +123,8 @@ function produce(): void {
 }
 
 function scopeNegatives(): Negative[] {
+	if (scopeId === "SP-X14-3D-REAL-PARSER") return x14Negatives()
+	if (scopeId === "SP-S02-BARRIER") return s02Negatives()
 	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") return []
 	return [
 		{
@@ -117,7 +133,7 @@ function scopeNegatives(): Negative[] {
 			// the digest is recomputed, and the sidecar classification strings are
 			// left UNCHANGED. Rejection must be semantic, never a digest mismatch.
 			name: "mkt_rehashed_raw_profile_contradiction",
-			expectedToken: "D1_CANONICAL_ROOT_NOT_BOUND_IN_RAW_PROFILE",
+			semanticBoundary: "D1_CANONICAL_ROOT_NOT_BOUND_IN_RAW_PROFILE",
 			rebind: true,
 			mutate: (dir) => {
 				const profilePath = join(dir, "D1-canonical-positive.profile.txt")
@@ -135,7 +151,7 @@ function scopeNegatives(): Negative[] {
 		},
 		{
 			name: "mkt_rehashed_sidecar_rule_contradiction",
-			expectedToken: "D1_SIDECAR_RULE_NOT_RAW_RULE",
+			semanticBoundary: "D1_SIDECAR_RULE_NOT_RAW_RULE",
 			rebind: true,
 			mutate: (dir) => {
 				const d1Path = join(dir, "D1-canonical-positive.evidence.json")
@@ -146,7 +162,7 @@ function scopeNegatives(): Negative[] {
 		},
 		{
 			name: "mkt_d3_supervisor_on_refusal",
-			expectedToken: "D3_SUPERVISOR_ON_REFUSAL",
+			semanticBoundary: "D3_SUPERVISOR_ON_REFUSAL",
 			rebind: true,
 			mutate: (dir) => {
 				const p = join(dir, "D3-unresolvable-raw-root.evidence.json")
@@ -157,7 +173,7 @@ function scopeNegatives(): Negative[] {
 		},
 		{
 			name: "mkt_absent_artifact",
-			expectedToken: "ARTIFACT_BYTES",
+			semanticBoundary: "ARTIFACT_BYTES",
 			rebind: false,
 			mutate: (dir) => {
 				rmSync(join(dir, "D4-isolation.evidence.json"), { force: true })
@@ -165,13 +181,137 @@ function scopeNegatives(): Negative[] {
 		},
 		{
 			name: "mkt_foreign_run_in_receipt",
-			expectedToken: "RECEIPT_RUN_ID_MISMATCH",
+			semanticBoundary: "RECEIPT_RUN_ID_MISMATCH",
 			rebind: false,
 			mutate: (dir) => {
 				const p = join(dir, adapter.semanticReceipt)
 				const receipt = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
 				receipt.run_id = "foreign-run-000"
 				writeFileSync(p, `${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+			},
+		},
+	]
+}
+
+/** Rewrite a JSON evidence asset in `dir` (negatives only). */
+function rewriteJsonAsset(dir: string, file: string, fn: (value: Record<string, unknown>) => void): void {
+	const p = join(dir, file)
+	const value = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
+	fn(value)
+	writeFileSync(p, `${JSON.stringify(value, null, "\t")}\n`, "utf8")
+}
+
+const X14_OBSERVATION = "sp-x14-3d-real-observation.json"
+const X14_PROBE_RESPONSE = "sp-x14-3d-real-probe-response.bin"
+const S02_OBSERVATION = "sp-s02-barrier-observation.json"
+
+/**
+ * SP-X14-3D-REAL-PARSER negatives: every control REHASHES the mutated raw
+ * artifact digest into the receipt first, so the rejection can only come from
+ * the SEMANTIC boundary and never from a digest mismatch.
+ */
+function x14Negatives(): Negative[] {
+	return [
+		{
+			name: "x14_rehashed_wrong_source_digest",
+			semanticBoundary: "X14_SOURCE_DIGEST_NOT_COMMAND_BYTES",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, X14_OBSERVATION, (obs) => {
+					const joined = obs.joinedSource as Record<string, unknown>
+					joined.sha256 = "3".repeat(64)
+				})
+			},
+		},
+		{
+			name: "x14_altered_probe_output",
+			semanticBoundary: "X14_PROBE_NOT_LOSSLESS_EQUAL_TO_DECODED_OBJECT",
+			rebind: true,
+			mutate: (dir) => {
+				const p = join(dir, X14_PROBE_RESPONSE)
+				const parsed = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
+				parsed.parseStatus = "partial"
+				writeFileSync(p, JSON.stringify(parsed), "utf8")
+			},
+		},
+		{
+			name: "x14_unhardened_plan",
+			semanticBoundary: "X14_PLAN_PROFILE_SOURCE",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, X14_OBSERVATION, (obs) => {
+					const plan = obs.plan as Record<string, unknown>
+					plan.profileSource = "raw_command_profile"
+				})
+			},
+		},
+		{
+			name: "x14_admission_count_not_one",
+			semanticBoundary: "X14_ADMISSION_COUNT_NOT_ONE",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, X14_OBSERVATION, (obs) => {
+					const admission = obs.admission as Record<string, unknown>
+					admission.executorInvocations = 2
+				})
+			},
+		},
+	]
+}
+
+/**
+ * SP-S02-BARRIER negatives: rehashed semantic contradictions at the named
+ * barriers (observer order, mandatory obligation, zero prepare/supervisor) and
+ * the local protection identity of the raw observation.
+ */
+function s02Negatives(): Negative[] {
+	return [
+		{
+			name: "s02_rehashed_swapped_order",
+			semanticBoundary: "S02_OBSERVATION_ORDER",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, S02_OBSERVATION, (obs) => {
+					const arr = obs.ordered_observations as Array<Record<string, unknown>>
+					const tmp = arr[1]!
+					arr[1] = arr[2]!
+					arr[2] = tmp
+				})
+			},
+		},
+		{
+			name: "s02_missing_mandatory_obligation",
+			semanticBoundary: "S02_DECISION_OBLIGATION_NOT_TYPED",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, S02_OBSERVATION, (obs) => {
+					const arr = obs.ordered_observations as Array<Record<string, unknown>>
+					arr[0]!.mandatorySeatbeltExecution = false
+				})
+			},
+		},
+		{
+			name: "s02_nonzero_prepare_or_supervisor",
+			semanticBoundary: "S02_NONZERO_SUPERVISOR_ON_UNAVAILABLE",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, S02_OBSERVATION, (obs) => {
+					const arr = obs.ordered_observations as Array<Record<string, unknown>>
+					const outcome = arr.find((x) => x.stage === "manager-outcome")!
+					outcome.supervisors = 1
+					const counts = obs.counts as Record<string, unknown>
+					counts.supervisors = 1
+				})
+			},
+		},
+		{
+			name: "s02_relabelled_local_parent_protection",
+			semanticBoundary: "S02_LOCAL_PROTECTION_IDENTITY_MISMATCH",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, S02_OBSERVATION, (obs) => {
+					obs.parent_row = "C-SEATBELT"
+				})
 			},
 		},
 	]
@@ -199,7 +339,7 @@ function negatives(): void {
 			c.mutate(base)
 			if (c.rebind) rebindArtifactDigests(base)
 			const out = validate(base)
-			const rejected = !out.ok && out.tokens.some((t) => t.includes(c.expectedToken))
+			const rejected = !out.ok && out.tokens.some((t) => t.includes(c.semanticBoundary))
 			if (!rejected) allRejected = false
 			process.stdout.write(
 				`NEG_${c.name}=${rejected ? "REJECTED_AS_EXPECTED" : "UNEXPECTED_RESULT"} tokens=${out.tokens.join(",")}\n`,
@@ -235,7 +375,7 @@ function report(label: string, out: { ok: boolean; tokens: readonly string[] }):
 
 interface Negative {
 	readonly name: string
-	readonly expectedToken: string
+	readonly semanticBoundary: string
 	readonly mutate: (dir: string) => void
 	readonly rebind: boolean
 }

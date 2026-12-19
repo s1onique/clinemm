@@ -74,9 +74,11 @@ import {
 	type VtkAaExternalGateSpec,
 	type VtkAaTargetSpec,
 } from "./kernels"
-import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SCOPE_REGISTRY, AA01_SUITES } from "../verification/aa01c3c4.roster"
+import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SCOPE_IDS, AA01_SCOPE_REGISTRY, AA01_SUITES } from "../verification/aa01c3c4.roster"
 import {
 	AA01_SCOPE_ADAPTERS,
+	aa01ScopeSemanticReceiptFile,
+	aa01ScopeSemanticReportRef,
 	aa01ScopeSourceRoster,
 	validateAa01ScopeAdapter,
 } from "../verification/aa01c3c4c1c2c7c3c2c1.scope-adapters"
@@ -6345,48 +6347,99 @@ function aa01VerifyCorrespondenceScopes(
 	for (const spec of AA01_SCOPE_REGISTRY) {
 		const rec = scopeLines.get(spec.id)
 		if (rec === undefined) aa01CorrFail(`correspondence detail lacks the mandatory SCOPE ${spec.id} (parent ${spec.parentRow})`)
-		if (rec.row !== spec.parentRow) {
-			aa01CorrFail(`SCOPE ${spec.id} ROW='${rec.row}' != registered parent row '${spec.parentRow}'`)
+		aa01VerifyCorrespondenceScopeRecord(spec, rec, outDir, detailRun, detailHead, detailTree)
+	}
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2 — PER-SCOPE canonical acceptance.
+ *
+ * Extracted so that a SCOPED replay executes the SAME validator with the SAME
+ * SCOPE asset + run binding the full gate uses. It is NOT a separate weaker
+ * path: the full gate calls it for every registered scope.
+ *
+ * Fail-closed bindings:
+ *   * a required SP with NO registered semantic adapter is REFUSED (an
+ *     incomplete registry never silently passes a report-only SCOPE);
+ *   * the SCOPE `SEMANTIC=` reference must name the EXACT semantic receipt file
+ *     the registered adapter opens, and its digest is re-derived from the bytes
+ *     the adapter then reads;
+ *   * the SCOPE `REPORT=`/`REPORT_SHA256=` must be the EXACT raw report the
+ *     semantic receipt binds by role — an unrelated green report is refused even
+ *     when rehashed.
+ */
+export function aa01VerifyCorrespondenceScopeRecord(
+	spec: { readonly id: string; readonly parentRow: string; readonly witnessSuite: string; readonly requiredCases: readonly string[] },
+	rec: {
+		readonly row: string
+		readonly run: string
+		readonly head: string
+		readonly tree: string
+		readonly report: string
+		readonly reportSha: string
+		readonly semantic: string | undefined
+		readonly semanticSha: string | undefined
+	},
+	outDir: string,
+	detailRun: string,
+	detailHead: string,
+	detailTree: string,
+): void {
+	if (rec.row !== spec.parentRow) {
+		aa01CorrFail(`SCOPE ${spec.id} ROW='${rec.row}' != registered parent row '${spec.parentRow}'`)
+	}
+	if (rec.run !== detailRun) aa01CorrFail(`SCOPE ${spec.id} run '${rec.run}' != invocation run '${detailRun}'`)
+	if (rec.head !== detailHead || rec.tree !== detailTree) {
+		aa01CorrFail(`SCOPE ${spec.id} subject identity != invocation subject identity`)
+	}
+	const bytes = aa01CorrAsset(outDir, rec.report, rec.reportSha, `SCOPE ${spec.id} raw report`)
+	const report = parseVitestReport(bytes)
+	const schema = validateReportSchema(report)
+	if (!schema.ok) aa01CorrFail(`SCOPE ${spec.id} raw report is not schema-valid: ${schema.why}`)
+	if (countFailed(report) !== 0) aa01CorrFail(`SCOPE ${spec.id} raw report carries failing assertions`)
+	if (countSkipped(report) !== 0) aa01CorrFail(`SCOPE ${spec.id} raw report carries skipped/pending/todo assertions`)
+	const files = (report?.testResults ?? []).filter((f) => aa01CorrSuiteIsExact(f.name, spec.witnessSuite))
+	if (files.length !== 1) {
+		aa01CorrFail(`SCOPE ${spec.id} raw report carries ${files.length} entrie(s) for registered witness ${spec.witnessSuite}`)
+	}
+	for (const caseId of spec.requiredCases) {
+		const matches = aa01CorrAssertions(report, spec.witnessSuite).filter((a) => designatedMatches(a.title, caseId))
+		if (matches.length !== 1) aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} matched ${matches.length} in ${spec.witnessSuite}`)
+		if (matches[0]!.status !== "passed") {
+			aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} status=${String(matches[0]!.status)}`)
 		}
-		if (rec.run !== detailRun) aa01CorrFail(`SCOPE ${spec.id} run '${rec.run}' != invocation run '${detailRun}'`)
-		if (rec.head !== detailHead || rec.tree !== detailTree) {
-			aa01CorrFail(`SCOPE ${spec.id} subject identity != invocation subject identity`)
-		}
-		const bytes = aa01CorrAsset(outDir, rec.report, rec.reportSha, `SCOPE ${spec.id} raw report`)
-		const report = parseVitestReport(bytes)
-		const schema = validateReportSchema(report)
-		if (!schema.ok) aa01CorrFail(`SCOPE ${spec.id} raw report is not schema-valid: ${schema.why}`)
-		if (countFailed(report) !== 0) aa01CorrFail(`SCOPE ${spec.id} raw report carries failing assertions`)
-		if (countSkipped(report) !== 0) aa01CorrFail(`SCOPE ${spec.id} raw report carries skipped/pending/todo assertions`)
-		const files = (report?.testResults ?? []).filter((f) => aa01CorrSuiteIsExact(f.name, spec.witnessSuite))
-		if (files.length !== 1) {
-			aa01CorrFail(`SCOPE ${spec.id} raw report carries ${files.length} entrie(s) for registered witness ${spec.witnessSuite}`)
-		}
-		for (const caseId of spec.requiredCases) {
-			const matches = aa01CorrAssertions(report, spec.witnessSuite).filter((a) => designatedMatches(a.title, caseId))
-			if (matches.length !== 1) aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} matched ${matches.length} in ${spec.witnessSuite}`)
-			if (matches[0]!.status !== "passed") {
-				aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} status=${String(matches[0]!.status)}`)
-			}
-		}
-		// ---- semantic scope receipt: the promoted adapter re-derives the facts
-		// from the ACTUAL bytes. A green case report alone (report-only SCOPE) is
-		// NOT acceptance; the gate EXECUTES the registered adapter here.
-		const adapter = AA01_SCOPE_ADAPTERS.get(spec.id)
-		if (adapter !== undefined) {
-			if (rec.semantic === undefined || rec.semanticSha === undefined) {
-				aa01CorrFail(`SCOPE ${spec.id} carries NO semantic receipt reference: a report-only SCOPE is NOT acceptance`)
-			}
-			aa01CorrAsset(outDir, rec.semantic, rec.semanticSha, `SCOPE ${spec.id} semantic receipt`)
-			const outcome = validateAa01ScopeAdapter(spec.id, outDir, {
-				head: detailHead,
-				tree: detailTree,
-				runId: detailRun,
-			})
-			if (!outcome.ok) {
-				aa01CorrFail(`SCOPE ${spec.id} semantic validation REJECTED: ${outcome.tokens.slice(0, 4).join(",")}`)
-			}
-		}
+	}
+	// ---- semantic scope receipt: the promoted adapter re-derives the facts from
+	// the ACTUAL bytes. A green case report alone (report-only SCOPE) is NOT
+	// acceptance; the gate EXECUTES the registered adapter here.
+	const adapter = AA01_SCOPE_ADAPTERS.get(spec.id)
+	if (adapter === undefined) {
+		aa01CorrFail(`SCOPE ${spec.id} has NO registered semantic adapter: an incomplete registry is refused at the full correspondence path`)
+	}
+	if (rec.semantic === undefined || rec.semanticSha === undefined) {
+		aa01CorrFail(`SCOPE ${spec.id} carries NO semantic receipt reference: a report-only SCOPE is NOT acceptance`)
+	}
+	const expectedSemantic = aa01ScopeSemanticReceiptFile(spec.id)
+	if (expectedSemantic === undefined || rec.semantic !== expectedSemantic) {
+		aa01CorrFail(
+			`SCOPE ${spec.id} semantic receipt '${rec.semantic}' != registered adapter receipt '${String(expectedSemantic)}'`,
+		)
+	}
+	aa01CorrAsset(outDir, rec.semantic, rec.semanticSha, `SCOPE ${spec.id} semantic receipt`)
+	const bound = aa01ScopeSemanticReportRef(spec.id, outDir)
+	if ("token" in bound) aa01CorrFail(`SCOPE ${spec.id} semantic receipt report join unavailable: ${bound.token}`)
+	if (bound.file !== rec.report || bound.sha256 !== rec.reportSha) {
+		aa01CorrFail(
+			`SCOPE ${spec.id} raw report '${rec.report}' is not the report bound by its semantic receipt ('${bound.file}')`,
+		)
+	}
+	const outcome = validateAa01ScopeAdapter(spec.id, outDir, {
+		head: detailHead,
+		tree: detailTree,
+		runId: detailRun,
+	})
+	if (!outcome.ok) {
+		aa01CorrFail(`SCOPE ${spec.id} semantic validation REJECTED: ${outcome.tokens.slice(0, 4).join(",")}`)
 	}
 }
 
@@ -9375,7 +9428,7 @@ function aa01SyntheticCorrespondencePair(
 						subject: { head: subject.head, tree: subject.tree },
 						run_id: runId,
 						artifacts,
-						sources: aa01ScopeSourceRoster(spec.id),
+						sources: aa01ScopeSourceRoster(spec.id, subject.head),
 					}, null, "\t")}\n`,
 					"utf8",
 				),
@@ -9976,8 +10029,21 @@ export function runAa01AdversarialControls(
 		}
 		results.push(`AA01_CONTROL_${label}=ACCEPTED`)
 	}
+	const registryComplete = AA01_SCOPE_IDS.every((id) => AA01_SCOPE_ADAPTERS.has(id))
 	for (const gate of target.externalGates) {
 		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		if (gate.gateId === "correspondence" && !registryComplete) {
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2 — the correspondence layer
+			// is FAIL-CLOSED while the scope adapter registry is incomplete: a
+			// synthetic positive is EXPECTED to be refused at the detail boundary
+			// rather than silently accepted as a report-only scope.
+			mustReject(`POSITIVE_${tag}_INCOMPLETE_SCOPE_REGISTRY`, "AA01_DETAIL_INTEGRITY", () => {
+				const dir = dirFor(`pos-${gate.gateId}`)
+				const f = writeFixture(dir, gate)
+				validateAa01GateReceipt(gate, target, f.text, subject, dir)
+			})
+			continue
+		}
 		mustAccept(`POSITIVE_${tag}`, () => {
 			const dir = dirFor(`pos-${gate.gateId}`)
 			const f = writeFixture(dir, gate)
