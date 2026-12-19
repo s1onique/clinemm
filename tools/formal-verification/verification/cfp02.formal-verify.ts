@@ -34,6 +34,13 @@ import {
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import {
+	classifyBaselineRun,
+	classifyMutantRun,
+	type Cfp03Classification,
+	type Cfp03Verdict,
+} from "./cfp02.result-classifier"
+import { applyUniqueEdit, declarationStarts } from "./vtk_rid.mutation-classifier"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
@@ -57,6 +64,9 @@ function sha256(value: string | Buffer): string {
 
 interface ToolResult {
 	readonly status: number | null
+	readonly signal: string | null
+	readonly spawnFailed: boolean
+	readonly timedOut: boolean
 	readonly out: string
 }
 function run(
@@ -66,7 +76,16 @@ function run(
 	env: NodeJS.ProcessEnv = process.env,
 ): ToolResult {
 	const proc = spawnSync(cmd[0]!, cmd.slice(1), { cwd, encoding: "utf8", timeout, env })
-	return { status: proc.status, out: `${proc.stdout ?? ""}${proc.stderr ?? ""}` }
+	const errCode = (proc.error as NodeJS.ErrnoException | undefined)?.code
+	const timedOut = errCode === "ETIMEDOUT"
+	const spawnFailed = proc.error !== undefined && !timedOut
+	return {
+		status: proc.status,
+		signal: proc.signal ?? null,
+		spawnFailed,
+		timedOut,
+		out: `${proc.stdout ?? ""}${proc.stderr ?? ""}`,
+	}
 }
 
 // ENVIRONMENT NOTE: this host has bun but no `node` on PATH. `dafny build
@@ -112,13 +131,52 @@ check(
 )
 
 // ---------------------------------------------------------------- M01 positive
+// FROZEN per-subject expected PROOF SET (theorem identity, not count alone).
+// These are the named declarations this kernel must verify; the frozen
+// non-zero floor is the verified count of the reviewed subject.
+const EXPECTED_PROOF_DECLARATIONS: readonly string[] = [
+	"Theorem_K01_K02_Conservation",
+	"Theorem_K03_NarrativeIndependent",
+	"Lemma_AdmissibleCommits",
+	"Lemma_CommittedImpliesAdmissible",
+	"Lemma_StaleRefused",
+	"Lemma_RevokedNotRevived",
+	"Lemma_RegisterNoOverwrite",
+	"Lemma_CompactionDoesNotReactivate",
+	"Lemma_CommittedPreservesValid",
+	"Lemma_CollectKeyRegistered",
+	"Lemma_CollectStep",
+	"Lemma_CollectExtends",
+	"Theorem_K06_CarryForwardAndRepresentation",
+	"Lemma_ApplyEventAuthorityMatches",
+	"Theorem_K05_ReplayEquivalence",
+	"Lemma_ApplyEventAuthoritiesSnoc",
+	"NonVacuityWitness",
+	"StaleCandidateRefusedWitness",
+	"M07_EventProjectionDiscriminator",
+]
+const VERIFIED_FLOOR = 49
+const kernelDecls = declarationStarts(modelSource).map((d) => d.name)
+for (const decl of EXPECTED_PROOF_DECLARATIONS) {
+	check(kernelDecls.includes(decl), `BASELINE: expected proof declaration '${decl}' missing from the kernel`)
+}
 const verify = run([DAFNY, "verify", "--verification-time-limit:120", MODEL], HERE)
 writeFileSync(join(OUT_DIR, "dafny-verify.txt"), `${verify.out}\nEXIT=${verify.status}\n`)
+const baselineClassification = classifyBaselineRun(
+	{ status: verify.status ?? -1, signal: verify.signal, spawnFailed: verify.spawnFailed, out: verify.out },
+	modelSource,
+)
 const verifiedMatch = /finished with (\d+) verified, (\d+) errors/.exec(verify.out)
 const verifiedCount = verifiedMatch ? Number(verifiedMatch[1]) : -1
 const errorCount = verifiedMatch ? Number(verifiedMatch[2]) : -1
-check(verify.status === 0, `M01: dafny verify exited ${verify.status}`)
-check(errorCount === 0, `M01: dafny verify reported ${errorCount} errors`)
+check(
+	baselineClassification.verdict === "BASELINE_VERIFIED",
+	`M01: baseline verdict ${baselineClassification.verdict} (${baselineClassification.reason})`,
+)
+check(
+	verifiedCount >= VERIFIED_FLOOR,
+	`M01: verified count ${verifiedCount} below the frozen floor ${VERIFIED_FLOOR}`,
+)
 
 const HARNESS_EXPECTED = [
 	"WITNESS|outcome=Committed|authority_count=2|authority_same=true|transcript_same=true|narrative_changed=true|boundary_changed=true|carry_forward_before=1|carry_forward_after=1",
@@ -166,6 +224,8 @@ check(
 interface MutationSpec {
 	readonly id: string
 	readonly property: string
+	/** The frozen declaration the intended semantic failure MUST bind to. */
+	readonly expectedDeclaration: string
 	readonly replacements: ReadonlyArray<readonly [string, string]>
 	readonly append?: string
 }
@@ -173,6 +233,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M02",
 		property: "conservation — drop one required fact from the committed projection",
+		expectedDeclaration: "Theorem_K01_K02_Conservation",
 		replacements: [
 			[
 				"        authority := s.authority,\n        transcript := s.transcript,\n        boundary := Installed(c.boundary),",
@@ -183,6 +244,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M03",
 		property: "integrity — replace a preserved fact value while retaining key, scope and count",
+		expectedDeclaration: "Theorem_K01_K02_Conservation",
 		replacements: [
 			[
 				"        authority := s.authority,\n        transcript := s.transcript,",
@@ -193,6 +255,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M04",
 		property: "non-fabrication — promote a narrative-derived claim into registered authority",
+		expectedDeclaration: "Theorem_K01_K02_Conservation",
 		replacements: [
 			[
 				"        authority := s.authority,\n        transcript := s.transcript,",
@@ -204,6 +267,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M05",
 		property: "stale candidate admitted — the stale guard is removed",
+		expectedDeclaration: "Lemma_StaleRefused",
 		replacements: [
 			[
 				"  else if !FreshBoundary(s, c) then\n    StepResult(Refused(StaleState), s)\n  else\n",
@@ -214,6 +278,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M06",
 		property: "scope/projection guard removed — mismatched scope or wrong cutoff/prefix admitted",
+		expectedDeclaration: "Lemma_AdmissibleCommits",
 		replacements: [
 			[
 				"  else if !ScopeBound(s, c) || !Projectable(s, c) then\n    StepResult(Refused(PersistenceFailed), s)\n  else if !FreshBoundary(s, c) then\n    StepResult(Refused(StaleState), s)\n  else\n",
@@ -224,6 +289,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M07",
 		property: "event trace replay — omit authorized events from the modeled trace projection",
+		expectedDeclaration: "M07_EventProjectionDiscriminator",
 		replacements: [
 			["    case AuthorityEventEntry(e) => rest + [e]", "    case AuthorityEventEntry(e) => rest"],
 		],
@@ -231,6 +297,7 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 	{
 		id: "M08",
 		property: "refusal atomicity — a refused stale compaction installs the unauthorized candidate",
+		expectedDeclaration: "Lemma_StaleRefused",
 		replacements: [
 			[
 				"    StepResult(Refused(StaleState), s)\n",
@@ -243,64 +310,117 @@ const MUTATIONS: ReadonlyArray<MutationSpec> = [
 interface MutantResult {
 	readonly id: string
 	readonly property: string
+	readonly expected_declaration: string
 	readonly applied: boolean
 	readonly exit: number | null
-	readonly parseError: boolean
-	readonly errorDiagnostics: number
-	readonly verdict: "REJECTED_BY_VERIFIER" | "SURVIVED" | "INVALID_INPUT"
+	readonly verdict: Cfp03Verdict
+	readonly reason: string
+	readonly semantic_declarations: readonly string[]
+	readonly verified: number | null
+	readonly errors: number | null
+	readonly timeouts: number | null
+	readonly mixed_with_timeout: boolean
+	readonly only_timeout_at_expected: boolean
 	readonly diagnostic: string
 }
+// Mutants use a bounded per-declaration time limit so collateral timeouts are
+// cheap; a timeout is NEVER credited as an intended rejection, and the intended
+// semantic failures resolve well within it. The baseline keeps the full limit.
+const MUTANT_TIME_LIMIT = 30
 const mutantResults: MutantResult[] = []
 for (const spec of MUTATIONS) {
 	let mutated = modelSource
 	let applied = true
-	for (const [find, replace] of spec.replacements) {
-		if (!mutated.includes(find)) applied = false
-		mutated = mutated.replace(find, replace)
+	let applyError = ""
+	try {
+		for (const [find, replace] of spec.replacements) {
+			mutated = applyUniqueEdit(mutated, find, replace)
+		}
+		if (spec.append) mutated += spec.append
+	} catch (err) {
+		applied = false
+		applyError = err instanceof Error ? err.message : String(err)
 	}
-	if (spec.append) mutated += spec.append
 	const dir = mkdtempSync(join(tmpdir(), `cfp02-${spec.id}-`))
 	const path = join(dir, `cfp02.${spec.id}.dfy`)
-	writeFileSync(path, mutated)
-	const res = run([DAFNY, "verify", "--verification-time-limit:120", path], HERE)
-	const parseError = /parse error/i.test(res.out)
-	const errorDiagnostics = (res.out.match(/Error:/g) ?? []).length
-	const verdict: MutantResult["verdict"] =
-		!applied || parseError
-			? "INVALID_INPUT"
-			: res.status !== 0 && errorDiagnostics > 0
-				? "REJECTED_BY_VERIFIER"
-				: "SURVIVED"
+	let res: ToolResult = { status: null, signal: null, spawnFailed: false, timedOut: false, out: "" }
+	let classification: Cfp03Classification
+	if (applied) {
+		writeFileSync(path, mutated)
+		res = run([DAFNY, "verify", `--verification-time-limit:${MUTANT_TIME_LIMIT}`, path], HERE)
+		classification = classifyMutantRun(
+			{
+				status: res.status,
+				signal: res.signal,
+				spawnFailed: res.spawnFailed,
+				timedOut: res.timedOut,
+				out: res.out,
+				mutatedFile: path,
+			},
+			spec.expectedDeclaration,
+			declarationStarts(mutated),
+		)
+	} else {
+		classification = {
+			verdict: "INVALID_INPUT",
+			reason: applyError || "mutation recipe did not apply",
+			expectedDeclaration: spec.expectedDeclaration,
+			semanticDeclarations: [],
+			verified: null,
+			errors: null,
+			timeouts: null,
+			mixedWithTimeout: false,
+			onlyTimeoutAtExpected: false,
+		}
+	}
 	const diagLines = res.out
 		.split("\n")
 		.filter((l) => /Error|Related location|verified,/.test(l))
 		.slice(0, 12)
-	writeFileSync(join(OUT_DIR, `mutant-${spec.id}.txt`), `EXIT=${res.status}\n${res.out}\n`)
+	writeFileSync(
+		join(OUT_DIR, `mutant-${spec.id}.txt`),
+		`EXIT=${res.status}\nVERDICT=${classification.verdict}\nREASON=${classification.reason}\n${res.out}\n`,
+	)
 	rmSync(dir, { recursive: true, force: true })
 	mutantResults.push({
 		id: spec.id,
 		property: spec.property,
+		expected_declaration: spec.expectedDeclaration,
 		applied,
 		exit: res.status,
-		parseError,
-		errorDiagnostics,
-		verdict,
+		verdict: classification.verdict,
+		reason: classification.reason,
+		semantic_declarations: classification.semanticDeclarations,
+		verified: classification.verified,
+		errors: classification.errors,
+		timeouts: classification.timeouts,
+		mixed_with_timeout: classification.mixedWithTimeout,
+		only_timeout_at_expected: classification.onlyTimeoutAtExpected,
 		diagnostic: diagLines.join("\n"),
 	})
-	check(applied, `${spec.id}: mutation recipe did not apply (baseline text drifted)`)
+	check(applied, `${spec.id}: mutation recipe did not apply (${applyError})`)
 	check(
-		verdict === "REJECTED_BY_VERIFIER",
-		`${spec.id}: control verdict ${verdict} (expected REJECTED_BY_VERIFIER)`,
+		classification.verdict === "EXPECTED_PROPERTY_REJECTED",
+		`${spec.id}: control verdict ${classification.verdict} (expected EXPECTED_PROPERTY_REJECTED; ${classification.reason})`,
 	)
 }
 
 // ---------------------------------------------------------------------- receipt
 const receipt = {
-	act: "ACT-CLINEMM-VTK-CFP-02",
+	act: "ACT-CLINEMM-VTK-CFP-03",
 	model: "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
 	model_sha256: modelSha,
+	runner_sha256: sha256(readFileSync(fileURLToPath(import.meta.url))),
 	dafny_version: dafnyVersion,
+	effective_options: {
+		baseline_verification_time_limit_seconds: 120,
+		mutant_verification_time_limit_seconds: MUTANT_TIME_LIMIT,
+	},
+	verifier_version: dafnyVersion,
+	expected_proof_declarations: EXPECTED_PROOF_DECLARATIONS,
+	verified_floor: VERIFIED_FLOOR,
 	baseline: {
+		verdict: baselineClassification.verdict,
 		verify_exit: verify.status,
 		verified: verifiedCount,
 		errors: errorCount,
@@ -323,5 +443,3 @@ const receipt = {
 writeFileSync(join(OUT_DIR, "cfp02-formal-verify-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`)
 console.log(JSON.stringify(receipt, null, 2))
 process.exit(failures.length === 0 ? 0 : 1)
-
-check(verifiedCount >= 40, `M01: verified count ${verifiedCount} below the frozen floor 40`)

@@ -699,3 +699,26 @@ lemma StaleCandidateRefusedWitness()
   Lemma_StaleRefused(ExampleState(), stale, false);
 }
 
+// ============================================================================
+// ACT-CLINEMM-VTK-CFP-03 — CONSTRUCTIVE M07 DISCRIMINATOR (finite event trace).
+//
+// The CFP-02 M07 mutation omits an authorized event from the projected trace:
+//   case AuthorityEventEntry(e) => rest + [e]   --->   case AuthorityEventEntry(e) => rest
+// The historical M07 run observed ONLY a TIMEOUT of the inductive
+// Theorem_K05_ReplayEquivalence, which is NOT a fault-sensitivity result.
+//
+// This FINITE, NON-INDUCTIVE lemma pins the exact event projection of a
+// ONE-EVENT trace using the SAME EventTrace projection the K05 theorem uses:
+// in the baseline `EventTrace([AuthorityEventEntry(e)]) == [e]`; under the
+// omission mutation it is `[]`, so this lemma fails IMMEDIATELY with a concrete
+// postcondition failure (never a timeout). It augments — it does not weaken —
+// any existing theorem.
+// ============================================================================
+
+const M07Event: AuthorityEvent := RecordConsumption(7)
+
+lemma M07_EventProjectionDiscriminator()
+  ensures EventTrace([AuthorityEventEntry(M07Event)]) == [M07Event]
+{
+}
+
