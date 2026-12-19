@@ -240,7 +240,7 @@ const REQUIRED_ROWS_A: readonly AaRowSpec[] = [
 			revocation("L2-H"),
 			revocation("L3-H"),
 			lifecycle("L1 real task switch"),
-			lifecycle("L2 teardown"),
+			lifecycle("L2 teardown/reset"),
 			lifecycle("L3 same logical task"),
 			lifecycle("L4 in-flight"),
 		],

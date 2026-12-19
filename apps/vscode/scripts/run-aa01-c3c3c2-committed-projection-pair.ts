@@ -89,7 +89,9 @@ const PAIR_REPORT_DIR = (process.env.AA01_C3C3C2_PAIR_REPORT_DIR ?? "").trim()
 
 function reportArgs(reportName: string): string[] {
 	if (PAIR_REPORT_DIR.length === 0) return []
-	return ["--reporter=json", `--outputFile=${join(PAIR_REPORT_DIR, reportName)}`]
+	// Keep the default stdout reporter (the runner reads its pass/skip summary)
+	// AND write the raw Vitest JSON report for the canonical gate.
+	return ["--reporter=default", "--reporter=json", `--outputFile.json=${join(PAIR_REPORT_DIR, reportName)}`]
 }
 
 function runConsumer(artifactPath: string, runId: string, reportName?: string): RunResult {
