@@ -23,6 +23,7 @@
  * rebuild coordinator `handleOverrideChanged` (idle-deferred in production).
  */
 
+import { writeFileSync } from "node:fs"
 import type { AgentModelEvent } from "@cline/shared"
 import { approvalRequestIdFields } from "@shared/approval-response-emission"
 import { AskResponseRequest } from "@shared/proto/cline/task"
@@ -177,6 +178,49 @@ const boundResponse = (responseType: "yesButtonClicked" | "noButtonClicked", app
 		responseType,
 		...approvalRequestIdFields(approvalRequestId),
 	})
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — MINIMAL TEST-ONLY EFFECT SIDECAR
+ * for RP-14 (M20b). ADDITIVE OBSERVER ONLY: written exclusively when the
+ * invocation supplies `AA01C3C4C1_RP14_EFFECT_OUT`. No production code is
+ * instrumented, no assertion above is relaxed, and the emitted facts are the
+ * same effect counts / identities the cases already assert. Every entry is
+ * bound to the invocation-supplied run id and subject identity.
+ */
+const RP14_EFFECT_OUT = (process.env.AA01C3C4C1_RP14_EFFECT_OUT ?? "").trim()
+interface Rp14EffectRecord {
+	readonly caseId: string
+	readonly verdict: "GREEN"
+	readonly effects: Readonly<Record<string, number | boolean | string>>
+	readonly identities: Readonly<Record<string, string>>
+}
+const rp14EffectCases: Rp14EffectRecord[] = []
+const recordRp14Effect = (record: Rp14EffectRecord): void => {
+	if (RP14_EFFECT_OUT.length === 0) return
+	const runId = (process.env.AA01C3C4C1_RUN_ID ?? "").trim()
+	const head = (process.env.AA01C3C4C1_SUBJECT_HEAD ?? "").trim()
+	const tree = (process.env.AA01C3C4C1_SUBJECT_TREE ?? "").trim()
+	if (runId.length === 0 || head.length === 0 || tree.length === 0) {
+		throw new Error("RP14 effect artifact production requires explicit AA01C3C4C1_RUN_ID / SUBJECT_HEAD / SUBJECT_TREE")
+	}
+	rp14EffectCases.push(record)
+	writeFileSync(
+		RP14_EFFECT_OUT,
+		`${JSON.stringify(
+			{
+				scopeId: "RP14-FRESH-OCCURRENCE-ADMISSIBLE",
+				proofFamily: "M20b",
+				actId: "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2",
+				runId,
+				subject: { head, tree },
+				cases: rp14EffectCases,
+			},
+			null,
+			"\t",
+		)}\n`,
+		"utf8",
+	)
+}
 
 describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 	it("A09-1 manual positive: single occurrence A becomes owned pending with zero invocations; matching bound YES admits exactly one", async () => {
@@ -559,6 +603,23 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 			expect(seam.executor, "RP11_EXACTLY_ONE_EXECUTOR").toHaveBeenCalledTimes(1)
 			expect(seam.executorInvocations[0]?.toolCallId, "RP11_FRESH_B_EXECUTOR_IDENTITY").toBe(toolB)
 			expect(seam.pendingApprovalOwner(), "RP11_FINAL_PENDING_SETTLED").toBeUndefined()
+			// ACT-C7-C2: test-only RP-14 effect sidecar (ADDITIVE OBSERVER ONLY).
+			recordRp14Effect({
+				caseId: "A09-10",
+				verdict: "GREEN",
+				effects: {
+					rejectedAAdmissions: admissionsFor(seam, toolA),
+					staleBoundQueuedDelta: seam.queuedFollowUps.length - queuedBefore,
+					freshBAdmissions: admissionsFor(seam, toolB),
+					executorInvocations: seam.executorInvocations.length,
+					freshBIdentityDistinct: ownerB.approvalRequestId !== ownerA.approvalRequestId,
+					finalPendingSettled: seam.pendingApprovalOwner() === undefined,
+				},
+				identities: {
+					aApprovalRequestId: ownerA.approvalRequestId ?? "",
+					bApprovalRequestId: ownerB.approvalRequestId ?? "",
+				},
+			})
 		} finally {
 			seam.cleanup()
 		}
@@ -582,7 +643,8 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 			expect(ownerA.approvalRequestId, "RP12_FRESH_HOST_IDENTITY").toBeTruthy()
 			await seam.deliverIngress("noButtonClicked")
 			await runA
-			expect(admissionsFor(seam, toolCallId), "RP12_REJECTED_A_ADMISSION_COUNT").toBe(0)
+			const rejectedAAdmissions = admissionsFor(seam, toolCallId)
+			expect(rejectedAAdmissions, "RP12_REJECTED_A_ADMISSION_COUNT").toBe(0)
 
 			// a SECOND lawful emission reusing the SAME stable toolCallId, DIFFERENT bytes
 			const runB = runOne(seam, toolCallId, commandB)
@@ -619,6 +681,23 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 			expect(seam.executorInvocations[0]?.input, "RP12_BOUND_EXECUTOR_INPUT").toMatchObject({ command: commandB })
 			expect(seam.executor, "RP12_BOUND_EXACTLY_ONCE").toHaveBeenCalledTimes(1)
 			expect(seam.pendingApprovalOwner(), "RP12_FINAL_PENDING_SETTLED").toBeUndefined()
+			// ACT-C7-C2: test-only RP-14 effect sidecar (ADDITIVE OBSERVER ONLY).
+			recordRp14Effect({
+				caseId: "A09-11",
+				verdict: "GREEN",
+				effects: {
+					rejectedAAdmissions: rejectedAAdmissions,
+					freshBAdmissions: admissionsFor(seam, toolCallId) - rejectedAAdmissions,
+					executorInvocations: seam.executorInvocations.length,
+					freshIdentityDistinct:
+						ownerB.approvalRequestId !== ownerA.approvalRequestId && ownerB.messageTs !== ownerA.messageTs,
+					pendingConservedAfterForeignToken: afterOld?.approvalRequestId === ownerB.approvalRequestId,
+				},
+				identities: {
+					aApprovalRequestId: ownerA.approvalRequestId ?? "",
+					bApprovalRequestId: ownerB.approvalRequestId ?? "",
+				},
+			})
 		} finally {
 			seam.cleanup()
 		}
@@ -675,6 +754,22 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 			expect(admissionsFor(seam, toolA), "RP14_NO_REJECTED_A_REVIVAL").toBe(0)
 			expect(seam.executor, "RP14_EXACT_EXECUTOR_COUNT").toHaveBeenCalledTimes(2)
 			expect(seam.pendingApprovalOwner(), "RP14_FRESH_C_NO_OWN_PENDING").toBeUndefined()
+			// ACT-C7-C2: test-only RP-14 effect sidecar (ADDITIVE OBSERVER ONLY).
+			recordRp14Effect({
+				caseId: "A09-12",
+				verdict: "GREEN",
+				effects: {
+					rejectedAAdmissions: admissionsFor(seam, toolA),
+					freshBAdmissions: admissionsFor(seam, toolB),
+					freshCAdmissions: admissionsFor(seam, toolC),
+					executorInvocations: seam.executorInvocations.length,
+					freshBIdentityDistinct: ownerB.approvalRequestId !== ownerA.approvalRequestId,
+				},
+				identities: {
+					aApprovalRequestId: ownerA.approvalRequestId ?? "",
+					bApprovalRequestId: ownerB.approvalRequestId ?? "",
+				},
+			})
 		} finally {
 			seam.cleanup()
 		}

@@ -67,6 +67,11 @@ import {
 	diagnoseAa01RequiredCoverage,
 	assertAa01RequiredCoverage,
 	checkAa01RequiredLayers,
+	diagnoseAa01StructuralCoverage,
+	assertAa01StructuralCoverage,
+	validateAa01NonMutantRecords,
+	deriveAa01ExecutedCoverage,
+	assertAa01ExecutedCoverage,
 	type CampaignEntry,
 	type CompositionScopeSelection,
 	type ModelHandle,
@@ -120,6 +125,16 @@ import {
 } from "../verification/vtk09c1.production-mutants"
 import { AA01C3C4C1_PRODUCTION_DISPOSITIONS } from "../verification/aa01c3c4c1.required-coverage"
 import { AA01C3C4_PRODUCTION_VARIANTS } from "../verification/aa01c3c4.production-mutants.roster"
+import {
+	AA01C3C4C1_NON_MUTANT_PROTECTIONS,
+	AA01C3C4C1_RP08_EVENT_ENV,
+	AA01C3C4C1_RP14_EFFECT_ENV,
+	AA01C3C4C1_RP03_BARRIER_ENV,
+} from "../verification/aa01c3c4c1.non-mutant-protections"
+import {
+	AA01C3C4C1_REQUIRED_PROOF_FAMILIES,
+	AA01C3C4C1_REQUIRED_PROTECTIONS,
+} from "../verification/aa01c3c4c1.required-coverage"
 import {
 	classifyKill,
 	designatedMatches,
@@ -2226,11 +2241,18 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1 W0 — independent required-coverage gu
 		expect(diag.missingProofFamilies).toContain("M21")
 	})
 
-	it("RED: the actual canonical target is currently rejected as coverage-incomplete", () => {
+	it("RED: the actual canonical target is NOT credited coverage from the static roster alone (ACT-C7-C2)", () => {
+		// Structural preflight now validates the CONTRACT/registrations/permissible
+		// dispositions and admits the actual producers without claiming coverage.
+		const structural = diagnoseAa01StructuralCoverage(target)
+		expect(structural.ok).toBe(true)
+		expect(() => checkAa01RequiredLayers(target)).not.toThrow()
+		// Executed coverage without accepted records still fails closed: the static
+		// disposition map / roster alone earns ZERO family credit.
 		const diag = diagnoseAa01RequiredCoverage(target)
 		expect(diag.ok).toBe(false)
-		expect(diag.missingProofFamilies.length).toBeGreaterThan(0)
-		expect(boundaryOf(() => checkAa01RequiredLayers(target))).toBe("AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY")
+		expect(diag.missingProofFamilies.length).toBe(AA01C3C4C1_REQUIRED_PROOF_FAMILIES.length)
+		expect(boundaryOf(() => assertAa01RequiredCoverage(target))).toBe("AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY")
 	})
 
 	it("RED: omitting one mandatory proof family from an otherwise-complete roster still rejects", () => {
@@ -2855,3 +2877,379 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1 — canonical M19 admission (R
 		expect(accept(join.dir, noJoin)).not.toBeNull()
 	})
 })
+
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — CANONICAL GUARD/EXCLUSION ADMISSION
+// AND EXECUTED COVERAGE. Every fixture below is a SYNTHETIC TEST FIXTURE
+// (labelled as a test); it is never actual qualification evidence.
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — non-mutant protection admission + executed coverage (RED/GREEN)", () => {
+	const target = VTK_AA_01_TARGET
+	const subject = { head: "a".repeat(40), tree: "b".repeat(40) }
+	const SPECS = AA01C3C4C1_NON_MUTANT_PROTECTIONS
+	const shaOf = (b: Buffer | string): string => createHash("sha256").update(b).digest("hex")
+	const readRel = (p: string): Buffer => readFileSync(join(ROOT, p))
+	const PRODUCER = "tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.produce.ts"
+	const REGISTRY = "tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.ts"
+	const MODEL = "tools/formal-verification/verification/aa01.auto-approval-authority.dfy"
+	type SpecLike = (typeof SPECS)[number]
+	interface SynthReport {
+		numTotalTests: number
+		numPassedTests: number
+		numFailedTests: number
+		numPendingTests: number
+		numTodoTests: number
+		success: boolean
+		testResults: Array<{
+			name: string
+			status: string
+			message: string
+			assertionResults: Array<{
+				ancestorTitles: string[]
+				fullName: string
+				status: string
+				title: string
+				failureMessages: string[]
+			}>
+		}>
+	}
+	const stemOf = (spec: SpecLike): string =>
+		spec.protection.startsWith("RP-08") ? "rp08" : spec.protection.startsWith("RP-14") ? "rp14" : "rp03"
+	const reportFor = (spec: SpecLike, mutate?: (r: SynthReport) => void): Buffer => {
+		const titles: string[] = spec.requiredCases.map((id) => `${id} synthetic required case`)
+		for (let i = titles.length; i < spec.suiteTotal; i++) titles.push(`SYN-FILLER-${i} synthetic filler`)
+		const report: SynthReport = {
+			numTotalTests: spec.suiteTotal,
+			numPassedTests: spec.suiteTotal,
+			numFailedTests: 0,
+			numPendingTests: 0,
+			numTodoTests: 0,
+			success: true,
+			testResults: [
+				{
+					name: `/.worktrees/synthetic/${spec.witnessSuite}`,
+					status: "passed",
+					message: "",
+					assertionResults: titles.map((t) => ({
+						ancestorTitles: ["synthetic"],
+						fullName: `synthetic ${t}`,
+						status: "passed",
+						title: t,
+						failureMessages: [],
+					})),
+				},
+			],
+		}
+		mutate?.(report)
+		return Buffer.from(`${JSON.stringify(report)}\n`, "utf8")
+	}
+	const eventFor = (
+		spec: SpecLike,
+		runId: string,
+		subj: { head: string; tree: string },
+		mutate?: (ev: Record<string, unknown>) => void,
+	): Buffer => {
+		let ev: Record<string, unknown>
+		if (spec.eventRole === "rp08-event") {
+			ev = {
+				scopeId: "RP08-PENDING-CONSERVATION",
+				proofFamily: "M08",
+				runId,
+				subject: { ...subj, trackedClean: true },
+				cases: [
+					{
+						caseId: "RP08-1",
+						verdict: "GREEN",
+						events: [{ seq: 1 }, { seq: 2 }],
+						counts: {
+							mAdmissions: 1,
+							aAdmissions: 1,
+							executorInvocations: 2,
+							preSettlementClaimed: 0,
+							preSettlementRuntimeTurnsStarted: 1,
+						},
+						identities: {
+							m: { approvalRequestId: "apv1.synthetic.m" },
+							a: { approvalRequestId: "apv1.synthetic.a" },
+						},
+					},
+					{ caseId: "RP08-2", verdict: "GREEN", events: [{ seq: 1 }], counts: { mAdmissions: 0 }, identities: {} },
+				],
+			}
+		} else if (spec.eventRole === "rp14-effect") {
+			ev = {
+				scopeId: "RP14-FRESH-OCCURRENCE-ADMISSIBLE",
+				proofFamily: "M20b",
+				runId,
+				subject: subj,
+				cases: spec.requiredCases.map((caseId) => ({
+					caseId,
+					verdict: "GREEN",
+					effects: { ...(spec.requiredEffects?.[caseId] ?? {}) },
+					identities: { aApprovalRequestId: "apv1.synthetic.a", bApprovalRequestId: "apv1.synthetic.b" },
+				})),
+			}
+		} else {
+			ev = {
+				scope_id: "SP-S02-BARRIER",
+				run_id: runId,
+				subject: subj,
+				ordered_observations: [
+					{ sequence: 2, stage: "barrier-before-availability-write", availability: "seatbelt-experimental" },
+					{ sequence: 3, stage: "barrier-after-availability-write", availability: null },
+					{ sequence: 4, stage: "manager-start-entry", mandatorySeatbeltExecutionOnContext: true },
+					{ sequence: 5, stage: "manager-outcome", prepares: 0, supervisors: 0, resultContainsRefusal: true },
+				],
+				counts: { prepares: 0, supervisors: 0, managerStarts: 1 },
+			}
+		}
+		mutate?.(ev)
+		return Buffer.from(`${JSON.stringify(ev, null, "\t")}\n`, "utf8")
+	}
+
+	interface SynthOpts {
+		runId?: string
+		subj?: { head: string; tree: string }
+		mutateReport?: (protection: string, r: SynthReport) => void
+		mutateEvent?: (protection: string, ev: Record<string, unknown>) => void
+		mutateDetail?: (lines: string[]) => string[]
+		mutateReceipt?: (lines: string[]) => string[]
+	}
+
+	const build = (opts?: SynthOpts): { dir: string; receipt: string; detail: string } => {
+		const runId = opts?.runId ?? "c7c2synth01"
+		const subj = opts?.subj ?? subject
+		const dir = mkdtempSync(join(tmpdir(), "aa01-c7c2-"))
+		const headLines: string[] = [`RUN=${runId}`, `SUBJECT_HEAD=${subj.head}`, `SUBJECT_TREE=${subj.tree}`, `GATE=${PRODUCER}`]
+		const artifactLines: string[] = []
+		const put = (name: string, bytes: Buffer): { name: string; sha: string } => {
+			writeFileSync(join(dir, name), bytes)
+			return { name, sha: shaOf(bytes) }
+		}
+		for (const spec of SPECS) {
+			const stem = stemOf(spec)
+			const reportFile = put(
+				`nm-${runId}-${stem}-report.json`,
+				reportFor(spec, opts?.mutateReport ? (r) => opts.mutateReport!(spec.protection, r) : undefined),
+			)
+			const logFile = put(`nm-${runId}-${stem}.log`, Buffer.from(`synthetic log for ${spec.protection}\n`, "utf8"))
+			const eventFile = put(
+				`nm-${runId}-${stem}-event.json`,
+				eventFor(spec, runId, subj, opts?.mutateEvent ? (ev) => opts.mutateEvent!(spec.protection, ev) : undefined),
+			)
+			headLines.push(
+				`PROTECTION ${spec.protection} DISPOSITION=${spec.disposition} FAMILIES=${spec.proofFamilies.join(",")}`,
+				`RECORD ${spec.protection} SUITE=${spec.witnessSuite} CONFIG=${spec.suiteConfig} SUITE_SHA256=${shaOf(readRel(spec.witnessSuite))} CONFIG_SHA256=${shaOf(readRel(spec.suiteConfig))} TOTAL=${spec.suiteTotal}`,
+				...spec.requiredCases.map((c) => `CASE ${spec.protection} id=${c} status=passed`),
+				...spec.governingSources.map((s) => `SOURCE ${spec.protection} file=${s.file} sha256=${shaOf(readRel(s.file))}`),
+			)
+			artifactLines.push(
+				`ARTIFACT REPORT:${spec.protection} file=${reportFile.name} sha256=${reportFile.sha}`,
+				`ARTIFACT LOG:${spec.protection} file=${logFile.name} sha256=${logFile.sha}`,
+				`ARTIFACT EVENT:${spec.protection} file=${eventFile.name} sha256=${eventFile.sha}`,
+			)
+		}
+		let lines = [...headLines, ...artifactLines]
+		if (opts?.mutateDetail) lines = opts.mutateDetail(lines)
+		const detailBytes = Buffer.from(`${lines.join("\n")}\n`, "utf8")
+		writeFileSync(join(dir, "non-mutant-detail.txt"), detailBytes)
+		let receiptLines = [
+			"AA01C3C4C1_NON_MUTANT_RECORDS=PASS",
+			`AA01C3C4C1_NON_MUTANT_GATE=${PRODUCER}`,
+			`AA01C3C4C1_NON_MUTANT_GATE_SHA256=${shaOf(readRel(PRODUCER))}`,
+			`AA01C3C4C1_NON_MUTANT_REGISTRY_SHA256=${shaOf(readRel(REGISTRY))}`,
+			`AA01C3C4C1_NON_MUTANT_MODEL_SHA256=${shaOf(readRel(MODEL))}`,
+			`AA01C3C4C1_NON_MUTANT_RUN_ID=${runId}`,
+			`AA01C3C4C1_NON_MUTANT_SUBJECT_HEAD=${subj.head}`,
+			`AA01C3C4C1_NON_MUTANT_SUBJECT_TREE=${subj.tree}`,
+			`AA01C3C4C1_NON_MUTANT_PROTECTIONS=${SPECS.map((s) => s.protection).join(",")}`,
+			`AA01C3C4C1_NON_MUTANT_FAMILIES=${SPECS.flatMap((s) => [...s.proofFamilies]).join(",")}`,
+			"AA01C3C4C1_NON_MUTANT_DETAIL=non-mutant-detail.txt",
+			`AA01C3C4C1_NON_MUTANT_DETAIL_SHA256=${shaOf(detailBytes)}`,
+		]
+		if (opts?.mutateReceipt) receiptLines = opts.mutateReceipt(receiptLines)
+		const receipt = `${receiptLines.join("\n")}\n`
+		writeFileSync(join(dir, "non-mutant-receipt.txt"), receipt, "utf8")
+		return { dir, receipt, detail: detailBytes.toString("utf8") }
+	}
+
+	const allConcreteKills = (): Array<{ variantId: string; designatedCase: string; families: string[] }> =>
+		AA01C3C4_PRODUCTION_VARIANTS.map((v) => ({
+			variantId: v.id,
+			designatedCase: v.designatedCase,
+			families: [...v.families],
+		}))
+	it("GREEN: canonically validated guard/exclusion records earn EXACTLY their five family identities", () => {
+		expect([AA01C3C4C1_RP08_EVENT_ENV, AA01C3C4C1_RP14_EFFECT_ENV, AA01C3C4C1_RP03_BARRIER_ENV]).toEqual([
+			"AA01C3C4C2_RP08_EVENT_OUT",
+			"AA01C3C4C1_RP14_EFFECT_OUT",
+			"AA01C5_SP_S02_BARRIER_OUT",
+		])
+		const f = build()
+		const result = validateAa01NonMutantRecords(f.dir, subject)
+		expect(result.records.map((r) => r.protection).sort()).toEqual(SPECS.map((s) => s.protection).sort())
+		expect([...result.families].sort()).toEqual(["M03", "M08", "M13", "M20b", "M21"])
+		const coverage = deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: result.records })
+		expect(coverage.creditedFamilies).toEqual(["M03", "M08", "M13", "M20b", "M21"])
+		expect([...coverage.creditedGuards].sort()).toEqual(["RP-08-PENDING-CONSERVATION", "RP-14-FRESH-OCCURRENCE-ADMISSIBLE"])
+		expect(coverage.creditedExclusions).toEqual(["RP-03-BLOCKED-ASK-SEPARATE"])
+		expect(coverage.missingFamilies.length).toBe(AA01C3C4C1_REQUIRED_PROOF_FAMILIES.length - 5)
+	})
+
+	it("RED: omitting each record loses exactly its family identities; static roster alone earns ZERO", () => {
+		const f = build()
+		const all = validateAa01NonMutantRecords(f.dir, subject).records
+		const without = (p: string) => all.filter((r) => r.protection !== p)
+		const c1 = deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: without("RP-08-PENDING-CONSERVATION") })
+		expect(c1.missingFamilies).toContain("M08")
+		expect(c1.creditedFamilies).toContain("M20b")
+		const c2 = deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: without("RP-14-FRESH-OCCURRENCE-ADMISSIBLE") })
+		expect(c2.missingFamilies).toContain("M20b")
+		const c3 = deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: without("RP-03-BLOCKED-ASK-SEPARATE") })
+		expect([...c3.missingFamilies].sort()).toEqual(expect.arrayContaining(["M03", "M13", "M21"]))
+		const none = deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: [] })
+		expect(none.creditedFamilies).toEqual([])
+		expect(none.creditedProtections).toEqual([])
+		const omitted = build({
+			mutateDetail: (lines) => lines.filter((l) => !l.includes("RP-14-FRESH-OCCURRENCE-ADMISSIBLE")),
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(omitted.dir, subject))).toBe("AA01_NON_MUTANT_DETAIL")
+	})
+	it("RED: wrong subject/run, skipped/missing case, fabricated effect or identity, omitted control are refused", () => {
+		const f = build()
+		expect(boundaryOf(() => validateAa01NonMutantRecords(f.dir, { head: "c".repeat(40), tree: subject.tree }))).toBe(
+			"AA01_SUBJECT_MISMATCH",
+		)
+		const historicRun = build({
+			mutateReceipt: (l) => l.map((x) => (x.startsWith("AA01C3C4C1_NON_MUTANT_RUN_ID=") ? "AA01C3C4C1_NON_MUTANT_RUN_ID=rp08run1" : x)),
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(historicRun.dir, subject))).toBe("AA01_NON_MUTANT_RECEIPT")
+		const skipped = build({
+			mutateReport: (protection, r) => {
+				if (!protection.startsWith("RP-14")) return
+				const a = r.testResults[0]!.assertionResults.find((x) => x.title.startsWith("A09-10 "))!
+				a.status = "skipped"
+				r.numPendingTests = 1
+				r.numPassedTests -= 1
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(skipped.dir, subject))).toBe("AA01_NON_MUTANT_REPORT")
+		const missingCase = build({
+			mutateReport: (protection, r) => {
+				if (!protection.startsWith("RP-14")) return
+				const a = r.testResults[0]!.assertionResults.find((x) => x.title.startsWith("A09-12 "))!
+				a.title = "SYN-RENAMED-12 filler"
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(missingCase.dir, subject))).toBe("AA01_NON_MUTANT_REPORT")
+		const noHardDeny = build({
+			mutateReport: (protection, r) => {
+				if (!protection.startsWith("RP-03")) return
+				const a = r.testResults[0]!.assertionResults.find((x) => x.title.startsWith("X04-4 "))!
+				a.title = "SYN-RENAMED-X filler"
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(noHardDeny.dir, subject))).toBe("AA01_NON_MUTANT_REPORT")
+		const omitRp082 = build({
+			mutateEvent: (protection, ev) => {
+				if (!protection.startsWith("RP-08")) return
+				ev.cases = (ev.cases as Array<Record<string, unknown>>).filter((c) => c.caseId !== "RP08-2")
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(omitRp082.dir, subject))).toBe("AA01_NON_MUTANT_EFFECT")
+		const fabricatedCount = build({
+			mutateEvent: (protection, ev) => {
+				if (!protection.startsWith("RP-08")) return
+				;((ev.cases as Array<Record<string, unknown>>)[0]!.counts as Record<string, unknown>).executorInvocations = 3
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(fabricatedCount.dir, subject))).toBe("AA01_NON_MUTANT_EFFECT")
+		const forgedIdentity = build({
+			mutateEvent: (protection, ev) => {
+				if (!protection.startsWith("RP-08")) return
+				const ids = (ev.cases as Array<Record<string, unknown>>)[0]!.identities as Record<string, Record<string, string>>
+				ids.a!.approvalRequestId = ids.m!.approvalRequestId!
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(forgedIdentity.dir, subject))).toBe("AA01_NON_MUTANT_EFFECT")
+		const swappedFresh = build({
+			mutateEvent: (protection, ev) => {
+				if (!protection.startsWith("RP-14")) return
+				const c = (ev.cases as Array<Record<string, unknown>>).find((x) => x.caseId === "A09-12")!
+				;(c.effects as Record<string, unknown>).freshBAdmissions = 0
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(swappedFresh.dir, subject))).toBe("AA01_NON_MUTANT_EFFECT")
+		const noBarrierRefusal = build({
+			mutateEvent: (protection, ev) => {
+				if (!protection.startsWith("RP-03")) return
+				const o = (ev.ordered_observations as Array<Record<string, unknown>>).find((x) => x.stage === "manager-outcome")!
+				o.resultContainsRefusal = false
+			},
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(noBarrierRefusal.dir, subject))).toBe("AA01_NON_MUTANT_EFFECT")
+		const extraProtection = build({
+			mutateDetail: (lines) => [...lines, "PROTECTION RP-01-CONTEXT-LOSS DISPOSITION=VERIFIED_ACTUAL_GUARD FAMILIES=M01,M-CAUSAL"],
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(extraProtection.dir, subject))).toBe("AA01_NON_MUTANT_DETAIL")
+	})
+	it("RED: illegal generic guard/exclusion, foreign ownership and missing RP-15..19 variants are refused", () => {
+		const guardRp01 = AA01C3C4C1_PRODUCTION_DISPOSITIONS.map((d) =>
+			d.protection === "RP-01-CONTEXT-LOSS" ? { ...d, disposition: "VERIFIED_ACTUAL_GUARD" as const, variants: [] } : d,
+		)
+		expect(boundaryOf(() => assertAa01StructuralCoverage(target, guardRp01))).toBe("AA01_REQUIRED_COVERAGE_ILLEGAL_DISPOSITION")
+		const absRp02 = AA01C3C4C1_PRODUCTION_DISPOSITIONS.map((d) =>
+			d.protection === "RP-02-DENY-ABSORPTION" ? { ...d, disposition: "ABSTRACT_ONLY_EXCLUSION" as const, variants: [] } : d,
+		)
+		expect(boundaryOf(() => assertAa01StructuralCoverage(target, absRp02))).toBe("AA01_REQUIRED_COVERAGE_ILLEGAL_DISPOSITION")
+		const dup = [...AA01C3C4C1_PRODUCTION_DISPOSITIONS, AA01C3C4C1_PRODUCTION_DISPOSITIONS[0]!]
+		expect(boundaryOf(() => assertAa01StructuralCoverage(target, dup))).toBe("AA01_REQUIRED_COVERAGE_DUPLICATE_MAPPING")
+		const wrongOwner = AA01C3C4C1_PRODUCTION_DISPOSITIONS.map((d) =>
+			d.protection === "RP-16-CREATE-ONLY-ROOT" ? { ...d, variants: ["PM-M19"] } : d,
+		)
+		expect(diagnoseAa01StructuralCoverage(target, wrongOwner).ok).toBe(false)
+		const kills = allConcreteKills().filter((k) => k.variantId !== "PM-RP16-LEAK")
+		const coverage = deriveAa01ExecutedCoverage({ target, concreteKills: kills, nonMutantRecords: [] })
+		expect(coverage.missingVariants).toEqual(["PM-RP16-LEAK"])
+		expect(coverage.missingProtections).toContain("RP-16-CREATE-ONLY-ROOT")
+		// forged concrete kill: a mismatched family claim is never credited
+		const forged = allConcreteKills().map((k) =>
+			k.variantId === "PM-RP16-LEAK" ? { ...k, families: ["M01"] as string[] } : k,
+		)
+		const forgedCoverage = deriveAa01ExecutedCoverage({ target, concreteKills: forged, nonMutantRecords: [] })
+		expect(forgedCoverage.creditedVariants).not.toContain("PM-RP16-LEAK")
+	})
+
+	it("RED→GREEN: a scoped receipt cannot pass the full target; a full represented fixture validates 19/23/24", () => {
+		const f = build()
+		const records = validateAa01NonMutantRecords(f.dir, subject).records
+		const scoped = deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: records })
+		expect(boundaryOf(() => assertAa01ExecutedCoverage(scoped))).toBe("AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY")
+		expect(boundaryOf(() => assertAa01RequiredCoverage(target))).toBe("AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY")
+		const full = deriveAa01ExecutedCoverage({ target, concreteKills: allConcreteKills(), nonMutantRecords: records })
+		expect(full.ok).toBe(true)
+		expect(full.creditedProtections.length).toBe(AA01C3C4C1_REQUIRED_PROTECTIONS.length)
+		expect(full.creditedFamilies.length).toBe(AA01C3C4C1_REQUIRED_PROOF_FAMILIES.length)
+		expect(full.creditedVariants.length).toBe(AA01C3C4_PRODUCTION_VARIANTS.length)
+		expect(full.missingFamilies).toEqual([])
+		expect(() => assertAa01ExecutedCoverage(full)).not.toThrow()
+		// an illegal non-mutant record for another RP is rejected, never credited
+		const illegal = {
+			protection: "RP-01-CONTEXT-LOSS",
+			disposition: "VERIFIED_ACTUAL_GUARD" as const,
+			proofFamilies: ["M01", "M-CAUSAL"],
+			witnessSha256: "0".repeat(64),
+			configSha256: "0".repeat(64),
+			governingSourceDigests: [],
+			rawReportSha256: "0".repeat(64),
+			rawLogSha256: "0".repeat(64),
+			eventArtifactSha256: "0".repeat(64),
+			runId: "x",
+			subjectHead: subject.head,
+			subjectTree: subject.tree,
+			recordDigest: "0".repeat(64),
+		}
+		expect(boundaryOf(() => deriveAa01ExecutedCoverage({ target, concreteKills: [], nonMutantRecords: [illegal] }))).toBe(
+			"AA01_NON_MUTANT_RECORD_ILLEGAL",
+		)
+	})
+})
+

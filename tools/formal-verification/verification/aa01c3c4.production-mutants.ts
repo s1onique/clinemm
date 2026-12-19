@@ -1046,6 +1046,36 @@ for (const f of new Set(VARIANTS.map((v) => v.file))) {
 cleanupWt()
 if (existsSync(wtPath)) failures.push(`WORKTREE_LEAK: ${wtPath}`)
 
+// 6. ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — REGISTERED NON-MUTANT
+//    PROTECTION SUBPHASE (full-roster runs only). The three non-mutant records
+//    (RP-08/M08 guard, RP-14/M20b guard, RP-03/M03/M13/M21 abstract exclusion)
+//    are produced by the compact registered producer from the COMMITTED CLEAN
+//    authoritative checkout into `<outDir>/non-mutant`. The canonical gate
+//    re-derives every fact from those raw bytes and FAILS CLOSED when they are
+//    absent at final adjudication.
+if (requestedIds === null) {
+	const nmOut = join(outDir, "non-mutant")
+	const nm = spawnSync(
+		process.execPath,
+		[join(REPO, "tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.produce.ts")],
+		{
+			cwd: REPO,
+			encoding: "utf8",
+			env: {
+				...process.env,
+				AA01C3C4C1_NONMUTANT_EVIDENCE_OUT: nmOut,
+				AA01C3C4C1_NONMUTANT_RUN_ID: runId,
+				AA01_EXPECTED_SUBJECT_HEAD: startHead,
+				AA01_EXPECTED_SUBJECT_TREE: startTree,
+			},
+			timeout: 1_800_000,
+			maxBuffer: 64 * 1024 * 1024,
+		},
+	)
+	writeFileSync(join(outDir, `pm-${runId}-non-mutant.log`), `${nm.stdout ?? ""}${nm.stderr ?? ""}`, "utf8")
+	if (nm.status !== 0) failures.push(`NON_MUTANT_RECORDS_FAILED: exit ${String(nm.status)}`)
+}
+
 const killed = verdicts.filter((v) => v.verdict === "KILLED").length
 lines.push(`AA01C3C4_PRODUCTION_MUTANT_IDS=${VARIANTS.map((v) => v.id).join(",")}`)
 lines.push(`AA01C3C4_PRODUCTION_MUTANTS_KILLED=${killed}/${VARIANTS.length}`)

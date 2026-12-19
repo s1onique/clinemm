@@ -108,6 +108,14 @@ import {
 	type Aa01ProductionDisposition,
 } from "../verification/aa01c3c4c1.required-coverage"
 import {
+	AA01C3C4C1_FROZEN_MODEL_PATH,
+	AA01C3C4C1_FROZEN_MODEL_SHA256,
+	AA01C3C4C1_NON_MUTANT_PROTECTIONS,
+	AA01C3C4C1_RP08_FIXTURE,
+	aa01c3c4c1NonMutantSpec,
+	type Aa01NonMutantAcceptedRecord,
+} from "../verification/aa01c3c4c1.non-mutant-protections"
+import {
 	classifyAudit,
 	classifyVerification,
 	processSucceeded,
@@ -7137,7 +7145,7 @@ function aa01Duplicates(values: readonly string[]): string[] {
 export function diagnoseAa01RequiredCoverage(
 	target: VtkAaTargetSpec,
 	dispositions: readonly Aa01ProductionDisposition[] = AA01C3C4C1_PRODUCTION_DISPOSITIONS,
-	coveredFamilyList: readonly string[] = AA01C3C4_PRODUCTION_VARIANTS.flatMap((v) => v.families),
+	coveredFamilyList: readonly string[] = [],
 ): Aa01CoverageDiagnosis {
 	const requiredProtections = AA01C3C4C1_REQUIRED_PROTECTIONS.map((p) => p.id)
 	const mappedProtections = dispositions.map((d) => d.protection)
@@ -7269,6 +7277,995 @@ export function assertAa01RequiredCoverage(
 	return diag
 }
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — STRUCTURAL PREFLIGHT vs EXECUTED
+ * COVERAGE.
+ *
+ * A static disposition map / roster row is NOT coverage evidence. Structural
+ * preflight validates the exact contract, the registrations, the variant
+ * ownership partition and the PERMISSIBLE dispositions (guard only where a
+ * registered non-mutant guard exists; abstract exclusion only where the frozen
+ * contract permits it and a registered exclusion exists). It admits the actual
+ * producers without falsely claiming that any family is covered.
+ *
+ * Executed coverage is derived ONLY from accepted executed records (concrete
+ * named-kill production facts and canonically validated non-mutant
+ * guard/exclusion records) by `deriveAa01ExecutedCoverage`.
+ */
+function aa01NonMutantDispositionRegistered(protection: string, disposition: Aa01ProductionDispositionClass): boolean {
+	const spec = aa01c3c4c1NonMutantSpec(protection)
+	return spec !== null && spec.disposition === disposition
+}
+
+export interface Aa01StructuralCoverageDiagnosis {
+	readonly ok: boolean
+	readonly missingProtections: readonly string[]
+	readonly extraProtections: readonly string[]
+	readonly duplicateMappings: readonly string[]
+	readonly missingProofFamilies: readonly string[]
+	readonly duplicatedFamilyOwners: readonly string[]
+	readonly illegalDispositions: readonly string[]
+	readonly foreignVariants: readonly string[]
+	readonly wrongFamilyOwnership: readonly string[]
+	readonly missingVariants: readonly string[]
+	readonly duplicateVariantOwnership: readonly string[]
+	readonly missingRows: readonly string[]
+	readonly extraRows: readonly string[]
+	readonly missingControls: readonly string[]
+	readonly extraControls: readonly string[]
+	readonly missingSubproperties: readonly string[]
+}
+
+export function diagnoseAa01StructuralCoverage(
+	target: VtkAaTargetSpec,
+	dispositions: readonly Aa01ProductionDisposition[] = AA01C3C4C1_PRODUCTION_DISPOSITIONS,
+): Aa01StructuralCoverageDiagnosis {
+	const requiredProtections = AA01C3C4C1_REQUIRED_PROTECTIONS.map((p) => p.id)
+	const mappedProtections = dispositions.map((d) => d.protection)
+	const missingProtections = aa01SetDiff(requiredProtections, mappedProtections)
+	const extraProtections = aa01SetDiff(mappedProtections, requiredProtections)
+	const duplicateMappings = aa01Duplicates(mappedProtections)
+
+	const requiredFamilies = [...AA01C3C4C1_REQUIRED_PROOF_FAMILIES]
+	const contractOwners = new Map<string, number>()
+	for (const p of AA01C3C4C1_REQUIRED_PROTECTIONS) {
+		for (const f of p.proofFamilies) contractOwners.set(f, (contractOwners.get(f) ?? 0) + 1)
+	}
+	const duplicatedFamilyOwners = [...contractOwners.entries()].filter(([, n]) => n > 1).map(([f]) => f)
+	const missingProofFamilies = aa01SetDiff(requiredFamilies, [...contractOwners.keys()])
+
+	const variantSpecs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
+	const variantOwners = new Map<string, number>()
+	const foreignVariants: string[] = []
+	const wrongFamilyOwnership: string[] = []
+	const illegalDispositions: string[] = []
+	for (const d of dispositions) {
+		const required = AA01C3C4C1_REQUIRED_PROTECTIONS.find((p) => p.id === d.protection)
+		if (d.disposition === "NOT_ESTABLISHED") {
+			illegalDispositions.push(`${d.protection}:NOT_ESTABLISHED`)
+			continue
+		}
+		if (d.disposition === "ABSTRACT_ONLY_EXCLUSION") {
+			if (required?.abstractExclusionPermitted !== true) illegalDispositions.push(`${d.protection}:ABSTRACT_NOT_PERMITTED`)
+			if (!aa01NonMutantDispositionRegistered(d.protection, "ABSTRACT_ONLY_EXCLUSION")) {
+				illegalDispositions.push(`${d.protection}:ABSTRACT_UNREGISTERED`)
+			}
+		}
+		if (d.disposition === "VERIFIED_ACTUAL_GUARD") {
+			if (required !== undefined && required.proofFamilies.length === 0) {
+				illegalDispositions.push(`${d.protection}:GUARD_WITHOUT_FAMILY`)
+			}
+			if (!aa01NonMutantDispositionRegistered(d.protection, "VERIFIED_ACTUAL_GUARD")) {
+				illegalDispositions.push(`${d.protection}:GUARD_UNREGISTERED`)
+			}
+		}
+		if (d.disposition !== "KILLED_CONCRETE_MUTANT") {
+			if (d.variants.length > 0) illegalDispositions.push(`${d.protection}:VARIANT_ON_NON_CONCRETE`)
+			continue
+		}
+		if (d.variants.length === 0) {
+			illegalDispositions.push(`${d.protection}:NO_REGISTERED_VARIANT`)
+			continue
+		}
+		const covered = new Set<string>()
+		for (const id of d.variants) {
+			const vs = variantSpecs.get(id)
+			if (vs === undefined) {
+				foreignVariants.push(id)
+				continue
+			}
+			variantOwners.set(id, (variantOwners.get(id) ?? 0) + 1)
+			if (required === undefined) continue
+			const outside = vs.families.filter((f) => !required.proofFamilies.includes(f))
+			if (outside.length > 0) wrongFamilyOwnership.push(`${d.protection}:${id}:${outside.join("+")}`)
+			if (required.proofFamilies.length === 0 && vs.families.length > 0) {
+				wrongFamilyOwnership.push(`${d.protection}:${id}:EXTRA_FAMILY`)
+			}
+			for (const f of vs.families) covered.add(f)
+		}
+		if (required !== undefined) {
+			const unowned = required.proofFamilies.filter((f) => !covered.has(f))
+			if (unowned.length > 0) wrongFamilyOwnership.push(`${d.protection}:UNOWNED:${unowned.join("+")}`)
+		}
+	}
+	for (const spec of AA01C3C4C1_NON_MUTANT_PROTECTIONS) {
+		const required = AA01C3C4C1_REQUIRED_PROTECTIONS.find((p) => p.id === spec.protection)
+		if (required === undefined) {
+			illegalDispositions.push(`${spec.protection}:REGISTRY_UNKNOWN_PROTECTION`)
+			continue
+		}
+		if (
+			aa01SetDiff(spec.proofFamilies, required.proofFamilies).length > 0 ||
+			aa01SetDiff(required.proofFamilies, spec.proofFamilies).length > 0
+		) {
+			illegalDispositions.push(`${spec.protection}:REGISTRY_FAMILY_MISMATCH`)
+		}
+	}
+	const registeredIds = AA01C3C4_PRODUCTION_VARIANTS.map((v) => v.id)
+	const missingVariants = registeredIds.filter((id) => !variantOwners.has(id))
+	const duplicateVariantOwnership = [...variantOwners.entries()].filter(([, n]) => n > 1).map(([id]) => id)
+
+	const requiredRows = [...AA01C3C4C1_REQUIRED_ROW_IDS]
+	const requiredControls = [...AA01C3C4C1_REQUIRED_CONTROL_IDS]
+	const missingRows = aa01SetDiff(requiredRows, [...target.requiredRowIds])
+	const extraRows = aa01SetDiff([...target.requiredRowIds], requiredRows)
+	const declaredControls = target.rosterRowIds.filter((id) => id.startsWith("C-"))
+	const missingControls = aa01SetDiff(requiredControls, declaredControls)
+	const extraControls = aa01SetDiff(declaredControls, requiredControls)
+	const missingSubproperties = AA01C3C4C1_REQUIRED_SUBPROPERTIES.filter((sp) => !target.rosterRowIds.includes(sp.row)).map(
+		(sp) => sp.id,
+	)
+
+	return {
+		ok:
+			missingProtections.length === 0 &&
+			extraProtections.length === 0 &&
+			duplicateMappings.length === 0 &&
+			missingProofFamilies.length === 0 &&
+			duplicatedFamilyOwners.length === 0 &&
+			illegalDispositions.length === 0 &&
+			foreignVariants.length === 0 &&
+			wrongFamilyOwnership.length === 0 &&
+			missingVariants.length === 0 &&
+			duplicateVariantOwnership.length === 0 &&
+			missingRows.length === 0 &&
+			extraRows.length === 0 &&
+			missingControls.length === 0 &&
+			extraControls.length === 0 &&
+			missingSubproperties.length === 0,
+		missingProtections,
+		extraProtections,
+		duplicateMappings,
+		missingProofFamilies,
+		duplicatedFamilyOwners,
+		illegalDispositions,
+		foreignVariants,
+		wrongFamilyOwnership,
+		missingVariants,
+		duplicateVariantOwnership,
+		missingRows,
+		extraRows,
+		missingControls,
+		extraControls,
+		missingSubproperties,
+	}
+}
+
+export function assertAa01StructuralCoverage(
+	target: VtkAaTargetSpec,
+	dispositions: readonly Aa01ProductionDisposition[] = AA01C3C4C1_PRODUCTION_DISPOSITIONS,
+): Aa01StructuralCoverageDiagnosis {
+	const diag = diagnoseAa01StructuralCoverage(target, dispositions)
+	const reject = (boundary: string, detail: string, list: readonly string[]): void => {
+		if (list.length > 0) throw new GateFailure(boundary, detail)
+	}
+	reject(
+		"AA01_REQUIRED_COVERAGE_MISSING_PROTECTION",
+		`required protections absent from the production disposition map: ${diag.missingProtections.join(",")}`,
+		diag.missingProtections,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_EXTRA_PROTECTION",
+		`production disposition map carries unregistered protections: ${diag.extraProtections.join(",")}`,
+		diag.extraProtections,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_DUPLICATE_MAPPING",
+		`required protection mapped more than once: ${diag.duplicateMappings.join(",")}`,
+		diag.duplicateMappings,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY",
+		`required proof families not owned by any production protection: ${diag.missingProofFamilies.join(",")}`,
+		diag.missingProofFamilies,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_DUPLICATE_FAMILY_OWNER",
+		`required proof family owned by more than one protection: ${diag.duplicatedFamilyOwners.join(",")}`,
+		diag.duplicatedFamilyOwners,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_ILLEGAL_DISPOSITION",
+		`impermissible production disposition: ${diag.illegalDispositions.join(",")}`,
+		diag.illegalDispositions,
+	)
+	reject(
+		"AA01_PRODUCTION_MUTATION_ROSTER",
+		`disposition map names unregistered production variants: ${diag.foreignVariants.join(",")}`,
+		diag.foreignVariants,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_WRONG_FAMILY_OWNERSHIP",
+		`variant/family ownership inconsistent with the required contract: ${diag.wrongFamilyOwnership.join(",")}`,
+		diag.wrongFamilyOwnership,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_DUPLICATE_VARIANT_OWNER",
+		`registered production variant owned by more than one protection: ${diag.duplicateVariantOwnership.join(",")}`,
+		diag.duplicateVariantOwnership,
+	)
+	reject(
+		"AA01_REQUIRED_COVERAGE_MISSING_VARIANT",
+		`registered production variant not owned by any disposition: ${diag.missingVariants.join(",")}`,
+		diag.missingVariants,
+	)
+	reject("AA01_REQUIRED_COVERAGE_MISSING_ROW", `required correspondence rows absent: ${diag.missingRows.join(",")}`, diag.missingRows)
+	reject("AA01_REQUIRED_COVERAGE_EXTRA_ROW", `registered correspondence carries unrequired rows: ${diag.extraRows.join(",")}`, diag.extraRows)
+	reject("AA01_REQUIRED_COVERAGE_MISSING_CONTROL", `required controls absent: ${diag.missingControls.join(",")}`, diag.missingControls)
+	reject("AA01_REQUIRED_COVERAGE_EXTRA_CONTROL", `registered controls carry unrequired controls: ${diag.extraControls.join(",")}`, diag.extraControls)
+	reject(
+		"AA01_REQUIRED_COVERAGE_MISSING_SUBPROPERTY",
+		`required scope subproperties not carried by a registered row: ${diag.missingSubproperties.join(",")}`,
+		diag.missingSubproperties,
+	)
+	return diag
+}
+
+export interface Aa01NonMutantValidationResult {
+	readonly records: readonly Aa01NonMutantAcceptedRecord[]
+	readonly families: readonly string[]
+	readonly runId: string
+	readonly subjectHead: string
+	readonly subjectTree: string
+	readonly receiptSha256: string
+	readonly detailSha256: string
+}
+
+const AA01_NON_MUTANT_RECEIPT_KEYS: ReadonlySet<string> = new Set([
+	"AA01C3C4C1_NON_MUTANT_RECORDS",
+	"AA01C3C4C1_NON_MUTANT_GATE",
+	"AA01C3C4C1_NON_MUTANT_GATE_SHA256",
+	"AA01C3C4C1_NON_MUTANT_REGISTRY_SHA256",
+	"AA01C3C4C1_NON_MUTANT_MODEL_SHA256",
+	"AA01C3C4C1_NON_MUTANT_RUN_ID",
+	"AA01C3C4C1_NON_MUTANT_SUBJECT_HEAD",
+	"AA01C3C4C1_NON_MUTANT_SUBJECT_TREE",
+	"AA01C3C4C1_NON_MUTANT_PROTECTIONS",
+	"AA01C3C4C1_NON_MUTANT_FAMILIES",
+	"AA01C3C4C1_NON_MUTANT_DETAIL",
+	"AA01C3C4C1_NON_MUTANT_DETAIL_SHA256",
+])
+
+const AA01_NON_MUTANT_PRODUCER =
+	"tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.produce.ts"
+const AA01_NON_MUTANT_REGISTRY =
+	"tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.ts"
+const AA01_NON_MUTANT_HISTORIC_RUN_IDS: ReadonlySet<string> = new Set([
+	"rp08run1",
+	"c2run1",
+	"c1run3",
+	"18fb202a8325de3f",
+	"rp13run1",
+])
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — CANONICAL NON-MUTANT RECORD
+ * VALIDATOR.
+ *
+ * Fail-closed acceptance of the three registered non-mutant protection records.
+ * Every fact is re-derived from the RAW bytes on disk (receipt, detail, raw
+ * Vitest reports, raw logs, event/effect artifacts) and from the COMMITTED
+ * source digests; a caller-supplied enum, prose or JSON boolean is never proof.
+ * Absence at final adjudication is a rejection (`AA01_NON_MUTANT_MISSING`).
+ */
+export function validateAa01NonMutantRecords(
+	outDir: string,
+	expectedSubject?: { readonly head: string; readonly tree: string },
+): Aa01NonMutantValidationResult {
+	const receiptPath = join(outDir, "non-mutant-receipt.txt")
+	const detailPath = join(outDir, "non-mutant-detail.txt")
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("AA01_NON_MUTANT_MISSING", `non-mutant receipt is absent at ${receiptPath}`)
+	}
+	if (!existsSync(detailPath)) {
+		throw new GateFailure("AA01_NON_MUTANT_MISSING", `non-mutant detail is absent at ${detailPath}`)
+	}
+	const receiptText = readFileSync(receiptPath, "utf8")
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(receiptText)
+	} catch (error) {
+		throw new GateFailure("AA01_NON_MUTANT_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	for (const key of map.keys()) {
+		if (!AA01_NON_MUTANT_RECEIPT_KEYS.has(key)) {
+			throw new GateFailure("AA01_NON_MUTANT_RECEIPT", `non-mutant receipt carries an unexpected key '${key}'`)
+		}
+	}
+	for (const key of AA01_NON_MUTANT_RECEIPT_KEYS) {
+		if (!map.has(key)) throw new GateFailure("AA01_NON_MUTANT_RECEIPT", `non-mutant receipt lacks required key '${key}'`)
+	}
+	const req = (key: string, want: string): void => {
+		const got = map.get(key)
+		if (got !== want) throw new GateFailure("AA01_NON_MUTANT_RECEIPT", `${key}=${String(got)} != required ${want}`)
+	}
+	req("AA01C3C4C1_NON_MUTANT_RECORDS", "PASS")
+	req("AA01C3C4C1_NON_MUTANT_GATE", AA01_NON_MUTANT_PRODUCER)
+	req("AA01C3C4C1_NON_MUTANT_GATE_SHA256", sha256(read(join(ROOT, AA01_NON_MUTANT_PRODUCER))))
+	req("AA01C3C4C1_NON_MUTANT_REGISTRY_SHA256", sha256(read(join(ROOT, AA01_NON_MUTANT_REGISTRY))))
+	req("AA01C3C4C1_NON_MUTANT_MODEL_SHA256", sha256(read(join(ROOT, AA01C3C4C1_FROZEN_MODEL_PATH))))
+	if (sha256(read(join(ROOT, AA01C3C4C1_FROZEN_MODEL_PATH))) !== AA01C3C4C1_FROZEN_MODEL_SHA256) {
+		throw new GateFailure("AA01_NON_MUTANT_RECEIPT", "frozen model digest is not the required contract digest")
+	}
+	req(
+		"AA01C3C4C1_NON_MUTANT_PROTECTIONS",
+		AA01C3C4C1_NON_MUTANT_PROTECTIONS.map((s) => s.protection).join(","),
+	)
+	req(
+		"AA01C3C4C1_NON_MUTANT_FAMILIES",
+		AA01C3C4C1_NON_MUTANT_PROTECTIONS.flatMap((s) => [...s.proofFamilies]).join(","),
+	)
+	req("AA01C3C4C1_NON_MUTANT_DETAIL", "non-mutant-detail.txt")
+	const runId = map.get("AA01C3C4C1_NON_MUTANT_RUN_ID") ?? ""
+	if (!/^[A-Za-z0-9._-]+$/.test(runId) || runId === "." || runId === "..") {
+		throw new GateFailure("AA01_NON_MUTANT_RECEIPT", `non-mutant RUN_ID is unsafe: ${runId}`)
+	}
+	if (AA01_NON_MUTANT_HISTORIC_RUN_IDS.has(runId)) {
+		throw new GateFailure("AA01_NON_MUTANT_RECEIPT", `predecessor run id ${runId} may not be relabelled as a fresh run`)
+	}
+	const subjectHead = vtk08ValidateSubjectIdentity(map.get("AA01C3C4C1_NON_MUTANT_SUBJECT_HEAD") ?? "", "non-mutant HEAD")
+	const subjectTree = vtk08ValidateSubjectIdentity(map.get("AA01C3C4C1_NON_MUTANT_SUBJECT_TREE") ?? "", "non-mutant TREE")
+	if (expectedSubject !== undefined) {
+		if (subjectHead !== expectedSubject.head) {
+			throw new GateFailure("AA01_SUBJECT_MISMATCH", `non-mutant HEAD ${subjectHead} != qualification subject ${expectedSubject.head}`)
+		}
+		if (subjectTree !== expectedSubject.tree) {
+			throw new GateFailure("AA01_SUBJECT_MISMATCH", `non-mutant TREE ${subjectTree} != qualification subject ${expectedSubject.tree}`)
+		}
+	}
+	const detailBytes = readFileSync(detailPath)
+	const detailSha = createHash("sha256").update(detailBytes).digest("hex")
+	if (detailSha !== map.get("AA01C3C4C1_NON_MUTANT_DETAIL_SHA256")) {
+		throw new GateFailure("AA01_NON_MUTANT_DETAIL", "non-mutant detail digest does not match the receipt")
+	}
+	return aa01ValidateNonMutantDetail({
+		outDir,
+		detailText: detailBytes.toString("utf8"),
+		runId,
+		subjectHead,
+		subjectTree,
+		receiptSha256: sha256(receiptText),
+		detailSha256: detailSha,
+	})
+}
+
+interface Aa01NonMutantDetailInput {
+	readonly outDir: string
+	readonly detailText: string
+	readonly runId: string
+	readonly subjectHead: string
+	readonly subjectTree: string
+	readonly receiptSha256: string
+	readonly detailSha256: string
+}
+
+function aa01NonMutantDetailFail(message: string): never {
+	throw new GateFailure("AA01_NON_MUTANT_DETAIL", message)
+}
+
+function aa01ValidateNonMutantDetail(input: Aa01NonMutantDetailInput): Aa01NonMutantValidationResult {
+	const { outDir, detailText, runId, subjectHead, subjectTree } = input
+	const lines = detailText.split("\n").filter((l) => l.length > 0)
+	const protections = new Map<
+		string,
+		{
+			disposition: string
+			families: string
+			record: Map<string, string>
+			cases: Map<string, string>
+			sources: Map<string, string>
+		}
+	>()
+	const artifacts = new Map<string, { file: string; sha: string }>()
+	let runRows = 0
+	let headRows = 0
+	let treeRows = 0
+	let gateRows = 0
+	for (const line of lines) {
+		if (line.startsWith("RUN=")) {
+			runRows++
+			if (line.slice(4) !== runId) aa01NonMutantDetailFail("detail RUN does not equal the receipt run id")
+			continue
+		}
+		if (line.startsWith("SUBJECT_HEAD=")) {
+			headRows++
+			if (line.slice(13) !== subjectHead) aa01NonMutantDetailFail("detail SUBJECT_HEAD does not equal the receipt subject")
+			continue
+		}
+		if (line.startsWith("SUBJECT_TREE=")) {
+			treeRows++
+			if (line.slice(13) !== subjectTree) aa01NonMutantDetailFail("detail SUBJECT_TREE does not equal the receipt subject")
+			continue
+		}
+		if (line.startsWith("GATE=")) {
+			gateRows++
+			if (line.slice(5) !== AA01_NON_MUTANT_PRODUCER) aa01NonMutantDetailFail("detail GATE is not the registered producer")
+			continue
+		}
+		const prot = /^PROTECTION (\S+) DISPOSITION=(\S+) FAMILIES=(.*)$/.exec(line)
+		if (prot !== null) {
+			const id = prot[1]!
+			if (protections.has(id)) aa01NonMutantDetailFail(`duplicate PROTECTION ${id}`)
+			protections.set(id, { disposition: prot[2]!, families: prot[3]!, record: new Map(), cases: new Map(), sources: new Map() })
+			continue
+		}
+		const rec = /^RECORD (\S+) (.*)$/.exec(line)
+		if (rec !== null) {
+			const row = protections.get(rec[1]!)
+			if (row === undefined) aa01NonMutantDetailFail(`RECORD row for unknown PROTECTION ${rec[1]}`)
+			for (const part of rec[2]!.split(" ")) {
+				const eq = part.indexOf("=")
+				if (eq <= 0) aa01NonMutantDetailFail("malformed RECORD field")
+				if (row.record.has(part.slice(0, eq))) aa01NonMutantDetailFail(`duplicate RECORD field for ${rec[1]}`)
+				row.record.set(part.slice(0, eq), part.slice(eq + 1))
+			}
+			continue
+		}
+		const caseRow = /^CASE (\S+) id=(\S+) status=(\S+)$/.exec(line)
+		if (caseRow !== null) {
+			const row = protections.get(caseRow[1]!)
+			if (row === undefined) aa01NonMutantDetailFail(`CASE row for unknown PROTECTION ${caseRow[1]}`)
+			if (row.cases.has(caseRow[2]!)) aa01NonMutantDetailFail(`duplicate CASE ${caseRow[2]}`)
+			row.cases.set(caseRow[2]!, caseRow[3]!)
+			continue
+		}
+		const sourceRow = /^SOURCE (\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+		if (sourceRow !== null) {
+			const row = protections.get(sourceRow[1]!)
+			if (row === undefined) aa01NonMutantDetailFail(`SOURCE row for unknown PROTECTION ${sourceRow[1]}`)
+			if (row.sources.has(sourceRow[2]!)) aa01NonMutantDetailFail(`duplicate SOURCE ${sourceRow[2]}`)
+			row.sources.set(sourceRow[2]!, sourceRow[3]!)
+			continue
+		}
+		const artifactRow = /^ARTIFACT (\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+		if (artifactRow !== null) {
+			if (artifacts.has(artifactRow[1]!)) aa01NonMutantDetailFail(`duplicate ARTIFACT ${artifactRow[1]}`)
+			artifacts.set(artifactRow[1]!, { file: artifactRow[2]!, sha: artifactRow[3]! })
+			continue
+		}
+		aa01NonMutantDetailFail(`unrecognised non-mutant detail line: ${line.slice(0, 100)}`)
+	}
+	if (runRows !== 1 || headRows !== 1 || treeRows !== 1 || gateRows !== 1) {
+		aa01NonMutantDetailFail("detail must carry exactly one RUN / SUBJECT_HEAD / SUBJECT_TREE / GATE row")
+	}
+	const requiredProtections = AA01C3C4C1_NON_MUTANT_PROTECTIONS.map((s) => s.protection)
+	for (const id of requiredProtections) {
+		if (!protections.has(id)) aa01NonMutantDetailFail(`detail lacks PROTECTION ${id}`)
+	}
+	for (const id of protections.keys()) {
+		if (!requiredProtections.includes(id)) aa01NonMutantDetailFail(`detail carries an unregistered PROTECTION ${id}`)
+	}
+	return aa01AcceptNonMutantRecords({ input, protections, artifacts })
+}
+
+interface Aa01NonMutantAcceptInput {
+	readonly input: Aa01NonMutantDetailInput
+	readonly protections: ReadonlyMap<
+		string,
+		{
+			readonly disposition: string
+			readonly families: string
+			readonly record: ReadonlyMap<string, string>
+			readonly cases: ReadonlyMap<string, string>
+			readonly sources: ReadonlyMap<string, string>
+		}
+	>
+	readonly artifacts: ReadonlyMap<string, { readonly file: string; readonly sha: string }>
+}
+
+function aa01NonMutantReportFail(message: string): never {
+	throw new GateFailure("AA01_NON_MUTANT_REPORT", message)
+}
+
+function aa01NonMutantEventFail(message: string): never {
+	throw new GateFailure("AA01_NON_MUTANT_EFFECT", message)
+}
+
+/** Re-derive every raw-report fact from the committed binding (never count-only). */
+function aa01ValidateNonMutantReport(spec: Aa01NonMutantProtectionSpecLike, reportBytes: Buffer): void {
+	const report = parseVitestReport(reportBytes)
+	if (report === null) aa01NonMutantReportFail(`${spec.protection} raw report is unreadable`)
+	const schema = validateReportSchema(report)
+	if (!schema.ok) aa01NonMutantReportFail(`${spec.protection} raw report schema invalid: ${schema.why}`)
+	if (report.numFailedTests !== 0 || countFailed(report) !== 0) {
+		aa01NonMutantReportFail(`${spec.protection} raw report records failed tests`)
+	}
+	if (countSkipped(report) !== 0 || report.numPendingTests !== 0 || report.numTodoTests !== 0) {
+		aa01NonMutantReportFail(`${spec.protection} raw report records skipped/pending/todo tests`)
+	}
+	if (report.numTotalTests !== spec.suiteTotal) {
+		aa01NonMutantReportFail(`${spec.protection} raw report total ${report.numTotalTests} != registered ${spec.suiteTotal}`)
+	}
+	if (report.numPassedTests !== report.numTotalTests) aa01NonMutantReportFail(`${spec.protection} raw report is not all-passed`)
+	if (report.testResults.length !== 1) aa01NonMutantReportFail(`${spec.protection} raw report does not carry exactly one suite file`)
+	const file = report.testResults[0]!
+	const suiteName = file.name.replace(/\\/g, "/")
+	if (!suiteName.endsWith(`/${spec.witnessSuite}`) && suiteName !== spec.witnessSuite) {
+		aa01NonMutantReportFail(`${spec.protection} raw report suite file ${suiteName} != registered ${spec.witnessSuite}`)
+	}
+	if (file.assertionResults.length !== spec.suiteTotal) {
+		aa01NonMutantReportFail(`${spec.protection} raw report assertion count ${file.assertionResults.length} != complete counters`)
+	}
+	for (const caseId of spec.requiredCases) {
+		const hits = file.assertionResults.filter(
+			(a) => a.title.startsWith(`${caseId} `) || a.title.startsWith(`${caseId}:`) || a.title === caseId,
+		)
+		if (hits.length !== 1) aa01NonMutantReportFail(`${spec.protection} raw report required case ${caseId} appears ${hits.length} times`)
+		if (hits[0]!.status !== "passed") aa01NonMutantReportFail(`${spec.protection} raw report required case ${caseId} is not passed`)
+	}
+	const witnessText = read(join(ROOT, spec.witnessSuite))
+	for (const token of spec.requiredNamedAssertions) {
+		if (!witnessText.includes(token)) aa01NonMutantReportFail(`${spec.protection} witness lacks named assertion token ${token}`)
+	}
+}
+
+type Aa01NonMutantProtectionSpecLike = (typeof AA01C3C4C1_NON_MUTANT_PROTECTIONS)[number]
+
+/** Re-derive the RAW event/effect artifact facts for one registered protection. */
+function aa01ValidateNonMutantEvent(
+	spec: Aa01NonMutantProtectionSpecLike,
+	eventBytes: Buffer,
+	runId: string,
+	subjectHead: string,
+	subjectTree: string,
+): void {
+	let parsed: Record<string, unknown>
+	try {
+		parsed = JSON.parse(eventBytes.toString("utf8")) as Record<string, unknown>
+	} catch {
+		aa01NonMutantEventFail(`${spec.protection} event artifact is not readable JSON`)
+	}
+	const required = spec.requiredEffects ?? {}
+	const str = (v: unknown): string => (typeof v === "string" ? v : "")
+	if (spec.eventRole === "rp08-event") {
+		if (parsed.scopeId !== "RP08-PENDING-CONSERVATION") aa01NonMutantEventFail("RP-08 event artifact scope mismatch")
+		if (parsed.proofFamily !== "M08") aa01NonMutantEventFail("RP-08 event artifact proof family mismatch")
+		if (parsed.runId !== runId) aa01NonMutantEventFail("RP-08 event artifact run id does not equal the receipt run id")
+		const subj = (parsed.subject ?? {}) as Record<string, unknown>
+		if (subj.head !== subjectHead || subj.tree !== subjectTree) aa01NonMutantEventFail("RP-08 event artifact subject mismatch")
+		if (subj.trackedClean !== true) aa01NonMutantEventFail("RP-08 event artifact subject was not captured tracked-clean")
+		const cases = Array.isArray(parsed.cases) ? (parsed.cases as Array<Record<string, unknown>>) : []
+		for (const caseId of spec.requiredCases) {
+			const c = cases.find((x) => x.caseId === caseId)
+			if (c === undefined) aa01NonMutantEventFail(`RP-08 event artifact lacks case ${caseId}`)
+			if (c.verdict !== "GREEN") aa01NonMutantEventFail(`RP-08 event artifact case ${caseId} is not GREEN`)
+			const events = Array.isArray(c.events) ? (c.events as Array<Record<string, unknown>>) : []
+			if (events.length === 0) aa01NonMutantEventFail(`RP-08 event artifact case ${caseId} records no ordered events`)
+			let last = -1
+			for (const e of events) {
+				const seq = typeof e.seq === "number" ? e.seq : NaN
+				if (!Number.isFinite(seq) || seq <= last) aa01NonMutantEventFail(`RP-08 event artifact case ${caseId} seq order is not strictly increasing`)
+				last = seq
+			}
+			const counts = (c.counts ?? {}) as Record<string, unknown>
+			for (const [key, want] of Object.entries(required[caseId] ?? {})) {
+				if (counts[key] !== want) aa01NonMutantEventFail(`RP-08 event artifact case ${caseId} count ${key}=${String(counts[key])} != ${String(want)}`)
+			}
+			if (caseId === "RP08-1") {
+				const ids = (c.identities ?? {}) as Record<string, unknown>
+				const m = (ids.m ?? {}) as Record<string, unknown>
+				const a = (ids.a ?? {}) as Record<string, unknown>
+				const mId = str(m.approvalRequestId)
+				const aId = str(a.approvalRequestId)
+				if (mId.length === 0 || aId.length === 0) aa01NonMutantEventFail("RP-08 RP08-1 lacks m/a approval identity")
+				if (mId === aId) aa01NonMutantEventFail("RP-08 RP08-1 fresh A reuses M's approval identity")
+			}
+		}
+		return
+	}
+	if (spec.eventRole === "rp14-effect") {
+		if (parsed.scopeId !== "RP14-FRESH-OCCURRENCE-ADMISSIBLE") aa01NonMutantEventFail("RP-14 effect artifact scope mismatch")
+		if (parsed.proofFamily !== "M20b") aa01NonMutantEventFail("RP-14 effect artifact proof family mismatch")
+		if (parsed.runId !== runId) aa01NonMutantEventFail("RP-14 effect artifact run id does not equal the receipt run id")
+		const subj = (parsed.subject ?? {}) as Record<string, unknown>
+		if (subj.head !== subjectHead || subj.tree !== subjectTree) aa01NonMutantEventFail("RP-14 effect artifact subject mismatch")
+		const cases = Array.isArray(parsed.cases) ? (parsed.cases as Array<Record<string, unknown>>) : []
+		for (const caseId of spec.requiredCases) {
+			const c = cases.find((x) => x.caseId === caseId)
+			if (c === undefined) aa01NonMutantEventFail(`RP-14 effect artifact lacks case ${caseId}`)
+			if (c.verdict !== "GREEN") aa01NonMutantEventFail(`RP-14 effect artifact case ${caseId} is not GREEN`)
+			const effects = (c.effects ?? {}) as Record<string, unknown>
+			for (const [key, want] of Object.entries(required[caseId] ?? {})) {
+				if (effects[key] !== want) aa01NonMutantEventFail(`RP-14 effect artifact case ${caseId} effect ${key}=${String(effects[key])} != ${String(want)}`)
+			}
+		}
+		return
+	}
+	aa01ValidateNonMutantBarrier(spec, parsed, runId, subjectHead, subjectTree, required)
+}
+
+function aa01ValidateNonMutantBarrier(
+	_spec: Aa01NonMutantProtectionSpecLike,
+	parsed: Record<string, unknown>,
+	runId: string,
+	subjectHead: string,
+	subjectTree: string,
+	required: Readonly<Record<string, Readonly<Record<string, number | boolean | string>>>>,
+): void {
+	if (parsed.scope_id !== "SP-S02-BARRIER") aa01NonMutantEventFail("RP-03 barrier artifact scope mismatch")
+	if (parsed.run_id !== runId) aa01NonMutantEventFail("RP-03 barrier artifact run id does not equal the receipt run id")
+	const subj = (parsed.subject ?? {}) as Record<string, unknown>
+	if (subj.head !== subjectHead || subj.tree !== subjectTree) aa01NonMutantEventFail("RP-03 barrier artifact subject mismatch")
+	const counts = (parsed.counts ?? {}) as Record<string, unknown>
+	for (const [key, want] of Object.entries(required["SP-S02-BARRIER"] ?? {})) {
+		if (counts[key] !== want) aa01NonMutantEventFail(`RP-03 barrier artifact count ${key}=${String(counts[key])} != ${String(want)}`)
+	}
+	const observations = Array.isArray(parsed.ordered_observations)
+		? (parsed.ordered_observations as Array<Record<string, unknown>>)
+		: []
+	const before = observations.find((o) => o.stage === "barrier-before-availability-write")
+	const after = observations.find((o) => o.stage === "barrier-after-availability-write")
+	const managerEntry = observations.find((o) => o.stage === "manager-start-entry")
+	const managerOutcome = observations.find((o) => o.stage === "manager-outcome")
+	if (before === undefined || after === undefined || managerEntry === undefined || managerOutcome === undefined) {
+		aa01NonMutantEventFail("RP-03 barrier artifact lacks an ordered barrier/manager observation")
+	}
+	if (before.availability === after.availability) {
+		aa01NonMutantEventFail("RP-03 barrier artifact records no availability change across the barrier")
+	}
+	if (managerEntry.mandatorySeatbeltExecutionOnContext !== true) {
+		aa01NonMutantEventFail("RP-03 barrier artifact: the runtime-issued mandatory obligation did not reach the manager")
+	}
+	if (managerOutcome.prepares !== 0 || managerOutcome.supervisors !== 0) {
+		aa01NonMutantEventFail("RP-03 barrier artifact: automatic prepare/supervisor occurred despite unavailability")
+	}
+	if (managerOutcome.resultContainsRefusal !== true) {
+		aa01NonMutantEventFail("RP-03 barrier artifact: no seatbelt-required-but-unavailable refusal observed")
+	}
+}
+
+export interface Aa01ConcreteKillFact {
+	readonly variantId: string
+	readonly designatedCase: string
+	readonly families: readonly string[]
+}
+
+export interface Aa01ExecutedCoverage {
+	readonly ok: boolean
+	readonly creditedProtections: readonly string[]
+	readonly creditedFamilies: readonly string[]
+	readonly creditedVariants: readonly string[]
+	readonly creditedGuards: readonly string[]
+	readonly creditedExclusions: readonly string[]
+	readonly missingProtections: readonly string[]
+	readonly missingFamilies: readonly string[]
+	readonly missingVariants: readonly string[]
+	readonly recordDigest: string
+}
+
+export interface Aa01ExecutedCoverageInput {
+	readonly target: VtkAaTargetSpec
+	readonly concreteKills: readonly Aa01ConcreteKillFact[]
+	readonly nonMutantRecords: readonly Aa01NonMutantAcceptedRecord[]
+}
+
+/**
+ * ACT-C7-C2 — EXECUTED COVERAGE DERIVATION.
+ *
+ * Family/protection credit comes ONLY from accepted executed records:
+ *   * a concrete disposition is credited only when EVERY registered variant it
+ *     declares carries an accepted named-kill fact (and its registered families
+ *     match the owning protection);
+ *   * a guard/exclusion disposition is credited only through a canonically
+ *     validated non-mutant record with the exact registered protection,
+ *     disposition and families;
+ *   * an unregistered / mismatched non-mutant record is REJECTED (no generic
+ *     guard or exclusion fallback exists for any other protection).
+ */
+/**
+ * ACT-C7-C2 — CONCRETE KILL EXTRACTION FROM THE VALIDATED PRODUCTION DETAIL.
+ *
+ * A concrete disposition is credited only for a registered variant whose
+ * validated detail row records the registered designated case as a semantic
+ * KILL (VERDICT=KILLED, EXIT=1, DESIGNATED equal to the registered case) AND
+ * whose bound raw report shows that designated assertion FAILED. A missing
+ * designated concrete failure yields no fact (fail closed, never inferred).
+ */
+export function aa01AcceptedConcreteKills(outDir: string, target: VtkAaTargetSpec): Aa01ConcreteKillFact[] {
+	const detailPath = join(outDir, "production-mutants-detail.txt")
+	if (!existsSync(detailPath)) {
+		throw new GateFailure("AA01_DETAIL_INTEGRITY", "production detail absent for concrete-kill extraction")
+	}
+	const rows = new Map<string, Map<string, string>>()
+	const artifacts = new Map<string, { file: string; sha: string }>()
+	for (const line of readFileSync(detailPath, "utf8").split("\n").filter((l) => l.length > 0)) {
+		const variant = /^VARIANT ([A-Za-z0-9_-]+) ([A-Z0-9_]+)=(.*)$/.exec(line)
+		if (variant !== null) {
+			const id = variant[1]!
+			let row = rows.get(id)
+			if (row === undefined) {
+				row = new Map()
+				rows.set(id, row)
+			}
+			row.set(variant[2]!, variant[3]!)
+			continue
+		}
+		const art = /^ARTIFACT (\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+		if (art !== null) artifacts.set(art[1]!, { file: art[2]!, sha: art[3]! })
+	}
+	const specs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
+	const facts: Aa01ConcreteKillFact[] = []
+	for (const id of target.productionMutantIds) {
+		const row = rows.get(id)
+		const spec = specs.get(id)
+		if (row === undefined || spec === undefined) continue
+		if (row.get("VERDICT") !== "KILLED") continue
+		if (row.get("EXIT") !== "1") continue
+		if (row.get("DESIGNATED") !== spec.designatedCase) continue
+		if (row.get("SUITE") !== spec.suite) continue
+		if (row.get("FAMILIES") !== spec.families.join(",")) continue
+		const art = artifacts.get(`REPORT:variant-${id}-mutant`)
+		if (art === undefined) continue
+		const reportPath = join(outDir, art.file)
+		if (!existsSync(reportPath)) continue
+		const report = parseVitestReport(readFileSync(reportPath))
+		if (report === null) continue
+		const failed = report.testResults
+			.flatMap((f) => f.assertionResults)
+			.find((a) => a.title.startsWith(spec.designatedCase) && a.status === "failed")
+		if (failed === undefined) continue
+		facts.push({ variantId: id, designatedCase: spec.designatedCase, families: spec.families })
+	}
+	return facts
+}
+
+export function deriveAa01ExecutedCoverage(input: Aa01ExecutedCoverageInput): Aa01ExecutedCoverage {
+	const { concreteKills, nonMutantRecords } = input
+	const killById = new Map(concreteKills.map((k) => [k.variantId, k] as const))
+	const variantSpecs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
+	const acceptedRecordByProtection = new Map<string, Aa01NonMutantAcceptedRecord>()
+	for (const record of nonMutantRecords) {
+		const spec = aa01c3c4c1NonMutantSpec(record.protection)
+		if (spec === null) {
+			throw new GateFailure("AA01_NON_MUTANT_RECORD_ILLEGAL", `non-mutant record for unregistered protection ${record.protection}`)
+		}
+		if (record.disposition !== spec.disposition) {
+			throw new GateFailure("AA01_NON_MUTANT_RECORD_ILLEGAL", `non-mutant record ${record.protection} disposition mismatch`)
+		}
+		if (
+			aa01SetDiff(record.proofFamilies, spec.proofFamilies).length > 0 ||
+			aa01SetDiff(spec.proofFamilies, record.proofFamilies).length > 0
+		) {
+			throw new GateFailure("AA01_NON_MUTANT_RECORD_ILLEGAL", `non-mutant record ${record.protection} families mismatch`)
+		}
+		if (acceptedRecordByProtection.has(record.protection)) {
+			throw new GateFailure("AA01_NON_MUTANT_RECORD_ILLEGAL", `duplicate non-mutant record for ${record.protection}`)
+		}
+		acceptedRecordByProtection.set(record.protection, record)
+	}
+	const creditedProtections: string[] = []
+	const creditedFamilies = new Set<string>()
+	const creditedVariants: string[] = []
+	const creditedGuards: string[] = []
+	const creditedExclusions: string[] = []
+	for (const disposition of AA01C3C4C1_PRODUCTION_DISPOSITIONS) {
+		const protection = AA01C3C4C1_REQUIRED_PROTECTIONS.find((p) => p.id === disposition.protection)
+		if (protection === undefined) continue
+		if (disposition.disposition === "KILLED_CONCRETE_MUTANT") {
+			if (disposition.variants.length === 0) continue
+			let credited = true
+			for (const id of disposition.variants) {
+				const fact = killById.get(id)
+				const vs = variantSpecs.get(id)
+				if (fact === undefined || vs === undefined) {
+					credited = false
+					break
+				}
+				if (fact.designatedCase !== vs.designatedCase) {
+					credited = false
+					break
+				}
+				if (aa01SetDiff(fact.families, vs.families).length > 0 || aa01SetDiff(vs.families, fact.families).length > 0) {
+					credited = false
+					break
+				}
+				if (vs.families.some((f) => !protection.proofFamilies.includes(f))) {
+					credited = false
+					break
+				}
+			}
+			if (!credited) continue
+			creditedProtections.push(disposition.protection)
+			for (const id of disposition.variants) {
+				creditedVariants.push(id)
+				for (const f of killById.get(id)!.families) creditedFamilies.add(f)
+			}
+			continue
+		}
+		const record = acceptedRecordByProtection.get(disposition.protection)
+		if (record === undefined) continue
+		if (record.disposition !== disposition.disposition) continue
+		creditedProtections.push(disposition.protection)
+		for (const f of record.proofFamilies) creditedFamilies.add(f)
+		if (record.disposition === "VERIFIED_ACTUAL_GUARD") creditedGuards.push(disposition.protection)
+		else creditedExclusions.push(disposition.protection)
+	}
+	const requiredProtections = AA01C3C4C1_REQUIRED_PROTECTIONS.map((p) => p.id)
+	const requiredFamilies = [...AA01C3C4C1_REQUIRED_PROOF_FAMILIES]
+	const requiredVariants = AA01C3C4_PRODUCTION_VARIANTS.filter((v) => {
+		const guardedFamily = AA01C3C4C1_NON_MUTANT_PROTECTIONS.some((s) =>
+			v.families.some((f) => s.proofFamilies.includes(f)),
+		)
+		return v.families.length === 0 || !guardedFamily
+	}).map((v) => v.id)
+	const missingProtections = aa01SetDiff(requiredProtections, creditedProtections)
+	const missingFamilies = aa01SetDiff(requiredFamilies, [...creditedFamilies])
+	const missingVariants = aa01SetDiff(requiredVariants, creditedVariants)
+	const recordDigest = createHash("sha256")
+		.update(
+			JSON.stringify({
+				creditedProtections: [...creditedProtections].sort(),
+				creditedFamilies: [...creditedFamilies].sort(),
+				creditedVariants: [...creditedVariants].sort(),
+				creditedGuards: [...creditedGuards].sort(),
+				creditedExclusions: [...creditedExclusions].sort(),
+				records: nonMutantRecords.map((r) => [r.protection, r.recordDigest]),
+			}),
+		)
+		.digest("hex")
+	return {
+		ok: missingProtections.length === 0 && missingFamilies.length === 0 && missingVariants.length === 0,
+		creditedProtections,
+		creditedFamilies: [...creditedFamilies].sort(),
+		creditedVariants,
+		creditedGuards,
+		creditedExclusions,
+		missingProtections,
+		missingFamilies,
+		missingVariants,
+		recordDigest,
+	}
+}
+
+export function assertAa01ExecutedCoverage(coverage: Aa01ExecutedCoverage): void {
+	if (coverage.missingFamilies.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY",
+			`executed evidence does not cover required proof families: ${coverage.missingFamilies.join(",")}`,
+		)
+	}
+	if (coverage.missingProtections.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_MISSING_PROTECTION",
+			`executed evidence does not cover required protections: ${coverage.missingProtections.join(",")}`,
+		)
+	}
+	if (coverage.missingVariants.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_MISSING_VARIANT",
+			`executed evidence does not cover required production variants: ${coverage.missingVariants.join(",")}`,
+		)
+	}
+}
+
+function aa01AcceptNonMutantRecords(args: Aa01NonMutantAcceptInput): Aa01NonMutantValidationResult {
+	const { input, protections, artifacts } = args
+	const { outDir, runId, subjectHead, subjectTree } = input
+	const records: Aa01NonMutantAcceptedRecord[] = []
+	for (const spec of AA01C3C4C1_NON_MUTANT_PROTECTIONS) {
+		const row = protections.get(spec.protection)!
+		if (row.disposition !== spec.disposition) aa01NonMutantDetailFail(`PROTECTION ${spec.protection} disposition mismatch`)
+		if (row.families !== spec.proofFamilies.join(",")) aa01NonMutantDetailFail(`PROTECTION ${spec.protection} families mismatch`)
+		const expectRecord: Record<string, string> = {
+			SUITE: spec.witnessSuite,
+			CONFIG: spec.suiteConfig,
+			SUITE_SHA256: sha256(read(join(ROOT, spec.witnessSuite))),
+			CONFIG_SHA256: sha256(read(join(ROOT, spec.suiteConfig))),
+			TOTAL: String(spec.suiteTotal),
+		}
+		for (const [k, v] of Object.entries(expectRecord)) {
+			if (row.record.get(k) !== v) aa01NonMutantDetailFail(`RECORD ${spec.protection} ${k} does not equal the committed binding`)
+		}
+		if (row.record.size !== Object.keys(expectRecord).length) aa01NonMutantDetailFail(`RECORD ${spec.protection} carries unexpected fields`)
+		if (row.cases.size !== spec.requiredCases.length) aa01NonMutantDetailFail(`PROTECTION ${spec.protection} CASE roster size mismatch`)
+		for (const caseId of spec.requiredCases) {
+			if (row.cases.get(caseId) !== "passed") aa01NonMutantDetailFail(`PROTECTION ${spec.protection} case ${caseId} is not passed`)
+		}
+		if (row.sources.size !== spec.governingSources.length) {
+			aa01NonMutantDetailFail(`PROTECTION ${spec.protection} governing SOURCE roster size mismatch`)
+		}
+		const sourceDigests: { file: string; sha256: string }[] = []
+		for (const src of spec.governingSources) {
+			const got = row.sources.get(src.file)
+			const actual = sha256(read(join(ROOT, src.file)))
+			if (got !== actual) aa01NonMutantDetailFail(`SOURCE ${spec.protection} ${src.file} digest does not equal current committed bytes`)
+			sourceDigests.push({ file: src.file, sha256: actual })
+		}
+		const report = artifacts.get(`REPORT:${spec.protection}`)
+		const log = artifacts.get(`LOG:${spec.protection}`)
+		const event = artifacts.get(`EVENT:${spec.protection}`)
+		if (report === undefined || log === undefined || event === undefined) {
+			aa01NonMutantDetailFail(`PROTECTION ${spec.protection} lacks REPORT/LOG/EVENT artifact rows`)
+		}
+		for (const [alias, art] of [
+			[`REPORT:${spec.protection}`, report],
+			[`LOG:${spec.protection}`, log],
+			[`EVENT:${spec.protection}`, event],
+		] as const) {
+			const p = join(outDir, art.file)
+			if (!existsSync(p)) throw new GateFailure("AA01_NON_MUTANT_DETAIL", `artifact ${alias} file is absent from the run directory`)
+			const actual = sha256(readFileSync(p))
+			if (actual !== art.sha) throw new GateFailure("AA01_NON_MUTANT_DETAIL", `artifact ${alias} digest does not match the actual bytes`)
+		}
+		const reportBytes = readFileSync(join(outDir, report.file))
+		const parse = parseVitestReport(reportBytes)
+		if (parse === null) throw new GateFailure("AA01_NON_MUTANT_REPORT", `${spec.protection} raw report is not a Vitest JSON report`)
+		aa01ValidateNonMutantReport(spec, reportBytes)
+		const eventBytes = readFileSync(join(outDir, event.file))
+		aa01ValidateNonMutantEvent(spec, eventBytes, runId, subjectHead, subjectTree)
+		const recordDigest = createHash("sha256")
+			.update(
+				JSON.stringify({
+					protection: spec.protection,
+					disposition: spec.disposition,
+					families: spec.proofFamilies,
+					witness: expectRecord.SUITE_SHA256,
+					config: expectRecord.CONFIG_SHA256,
+					sources: sourceDigests,
+					report: report.sha,
+					log: log.sha,
+					event: event.sha,
+					runId,
+					subjectHead,
+					subjectTree,
+				}),
+			)
+			.digest("hex")
+		records.push({
+			protection: spec.protection,
+			disposition: spec.disposition,
+			proofFamilies: spec.proofFamilies,
+			witnessSha256: expectRecord.SUITE_SHA256!,
+			configSha256: expectRecord.CONFIG_SHA256!,
+			governingSourceDigests: sourceDigests,
+			rawReportSha256: report.sha,
+			rawLogSha256: log.sha,
+			eventArtifactSha256: event.sha,
+			runId,
+			subjectHead,
+			subjectTree,
+			recordDigest,
+		})
+	}
+	for (const alias of artifacts.keys()) {
+		const known = AA01C3C4C1_NON_MUTANT_PROTECTIONS.flatMap((s) => [
+			`REPORT:${s.protection}`,
+			`LOG:${s.protection}`,
+			`EVENT:${s.protection}`,
+		])
+		if (!known.includes(alias)) throw new GateFailure("AA01_NON_MUTANT_DETAIL", `detail carries an unexpected ARTIFACT ${alias}`)
+	}
+	return {
+		records,
+		families: [...new Set(records.flatMap((r) => [...r.proofFamilies]))],
+		runId,
+		subjectHead,
+		subjectTree,
+		receiptSha256: input.receiptSha256,
+		detailSha256: input.detailSha256,
+	}
+}
+
 export function checkAa01RequiredLayers(target: VtkAaTargetSpec): void {
 	for (const requiredId of target.requiredExternalGateIds) {
 		const matches = target.externalGates.filter((g) => g.gateId === requiredId)
@@ -7293,9 +8290,12 @@ export function checkAa01RequiredLayers(target: VtkAaTargetSpec): void {
 			throw new GateFailure("AA01_PRODUCTION_MUTATION_ROSTER", `production mutant ${id} has no declarative spec`)
 		}
 	}
-	// P0-Q1: independent required-coverage guard. The required obligation set is
-	// frozen in the requirements contract, NEVER derived from the producer roster.
-	assertAa01RequiredCoverage(target)
+	// P0-Q1 (ACT-C7-C2): STRUCTURAL PREFLIGHT ONLY. It validates the exact
+	// contract, registrations, variant/family ownership and permissible
+	// dispositions; it does NOT credit coverage from the roster/dispositions
+	// alone. Executed coverage is derived from accepted executed records at final
+	// adjudication (`deriveAa01ExecutedCoverage`).
+	assertAa01StructuralCoverage(target)
 }
 
 export type Aa01GateRunner = (gate: VtkAaExternalGateSpec, outDir: string) => ToolResponse
@@ -8229,6 +9229,7 @@ function qualifyAa01Target(runDir: string, work: string, adversarial: boolean): 
 	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `AA01_BIND ${p}=${s}`)
 	const gateLines: string[] = []
 	const gateIds: string[] = []
+	let productionOutDir: string | undefined
 	for (const gate of target.externalGates) {
 		const gateOut = join(runDir, gate.gateId)
 		mkdirSync(gateOut, { recursive: true })
@@ -8241,10 +9242,35 @@ function qualifyAa01Target(runDir: string, work: string, adversarial: boolean): 
 			`AA01_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
 			`AA01_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
 		)
+		if (gate.gateId === "production-mutation") productionOutDir = executed.outDir
 		fmt(`  PASS  [AA01_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
 	}
 	assertAa01IdentityUnchanged(beforeIdentity, aa01IdentitySnapshot(target), "canonical AA layers")
 	assertVtk08SubjectUnchanged(subject, "canonical AA closure")
+	// ACT-C7-C2 — FINAL ADJUDICATION: executed coverage from ACCEPTED records only.
+	// Absence of the non-mutant receipts at adjudication is FAIL-CLOSED (never a
+	// preflight failure): the production-mutation layer must carry the canonically
+	// validated guard/exclusion records and the validated concrete-kill detail.
+	if (productionOutDir === undefined) {
+		throw new GateFailure("AA01_REQUIRED_COVERAGE_MISSING_PROTECTION", "production-mutation layer produced no accepted evidence")
+	}
+	const nonMutantDir = join(productionOutDir, "non-mutant")
+	const nonMutant = validateAa01NonMutantRecords(existsSync(nonMutantDir) ? nonMutantDir : productionOutDir, subject)
+	const concreteKills = aa01AcceptedConcreteKills(productionOutDir, target)
+	const coverage = deriveAa01ExecutedCoverage({ target, concreteKills, nonMutantRecords: nonMutant.records })
+	assertAa01ExecutedCoverage(coverage)
+	fmt(
+		`  PASS  [AA01_EXECUTED_COVERAGE] protections=${coverage.creditedProtections.length}/${AA01C3C4C1_REQUIRED_PROTECTIONS.length} families=${coverage.creditedFamilies.length}/${AA01C3C4C1_REQUIRED_PROOF_FAMILIES.length} variants=${coverage.creditedVariants.length}`,
+	)
+	gateLines.push(
+		`AA01_EXECUTED_COVERAGE_PROTECTIONS=${coverage.creditedProtections.join(",")}`,
+		`AA01_EXECUTED_COVERAGE_FAMILIES=${coverage.creditedFamilies.join(",")}`,
+		`AA01_EXECUTED_COVERAGE_VARIANTS=${coverage.creditedVariants.join(",")}`,
+		`AA01_EXECUTED_COVERAGE_GUARDS=${coverage.creditedGuards.join(",")}`,
+		`AA01_EXECUTED_COVERAGE_EXCLUSIONS=${coverage.creditedExclusions.join(",")}`,
+		`AA01_EXECUTED_COVERAGE_RECORD_DIGEST=${coverage.recordDigest}`,
+		`AA01_NON_MUTANT_RECORD_DIGESTS=${nonMutant.records.map((r) => `${r.protection}:${r.recordDigest}`).join(",")}`,
+	)
 	const controlLines = adversarial ? runAa01AdversarialControls(target, work, subject) : []
 	for (const c of controlLines) fmt(`  PASS  [AA01_ADVERSARIAL] ${c}`)
 	return {
