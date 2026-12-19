@@ -1,0 +1,6 @@
+ACT-CLINEMM-HAA-02-02 — repository hygiene gate (subject 01f650fda)
+
+$ bun run verify:repository-hygiene
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 21238 tracked paths, 0 ephemeral root fixtures
+EXIT=0

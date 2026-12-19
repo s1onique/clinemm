@@ -1,0 +1,18 @@
+ACT-CLINEMM-HAA-02-02 — entry custody
+
+workspace_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+entry_head=a9e8d6e88ba6a6e122113d5cf846c84134beb520
+entry_tree=e57f754c4d7dd90c10b74b02ed596051f2542cf2
+worktrees=1
+stash_refs=0
+status_short:
+?? .factory/evidence/ACT-CLINEMM-HAA-02-02-PERSISTED-TRANSCRIPT-READBACK-CORRESPONDENCE/
+?? apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts
+parent_manifest:
+./raw/04-extension-typecheck.txt: OK
+./source-index.json: OK
+./subjects.json: OK
+12
+parent_anchor_7867294ae_ancestor=yes

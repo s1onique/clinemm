@@ -1,0 +1,14 @@
+ACT-CLINEMM-HAA-02-02 — custody at evidence sealing (post test-only commit)
+
+entry_head=a9e8d6e88ba6a6e122113d5cf846c84134beb520
+entry_tree=e57f754c4d7dd90c10b74b02ed596051f2542cf2
+subject_head=01f650fda708ad0ff25940f4fcda8112f8615e56
+subject_tree=6dc3527f26ba2c1959756083fecd1bf429e81f46
+subject_commit=ACT-CLINEMM-HAA-02-02: qualify persisted transcript readback
+changed_paths_in_subject:
+ ...sted-transcript-readback-correspondence.test.ts | 555 +++++++++++++++++++++
+ 1 file changed, 555 insertions(+)
+status_short:
+?? .factory/evidence/ACT-CLINEMM-HAA-02-02-PERSISTED-TRANSCRIPT-READBACK-CORRESPONDENCE/
+parent_manifest_ok_count:
+12

@@ -1,0 +1,13 @@
+cf7b30112b746d7710dd0009ccba7f8cfefc4df96b2ce8d0957facaacebfdf28  ./admission.md
+f5139bd130856a5d85deca7afc5e39386338d3281642f9323569f3607abffa21  ./conclusion.md
+ec5d66e2e8630aff7eb28ac87ed0434beb3ab3caaad31f72e1795f4d62132b3f  ./qualification.json
+21ee3dc978ababf57e5be434b355616eba663eed1eb7358408db64495c3714e9  ./raw/00-custody.txt
+6ed564ac95e066e8444588bf4101ee7bd0a9694d0b97968214147a23da820037  ./raw/00-entry-custody.txt
+e320423fd60a41e5580b27067eb343299e5804d9cf45d38f695d15dd1884d5be  ./raw/01-sdk-artifact-freshness.json
+2319fdc87e4950945801368d88b8e6d5e6162e36716f9319f9fd917759c68ed6  ./raw/01-sdk-artifact-freshness.txt
+39e4ee7225becc70dbe72b0f79cf753e61d775305991e8f0507010c860103fbd  ./raw/03-incumbent-regression.json
+19711b92c4ab5c910ac9a70e68274109bccaa2272d9a252ae6cd4a2403de3497  ./raw/03-incumbent-regression.txt
+21605e1564997f863d2e83e44116c060883dd2afe5da9f1971919fd9da46e836  ./raw/04-repository-hygiene.txt
+8044b2f0e410f7af468a286bb6f400040f272c9a693f1f6da7f7d5a0bbe59b84  ./raw/05-extension-typecheck.txt
+f7e15ddce26ebe1a0b16432f5721f07e8bc96ff54afb295e52e3cf606053a085  ./seam-map.md
+65cfef4186db926ce75debc9a084768bd3354910d7c91a39834c5f22ad43f556  ./witness-matrix.json

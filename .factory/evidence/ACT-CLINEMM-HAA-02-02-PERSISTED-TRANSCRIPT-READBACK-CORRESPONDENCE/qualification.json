@@ -1,0 +1,103 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-02",
+  "act_slug": "PERSISTED-TRANSCRIPT-READBACK-CORRESPONDENCE",
+  "epic": "HAA-02",
+  "parent": "ACT-CLINEMM-HAA-02-01",
+  "disposition": "D1 HAA02_02_PERSISTED_TRANSCRIPT_READBACK_SOURCE_QUALIFIED",
+  "evidence_class": "REAL_PRODUCTION_SEAM with SYNTHETIC_REAL persisted data in a disposable test-created directory; WRITER_READER_ROUNDTRIP for the tested fixtures",
+  "storage_evidence_class": "WRITER_READER_ROUNDTRIP",
+  "entry": {
+    "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "entry_head": "a9e8d6e88ba6a6e122113d5cf846c84134beb520",
+    "entry_tree": "e57f754c4d7dd90c10b74b02ed596051f2542cf2",
+    "worktrees": 1,
+    "stash_refs": 0,
+    "tracked_clean_at_entry": true,
+    "git_operation": "none (benign AUTO_MERGE equal to entry tree)",
+    "predecessor_root": ".factory/evidence/ACT-CLINEMM-HAA-02-01-DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON/",
+    "predecessor_manifest": "12/12 OK",
+    "predecessor_mutation": "NONE"
+  },
+  "subject": {
+    "subject_commit_message": "ACT-CLINEMM-HAA-02-02: qualify persisted transcript readback",
+    "subject_head": "01f650fda708ad0ff25940f4fcda8112f8615e56",
+    "subject_tree": "6dc3527f26ba2c1959756083fecd1bf429e81f46",
+    "subject_delta": "test-only file apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts"
+  },
+  "selected_storage_writer": "FileSessionService(isolatedSessionsDir) — createRootSessionWithArtifacts + persistSessionMessages (production writer, exercised)",
+  "selected_storage_reader": "LocalRuntimeHost({distinctId, sessionService}).getSession / readSessionMessages → getRow → readPersistedMessagesFile (storage-backed, exercised)",
+  "selected_history_and_projection": "SdkTaskHistory.getClineMessages / getSessionStatus → host.readMessages → sdkMessagesToClineMessages",
+  "sdk_artifact_freshness": {
+    "gate": "factory/scripts/run-sdk-qualified-witness.ts (SDK-AFV-01)",
+    "outcome": "FRESH_AFTER_REBUILD",
+    "closure_order": ["@cline/shared", "@cline/llms", "@cline/agents"],
+    "resolved_artifacts": {
+      "@cline/core": "source-direct via apps/vscode/src/test/cline-core-vitest-stub.ts (real sdk/packages/core/src); core dist not consumed",
+      "@cline/shared": "compiled dist sdk/packages/shared/dist/index.js",
+      "@cline/llms": "compiled dist sdk/packages/llms/dist/index.js",
+      "@cline/agents": "compiled dist sdk/packages/agents/dist/index.js"
+    },
+    "build_exit": 0,
+    "post_run_reverification_mismatch": null,
+    "receipts": ["raw/01-sdk-artifact-freshness.txt", "raw/01-sdk-artifact-freshness.json"]
+  },
+  "new_test_execution": {
+    "working_directory": "apps/vscode",
+    "command": "bun factory/scripts/run-sdk-qualified-witness.ts --test src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts --expect-passed 9",
+    "test_file": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts",
+    "vitest_version": "4.1.10",
+    "config": "apps/vscode/vitest.config.ts",
+    "passed": 9,
+    "failed": 0,
+    "exit": 0,
+    "receipts": ["raw/01-sdk-artifact-freshness.txt", "raw/01-sdk-artifact-freshness.json"]
+  },
+  "incumbent_regression": {
+    "tests": ["apps/vscode/src/sdk/sdk-task-history.test.ts", "apps/vscode/src/sdk/message-translator.test.ts"],
+    "passed": 232,
+    "failed": 0,
+    "exit": 0,
+    "receipts": ["raw/03-incumbent-regression.txt", "raw/03-incumbent-regression.json"]
+  },
+  "gates": {
+    "sdk_artifact_freshness": "FRESH_AFTER_REBUILD exit 0 (raw/01)",
+    "new_witness_suite": "PASS 9/9 exit 0 (raw/01)",
+    "incumbent_history_translator_regression": "PASS 232/232 exit 0 (raw/03)",
+    "repository_hygiene": "PASS 21238 tracked paths, 0 ephemeral root fixtures, exit 0 (raw/04)",
+    "extension_typecheck": "EXIT 0 (raw/05)",
+    "formal_verification_execution": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "restart_or_crash_durability": "NOT_QUALIFIED"
+  },
+  "matrix_summary": {
+    "R1_MATCHED_COMPLETED": "PASS — attributable result in say:command row (echo alpha / Output: / ALPHA-OBSERVED); status completed",
+    "R2_MATCHED_NONCOMPLETED": "PASS — identical rows; status running",
+    "R3_MISSING_RESULT_NONCOMPLETED": "PASS — say:command text exactly 'echo delta' (no Output:, no error row); status running",
+    "R4_MISSING_RESULT_COMPLETED": "PASS — accepted by production writer and reader; identical rows to R3; status completed; completion observable only via getSessionStatus (no status-dependent row marker)",
+    "R5_OCCURRENCE_AND_ERROR_CORRELATION": "PASS — two commands with self-contained outputs, one say:tool row, one say:error row text GAMMA-DENIED; row category order task,command,command,tool,error,completion_result",
+    "ADDITIONAL_STATUS_SCOPE": "failed, cancelled, idle, pending with same matched call/result: status echoed, result preserved"
+  },
+  "session_completion_correspondence": "Status is persisted and read back via getSessionStatus (completed/running/failed/cancelled/idle/pending all observed). The projection carries no status-gated completion marker in this source: finalTurnCompleted gates only endFinalTurn whose done/completed branch emits no rows; the trailing ask:completion_result row is emitted whenever !wasErrorSeen(), independent of status and result presence. Parent P1 correction confirmed (no defect declared).",
+  "occurrence_result_correspondence": "Persisted tool_use.id <-> tool_result.tool_use_id linkage is written and read back verbatim. Projection preserves tool input text and result payload text in one row (run_commands) and error as text (say:error row or inline Error:). Projection loses toolCallId/tool_use_id and structured is_error.",
+  "haa01_i3_closure": "readback-only (WRITER_READER_ROUNDTRIP on tested fixtures); NOT end-to-end",
+  "external_effect_status": "NOT_ESTABLISHED",
+  "retry_authority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+  "durable_admission": "NOT_ESTABLISHED",
+  "restart_or_crash_durability": "NOT_QUALIFIED",
+  "production_delta": "NONE",
+  "formal_verification_execution": "NOT_EXECUTED",
+  "live_qualification": "NOT_EXECUTED",
+  "push": "NOT_PERFORMED",
+  "manifest": "SHA256SUMS (sorted, relative ./ paths, all regular files except itself)",
+  "final_identity": "recorded externally after the final evidence commit (no self-referential hash embedded)",
+  "limitations": [
+    "No live runtime producer -> writer handoff; producer->writer correspondence NOT_ESTABLISHED.",
+    "No process-restart or crash durability claim.",
+    "Missing result means unobserved at this boundary, not absence of effect.",
+    "Per-effect status and retry authority not established.",
+    "Projection does not carry toolCallId or structured is_error; not a defect, documented representation limit.",
+    "Statuses outside {completed, running, failed, cancelled, idle, pending} not executed."
+  ]
+}

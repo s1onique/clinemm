@@ -1,0 +1,152 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-02",
+  "entry_head": "a9e8d6e88ba6a6e122113d5cf846c84134beb520",
+  "entry_tree": "e57f754c4d7dd90c10b74b02ed596051f2542cf2",
+  "subject_head": "01f650fda708ad0ff25940f4fcda8112f8615e56",
+  "subject_tree": "6dc3527f26ba2c1959756083fecd1bf429e81f46",
+  "test_file": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts",
+  "test_count": 9,
+  "evidence_class": "REAL_PRODUCTION_SEAM with SYNTHETIC_REAL persisted data in a disposable test-created directory; WRITER_READER_ROUNDTRIP for the tested fixtures (production writer produced the persisted bytes, production reader read them back).",
+  "writer": "FileSessionService(isolatedSessionsDir): createRootSessionWithArtifacts + persistSessionMessages",
+  "reader": "LocalRuntimeHost({distinctId, sessionService}).getSession / readSessionMessages (persisted row -> messagesPath -> readPersistedMessagesFile)",
+  "consumer_projection": "SdkTaskHistory.getClineMessages / getSessionStatus -> host.readMessages -> sdkMessagesToClineMessages",
+  "projection_representation_losses": [
+    "ClineMessage has no toolCallId/tool_use_id field; occurrence identity survives only as row ordering plus the tool input text embedded in the row text.",
+    "is_error is not preserved as a structured boolean; for generic tools it becomes a separate say:\"error\" row whose text is the result text, and for run_commands it is embedded as 'Error: <text>' in the output section.",
+    "Session status is NOT projected onto rows; it is observable only via SdkTaskHistory.getSessionStatus (and internally via finalTurnCompleted).",
+    "finalTurnCompleted (sdk-task-history.ts:640) gates only endFinalTurn/done, whose completed branch emits no rows in this source; the trailing ask:\"completion_result\" row is emitted whenever !wasErrorSeen() and is independent of status."
+  ],
+  "cases": [
+    {
+      "id": "R1",
+      "description": "completed session, one tool-call with its matching distinguishable result",
+      "persisted_status": "completed",
+      "input_occurrences": [
+        {"role": "user", "content": "task message <user_input mode=\"act\">fixture task prompt</user_input>"},
+        {"role": "assistant", "tool_use": {"id": "call-alpha", "name": "run_commands", "input": {"commands": ["echo alpha"]}}},
+        {"role": "user", "tool_result": {"tool_use_id": "call-alpha", "content": "ALPHA-OBSERVED"}}
+      ],
+      "persisted_file_check": "messages.json holds 3 messages; contains \"id\":\"call-alpha\", \"tool_use_id\":\"call-alpha\", ALPHA-OBSERVED",
+      "observed_status": "completed",
+      "observed_rows": [
+        {"ts": 1, "type": "say", "say": "task", "text": "fixture task prompt", "partial": false},
+        {"ts": 2, "type": "say", "say": "command", "text": "echo alpha\\nOutput:\\nALPHA-OBSERVED", "partial": false, "commandCompleted": true},
+        {"ts": 3, "type": "ask", "ask": "completion_result", "text": "", "partial": false}
+      ],
+      "assertion_ids": ["R1-PERSISTED-IDENTITY", "R1-STATUS-COMPLETED", "R1-COMMAND-COUNT-1", "R1-RESULT-TEXT", "R1-NO-TOOLCALLID-FIELD", "R1-EXACT-ROW-TEXTS", "R1-LISTHISTORY-UNUSED"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/WRITER_READER_ROUNDTRIP",
+      "limitations": "Result text is attributable via the command text in the same row; no toolCallId field exists."
+    },
+    {
+      "id": "R2",
+      "description": "running (non-completed) session, same matched call/result as R1",
+      "persisted_status": "running",
+      "input_occurrences": "identical to R1",
+      "observed_status": "running",
+      "observed_rows": "identical to R1 (asserted equal in R1/R2 status-independence test)",
+      "assertion_ids": ["R2-STATUS-RUNNING", "R2-RESULT-TEXT", "R1-R2-ROWS-EQUAL"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/WRITER_READER_ROUNDTRIP",
+      "limitations": "Status changes only getSessionStatus; the row projection is identical because finalTurnCompleted has no row effect."
+    },
+    {
+      "id": "R3",
+      "description": "running session, tool-call without matching result",
+      "persisted_status": "running",
+      "input_occurrences": [
+        {"role": "user", "content": "task message"},
+        {"role": "assistant", "tool_use": {"id": "call-delta", "name": "run_commands", "input": {"commands": ["echo delta"]}}}
+      ],
+      "observed_status": "running",
+      "observed_rows": [
+        {"ts": 1, "type": "say", "say": "task", "text": "fixture task prompt", "partial": false},
+        {"ts": 2, "type": "ask", "ask": "completion_result", "text": "", "partial": false},
+        {"ts": 3, "type": "say", "say": "command", "text": "echo delta", "partial": false, "commandCompleted": true}
+      ],
+      "assertion_ids": ["R3-STATUS-RUNNING", "R3-COMMAND-TEXT-NO-OUTPUT", "R3-NO-ERROR-ROW", "R3-EXACT-ROW-TEXTS"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/WRITER_READER_ROUNDTRIP",
+      "limitations": "The unmatched call is still projected as a say:\"command\" row with command text only, flushed AFTER the trailing ask row. Missing result = unobserved at this boundary, not no-effect."
+    },
+    {
+      "id": "R4",
+      "description": "completed session, tool-call without matching result (schema-valid, accepted by the production writer and reader)",
+      "persisted_status": "completed",
+      "input_occurrences": "same call as R3 (call-delta, echo delta), no tool_result",
+      "observed_status": "completed",
+      "observed_rows": [
+        {"ts": 1, "type": "say", "say": "task", "text": "fixture task prompt", "partial": false},
+        {"ts": 2, "type": "ask", "ask": "completion_result", "text": "", "partial": false},
+        {"ts": 3, "type": "say", "say": "command", "text": "echo delta", "partial": false, "commandCompleted": true}
+      ],
+      "assertion_ids": ["R4-STATUS-COMPLETED", "R4-COMMAND-TEXT-NO-OUTPUT", "R4-NO-ERROR-ROW", "R4-EXACT-ROW-TEXTS", "R3-R4-ROWS-EQUAL"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/WRITER_READER_ROUNDTRIP",
+      "limitations": "Persisted record is accepted by both the production writer and the production reader; reachability from a LIVE runtime producer (producer->writer handoff) is NOT_ESTABLISHED and out of scope. The projected rows are identical to R3: the completed status produces no completion marker on rows under the incumbent predicate; completion is observable only via getSessionStatus ('completed') while the trailing ask:\"completion_result\" row is unconditional."
+    },
+    {
+      "id": "R5",
+      "description": "two distinct occurrences with distinguishable results plus one explicit error result (generic tool)",
+      "persisted_status": "completed",
+      "input_occurrences": [
+        {"role": "assistant", "tool_use": {"id": "call-alpha", "name": "run_commands", "input": {"commands": ["echo alpha"]}}},
+        {"role": "user", "tool_result": {"tool_use_id": "call-alpha", "content": "ALPHA-OBSERVED"}},
+        {"role": "assistant", "tool_use": {"id": "call-beta", "name": "run_commands", "input": {"commands": ["echo beta"]}}},
+        {"role": "user", "tool_result": {"tool_use_id": "call-beta", "content": "BETA-OBSERVED"}},
+        {"role": "assistant", "tool_use": {"id": "call-gamma", "name": "read_files", "input": {"path": "gamma.txt"}}},
+        {"role": "user", "tool_result": {"tool_use_id": "call-gamma", "content": "GAMMA-DENIED", "is_error": true}}
+      ],
+      "persisted_file_check": "messages.json contains all three tool_use ids, all three tool_use_id links, and \"is_error\":true",
+      "observed_status": "completed",
+      "observed_row_categories": ["task", "command", "command", "tool", "error", "completion_result"],
+      "observed_rows": [
+        {"ts": 1, "say": "task", "text": "fixture task prompt"},
+        {"ts": 2, "say": "command", "text": "echo alpha\\nOutput:\\nALPHA-OBSERVED", "commandCompleted": true},
+        {"ts": 3, "say": "command", "text": "echo beta\\nOutput:\\nBETA-OBSERVED", "commandCompleted": true},
+        {"ts": 4, "say": "tool", "text": "ClineSayTool JSON with tool readFile, path gamma.txt, and an absolute content path under the fixture temp root"},
+        {"ts": 5, "say": "error", "text": "GAMMA-DENIED"},
+        {"ts": 6, "ask": "completion_result", "text": ""}
+      ],
+      "assertion_ids": ["R5-PERSISTED-IDS-AND-LINKS", "R5-IS-ERROR-PERSISTED", "R5-COMMAND-COUNT-2", "R5-ALPHA-ASSOCIATION", "R5-BETA-ASSOCIATION", "R5-ERROR-ROW-COUNT-1", "R5-ERROR-TEXT", "R5-ROW-CATEGORY-ORDER", "R5-TOOL-ROW-JSON"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/WRITER_READER_ROUNDTRIP",
+      "limitations": "Association is verified by in-row command+output pairing and row order; the row does not carry toolCallId. Error is represented as a separate say:\"error\" row (text only, no structured boolean). No toolCallId or is_error field survives."
+    },
+    {
+      "id": "STATUS-SUBCASE",
+      "description": "bounded additional status subcase: failed, cancelled, idle, pending with the same matched call/result",
+      "persisted_status": ["failed", "cancelled", "idle", "pending"],
+      "observed_status": "each equals its persisted status",
+      "observed_rows": "one say:\"command\" row with echo alpha and ALPHA-OBSERVED for every status (same shape as R1/R2)",
+      "assertion_ids": ["STATUS-ECHO", "STATUS-COMMAND-COUNT-1", "STATUS-RESULT-TEXT"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/WRITER_READER_ROUNDTRIP",
+      "limitations": "Not a full status enumeration; statuses not exercised (e.g. other runtime-defined states) are NOT_EXECUTED. Failed/cancelled are session lifecycle outcomes and do NOT establish per-effect status."
+    },
+    {
+      "id": "MISSING-RECORD",
+      "description": "unknown session id (no persisted record)",
+      "observed_status": "undefined",
+      "observed_rows": [{"ts": 1, "type": "ask", "ask": "completion_result", "text": "", "partial": false}],
+      "assertion_ids": ["MISSING-STATUS-UNDEFINED", "MISSING-NO-COMMAND-ROW", "MISSING-NO-TOOL-ROW", "MISSING-EMPTY-PERSISTED", "MISSING-EXACT-ROWS"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL",
+      "limitations": "The missing-record route returns an empty transcript plus the unconditional trailing ask row; it does not traverse the same content projection."
+    },
+    {
+      "id": "DISK-PROOF",
+      "description": "storage-backed readback control: delete persisted messages file after one read",
+      "assertion_ids": ["DISK-BEFORE-COMMAND-1", "DISK-PATH-RECORDED", "DISK-AFTER-COMMAND-0", "DISK-AFTER-TASK-0", "DISK-AFTER-EXACT-ROWS", "DISK-STATUS-STILL-COMPLETED"],
+      "outcome": "PASS",
+      "evidence_class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL",
+      "limitations": "Proves the transcript rows come from the persisted file (not an in-memory transcript) while status comes from the persisted session row."
+    }
+  ],
+  "unavailable_or_untested": [
+    "Live runtime producer -> writer handoff: NOT_ESTABLISHED (out of scope).",
+    "Process restart / crash durability: NOT_QUALIFIED.",
+    "Per-effect status and retry authority: NOT_ESTABLISHED / OUT_OF_SCOPE.",
+    "Statuses outside {completed, running, failed, cancelled, idle, pending}: NOT_EXECUTED."
+  ]
+}

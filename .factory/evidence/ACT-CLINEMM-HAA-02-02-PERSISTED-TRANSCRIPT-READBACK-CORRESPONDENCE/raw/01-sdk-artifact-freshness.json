@@ -1,0 +1,66 @@
+{
+  "stage": "qualification",
+  "qualified": true,
+  "outcome": "FRESH_AFTER_REBUILD",
+  "receiptDigest": "e3d41864e666322d257b806599efb4799c8393458b42acf026b9e66ccb8a5081",
+  "prerequisiteDurationMs": 4430,
+  "buildLog": [
+    {
+      "name": "@cline/shared",
+      "status": 0,
+      "durationMs": 1266
+    },
+    {
+      "name": "@cline/llms",
+      "status": 0,
+      "durationMs": 2138
+    },
+    {
+      "name": "@cline/agents",
+      "status": 0,
+      "durationMs": 784
+    }
+  ],
+  "config": "apps/vscode/vitest.config.ts",
+  "specifiers": [
+    "@cline/agents",
+    "@cline/shared",
+    "@cline/llms"
+  ],
+  "witnesses": [
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts",
+      "status": 0,
+      "passed": 9,
+      "failed": 0,
+      "stdoutTail": "RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode\n\n ✓ src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts (9 tests) 40ms\n\n Test Files  1 passed (1)\n      Tests  9 passed (9)\n   Start at  01:20:51\n   Duration  1.97s (transform 1.28s, setup 1.71s, import 174ms, tests 40ms, environment 0ms)"
+    }
+  ],
+  "totalPassed": 9,
+  "totalFailed": 0,
+  "postRunReverificationMismatch": null,
+  "receipt": "{\n  \"outcome\": \"FRESH_AFTER_REBUILD\",\n  \"subjectHead\": \"01f650fda708ad0ff25940f4fcda8112f8615e56\",\n  \"subjectTree\": \"6dc3527f26ba2c1959756083fecd1bf429e81f46\",\n  \"closureOrder\": [\n    \"@cline/shared\",\n    \"@cline/llms\",\n    \"@cline/agents\"\n  ],\n  \"packages\": [\n    {\n      \"name\": \"@cline/shared\",\n      \"inputDigest\": \"af919b53f8fb59b0fbd10c6b77eb606efd22ce06a73e89b709ec4611f6fc706e\",\n      \"distDigest\": \"e53a8f64f02a40285cc42b0a12d2371b1a3390e654cfda80ca0a4b0f1e8f25a6\"\n    },\n    {\n      \"name\": \"@cline/llms\",\n      \"inputDigest\": \"af7a361d351590dafe6e2cd7fafacd3ab0629c0c8a35fd8e3b8fbf204bc16d85\",\n      \"distDigest\": \"ddfbd05c409f4b46dfa3d3a6e7320320ed8aa89bcda161954228e604010b6cf7\"\n    },\n    {\n      \"name\": \"@cline/agents\",\n      \"inputDigest\": \"e7d3b8e0ff7ec97a3882cbaafa059e40da59538fee249426ab6534e2dbc09063\",\n      \"distDigest\": \"c26e0793263077356213c730657b5a8a1bf3893a936b1faa111857d6b1f2d4d5\"\n    }\n  ],\n  \"artifacts\": [\n    {\n      \"specifier\": \"@cline/agents\",\n      \"kind\": \"compiled-dist\",\n      \"realPath\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/agents/dist/index.js\"\n    },\n    {\n      \"specifier\": \"@cline/shared\",\n      \"kind\": \"compiled-dist\",\n      \"realPath\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/shared/dist/index.js\"\n    },\n    {\n      \"specifier\": \"@cline/llms\",\n      \"kind\": \"compiled-dist\",\n      \"realPath\": \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/llms/dist/index.js\"\n    }\n  ]\n}",
+  "packages": [
+    {
+      "name": "@cline/shared",
+      "inputDigest": "af919b53f8fb59b0fbd10c6b77eb606efd22ce06a73e89b709ec4611f6fc706e",
+      "distDigest": "e53a8f64f02a40285cc42b0a12d2371b1a3390e654cfda80ca0a4b0f1e8f25a6",
+      "inputFiles": 201,
+      "distFiles": 135
+    },
+    {
+      "name": "@cline/llms",
+      "inputDigest": "af7a361d351590dafe6e2cd7fafacd3ab0629c0c8a35fd8e3b8fbf204bc16d85",
+      "distDigest": "ddfbd05c409f4b46dfa3d3a6e7320320ed8aa89bcda161954228e604010b6cf7",
+      "inputFiles": 218,
+      "distFiles": 181
+    },
+    {
+      "name": "@cline/agents",
+      "inputDigest": "e7d3b8e0ff7ec97a3882cbaafa059e40da59538fee249426ab6534e2dbc09063",
+      "distDigest": "c26e0793263077356213c730657b5a8a1bf3893a936b1faa111857d6b1f2d4d5",
+      "inputFiles": 124,
+      "distFiles": 46
+    }
+  ]
+}
