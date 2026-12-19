@@ -39,7 +39,7 @@
  *
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM. NOT_LIVE.
  */
-import { existsSync, mkdtempSync, rmSync } from "node:fs"
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import type { AgentRuntime } from "@cline/agents"
@@ -293,10 +293,29 @@ interface QueueObservations {
 	retired: QueueObservation[]
 }
 
+interface OrderedObservation {
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2 (W1): TEST-OBSERVER sequence
+	 * number. It identifies OBSERVATION ORDER ONLY and is never production
+	 * occurrence identity.
+	 */
+	seq: number
+	kind: string
+	[key: string]: unknown
+}
+
 interface AuthenticHost {
 	host: LocalRuntimeHost
 	steps: Array<() => AgentModelEvent[]>
 	observations: QueueObservations
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2: ordered test-observer log over
+	 * the REAL production hooks (queue enqueue / claim / dispatch / retire,
+	 * runtime turn start / done) plus the synchronous decision/executor
+	 * observers the witness attaches. Appended in real observation order.
+	 */
+	ordered: OrderedObservation[]
+	note: (kind: string, fields?: Record<string, unknown>) => void
 }
 
 /**
@@ -316,6 +335,11 @@ async function makeAuthenticHost(seam: HostSeam, sessionId: string): Promise<Aut
 		turnDone: [],
 		retired: [],
 	}
+	let observationSeq = 0
+	const ordered: OrderedObservation[] = []
+	const note = (kind: string, fields: Record<string, unknown> = {}): void => {
+		ordered.push({ seq: ++observationSeq, kind, ...fields })
+	}
 	const host = new LocalRuntimeHost({
 		distinctId: "act-aa01-c3c3c4c1",
 		sessionService: makeSessionServiceMock(sessionId) as never,
@@ -323,12 +347,30 @@ async function makeAuthenticHost(seam: HostSeam, sessionId: string): Promise<Aut
 		createAgent: (() => makeHostAgent(seam.buildRuntime(steps))) as never,
 		logger: makeLoggerStub(),
 		pendingPromptCapture: {
-			onEnqueue: (input) => observations.enqueued.push({ ...input }),
-			onBeforeDrain: (input) => observations.claimed.push({ ...input }),
-			onBeforeDispatch: (input) => observations.dispatched.push({ ...input }),
-			onRetire: (input) => observations.retired.push({ ...input }),
-			onRunTurnStarted: (input) => observations.runStarted.push({ ...input }),
-			onAgentTurnDone: (input) => observations.turnDone.push({ ...input }),
+			onEnqueue: (input) => {
+				observations.enqueued.push({ ...input })
+				note("queue_enqueue", { ...input })
+			},
+			onBeforeDrain: (input) => {
+				observations.claimed.push({ ...input })
+				note("queue_claim", { ...input })
+			},
+			onBeforeDispatch: (input) => {
+				observations.dispatched.push({ ...input })
+				note("queue_dispatch", { ...input })
+			},
+			onRetire: (input) => {
+				observations.retired.push({ ...input })
+				note("queue_retire", { ...input })
+			},
+			onRunTurnStarted: (input) => {
+				observations.runStarted.push({ ...input })
+				note("runtime_turn_start", { ...input })
+			},
+			onAgentTurnDone: (input) => {
+				observations.turnDone.push({ ...input })
+				note("runtime_turn_done", { ...input })
+			},
 		},
 	})
 	seam.attachAuthenticHostTransport({
@@ -347,7 +389,7 @@ async function makeAuthenticHost(seam: HostSeam, sessionId: string): Promise<Aut
 		interactive: true,
 		config: makeStartConfig(sessionId) as never,
 	} as never)
-	return { host, steps, observations }
+	return { host, steps, observations, ordered, note }
 }
 
 interface SeamContext {
@@ -1241,6 +1283,480 @@ describe("C3-C4-C1-C2-C3-01 W2 — CB-2 release/refusal: REAL decision through g
 				authentic.observations.enqueued.filter((o) => o.jobId === jobId2).length,
 				"containment failure produces no queue grant",
 			).toBe(0)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2 (W1) — RP-08 INDEPENDENT PENDING
+ * CONSERVATION (frozen model M08 / AA09_IndependentPendingSurvivesAutoDispatch).
+ *
+ * Required protection (RP-08-PENDING-CONSERVATION): "an unrelated lawful
+ * pending is not cleared by another eligible occurrence or terminal wake".
+ *
+ * One JOINED witness over the AUTHENTIC host queue + the ACTUAL
+ * `SdkSessionEventCoordinator` (`enableRealSessionEvents`):
+ *
+ *   RP08_OWNED_PENDING_IDENTITY_CONSERVED       M's source-owned pending identity
+ *       (owner/session/epoch/approvalRequestId/messageTs/selected input digest)
+ *       is conserved across BOTH the real terminal wake AND the competing ingress.
+ *   RP08_NO_PRESETTLEMENT_COMPETING_ADMISSION  zero claim / dispatch / runtime /
+ *       provider / executor entry for J or X before M settles.
+ *   RP08_OWNED_M_SETTLEMENT_CARDINALITY         matching bound YES admits M once
+ *       (bound NO control: exactly zero).
+ *   RP08_FRESH_POST_SETTLEMENT_ADMISSION        the queued occurrence executes
+ *       after M's settlement under its OWN current lawful authority with its OWN
+ *       distinct source-owned identity (no stale-token donation).
+ *
+ * The ordered event artifact (`AA01C3C4C2_RP08_EVENT_OUT`) is TEST-OBSERVER
+ * data: sequence numbers identify observation order only and are never
+ * production occurrence identity. Declared substitutions stay the incumbent
+ * ones (controlled supervisor, scripted provider, counted executor).
+ */
+interface Rp08CaseRecord {
+	caseId: string
+	scope: string
+	events: OrderedObservation[]
+	identities: Record<string, unknown>
+	counts: Record<string, number>
+	limits: string[]
+	verdict: "GREEN"
+}
+
+const RP08_EVENT_ARTIFACT = (process.env.AA01C3C4C2_RP08_EVENT_OUT ?? "").trim()
+const rp08Cases: Rp08CaseRecord[] = []
+const flushRp08Artifact = (): void => {
+	if (RP08_EVENT_ARTIFACT.length === 0) return
+	writeFileSync(
+		RP08_EVENT_ARTIFACT,
+		`${JSON.stringify({ scopeId: "RP08-PENDING-CONSERVATION", proofFamily: "M08", cases: rp08Cases }, null, "\t")}\n`,
+		"utf8",
+	)
+}
+const recordRp08Case = (record: Rp08CaseRecord): void => {
+	rp08Cases.push(record)
+	flushRp08Artifact()
+}
+const rp08Limits = [
+	"TEST-OBSERVER sequence numbers identify OBSERVATION ORDER only; they are never production occurrence identity.",
+	"No OS/native live claim: controlled supervisor, scripted provider, counted executor (declared substitutions).",
+	"SP-QUEUE-PROJECTION-JOIN is NOT established by this host-only witness; no projection machine join is claimed.",
+]
+
+describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) on the REAL host queue", () => {
+	it("RP08-1 M manual pending: J's clean terminal wake (real receipt + compiled-Elm consumption + actual coordinator applicability branch) and a competing ordinary X through the real same-owner ingress conserve M; matching bound M YES admits M once; after settlement the queued X executes and its fresh A is admitted once under its own distinct identity (no stale-token donation)", async () => {
+		const sessionId = "task-c3c4c1c2c3c2-rp08-1"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			const realSessionEvents = seam.enableRealSessionEvents({
+				getPendingPromptCount: (ownerSessionId) => authentic.host.pendingPrompts.count(ownerSessionId ?? sessionId),
+			})
+			expect(seam.realSessionEventsCoordinator(), "the REAL coordinator is attached").toBe(realSessionEvents)
+
+			seam.setDecisionObserver((record) =>
+				authentic.note("approval_decision", {
+					toolCallId: record.toolCallId ?? null,
+					kind: record.kind ?? null,
+					approved: record.approved ?? null,
+					source: record.source ?? null,
+					inputDigest: record.inputDigest ?? null,
+				}),
+			)
+			seam.setExecutorObserver((admission) =>
+				authentic.note("sdk_executor", {
+					toolCallId: admission.toolCallId,
+					runId: admission.runId ?? null,
+					sessionId: admission.sessionId ?? null,
+					iteration: admission.iteration ?? null,
+				}),
+			)
+
+			// J is launched under a valid scoped ALL, then ALL is withdrawn
+			// through the REAL mode ingress so M is a genuine DEFAULT manual ASK.
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_rp08_1_j", ["echo rp08-1-j"], true)
+			expect(j.jobId, "J carries a managed job identity").toBeTruthy()
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "J notify marker registered")
+			await j.runtimePromise
+			await seam.driveSessionAutoApprovalOverride("none")
+			expect(seam.boundOverride()).toBe("none")
+
+			// ── 1. M: genuine manual pending, zero admission ──────────────
+			authentic.steps.push(toolCallStep("tc_rp08_1_m", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runMPromise = authentic.host.runTurn({ sessionId, prompt: "manual M pending (RP08 witness)" } as never)
+			const pendingM = await waitForPendingApproval(seam, "tc_rp08_1_m")
+			const epochAtM = seam.minter.epoch
+			const taskIdAtM = seam.task.taskId
+			expect(
+				pendingM.approvalRequestId,
+				"RP08_OWNED_PENDING_IDENTITY_CONSERVED: M carries a source-minted approvalRequestId",
+			).toBeTruthy()
+			expect(typeof pendingM.messageTs, "RP08_OWNED_PENDING_IDENTITY_CONSERVED: M carries a source-minted messageTs").toBe(
+				"number",
+			)
+			const decisionM = seam.decisions.find((d) => d.toolCallId === "tc_rp08_1_m")
+			expect(decisionM?.kind, "M's selected authority outcome is a manual ASK").toBe("ask")
+			expect(decisionM?.approved, "M is not auto-approved").toBe(false)
+			expect(decisionM?.source).toBe("host_mode_manual")
+			expect(decisionM?.inputDigest, "M's selected input digest was captured by the real decision").toBeTruthy()
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "M pending at zero admissions").toBe(0)
+			authentic.note("pending_ask", {
+				role: "M",
+				toolCallId: pendingM.toolCallId,
+				approvalRequestId: pendingM.approvalRequestId ?? null,
+				messageTs: pendingM.messageTs,
+				decisionInputDigest: decisionM?.inputDigest ?? null,
+			})
+			const phaseBefore = seam.turnStateTracker.currentPhase
+			const callsBefore = seam.sessionEventsCalls()
+			// ── 2. J clean terminal while M active ────────────────────────
+			j.spawned.stdout = "rp08-1-j-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => authentic.observations.enqueued.some((o) => o.jobId === j.jobId),
+				"the real host queue to enqueue J's terminal wake while M is pending",
+			)
+			const jEnqueued = authentic.observations.enqueued.filter((o) => o.jobId === j.jobId)
+			expect(jEnqueued.length, "RP08_NO_PRESETTLEMENT_COMPETING_ADMISSION: one durable queue entry with J lineage").toBe(1)
+			expect(jEnqueued[0]!.delivery).toBe("queue")
+			expect(jEnqueued[0]!.promptId, "J's queue entry owns a source-minted promptId").toBeTruthy()
+			expect(
+				bg.wakeDecisionRecords.filter((r) => r.jobId === j.jobId && r.decision === "drained").length,
+				"the production-selected compiled-Elm consumption authority decided once",
+			).toBe(1)
+			await waitFor(
+				() => seam.sessionEventsCalls().continuation >= callsBefore.continuation + 1,
+				"the real terminal-settlement ingress to execute the continuation re-evaluation on the ACTUAL coordinator",
+			)
+			await waitFor(
+				() => seam.sessionEventsCalls().completionBarrier >= callsBefore.completionBarrier + 1,
+				"the real terminal-idle ingress to execute the completion-barrier re-evaluation on the ACTUAL coordinator",
+			)
+			// The executed CB-1 applicability branch on the REAL coordinator: no
+			// marker manufactured, no phase write, no completion released.
+			expect(
+				realSessionEvents.getDeferredContinuationForTesting(),
+				"the held decision manufactured no deferred-continuation marker",
+			).toBeUndefined()
+			expect(
+				realSessionEvents.getCurrentDeferredCompletionBarrier(),
+				"the held decision registered no completion barrier",
+			).toBeUndefined()
+			expect(seam.turnStateTracker.currentPhase, "the held decision wrote no phase").toBe(phaseBefore)
+			authentic.note("terminal_receipt", {
+				role: "J",
+				jobId: j.jobId,
+				promptId: jEnqueued[0]!.promptId ?? null,
+				terminalCommittedEvents: bg.lifecycleEventsReceived.filter(
+					(e) => e.jobId === j.jobId && e.event === "command_job_terminal_committed",
+				).length,
+			})
+
+			// Awaited lifecycle: the enqueue's scheduleDrain microtask has run and
+			// returned at the REAL `!session.agent.canStartRun()` guard.
+			const heldAfterJ = await authentic.host.pendingPrompts.list({ sessionId })
+			expect(heldAfterJ.length, "the authoritative queue holds J's entry while M is pending").toBe(1)
+			expect((heldAfterJ[0] as { jobId?: string }).jobId).toBe(j.jobId)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 1 })
+			expect(
+				authentic.observations.claimed.filter((o) => o.jobId === j.jobId).length,
+				"no claim of J while M pending",
+			).toBe(0)
+			expect(
+				authentic.observations.dispatched.filter((o) => o.jobId === j.jobId).length,
+				"no dispatch of J while M pending",
+			).toBe(0)
+			expect(
+				authentic.observations.runStarted.filter((o) => o.jobId === j.jobId).length,
+				"no J-correlated runtime/provider start while M pending",
+			).toBe(0)
+			expect(authentic.observations.runStarted.length, "only M's own in-flight turn has started").toBe(1)
+			const ownerAfterJ = seam.pendingApprovalOwner()
+			expect(
+				ownerAfterJ?.toolCallId,
+				"RP08_OWNED_PENDING_IDENTITY_CONSERVED: M owner unchanged after the terminal wake",
+			).toBe("tc_rp08_1_m")
+			expect(
+				ownerAfterJ?.approvalRequestId,
+				"RP08_OWNED_PENDING_IDENTITY_CONSERVED: M approvalRequestId unchanged after the terminal wake",
+			).toBe(pendingM.approvalRequestId)
+			expect(
+				ownerAfterJ?.messageTs,
+				"RP08_OWNED_PENDING_IDENTITY_CONSERVED: M messageTs unchanged after the terminal wake",
+			).toBe(pendingM.messageTs)
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "the terminal wake did not admit M").toBe(0)
+			// ── 3. competing ordinary X through the legitimate same-owner ingress ──
+			await authentic.host.runTurn({ sessionId, prompt: "ordinary competing X while M is pending" } as never)
+			await waitFor(
+				() => authentic.observations.enqueued.filter((o) => o.sessionId === sessionId).length === 2,
+				"the real host queue to enqueue the competing ordinary X behind M",
+			)
+			const xEntries = authentic.observations.enqueued.filter((o) => o.sessionId === sessionId && o.jobId === undefined)
+			expect(xEntries.length, "exactly one queued X entry through the real busy guard").toBe(1)
+			expect(xEntries[0]!.delivery, "the real host resolves the busy interactive input to queue").toBe("queue")
+			expect(xEntries[0]!.promptId, "X's queue entry owns a source-minted promptId").toBeTruthy()
+			const heldBeforeSettlement = await authentic.host.pendingPrompts.list({ sessionId })
+			expect(heldBeforeSettlement.length, "the authoritative queue holds BOTH J and X before M settles").toBe(2)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 2 })
+			const preSettlement = {
+				claimed: authentic.observations.claimed.length,
+				dispatched: authentic.observations.dispatched.length,
+				runtimeTurnsStarted: authentic.observations.runStarted.length,
+				mAdmissions: admissionsFor(seam, "tc_rp08_1_m"),
+				allExecutorInvocations: seam.executorInvocations.length,
+			}
+			authentic.note("pre_settlement_counts", { role: "RP08", ...preSettlement })
+			expect(
+				preSettlement,
+				"RP08_NO_PRESETTLEMENT_COMPETING_ADMISSION: zero claim/dispatch/runtime/provider/executor entry before M settlement",
+			).toEqual({
+				claimed: 0,
+				dispatched: 0,
+				runtimeTurnsStarted: 1,
+				mAdmissions: 0,
+				allExecutorInvocations: 0,
+			})
+			const ownerAfterX = seam.pendingApprovalOwner()
+			expect(
+				ownerAfterX?.approvalRequestId,
+				"RP08_OWNED_PENDING_IDENTITY_CONSERVED: competing ingress conserved M's pending identity",
+			).toBe(pendingM.approvalRequestId)
+			expect(ownerAfterX?.messageTs).toBe(pendingM.messageTs)
+			expect(seam.turnStateTracker.currentPhase).toBe(phaseBefore)
+			expect(seam.minter.epoch, "epoch conserved across terminal wake and competing ingress").toBe(epochAtM)
+			expect(seam.task.taskId, "task identity conserved across terminal wake and competing ingress").toBe(taskIdAtM)
+			// ── 4. matching bound M YES enters M exactly once ─────────────
+			authentic.steps.push(() => {
+				// M's post-decision provider request: finish M, then queue the
+				// drained entries' OWN scripted steps (J wake turn finishes;
+				// X's turn emits fresh A; A's continuation finishes).
+				authentic.steps.push(
+					finishStep,
+					toolCallStep("tc_rp08_1_a", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }),
+					finishStep,
+				)
+				return finishStep()
+			})
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			await runMPromise
+			expect(
+				admissionsFor(seam, "tc_rp08_1_m"),
+				"RP08_OWNED_M_SETTLEMENT_CARDINALITY: matching bound M YES admits M exactly once",
+			).toBe(1)
+
+			// ── post-settlement: queued entries run under their own authority ──
+			await waitFor(
+				() => authentic.observations.claimed.some((o) => o.jobId === j.jobId),
+				"the real queue to claim J's entry after M's lawful settlement",
+			)
+			await waitFor(
+				() => authentic.observations.claimed.some((o) => o.sessionId === sessionId && o.jobId === undefined),
+				"the real queue to claim the competing X after M's lawful settlement",
+			)
+			const claimedOrder = authentic.observations.claimed.map((o) => ({
+				jobId: o.jobId ?? null,
+				promptId: o.promptId ?? null,
+			}))
+			expect(claimedOrder.length, "exactly two queued entries claimed after settlement").toBe(2)
+			expect(claimedOrder[0]!.jobId, "J's wake entry is claimed first with its own promptId").toBe(j.jobId)
+			expect(claimedOrder[0]!.promptId).toBe(jEnqueued[0]!.promptId)
+			expect(claimedOrder[1]!.promptId, "X's entry is claimed second with its own promptId").toBe(xEntries[0]!.promptId)
+
+			const pendingA = await waitForPendingApproval(seam, "tc_rp08_1_a")
+			expect(
+				pendingA.approvalRequestId,
+				"RP08_FRESH_POST_SETTLEMENT_ADMISSION: fresh A owns its own source-minted approvalRequestId",
+			).toBeTruthy()
+			expect(
+				pendingA.approvalRequestId,
+				"RP08_FRESH_POST_SETTLEMENT_ADMISSION: fresh A did not inherit M's pending identity",
+			).not.toBe(pendingM.approvalRequestId)
+			expect(admissionsFor(seam, "tc_rp08_1_a"), "fresh A owns no admission before its own bound decision").toBe(0)
+			const decisionA = seam.decisions.find((d) => d.toolCallId === "tc_rp08_1_a")
+			expect(decisionA?.kind).toBe("ask")
+			expect(decisionA?.source).toBe("host_mode_manual")
+			authentic.note("pending_ask", {
+				role: "A",
+				toolCallId: pendingA.toolCallId,
+				approvalRequestId: pendingA.approvalRequestId ?? null,
+				messageTs: pendingA.messageTs,
+				decisionInputDigest: decisionA?.inputDigest ?? null,
+			})
+			// No stale identity donation: M's settled token cannot settle fresh A.
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			await sleep(30)
+			expect(admissionsFor(seam, "tc_rp08_1_a"), "M's settled token donates no authority to fresh A").toBe(0)
+			expect(
+				seam.pendingApprovalOwner()?.approvalRequestId,
+				"fresh A's pending identity unchanged by the stale token",
+			).toBe(pendingA.approvalRequestId)
+
+			// fresh A's OWN current bound YES admits it exactly once.
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingA.approvalRequestId))
+			await waitFor(
+				() => admissionsFor(seam, "tc_rp08_1_a") === 1,
+				"RP08_FRESH_POST_SETTLEMENT_ADMISSION: fresh A's single admission under its own bound authority",
+			)
+			expect(seam.pendingApprovalOwner(), "no phantom pending remains").toBeUndefined()
+			await waitFor(() => authentic.host.pendingPrompts.count(sessionId).count === 0, "the real queue to drain to zero")
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "RP08_OWNED_M_SETTLEMENT_CARDINALITY: no duplicate M admission").toBe(1)
+			expect(
+				seam.executorInvocations.length,
+				"exactly two source-owned executor entries in the whole witness (M and A)",
+			).toBe(2)
+
+			// Ordered counter relation over the REAL production hooks: the queue
+			// insertions and of the pre-settlement window precede M's own
+			// admission, and the first queue claim follows it.
+			const seqOf = (predicate: (e: OrderedObservation) => boolean): number => authentic.ordered.find(predicate)?.seq ?? -1
+			const jEnqueueSeq = seqOf((e) => e.kind === "queue_enqueue" && e.jobId === j.jobId)
+			const xEnqueueSeq = seqOf((e) => e.kind === "queue_enqueue" && e.promptId === xEntries[0]!.promptId)
+			const mExecutorSeq = seqOf((e) => e.kind === "sdk_executor" && e.toolCallId === "tc_rp08_1_m")
+			const aExecutorSeq = seqOf((e) => e.kind === "sdk_executor" && e.toolCallId === "tc_rp08_1_a")
+			const firstClaimSeq = seqOf((e) => e.kind === "queue_claim")
+			expect(jEnqueueSeq).toBeGreaterThan(0)
+			expect(xEnqueueSeq, "X's queue insertion precedes M settlement").toBeGreaterThan(jEnqueueSeq)
+			expect(
+				mExecutorSeq,
+				"RP08_NO_PRESETTLEMENT_COMPETING_ADMISSION: M's own executor entry precedes any claim of the queued occurrences",
+			).toBeGreaterThan(xEnqueueSeq)
+			expect(firstClaimSeq, "the first queue claim follows M's settlement entry, not precedes it").toBeGreaterThan(
+				mExecutorSeq,
+			)
+			expect(aExecutorSeq, "fresh A's executor entry follows the post-settlement claims").toBeGreaterThan(firstClaimSeq)
+			recordRp08Case({
+				caseId: "RP08-1",
+				scope: "joined RP-08 independent pending conservation witness (M manual pending; J clean terminal wake; competing ordinary X; matching bound YES; fresh post-settlement A under its own authority)",
+				events: authentic.ordered,
+				identities: {
+					sessionId,
+					taskId: taskIdAtM,
+					epoch: epochAtM,
+					m: {
+						toolCallId: pendingM.toolCallId,
+						approvalRequestId: pendingM.approvalRequestId ?? "UNOBSERVED",
+						messageTs: pendingM.messageTs,
+						decisionInputDigest: decisionM?.inputDigest ?? "UNOBSERVED",
+					},
+					j: {
+						jobId: j.jobId,
+						promptId: jEnqueued[0]!.promptId ?? "UNOBSERVED",
+						delivery: jEnqueued[0]!.delivery ?? null,
+					},
+					x: {
+						promptId: xEntries[0]!.promptId ?? "UNOBSERVED",
+						delivery: xEntries[0]!.delivery ?? null,
+						jobId: "UNOBSERVED_ABSENT_FOR_ORDINARY_FOLLOWUP",
+					},
+					a: {
+						toolCallId: pendingA.toolCallId,
+						approvalRequestId: pendingA.approvalRequestId ?? "UNOBSERVED",
+						messageTs: pendingA.messageTs,
+						decisionInputDigest: decisionA?.inputDigest ?? "UNOBSERVED",
+					},
+				},
+				counts: {
+					enqueued: authentic.observations.enqueued.length,
+					claimed: authentic.observations.claimed.length,
+					dispatched: authentic.observations.dispatched.length,
+					runtimeTurnsStarted: authentic.observations.runStarted.length,
+					mAdmissions: admissionsFor(seam, "tc_rp08_1_m"),
+					aAdmissions: admissionsFor(seam, "tc_rp08_1_a"),
+					executorInvocations: seam.executorInvocations.length,
+					preSettlementClaimed: preSettlement.claimed,
+					preSettlementRuntimeTurnsStarted: preSettlement.runtimeTurnsStarted,
+				},
+				limits: rp08Limits,
+				verdict: "GREEN",
+			})
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+	it("RP08-2 NO control: a matching bound NO settles M at exactly zero admissions; the queued J/X entries execute only after M's lawful turn settlement under their own authority", async () => {
+		const sessionId = "task-c3c4c1c2c3c2-rp08-2"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_rp08_2_j", ["echo rp08-2-j"], true)
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "J notify marker registered")
+			await j.runtimePromise
+			await seam.driveSessionAutoApprovalOverride("none")
+
+			authentic.steps.push(toolCallStep("tc_rp08_2_m", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runMPromise = authentic.host.runTurn({ sessionId, prompt: "manual M for the RP08 NO control" } as never)
+			const pendingM = await waitForPendingApproval(seam, "tc_rp08_2_m")
+			expect(admissionsFor(seam, "tc_rp08_2_m"), "M pending at zero admissions").toBe(0)
+
+			j.spawned.stdout = "rp08-2-j-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => authentic.observations.enqueued.some((o) => o.jobId === j.jobId),
+				"J's terminal wake to be enqueued while M is pending",
+			)
+			await authentic.host.runTurn({ sessionId, prompt: "competing X while M is pending (NO control)" } as never)
+			await waitFor(
+				() => authentic.observations.enqueued.filter((o) => o.sessionId === sessionId).length === 2,
+				"the competing ordinary X to be queued behind M",
+			)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 2 })
+			expect(authentic.observations.claimed.length, "no claim before M settles").toBe(0)
+			expect(seam.pendingApprovalOwner()?.approvalRequestId, "M pending identity conserved before settlement").toBe(
+				pendingM.approvalRequestId,
+			)
+
+			authentic.steps.push(() => {
+				authentic.steps.push(finishStep, finishStep)
+				return finishStep()
+			})
+			await seam.deliverIngressRequest(boundResponse("noButtonClicked", pendingM.approvalRequestId))
+			await runMPromise
+			expect(
+				admissionsFor(seam, "tc_rp08_2_m"),
+				"RP08_OWNED_M_SETTLEMENT_CARDINALITY: matching bound NO leaves M at exactly zero admissions",
+			).toBe(0)
+
+			await waitFor(
+				() => authentic.observations.claimed.length >= 2,
+				"both queued entries claimed after M's lawful turn settlement",
+			)
+			await waitFor(() => authentic.host.pendingPrompts.count(sessionId).count === 0, "the real queue to drain to zero")
+			expect(seam.pendingApprovalOwner(), "no phantom pending remains").toBeUndefined()
+			expect(admissionsFor(seam, "tc_rp08_2_m"), "M stays at zero admissions after the queue drained").toBe(0)
+			expect(seam.executorInvocations.length, "zero executor entries in the NO control").toBe(0)
+
+			recordRp08Case({
+				caseId: "RP08-2",
+				scope: "RP-08 NO control: matching bound NO settles M at zero admissions; queued J/X execute after M's lawful turn settlement",
+				events: authentic.ordered,
+				identities: {
+					sessionId,
+					m: {
+						toolCallId: pendingM.toolCallId,
+						approvalRequestId: pendingM.approvalRequestId ?? "UNOBSERVED",
+						messageTs: pendingM.messageTs,
+					},
+					j: { jobId: j.jobId },
+				},
+				counts: {
+					enqueued: authentic.observations.enqueued.length,
+					claimed: authentic.observations.claimed.length,
+					dispatched: authentic.observations.dispatched.length,
+					runtimeTurnsStarted: authentic.observations.runStarted.length,
+					mAdmissions: admissionsFor(seam, "tc_rp08_2_m"),
+					executorInvocations: seam.executorInvocations.length,
+				},
+				limits: rp08Limits,
+				verdict: "GREEN",
+			})
 		} finally {
 			await authentic.host.dispose()
 			await bg.dispose()
