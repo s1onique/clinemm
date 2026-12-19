@@ -1,0 +1,15 @@
+# SDK-AFV qualified-witness receipt summary (parent HAA-02-02 witness re-executed at current subject)
+command=bun factory/scripts/run-sdk-qualified-witness.ts --test src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts --expect-passed 9
+working_directory=repo root (launcher refuses when run from apps/vscode)
+exit=0
+  "stage": "qualification",
+  "qualified": true,
+  "profile": "vscode-vitest-base-sdk-route",
+  "outcome": "FRESH_AFTER_REBUILD",
+  "receiptDigest": "46ee656105fe6e36766d233daa1631231b4aee1176b40c3b8de02717819b4e2a",
+  "postRunReceiptDigest": "46ee656105fe6e36766d233daa1631231b4aee1176b40c3b8de02717819b4e2a",
+  "postRunReverificationMismatch": null,
+      "passed": 9,
+      "failed": 0,
+full_receipt_json_lines=3863
+note=full JSON receipt omitted from raw/ for compactness; digest values above bind it.

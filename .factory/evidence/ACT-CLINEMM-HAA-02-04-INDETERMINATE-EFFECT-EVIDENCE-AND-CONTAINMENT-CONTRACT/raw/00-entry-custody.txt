@@ -1,0 +1,36 @@
+# ACT-CLINEMM-HAA-02-04 entry custody (sanitized)
+observed_at_utc=2026-12-19T23:08:53Z
+git_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+act_entry_head=4f502dd84d8b290e484e2f49d0bb48fbebadfdeb
+act_entry_tree=e72d9423fc10f151daf2928202177297a2fedd06
+head_now=a259d95e99cc3e2bd82310c6f86f76f98c7c6020
+tree_now=bfecb2d4248a642e78c7b453e084e250c672ebe3
+commits_added_by_this_act:
+  a259d95e99cc3e2bd82310c6f86f76f98c7c6020 ACT-CLINEMM-HAA-02-04: conserve fixture isolation
+tracked_modified_or_staged_lines=0
+untracked_present=?? .factory/evidence/ACT-CLINEMM-HAA-02-04-INDETERMINATE-EFFECT-EVIDENCE-AND-CONTAINMENT-CONTRACT/
+worktrees=1
+stash_refs=0
+active_git_operation_count=0
+ancestor_checks_against_act_entry_head:
+  f0cd7605873be407ec9d3155fc5fc2798b92474a present ancestor=no
+  74b28793c35dceb7da2fbe781fe3c63d7f5cf89f present ancestor=no
+  93142c7998e8a8ab670dc93cbc27f047d58855fc present ancestor=yes
+  01f650fda708ad0ff25940f4fcda8112f8615e56 present ancestor=no
+  a9e8d6e88ba6a6e122113d5cf846c84134beb520 present ancestor=yes
+  e043f964631b438c2367ec2013f96f387b648aca present ancestor=yes
+predecessor_manifest_verification:
+  ACT-CLINEMM-HAA-02-01-DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON ok=12 non_ok=0
+  ACT-CLINEMM-HAA-02-02-PERSISTED-TRANSCRIPT-READBACK-CORRESPONDENCE ok=13 non_ok=0
+  ACT-CLINEMM-HAA-02-03-RUNTIME-PRODUCED-TRANSCRIPT-PERSISTENCE-CORRESPONDENCE ok=12 non_ok=0
+source_blob_correspondence:
+  634872152c588a79d0102ec1bce587827b069327 sdk/packages/agents/src/agent-runtime.ts
+  3ebe2162427248a8558a5e87ba05f11b2650f6c3 apps/vscode/src/sdk/message-translator.ts
+  c897d540460ee55f90d671c88bd7c9541e861bce apps/vscode/src/sdk/sdk-task-history.ts
+  6e384ec40c0687aa219bbcf72500bddc24b0e51f sdk/packages/core/src/runtime/host/local-runtime-host.ts
+  8b30876781ad132153e388cf3d99ffc8b57f75ac sdk/packages/core/src/session/stores/session-manifest-store.ts
+  6928965f1afcf3d694b9196066e8cf84935dd62e sdk/packages/core/src/session/services/file-session-service.ts
+  047f8fc45942a3b1d1939aaea1f2bf0bbde2add2 sdk/packages/shared/src/session/records.ts
+  70be088998495128df2d3d0b5ab0e91fdc588dff sdk/packages/shared/src/storage/paths.ts

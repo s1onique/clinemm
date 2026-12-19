@@ -1,0 +1,134 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-04",
+  "title": "Indeterminate effect evidence and containment contract",
+  "epic": "HAA-02",
+  "parent": "ACT-CLINEMM-HAA-02-03",
+  "disposition": "D1 HAA02_04_INDETERMINATE_EFFECT_EVIDENCE_CONTRACT_QUALIFIED",
+  "evidence_root": ".factory/evidence/ACT-CLINEMM-HAA-02-04-INDETERMINATE-EFFECT-EVIDENCE-AND-CONTAINMENT-CONTRACT/",
+  "repository": {
+    "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "origin_sanitized": "s1onique/clinemm",
+    "branch": "main",
+    "entry_head": "4f502dd84d8b290e484e2f49d0bb48fbebadfdeb",
+    "entry_tree": "e72d9423fc10f151daf2928202177297a2fedd06",
+    "tracked_dirt_at_entry": "NONE",
+    "worktrees": 1,
+    "stash_refs": 0,
+    "active_git_operation": "NONE",
+    "production_delta": "NONE"
+  },
+  "predecessor_custody": {
+    "haa_02_01_manifest": "12 OK / 0 non-OK",
+    "haa_02_02_manifest": "13 OK / 0 non-OK",
+    "haa_02_03_manifest": "12 OK / 0 non-OK",
+    "mutation": "NONE",
+    "ancestry_limitation": "HAA-02-03 reported FINAL_HEAD f0cd7605, SUBJECT_HEAD 74b28793 and HAA-02-02 SUBJECT_HEAD 01f650fda are present but NOT ancestors of ENTRY_HEAD; treated as comparison anchors only. Correspondence established by current blob identity and unchanged-diff instead. No fetch/recreate/backfill.",
+    "source_blob_correspondence": {
+      "sdk/packages/agents/src/agent-runtime.ts": "634872152c588a79d0102ec1bce587827b069327 (identical to HAA-02-01 SI blobs)",
+      "apps/vscode/src/sdk/message-translator.ts": "3ebe2162427248a8558a5e87ba05f11b2650f6c3 (unchanged 93142c799..HEAD and 01f650fda..HEAD)",
+      "apps/vscode/src/sdk/sdk-task-history.ts": "c897d540460ee55f90d671c88bd7c9541e861bce (unchanged)",
+      "sdk/packages/core/src/runtime/host/local-runtime-host.ts": "6e384ec40c0687aa219bbcf72500bddc24b0e51f (unchanged)",
+      "sdk/packages/core/src/session/stores/session-manifest-store.ts": "8b30876781ad132153e388cf3d99ffc8b57f75ac (unchanged 01f650fda..HEAD)",
+      "sdk/packages/core/src/session/services/file-session-service.ts": "6928965f1afcf3d694b9196066e8cf84935dd62e (unchanged 01f650fda..HEAD)",
+      "sdk/packages/shared/src/session/records.ts": "047f8fc45942a3b1d1939aaea1f2bf0bbde2add2"
+    }
+  },
+  "haa0203_fixture_hygiene": {
+    "status": "fixed+verified",
+    "defect_remained_at_entry": true,
+    "commit": "a259d95e99cc3e2bd82310c6f86f76f98c7c6020",
+    "commit_message": "ACT-CLINEMM-HAA-02-04: conserve fixture isolation",
+    "scope": "test-only: sdk/packages/core/src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts",
+    "change": "environment slots captured with presence and restored by deletion when originally absent; SDK effective storage/home configuration captured via incumbent path getters (resolveClineDir, resolveDocumentsClineDirectoryPath) and restored from those captured values",
+    "verification": {
+      "command_present_env": "cd sdk/packages/core && bun x vitest run src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts --reporter=verbose",
+      "exit_present_env": 0,
+      "tests_present_env": "4 passed (4)",
+      "command_absent_cline_dir": "cd sdk/packages/core && env -u CLINE_DIR bun x vitest run src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts",
+      "exit_absent_cline_dir": 0,
+      "tests_absent_cline_dir": "4 passed (4)",
+      "receipt": "raw/01-haa0203-fixture-rerun.txt"
+    },
+    "remaining_limitation": "sdk/packages/shared/src/storage/paths.ts keeps module-local HOME_DIR_SET_EXPLICITLY / CLINE_DIR_SET_EXPLICITLY flags with no exported reset; effective resolved paths restored, internal explicitly-set state remains set. No production API change."
+  },
+  "artifact_freshness": {
+    "haa0203_focused_rerun_route": "source-direct (sdk/packages/core vitest aliases for @cline/agents, @cline/llms, @cline/shared); no compiled dist consumed; SDK-AFV not applicable",
+    "parent_witness_route": {
+      "gate": "factory/scripts/run-sdk-qualified-witness.ts (SDK-AFV-01)",
+      "profile": "vscode-vitest-base-sdk-route",
+      "command": "bun factory/scripts/run-sdk-qualified-witness.ts --test src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts --expect-passed 9",
+      "working_directory": "repo root",
+      "exit": 0,
+      "outcome": "FRESH_AFTER_REBUILD",
+      "receipt_digest": "46ee656105fe6e36766d233daa1631231b4aee1176b40c3b8de02717819b4e2a",
+      "post_run_reverification_mismatch": null,
+      "closure_order": ["@cline/shared", "@cline/llms", "@cline/agents"],
+      "receipt": "raw/02-parent-afv-witness-summary.txt"
+    }
+  },
+  "existing_test_execution": {
+    "haa0203_focused": "4 passed (4), exit 0, twice (present env and absent CLINE_DIR)",
+    "haa0202_parent_readback_projection": "9 passed (0 failed), exit 0 under SDK-AFV launcher"
+  },
+  "new_passive_test_execution": "NOT_EXECUTED (no new test file added; K1-K4 answered by the executed parent witness re-run at the current subject)",
+  "selected_evidence_to_presentation_route": "FileSessionService writer -> persisted messages.json -> LocalRuntimeHost.readSessionMessages (local-runtime-host.ts:3549-3560) -> SdkTaskHistory.getClineMessages (sdk-task-history.ts:614-649) -> sdkMessagesToClineMessages (message-translator.ts:3409-4054) -> webview filterVisibleMessages/buttonConfig",
+  "operator_visible_indeterminate_status": "NOT_ESTABLISHED as an explicit label; only absence signals it (no Output: section, no error row, no completion retag). Source-established invariant comment at sdk-task-history.ts:630-641: a missing record is an unknown outcome and gets no completion styling.",
+  "completion_result_consumer": "webview state anchor only: filtered out of rendered rows (messageUtils.ts:123-130) and drives BUTTON_CONFIGS.completion_result -> primaryText 'Start New Task' (buttonConfig.ts:164-172, 333-334, 432-433); emitted whenever !wasErrorSeen() (message-translator.ts:4043-4050), independent of status and of result presence; NOT a success verdict and NOT repeat authority",
+  "incumbent_containment_owner": {
+    "operator_stop": "SdkTaskControlCoordinator.cancelTask (sdk-task-control-coordinator.ts:173-345) - real control, acknowledgment/fence NOT rollback",
+    "approval_admission": "HAA-01/VTK-AA (sdk-interaction-coordinator.ts:414-470,611-642; agent-runtime.ts:13728-13755)",
+    "background_settlement": "BWA/TOCA/EAC (CommandJobManager, BackgroundNotifyCoordinator; docs/architecture/task-lifecycle/03-background-command-containment.md)",
+    "uncertainty_driven_containment": "NOT_ESTABLISHED (none observed; none introduced)"
+  },
+  "discriminators": {
+    "K1_matched_result": "EXECUTED_AT_SELECTED_SEAM (parent witness re-run): result payload projected into the same row as its tool input",
+    "K2_missing_result": "EXECUTED_AT_SELECTED_SEAM: nothing invented; tool input only, no Output: section, no error row; uncertainty discernible only as absence; completion_result ask row still emitted",
+    "K3_status_independence": "EXECUTED_AT_SELECTED_SEAM: changing only persisted status leaves rows identical for tested non-error fixtures; status only gates completion retag; readable via getSessionStatus",
+    "K4_reported_error": "EXECUTED_AT_SELECTED_SEAM: error preserved as text (Error: <text> inline or say:\"error\" row); not structured; no claim of no effect"
+  },
+  "observed_preservation_and_losses": {
+    "preserved": ["represented result payload text", "tool_use/tool_result linkage and is_error at the persisted writer/reader boundary", "row ordering", "partial and commandCompleted presentation flags"],
+    "lost_at_projection": ["toolCallId / tool_use_id", "structured is_error boolean", "admission/invocation facts (never persisted)", "session status on rows (read separately)"]
+  },
+  "haa01_i3": "PARTIAL (route-local producer->writer->readback correspondence for the selected source-direct route; projection/readback composed from HAA-02-02; external effects, arbitrary tool routes, restart/crash durability open)",
+  "haa02_a1_a2_a3": "unchanged, not upgraded (A1 restoration/admission gap, A2 result-delivery gap, A3 partial/indeterminate-effect gap)",
+  "haa02_a4": "inherited qualified scope (readback correspondence at the selected boundary)",
+  "non_claims": {
+    "durable_admission": "NOT_ESTABLISHED",
+    "external_effect_status": "NOT_ESTABLISHED",
+    "retry_authority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+    "restart_or_crash_durability": "NOT_QUALIFIED",
+    "recovery_implementation": "NONE",
+    "formal_verification": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "production_delta": "NONE"
+  },
+  "successor_decision": "One bounded read-only presentation witness on the same selected route (SdkTaskHistory.getClineMessages -> sdkMessagesToClineMessages; seams message-translator.ts:4033-4054 and sdk-task-history.ts:614-649), with positive and negative presentation controls and NO new execution/retry/continuation/containment behaviour. NOT authorized by this ACT.",
+  "gates": {
+    "repository_hygiene": {
+      "command": "bun run verify:repository-hygiene",
+      "working_directory": "repo root",
+      "exit": 0,
+      "result": "repository-root hygiene gate PASS: 21639 tracked paths, 0 ephemeral root fixtures",
+      "receipt": "raw/03-repository-hygiene.txt",
+      "verification_status": "executable_verification; host verification requested (agent is not the oracle)"
+    },
+    "extension_typecheck": {
+      "command": "cd apps/vscode && bun run check-types",
+      "working_directory": "apps/vscode",
+      "exit": 0,
+      "result": "PASS (protos + tsc --noEmit + compat + webview)",
+      "receipt": "raw/04-extension-typecheck-tail.txt",
+      "verification_status": "executable_verification; host verification requested (agent is not the oracle)"
+    }
+  },
+  "residual_review": {
+    "p0": "none",
+    "p1": "none",
+    "p2": [
+      "act-clinemm-haa-02-03 witness file is not biome format-clean at ENTRY_HEAD (pre-existing; git show HEAD:<file> also fails formatter; biome lint clean)",
+      "storage path module exposes no reset for its explicitly-set flags"
+    ]
+  },
+  "push": "NOT_PERFORMED"
+}

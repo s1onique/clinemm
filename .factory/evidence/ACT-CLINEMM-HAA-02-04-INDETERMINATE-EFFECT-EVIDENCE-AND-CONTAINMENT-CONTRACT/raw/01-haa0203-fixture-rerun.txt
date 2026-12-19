@@ -1,0 +1,8 @@
+# HAA-02-03 focused suite re-run after fixture-hygiene correction (source-direct core route)
+command_1=cd sdk/packages/core && bun x vitest run src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts --reporter=verbose
+exit_1=0 tests_1=4 passed (4)
+command_2=cd sdk/packages/core && env -u CLINE_DIR bun x vitest run src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts
+exit_2=0 tests_2=4 passed (4)  # absent-CLINE_DIR restoration path exercised; ambient CLINE_DIR was present in this shell so command_2 is the absent-key case
+vitest_version=4.1.10
+bun_version=1.4.4
+subject_commit=a259d95e99cc3e2bd82310c6f86f76f98c7c6020
