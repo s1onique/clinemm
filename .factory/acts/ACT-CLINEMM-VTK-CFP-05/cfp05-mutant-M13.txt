@@ -1,0 +1,21 @@
+EXIT=4
+VERDICT=EXPECTED_PROPERTY_REJECTED
+REASON=semantic failure at expected 'Lemma_EligibleKeysInPrefix'
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M13-WrbJe8/cfp05.M13.dfy(1292,8): Error: assertion might not hold
+     |
+1292 |         assert x in rest;
+     |         ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M13-WrbJe8/cfp05.M13.dfy(1316,6): Error: assertion might not hold
+     |
+1316 |       assert es == rest + [kk];
+     |       ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M13-WrbJe8/cfp05.M13.dfy(1579,42): Error: assertion might not hold
+     |
+1579 |   assert EligibleOutcomes(Cfp05Base(), 4) == [Cfp05KeyA, Cfp05KeyB];
+     |                                           ^^
+
+
+Dafny program verifier finished with 113 verified, 3 errors
+

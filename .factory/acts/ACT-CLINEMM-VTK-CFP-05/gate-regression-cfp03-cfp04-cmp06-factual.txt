@@ -1,0 +1,20 @@
+(node:91407) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/extensions/context/knowledge-loss-discriminator/factual-preservation.test.ts (17 tests) 10ms
+ ✓ src/extensions/context/cfp02.compaction-fact-conservation.witness.test.ts (2 tests) 248ms
+ ✓ src/runtime/host/cfp03.exact-fact-correspondence.witness.test.ts (4 tests) 518ms
+     ✓ C01 — normal compaction: real durable commit + readback + consumer exact fact equality  436ms
+ ✓ src/runtime/host/local-runtime-host.cmp06-durable-commit-authority01.test.ts (6 tests) 612ms
+     ✓ REFUSES a compaction-state installation that is cancelled while QUEUED behind an in-flight write  451ms
+ ✓ src/runtime/host/cfp04.local-concurrency-recovery.witness.test.ts (13 tests) 809ms
+     ✓ W1-C02F — BOTH compaction episodes: durable sidecar + production projector compared exactly against independent facts  443ms
+
+ Test Files  5 passed (5)
+      Tests  42 passed (42)
+   Start at  02:46:54
+   Duration  4.48s (transform 9.03s, setup 0ms, import 13.32s, tests 2.20s, environment 1ms)
+
+REGRESSION_EXIT=0

@@ -1,0 +1,46 @@
+EXIT=4
+VERDICT=EXPECTED_PROPERTY_REJECTED
+REASON=semantic failure at expected 'Lemma_SelectK_OverCap'
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1195,4): Error: assertion might not hold
+     |
+1195 |     assert SelectK(es, k) == es[|es| - k ..];
+     |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1212,0): Error: a postcondition could not be proved on this return path
+     |
+1212 | {
+     | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1208,25): Related location: this is the postcondition that could not be proved
+     |
+1208 |   ensures SelectK(es, k) == es[|es| - k ..]
+     |                          ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1223,4): Error: assertion might not hold
+     |
+1223 |     assert SelectK(es, k) == es[|es| - k ..];
+     |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1233,4): Error: assertion might not hold
+     |
+1233 |     assert SelectK(es, k) == es[|es| - k ..];
+     |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1253,4): Error: assertion might not hold
+     |
+1253 |     assert SelectK(es, k) == es[|es| - k ..];
+     |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1347,4): Error: assertion might not hold
+     |
+1347 |     assert sel == es[|es| - k ..];
+     |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1598,2): Error: assertion might not hold
+     |
+1598 |   assert SelectK([Cfp05KeyA, Cfp05KeyB, Cfp05KeyC], Cfp05Cap) == [Cfp05KeyB, Cfp05KeyC];
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 109 verified, 7 errors
+

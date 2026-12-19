@@ -1,0 +1,26 @@
+EXIT=4
+VERDICT=EXPECTED_PROPERTY_REJECTED
+REASON=semantic failure at expected 'Lemma_PrefixStaleRefused'
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(792,0): Error: a postcondition could not be proved on this return path
+    |
+792 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(790,46): Related location: this is the postcondition that could not be proved
+    |
+790 |   ensures StepPrefix(s, c, cancelled).outcome == Refused(StaleState)
+    |                                               ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(1487,42): Error: assertion might not hold
+     |
+1487 |     assert StepPrefix(s, c1, false).state == s && StepPrefix(s, c2, false).state == s;
+     |                                           ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(1487,81): Error: assertion might not hold
+     |
+1487 |     assert StepPrefix(s, c1, false).state == s && StepPrefix(s, c2, false).state == s;
+     |                                                                                  ^^
+
+
+Dafny program verifier finished with 114 verified, 3 errors
+

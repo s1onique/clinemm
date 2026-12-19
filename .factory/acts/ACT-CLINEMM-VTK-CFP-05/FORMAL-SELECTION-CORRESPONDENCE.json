@@ -1,0 +1,546 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-05",
+  "model": "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
+  "model_sha256": "685f1fde4097a891d4fe270ea8e551b875f31a436724610cae0066f07e6acb4b",
+  "harness": "tools/formal-verification/verification/cfp05.selection-harness.dfy",
+  "harness_sha256": "117f858405ebc336ecde29b35b0c53c5c60683dd9e0c40d236eaa8cd5ee99791",
+  "runner": "tools/formal-verification/verification/cfp05.selection-correspondence.ts",
+  "runner_sha256": "b5ca331f7a68087078364bb26d2902a474032ff17b334c38b70a06edfc914181",
+  "dafny_version": "4.11.0",
+  "effective_options": {
+    "baseline_verification_time_limit_seconds": 120,
+    "mutant_verification_time_limit_seconds": 60,
+    "harness_translation": "dafny translate js --include-runtime (verification ENABLED; no --no-verify)",
+    "harness_execution": "bun <emitted artifact> in a clean disposable directory"
+  },
+  "baseline": {
+    "verdict": "BASELINE_VERIFIED",
+    "verify_exit": 0,
+    "verified": 116,
+    "errors": 0,
+    "verified_floor": 76,
+    "prior_proof_regression_floor": 76,
+    "audit_exit": 0,
+    "no_bypass_failures": []
+  },
+  "expected_proof_declarations": [
+    "Theorem_K01_K02_Conservation",
+    "Theorem_K03_NarrativeIndependent",
+    "Lemma_AdmissibleCommits",
+    "Lemma_CommittedImpliesAdmissible",
+    "Lemma_StaleRefused",
+    "Lemma_RevokedNotRevived",
+    "Lemma_RegisterNoOverwrite",
+    "Lemma_CompactionDoesNotReactivate",
+    "Lemma_CommittedPreservesValid",
+    "Lemma_CollectKeyRegistered",
+    "Lemma_CollectStep",
+    "Lemma_CollectExtends",
+    "Theorem_K06_CarryForwardAndRepresentation",
+    "Lemma_ApplyEventAuthorityMatches",
+    "Theorem_K05_ReplayEquivalence",
+    "Lemma_ApplyEventAuthoritiesSnoc",
+    "NonVacuityWitness",
+    "StaleCandidateRefusedWitness",
+    "M07_EventProjectionDiscriminator",
+    "Lemma_PrefixCommitConservesAuthority",
+    "Lemma_PrefixRefusalPreservesState",
+    "Lemma_PrefixCommitPreservesValid",
+    "Lemma_PrefixStaleRefused",
+    "Lemma_EventTraceAppendEvent",
+    "Lemma_EventTraceAppendCompaction",
+    "Theorem_CFP04_PrefixReplayEquivalence",
+    "Cfp04ConcurrencyRecoveryScheduleWitness",
+    "Lemma_SelectK_Bounded",
+    "Lemma_SelectK_ExactUnderCap",
+    "Lemma_SelectK_OverCap",
+    "Lemma_OverflowPartition",
+    "Lemma_SelectedMemberOfEligible",
+    "Lemma_OmittedMemberOfEligible",
+    "Lemma_OmittedNotSelected",
+    "Lemma_AtKPlusOneOmitted",
+    "Lemma_EligibleKeysInPrefix",
+    "Lemma_EligibleDistinct",
+    "Lemma_SelectKDistinct",
+    "Lemma_EligibleOfDistinct",
+    "Lemma_StepPrefixPreservesValid",
+    "Lemma_SelectedBackedByTranscript",
+    "Theorem_K11_AuthorityFrame",
+    "Theorem_K12_BoundAndExactness",
+    "Theorem_K13_OverflowAccounting",
+    "Theorem_K13_NarrativeIndependence",
+    "Cfp05SequentialCompositionWitness",
+    "Theorem_K15_ConditionalAvailability",
+    "Theorem_K15_UnconditionalAvailabilityCounterexample"
+  ],
+  "theorem_scope": {
+    "K11": {
+      "declarations": [
+        "Theorem_K11_AuthorityFrame",
+        "Lemma_SelectedBackedByTranscript",
+        "Lemma_StepPrefixPreservesValid"
+      ],
+      "statement": "Compaction-only bounded selection does not mutate A/T or fabricate authoritative identities; selected keys are backed by transcript registrations; legitimate ordered source events remain separate."
+    },
+    "K12": {
+      "declarations": [
+        "Theorem_K12_BoundAndExactness",
+        "Lemma_SelectK_Bounded",
+        "Lemma_SelectK_ExactUnderCap",
+        "Lemma_SelectK_OverCap",
+        "Lemma_SelectKDistinct",
+        "Lemma_EligibleOfDistinct",
+        "Lemma_EligibleDistinct"
+      ],
+      "statement": "Selection length <= K; every selected element belongs to Eligible with retained order; no duplicate identity within the unique-registration domain; under cap all eligible records retained; over cap selection is exactly the last K eligible records."
+    },
+    "K13": {
+      "declarations": [
+        "Theorem_K13_OverflowAccounting",
+        "Theorem_K13_NarrativeIndependence",
+        "Lemma_OverflowPartition",
+        "Lemma_AtKPlusOneOmitted",
+        "Lemma_SelectedMemberOfEligible",
+        "Lemma_OmittedMemberOfEligible",
+        "Lemma_OmittedNotSelected"
+      ],
+      "statement": "Omitted ++ Selected partitions the ordered eligible universe; at K+1 an omitted member exists; narrative-independent deterministic selection."
+    },
+    "K14": {
+      "declarations": [
+        "Cfp05SequentialCompositionWitness"
+      ],
+      "statement": "Legal append followed by compaction conserves authority under event-only replay; selection is recomputed (cap-2 fixture: [A,B] -> append C -> [B,C], omitted [A], authority unchanged); selection is not globally monotonic."
+    },
+    "K15": {
+      "declarations": [
+        "Theorem_K15_ConditionalAvailability",
+        "Theorem_K15_UnconditionalAvailabilityCounterexample"
+      ],
+      "statement": "Required subset of Selected union Tail union DemonstratedFallback holds ONLY under the independently specified coverage precondition (OmittedCovered + required subset of eligible/tail/fallback); a finite counterexample shows UNCONDITIONAL availability fails when K+1 distinct required records compete for K slots and no tail/fallback is available."
+    }
+  },
+  "model_assumptions": [
+    "Eligible records are modelled as registrations inside the canonical prefix in canonical transcript order; UniqueRegistrations is the modelled deduplication (fail-closed duplicate-id) contract.",
+    "ValidConcrete bounds the State to reachable transcript/authority shapes; selection properties are stated over the declared model, not over arbitrary implementation states.",
+    "SelectionCap := 12 is bound explicitly and mirrors production MAX_CARRIED_OUTCOMES = 12 read at ENTRY_HEAD (evidence-continuity.ts:201).",
+    "The executable harness schedule (keys call_cfp05_01..13 for K-1/K/K+1; cap-2 A/B/C composition) is a SYNTHETIC production-shaped equivalent, not a replay of a captured runtime trace."
+  ],
+  "layers": {
+    "theorem_proof": "UNIVERSAL over the declared model: K11-K15 declarations verified by the pinned Dafny verifier (116 verified / 0 errors; parent floor 76).",
+    "model_execution": "dafny translate js --include-runtime (verification ENABLED, no --no-verify) -> translation exit 0; emitted artifact executed by bun exit 0; 6 produced rows equal the frozen expected rows; wrong-expectation control distinguished.",
+    "production_correspondence": "SEPARATE layer: connected local witness campaign B01-B06 (see CAPACITY-SELECTION-WITNESSES.json). Theorem proof is NOT proof of TypeScript implementation equivalence.",
+    "consumer_availability": "Conditional theorem (K15) only; production required-availability is PARTIAL (Required undefined, no capped-recovery fallback, no overflow representation)."
+  },
+  "harness_execution": {
+    "verdict": "PASS",
+    "translate_exit": 0,
+    "artifact_sha256": "3352a065228f0e770bc8988122362c26c83efb1b79ad2eac1fe8c3f1fb881073",
+    "artifact_bytes": 110882,
+    "run_exit": 0,
+    "rows": [
+      "CAP|value=12",
+      "UNDER_K|eligible=11|selected=11|omitted=0|exact=true",
+      "AT_K|eligible=12|selected=12|omitted=0|exact=true",
+      "OVER_K|eligible=13|selected=12|omitted=1|omitted_oldest=true|selected_newest=true",
+      "REPLACE|before_selected=2|after_selected=2|evicted_oldest=true|included_new=true|authority_same=true|transcript_len=5",
+      "AVAILABILITY|no_fallback=false|with_fallback=true"
+    ],
+    "expected_rows": [
+      "CAP|value=12",
+      "UNDER_K|eligible=11|selected=11|omitted=0|exact=true",
+      "AT_K|eligible=12|selected=12|omitted=0|exact=true",
+      "OVER_K|eligible=13|selected=12|omitted=1|omitted_oldest=true|selected_newest=true",
+      "REPLACE|before_selected=2|after_selected=2|evicted_oldest=true|included_new=true|authority_same=true|transcript_len=5",
+      "AVAILABILITY|no_fallback=false|with_fallback=true"
+    ],
+    "failures": []
+  },
+  "adverse_controls": [
+    {
+      "id": "M02",
+      "group": "PRIOR_REQUALIFY",
+      "property": "conservation — drop one required fact from the committed projection",
+      "expected_declaration": "Theorem_K01_K02_Conservation",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Theorem_K01_K02_Conservation' (with 1 collateral timeout/resource/inconclusive diagnostic(s); not credited)",
+      "semantic_declarations": [
+        "Theorem_K01_K02_Conservation",
+        "Theorem_K03_NarrativeIndependent",
+        "Lemma_CompactionDoesNotReactivate",
+        "Theorem_K06_CarryForwardAndRepresentation",
+        "NonVacuityWitness"
+      ],
+      "verified": 110,
+      "errors": 5,
+      "timeouts": 1,
+      "mixed_with_timeout": true,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(362,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(354,48): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(374,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(438,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(435,12): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(546,4): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(537,31): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M02-OyCjBo/cfp05.M02.dfy(681,2): Error: assertion might not hold\nDafny program verifier finished with 110 verified, 5 errors, 1 time out"
+    },
+    {
+      "id": "M03",
+      "group": "PRIOR_REQUALIFY",
+      "property": "integrity — replace a preserved fact value while retaining key, scope and count",
+      "expected_declaration": "Theorem_K01_K02_Conservation",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Theorem_K01_K02_Conservation' (with 1 collateral timeout/resource/inconclusive diagnostic(s); not credited)",
+      "semantic_declarations": [
+        "Theorem_K01_K02_Conservation",
+        "Theorem_K03_NarrativeIndependent",
+        "Lemma_CompactionDoesNotReactivate",
+        "Theorem_K06_CarryForwardAndRepresentation",
+        "NonVacuityWitness"
+      ],
+      "verified": 111,
+      "errors": 5,
+      "timeouts": 1,
+      "mixed_with_timeout": true,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(362,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(354,48): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(374,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(438,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(436,51): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(546,4): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(537,31): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M03-f7BZP6/cfp05.M03.dfy(681,2): Error: assertion might not hold\nDafny program verifier finished with 111 verified, 5 errors, 1 time out"
+    },
+    {
+      "id": "M04",
+      "group": "PRIOR_REQUALIFY",
+      "property": "non-fabrication — promote a narrative-derived claim into registered authority",
+      "expected_declaration": "Theorem_K01_K02_Conservation",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Theorem_K01_K02_Conservation' (with 1 collateral timeout/resource/inconclusive diagnostic(s); not credited)",
+      "semantic_declarations": [
+        "Theorem_K01_K02_Conservation",
+        "Theorem_K03_NarrativeIndependent",
+        "Lemma_CompactionDoesNotReactivate",
+        "Theorem_K06_CarryForwardAndRepresentation",
+        "NonVacuityWitness"
+      ],
+      "verified": 112,
+      "errors": 6,
+      "timeouts": 1,
+      "mixed_with_timeout": true,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(362,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(354,48): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(374,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(375,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(438,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(436,51): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(546,4): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(537,31): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M04-AFj6FO/cfp05.M04.dfy(681,2): Error: assertion might not hold"
+    },
+    {
+      "id": "M05",
+      "group": "PRIOR_REQUALIFY",
+      "property": "stale candidate admitted — the stale guard is removed",
+      "expected_declaration": "Lemma_StaleRefused",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_StaleRefused'",
+      "semantic_declarations": [
+        "Lemma_AdmissibleCommits",
+        "Lemma_CommittedImpliesAdmissible",
+        "Lemma_StaleRefused"
+      ],
+      "verified": 113,
+      "errors": 3,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(388,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(387,8): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(395,45): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(208,15): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(192,25): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(409,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M05-Aup3ah/cfp05.M05.dfy(407,40): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 113 verified, 3 errors"
+    },
+    {
+      "id": "M06",
+      "group": "PRIOR_REQUALIFY",
+      "property": "scope/projection guard removed — mismatched scope or wrong cutoff/prefix admitted",
+      "expected_declaration": "Lemma_AdmissibleCommits",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_AdmissibleCommits'",
+      "semantic_declarations": [
+        "Lemma_AdmissibleCommits",
+        "Lemma_CommittedImpliesAdmissible"
+      ],
+      "verified": 114,
+      "errors": 6,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(388,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(387,8): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(395,45): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(206,12): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(177,28): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(395,45): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(206,12): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(178,28): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M06-RNgTAa/cfp05.M06.dfy(395,45): Related location: this is the postcondition that could not be proved"
+    },
+    {
+      "id": "M07",
+      "group": "PRIOR_REQUALIFY",
+      "property": "event trace replay — omit authorized events from the modeled trace projection",
+      "expected_declaration": "M07_EventProjectionDiscriminator",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'M07_EventProjectionDiscriminator' (with 2 collateral timeout/resource/inconclusive diagnostic(s); not credited)",
+      "semantic_declarations": [
+        "M07_EventProjectionDiscriminator",
+        "Lemma_EventTraceAppendEvent",
+        "Cfp05SequentialCompositionWitness"
+      ],
+      "verified": 111,
+      "errors": 3,
+      "timeouts": 2,
+      "mixed_with_timeout": true,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(722,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(721,54): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(809,6): Error: Verification of 'Theorem_CFP04_PrefixReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(987,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(986,55): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(1601,37): Error: assertion might not hold\nDafny program verifier finished with 111 verified, 3 errors, 2 time outs"
+    },
+    {
+      "id": "M08",
+      "group": "PRIOR_REQUALIFY",
+      "property": "refusal atomicity — a refused stale compaction installs the unauthorized candidate",
+      "expected_declaration": "Lemma_StaleRefused",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_StaleRefused'",
+      "semantic_declarations": [
+        "Lemma_StaleRefused"
+      ],
+      "verified": 115,
+      "errors": 1,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M08-N6NFnX/cfp05.M08.dfy(411,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M08-N6NFnX/cfp05.M08.dfy(410,38): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 115 verified, 1 error"
+    },
+    {
+      "id": "M09",
+      "group": "PRIOR_REQUALIFY",
+      "property": "stale guard removed from the prefix-bounded commit transition (a stale candidate would be admitted)",
+      "expected_declaration": "Lemma_PrefixStaleRefused",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_PrefixStaleRefused'",
+      "semantic_declarations": [
+        "Lemma_PrefixStaleRefused",
+        "Theorem_K13_NarrativeIndependence"
+      ],
+      "verified": 114,
+      "errors": 3,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(792,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(790,46): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(1487,42): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M09-ioOEs7/cfp05.M09.dfy(1487,81): Error: assertion might not hold\nDafny program verifier finished with 114 verified, 3 errors"
+    },
+    {
+      "id": "M10",
+      "group": "PRIOR_REQUALIFY",
+      "property": "prefix-bounded commit drops one required authority fact from the committed state",
+      "expected_declaration": "Lemma_PrefixCommitConservesAuthority",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_PrefixCommitConservesAuthority' (with 1 collateral timeout/resource/inconclusive diagnostic(s); not credited)",
+      "semantic_declarations": [
+        "Lemma_PrefixCommitConservesAuthority",
+        "Cfp04ConcurrencyRecoveryScheduleWitness"
+      ],
+      "verified": 113,
+      "errors": 2,
+      "timeouts": 1,
+      "mixed_with_timeout": true,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(766,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(764,54): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(809,6): Error: Verification of 'Theorem_CFP04_PrefixReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(1067,2): Error: assertion might not hold\nDafny program verifier finished with 113 verified, 2 errors, 1 time out"
+    },
+    {
+      "id": "M11",
+      "group": "CFP05_NEW",
+      "property": "cap removed — SelectK returns EVERY eligible record (no bounded selection)",
+      "expected_declaration": "Lemma_SelectK_Bounded",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_SelectK_Bounded'",
+      "semantic_declarations": [
+        "Lemma_SelectK_Bounded",
+        "Lemma_SelectK_OverCap",
+        "Lemma_OverflowPartition",
+        "Lemma_SelectedMemberOfEligible",
+        "Lemma_OmittedNotSelected",
+        "Lemma_SelectKDistinct",
+        "Cfp05SequentialCompositionWitness"
+      ],
+      "verified": 108,
+      "errors": 7,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1195,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1212,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1208,25): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1223,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1233,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1253,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1347,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M11-qjQ38i/cfp05.M11.dfy(1598,2): Error: assertion might not hold\nDafny program verifier finished with 108 verified, 7 errors"
+    },
+    {
+      "id": "M12",
+      "group": "CFP05_NEW",
+      "property": "wrong side/order — SelectK keeps the OLDEST k eligible records instead of the newest k",
+      "expected_declaration": "Lemma_SelectK_OverCap",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_SelectK_OverCap'",
+      "semantic_declarations": [
+        "Lemma_SelectK_Bounded",
+        "Lemma_SelectK_OverCap",
+        "Lemma_OverflowPartition",
+        "Lemma_SelectedMemberOfEligible",
+        "Lemma_OmittedNotSelected",
+        "Lemma_SelectKDistinct",
+        "Cfp05SequentialCompositionWitness"
+      ],
+      "verified": 109,
+      "errors": 7,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1195,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1212,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1208,25): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1223,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1233,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1253,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1347,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M12-MpA3to/cfp05.M12.dfy(1598,2): Error: assertion might not hold\nDafny program verifier finished with 109 verified, 7 errors"
+    },
+    {
+      "id": "M13",
+      "group": "CFP05_NEW",
+      "property": "fabrication permitted — EligibleOutcomes invents an unregistered eligible identity",
+      "expected_declaration": "Lemma_EligibleKeysInPrefix",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_EligibleKeysInPrefix'",
+      "semantic_declarations": [
+        "Lemma_EligibleKeysInPrefix",
+        "Lemma_EligibleDistinct",
+        "Cfp05SequentialCompositionWitness"
+      ],
+      "verified": 113,
+      "errors": 3,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M13-WrbJe8/cfp05.M13.dfy(1292,8): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M13-WrbJe8/cfp05.M13.dfy(1316,6): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M13-WrbJe8/cfp05.M13.dfy(1579,42): Error: assertion might not hold\nDafny program verifier finished with 113 verified, 3 errors"
+    },
+    {
+      "id": "M14",
+      "group": "CFP05_NEW",
+      "property": "eligible fact dropped under the cap — SelectK returns [] when |es| <= k",
+      "expected_declaration": "Lemma_SelectK_ExactUnderCap",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_SelectK_ExactUnderCap'",
+      "semantic_declarations": [
+        "Lemma_SelectK_ExactUnderCap",
+        "Lemma_OverflowPartition",
+        "Cfp05SequentialCompositionWitness"
+      ],
+      "verified": 113,
+      "errors": 3,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M14-Zu5Mcu/cfp05.M14.dfy(1203,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M14-Zu5Mcu/cfp05.M14.dfy(1201,25): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M14-Zu5Mcu/cfp05.M14.dfy(1219,4): Error: assertion might not hold\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M14-Zu5Mcu/cfp05.M14.dfy(1581,2): Error: assertion might not hold\nDafny program verifier finished with 113 verified, 3 errors"
+    },
+    {
+      "id": "M15",
+      "group": "CFP05_NEW",
+      "property": "unconditional availability wrongly concluded — AvailableFor is defined as true",
+      "expected_declaration": "Theorem_K15_UnconditionalAvailabilityCounterexample",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Theorem_K15_UnconditionalAvailabilityCounterexample'",
+      "semantic_declarations": [
+        "Theorem_K15_UnconditionalAvailabilityCounterexample"
+      ],
+      "verified": 115,
+      "errors": 1,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M15-85rCTo/cfp05.M15.dfy(1645,4): Error: assertion might not hold\nDafny program verifier finished with 115 verified, 1 error"
+    }
+  ],
+  "requalified_prior_controls": [
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
+    "M09",
+    "M10"
+  ],
+  "new_cfp05_controls": [
+    "M11",
+    "M12",
+    "M13",
+    "M14",
+    "M15"
+  ],
+  "mutation_verdict_summary": {
+    "M02": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Theorem_K01_K02_Conservation"
+    },
+    "M03": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Theorem_K01_K02_Conservation"
+    },
+    "M04": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Theorem_K01_K02_Conservation"
+    },
+    "M05": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_StaleRefused"
+    },
+    "M06": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_AdmissibleCommits"
+    },
+    "M07": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "M07_EventProjectionDiscriminator"
+    },
+    "M08": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_StaleRefused"
+    },
+    "M09": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_PrefixStaleRefused"
+    },
+    "M10": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_PrefixCommitConservesAuthority"
+    },
+    "M11": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_SelectK_Bounded"
+    },
+    "M12": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_SelectK_OverCap"
+    },
+    "M13": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_EligibleKeysInPrefix"
+    },
+    "M14": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Lemma_SelectK_ExactUnderCap"
+    },
+    "M15": {
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "expected_declaration": "Theorem_K15_UnconditionalAvailabilityCounterexample"
+    }
+  },
+  "overall": "PASS",
+  "failures": [],
+  "limitations": [
+    "Theorem proof does not establish TypeScript implementation equivalence, all runtime facts, or general filesystem durability.",
+    "Production correspondence rests on SYNTHETIC_REAL_PRODUCTION_SEAM witnesses (real seams, injected deterministic summarizer/clocks), not LIVE runs.",
+    "Required-set semantics and explicit overflow/fallback are absent in current source: K15 is abstract PARTIAL/conditional while production FP-10 required availability stays OPEN/PARTIAL.",
+    "Collateral semantic failures on unrelated declarations are recorded in cfp05-mutant-M*.txt; each mutant is credited only for the expected declaration."
+  ]
+}

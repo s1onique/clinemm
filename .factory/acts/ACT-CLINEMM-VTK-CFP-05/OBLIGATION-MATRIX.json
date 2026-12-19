@@ -1,0 +1,120 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-05",
+  "parent_obligations_source": ".factory/acts/ACT-CLINEMM-VTK-CFP-04/OBLIGATION-MATRIX.json (CFP-01 frozen FP-01..FP-10 statements preserved verbatim)",
+  "fp": [
+    {
+      "id": "FP-01",
+      "statement": "Verified tool outcomes in the bounded domain are conserved across compaction within scope/capacity",
+      "abstract": "VERIFIED (CFP-02 K01-K06 preserved; CFP-05 K11/K14 bounded selection frame)",
+      "production": "ESTABLISHED_BOUNDED (within K=12; B01a/b/c, B02 episodes 1-4, B05 reopen)",
+      "evidence": "CFP-02 theorems unchanged; Theorem_K11_AuthorityFrame; Cfp05SequentialCompositionWitness; exact expected==observed carried records; canonical T readback"
+    },
+    {
+      "id": "FP-02",
+      "statement": "Canonical source identity/provenance is preserved",
+      "abstract": "NOT_EXECUTED (carried text does not carry canonical toolUseId)",
+      "production": "PARTIAL (canonical identity/provenance preserved in T and independently recoverable; carried line carries only publication-local aliases)",
+      "evidence": "B01-B05 canonical IDs aligned independently over persisted canonical transcript; CANONICAL_PROVENANCE_IN_CARRIED_TEXT = ABSENT (confirmed)"
+    },
+    {
+      "id": "FP-03",
+      "statement": "Carried facts are exact (alias order, tool label, status, subject classes, command count)",
+      "abstract": "VERIFIED (K12 exactness/order under the unique-registration domain)",
+      "production": "ESTABLISHED_BOUNDED (exact comparator over B01-B05; adversarial comparator controls)",
+      "evidence": "Theorem_K12_BoundAndExactness; Lemma_SelectK_OverCap; B03 eligibility/adversarial narrative; COMPARATOR_CONTROLS wrong-member/order/payload/count-only rejected"
+    },
+    {
+      "id": "FP-04",
+      "statement": "Authority conservation across unrelated stores",
+      "abstract": "NOT_EXECUTED",
+      "production": "OUT_OF_SCOPE",
+      "evidence": "bounded to compaction sidecar + canonical transcript"
+    },
+    {
+      "id": "FP-05",
+      "statement": "Stale/cancelled/failed candidates cannot silently overwrite the committed projection",
+      "abstract": "VERIFIED (declared predicate; CFP-02/04 theorems preserved)",
+      "production": "ESTABLISHED_BOUNDED (guard unchanged; G1 timestamp fallback characterized by B06)",
+      "evidence": "M05/M06/M08/M09/M10 requalified; B06_G1 observes representation-boundary regression with no authoritative fact loss"
+    },
+    {
+      "id": "FP-06",
+      "statement": "All TWL/terminal obligation lifecycle correctness",
+      "abstract": "NOT_EXECUTED",
+      "production": "NOT_ESTABLISHED",
+      "evidence": "transcript tool outcomes do not establish TWL lifecycle"
+    },
+    {
+      "id": "FP-07",
+      "statement": "Ordered authorized-event replay correspondence",
+      "abstract": "VERIFIED (Theorem_CFP04_PrefixReplayEquivalence preserved; K14 sequential composition)",
+      "production": "ESTABLISHED_BOUNDED (B02 lawful append + 4 successive over-cap compactions; replacement, not deletion)",
+      "evidence": "Cfp05SequentialCompositionWitness; B02 episodes exact membership/order/alias renumbering; canonical records independently compared"
+    },
+    {
+      "id": "FP-08",
+      "statement": "Recovery correspondence (fresh host recovers the accepted winner)",
+      "abstract": "VERIFIED under reopen-last-committed assumption (CFP-04 preserved)",
+      "production": "ESTABLISHED_BOUNDED (B05 over-cap durable reopen; graceful recreation only; power-loss NOT_CLAIMED)",
+      "evidence": "B05_REOPEN fresh LocalRuntimeHost+FileSessionService over same files; omitted fact recoverable; no in-memory alias map assumed"
+    },
+    {
+      "id": "FP-09",
+      "statement": "Consumer availability under the abstract carried map",
+      "abstract": "PARTIAL (K15 conditional only; Theorem_K15_UnconditionalAvailabilityCounterexample)",
+      "production": "PARTIAL (selected facts available in projector output; omitted-by-cap fact absent from projection and tail; recoverable from canonical source only)",
+      "evidence": "B04 availability discriminator; K15 coverage precondition OmittedCovered; no model-cognition or provider-visible claim"
+    },
+    {
+      "id": "FP-10",
+      "statement": "Capacity/overflow and adversarial selection",
+      "abstract": "VERIFIED_BOUNDED_SELECTION (K11-K14) + CONDITIONAL_AVAILABILITY (K15); NOT unconditional",
+      "production": "PARTIAL — bounded exact selection, overflow accounting and canonical recoverability ESTABLISHED_BOUNDED; required availability PARTIAL (Required undefined; overflow STRUCTURAL_ABSENCE)",
+      "evidence": "B01-B06 + K11-K15 + harness rows; see fp10_split"
+    }
+  ],
+  "fp10_split": {
+    "conservation": {
+      "abstract": "VERIFIED (K11, K14)",
+      "production": "ESTABLISHED_BOUNDED (B01c, B02, B05)",
+      "note": "Capping is representation-only: canonical T and registered authority are unchanged absent authorized events."
+    },
+    "bounded_selection": {
+      "abstract": "VERIFIED (K12, K13)",
+      "production": "ESTABLISHED_BOUNDED (B01a/b/c, B02, B03; K=12; keep last K by call sourceIndex; stable ties; alias renumbering)",
+      "note": "Exact membership/order/field values compared against the independent oracle, not counts alone."
+    },
+    "omission_representation": {
+      "abstract": "Modelled OmittedK sequence (not a production field)",
+      "production": "STRUCTURAL_ABSENCE (B04 q3: no overflow field/count/marker)",
+      "note": "No invented field; omission is invisible in the carried representation."
+    },
+    "source_recoverability": {
+      "abstract": "Eligible/tail partition model (Lemma_OverflowPartition)",
+      "production": "ESTABLISHED_BOUNDED (B04 q1 persisted canonical source; B05 reopen; independent re-derivation)",
+      "note": "On-disk retention alone does NOT prove consumer availability."
+    },
+    "required_availability": {
+      "abstract": "PARTIAL / CONDITIONAL (K15 under OmittedCovered; unconditional counterexample)",
+      "production": "OPEN / PARTIAL (Required(T,consumer) UNDEFINED; no source-authorized capped-recovery fallback)",
+      "note": "Contract gap, not a fabricated RED. No D1 for unconditional FP-10."
+    }
+  },
+  "disposition": "D2 CFP05_BOUNDED_SELECTION_QUALIFIED_REQUIRED_AVAILABILITY_PARTIAL",
+  "markers": {
+    "PRODUCTION_ENFORCEMENT": "UNCHANGED",
+    "FP10_CAPACITY_BOUND": "QUALIFIED_BOUNDED (K=12, local EvidenceAndVerification verified-tool-outcome domain)",
+    "FP10_REQUIRED_AVAILABILITY": "PARTIAL — Required(T,consumer) UNDEFINED in current source (contract gap); no source-authorized capped-recovery fallback; unconditional availability NOT established",
+    "OVERFLOW_REPRESENTATION": "STRUCTURAL_ABSENCE — no overflow/omission field, count or marker in the rendered carried section (B04); no invented field",
+    "CANONICAL_SOURCE_RECOVERABILITY": "ESTABLISHED_BOUNDED — the omitted-by-cap fact remains in the persisted canonical transcript (host.readSessionMessages) and is independently re-derivable (B04 q1, B05 reopen)",
+    "CARRIED_CONTEXT_AVAILABILITY": "BOUNDED — the K selected facts are present in the parsed sidecar and the production projector output; a fact omitted by the cap is NOT carried and NOT in the canonical tail",
+    "G1_STALE_GUARD_CORRESPONDENCE": "CHARACTERIZED (B06) — count-dominant guard returns stale_state when the installed state still projects; when the installed longer-prefix state cannot project over a re-split source view the timestamp fallback ADMITS a later shorter-prefix candidate (28->25); representation boundary regresses but no authoritative fact is lost (all 13 canonical facts recoverable). NOT part of universal correspondence claims; guard unchanged",
+    "NON_LOCAL_HOST_LINEARIZATION": "UNPROVEN / OUT_OF_SCOPE",
+    "POWER_LOSS_CRASH_DURABILITY": "NOT_CLAIMED",
+    "ARBITRARY_NARRATIVE_SEMANTIC_PRESERVATION": "NOT_CLAIMED",
+    "CANONICAL_PROVENANCE_IN_CARRIED_TEXT": "ABSENT (prior labelled absent; confirmed) — publication-local aliases ev-N are not durable identities; canonical toolUseId is not in the carried line",
+    "LIVE_QUALIFICATION": "PENDING_OPERATOR",
+    "VSIX_PACKAGING": "NOT_AUTHORIZED / NOT_EXECUTED"
+  },
+  "successor_recommendation": "One narrowly bounded successor: close the required-availability/overflow contract gap for capped verified-tool-outcomes (declare a source-supported required set or explicit overflow/fallback semantics), then qualify the bounded consumer fallback. No production change in CFP-05."
+}

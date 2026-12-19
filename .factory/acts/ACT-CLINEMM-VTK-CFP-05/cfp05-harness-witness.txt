@@ -1,0 +1,15 @@
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 5 verified, 0 errors
+
+ARTIFACT_PATH=cfp05witness.js (clean disposable directory)
+ARTIFACT_SHA256=3352a065228f0e770bc8988122362c26c83efb1b79ad2eac1fe8c3f1fb881073
+ARTIFACT_BYTES=110882
+RUN_EXIT=0
+CAP|value=12
+UNDER_K|eligible=11|selected=11|omitted=0|exact=true
+AT_K|eligible=12|selected=12|omitted=0|exact=true
+OVER_K|eligible=13|selected=12|omitted=1|omitted_oldest=true|selected_newest=true
+REPLACE|before_selected=2|after_selected=2|evicted_oldest=true|included_new=true|authority_same=true|transcript_len=5
+AVAILABILITY|no_fallback=false|with_fallback=true
+

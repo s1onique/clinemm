@@ -1,0 +1,26 @@
+EXIT=4
+VERDICT=EXPECTED_PROPERTY_REJECTED
+REASON=semantic failure at expected 'Lemma_PrefixCommitConservesAuthority' (with 1 collateral timeout/resource/inconclusive diagnostic(s); not credited)
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(766,0): Error: a postcondition could not be proved on this return path
+    |
+766 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(764,54): Related location: this is the postcondition that could not be proved
+    |
+764 |   ensures StepPrefix(s, c, cancelled).state.authority == s.authority
+    |                                                       ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(809,6): Error: Verification of 'Theorem_CFP04_PrefixReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)
+    |
+809 | lemma Theorem_CFP04_PrefixReplayEquivalence(s: State, trace: seq<TraceEntry>)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M10-JncVqL/cfp05.M10.dfy(1067,2): Error: assertion might not hold
+     |
+1067 |   assert Cfp04AfterSuccessor().authority == s0.authority;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 113 verified, 2 errors, 1 time out
+

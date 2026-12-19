@@ -1,0 +1,14 @@
+(node:91061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/host/cfp05.bounded-fact-selection.witness.test.ts (12 tests) 632ms
+     ✓ B01a — K-1 (11 eligible): exact carried facts, no eviction, canonical readback + projector exact  339ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  02:46:50
+   Duration  3.45s (transform 2.02s, setup 0ms, import 2.77s, tests 632ms, environment 0ms)
+
+CFP05_TEST_EXIT=0

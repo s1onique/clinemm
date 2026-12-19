@@ -1,0 +1,2761 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-05",
+  "entryHead": "c9a64fac267a670267c0751d99fabc0d38c0bf10",
+  "entryTree": "fab759acb494e8fb94f757d5114cea2a84c8ff20",
+  "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "testFile": "sdk/packages/core/src/runtime/host/cfp05.bounded-fact-selection.witness.test.ts",
+  "testFileSha256": "74ae17325fc1d4ab21ac13312437abed79154d598f5924178d9ad798959b515a",
+  "receipt": "gate-w3-connected-witness-tests.txt (12/12 tests PASS)",
+  "frozenContract": {
+    "capK": 12,
+    "capAnchor": "evidence-continuity.ts MAX_CARRIED_OUTCOMES",
+    "selector": "stable ascending sort by tool-call sourceIndex; keep last K eligible outcomes; drop oldest",
+    "aliases": "per-publication ev-0.. in kept order; publication-local, not durable identity",
+    "overflowField": "none observed (structural absence; see B04)",
+    "requiredSet": "undefined in current source (contract gap)"
+  },
+  "scenarioIndex": {
+    "B01_K_MINUS_1": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B01_K": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B01_K_PLUS_1": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B02_EPISODE_1": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B02_EPISODE_2": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B02_EPISODE_3": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B02_EPISODE_4": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B03_ELIGIBILITY_NARRATIVE": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B03_DUP_ID_CONTROL": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B03_TIE_CONTROL": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B04_AVAILABILITY": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B04_NO_COMPACTION_BASELINE": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B05_REOPEN": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "B06_G1": {
+      "status": "OBSERVED (secondary characterization)",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    },
+    "COMPARATOR_CONTROLS": {
+      "status": "PASS",
+      "evidenceClass": "SYNTHETIC_REAL_PRODUCTION_SEAM"
+    }
+  },
+  "markers": {
+    "PRODUCTION_ENFORCEMENT": "UNCHANGED",
+    "FP10_CAPACITY_BOUND": "QUALIFIED_BOUNDED (K=12, local EvidenceAndVerification verified-tool-outcome domain)",
+    "FP10_REQUIRED_AVAILABILITY": "PARTIAL — Required(T,consumer) UNDEFINED in current source (contract gap); no source-authorized capped-recovery fallback; unconditional availability NOT established",
+    "OVERFLOW_REPRESENTATION": "STRUCTURAL_ABSENCE — no overflow/omission field, count or marker in the rendered carried section (B04); no invented field",
+    "CANONICAL_SOURCE_RECOVERABILITY": "ESTABLISHED_BOUNDED — the omitted-by-cap fact remains in the persisted canonical transcript (host.readSessionMessages) and is independently re-derivable (B04 q1, B05 reopen)",
+    "CARRIED_CONTEXT_AVAILABILITY": "BOUNDED — the K selected facts are present in the parsed sidecar and the production projector output; a fact omitted by the cap is NOT carried and NOT in the canonical tail",
+    "G1_STALE_GUARD_CORRESPONDENCE": "CHARACTERIZED (B06) — count-dominant guard returns stale_state when the installed state still projects; when the installed longer-prefix state cannot project over a re-split source view the timestamp fallback ADMITS a later shorter-prefix candidate (28->25); representation boundary regresses but no authoritative fact is lost (all 13 canonical facts recoverable). NOT part of universal correspondence claims; guard unchanged",
+    "NON_LOCAL_HOST_LINEARIZATION": "UNPROVEN / OUT_OF_SCOPE",
+    "POWER_LOSS_CRASH_DURABILITY": "NOT_CLAIMED",
+    "ARBITRARY_NARRATIVE_SEMANTIC_PRESERVATION": "NOT_CLAIMED",
+    "CANONICAL_PROVENANCE_IN_CARRIED_TEXT": "ABSENT (prior labelled absent; confirmed) — publication-local aliases ev-N are not durable identities; canonical toolUseId is not in the carried line",
+    "LIVE_QUALIFICATION": "PENDING_OPERATOR",
+    "VSIX_PACKAGING": "NOT_AUTHORIZED / NOT_EXECUTED"
+  },
+  "observations": {
+    "B01_K_MINUS_1": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b01-k-minus-1",
+      "factCount": 11,
+      "canonicalMessageCount": 24,
+      "boundary": {
+        "source_message_count": 24,
+        "source_prefix_hash": "sha256:d7183103469d39386fd08a4bbc830a6bf1c2bdf4b430ea2455cbb9ddc5450a22",
+        "conversation_id": "cfp05-b01-k-minus-1"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [],
+      "canonicalTailLength": 0,
+      "consumerCarriedMatch": true,
+      "sidecarBytesSha256After": "ed93f793aa6d6f78f12e231d314ec9646ed47e9aa511e3185c005cde61cdac1a"
+    },
+    "B01_K": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b01-k",
+      "factCount": 12,
+      "canonicalMessageCount": 26,
+      "boundary": {
+        "source_message_count": 26,
+        "source_prefix_hash": "sha256:024d3ceb3d873b9f29be55a7e809695b5b5411da0382ab8bcd400b7435817cea",
+        "conversation_id": "cfp05-b01-k"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [],
+      "canonicalTailLength": 0,
+      "consumerCarriedMatch": true,
+      "sidecarBytesSha256After": "69f4d5b1147f2089a497bdc7f7ca9e26fce5a8956fed1169524202f3f5323a76"
+    },
+    "B01_K_PLUS_1": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b01-k-plus-1",
+      "factCount": 13,
+      "canonicalMessageCount": 28,
+      "boundary": {
+        "source_message_count": 28,
+        "source_prefix_hash": "sha256:cb2d0dd47acd55888fb380f26f22eb5cd70fb2e579a6970013a810f51beac7c8",
+        "conversation_id": "cfp05-b01-k-plus-1"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [
+        "call_cfp05_01"
+      ],
+      "canonicalTailLength": 0,
+      "consumerCarriedMatch": true,
+      "sidecarBytesSha256After": "c85d36fe0dc055086b65edbb302e76d279aa80f5e3e77ea015372366d4d95468"
+    },
+    "B02_EPISODE_1": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b02-successive",
+      "canonicalMessageCount": 26,
+      "boundary": {
+        "source_message_count": 26,
+        "source_prefix_hash": "sha256:024d3ceb3d873b9f29be55a7e809695b5b5411da0382ab8bcd400b7435817cea"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [],
+      "consumerCarriedMatch": true
+    },
+    "B02_EPISODE_2": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b02-successive",
+      "canonicalMessageCount": 28,
+      "boundary": {
+        "source_message_count": 28,
+        "source_prefix_hash": "sha256:b5b66a257abd88a32fcda1f6327e542e60d1fd170fcfe166316c2e1e17e62412"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [
+        "call_cfp05_01"
+      ],
+      "consumerCarriedMatch": true
+    },
+    "B02_EPISODE_3": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b02-successive",
+      "canonicalMessageCount": 30,
+      "boundary": {
+        "source_message_count": 30,
+        "source_prefix_hash": "sha256:5481a6602169a588a72d0d5a3c7c8465a6f8ced6a3994dcf78136bb89122f5e9"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13",
+        "call_cfp05_14"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "docker ps"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "docker ps"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02"
+      ],
+      "consumerCarriedMatch": true
+    },
+    "B02_EPISODE_4": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b02-successive",
+      "canonicalMessageCount": 31,
+      "boundary": {
+        "source_message_count": 31,
+        "source_prefix_hash": "sha256:5fb692c7b691b7bfb937a2bdf7b7078b8d3a502939d4a50879368971a5c1206f"
+      },
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13",
+        "call_cfp05_14"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "docker ps"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "docker ps"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02"
+      ],
+      "consumerCarriedMatch": true
+    },
+    "B03_ELIGIBILITY_NARRATIVE": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b03-adversarial",
+      "eligibleCanonicalIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalIds": [
+        "call_cfp05_01"
+      ],
+      "ineligibleCanonicalIds": [
+        "call_cfp05_fail",
+        "call_cfp05_nosig",
+        "call_cfp05_err",
+        "call_cfp05_mismatch",
+        "call_cfp05_ghost"
+      ],
+      "narrativeProseAccepted": true,
+      "noIneligibleInCarried": true,
+      "noFabricatedCarried": true,
+      "canonicalJsonConservedIneligible": true
+    },
+    "B03_DUP_ID_CONTROL": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b03-dup-id",
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "duplicateCallIdRejected": true,
+      "duplicateResultIdRejected": true,
+      "canonicalEligibleIds": [
+        "call_cfp05_01",
+        "call_cfp05_02"
+      ]
+    },
+    "B03_TIE_CONTROL": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b03-tie",
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git show"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git diff"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "observedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git show"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git diff"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "tiePolicy": "stable sort by call sourceIndex; equal index preserves result enumeration order"
+    },
+    "B04_AVAILABILITY": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b04-availability",
+      "omittedCanonicalId": "call_cfp05_01",
+      "omittedSubject": "echo",
+      "q1_inPersistedCanonicalSource": true,
+      "q1_canonicalEligibleIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "q2_inCarriedC": false,
+      "q2_inProjection": false,
+      "q2_tailLength": 0,
+      "q3_explicitOverflowField": false,
+      "q3_overflowRepresentation": "STRUCTURAL_ABSENCE",
+      "q4_consumerRetrievalOrFallbackForOmitted": false,
+      "q4_rederivationStillOmitted": true,
+      "q5_requiredSetDefined": false,
+      "requiredAvailabilityClassification": "CONTRACT_GAP_PARTIAL",
+      "carriedOutcomeCount": 12,
+      "selectedFactPresent": true,
+      "canonicalRecoverable": true,
+      "consumerAvailable": false
+    },
+    "B04_NO_COMPACTION_BASELINE": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b04-no-compaction-baseline",
+      "sidecarPresent": false,
+      "canonicalEligibleIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "allEligibleVisibleInHistory": true,
+      "note": "no-compaction baseline only; does not recover a fact omitted after a completed compaction"
+    },
+    "B05_REOPEN": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b05-reopen",
+      "recoveredBoundary": {
+        "source_message_count": 28,
+        "source_prefix_hash": "sha256:cb2d0dd47acd55888fb380f26f22eb5cd70fb2e579a6970013a810f51beac7c8",
+        "conversation_id": "cfp05-b05-reopen"
+      },
+      "expectedCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "recoveredCarried": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "omittedCanonicalId": "call_cfp05_01",
+      "omittedCanonicalRecoverable": true,
+      "recoveredCanonicalEligibleIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "recoveredTailLength": 0,
+      "adoptedSidecarFactsMatch": true,
+      "sidecarBytesUnchangedOnReopen": true,
+      "gracefulRecreationOnly": true
+    },
+    "B06_G1": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "sessionId": "cfp05-b06-g1-timestamp-fallback",
+      "hypothesis": "unprojectable installed state => timestamp fallback admits a later shorter-prefix candidate (count-dominant refuses when the state still projects)",
+      "sourceAnchors": [
+        "local-runtime-host.ts persistActiveSessionCompactionState currentStateStillProjects",
+        "local-runtime-host.ts isIncomingCompactionStateStale"
+      ],
+      "longerPrefixCutoff": 28,
+      "countDominantControl": {
+        "incomingCutoff": 25,
+        "incomingTimestampLater": true,
+        "result": {
+          "updated": false,
+          "reason": "stale_state"
+        },
+        "reason": "stale_state",
+        "durableCutoffAfter": 28
+      },
+      "timestampFallback": {
+        "incomingSourceViewLength": 27,
+        "incomingCutoff": 25,
+        "incomingTimestampLater": true,
+        "installedStillProjectsOverIncomingView": false,
+        "result": {
+          "updated": true
+        },
+        "durableCutoffAfter": 25
+      },
+      "representationBoundaryRegressed": true,
+      "authoritativeFactLoss": false,
+      "canonicalEligibleIds": [
+        "call_cfp05_01",
+        "call_cfp05_02",
+        "call_cfp05_03",
+        "call_cfp05_04",
+        "call_cfp05_05",
+        "call_cfp05_06",
+        "call_cfp05_07",
+        "call_cfp05_08",
+        "call_cfp05_09",
+        "call_cfp05_10",
+        "call_cfp05_11",
+        "call_cfp05_12",
+        "call_cfp05_13"
+      ],
+      "selectedBefore": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "npm test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "selectedAfter": [
+        {
+          "alias": "ev-0",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "echo"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-1",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "ls"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-2",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "pwd"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-3",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "cat"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-4",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "grep"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-5",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "rg"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-6",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "find"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-7",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "sed"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-8",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "git status"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-9",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "helm template"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-10",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "kubectl get"
+          ],
+          "commandCount": 1
+        },
+        {
+          "alias": "ev-11",
+          "toolLabel": "run_commands",
+          "status": "succeeded",
+          "subjects": [
+            "make test"
+          ],
+          "commandCount": 1
+        }
+      ],
+      "tailLength": 2,
+      "controlDistinguishesRepresentationFromLoss": "canonical T still holds all 13 facts; only the sidecar cutoff regressed",
+      "g1StaleGuardCorrespondence": "OBSERVED: timestamp fallback ADMITS a later shorter candidate when installed state cannot project (count-dominant refuses when it does)"
+    },
+    "COMPARATOR_CONTROLS": {
+      "classification": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+      "exactEqual": true,
+      "wrongEvictionRejected": true,
+      "aliasOrderSwapRejected": true,
+      "wrongPayloadRejected": true,
+      "ineligibleInclusionRejected": true,
+      "countOnlyFalsePositiveRejected": true,
+      "fabricatedExtraRejected": true
+    }
+  },
+  "limitations": [
+    "SYNTHETIC_REAL_PRODUCTION_SEAM: real LocalRuntimeHost, FileSessionService, durable commit/readback, projector and extractor/renderer over disposable storage; deterministic summarizer double and fixed clocks injected. NOT LIVE.",
+    "required-set semantics, explicit overflow representation and a capped-recovery fallback are structurally absent in the current source; required availability is a contract gap, not a fabricated RED.",
+    "model cognition / provider-visible payload semantics are not claimed.",
+    "fresh-host refusal, cross-process restart, crash/power-loss durability are NOT_CLAIMED; B05 is graceful in-process recreation only."
+  ]
+}

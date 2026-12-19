@@ -1,0 +1,41 @@
+EXIT=4
+VERDICT=EXPECTED_PROPERTY_REJECTED
+REASON=semantic failure at expected 'M07_EventProjectionDiscriminator' (with 2 collateral timeout/resource/inconclusive diagnostic(s); not credited)
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)
+    |
+574 | lemma Theorem_K05_ReplayEquivalence(s: State, trace: seq<TraceEntry>)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(722,0): Error: a postcondition could not be proved on this return path
+    |
+722 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(721,54): Related location: this is the postcondition that could not be proved
+    |
+721 |   ensures EventTrace([AuthorityEventEntry(M07Event)]) == [M07Event]
+    |                                                       ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(809,6): Error: Verification of 'Theorem_CFP04_PrefixReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)
+    |
+809 | lemma Theorem_CFP04_PrefixReplayEquivalence(s: State, trace: seq<TraceEntry>)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(987,0): Error: a postcondition could not be proved on this return path
+    |
+987 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(986,55): Related location: this is the postcondition that could not be proved
+    |
+986 |   ensures EventTrace(trace + [AuthorityEventEntry(e)]) == EventTrace(trace) + [e]
+    |                                                        ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-io4iV0/cfp05-M07-5AADil/cfp05.M07.dfy(1601,37): Error: assertion might not hold
+     |
+1601 |   assert EventTrace(Cfp05Schedule()) == [AppendTranscript(Cfp05MsgC())];
+     |                                      ^^
+
+
+Dafny program verifier finished with 111 verified, 3 errors, 2 time outs
+
