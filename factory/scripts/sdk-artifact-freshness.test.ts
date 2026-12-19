@@ -17,7 +17,7 @@
  */
 import { afterAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { evaluateModuleConsumption, parseReporterJson } from "./run-sdk-qualified-witness";
@@ -1119,4 +1119,37 @@ describe("ACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure", (
 		expect(accepted.ok).toBe(true);
 		expect(accepted.outcome).toBe("FRESH_AFTER_REBUILD");
 	});
+
+	it("C2-Q01 launcher process boundary: refused prerequisite launches no witness; valid generation reaches the runner", async () => {
+		const bunBin = process.execPath;
+		const launcher = join(process.cwd(), "factory", "scripts", "run-sdk-qualified-witness.ts");
+		const emptyBuilder = `import { mkdirSync, writeFileSync } from "node:fs";\nmkdirSync("dist", { recursive: true });\nwriteFileSync("dist/index.js", "");\n`;
+		const fixture = strictProfileFixture();
+		const marker = join(fixture.root, "witness-launch-probe.marker");
+		const witnessRel = "src/witness-launch-probe.test.ts";
+		mkdirSync(join(fixture.baseDir, "src"), { recursive: true });
+		writeFileSync(
+			join(fixture.baseDir, witnessRel),
+			`import { writeFileSync } from "node:fs";\nimport { it, expect } from "vitest";\nit("probe", () => { writeFileSync(${JSON.stringify(marker)}, "launched"); expect(1).toBe(1); });\n`,
+		);
+		const spawnLauncher = () =>
+			spawnSync(bunBin, [launcher, "--test", witnessRel], {
+				cwd: fixture.root,
+				encoding: "utf8",
+				maxBuffer: 32 * 1024 * 1024,
+			});
+		// Negative: empty generation refuses at the prerequisite; the witness is not launched.
+		writeFileSync(join(fixture.sdkRoot, "llms", "build.mts"), emptyBuilder);
+		const refused = spawnLauncher();
+		expect(refused.status).toBe(3);
+		expect(refused.stdout).toContain("prerequisite_refused");
+		expect(refused.stderr).toContain("Witness was NOT launched");
+		expect(existsSync(marker)).toBe(false);
+		// Positive: a fresh valid generation reaches the runner; the witness executes.
+		writeFileSync(join(fixture.sdkRoot, "llms", "build.mts"), BUILD_OK);
+		rmSync(join(fixture.sdkRoot, "llms", "dist"), { recursive: true, force: true });
+		const reached = spawnLauncher();
+		expect(reached.status).not.toBe(3);
+		expect(existsSync(marker)).toBe(true);
+	}, 120_000);
 });
