@@ -1,0 +1,9 @@
+ACT-CLINEMM-HAA-02-01 — extension typecheck
+
+$ cd apps/vscode && bun run check-types
+(runs: bun run protos; bunx tsc --noEmit; bunx tsc --project tsconfig.vscode-compat.json --noEmit; cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit)
+$ bun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview
+$ bunx tsc --project tsconfig.vscode-compat.json --noEmit
+$ cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit
+EXIT=0
+EXIT=0

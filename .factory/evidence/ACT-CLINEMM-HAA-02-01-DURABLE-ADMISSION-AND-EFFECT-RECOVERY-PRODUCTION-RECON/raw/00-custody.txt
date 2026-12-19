@@ -1,0 +1,102 @@
+ACT-CLINEMM-HAA-02-01 — entry custody receipt
+
+$ git rev-parse --show-toplevel
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+$ git rev-parse HEAD
+e043f964631b438c2367ec2013f96f387b648aca
+$ git rev-parse HEAD^{tree}
+21dc9c9a60841fec73222233dcaad7d98abe1be7
+$ git rev-parse --abbrev-ref HEAD
+main
+$ git remote -v (sanitized)
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+upstream	https://github.com/cline/cline.git (fetch)
+upstream	https://github.com/cline/cline.git (push)
+$ git status --short
+?? .factory/evidence/ACT-CLINEMM-HAA-02-01-DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON/
+(empty)
+$ git diff --cached --name-only
+(empty)
+$ active git operation markers
+absent MERGE_HEAD
+absent MERGE_MSG
+absent MERGE_MODE
+absent REBASE_HEAD
+absent CHERRY_PICK_HEAD
+absent REVERT_HEAD
+absent BISECT_LOG
+absent BISECT_START
+absent sequencer
+$ git rev-parse --verify AUTO_MERGE
+21dc9c9a60841fec73222233dcaad7d98abe1be7
+$ git stash list
+cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip
+7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+$ git worktree list --porcelain (paths/heads)
+worktree /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+HEAD e043f964631b438c2367ec2013f96f387b648aca
+branch refs/heads/main
+worktree /private/tmp/c2-baseline
+HEAD 5ad8d0a23e4b5f323567341f5b49640905feb9e1
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/c3-green-wt
+HEAD ca05e08b5621b573a1e3d15648cc9e891cb0a953
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/c3-red-wt
+HEAD dc835a4d32666d416e6f5b08906498ca0fd6f8d1
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/c3c5-hist
+HEAD 9135d8cc29c4581138da1bffb5cbcb69292381a8
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/c4-repro-Za6tYu/worktree
+HEAD dc27c0632ba6fdd4dc9914fd562d576bbabcd643
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/eac07cont05-entry
+HEAD 9156bf42400d8ca7a55378132594a6a80b8fb46f
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/psc04-base
+HEAD b0d55fec8362c4c0fb40a9a98f7bc907f196bfe5
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/psc04-red
+HEAD b0d55fec8362c4c0fb40a9a98f7bc907f196bfe5
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/psc04c2-subj
+HEAD a52dc40c591fe70cfa4366e192aed5f21945e82a
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/toca-green-1797540144/worktree
+HEAD 79270c654a9d189088f9fd401b6d71e7d4d8c0b3
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/toca-repro-1797539738/worktree
+HEAD 4e8ce1009da68a39b722f9bf7141a0a30d4d7bfd
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/vtk06-c3-baseline
+HEAD 2f20eb334e0df304f5e2046174916d670e026082
+detached
+prunable gitdir file points to non-existent location
+worktree /private/tmp/vtk06-c3-head
+HEAD 696b6c129ccc6c408016ffacbd3ed044df0cddf7
+detached
+prunable gitdir file points to non-existent location
+$ predecessor evidence roots
+../../../evidence/ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE
+../../../evidence/ACT-CLINEMM-HAA-01-C2-COMPOSITE-DECLINE-STOP-AND-RESULT-CORRELATION
+../../../evidence/ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS
+../../../evidence/ACT-CLINEMM-HAA-03-01-REVISION-SAFE-EDITING-PRODUCTION-RECON
+../../../evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01
+../../../evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01
+../../../evidence/ACT-CLINEMM-HAR-03-OPENCODE-STATIC-ARCHITECTURAL-RECON-01
+../../../evidence/ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01
+../../../evidence/ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01
+../../../evidence/ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01

@@ -1,0 +1,12 @@
+d380e2f8334a59e0241e4deead03ef8a6d8ee1f9d8be6ccca649e80955ea9899  ./README.md
+efb6918b477d8e0ae0673fa7d9b63033a95f0a4f524c05daf180b289a3d117d0  ./adoption-and-successor.md
+e6e5b981b2b3ff8a5c73999f646d1ea74b0050bdfa81bbe2e5c676aa2e6046a5  ./authority-and-durability-map.md
+faf38bf19df098660261d45cf3b02a4d015d72ba1886c39bcc5229b63773b48b  ./discriminator-register.md
+e058f55c9e600553398334bac134940b622ae8a9e5470a010cd54ae6608e17ba  ./qualification.json
+5eedc6f2b8b39c82f69ff3eea09d1351fc72c062e479e013ba0d53d95bba8258  ./raw/00-custody.txt
+5ab4030dc9ff1309175c568e1464e55787ee2599d0d027cac23d59122db40d4d  ./raw/01-artifact-freshness.txt
+4f97dddb705d554122a5a6bd6e3f0df68f91768d3702b24f4850e23af630ab90  ./raw/02-haa-01-c2-witness-vitest.txt
+222b85fa6fc839bc4bc5d5454c290c33cc47b9498dd0de7f4f50efdbb7c73a8f  ./raw/03-repository-hygiene.txt
+6a957685fcbe718681b15617cf0c7d27f3e8bc0f6bd24fab87f41c6020e7a9f3  ./raw/04-extension-typecheck.txt
+d0186d7900da716c4d8c4c902ec9f3419310f09eb62b313e134b85f8ee322c26  ./source-index.json
+a1d015bfc4487095dd53ee84b9e36bc0121613461f8de10ec6f3e596ddd31bbb  ./subjects.json

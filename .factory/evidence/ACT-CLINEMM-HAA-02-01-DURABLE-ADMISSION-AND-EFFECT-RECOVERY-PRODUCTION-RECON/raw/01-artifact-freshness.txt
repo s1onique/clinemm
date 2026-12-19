@@ -1,0 +1,27 @@
+ACT-CLINEMM-HAA-02-01 — SDK artifact freshness receipt
+
+package entrypoints: sdk/packages/agents/package.json main/exports -> dist/index.js ; sdk/packages/shared -> dist/index.js (+ dist/llms/tools.d.ts) ; sdk/packages/core -> dist/index.js
+
+BEFORE rebuild (observed at entry HEAD e043f964631b438c2367ec2013f96f387b648aca):
+  sdk/packages/agents/dist/index.js  grep -c admission_authority_invalidated = 0
+  sdk/packages/agents/dist/index.js  grep -c admissionRevalidation          = 0
+  sdk/packages/shared/dist/llms/tools.d.ts grep -c admissionRevalidation   = 0
+  sdk/packages/agents/src/agent-runtime.ts grep -c admission_authority_invalidated = 1 (line 13743)
+  sdk/packages/shared/src/llms/tools.ts admissionRevalidation at line 286
+  agent-runtime.ts last commit 599faab6a60eb570a9a4b34ce404f2da4740862f 2026-12-19T09:54:29+03:00
+  dist mtime 2026-12-17 12:31 (older than source commit) => STALE
+
+REBUILD (incumbent build, gitignored, no tracked delta):
+$ (cd sdk/packages/shared && bun run build)
+SHARED_EXIT=0
+$ (cd sdk/packages/agents && bun run build)
+AGENTS_EXIT=0
+
+AFTER rebuild:
+  grep -c admission_authority_invalidated sdk/packages/agents/dist/index.js = 1
+  grep -c admissionRevalidation sdk/packages/shared/dist/llms/tools.d.ts = 1
+  git status --porcelain -> 0 lines (no tracked delta)
+  git check-ignore -v sdk/packages/agents/dist/index.js -> sdk/.gitignore:2:dist
+  bun --version = 1.3.14 (/opt/homebrew/bin/bun)
+
+NOT_REBUILT: sdk/packages/core/dist (mtime 2026-12-17 12:31; contains createShellTool=1). The focused HAA-01-C2 witness does not load @cline/core dist for the selected admission guard.

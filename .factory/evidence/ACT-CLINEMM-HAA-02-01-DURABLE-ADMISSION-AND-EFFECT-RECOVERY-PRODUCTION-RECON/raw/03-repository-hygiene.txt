@@ -1,0 +1,5 @@
+ACT-CLINEMM-HAA-02-01 — repository hygiene gate
+
+$ bun run verify:repository-hygiene
+repository-root hygiene gate PASS: 21178 tracked paths, 0 ephemeral root fixtures
+EXIT=0

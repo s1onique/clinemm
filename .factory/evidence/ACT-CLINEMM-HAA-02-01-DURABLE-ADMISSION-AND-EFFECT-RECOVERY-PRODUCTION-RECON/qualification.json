@@ -1,0 +1,83 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-01",
+  "act_slug": "DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON",
+  "epic": "HAA-02",
+  "disposition": "D1 HAA02_01_DURABLE_ADMISSION_EFFECT_RECOVERY_CONTRACT_FROZEN",
+  "evidence_class": "REAL_SOURCE",
+  "evidence_class_taxonomy_note": "REAL_SOURCE/STRUCTURAL/INFERRED/NOT_ESTABLISHED for source claims; REAL_PRODUCTION_SEAM/SYNTHETIC_REAL/SYNTHETIC/NOT_EXECUTED for execution claims",
+  "live_status": "NOT_LIVE",
+  "entry": {
+    "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "entry_head": "e043f964631b438c2367ec2013f96f387b648aca",
+    "entry_tree": "21dc9c9a60841fec73222233dcaad7d98abe1be7",
+    "tracked_clean": true,
+    "staged_clean": true,
+    "git_operation": "none (AUTO_MERGE ref only, equal to entry tree)",
+    "protected_stashes": [
+      "cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip",
+      "7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+    ],
+    "stash_actions": "NONE",
+    "predecessor_evidence_mutation": "NONE"
+  },
+  "sdk_artifact_freshness": {
+    "status": "STALE_AT_ENTRY_THEN_REBUILT_FROM_COMMITTED_SOURCE",
+    "entry_observation": "sdk/packages/agents/dist/index.js grep -c admission_authority_invalidated = 0 and admissionRevalidation = 0 while sdk/packages/agents/src/agent-runtime.ts has 1; sdk/packages/shared/dist/llms/tools.d.ts admissionRevalidation = 0 while src/llms/tools.ts:286 has it; dist mtime 2026-12-17 12:31 vs source commit 599faab6a 2026-12-19T09:54:29+03:00",
+    "rebuild": "cd sdk/packages/shared && bun run build (exit 0); cd sdk/packages/agents && bun run build (exit 0); gitignored (sdk/.gitignore:2 dist) -> git status clean, no tracked delta",
+    "after_rebuild": "agents/dist/index.js admission_authority_invalidated = 1; shared/dist/llms/tools.d.ts admissionRevalidation = 1",
+    "not_rebuilt": "sdk/packages/core/dist (mtime 2026-12-17; createShellTool present=1) — not consumed by the selected admission-guard witness",
+    "bun_version": "1.3.14 (/opt/homebrew/bin/bun)",
+    "receipt": "raw/01-artifact-freshness.txt"
+  },
+  "selected_production_chain": "AgentRuntime.executeToolCalls (sdk/packages/agents/src/agent-runtime.ts:12939) -> prepareToolExecution (13114) -> SdkInteractionCoordinator.handleRequestToolApproval (apps/vscode/src/sdk/sdk-interaction-coordinator.ts:414/631-635) -> LAST-SYNCHRONOUS admission revalidation (agent-runtime.ts:13728) -> tool.execute (13754-13755) -> createVscodeRunCommandsTool/createShellTool (apps/vscode/src/sdk/vscode-run-commands-tool.ts:967-968; sdk/packages/core/src/extensions/tools/definitions.ts:895) -> tool-result part (agent-runtime.ts:13970) -> SdkMessageCoordinator.appendMessages/MessageStateHandler.addMessages (sdk-message-coordinator.ts:73/84; task-proxy.ts:87) -> cancel ingress SdkTaskControlCoordinator.cancelTask (sdk-task-control-coordinator.ts:173) -> readback SdkTaskHistory.getClineMessages (sdk-task-history.ts:614-649) -> restoration SdkSessionHistoryLoader.loadInitialMessages (sdk-session-history-loader.ts:6-44)",
+  "occurrence_and_revision_identity": "occurrence = toolCallId (agent-runtime.ts:13761; carried on the tool-result part at 13970) within sessionId/agentId/conversationId/runId/iteration (13756-13760); approval correlationId+commandDigest (sdk-interaction-coordinator.ts:435-436) is request-audit identity, not occurrence identity; no durable source revision in the approved command input",
+  "admission_authority_and_durability": "last enforcing boundary agent-runtime.ts:13728-13749 (guarded admission refusal) / 13754-13755 (toolExecutionInvoked + tool.execute); guard captured at 13453-13454 from an approved host callback and composed only on the automatic ALLOW path (sdk-interaction-coordinator.ts:631-635); NO durable admission fact before effect (all in memory)",
+  "effect_observation_boundary": "effect begins in the executor behind createShellTool(createVscodeShellExecutor(...)) (vscode-run-commands-tool.ts:968); spawn internals NOT_ESTABLISHED; toolExecutionInvoked=true establishes invoked (even on throw); no durable started/effect record",
+  "result_ingress_and_settlement": "foreground selected route: single awaited result -> tool-result part keyed by toolCallId (13970); MessageStateHandler.addMessages keys by message.ts (task-proxy.ts:89); no asynchronous result-redelivery ingress on this route; duplicate-identity mechanisms exist only in BWA/TOCA/EAC-owned scopes (background-notify-coordinator.ts:225-244; sdk-session-event-coordinator.ts:1414-1422, ~3587, 3133)",
+  "persisted_transcript_readback": "SdkTaskHistory.getClineMessages (sdk-task-history.ts:614) -> host.readMessages(taskId) (625) -> sdkMessagesToClineMessages (626); finalTurnCompleted true only when sdkRecord.status === 'completed' (640); production source has no @core/storage/disk.saveClineMessages call in sdk-message-coordinator.ts; write-ordering/durability NOT_ESTABLISHED",
+  "restoration_and_unknown_effect_status": "SdkSessionHistoryLoader.loadInitialMessages (sdk-session-history-loader.ts:6-44): readCurrentMessages -> sanitize -> return, fallback getSavedApiConversationHistory (27); no admission/effect reconciliation, no stale-authority decision; unknown outcome is not styled as completion (sdk-task-history.ts:640 + 630-641) but the incumbent cannot distinguish admitted-unknown from never-admitted",
+  "a1_admission_settlement": "EXISTING_EXECUTED_WITNESS (in-process, HAA-01-C2 R10b/R10c re-executed 11/11 PASS) + SOURCE_GAP_CANDIDATE (after restoration)",
+  "a2_duplicate_async_result": "SOURCE_GAP_CANDIDATE",
+  "a3_partial_indeterminate_effect": "SOURCE_GAP_CANDIDATE",
+  "a4_persisted_readback": "SOURCE_SUPPORTED_AT_BOUNDARY (honest unknown-outcome styling) + SOURCE_GAP_CANDIDATE (isolated real readback settling HAA-01 I3 residue)",
+  "har_adoption_decisions": {
+    "C1": "DEFER",
+    "C2": "ALREADY_SUBSUMED (+ ADOPT_FOR_WITNESS as honest-status assertion at readback)",
+    "C3": "DEFER",
+    "C5": "DEFER",
+    "HAR-06 CAND-02 / SLICE-3": "REJECT wholesale adoption (HAR-06 defers to HAA-01/C1); unknown-settlement principle DEFERRED to the successor witness"
+  },
+  "successor_witness": {
+    "slice": "HAA-02-02",
+    "seam": "SdkTaskHistory.getClineMessages / getSessionStatus over the real host.readMessages route, injected options, disposable tmp data dir",
+    "positive_control": "persisted completed session with one tool-result part of known toolCallId -> occurrence joined, finalTurnCompleted=true",
+    "falsification_case": "persisted status idle/running/pending/missing, or a tool-call without its tool-result -> finalTurnCompleted=false, no terminal success, no safe-retry assertion",
+    "observations": "tool-result row count, toolCallId set, finalTurnCompleted boolean",
+    "evidence_class": "REAL_PRODUCTION_SEAM with SYNTHETIC_REAL fixture data",
+    "work_type": "test-only confirmation, no production change",
+    "authorization": "NOT_AUTHORIZED by this ACT"
+  },
+  "gates": {
+    "sdk_artifact_freshness": "ESTABLISHED by rebuild (raw/01)",
+    "existing_haa_01_c2_witness": "PASS 11/11 exit 0 (raw/02)",
+    "repository_hygiene": "PASS 21178 tracked paths, 0 ephemeral root fixtures, exit 0 (raw/03)",
+    "extension_typecheck": "PASS exit 0 (raw/04)",
+    "new_red_reproduction": "NOT_EXECUTED",
+    "formal_verification_execution": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "incumbent_vtk_bwa_toca_eac_storage_suites": "NOT_EXECUTED"
+  },
+  "production_delta": "NONE",
+  "proof_of_delta": "evidence-only commit under .factory/evidence/ACT-CLINEMM-HAA-02-01-DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON/; no tracked production path modified; gitignored dist rebuild produced no tracked delta",
+  "manifest": "SHA256SUMS (sorted, relative ./ paths, all regular files except itself)",
+  "final_identity": "recorded externally after the evidence-only commit (no self-referential hash embedded)",
+  "limitations": [
+    "Static source reading is not executed behaviour.",
+    "sdk/packages/core/dist freshness not re-established; shell executor spawn line not traced.",
+    "SDK session messages write ordering/durability, restart readback and crash/power-loss durability NOT_ESTABLISHED / NOT_CLAIMED.",
+    "No live qualification, no formal verification, no new witness.",
+    "Comparison with predecessors uses exact blob identity at entry HEAD (no assumed ancestry)."
+  ]
+}

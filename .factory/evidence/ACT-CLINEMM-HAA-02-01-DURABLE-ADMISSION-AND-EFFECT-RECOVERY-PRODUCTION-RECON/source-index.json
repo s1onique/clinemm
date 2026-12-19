@@ -1,0 +1,199 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-01",
+  "entry_head": "e043f964631b438c2367ec2013f96f387b648aca",
+  "entry_tree": "21dc9c9a60841fec73222233dcaad7d98abe1be7",
+  "taxonomy": ["REAL_SOURCE", "STRUCTURAL", "INFERRED", "NOT_ESTABLISHED"],
+  "evidence_class_taxonomy": ["REAL_PRODUCTION_SEAM", "SYNTHETIC_REAL", "SYNTHETIC", "NOT_EXECUTED"],
+  "entries": [
+    {
+      "id": "SI-01",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": "12939-12986",
+      "symbol": "AgentRuntime.executeToolCalls",
+      "class": "REAL_SOURCE",
+      "establishes": "SELECTED entry: prepares ALL occurrences sequentially via prepareToolExecution (12945), then executes by executionMode (12974 executeParallelGroup for parallel groups).",
+      "limits": "Preparation is not admission; no persisted occurrence record is written here."
+    },
+    {
+      "id": "SI-02",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": "13114-13160",
+      "symbol": "AgentRuntime.prepareToolExecution",
+      "class": "REAL_SOURCE",
+      "establishes": "Per-occurrence preparation; local admissionRevalidation slot declared at 13160.",
+      "limits": "Preparation-time state is held in memory only."
+    },
+    {
+      "id": "SI-03",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": "13453-13480",
+      "symbol": "prepareToolExecution approval capture / prepared return",
+      "class": "REAL_SOURCE",
+      "establishes": "admissionRevalidation is captured ONLY when approval.approved && typeof approval.admissionRevalidation === 'function' (13453-13454) and returned in the prepared object (13480).",
+      "limits": "Capture is conditional on the host approval callback returning a guard; it is an in-memory closure, not persisted."
+    },
+    {
+      "id": "SI-04",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": "13633-13755",
+      "symbol": "LAST-SYNCHRONOUS admission boundary",
+      "class": "REAL_SOURCE",
+      "establishes": "toolExecutionInvoked=false at 13633; at 13728 prepared.admissionRevalidation && !prepared.admissionRevalidation() => 13741-13749 control-plane host-denied result admission_authority_invalidated (executor NOT invoked); else 13754 toolExecutionInvoked = true and 13755 await prepared.tool.execute(prepared.input, {sessionId, agentId, conversationId, runId, iteration, toolCallId, signal, ...}).",
+      "limits": "This is the last enforcing admission boundary found; the deciding facts (approval, guard closure, toolExecutionInvoked) are in-memory only."
+    },
+    {
+      "id": "SI-05",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": "13883-14033",
+      "symbol": "toolExecutionInvoked disposition / outcome",
+      "class": "REAL_SOURCE",
+      "establishes": "toolExecutionInvoked drives disposition (13897) and is reported as executionInvoked (14010, 14033); a throw after the flag is still 'invoked' (13752-13754 comment).",
+      "limits": "In-memory boolean for one execution scope; not a durable effect receipt."
+    },
+    {
+      "id": "SI-06",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": "13939-13980",
+      "symbol": "tool-result message part emission",
+      "class": "REAL_SOURCE",
+      "establishes": "The runtime emits a message part type:'tool-result' (13970) associated by toolCallId after the executor returns.",
+      "limits": "Part emission is result delivery into the conversation, not durable settlement."
+    },
+    {
+      "id": "SI-07",
+      "path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+      "blob": "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a",
+      "lines": "414-470",
+      "symbol": "SdkInteractionCoordinator.handleRequestToolApproval",
+      "class": "REAL_SOURCE",
+      "establishes": "Occurrence-bound approval entry; per-request correlationId = newV2CorrelationId() and commandDigest = v2CommandDigest(request.input) (435-436); approval.entry.v2 (440-448) and approval.terminal.v2 in finally (464).",
+      "limits": "Audit correlation identity is request-scoped evidence, not authorization or effect proof."
+    },
+    {
+      "id": "SI-08",
+      "path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+      "blob": "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a",
+      "lines": "611-645",
+      "symbol": "automatic ALLOW path admissionRevalidation composition",
+      "class": "REAL_SOURCE",
+      "establishes": "Only the automatic ALLOW path composes admissionRevalidation = () => getSessionId()===approvalOwnerSessionId && getMinter().epoch===approvalOwnerEpoch && commandEval.admissionRevalidation!() (631-635); returned at 642.",
+      "limits": "grep shows admissionRevalidation only at 631-635 in this file => the manual ASK approval path carries NO last-synchronous-point guard (CONDITIONAL coverage)."
+    },
+    {
+      "id": "SI-09",
+      "path": "apps/vscode/src/sdk/sdk-task-control-coordinator.ts",
+      "blob": "bdd49e40e681dde98c9a7871314db557774f85df",
+      "lines": "173-345",
+      "symbol": "SdkTaskControlCoordinator.cancelTask",
+      "class": "REAL_SOURCE",
+      "establishes": "Cancel ingress: clearPending('Task cancelled') at 190; no-active-session branch raises the cancel fence (228) and publishes 'resumable' unless already terminal (224-238); active-session path raises the fence FIRST (262) before sdkHost.abort(sessionId).",
+      "limits": "Acknowledgment/fence is not rollback: already-admitted work is not undone; the fence drops straggler events by epoch."
+    },
+    {
+      "id": "SI-10",
+      "path": "apps/vscode/src/sdk/vscode-run-commands-tool.ts",
+      "blob": "2ea44ea0d9b6720ceef4142279e901c3d3317f5c",
+      "lines": "967-979",
+      "symbol": "createVscodeRunCommandsTool",
+      "class": "REAL_SOURCE",
+      "establishes": "SELECTED structured command tool: createShellTool(createVscodeShellExecutor(options, state), {cwd, bashTimeoutMs, shell}) at 968.",
+      "limits": "Executor internals (spawn line) not traced in this bounded recon."
+    },
+    {
+      "id": "SI-11",
+      "path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+      "blob": "d4237795ae44b87e928ddaeeb3c59b057ca5b5e1",
+      "lines": "895",
+      "symbol": "createShellTool",
+      "class": "REAL_SOURCE",
+      "establishes": "The generic shell tool factory used by the selected route (normalize + schema validation).",
+      "limits": "No effect receipt or durable record inside the factory."
+    },
+    {
+      "id": "SI-12",
+      "path": "apps/vscode/src/sdk/task-proxy.ts",
+      "blob": "ea1cc0bf234a228b4295e363b926d2d7ef26d677",
+      "lines": "78-121",
+      "symbol": "MessageStateHandler",
+      "class": "REAL_SOURCE",
+      "establishes": "In-memory message accumulator: addMessages updates/appends keyed by message.ts (87-104); getClineMessages returns a copy (107-109); replaceMessages (117-120).",
+      "limits": "Pure in-process memory; no disk persistence, no durable settlement."
+    },
+    {
+      "id": "SI-13",
+      "path": "apps/vscode/src/sdk/sdk-message-coordinator.ts",
+      "blob": "65a4fc6b6664d379ca1b7b2d94129b0dab560969",
+      "lines": "22-139",
+      "symbol": "SdkMessageCoordinator",
+      "class": "REAL_SOURCE",
+      "establishes": "appendMessages (73) -> task.messageStateHandler.addMessages (84); replaceMessages (87-96); a saveClineMessagesTimer field exists (22, 51-55) but NO production import/call of @core/storage/disk.saveClineMessages exists in this file (grep).",
+      "limits": "The HAA-01-C2 fixture mocks @core/storage/disk.saveClineMessages; the selected production transcript persistence is the SDK session host (messages json), read back via SI-14."
+    },
+    {
+      "id": "SI-14",
+      "path": "apps/vscode/src/sdk/sdk-task-history.ts",
+      "blob": "c897d540460ee55f90d671c88bd7c9541e861bce",
+      "lines": "614-649",
+      "symbol": "SdkTaskHistory.getClineMessages",
+      "class": "REAL_SOURCE",
+      "establishes": "Readback: host.readMessages(taskId) (625) -> sdkMessagesToClineMessages (626); finalTurnCompleted: sdkRecord?.status === 'completed' (640); comment 630-641 states idle/running/pending/missing are an UNKNOWN outcome and get no completion styling.",
+      "limits": "Reconstructed display transcript; not authorization and not an effect receipt; no durable admission record to reconcile against."
+    },
+    {
+      "id": "SI-15",
+      "path": "apps/vscode/src/sdk/sdk-session-history-loader.ts",
+      "blob": "49bd6f8cf7e8a63e84429588a23767526b591b39",
+      "lines": "5-44",
+      "symbol": "SdkSessionHistoryLoader.loadInitialMessages",
+      "class": "REAL_SOURCE",
+      "establishes": "Restoration: readCurrentMessages(sessionHost, taskId) (11) -> sanitize (13) -> return; fallback getSavedApiConversationHistory (27).",
+      "limits": "No admission/effect reconciliation step; no stale-authority decision in this path."
+    },
+    {
+      "id": "SI-16",
+      "path": "apps/vscode/src/sdk/session-host.ts",
+      "blob": "73f7090a65273d137f436b7070327dcc16865add",
+      "lines": "34-52, 206-218",
+      "symbol": "SdkSessionHost / readCurrentMessages",
+      "class": "REAL_SOURCE",
+      "establishes": "readMessages (47) and readLiveMessages (49); readCurrentMessages prefers readLiveMessages ?? readMessages (214-218). Comment 206-208 and 51: the persisted transcript can lag behind the live conversation.",
+      "limits": "Read path only; write ordering/durability of the SDK messages file was not traced in this bounded recon."
+    },
+    {
+      "id": "SI-17",
+      "path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+      "blob": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+      "lines": "225-244, 526-536, 597",
+      "symbol": "permit attach / committed tool-result handoff",
+      "class": "REAL_SOURCE",
+      "establishes": "Permit attach returns already_attached for a repeat of the same (permitId, jobId, owner) triple (225-244); duplicate resolution is an idempotency signal (526-527); the committed tool-result handoff is referenced at 536 and 597 (TANC-01-C1-A2).",
+      "limits": "Owned by BWA/TOCA; background-command scope; not re-derived here."
+    },
+    {
+      "id": "SI-18",
+      "path": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+      "blob": "ccd43a58a91c100965b1d2a459538d316f52cc0e",
+      "lines": "1414-1422, 3133, 3587",
+      "symbol": "observeCompletionProposal / epoch dedupe / suppress_duplicate",
+      "class": "REAL_SOURCE",
+      "establishes": "observeCompletionProposal returns early when completionId === toolCallId is already observed (1414-1422); dedupe sets are keyed by (sessionId, epoch) (~3587); Elm directive suppress_duplicate -> already_sent (3133).",
+      "limits": "These dedupe completion/stall proposals and epoch wakes; they are not a per-toolCall tool-result deduplication or settlement receipt."
+    },
+    {
+      "id": "SI-19",
+      "path": "apps/vscode/src/sdk/message-translator.ts",
+      "blob": "3ebe2162427248a8558a5e87ba05f11b2650f6c3",
+      "lines": "3400-3423",
+      "symbol": "sdkMessagesToClineMessages",
+      "class": "REAL_SOURCE",
+      "establishes": "SDK messages -> ClineMessage display rows (tool-result correlation for display only).",
+      "limits": "Display projection; carries no authority and no effect receipt."
+    }
+  ]
+}

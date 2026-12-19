@@ -1,0 +1,42 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-01",
+  "entry": {
+    "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "configured_mirror": "s1onique/clinemm (origin, fetch+push)",
+    "upstream_reference": "https://github.com/cline/cline.git",
+    "branch": "main",
+    "entry_head": "e043f964631b438c2367ec2013f96f387b648aca",
+    "entry_tree": "21dc9c9a60841fec73222233dcaad7d98abe1be7",
+    "tracked_dirty": false,
+    "staged_dirty": false,
+    "active_git_operation": "none (no MERGE_HEAD/MERGE_MSG/MERGE_MODE/REBASE_HEAD/CHERRY_PICK_HEAD/REVERT_HEAD/BISECT_LOG/BISECT_START/sequencer); AUTO_MERGE ref present and equal to the entry tree (benign leftover ref, not an operation)",
+    "protected_stashes": [
+      "cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip",
+      "7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+    ],
+    "stash_actions": "NONE (no pop/apply/drop)",
+    "foreign_worktrees": "13 stale prunable worktrees under /private/tmp (detached; prunable because their gitdir files point to non-existent locations). Not pruned, not modified.",
+    "custody_violations": "NONE",
+    "receipt": "raw/00-custody.txt"
+  },
+  "predecessors": {
+    "HAA-01": [
+      ".factory/evidence/ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS/",
+      ".factory/evidence/ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE/",
+      ".factory/evidence/ACT-CLINEMM-HAA-01-C2-COMPOSITE-DECLINE-STOP-AND-RESULT-CORRELATION/"
+    ],
+    "HAA-03-01": ".factory/evidence/ACT-CLINEMM-HAA-03-01-REVISION-SAFE-EDITING-PRODUCTION-RECON/",
+    "HAR": [
+      ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+      ".factory/evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01/",
+      ".factory/evidence/ACT-CLINEMM-HAR-03-OPENCODE-STATIC-ARCHITECTURAL-RECON-01/",
+      ".factory/evidence/ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01/",
+      ".factory/evidence/ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01/",
+      ".factory/evidence/ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01/"
+    ],
+    "predecessor_mutation": "NONE (read-only; manifests preserved)",
+    "historical_comparison_limitation": "HAA-01-C2 qualified on subject 0fcf622bb769fbcfd77609223c49d55b84a4a6e3 (test-only commit) and HAA-01-C1 on its own frozen subject; this ACT compares by exact blob identity at entry HEAD rather than assuming ancestry of those delivery SHAs."
+  },
+  "frozen_scope": ".factory/evidence/ACT-CLINEMM-HAA-02-01-DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON/"
+}

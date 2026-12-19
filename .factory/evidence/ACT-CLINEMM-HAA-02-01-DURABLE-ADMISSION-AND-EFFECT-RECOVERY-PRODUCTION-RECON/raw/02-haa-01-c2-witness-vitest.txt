@@ -1,0 +1,13 @@
+ACT-CLINEMM-HAA-02-01 — existing focused witness re-execution (HAA-01-C2)
+
+$ cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts
+(executed AFTER the dist rebuild recorded in raw/01-artifact-freshness.txt; subject HEAD e043f964631b438c2367ec2013f96f387b648aca; git status clean; test file unchanged)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  25.55s (transform 17.14s, setup 12.27s, import 12.47s, tests 381ms, environment 0ms)
+EXIT=0
+
+EXIT=0
+declared substitutions (from the witness file header): scripted model transport; counted shell executor (no spawn); fixture this for SdkController prototype publisher; inert StateManager reader; mocked @core/storage/disk.saveClineMessages.
