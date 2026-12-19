@@ -1,0 +1,114 @@
+RUN=c5arun2
+SUBJECT_HEAD=d9e700609e70591e2a853225c5f3529b0458d4bb
+SUBJECT_TREE=7cd117c75964f2074fa0b09717b384ab07e5a536
+GATE=tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=2b90736925d993a7b1e7c1bfcf47281d719036fae30fe11de705a86f0b97a679
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts exit=0 failed=0 skipped=0 PASS
+BINDING phase=variant-PM-M10-mutant config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=064ae56963c3c29b6303c718b2fb2d4adc67bc260d968635368c574a2efb67f5
+BINDING phase=variant-PM-M10-mutant loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+BINDING phase=variant-PM-M10-mutant loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=variant-PM-M10-mutant escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+VARIANT PM-M10 FAMILIES=M10
+VARIANT PM-M10 FILE=sdk/packages/core/src/runtime/command-policy/command-policy.ts
+VARIANT PM-M10 DEFECT=operand identity binding in the command-policy evidence-context gate disabled (substituted operand evidence accepted)
+VARIANT PM-M10 ORIGINAL_SHA256=808e64fab265958d8fbaa9ab8e049b370e724ad8371f0020f3b1de6449627cc9
+VARIANT PM-M10 MUTANT_SHA256=9d64496d6853b1ff9a4ab0b104b009e43d8e855c8bc4b1eb708e4fc492e7cce9
+VARIANT PM-M10 WITNESS_SHA256=de915cfc767e3a1644eea87c3028fad67d34c3991a791b91e5d6f03c6d494038
+VARIANT PM-M10 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts
+VARIANT PM-M10 DESIGNATED=X14-4a:
+VARIANT PM-M10 EXIT=1
+VARIANT PM-M10 VERDICT=KILLED
+VARIANT PM-M10 REASON=AssertionError: X14_4A_OPERAND_SUBSTITUTION_MUST_NOT_GRANT: expected true to be false // Object.is equality at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c5arun2/apps/vscode/src/sdk/__tests__/ac
+BINDING phase=variant-PM-RP15-OBLIGATION-mutant config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=971638518b3a32684e3534dc19d34a44a30b13c9de2264d993685bb19ea66def
+BINDING phase=variant-PM-RP15-OBLIGATION-mutant loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+BINDING phase=variant-PM-RP15-OBLIGATION-mutant loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=variant-PM-RP15-OBLIGATION-mutant escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+VARIANT PM-RP15-OBLIGATION FAMILIES=
+VARIANT PM-RP15-OBLIGATION FILE=apps/vscode/src/sdk/sdk-tool-policies.ts
+VARIANT PM-RP15-OBLIGATION DEFECT=executor-side mandatory Seatbelt obligation projection dropped (typed flag forced false)
+VARIANT PM-RP15-OBLIGATION ORIGINAL_SHA256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff
+VARIANT PM-RP15-OBLIGATION MUTANT_SHA256=5b01439caa0e2669bb9fec4322b1ae64c8517c0d937c8d9a4e999e14cd0f6b4d
+VARIANT PM-RP15-OBLIGATION WITNESS_SHA256=de915cfc767e3a1644eea87c3028fad67d34c3991a791b91e5d6f03c6d494038
+VARIANT PM-RP15-OBLIGATION SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts
+VARIANT PM-RP15-OBLIGATION DESIGNATED=SP-S02-BARRIER
+VARIANT PM-RP15-OBLIGATION EXIT=1
+VARIANT PM-RP15-OBLIGATION VERDICT=KILLED
+VARIANT PM-RP15-OBLIGATION REASON=AssertionError: SP_S02_BARRIER_DECISION_OBLIGATION_TYPED: expected false to be true // Object.is equality at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c5arun2/apps/vscode/src/sdk/__tests__/act-
+BINDING phase=variant-PM-RP15-UNAVAILABLE-mutant config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=e20a516c1b445ce753a58f3b1b9cbbcc13f594f7875ed7b083d5a27928d93d70
+BINDING phase=variant-PM-RP15-UNAVAILABLE-mutant loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+BINDING phase=variant-PM-RP15-UNAVAILABLE-mutant loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=variant-PM-RP15-UNAVAILABLE-mutant escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+VARIANT PM-RP15-UNAVAILABLE FAMILIES=
+VARIANT PM-RP15-UNAVAILABLE FILE=apps/vscode/src/sdk/command-job-manager.ts
+VARIANT PM-RP15-UNAVAILABLE DEFECT=manager seatbelt-required-but-unavailable refusal disabled (obligated command falls through to host-shell fallback)
+VARIANT PM-RP15-UNAVAILABLE ORIGINAL_SHA256=9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171
+VARIANT PM-RP15-UNAVAILABLE MUTANT_SHA256=996aac5b564cad9b4ba5cbf59e80963008a8b8013af64514031c966d1d59422b
+VARIANT PM-RP15-UNAVAILABLE WITNESS_SHA256=de915cfc767e3a1644eea87c3028fad67d34c3991a791b91e5d6f03c6d494038
+VARIANT PM-RP15-UNAVAILABLE SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts
+VARIANT PM-RP15-UNAVAILABLE DESIGNATED=SP-S02-BARRIER
+VARIANT PM-RP15-UNAVAILABLE EXIT=1
+VARIANT PM-RP15-UNAVAILABLE VERDICT=KILLED
+VARIANT PM-RP15-UNAVAILABLE REASON=AssertionError: SP_S02_BARRIER_NO_HOST_SHELL_FALLBACK: expected [ { executable: '/bin/zsh', …(5) } ] to have a length of +0 but got 1 at Proxy.<anonymous> (file:///Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_module
+BINDING phase=variant-PM-RP17-CONSUME-mutant config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=df049051097fe3c6885c654fa7b9fce94ba7c7dd56d5cc2f5ef1f580bb1feab4
+BINDING phase=variant-PM-RP17-CONSUME-mutant loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=c39dd2ea743bf63e2a14bd85d71ea133f6848789a14590f099d4921c64bd9b56
+BINDING phase=variant-PM-RP17-CONSUME-mutant loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=variant-PM-RP17-CONSUME-mutant escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+VARIANT PM-RP17-CONSUME FAMILIES=
+VARIANT PM-RP17-CONSUME FILE=sdk/packages/agents/src/agent-runtime.ts
+VARIANT PM-RP17-CONSUME DEFECT=runtime adoption of the required hardened plan transformedInput removed (raw model command substituted)
+VARIANT PM-RP17-CONSUME ORIGINAL_SHA256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+VARIANT PM-RP17-CONSUME MUTANT_SHA256=c39dd2ea743bf63e2a14bd85d71ea133f6848789a14590f099d4921c64bd9b56
+VARIANT PM-RP17-CONSUME WITNESS_SHA256=de915cfc767e3a1644eea87c3028fad67d34c3991a791b91e5d6f03c6d494038
+VARIANT PM-RP17-CONSUME SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts
+VARIANT PM-RP17-CONSUME DESIGNATED=RP-17:
+VARIANT PM-RP17-CONSUME EXIT=1
+VARIANT PM-RP17-CONSUME VERDICT=KILLED
+VARIANT PM-RP17-CONSUME REASON=AssertionError: RP17_RAW_COMMAND_NOT_SUBSTITUTED: expected '{"commands":["git diff --stat"]}' not to contain '"git diff --stat"' at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c5arun2/apps/vscode
+BINDING phase=variant-PM-RP17-VETO-mutant config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=8e53ba0ef8e64213a3bc002b00bf3243c4022526c08b9f7e19d2b2b69414d41a
+BINDING phase=variant-PM-RP17-VETO-mutant loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+BINDING phase=variant-PM-RP17-VETO-mutant loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=variant-PM-RP17-VETO-mutant escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+VARIANT PM-RP17-VETO FAMILIES=
+VARIANT PM-RP17-VETO FILE=apps/vscode/src/sdk/sdk-tool-policies.ts
+VARIANT PM-RP17-VETO DEFECT=required-hardened-plan invalid-plan veto disabled (ALLOW returned with no plan instead of execution_plan_invalid DENY)
+VARIANT PM-RP17-VETO ORIGINAL_SHA256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff
+VARIANT PM-RP17-VETO MUTANT_SHA256=29d9a5b7c80c71255a296388c263ed0b8fdcd7002f5dc9e1fd7760fac6e12108
+VARIANT PM-RP17-VETO WITNESS_SHA256=de915cfc767e3a1644eea87c3028fad67d34c3991a791b91e5d6f03c6d494038
+VARIANT PM-RP17-VETO SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts
+VARIANT PM-RP17-VETO DESIGNATED=X04-1
+VARIANT PM-RP17-VETO EXIT=1
+VARIANT PM-RP17-VETO VERDICT=KILLED
+VARIANT PM-RP17-VETO REASON=AssertionError: RP17_INVALID_REQUIRED_PLAN_VETO: expected true to be false // Object.is equality at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c5arun2/apps/vscode/src/sdk/__tests__/act-clinemm-v
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=10b7f7d824e14525322378801e7e4fb69b15200df697bc394bc51c995725329f
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts exit=0 failed=0 skipped=0 PASS
+SOURCE_CONSERVED file=sdk/packages/core/src/runtime/command-policy/command-policy.ts sha256=808e64fab265958d8fbaa9ab8e049b370e724ad8371f0020f3b1de6449627cc9
+SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-tool-policies.ts sha256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff
+SOURCE_CONSERVED file=apps/vscode/src/sdk/command-job-manager.ts sha256=9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171
+SOURCE_CONSERVED file=sdk/packages/agents/src/agent-runtime.ts sha256=d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f
+ARTIFACT LOG:baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts file=pm-c5arun2-baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts.log sha256=ba7aa0cc34a8e3ad5905bb2ee5a8d45a022b7ec613b428afc1fa1bfad1ee9704
+ARTIFACT REPORT:baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts file=pm-c5arun2-baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts-report.json sha256=d521a65a712e1f3eb096c7e9efffeebf33d4b6a621f5a022ab73e150d3a0639c
+ARTIFACT TRACE:baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts file=pm-c5arun2-baseline-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts-load-trace.json sha256=4577f1e191b5534c3522c15e1111c5badb09384dba5da42859870111c70675f8
+ARTIFACT LOG:variant-PM-M10-mutant file=pm-c5arun2-variant-PM-M10-mutant.log sha256=0c65700175bf932cb84ffff16a73e0d38a6e68e3af8b0713a108804ba06806ad
+ARTIFACT REPORT:variant-PM-M10-mutant file=pm-c5arun2-variant-PM-M10-mutant-report.json sha256=a3c75d13ae9951e1df3fbc6d91ec27dcee26be6b2af670ce9fc56ec48eac39b0
+ARTIFACT TRACE:variant-PM-M10-mutant file=pm-c5arun2-variant-PM-M10-mutant-load-trace.json sha256=33a911288b6c33beccf722010253e6caac6dbf55f236864fd07092a108852dc0
+ARTIFACT LOG:variant-PM-RP15-OBLIGATION-mutant file=pm-c5arun2-variant-PM-RP15-OBLIGATION-mutant.log sha256=0bb373e8d864399c1c46e19d56b5778034babdddd1b42af1e56de86df79c04e8
+ARTIFACT REPORT:variant-PM-RP15-OBLIGATION-mutant file=pm-c5arun2-variant-PM-RP15-OBLIGATION-mutant-report.json sha256=d754e725e11640347c409cc59b7c5955c91b6a01f9f7b6f2f265ff1167474ae0
+ARTIFACT TRACE:variant-PM-RP15-OBLIGATION-mutant file=pm-c5arun2-variant-PM-RP15-OBLIGATION-mutant-load-trace.json sha256=4577f1e191b5534c3522c15e1111c5badb09384dba5da42859870111c70675f8
+ARTIFACT LOG:variant-PM-RP15-UNAVAILABLE-mutant file=pm-c5arun2-variant-PM-RP15-UNAVAILABLE-mutant.log sha256=89495aa145622af95595123116408799222987cce201c0dcc33594869362d4e2
+ARTIFACT REPORT:variant-PM-RP15-UNAVAILABLE-mutant file=pm-c5arun2-variant-PM-RP15-UNAVAILABLE-mutant-report.json sha256=a922727687b106f026e9c8864d661e3ece7296a858db3b76d9c59f9be822c8b8
+ARTIFACT TRACE:variant-PM-RP15-UNAVAILABLE-mutant file=pm-c5arun2-variant-PM-RP15-UNAVAILABLE-mutant-load-trace.json sha256=4577f1e191b5534c3522c15e1111c5badb09384dba5da42859870111c70675f8
+ARTIFACT LOG:variant-PM-RP17-CONSUME-mutant file=pm-c5arun2-variant-PM-RP17-CONSUME-mutant.log sha256=520ea0375127f2ac63a6ed96fd1ad9f63498d5eeebeac3d758e3570f9192459c
+ARTIFACT REPORT:variant-PM-RP17-CONSUME-mutant file=pm-c5arun2-variant-PM-RP17-CONSUME-mutant-report.json sha256=f3ccc1f8c9e73c00019cdb094de8366cbcbe9cbe26f84a636be7be46d6201426
+ARTIFACT TRACE:variant-PM-RP17-CONSUME-mutant file=pm-c5arun2-variant-PM-RP17-CONSUME-mutant-load-trace.json sha256=2c20627358f7fcb71178eb278fe541530b83f1b168af061e9ec308d59c1733e0
+ARTIFACT LOG:variant-PM-RP17-VETO-mutant file=pm-c5arun2-variant-PM-RP17-VETO-mutant.log sha256=4522214b46d42d84d929aac461b866cb66813167e747d3e6116407c7b5935cad
+ARTIFACT REPORT:variant-PM-RP17-VETO-mutant file=pm-c5arun2-variant-PM-RP17-VETO-mutant-report.json sha256=bbcd3d527605daf3088de884a4ee9b80755446f9bb9b348a7ab37387f8fd35c6
+ARTIFACT TRACE:variant-PM-RP17-VETO-mutant file=pm-c5arun2-variant-PM-RP17-VETO-mutant-load-trace.json sha256=4577f1e191b5534c3522c15e1111c5badb09384dba5da42859870111c70675f8
+ARTIFACT LOG:restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts file=pm-c5arun2-restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts.log sha256=b2e26baf1df245fa9d8d38bdf04057be5bb34b006206ff0d46ce2519040d6ee8
+ARTIFACT REPORT:restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts file=pm-c5arun2-restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts-report.json sha256=91f2d8b51d015fbcfe0ece03c590dc3b2c951e0cbfef8349103864ad248eaf80
+ARTIFACT TRACE:restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts file=pm-c5arun2-restore-act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts-load-trace.json sha256=4577f1e191b5534c3522c15e1111c5badb09384dba5da42859870111c70675f8

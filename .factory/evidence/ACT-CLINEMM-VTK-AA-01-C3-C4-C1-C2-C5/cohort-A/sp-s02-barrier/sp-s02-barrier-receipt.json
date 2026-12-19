@@ -1,0 +1,77 @@
+{
+	"scope_id": "SP-S02-BARRIER",
+	"parent_row": "RP-15-SEATBELT-OBLIGATION",
+	"subject": {
+		"head": "d44926d237af43842177be05356773f4c0642e9d",
+		"tree": "207e3b6e7394146e128f6855158adf219a1cfe20"
+	},
+	"run_id": "c5sps02run1",
+	"suite": {
+		"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+		"sha256": "5a42fed0b063a2a53c7c97170558760838c4947f83681104366eaa3f0a2ab38a"
+	},
+	"observation": {
+		"file": "sp-s02-barrier-observation.json",
+		"sha256": "450e7973dfb3ed335309539f92542eec4e7a84a32375a79e548924845e8fad69",
+		"declared_run_id": "c5sps02run1",
+		"declared_subject": {
+			"head": "d44926d237af43842177be05356773f4c0642e9d",
+			"tree": "207e3b6e7394146e128f6855158adf219a1cfe20"
+		}
+	},
+	"raw_report": {
+		"file": "sp-s02-barrier-report.json",
+		"sha256": "991268bb10d2454cb37d19ff117ce75719db44934d3e59748cf46a82bfd65837",
+		"numTotalTests": 51,
+		"numPassedTests": 51,
+		"numFailedTests": 0,
+		"numPendingTests": 0
+	},
+	"occurrence": {
+		"toolCallId": "tc_sp_s02_barrier",
+		"owner": "task-aa01-c3c3c5",
+		"runtimeStatus": "completed",
+		"admittedToolCallId": "tc_sp_s02_barrier"
+	},
+	"ordered_observations": [
+		{
+			"sequence": 1,
+			"stage": "authorization-decision",
+			"decisionKind": "allow",
+			"decisionSource": "host_mode_all_seatbelt_required",
+			"decisionApproved": true,
+			"mandatorySeatbeltExecution": true
+		},
+		{
+			"sequence": 2,
+			"stage": "barrier-before-availability-write",
+			"availability": "seatbelt-experimental"
+		},
+		{
+			"sequence": 3,
+			"stage": "barrier-after-availability-write",
+			"availability": null
+		},
+		{
+			"sequence": 4,
+			"stage": "manager-start-entry",
+			"toolCallId": "tc_sp_s02_barrier",
+			"mandatorySeatbeltExecutionOnContext": true,
+			"command": "/bin/echo c5c5-barrier"
+		},
+		{
+			"sequence": 5,
+			"stage": "manager-outcome",
+			"prepares": 0,
+			"supervisors": 0,
+			"resultContainsRefusal": true
+		}
+	],
+	"counts": {
+		"sdkAdmissions": 1,
+		"managerStarts": 1,
+		"prepares": 0,
+		"supervisors": 0
+	},
+	"raw_result_bytes_sha256": "33a974135e26d0e8a1956fb394f43c5b3c0f824adfbea7425422af5665b541d1"
+}
