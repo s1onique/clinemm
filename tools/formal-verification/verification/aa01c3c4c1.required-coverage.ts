@@ -331,7 +331,7 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 		disposition: "KILLED_CONCRETE_MUTANT",
 		variants: ["PM-M05"],
 		evidence:
-			"source mutant settlement no longer clears the pending occurrence slot killed at designated A09-3 (A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE); adjacent duplicate/same-key A09-2/A09-8 also fail in the raw report.",
+			"source mutant settlement no longer clears the pending occurrence slot killed at designated A09-3 (A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE); adjacent same-key re-entry A09-1/A09-2 also fail in the raw report. PROSE CORRECTION (ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1): A09-8 PASSED under PM-M05 in the historic b1run1 raw report; it is a same-key duplicate positive control and is NOT claimed as an RP-05 mutant kill. Historic receipt scope: ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 b1run1, subset {PM-M04, PM-M04-NO, PM-M05}, scoped replay accepted 0d25cbfd733db28641af464b90de1d5831fdfffb4b3dc09ec37fd959fcc3b4bf; not re-executed here.",
 	},
 	{
 		protection: "RP-06-PRE-ADMISSION-REVOCATION",
@@ -353,9 +353,10 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-09-DISTINCT-SAME-TEXT",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "no concrete variant yet exercises same-text distinct-occurrence identity",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M09"],
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 run m09run1 (subject 6cb719d755530a1f71550781006cf35fe0379bda / 3beb3bc630cd5984b22e0699633228eb6d85271e): isolated source mutant of sdk/packages/agents/src/agent-runtime.ts complete-tool-call occurrence key selection (toolCallId identity) replaced by input-text coalescing, bound to the OWNED worktree source via apps/vscode/vitest.config.aa01-agents-source.ts + raw Vite loader trace, killed at designated A09-9 (RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT: expected 1 to be 2); baseline and restored P09 suite 10/10 PASS; scoped canonical replay accepted 3d0648bcef1e2298d5589420cb83d07ab25f0edba5ce32b8e593652acc4b3186.",
 	},
 	{
 		protection: "RP-10-PATH-FACTS",
