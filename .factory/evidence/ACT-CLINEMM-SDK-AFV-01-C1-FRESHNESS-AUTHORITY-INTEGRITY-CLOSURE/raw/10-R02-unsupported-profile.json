@@ -1,0 +1,7 @@
+{
+  "stage": "route_refused",
+  "qualified": false,
+  "reasons": [
+    "unsupported route profile 'bogus-route'; the only supported profile is 'vscode-vitest-base-sdk-route'"
+  ]
+}

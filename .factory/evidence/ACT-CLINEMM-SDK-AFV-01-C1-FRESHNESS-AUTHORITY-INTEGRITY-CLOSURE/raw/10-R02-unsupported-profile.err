@@ -1,0 +1,1 @@
+run-sdk-qualified-witness: route_refused: unsupported route profile 'bogus-route'; the only supported profile is 'vscode-vitest-base-sdk-route'

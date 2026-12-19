@@ -1,0 +1,66 @@
+{
+  "F1_noop_builder_with_preexisting_output": {
+    "firstRun": {
+      "outcome": "FRESH_AFTER_REBUILD",
+      "ok": true
+    },
+    "expected": "refusal (no NEW output generated; pre-existing stale bytes must not qualify)",
+    "observed": {
+      "outcome": "FRESH_AFTER_REBUILD",
+      "ok": true,
+      "buildLog": [
+        {
+          "name": "@cline/fa",
+          "status": 0,
+          "durationMs": 53
+        }
+      ],
+      "dist_still_v1": true,
+      "dist_contains_v2": false,
+      "dist_identical_to_first": true
+    }
+  },
+  "F2_unresolved_required_specifier": {
+    "expected": "refusal (a required requested specifier did not resolve)",
+    "observed": {
+      "outcome": "FRESH_AFTER_REBUILD",
+      "ok": true,
+      "diagnostics": [
+        "specifier unresolved: @cline/does-not-exist"
+      ],
+      "artifacts": [
+        "@cline/fa"
+      ],
+      "requested": [
+        "@cline/fa",
+        "@cline/does-not-exist"
+      ]
+    }
+  },
+  "F3_alternate_config_base_accepted": {
+    "expected": "typed refusal (route outside the fixed support policy)",
+    "observed": {
+      "configPath": "<fixture>/elsewhere/nonstandard/vitest.config.ts",
+      "baseDir": "<fixture>/elsewhere/nonstandard",
+      "outcome": "FRESH_AFTER_REBUILD",
+      "ok": true,
+      "receiptConfig": "<fixture>/elsewhere/nonstandard/vitest.config.ts"
+    }
+  },
+  "F4_config_change_not_bound": {
+    "expected": "mismatch reported (relevant config identity changed)",
+    "observed": {
+      "beforeConfigChange": null,
+      "afterConfigChange": null
+    }
+  },
+  "F4_source_direct_content_not_bound": {
+    "expected": "mismatch reported (source-direct content changed)",
+    "observed": {
+      "prerequisiteOutcome": "SOURCE_DIRECT_VERIFIED",
+      "packagesInReceipt": 0,
+      "beforeSrcChange": null,
+      "afterSrcChange": null
+    }
+  }
+}

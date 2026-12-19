@@ -1,0 +1,7 @@
+{
+  "stage": "route_refused",
+  "qualified": false,
+  "reasons": [
+    "caller route overrides are not accepted on the supported route: --config"
+  ]
+}

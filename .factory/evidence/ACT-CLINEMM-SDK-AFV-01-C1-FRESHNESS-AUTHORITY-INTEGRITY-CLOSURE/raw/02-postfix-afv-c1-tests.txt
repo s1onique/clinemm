@@ -1,0 +1,26 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/sdk-artifact-freshness.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-01 resolution positive: compiled-dist artifacts classified and closure resolved[0m [0m[2m[[1m134.27ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-02 stale discriminator: source change with old dist is rebuilt BEFORE acceptance[0m [0m[2m[[1m92.12ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-03 transitive dependency freshness: shared precedes dependent and failure refuses downstream[0m [0m[2m[[1m129.28ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-04 modified/missing artifact: content-authoritative (same-mtime) and missing detections[0m [0m[2m[[1m93.51ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-05 wrong resolution / unsupported route: foreign path rejected, source-direct verified[0m [0m[2m[[1m32.05ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-06 build failure / incomplete output: no qualification and no receipt reuse[0m [0m[2m[[1m94.70ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-07 input changed between verification and acceptance: post-run reverify rejects[0m [0m[2m[[1m53.87ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-09 repeated unchanged valid run: only closure rebuilt, deterministic, no unrelated package[0m [0m[2m[[1m169.91ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m G01 pre-existing output + no-op builder is refused; valid new generation qualifies[0m [0m[2m[[1m140.27ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m G02 required produced outputs: missing declaration / non-regular output refused; complete control qualifies[0m [0m[2m[[1m103.06ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m G03 dependency order and failure propagation across a freshly generated closure[0m [0m[2m[[1m74.25ms[0m[2m][0m
+(node:66466) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m R01 gate-owned profile coverage: narrowing or an unresolvable required identity is refused[0m [0m[2m[[1m287.26ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m R03 actual runner resolution observes the verified artifacts; controlled divergence does not qualify[0m [0m[2m[[1m216.33ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m Q01 complete source-bound receipt: unchanged holds; config, source-direct and artifact changes invalidate[0m [0m[2m[[1m65.96ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m Q02 process-level launcher refusals: unsupported route and malformed witness evidence never qualify[0m [0m[2m[[1m52.09ms[0m[2m][0m
+
+[0m[32m 15 pass[0m
+[0m[2m 0 fail[0m
+ 113 expect() calls
+Ran 15 tests across 1 file. [0m[2m[[1m2.01s[0m[2m][0m
+TESTS_EXIT=0

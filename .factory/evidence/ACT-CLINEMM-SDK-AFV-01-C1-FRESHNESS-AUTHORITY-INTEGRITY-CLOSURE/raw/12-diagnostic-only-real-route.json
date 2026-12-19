@@ -1,0 +1,49 @@
+{
+  "stage": "diagnostic_only",
+  "qualified": false,
+  "diagnosticOnly": true,
+  "note": "diagnostic-only invocation explicitly does not qualify any witness",
+  "profile": "vscode-vitest-base-sdk-route",
+  "outcome": "FRESH_AFTER_REBUILD",
+  "diagnostics": [],
+  "artifacts": [
+    {
+      "specifier": "@cline/shared",
+      "kind": "compiled-dist",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/shared/dist/index.js"
+    },
+    {
+      "specifier": "@cline/llms",
+      "kind": "compiled-dist",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/llms/dist/index.js"
+    },
+    {
+      "specifier": "@cline/agents",
+      "kind": "compiled-dist",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/agents/dist/index.js"
+    }
+  ],
+  "runnerObservations": [
+    {
+      "specifier": "@cline/shared",
+      "resolvedId": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/shared/dist/index.js",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/shared/dist/index.js",
+      "external": false,
+      "matchesArtifact": true
+    },
+    {
+      "specifier": "@cline/llms",
+      "resolvedId": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/llms/dist/index.js",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/llms/dist/index.js",
+      "external": false,
+      "matchesArtifact": true
+    },
+    {
+      "specifier": "@cline/agents",
+      "resolvedId": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/agents/dist/index.js",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/agents/dist/index.js",
+      "external": false,
+      "matchesArtifact": true
+    }
+  ]
+}
