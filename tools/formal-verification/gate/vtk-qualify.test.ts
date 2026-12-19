@@ -80,6 +80,7 @@ import {
 	type TocaGateRunner,
 } from "./vtk-qualify"
 import { AA01_SCOPE_IDS, AA01_SCOPE_REGISTRY } from "../verification/aa01c3c4.roster"
+import { AA01_SCOPE_ADAPTERS } from "../verification/aa01c3c4c1c2c7c3c2c1.scope-adapters"
 import {
 	budgetCaseKeys,
 	classifierCaseKeys,
@@ -3712,3 +3713,116 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3 W3 — promoted P09/P15 
 	})
 })
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4 W2 — COMPOSED SIX-SCOPE
+// CORRESPONDENCE ACCEPTANCE (SP-P06-A2-A7-SCOPE + SP-MKT-ROOT-DOWNSTREAM
+// canonical emission).
+//
+// Small independent regression roster protecting the NEW integration only:
+//   * the six-scope semantic adapter registry is COMPLETE;
+//   * the ACTUAL composed correspondence evidence (committed bytes, full
+//     correspondence acceptance boundary, independently supplied subject/run)
+//     is accepted — 24 rows and all six scopes;
+//   * omission of a required scope, a report substitution and a P06 observed
+//     effect contradiction are refused at the INTENDED boundary on owned copies
+//     with rehashed digests (semantic rejection, never checksum-only).
+// The synthetic correspondence fixture is NOT a production receipt: it stays
+// refused (see AA01-NEGATIVE-CONTROLS / AA01-POSITIVE above).
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4 W2 — composed six-scope correspondence acceptance", () => {
+	const EVIDENCE = join(ROOT, ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4/w2-correspondence-run2")
+	const RUN = "aa01c7c3c2c4run2"
+	const SUBJECT = {
+		head: "30e8331e94a32f2d6cb211325ad843bda05796df",
+		tree: "1ce762f58890ea00251aefe30be6e0dab667aa61",
+	}
+	const gate = VTK_AA_01_TARGET.externalGates.find((g) => g.gateId === "correspondence")!
+	const sha = (b: Buffer | string): string => createHash("sha256").update(b).digest("hex")
+	const accept = (dir: string): string | null =>
+		boundaryOf(() => {
+			validateAa01GateReceipt(gate, VTK_AA_01_TARGET, readFileSync(join(dir, "correspondence-receipt.txt"), "utf8"), SUBJECT, dir, {
+				expectedRun: RUN,
+			})
+		})
+	const redetail = (dir: string, mutate: (lines: string[]) => string[]): void => {
+		const lines = readFileSync(join(dir, "correspondence-detail.txt"), "utf8").split("\n")
+		const detailBytes = Buffer.from(mutate(lines).join("\n"), "utf8")
+		writeFileSync(join(dir, "correspondence-detail.txt"), detailBytes)
+		const receiptPath = join(dir, "correspondence-receipt.txt")
+		writeFileSync(
+			receiptPath,
+			readFileSync(receiptPath, "utf8").replace(
+				/^AA01C3C4_DETAIL_SHA256=[0-9a-f]{64}$/m,
+				`AA01C3C4_DETAIL_SHA256=${sha(detailBytes)}`,
+			),
+			"utf8",
+		)
+	}
+
+	it("W2.1: all six registered scopes own a semantic adapter (complete registry)", () => {
+		expect(AA01_SCOPE_IDS).toEqual([
+			"SP-X14-3D-REAL-PARSER",
+			"SP-S02-BARRIER",
+			"SP-MKT-ROOT-DOWNSTREAM",
+			"SP-AUTO-IDENTITY-ORDER",
+			"SP-QUEUE-PROJECTION-JOIN",
+			"SP-P06-A2-A7-SCOPE",
+		])
+		for (const id of AA01_SCOPE_IDS) {
+			expect(AA01_SCOPE_ADAPTERS.has(id)).toBe(true)
+		}
+	})
+
+	it("W2.2: the ACTUAL composed correspondence evidence is accepted (24 rows, six scopes, independent subject/run)", () => {
+		const detail = readFileSync(join(EVIDENCE, "correspondence-detail.txt"), "utf8")
+		expect(detail.split("\n").filter((l) => l.startsWith("ROW ")).length).toBe(24)
+		expect(detail.split("\n").filter((l) => l.startsWith("SCOPE ")).length).toBe(6)
+		expect(accept(EVIDENCE)).toBeNull()
+	})
+
+	it("W2.3: omission of a required scope, report substitution and a P06 effect contradiction are refused", () => {
+		const copy = (name: string): string => {
+			const d = mkdtempSync(join(tmpdir(), `aa01-c7c3c2c4-${name}-`))
+			cpSync(EVIDENCE, d, { recursive: true })
+			return d
+		}
+		// (1) omission of a required scope (P06) with rehashed detail
+		const omitted = copy("omitted")
+		redetail(omitted, (lines) => lines.filter((l) => !l.startsWith("SCOPE SP-P06-A2-A7-SCOPE ")))
+		expect(accept(omitted)).toBe("AA01_DETAIL_INTEGRITY")
+		// (2) report substitution: the P06 SCOPE report is another green report
+		const substituted = copy("substituted")
+		redetail(substituted, (lines) =>
+			lines.map((l) =>
+				l.startsWith("SCOPE SP-P06-A2-A7-SCOPE ")
+					? l.replace(
+							/REPORT=\S+ REPORT_SHA256=[0-9a-f]{64}/,
+							`REPORT=mkt-report.json REPORT_SHA256=${sha(readFileSync(join(substituted, "mkt-report.json")))}`,
+						)
+					: l,
+			),
+		)
+		expect(accept(substituted)).toBe("AA01_DETAIL_INTEGRITY")
+		// (3) P06 contradiction in the observed effect binding (rehashed)
+		const contradiction = copy("contradiction")
+		const obsPath = join(contradiction, "sp-aio-identity-order-artifact.json")
+		const obs = JSON.parse(readFileSync(obsPath, "utf8")) as { cases: Array<Record<string, unknown>> }
+		const one = obs.cases.find((c) => c.caseId === "SP-AIO-1") as { events: Array<Record<string, unknown>> }
+		one.events.push({ seq: 99, kind: "executor", role: "subject", toolCallId: "tc_sp_aio1_a" })
+		const obsBytes = Buffer.from(`${JSON.stringify(obs)}\n`, "utf8")
+		writeFileSync(obsPath, obsBytes)
+		const p = join(contradiction, "scope-sp-p06-a2-a7-scope-receipt.json")
+		const p06 = JSON.parse(readFileSync(p, "utf8")) as { artifacts: Array<{ role: string; sha256: string }> }
+		for (const a of p06.artifacts) if (a.role === "a2-identity-observation") a.sha256 = sha(obsBytes)
+		const p06Bytes = Buffer.from(`${JSON.stringify(p06, null, "\t")}\n`, "utf8")
+		writeFileSync(p, p06Bytes)
+		redetail(contradiction, (lines) =>
+			lines.map((l) =>
+				l.startsWith("SCOPE SP-P06-A2-A7-SCOPE ")
+					? l.replace(/SEMANTIC_SHA256=[0-9a-f]{64}/, `SEMANTIC_SHA256=${sha(p06Bytes)}`)
+					: l,
+			),
+		)
+		expect(accept(contradiction)).toBe("AA01_DETAIL_INTEGRITY")
+	})
+})
