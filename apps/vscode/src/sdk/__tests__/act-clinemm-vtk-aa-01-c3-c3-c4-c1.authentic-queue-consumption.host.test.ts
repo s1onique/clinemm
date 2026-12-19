@@ -1405,10 +1405,34 @@ interface Rp08CaseRecord {
 }
 
 const RP08_EVENT_ARTIFACT = (process.env.AA01C3C4C2_RP08_EVENT_OUT ?? "").trim()
-const RP13_RUN_ID = (process.env.AA01_RP13_RUN_ID ?? "rp13-local-run").trim()
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1 (W2): subject-bound artifact
+ * production requires an EXPLICIT invocation run id and an independently
+ * captured clean subject. No default run id is accepted when an artifact
+ * output is requested, and the historic `rp13run1` label may never be reused
+ * for a fresh run.
+ */
+const RP13_RUN_ID = (process.env.AA01_RP13_RUN_ID ?? "").trim()
+const RP13_EXPECTED_HEAD = (process.env.AA01_RP13_EXPECTED_HEAD ?? "").trim()
+const RP13_EXPECTED_TREE = (process.env.AA01_RP13_EXPECTED_TREE ?? "").trim()
 const rp08Cases: Rp08CaseRecord[] = []
 const flushRp08Artifact = (): void => {
 	if (RP08_EVENT_ARTIFACT.length === 0) return
+	if (RP13_RUN_ID.length === 0) {
+		throw new Error("RP13 artifact production requires an explicit AA01_RP13_RUN_ID invocation identity")
+	}
+	if (RP13_RUN_ID === "rp13run1") {
+		throw new Error("RP13 artifact production: the historic rp13run1 run id may not be relabelled as a fresh pair")
+	}
+	if (!rp08Subject || rp08Subject.trackedClean !== true) {
+		throw new Error("RP13 artifact production: the tracked worktree was not clean at subject capture")
+	}
+	if (RP13_EXPECTED_HEAD.length > 0 && rp08Subject.head !== RP13_EXPECTED_HEAD) {
+		throw new Error(`RP13 artifact production: HEAD ${rp08Subject.head} != independently expected ${RP13_EXPECTED_HEAD}`)
+	}
+	if (RP13_EXPECTED_TREE.length > 0 && rp08Subject.tree !== RP13_EXPECTED_TREE) {
+		throw new Error(`RP13 artifact production: TREE ${rp08Subject.tree} != independently expected ${RP13_EXPECTED_TREE}`)
+	}
 	writeFileSync(
 		RP08_EVENT_ARTIFACT,
 		`${JSON.stringify(
@@ -1417,7 +1441,7 @@ const flushRp08Artifact = (): void => {
 				proofFamily: "M08",
 				actId: "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3",
 				runId: RP13_RUN_ID,
-				subject: rp08Subject ?? undefined,
+				subject: rp08Subject,
 				cases: rp08Cases,
 			},
 			null,
@@ -1487,6 +1511,19 @@ const deliverBoundWithCapture = async (
 ): Promise<Rp08ResponseRecord> => {
 	const request = boundResponse(responseType, approvalRequestId)
 	const encoded = rp13ResponseBytes(request)
+	// W2 byte-to-handler join: decode the CAPTURED wire bytes with the
+	// authoritative generated codec and deliver THAT decoded request through the
+	// real host ingress (core/controller/task/askResponse). This is a
+	// byte-to-handler join, not observation of bytes crossing live IPC.
+	const decodedRequest = AskResponseRequest.decode(Buffer.from(encoded.bytesBase64, "base64"))
+	if (
+		decodedRequest.responseType !== responseType ||
+		(decodedRequest.approvalRequestId ?? undefined) !== (approvalRequestId ?? undefined)
+	) {
+		throw new Error(
+			`RP13 byte-to-handler join: decoded request (${decodedRequest.responseType}/${String(decodedRequest.approvalRequestId)}) disagrees with captured bytes`,
+		)
+	}
 	const pendingTarget = seam.pendingApprovalOwner()?.approvalRequestId ?? null
 	const record: Rp08ResponseRecord = {
 		role,
@@ -1497,14 +1534,14 @@ const deliverBoundWithCapture = async (
 		reachedPending: pendingTarget !== null && pendingTarget === (approvalRequestId ?? null),
 	}
 	responses.push(record)
-	await seam.deliverIngressRequest(request)
+	await seam.deliverIngressRequest(decodedRequest)
 	return record
 }
 const rp08Limits = [
 	"TEST-OBSERVER sequence numbers identify OBSERVATION ORDER only; they are never production occurrence identity.",
 	"No OS/native live claim: controlled supervisor, scripted provider, counted executor (declared substitutions).",
 	"Frames captured via an explicit controlled flush of the REAL production serializer (SdkController.prototype.flushStateToWebview -> getStateToPostToWebview -> sendStateUpdate); identified as such, not claimed as automatic publications.",
-	"Response bytes are the exact protobuf encoding (AskResponseRequest.encode(...).finish()) delivered through the real host ingress (core/controller/task/askResponse); the host receipt is an in-process admission count, not live IPC.",
+	"Response bytes are the exact protobuf encoding (AskResponseRequest.encode(...).finish()); the captured bytes are decoded with the authoritative generated AskResponseRequest codec and the DECODED request is delivered through the real host ingress (core/controller/task/askResponse) — a byte-to-handler join, not observation of bytes crossing live IPC; the host receipt is an in-process admission count.",
 ]
 
 describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) on the REAL host queue", () => {
@@ -1972,6 +2009,19 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 			expect(seam.pendingApprovalOwner()?.approvalRequestId, "M pending identity conserved before settlement").toBe(
 				pendingM.approvalRequestId,
 			)
+
+			// ── F1(NO-pending): RP08-2's own M pending — ACTUAL host publication ──
+			// W2: the deferred actionable pre-NO frame for THIS case's own
+			// distinct task/occurrence (never reusing RP08-1's M identity).
+			const f1No = await captureHostFrame(seam, "F1_M_pending", "RP13_RP08_2_F1_M_pending")
+			capturedFrames.push(f1No.record)
+			expect(
+				f1No.record.actionableApprovalRequestId,
+				"F1(NO): RP08-2's own M is the actionable approval before the bound NO",
+			).toBe(pendingM.approvalRequestId)
+			expect(f1No.record.anchorTs, "F1(NO): published anchor is RP08-2 M's messageTs").toBe(pendingM.messageTs)
+			expect(f1No.record.turnPhase, "F1(NO): committed phase is awaiting_approval").toBe("awaiting_approval")
+			expect(admissionsFor(seam, "tc_rp08_2_m"), "F1(NO): M pending at zero admissions").toBe(0)
 
 			authentic.steps.push(() => {
 				authentic.steps.push(finishStep, finishStep)
