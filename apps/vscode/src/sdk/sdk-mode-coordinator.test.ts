@@ -120,6 +120,62 @@ describe("SdkModeCoordinator (Act-only)", () => {
 		expect(options.sessions.setRunning).not.toHaveBeenCalled()
 		expect(options.onAutoContinueStarting).not.toHaveBeenCalled()
 	})
+
+	// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01-C1:
+	// The legacy rebuild path is retained as unreachable compatibility code, but
+	// NO failure rollback may re-persist an effective Plan behind the Act-only
+	// webview. `previousMode` here is the legacy observed "plan"; every rollback
+	// must write the host effective mode (Act) instead.
+	it("C1: a Cline auth refusal rolls the setting back to ACT, never the legacy Plan", async () => {
+		const activeSession = makeActiveSession({ mode: "plan" })
+		const { coordinator, options, state } = makeCoordinator({
+			activeSession,
+			mode: "plan",
+			config: { providerId: "cline", modelId: "claude", apiKey: undefined },
+		})
+
+		await coordinator.rebuildSessionForMode("act")
+
+		expect(options.emitClineAuthError).toHaveBeenCalled()
+		expect(options.sessions.replaceActiveSession).not.toHaveBeenCalled()
+		expect(state.mode).toBe("act")
+	})
+
+	it("C1: a refused replacement rolls the setting back to ACT, never the legacy Plan", async () => {
+		const activeSession = makeActiveSession({ mode: "plan" })
+		const { coordinator, options, state } = makeCoordinator({ activeSession, mode: "plan" })
+		options.sessions.replaceActiveSession.mockResolvedValueOnce(undefined)
+
+		await coordinator.rebuildSessionForMode("act")
+
+		expect(options.sessions.replaceActiveSession).toHaveBeenCalled()
+		expect(state.mode).toBe("act")
+	})
+
+	it("C1: an exception before replacement rolls the setting back to ACT and reports an error", async () => {
+		const activeSession = makeActiveSession({ mode: "plan" })
+		const { coordinator, options, state } = makeCoordinator({ activeSession, mode: "plan" })
+		options.loadInitialMessages.mockRejectedValueOnce(new Error("boom"))
+
+		await coordinator.rebuildSessionForMode("act")
+
+		expect(state.mode).toBe("act")
+		expect(options.messages.appendAndEmit).toHaveBeenCalledWith(
+			[expect.objectContaining({ say: "error" })],
+			expect.objectContaining({ type: "status" }),
+		)
+	})
+
+	it("C1: a turn-send timeout (waitForTurnSend false) rolls the setting back to ACT, never Plan", async () => {
+		const activeSession = makeActiveSession({ mode: "plan" })
+		const { coordinator, options, state } = makeCoordinator({ activeSession, mode: "plan" })
+		options.sessions.waitForTurnSend.mockResolvedValueOnce(false)
+
+		await coordinator.rebuildSessionForMode("act")
+
+		expect(options.sessions.replaceActiveSession).not.toHaveBeenCalled()
+		expect(state.mode).toBe("act")
+	})
 })
 
 function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {

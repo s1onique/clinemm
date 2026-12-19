@@ -170,10 +170,17 @@ export class SdkModeCoordinator {
 		// targets the VS Code Act mode; a legacy "plan" target is normalized.
 		newMode = normalizeVscodeMode(newMode)
 		const activeSession = this.options.sessions.getActiveSession()
-		// The mode the model is actually running under. Rolling back to it keeps
-		// the toggle coherent with the session's tools, and it is the "from" side
-		// of the mode notice.
+		// The mode the model is actually running under. It is the "from" side of
+		// the mode notice.
 		const previousMode = activeSession?.mode ?? this.options.stateManager.getGlobalSettingsKey("mode")
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01-C1:
+		// A reboot target was normalized to Act above. Every failure ROLLBACK in
+		// this legacy rebuild path must ALSO normalize: the observed previous
+		// mode can be a legacy "plan" (historical Plan session / legacy persisted
+		// setting), and writing it back would re-persist an effective Plan behind
+		// the Act-only webview. The rollback authority is the host effective
+		// mode, never the observed legacy value.
+		const rollbackMode = normalizeVscodeMode(previousMode)
 		this.options.stateManager.setGlobalState("mode", newMode)
 
 		if (!activeSession) {
@@ -213,7 +220,7 @@ export class SdkModeCoordinator {
 		// still in flight, keep the session, which gets the prompt when the turn
 		// ends, and the mode it was built for.
 		if (!(await this.options.sessions.waitForTurnSend(activeSession))) {
-			this.options.stateManager.setGlobalState("mode", previousMode)
+			this.options.stateManager.setGlobalState("mode", rollbackMode)
 			await this.options.postStateToWebview()
 			return false
 		}
@@ -250,7 +257,7 @@ export class SdkModeCoordinator {
 				)
 				// The session still runs with the old mode's tools, so roll the
 				// setting back to keep the UI toggle coherent with it.
-				this.options.stateManager.setGlobalState("mode", previousMode)
+				this.options.stateManager.setGlobalState("mode", rollbackMode)
 				this.options.emitClineAuthError()
 				await this.options.postStateToWebview()
 				return false
@@ -274,7 +281,7 @@ export class SdkModeCoordinator {
 				// session took over (or none is left), the superseding flow owns the
 				// mode now and the setting must not be clobbered.
 				if (this.options.sessions.getActiveSession() === activeSession) {
-					this.options.stateManager.setGlobalState("mode", previousMode)
+					this.options.stateManager.setGlobalState("mode", rollbackMode)
 				}
 				await this.options.postStateToWebview()
 				return false
@@ -315,7 +322,7 @@ export class SdkModeCoordinator {
 				// The old session is still the active one and still has the old
 				// mode's tools; leaving the setting flipped would show a toggle
 				// that disagrees with what the agent can actually do.
-				this.options.stateManager.setGlobalState("mode", previousMode)
+				this.options.stateManager.setGlobalState("mode", rollbackMode)
 			}
 			const errorMessage: ClineMessage = {
 				ts: Date.now(),

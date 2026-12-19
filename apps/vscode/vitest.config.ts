@@ -29,6 +29,11 @@ export default defineConfig({
 			"src/sdk/**/*.test.ts",
 			"src/hosts/vscode/VscodeEditPreview.test.ts",
 			"src/shared/vsCodeSelectorUtils.test.ts",
+			// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01-C1: the Act-only
+			// host-mode authority witness (mode normalization + the file-backed
+			// load boundary). Was NOT_EXECUTED at the parent entry because this
+			// config matches explicit include paths only.
+			"src/shared/act-only-mode.test.ts",
 			"src/shared/post-terminal-authority-diagnostic.test.ts",
 			"src/shared/post-terminal-authority-diagnostic-aoc02-live-capture01.test.ts",
 			// ACT-CLINEMM-TASK-INTERACTION-OWNERSHIP-PROJECTION01-LIVE-CAPTURE01

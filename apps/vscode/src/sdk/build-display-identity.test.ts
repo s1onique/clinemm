@@ -8,6 +8,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { ExtensionRegistryInfo } from "@/registry"
 import { afterEach, describe, expect, it } from "vitest"
+import { version as manifestVersion } from "../../package.json"
 import {
 	computeBuildDisplayIdentity,
 	extractValidatedSourceShort,
@@ -126,6 +127,11 @@ describe("build display identity", () => {
 	})
 
 	it("ordinary package version contract is unchanged (ExtensionRegistryInfo.version)", () => {
-		expect(VERSION).toBe("4.1.26")
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01-C1: version-independent
+		// contract. The registry version must equal the independently read
+		// extension manifest (`apps/vscode/package.json`) — no literal pin to a
+		// release number that goes stale on the next bump.
+		expect(manifestVersion).toMatch(/^\d+\.\d+\.\d+/)
+		expect(VERSION).toBe(manifestVersion)
 	})
 })
