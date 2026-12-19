@@ -16,17 +16,21 @@
  *   bun test factory/scripts/sdk-artifact-freshness.test.ts
  */
 import { afterAll, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+	SUPPORTED_ROUTE_PROFILE,
 	classifyResolvedArtifact,
 	computeBuildClosure,
 	discoverWorkspacePackages,
 	prepareFreshSdkArtifacts,
+	receiptDigest,
 	resolveSpecifier,
 	reverifyReceipt,
 	sha256File,
+	validateOwnedOutputRoot,
 } from "./sdk-artifact-freshness";
 
 const FIXTURES: string[] = [];
@@ -427,5 +431,294 @@ writeFileSync("dist/index.js", "// fb built after fa\\n");
 		expect(map2).toEqual(map1);
 		// Observed durations recorded (no savings claim; fresh-only).
 		expect(r2.receipt.durationMs).toBeGreaterThanOrEqual(0);
+	});
+});
+
+describe("ACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity", () => {
+	function aliasConfig(fixture: Fixture, entries: { find: string; replacement: string }[]): void {
+		writeFileSync(
+			fixture.configPath,
+			`export default { resolve: { alias: [ ${entries
+				.map((a) => `{ find: ${JSON.stringify(a.find)}, replacement: ${JSON.stringify(a.replacement)} }`)
+				.join(", ")} ] } };\n`,
+		);
+	}
+
+	function singleAliasFixture() {
+		const fixture = makeFixture({ packages: [{ dir: "fa", name: "@cline/fa" }] });
+		aliasConfig(fixture, [distAlias(fixture, "fa", "@cline/fa")]);
+		return fixture;
+	}
+
+	function strictFixture(packageNames: [string, string, string]) {
+		const [a, b, c] = packageNames;
+		const fixture = makeFixture({
+			packages: [
+				{ dir: a, name: `@cline/${a}` },
+				{ dir: b, name: `@cline/${b}`, opts: { deps: { [`@cline/${a}`]: "workspace:*" } } },
+				{
+					dir: c,
+					name: `@cline/${c}`,
+					opts: { deps: { [`@cline/${b}`]: "workspace:*", [`@cline/${a}`]: "workspace:*" } },
+				},
+			],
+		});
+		aliasConfig(fixture, [a, b, c].map((d) => distAlias(fixture, d, `@cline/${d}`)));
+		// The installed runner (vitest -> vite) is linked so the real resolver can be observed.
+		const nm = join(fixture.root, "node_modules");
+		mkdirSync(nm, { recursive: true });
+		symlinkSync(join(process.cwd(), "node_modules", "vitest"), join(nm, "vitest"));
+		return fixture;
+	}
+
+	it("G01 pre-existing output + no-op builder is refused; valid new generation qualifies", async () => {
+		const fixture = singleAliasFixture();
+		const run = () =>
+			prepareFreshSdkArtifacts({
+				repoRoot: fixture.root,
+				configPath: fixture.configPath,
+				baseDir: fixture.baseDir,
+				specifiers: ["@cline/fa"],
+			});
+		const first = await run();
+		expect(first.outcome).toBe("FRESH_AFTER_REBUILD");
+		const distPath = join(fixture.sdkRoot, "fa", "dist", "index.js");
+		expect(readFileSync(distPath, "utf8")).toContain("v1-@cline/fa");
+		// Builder becomes a no-op that writes NOTHING; source changes.
+		writeFileSync(join(fixture.sdkRoot, "fa", "build.mts"), BUILD_NOOP);
+		writeFileSync(join(fixture.sdkRoot, "fa", "src/index.ts"), `export const VERSION = "v2-@cline/fa";\n`);
+		const second = await run();
+		// Pre-existing bytes must NOT be mistaken for newly produced output.
+		expect(second.outcome).toBe("BUILD_FAILED");
+		expect(second.ok).toBe(false);
+		expect(second.exitCode).not.toBe(0);
+		expect(second.receipt.diagnostics.join("\n")).toContain("expected artifact missing/empty");
+		expect(sha256File(distPath)).toBeNull();
+		// Valid builder control: freshly generated output reflects the new source.
+		writeFileSync(join(fixture.sdkRoot, "fa", "build.mts"), BUILD_OK);
+		const third = await run();
+		expect(third.outcome).toBe("FRESH_AFTER_REBUILD");
+		expect(third.ok).toBe(true);
+		expect(readFileSync(distPath, "utf8")).toContain("v2-@cline/fa");
+		expect(third.receipt.generation[0]?.cleanedOutputRoot).toBe("sdk/packages/fa/dist");
+	});
+
+	it("G02 required produced outputs: missing declaration / non-regular output refused; complete control qualifies", async () => {
+		// Builder returns 0 but does not emit the DECLARED declaration output.
+		const fixture = singleAliasFixture();
+		const pkgJsonPath = join(fixture.sdkRoot, "fa", "package.json");
+		const json = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as Record<string, unknown>;
+		json.types = "dist/index.d.ts";
+		writeFileSync(pkgJsonPath, JSON.stringify(json, null, 2));
+		const missingDecl = await prepareFreshSdkArtifacts({
+			repoRoot: fixture.root,
+			configPath: fixture.configPath,
+			baseDir: fixture.baseDir,
+			specifiers: ["@cline/fa"],
+		});
+		expect(missingDecl.outcome).toBe("BUILD_FAILED");
+		expect(missingDecl.ok).toBe(false);
+		expect(missingDecl.receipt.diagnostics.join("\n")).toContain("dist/index.d.ts");
+
+		// Complete control: the builder emits BOTH required outputs.
+		writeFileSync(
+			join(fixture.sdkRoot, "fa", "build.mts"),
+			`import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+mkdirSync("dist", { recursive: true });
+writeFileSync("dist/index.js", readFileSync("src/index.ts", "utf8"));
+writeFileSync("dist/index.d.ts", "export declare const VERSION: string;\\n");
+`,
+		);
+		const complete = await prepareFreshSdkArtifacts({
+			repoRoot: fixture.root,
+			configPath: fixture.configPath,
+			baseDir: fixture.baseDir,
+			specifiers: ["@cline/fa"],
+		});
+		expect(complete.outcome).toBe("FRESH_AFTER_REBUILD");
+		expect(complete.ok).toBe(true);
+		expect(complete.receipt.generation[0]?.requiredOutputs).toContain("dist/index.d.ts");
+
+		// Non-regular (symlinked) generated output root is refused as ambiguous/foreign.
+		const fixtureLink = singleAliasFixture();
+		const outsideDir = mkdtempSync(join(tmpdir(), "afv-outside-dist-"));
+		FIXTURES.push(outsideDir);
+		symlinkSync(outsideDir, join(fixtureLink.sdkRoot, "fa", "dist"));
+		expect(validateOwnedOutputRoot(fixtureLink.root, fixtureLink.pkgDir("fa")).ok).toBe(false);
+		const linked = await prepareFreshSdkArtifacts({
+			repoRoot: fixtureLink.root,
+			configPath: fixtureLink.configPath,
+			baseDir: fixtureLink.baseDir,
+			specifiers: ["@cline/fa"],
+		});
+		expect(linked.outcome).toBe("BUILD_FAILED");
+		expect(linked.ok).toBe(false);
+		expect(linked.receipt.diagnostics.join("\n")).toContain("symlink");
+	});
+
+	it("G03 dependency order and failure propagation across a freshly generated closure", async () => {
+		const fixture = makeFixture({
+			packages: [
+				{ dir: "fa", name: "@cline/fa" },
+				{ dir: "fb", name: "@cline/fb", opts: { deps: { "@cline/fa": "workspace:*" } } },
+			],
+		});
+		aliasConfig(fixture, [
+			distAlias(fixture, "fa", "@cline/fa"),
+			distAlias(fixture, "fb", "@cline/fb"),
+		]);
+		// Dependency succeeds freshly; the dependent builder becomes a no-op.
+		writeFileSync(join(fixture.sdkRoot, "fb", "build.mts"), BUILD_NOOP);
+		const refused = await prepareFreshSdkArtifacts({
+			repoRoot: fixture.root,
+			configPath: fixture.configPath,
+			baseDir: fixture.baseDir,
+			specifiers: ["@cline/fb"],
+		});
+		expect(refused.outcome).toBe("BUILD_FAILED");
+		expect(refused.ok).toBe(false);
+		expect(refused.receipt.buildLog.map((b) => b.name)).toEqual(["@cline/fa", "@cline/fb"]);
+		expect(refused.receipt.buildLog.every((b) => b.status === 0)).toBe(true);
+		// The dependency was genuinely generated; the dependent produced nothing.
+		expect(sha256File(join(fixture.sdkRoot, "fa", "dist", "index.js"))).not.toBeNull();
+		expect(sha256File(join(fixture.sdkRoot, "fb", "dist", "index.js"))).toBeNull();
+	});
+
+	it("R01 gate-owned profile coverage: narrowing or an unresolvable required identity is refused", async () => {
+		const fixture = strictFixture(["shared", "llms", "agents"]);
+		const base = {
+			repoRoot: fixture.root,
+			configPath: fixture.configPath,
+			baseDir: fixture.baseDir,
+			routeProfile: SUPPORTED_ROUTE_PROFILE,
+		};
+		// Caller-selected coverage narrowing cannot create a production PASS.
+		const narrowed = await prepareFreshSdkArtifacts({ ...base, specifiers: ["@cline/shared"] });
+		expect(narrowed.outcome).toBe("UNSUPPORTED_ROUTE");
+		expect(narrowed.ok).toBe(false);
+		// A required identity that does not resolve is a refusal, never a diagnostic.
+		aliasConfig(fixture, [distAlias(fixture, "shared", "@cline/shared"), distAlias(fixture, "llms", "@cline/llms")]);
+		const unresolved = await prepareFreshSdkArtifacts({
+			...base,
+			specifiers: [...SUPPORTED_ROUTE_PROFILE.requiredSpecifiers],
+		});
+		expect(unresolved.ok).toBe(false);
+		expect(["RESOLUTION_MISMATCH", "UNSUPPORTED_ROUTE"]).toContain(unresolved.outcome);
+	});
+
+	it("R03 actual runner resolution observes the verified artifacts; controlled divergence does not qualify", async () => {
+		const fixture = strictFixture(["shared", "llms", "agents"]);
+		const base = {
+			repoRoot: fixture.root,
+			configPath: fixture.configPath,
+			baseDir: fixture.baseDir,
+			specifiers: [...SUPPORTED_ROUTE_PROFILE.requiredSpecifiers],
+			routeProfile: SUPPORTED_ROUTE_PROFILE,
+		};
+		const positive = await prepareFreshSdkArtifacts(base);
+		expect(positive.outcome).toBe("FRESH_AFTER_REBUILD");
+		expect(positive.ok).toBe(true);
+		expect(positive.receipt.runnerObservations.length).toBe(3);
+		for (const obs of positive.receipt.runnerObservations) {
+			expect(obs.realPath).not.toBeNull();
+			expect(obs.matchesArtifact).toBe(true);
+		}
+		// Controlled benign fixture divergence: a config plugin redirects one
+		// required specifier to another existing file the artifact identity is not.
+		const redirect = join(fixture.sdkRoot, "shared", "dist", "index.js");
+		aliasConfig(fixture, [
+			distAlias(fixture, "shared", "@cline/shared"),
+			distAlias(fixture, "llms", "@cline/llms"),
+			distAlias(fixture, "agents", "@cline/agents"),
+		]);
+		writeFileSync(
+			fixture.configPath,
+			`export default { resolve: { alias: [ ${["shared", "llms", "agents"]
+				.map((d) => `{ find: ${JSON.stringify(`@cline/${d}`)}, replacement: ${JSON.stringify(join(fixture.sdkRoot, d, "dist", "index.js"))} }`)
+				.join(", ")} ] }, plugins: [ { name: "afv-diverge", enforce: "pre", resolveId(id: string) { const a = ${JSON.stringify(join(fixture.sdkRoot, "agents", "dist", "index.js"))}; if (id === "@cline/agents" || id === a) return ${JSON.stringify(redirect)}; return null; } } ] };\n`,
+		);
+		const divergent = await prepareFreshSdkArtifacts(base);
+		expect(divergent.ok).toBe(false);
+		expect(divergent.outcome).toBe("RESOLUTION_MISMATCH");
+	});
+
+	it("Q01 complete source-bound receipt: unchanged holds; config, source-direct and artifact changes invalidate", async () => {
+		const fixture = singleAliasFixture();
+		const prepared = await prepareFreshSdkArtifacts({
+			repoRoot: fixture.root,
+			configPath: fixture.configPath,
+			baseDir: fixture.baseDir,
+			specifiers: ["@cline/fa"],
+		});
+		expect(prepared.ok).toBe(true);
+		const r = prepared.receipt;
+		// The receipt binds the complete relevant identity surface.
+		expect(r.schema).toBe("afv-freshness-receipt-v2");
+		expect(r.configDigest).toBeTruthy();
+		expect(r.baseDir).toBe(fixture.baseDir);
+		expect(r.artifacts[0]?.fileSha256).toBeTruthy();
+		expect(r.generation.length).toBe(1);
+		expect(receiptDigest(r)).toHaveLength(64);
+		// Fresh unchanged control.
+		expect(await reverifyReceipt(r, fixture.root)).toBeNull();
+		// Relevant config change (does not alter the resolved artifact path) invalidates.
+		const originalConfig = readFileSync(fixture.configPath, "utf8");
+		writeFileSync(
+			fixture.configPath,
+			`${originalConfig}// afv: unrelated edit\n`,
+		);
+		const afterConfig = await reverifyReceipt(r, fixture.root);
+		expect(afterConfig).not.toBeNull();
+		expect(afterConfig).toContain("config");
+		writeFileSync(fixture.configPath, originalConfig);
+		expect(await reverifyReceipt(r, fixture.root)).toBeNull();
+		// Artifact content change invalidates.
+		const distPath = join(fixture.sdkRoot, "fa", "dist", "index.js");
+		const originalDist = readFileSync(distPath, "utf8");
+		writeFileSync(distPath, "// changed bytes\n");
+		expect(await reverifyReceipt(r, fixture.root)).not.toBeNull();
+		writeFileSync(distPath, originalDist);
+
+		// Source-direct input content is bound too.
+		const srcFixture = makeFixture({ packages: [{ dir: "fa", name: "@cline/fa" }] });
+		const srcFile = join(srcFixture.sdkRoot, "fa", "src", "index.ts");
+		aliasConfig(srcFixture, [{ find: "@cline/fa", replacement: srcFile }]);
+		const sd = await prepareFreshSdkArtifacts({
+			repoRoot: srcFixture.root,
+			configPath: srcFixture.configPath,
+			baseDir: srcFixture.baseDir,
+			specifiers: ["@cline/fa"],
+		});
+		expect(sd.outcome).toBe("SOURCE_DIRECT_VERIFIED");
+		expect(sd.receipt.sourceDirectFiles.length).toBe(1);
+		expect(await reverifyReceipt(sd.receipt, srcFixture.root)).toBeNull();
+		writeFileSync(srcFile, `export const VERSION = "mutated-source-direct";\n`);
+		expect(await reverifyReceipt(sd.receipt, srcFixture.root)).not.toBeNull();
+	});
+
+	it("Q02 process-level launcher refusals: unsupported route and malformed witness evidence never qualify", () => {
+		const bunBin = process.execPath;
+		const launcher = join(process.cwd(), "factory", "scripts", "run-sdk-qualified-witness.ts");
+		const run = (args: string[]) =>
+			spawnSync(bunBin, [launcher, ...args], { cwd: process.cwd(), encoding: "utf8" });
+		const bogusProfile = run(["--profile", "not-a-route", "--test", "x.test.ts"]);
+		expect(bogusProfile.status).toBe(2);
+		expect(bogusProfile.stdout).toContain("route_refused");
+		const override = run(["--config", "apps/vscode/other.config.ts", "--test", "x.test.ts"]);
+		expect(override.status).toBe(2);
+		expect(override.stdout).toContain("route_refused");
+		// Missing witness file is refused before any prerequisite build.
+		const missing = run(["--test", "src/sdk/__tests__/does-not-exist.host.test.ts"]);
+		expect(missing.status).toBe(2);
+		expect(missing.stdout).toContain("argument_refused");
+		// Non-positive expected count is refused.
+		const badExpect = run([
+			"--test",
+			"src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts",
+			"--expect-passed",
+			"0",
+		]);
+		expect(badExpect.status).toBe(2);
+		expect(badExpect.stdout).toContain("argument_refused");
 	});
 });

@@ -20,7 +20,15 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import {
+	existsSync,
+	lstatSync,
+	readdirSync,
+	readFileSync,
+	realpathSync,
+	rmSync,
+	statSync,
+} from "node:fs";
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 export type FreshnessOutcome =
@@ -42,6 +50,44 @@ export interface ResolvedArtifact {
 	readonly resolvedPath: string;
 	readonly realPath: string;
 	readonly kind: ArtifactKind;
+	/** Content identity of the resolved required artifact (null when unreadable). */
+	readonly fileSha256: string | null;
+}
+
+/**
+ * ACT-CLINEMM-SDK-AFV-01-C1 — the single gate-owned supported route profile.
+ *
+ * Production qualification authority lives HERE, not in caller arguments. A
+ * caller cannot narrow the specifier coverage, substitute a fixture config, or
+ * point the route at another base dir and still receive a production PASS.
+ *
+ * `optionalClassifiedSpecifiers` are specifiers the base route is known to
+ * resolve, whose compiled/source classification is verified (not assumed from
+ * naming): `@cline/core` must resolve into this checkout as source-direct.
+ */
+export interface SupportedRouteProfile {
+	readonly name: string;
+	readonly config: string;
+	readonly baseDir: string;
+	readonly requiredSpecifiers: readonly string[];
+	readonly optionalClassifiedSpecifiers: readonly string[];
+}
+
+export const SUPPORTED_ROUTE_PROFILE: SupportedRouteProfile = {
+	name: "vscode-vitest-base-sdk-route",
+	config: "apps/vscode/vitest.config.ts",
+	baseDir: "apps/vscode",
+	requiredSpecifiers: ["@cline/shared", "@cline/llms", "@cline/agents"],
+	optionalClassifiedSpecifiers: ["@cline/core"],
+};
+
+/** Actual resolution observed through the installed runner (Vite) resolver. */
+export interface RunnerObservation {
+	readonly specifier: string;
+	readonly resolvedId: string | null;
+	readonly realPath: string | null;
+	readonly external: boolean;
+	readonly matchesArtifact: boolean;
 }
 
 export interface FileHash {
@@ -59,20 +105,31 @@ export interface PackageIdentity {
 }
 
 export interface FreshnessReceipt {
+	/** Receipt schema identity — bumped when the binding surface changes. */
+	readonly schema: string;
 	readonly outcome: FreshnessOutcome;
+	readonly routeProfile: string | null;
 	readonly subjectHead: string | null;
 	readonly subjectTree: string | null;
 	readonly bunVersion: string | null;
+	readonly runnerIdentity: { vitest: string | null; vite: string | null };
 	readonly config: string;
+	readonly configDigest: string | null;
 	readonly configAliasCount: number;
+	readonly baseDir: string;
 	readonly requestedSpecifiers: string[];
 	readonly artifacts: ResolvedArtifact[];
+	readonly runnerObservations: RunnerObservation[];
+	readonly sourceDirectFiles: FileHash[];
 	readonly closureOrder: string[];
 	readonly packages: PackageIdentity[];
+	readonly generation: { name: string; cleanedOutputRoot: string; requiredOutputs: string[] }[];
 	readonly buildLog: { name: string; status: number; durationMs: number }[];
 	readonly diagnostics: string[];
 	readonly durationMs: number;
 }
+
+export const RECEIPT_SCHEMA = "afv-freshness-receipt-v2";
 
 export function sha256Hex(data: string | Buffer): string {
 	return createHash("sha256").update(data).digest("hex");
@@ -351,7 +408,104 @@ export function declaredEntrypoints(pkgDir: string): string[] {
 	if (!json) return [];
 	const out = new Set<string>();
 	if (typeof json.main === "string") out.add(json.main.replace(/^\.\//, ""));
+	if (typeof json.types === "string") out.add(json.types.replace(/^\.\//, ""));
+	const exp = json.exports as Record<string, unknown> | undefined;
+	const rootExp = exp && typeof exp === "object" ? (exp["."] as Record<string, unknown> | undefined) : undefined;
+	if (rootExp && typeof rootExp.types === "string") out.add(String(rootExp.types).replace(/^\.\//, ""));
+	if (rootExp && typeof rootExp.import === "string") out.add(String(rootExp.import).replace(/^\.\//, ""));
 	return [...out].sort();
+}
+
+/**
+ * Verify that `<pkgDir>/dist` is a real, checkout-owned generated output root:
+ * resolvable package inside the repository, `dist` either absent or a regular
+ * directory (never a symlink) that realpaths inside the package. Refuses
+ * ambiguous / foreign / symlinked output locations.
+ */
+export function validateOwnedOutputRoot(
+	repoRoot: string,
+	pkgDir: string,
+): { ok: boolean; reason: string | null; distDir: string } {
+	const distDir = join(pkgDir, "dist");
+	const pkgReal = realpathOrNull(pkgDir);
+	const repoReal = realpathOrNull(repoRoot);
+	if (!pkgReal || !repoReal) {
+		return { ok: false, reason: `package or repo root unresolvable: ${pkgDir}`, distDir };
+	}
+	if (!isInsideRepo(repoReal, pkgReal)) {
+		return { ok: false, reason: `package dir outside repository: ${pkgDir}`, distDir };
+	}
+	let st: import("node:fs").Stats | null = null;
+	try {
+		st = lstatSync(distDir);
+	} catch {
+		st = null; // absent is acceptable (will be produced by the build)
+	}
+	if (st === null) return { ok: true, reason: null, distDir };
+	if (st.isSymbolicLink()) {
+		return { ok: false, reason: `generated output root is a symlink: ${distDir}`, distDir };
+	}
+	if (!st.isDirectory()) {
+		return { ok: false, reason: `generated output root is not a directory: ${distDir}`, distDir };
+	}
+	const distReal = realpathOrNull(distDir);
+	if (!distReal || !isInsideRepo(repoReal, distReal)) {
+		return { ok: false, reason: `generated output root escapes repository: ${distDir}`, distDir };
+	}
+	if (distReal !== join(pkgReal, "dist")) {
+		return { ok: false, reason: `generated output root resolves unexpectedly: ${distReal}`, distDir };
+	}
+	return { ok: true, reason: null, distDir };
+}
+
+/**
+ * Narrowly prepare a required package's owned generated output root before its
+ * real build, so a pre-existing (possibly stale) artifact can never be mistaken
+ * for newly produced output. Only the verified owned `dist` root is removed.
+ */
+export function prepareOwnedOutputRoot(
+	repoRoot: string,
+	pkgDir: string,
+): { ok: boolean; reason: string | null; distDir: string } {
+	const v = validateOwnedOutputRoot(repoRoot, pkgDir);
+	if (!v.ok) return v;
+	if (existsSync(v.distDir)) rmSync(v.distDir, { recursive: true, force: true });
+	return { ok: true, reason: null, distDir: v.distDir };
+}
+
+/**
+ * Required produced outputs for a closure package: every actually-resolved
+ * route artifact that belongs to the package, plus the declared entrypoints.
+ * Used to refuse a build that returned 0 without producing the required files.
+ */
+export function requiredOutputsForPackage(
+	pkgDir: string,
+	resolvedRealPaths: readonly string[],
+): string[] {
+	const out = new Set<string>();
+	const pkgReal = realpathOrNull(pkgDir) ?? pkgDir;
+	for (const p of resolvedRealPaths) {
+		const real = realpathOrNull(p) ?? p;
+		const rel = relative(pkgReal, real);
+		if (rel !== "" && !rel.startsWith("..") && !isAbsolute(rel) && rel.split(sep)[0] === "dist") {
+			out.add(rel.split(sep).join("/"));
+		}
+	}
+	for (const entry of declaredEntrypoints(pkgDir)) out.add(entry);
+	return [...out].sort();
+}
+
+/** A required produced output must be a regular, non-symlink, non-empty file. */
+export function isProducedRegularOutput(absPath: string): boolean {
+	let st: import("node:fs").Stats | null = null;
+	try {
+		st = lstatSync(absPath);
+	} catch {
+		return false;
+	}
+	if (st === null || st.isSymbolicLink() || !st.isFile()) return false;
+	const sha = sha256File(absPath);
+	return sha !== null && sha.length > 0;
 }
 
 export interface PrepareOptions {
@@ -360,6 +514,117 @@ export interface PrepareOptions {
 	readonly baseDir: string;
 	readonly specifiers: string[];
 	readonly rebuild?: boolean;
+	/**
+	 * Gate-owned route profile. When present the invocation is a PRODUCTION
+	 * qualification: config/base must equal the profile exactly, the specifier
+	 * set must be complete and identical, compiled/source classification must
+	 * match, and the actual runner (Vite) resolver must agree with the resolved
+	 * required artifact identities. Fixture DI omits it.
+	 */
+	readonly routeProfile?: SupportedRouteProfile | null;
+	/** Observe actual runner resolution (default: enabled when a profile is set). */
+	readonly runnerObservation?: boolean;
+}
+
+/** Installed runner identity (read from the checkout's node_modules). */
+export function readRunnerIdentity(repoRoot: string): { vitest: string | null; vite: string | null } {
+	const read = (rel: string): string | null => {
+		try {
+			const json = JSON.parse(readFileSync(join(repoRoot, "node_modules", rel, "package.json"), "utf8")) as {
+				version?: string;
+			};
+			return typeof json.version === "string" ? json.version : null;
+		} catch {
+			return null;
+		}
+	};
+	let vite: string | null = null;
+	try {
+		const vitestReal = realpathSync(join(repoRoot, "node_modules", "vitest"));
+		const vitePkg = join(dirname(vitestReal), "vite", "package.json");
+		const json = JSON.parse(readFileSync(vitePkg, "utf8")) as { version?: string };
+		if (typeof json.version === "string") vite = json.version;
+	} catch {
+		vite = null;
+	}
+	return { vitest: read("vitest"), vite };
+}
+
+/**
+ * Observe the ACTUAL resolution performed by the installed runner resolver.
+ *
+ * This loads the real config through the installed Vite (the same instance
+ * Vitest 4.1.10 uses) and resolves each specifier through its plugin container.
+ * It is an observation of the runner's resolver — not a reimplementation of
+ * Node resolution — and it deliberately refuses rather than approximates.
+ */
+export async function observeRunnerResolution(
+	repoRoot: string,
+	configPath: string,
+	baseDir: string,
+	specifiers: readonly string[],
+): Promise<{
+	ok: boolean;
+	version: string | null;
+	observations: RunnerObservation[];
+	reason: string | null;
+}> {
+	let viteEntry: string;
+	try {
+		const vitestReal = realpathSync(join(repoRoot, "node_modules", "vitest"));
+		viteEntry = join(dirname(vitestReal), "vite", "dist", "node", "index.js");
+	} catch (err) {
+		return { ok: false, version: null, observations: [], reason: `installed vitest unresolvable: ${String(err)}` };
+	}
+	if (!existsSync(viteEntry)) {
+		return { ok: false, version: null, observations: [], reason: `installed vite entry not found: ${viteEntry}` };
+	}
+	let created: { close: () => Promise<void>; pluginContainer: { resolveId: Function } } | null = null;
+	let version: string | null = null;
+	try {
+		const vite = (await import(viteEntry)) as {
+			version?: string;
+			createServer: (o: Record<string, unknown>) => Promise<{ close: () => Promise<void>; pluginContainer: { resolveId: Function } }>;
+		};
+		version = typeof vite.version === "string" ? vite.version : null;
+		created = await vite.createServer({
+			configFile: configPath,
+			root: baseDir,
+			server: { middlewareMode: true },
+			appType: "custom",
+			logLevel: "error",
+		});
+		const importer = join(baseDir, "src", "sdk", "__afv_runner_resolution_probe__.ts");
+		const observations: RunnerObservation[] = [];
+		for (const spec of specifiers) {
+			let resolvedId: string | null = null;
+			let external = false;
+			try {
+				const r = (await created.pluginContainer.resolveId(spec, importer, { ssr: true })) as
+					| { id: string; external?: boolean }
+					| null;
+				if (r) {
+					resolvedId = r.id;
+					external = Boolean(r.external);
+				}
+			} catch {
+				resolvedId = null;
+			}
+			const realPath = resolvedId ? (realpathOrNull(resolvedId) ?? resolvedId) : null;
+			observations.push({ specifier: spec, resolvedId, realPath, external, matchesArtifact: false });
+		}
+		return { ok: true, version, observations, reason: null };
+	} catch (err) {
+		return { ok: false, version, observations: [], reason: `runner resolver observation failed: ${String(err)}` };
+	} finally {
+		if (created) {
+			try {
+				await created.close();
+			} catch {
+				/* best effort */
+			}
+		}
+	}
 }
 
 export interface PrepareResult {
@@ -449,20 +714,25 @@ const QUALIFYING: ReadonlySet<FreshnessOutcome> = new Set<FreshnessOutcome>([
 export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise<PrepareResult> {
 	const startedAt = Date.now();
 	const { repoRoot, configPath, baseDir, specifiers, rebuild = true } = options;
+	const profile = options.routeProfile ?? null;
+	const strict = profile !== null;
+	const wantObservation = options.runnerObservation ?? strict;
 	const diagnostics: string[] = [];
 	const subject = gitSubject(repoRoot);
 	const bunVersion = (() => {
 		const r = spawnSync(process.execPath, ["--version"], { encoding: "utf8" });
 		return r.status === 0 ? r.stdout.trim() : null;
 	})();
+	const runnerIdentity = readRunnerIdentity(repoRoot);
 
 	const { aliases } = await loadConfigAliases(configPath);
 
 	const artifacts: ResolvedArtifact[] = [];
+	const unresolved: string[] = [];
 	for (const specifier of specifiers) {
 		const resolved = resolveSpecifier(specifier, aliases, baseDir);
 		if (!resolved) {
-			diagnostics.push(`specifier unresolved: ${specifier}`);
+			unresolved.push(specifier);
 			continue;
 		}
 		const cls = classifyResolvedArtifact(repoRoot, resolved.realPath);
@@ -473,6 +743,9 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 			resolvedPath: resolved.resolvedPath,
 			realPath: resolved.realPath,
 			kind: cls.kind,
+			// Content identity is bound at receipt finalization (after any rebuild),
+			// not at resolution time — a compiled artifact is regenerated by the build.
+			fileSha256: null,
 		});
 	}
 
@@ -484,23 +757,50 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 	const compiledNames = [...new Set(compiled.map((a) => a.packageName).filter((n): n is string => !!n))];
 	const { order, missingDeps } = computeBuildClosure(compiledNames, workspace);
 
+	// Per-package resolved required real paths (the identities the route consumes).
+	const resolvedPathsByPackage = new Map<string, string[]>();
+	for (const a of compiled) {
+		if (!a.packageName) continue;
+		const list = resolvedPathsByPackage.get(a.packageName) ?? [];
+		list.push(a.realPath);
+		resolvedPathsByPackage.set(a.packageName, list);
+	}
+	const sourceDirectFiles: FileHash[] = sourceDirect.map((a) => ({
+		path: toPosix(relative(repoRoot, a.realPath)),
+		sha256: sha256File(a.realPath) ?? "<unreadable>",
+	}));
+	let runnerObservations: RunnerObservation[] = [];
+	let generationLog: { name: string; cleanedOutputRoot: string; requiredOutputs: string[] }[] = [];
+
 	const done = (
 		outcome: FreshnessOutcome,
 		packages: PackageIdentity[],
 		buildLog: { name: string; status: number; durationMs: number }[],
 		correctiveAction: string | null,
 	): PrepareResult => {
+		const receiptArtifacts: ResolvedArtifact[] = artifacts.map((a) => ({
+			...a,
+			fileSha256: sha256File(a.realPath),
+		}));
 		const receipt: FreshnessReceipt = {
+			schema: RECEIPT_SCHEMA,
 			outcome,
+			routeProfile: profile ? profile.name : null,
 			subjectHead: subject.head,
 			subjectTree: subject.tree,
 			bunVersion,
+			runnerIdentity,
 			config: configPath,
+			configDigest: sha256File(configPath),
 			configAliasCount: aliases.length,
+			baseDir,
 			requestedSpecifiers: specifiers,
-			artifacts,
+			artifacts: receiptArtifacts,
+			runnerObservations,
+			sourceDirectFiles,
 			closureOrder: order,
 			packages,
+			generation: generationLog,
 			buildLog,
 			diagnostics,
 			durationMs: Date.now() - startedAt,
@@ -514,6 +814,43 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 		};
 	};
 
+	// --- GATE-OWNED ROUTE PROFILE (F3): production authority, not caller choice.
+	if (profile) {
+		const expectedConfig = resolve(repoRoot, profile.config);
+		const expectedBase = resolve(repoRoot, profile.baseDir);
+		if (resolve(configPath) !== expectedConfig) {
+			diagnostics.push(`route profile ${profile.name} requires config ${profile.config}, received ${configPath}`);
+			return done("UNSUPPORTED_ROUTE", [], [], `Use the supported route config ${profile.config}.`);
+		}
+		if (resolve(baseDir) !== expectedBase) {
+			diagnostics.push(
+				`route profile ${profile.name} requires base dir ${profile.baseDir}, received ${baseDir}`,
+			);
+			return done("UNSUPPORTED_ROUTE", [], [], `Use the supported route base dir ${profile.baseDir}.`);
+		}
+		const required = [...profile.requiredSpecifiers];
+		const given = [...specifiers];
+		const missing = required.filter((s) => !given.includes(s));
+		const extra = given.filter((s) => !required.includes(s));
+		if (missing.length > 0 || extra.length > 0 || given.length !== required.length) {
+			diagnostics.push(
+				`route profile ${profile.name} owns specifier coverage: required=[${required.join(",")}] received=[${given.join(",")}]`,
+			);
+			return done("UNSUPPORTED_ROUTE", [], [], `Request exactly the profile's required specifiers.`);
+		}
+	}
+
+	// --- F2: an unresolved REQUIRED identity is a refusal, never a diagnostic.
+	if (unresolved.length > 0) {
+		diagnostics.push(...unresolved.map((s) => `specifier unresolved: ${s}`));
+		return done(
+			"RESOLUTION_MISMATCH",
+			[],
+			[],
+			"Resolve every required @cline/* specifier on the supported route.",
+		);
+	}
+
 	if (foreign.length > 0) {
 		diagnostics.push(...foreign.map((f) => `foreign/unsupported resolved artifact: ${f.realPath}`));
 		return done("UNSUPPORTED_ROUTE", [], [], "Resolve the covered specifiers inside this checkout's sdk/packages (dist or source).");
@@ -522,6 +859,34 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 		diagnostics.push(...missingDeps.map((d) => `missing workspace package for closure: ${d}`));
 		return done("RESOLUTION_MISMATCH", [], [], "Ensure the compiled closure packages exist under sdk/packages.");
 	}
+
+	// --- F2/F3: strict profile classification (compiled-required must be compiled;
+	// classified specifiers must have their verified kind, not an assumed one).
+	if (profile) {
+		for (const spec of profile.requiredSpecifiers) {
+			const art = artifacts.find((a) => a.specifier === spec);
+			if (!art) {
+				diagnostics.push(`required specifier missing from resolution: ${spec}`);
+				return done("RESOLUTION_MISMATCH", [], [], `Resolve required specifier ${spec}.`);
+			}
+			if (art.kind !== "compiled-dist") {
+				diagnostics.push(
+					`required specifier ${spec} classified ${art.kind}, expected compiled-dist on the supported route`,
+				);
+				return done("RESOLUTION_MISMATCH", [], [], `The supported route must consume the compiled ${spec}.`);
+			}
+		}
+		for (const spec of profile.optionalClassifiedSpecifiers) {
+			const art = artifacts.find((a) => a.specifier === spec);
+			if (art && art.kind !== "source-direct") {
+				diagnostics.push(
+					`classified specifier ${spec} classified ${art.kind}, expected source-direct on the supported route`,
+				);
+				return done("RESOLUTION_MISMATCH", [], [], `The supported route classifies ${spec} as source-direct.`);
+			}
+		}
+	}
+
 	if (compiled.length === 0) {
 		if (sourceDirect.length > 0) {
 			return done("SOURCE_DIRECT_VERIFIED", recomputeIdentities([], workspace), [], null);
@@ -532,6 +897,7 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 
 	const before = recomputeIdentities(order, workspace);
 	const buildLog: { name: string; status: number; durationMs: number }[] = [];
+	generationLog = [];
 
 	for (const name of order) {
 		const dir = workspace.get(name);
@@ -539,18 +905,36 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 			diagnostics.push(`closure package dir missing: ${name}`);
 			return done("RESOLUTION_MISMATCH", before, buildLog, "Ensure the compiled closure packages exist under sdk/packages.");
 		}
+		// --- F1: prepare the owned generated output root so pre-existing bytes can
+		// never be mistaken for newly produced output.
+		const prep = prepareOwnedOutputRoot(repoRoot, dir);
+		if (!prep.ok) {
+			diagnostics.push(`owned generated output root not verifiable for ${name}: ${prep.reason}`);
+			return done(
+				"BUILD_FAILED",
+				before,
+				buildLog,
+				`Refuse: ${name} generated output root is ambiguous/foreign; qualification cannot proceed.`,
+			);
+		}
+		const required = requiredOutputsForPackage(dir, resolvedPathsByPackage.get(name) ?? []);
 		const t0 = Date.now();
 		const res = runPackageBuild(dir);
 		buildLog.push({ name, status: res.status, durationMs: Date.now() - t0 });
+		generationLog.push({
+			name,
+			cleanedOutputRoot: toPosix(relative(repoRoot, prep.distDir)),
+			requiredOutputs: required,
+		});
 		if (res.status !== 0) {
 			diagnostics.push(`build failed for ${name}: exit ${res.status}`);
 			const tail = `${res.stderr}\n${res.stdout}`.trim().split("\n").slice(-8).join("\n");
 			diagnostics.push(`build output tail: ${tail}`);
 			return done("BUILD_FAILED", before, buildLog, `Fix the ${name} build before qualifying a witness.`);
 		}
-		for (const entry of declaredEntrypoints(dir)) {
+		for (const entry of required) {
 			const outPath = join(dir, entry);
-			if (!existsSync(outPath) || (sha256File(outPath) ?? "").length === 0) {
+			if (!isProducedRegularOutput(outPath)) {
 				diagnostics.push(`build returned 0 but expected artifact missing/empty: ${name} -> ${entry}`);
 				return done("BUILD_FAILED", before, buildLog, `Ensure ${name} build actually produces ${entry}.`);
 			}
@@ -566,6 +950,53 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 			return done("INPUT_CHANGED", after, buildLog, "Re-run the prerequisite with no concurrent source edits.");
 		}
 	}
+
+	// --- F3/R03: observe the ACTUAL runner resolution and require correspondence
+	// with the resolved required artifact identities.
+	if (wantObservation) {
+		const observed = await observeRunnerResolution(repoRoot, configPath, baseDir, specifiers);
+		if (!observed.ok) {
+			diagnostics.push(`runner resolution observation unavailable: ${observed.reason}`);
+			if (strict) {
+				return done(
+					"UNSUPPORTED_ROUTE",
+					after,
+					buildLog,
+					"The supported route requires an observed runner resolver; qualification refused.",
+				);
+			}
+		}
+		runnerObservations = observed.observations.map((obs) => {
+			const art = artifacts.find((a) => a.specifier === obs.specifier);
+			return { ...obs, matchesArtifact: Boolean(art && obs.realPath !== null && obs.realPath === art.realPath) };
+		});
+		if (strict && observed.ok) {
+			for (const obs of runnerObservations) {
+				if (obs.realPath === null) {
+					diagnostics.push(`runner did not resolve required specifier: ${obs.specifier}`);
+					return done(
+						"RESOLUTION_MISMATCH",
+						after,
+						buildLog,
+						`The runner did not resolve required specifier ${obs.specifier}.`,
+					);
+				}
+				if (!obs.matchesArtifact) {
+					const art = artifacts.find((a) => a.specifier === obs.specifier);
+					diagnostics.push(
+						`runner resolved ${obs.specifier} to ${obs.realPath}, artifact identity was ${art?.realPath ?? "<none>"}`,
+					);
+					return done(
+						"RESOLUTION_MISMATCH",
+						after,
+						buildLog,
+						`Runner/artifact correspondence failed for ${obs.specifier}.`,
+					);
+				}
+			}
+		}
+	}
+
 	return done(rebuild ? "FRESH_AFTER_REBUILD" : "FRESH_VERIFIED", after, buildLog, null);
 }
 
@@ -587,16 +1018,51 @@ export async function reverifyReceipt(
 			return `receipt identity mismatch for ${name}: recorded=${recorded[name]} now=${now[name]}`;
 		}
 	}
-	// Also confirm the recorded artifacts still resolve to the same real path.
+	// Config identity: the relevant config bytes must be unchanged.
+	const liveConfigDigest = sha256File(receipt.config);
+	if (liveConfigDigest === null) return `config unreadable: ${receipt.config}`;
+	if (receipt.configDigest !== null && liveConfigDigest !== receipt.configDigest) {
+		return `config identity changed for ${receipt.config}`;
+	}
+	// Runner identity must be the same installed runner.
+	const liveRunner = readRunnerIdentity(repoRoot);
+	if (
+		liveRunner.vitest !== receipt.runnerIdentity.vitest ||
+		liveRunner.vite !== receipt.runnerIdentity.vite
+	) {
+		return `runner identity changed: recorded=${JSON.stringify(receipt.runnerIdentity)} now=${JSON.stringify(liveRunner)}`;
+	}
+	// Also confirm the recorded artifacts still resolve to the same real path AND
+	// still carry the recorded bytes (no stale PASS against changed content).
 	const { aliases } = await loadConfigAliases(receipt.config);
+	const baseDir = receipt.baseDir || dirname(receipt.config);
 	for (const art of receipt.artifacts) {
-		const resolved = resolveSpecifier(art.specifier, aliases, dirname(receipt.config));
+		const resolved = resolveSpecifier(art.specifier, aliases, baseDir);
 		if (!resolved) return `artifact no longer resolves: ${art.specifier}`;
 		if (resolved.realPath !== art.realPath) {
 			return `artifact realpath changed for ${art.specifier}: ${art.realPath} -> ${resolved.realPath}`;
 		}
+		if (art.fileSha256 !== null) {
+			const liveSha = sha256File(art.realPath);
+			if (liveSha === null) return `artifact unreadable: ${art.realPath}`;
+			if (liveSha !== art.fileSha256) {
+				return `artifact content changed for ${art.specifier}: ${art.realPath}`;
+			}
+		}
+	}
+	// Source-direct inputs (e.g. the core alias stub) must be unchanged too.
+	for (const f of receipt.sourceDirectFiles ?? []) {
+		const abs = isAbsolute(f.path) ? f.path : join(repoRoot, f.path);
+		const liveSha = sha256File(abs);
+		if (liveSha === null) return `source-direct file unreadable: ${f.path}`;
+		if (liveSha !== f.sha256) return `source-direct content changed: ${f.path}`;
 	}
 	return null;
+}
+
+/** Full canonical receipt digest (binds the COMPLETE receipt, not a summary). */
+export function receiptDigest(receipt: FreshnessReceipt): string {
+	return sha256Hex(JSON.stringify(receipt));
 }
 
 interface CliArgs {
