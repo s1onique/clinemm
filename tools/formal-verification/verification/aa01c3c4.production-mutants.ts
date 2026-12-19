@@ -29,9 +29,14 @@
 import { spawnSync } from "node:child_process"
 import { createHash, randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
+	AA01C3C4_AGENTS_DIST_ALLOWED_DEEP,
+	AA01C3C4_AGENTS_DIST_FORBIDDEN,
+	AA01C3C4_AGENTS_SOURCE_CONFIG,
+	AA01C3C4_AGENTS_SOURCE_ENTRY,
+	AA01C3C4_AGENTS_SOURCE_RUNTIME,
 	AA01C3C4_PRODUCTION_VARIANTS,
 	type Aa01ProductionMutantSpec,
 } from "./aa01c3c4.production-mutants.roster"
@@ -141,6 +146,27 @@ if (requestedIds !== null) {
 		if (!VALID_VARIANT_IDS.has(id)) failures.push(`UNKNOWN_VARIANT_FILTER: ${id}`)
 	}
 	for (const id of duplicateSelectors) failures.push(`DUPLICATE_VARIANT_SELECTOR: ${id}`)
+}
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: a variant mutating source OUTSIDE
+// apps/vscode (`@cline/agents`) is UNOBSERVED unless its package name is bound
+// to the OWNED worktree's source. Fail closed on any registered cross-package
+// variant without the registered binding config, and on any config other than
+// the one registered binding config.
+for (const v of AA01C3C4_PRODUCTION_VARIANTS) {
+	if (v.vitestConfig !== undefined && v.vitestConfig !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
+		failures.push(`UNREGISTERED_VITEST_CONFIG: ${v.id} ${v.vitestConfig}`)
+	}
+	if (v.vitestConfig === undefined && !v.file.startsWith("apps/vscode/")) {
+		failures.push(`CROSS_PACKAGE_VARIANT_UNBOUND: ${v.id} ${v.file}`)
+	}
+}
+/** One Vitest config per suite: baseline, variant and restoration MUST share it. */
+const suiteConfigs = new Map<string, string | null>()
+for (const v of VARIANTS) {
+	const cfg = v.vitestConfig ?? null
+	const seen = suiteConfigs.get(v.suite)
+	if (seen !== undefined && seen !== cfg) failures.push(`SUITE_CONFIG_CONFLICT: ${v.suite}`)
+	suiteConfigs.set(v.suite, cfg)
 }
 if (existsSync(join(outDir, "production-mutants-receipt.txt"))) {
 	failures.push("RUN_OUTPUT_PREEXISTING: production-mutants-receipt.txt")
@@ -285,6 +311,52 @@ for (const v of VARIANTS) {
 	if (lst.startsWith("l")) failures.push(`IMPORT_SYMLINK: ${v.id} ${v.file} is a symlink`)
 }
 
+// ---------------------------------------------------------------------------
+// 1b. Cross-package SOURCE BINDING containment (ACT-...-C2-C2-C1).
+//
+// The binding config, the `@cline/agents` entry and the agent runtime must all
+// be REAL REGULAR FILES inside the OWNED worktree carrying the frozen
+// pre-mutation bytes. The binding config is derived from its own location, so
+// a mismatch here means the selected source cannot be bound faithfully.
+// ---------------------------------------------------------------------------
+const bindingConfigs = [...new Set([...suiteConfigs.values()].filter((c): c is string => c !== null))]
+const bindingFailures: string[] = []
+const isSymlink = (p: string): boolean => spawnSync("ls", ["-l", p], { encoding: "utf8" }).stdout.startsWith("l")
+const sameBytesAsFrozen = (rel: string): boolean => {
+	const wtFile = join(wtPath, rel)
+	const frozen = join(REPO, rel)
+	return existsSync(wtFile) && existsSync(frozen) && sha256(readFileSync(wtFile)) === sha256(readFileSync(frozen))
+}
+for (const cfgRel of bindingConfigs) {
+	const p = join(wtPath, cfgRel)
+	if (!existsSync(p)) {
+		bindingFailures.push(`BINDING_CONFIG_MISSING: ${cfgRel}`)
+		continue
+	}
+	if (isSymlink(p)) bindingFailures.push(`BINDING_CONFIG_SYMLINK: ${cfgRel}`)
+	if (!realpathOf(p).startsWith(`${wtReal}/`)) bindingFailures.push(`BINDING_CONFIG_ESCAPE: ${cfgRel}`)
+	if (!sameBytesAsFrozen(cfgRel)) bindingFailures.push(`BINDING_CONFIG_FROZEN_MISMATCH: ${cfgRel}`)
+}
+for (const v of VARIANTS) {
+	if (v.vitestConfig === undefined) continue
+	for (const rel of [AA01C3C4_AGENTS_SOURCE_ENTRY, AA01C3C4_AGENTS_SOURCE_RUNTIME]) {
+		const p = join(wtPath, rel)
+		if (!existsSync(p)) {
+			bindingFailures.push(`BINDING_SOURCE_MISSING: ${v.id} ${rel}`)
+			continue
+		}
+		if (isSymlink(p)) bindingFailures.push(`BINDING_SOURCE_SYMLINK: ${v.id} ${rel}`)
+		const rp = realpathOf(p)
+		if (!rp.startsWith(`${wtReal}/`)) bindingFailures.push(`BINDING_SOURCE_ESCAPE: ${v.id} ${rel} -> ${rp}`)
+		if (!sameBytesAsFrozen(rel)) bindingFailures.push(`BINDING_SOURCE_FROZEN_MISMATCH: ${v.id} ${rel}`)
+	}
+}
+if (bindingFailures.length > 0) {
+	failures.push(...bindingFailures.slice(0, 8))
+	cleanupWt()
+	abort()
+}
+
 interface SuiteRun {
 	readonly exit: number
 	readonly signal: string | null
@@ -292,24 +364,118 @@ interface SuiteRun {
 	readonly report: VitestReport | null
 }
 
-function runSuite(aliasStem: string, suiteRel: string): SuiteRun {
+/**
+ * Per-phase binding identity (ACT-...-C2-C2-C1): the effective config, the
+ * `@cline/agents` source entry and the expected runtime source digest for the
+ * phase. Identical config/alias/entry across baseline / variant / restoration.
+ */
+interface SuiteBinding {
+	readonly configRel: string
+	readonly configSha: string
+	readonly entryRel: string
+	readonly entryDigest: string
+	readonly runtimeRel: string
+	readonly runtimeDigest: string
+}
+
+interface LoadTraceRecord {
+	readonly role?: string
+	readonly path?: string
+	readonly sha256?: string
+}
+
+/**
+ * Validate the ACTUAL Vite loader trace of one phase: the owned worktree's
+ * `sdk/packages/agents/src/agent-runtime.ts` and `index.ts` must be the ONLY
+ * runtime/entry modules loaded, with the phase's expected source digests, and
+ * no `dist/index.js` / `dist/agent-runtime.js` identity may load at all.
+ */
+function bindPhase(aliasStem: string, suiteBinding: SuiteBinding, scratch: string, argv: readonly string[]): void {
+	const expectedCwd = "apps/vscode"
+	const tracePath = join(scratch, `load-trace-${aliasStem}.json`)
+	detail.push(
+		`BINDING phase=${aliasStem} config=${suiteBinding.configRel} config_sha256=${suiteBinding.configSha} entry=${suiteBinding.entryRel} entry_sha256=${suiteBinding.entryDigest} cwd=${expectedCwd} argv_sha256=${sha256(JSON.stringify(argv))}`,
+	)
+	if (!existsSync(tracePath)) {
+		failures.push(`BINDING_TRACE_MISSING: ${aliasStem}`)
+		return
+	}
+	const raw = readFileSync(tracePath)
+	writeArtifact(`TRACE:${aliasStem}`, `pm-${runId}-${aliasStem}-load-trace.json`, raw)
+	let parsed: { records?: unknown } | null = null
+	try {
+		parsed = JSON.parse(raw.toString("utf8")) as { records?: unknown }
+	} catch {
+		parsed = null
+	}
+	if (parsed === null || !Array.isArray(parsed.records)) {
+		failures.push(`BINDING_TRACE_UNREADABLE: ${aliasStem}`)
+		return
+	}
+	const records = parsed.records as LoadTraceRecord[]
+	const byRole = (role: string): LoadTraceRecord[] => records.filter((r) => r.role === role)
+	for (const [role, rel, digest] of [
+		["runtime", suiteBinding.runtimeRel, suiteBinding.runtimeDigest],
+		["entry", suiteBinding.entryRel, suiteBinding.entryDigest],
+	] as const) {
+		const matched = byRole(role)
+		const record = matched[0]
+		if (matched.length !== 1 || record === undefined || typeof record.path !== "string" || typeof record.sha256 !== "string") {
+			failures.push(`BINDING_${role.toUpperCase()}_LOAD_UNOBSERVED: ${aliasStem}`)
+			continue
+		}
+		const real = realpathOf(record.path)
+		if (!real.startsWith(`${wtReal}/`) || !real.endsWith(`/${rel}`)) {
+			failures.push(`BINDING_${role.toUpperCase()}_PATH: ${aliasStem} ${record.path} != ${wtReal}/${rel}`)
+		}
+		if (record.sha256 !== digest) {
+			failures.push(`BINDING_${role.toUpperCase()}_DIGEST: ${aliasStem} ${record.sha256} != ${digest}`)
+		}
+		detail.push(`BINDING phase=${aliasStem} loaded role=${role} file=${rel} sha256=${record.sha256}`)
+	}
+	for (const record of records) {
+		const p = typeof record.path === "string" ? record.path : ""
+		if (AA01C3C4_AGENTS_DIST_FORBIDDEN.some((f) => p.endsWith(`/${f}`))) {
+			failures.push(`BINDING_FORBIDDEN_DIST_IDENTITY: ${aliasStem} ${p}`)
+		}
+		if (record.role === "escape") {
+			if (!p.endsWith(`/${AA01C3C4_AGENTS_DIST_ALLOWED_DEEP}`)) {
+				failures.push(`BINDING_UNEXPECTED_ESCAPE: ${aliasStem} ${p}`)
+			} else {
+				detail.push(`BINDING phase=${aliasStem} escape file=${AA01C3C4_AGENTS_DIST_ALLOWED_DEEP} sha256=${record.sha256 ?? ""}`)
+			}
+		}
+		if (record.role === "source" && !realpathOf(p).startsWith(`${wtReal}/`)) {
+			failures.push(`BINDING_SOURCE_OUTSIDE_WORKTREE: ${aliasStem} ${p}`)
+		}
+	}
+}
+
+function runSuite(aliasStem: string, suiteRel: string, binding: SuiteBinding | null): SuiteRun {
 	const reportFile = `pm-${runId}-${aliasStem}-report.json`
 	const logFile = `pm-${runId}-${aliasStem}.log`
 	const scratch = join(wtPath, ".pm-reports")
 	mkdirSync(scratch, { recursive: true })
 	const reportPath = join(scratch, reportFile)
 	const rel = suiteRel.replace(/^apps\/vscode\//, "")
-	const r = spawnSync(
-		process.execPath,
-		["x", "vitest", "run", "--config", "vitest.config.ts", "--reporter=json", `--outputFile=${reportPath}`, rel],
-		{
-			cwd: join(wtPath, "apps/vscode"),
-			encoding: "utf8",
-			env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
-			timeout: 900_000,
-			maxBuffer: 64 * 1024 * 1024,
-		},
-	)
+	const cwd = join(wtPath, "apps/vscode")
+	const configArg =
+		binding === null
+			? "vitest.config.ts"
+			: relative(cwd, join(wtPath, binding.configRel)).replace(/\\/g, "/")
+	const argv = ["x", "vitest", "run", "--config", configArg, "--reporter=json", `--outputFile=${reportPath}`, rel]
+	const tracePath = binding === null ? null : join(scratch, `load-trace-${aliasStem}.json`)
+	if (tracePath !== null && existsSync(tracePath)) rmSync(tracePath, { force: true })
+	const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" }
+	if (tracePath === null) delete env.AA01C3C4_PM_LOAD_TRACE
+	else env.AA01C3C4_PM_LOAD_TRACE = tracePath
+	const r = spawnSync(process.execPath, argv, {
+		cwd,
+		encoding: "utf8",
+		env,
+		timeout: 900_000,
+		maxBuffer: 64 * 1024 * 1024,
+	})
 	const log = `${r.stdout ?? ""}${r.stderr ?? ""}`
 	writeArtifact(`LOG:${aliasStem}`, logFile, log)
 	let report: VitestReport | null = null
@@ -323,6 +489,7 @@ function runSuite(aliasStem: string, suiteRel: string): SuiteRun {
 	} else {
 		failures.push(`REPORT_MISSING: ${reportFile}`)
 	}
+	if (binding !== null) bindPhase(aliasStem, binding, scratch, argv)
 	const code = (r.error as { code?: string } | undefined)?.code
 	return {
 		exit: typeof r.status === "number" ? r.status : -1,
@@ -337,21 +504,38 @@ const baselineSuites = [...new Set(VARIANTS.map((v) => v.suite))]
 const requiredPrefixesFor = (suite: string): string[] =>
 	[...new Set(VARIANTS.filter((v) => v.suite === suite).map((v) => v.designatedCase))]
 
+// The isolated originals are read BEFORE the baseline phase so the bound
+// source identity of the unchanged phase is derived from the same bytes.
+const originals = new Map<string, string>()
+for (const v of VARIANTS) if (!originals.has(v.file)) originals.set(v.file, readFileSync(join(wtPath, v.file), "utf8"))
+const originalHashes = new Map<string, string>()
+for (const [f, t] of originals) originalHashes.set(f, sha256(t))
+
+/** Binding identity for a suite phase (null when the suite uses the base config). */
+const suiteBindingFor = (suite: string, runtimeDigest: string): SuiteBinding | null => {
+	const configRel = suiteConfigs.get(suite) ?? null
+	if (configRel === null) return null
+	return {
+		configRel,
+		configSha: sha256(readFileSync(join(wtPath, configRel))),
+		entryRel: AA01C3C4_AGENTS_SOURCE_ENTRY,
+		entryDigest: sha256(readFileSync(join(wtPath, AA01C3C4_AGENTS_SOURCE_ENTRY), "utf8")),
+		runtimeRel: AA01C3C4_AGENTS_SOURCE_RUNTIME,
+		runtimeDigest,
+	}
+}
+const unchangedRuntimeDigest = (): string => sha256(readFileSync(join(wtPath, AA01C3C4_AGENTS_SOURCE_RUNTIME), "utf8"))
+
 // 2. Baseline: unchanged witnesses are green in the isolated worktree.
 for (const suite of baselineSuites) {
 	const base = suite.split("/").pop()!
-	const run = runSuite(`baseline-${base}`, suite)
+	const run = runSuite(`baseline-${base}`, suite, suiteBindingFor(suite, unchangedRuntimeDigest()))
 	const green = suiteGreen(run, suite, requiredPrefixesFor(suite), runId)
 	detail.push(`BASELINE suite=${base} exit=${run.exit} failed=${countFailed(run.report)} skipped=${countSkipped(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
 	if (!green.ok) failures.push(`BASELINE_NOT_POSITIVE: ${base} (${green.why})`)
 }
 
 // 3. Variants: each registered edit is applied in the ISOLATED worktree only.
-const originals = new Map<string, string>()
-for (const v of VARIANTS) if (!originals.has(v.file)) originals.set(v.file, readFileSync(join(wtPath, v.file), "utf8"))
-const originalHashes = new Map<string, string>()
-for (const [f, t] of originals) originalHashes.set(f, sha256(t))
-
 const verdicts: Array<{ id: string; verdict: string }> = []
 try {
 	for (const v of VARIANTS) {
@@ -377,7 +561,11 @@ try {
 		const mainCopySha = sha256(readFileSync(join(REPO, v.file), "utf8"))
 		if (mainCopySha !== originalHashes.get(v.file)!) failures.push(`${v.id}: AUTHORITATIVE_SOURCE_DRIFT`)
 
-		const run = runSuite(`variant-${v.id}-mutant`, v.suite)
+		const run = runSuite(
+			`variant-${v.id}-mutant`,
+			v.suite,
+			suiteBindingFor(v.suite, v.file === AA01C3C4_AGENTS_SOURCE_RUNTIME ? mutantSha : unchangedRuntimeDigest()),
+		)
 		const kill = classifyKill(run, { ...v, runId })
 		const verdict = kill.killed ? "KILLED" : "NOT_KILLED"
 		verdicts.push({ id: v.id, verdict })
@@ -412,7 +600,7 @@ try {
 // 4. Restoration: the unchanged witnesses are green again in the worktree.
 for (const suite of baselineSuites) {
 	const base = suite.split("/").pop()!
-	const run = runSuite(`restore-${base}`, suite)
+	const run = runSuite(`restore-${base}`, suite, suiteBindingFor(suite, unchangedRuntimeDigest()))
 	const green = suiteGreen(run, suite, requiredPrefixesFor(suite), runId)
 	detail.push(`RESTORED suite=${base} exit=${run.exit} failed=${countFailed(run.report)} skipped=${countSkipped(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
 	if (!green.ok) failures.push(`RESTORED_NOT_POSITIVE: ${base} (${green.why})`)

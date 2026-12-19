@@ -2370,6 +2370,86 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-repor
 		expect(accept(dir, text)).toBeNull()
 	})
 
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: CROSS-PACKAGE SOURCE BINDING.
+	// The synthetic positive control (all registered variants, including the
+	// bound cross-package PM-M09) must be accepted; any unobserved / main-dist
+	// import binding must be refused with AA01_SOURCE_BINDING.
+	const rewriteTrace = (
+		dir: string,
+		detail: string,
+		alias: string,
+		mutate: (records: Array<{ role?: string; path?: string; sha256?: string }>) => void,
+	): string => {
+		const file = artifactFile(detail, alias)
+		const parsed = JSON.parse(readFileSync(join(dir, file), "utf8")) as {
+			records: Array<{ role?: string; path?: string; sha256?: string }>
+		}
+		mutate(parsed.records)
+		const bytes = Buffer.from(`${JSON.stringify(parsed)}\n`, "utf8")
+		writeFileSync(join(dir, file), bytes)
+		return redetail(dir, detail, alias, sha256Bytes(bytes))
+	}
+
+	it("GREEN: the bound cross-package variant PM-M09 is admitted ONLY with its loader trace + BINDING rows", () => {
+		const { detail } = build()
+		expect(specOf("PM-M09").vitestConfig).toBe("apps/vscode/vitest.config.aa01-agents-source.ts")
+		expect(detail).toMatch(/^BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1\.p09-readmission\.host\.test\.ts config=/m)
+		expect(detail).toMatch(/^BINDING phase=variant-PM-M09-mutant loaded role=runtime file=sdk\/packages\/agents\/src\/agent-runtime\.ts sha256=[0-9a-f]{64}$/m)
+		expect(detail).toMatch(/^ARTIFACT TRACE:variant-PM-M09-mutant file=pm-synthetic-variant-PM-M09-mutant-load-trace\.json sha256=[0-9a-f]{64}$/m)
+	})
+
+	it("RED: a bound variant whose loader trace loads the AUTHORITATIVE (non-worktree) runtime is refused", () => {
+		const { dir, text, detail } = build()
+		const detailSha = rewriteTrace(dir, detail, "TRACE:variant-PM-M09-mutant", (records) => {
+			for (const r of records) {
+				if (r.role === "runtime") r.path = `/main-checkout/${"sdk/packages/agents/src/agent-runtime.ts"}`
+			}
+		})
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_SOURCE_BINDING")
+	})
+
+	it("RED: a bound variant whose loader trace loads the prebuilt dist runtime identity is refused", () => {
+		const { dir, text, detail } = build()
+		const detailSha = rewriteTrace(dir, detail, "TRACE:baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts", (records) => {
+			records.push({ role: "escape", path: "/repo/sdk/packages/agents/dist/index.js", sha256: "3".repeat(64) })
+		})
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_SOURCE_BINDING")
+	})
+
+	it("RED: a loader trace with a runtime digest that is not the phase's expected source digest is refused", () => {
+		const { dir, text, detail } = build()
+		const detailSha = rewriteTrace(dir, detail, "TRACE:variant-PM-M09-mutant", (records) => {
+			for (const r of records) {
+				if (r.role === "runtime") r.sha256 = "4".repeat(64)
+			}
+		})
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_SOURCE_BINDING")
+	})
+
+	it("RED: dropping the BINDING identity row for a bound phase is refused (fail closed)", () => {
+		const { dir, text, detail } = build()
+		const out = detail
+			.split("\n")
+			.filter((line) => !line.startsWith("BINDING phase=restore-"))
+		const bytes = Buffer.from(out.join("\n"), "utf8")
+		writeFileSync(join(dir, DETAIL), bytes)
+		expect(accept(dir, withDetailSha(text, sha256Bytes(bytes)))).toBe("AA01_SOURCE_BINDING")
+	})
+
+	it("RED: a BINDING row naming an unregistered config is refused", () => {
+		const { dir, text, detail } = build()
+		const out = detail
+			.split("\n")
+			.map((line) =>
+				line.startsWith("BINDING phase=variant-PM-M09-mutant config=")
+					? line.replace("config=apps/vscode/vitest.config.aa01-agents-source.ts", "config=apps/vscode/vitest.config.ts")
+					: line,
+			)
+		const bytes = Buffer.from(out.join("\n"), "utf8")
+		writeFileSync(join(dir, DETAIL), bytes)
+		expect(accept(dir, withDetailSha(text, sha256Bytes(bytes)))).toBe("AA01_SOURCE_BINDING")
+	})
+
 	it("GREEN: the real producer row format (BASELINE/RESTORED ... skipped=0 ...) is parsed", () => {
 		const { detail } = build()
 		expect(detail).toMatch(/^BASELINE suite=\S+ exit=0 failed=0 skipped=0 PASS$/m)

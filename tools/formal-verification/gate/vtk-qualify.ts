@@ -75,7 +75,14 @@ import {
 	type VtkAaTargetSpec,
 } from "./kernels"
 import { AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS } from "../verification/aa01c3c4.roster"
-import { AA01C3C4_PRODUCTION_VARIANTS } from "../verification/aa01c3c4.production-mutants.roster"
+import {
+	AA01C3C4_AGENTS_DIST_ALLOWED_DEEP,
+	AA01C3C4_AGENTS_DIST_FORBIDDEN,
+	AA01C3C4_AGENTS_SOURCE_CONFIG,
+	AA01C3C4_AGENTS_SOURCE_ENTRY,
+	AA01C3C4_AGENTS_SOURCE_RUNTIME,
+	AA01C3C4_PRODUCTION_VARIANTS,
+} from "../verification/aa01c3c4.production-mutants.roster"
 import {
 	classifyKill,
 	countFailed,
@@ -6022,6 +6029,17 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 	const restoredSuites = new Map<string, string>()
 	const conservedFiles = new Map<string, string>()
 	const artifacts = new Map<string, { file: string; sha: string }>()
+	interface BindingRow {
+		readonly configRel: string
+		readonly configSha: string
+		readonly entryRel: string
+		readonly entrySha: string
+		readonly cwd: string
+		readonly argvSha: string
+		readonly loaded: Map<string, { file: string; sha: string }>
+		readonly escapes: Map<string, string>
+	}
+	const bindings = new Map<string, BindingRow>()
 	let subjectHeads = 0
 	let subjectTrees = 0
 	let detailSubjectHead = ""
@@ -6078,6 +6096,50 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 		if (line.startsWith("SUBJECT_TREE=")) { subjectTrees += 1; detailSubjectTree = line.slice("SUBJECT_TREE=".length); continue }
 		if (line.startsWith("RUN=")) { runIds += 1; runId = line.slice(4); continue }
 		if (line.startsWith("GATE=")) continue
+		if (line.startsWith("BINDING ")) {
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: cross-package source
+			// binding rows. Parsed strictly; verified against the RAW loader
+			// trace artifact below.
+			const cfg = /^BINDING phase=(\S+) config=(\S+) config_sha256=([0-9a-f]{64}) entry=(\S+) entry_sha256=([0-9a-f]{64}) cwd=(\S+) argv_sha256=([0-9a-f]{64})$/.exec(
+				line,
+			)
+			if (cfg !== null) {
+				const phase = cfg[1]!
+				const existing = bindings.get(phase)
+				if (existing !== undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate BINDING config row for phase ${phase}`)
+				bindings.set(phase, {
+					configRel: cfg[2]!,
+					configSha: cfg[3]!,
+					entryRel: cfg[4]!,
+					entrySha: cfg[5]!,
+					cwd: cfg[6]!,
+					argvSha: cfg[7]!,
+					loaded: new Map<string, { file: string; sha: string }>(),
+					escapes: new Map<string, string>(),
+				})
+				continue
+			}
+			const loaded = /^BINDING phase=(\S+) loaded role=(\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			if (loaded !== null) {
+				const phase = loaded[1]!
+				const row = bindings.get(phase)
+				if (row === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `BINDING loaded row without a config row for phase ${phase}`)
+				const role = loaded[2]!
+				if (row.loaded.has(role)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate BINDING loaded role ${role} for phase ${phase}`)
+				row.loaded.set(role, { file: loaded[3]!, sha: loaded[4]! })
+				continue
+			}
+			const escape = /^BINDING phase=(\S+) escape file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			if (escape !== null) {
+				const phase = escape[1]!
+				const row = bindings.get(phase)
+				if (row === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `BINDING escape row without a config row for phase ${phase}`)
+				if (row.escapes.has(escape[2]!)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate BINDING escape ${escape[2]} for phase ${phase}`)
+				row.escapes.set(escape[2]!, escape[3]!)
+				continue
+			}
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed BINDING row: ${line.slice(0, 120)}`)
+		}
 		throw new GateFailure("AA01_DETAIL_INTEGRITY", `unrecognised production detail line: ${line.slice(0, 100)}`)
 	}
 	if (subjectHeads !== 1 || subjectTrees !== 1) {
@@ -6133,6 +6195,53 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 			}
 		}
 	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: CROSS-PACKAGE SOURCE BINDING.
+	// A variant that mutates source OUTSIDE apps/vscode is UNOBSERVED by an
+	// ordinary run (a workspace package resolves to its prebuilt dist through
+	// the linked node_modules). It is accepted ONLY with the registered binding
+	// config used identically in baseline / variant / restoration AND a raw
+	// loader trace showing the OWNED worktree's source modules were the ones
+	// loaded. Anything else fails closed — never a survivor/kill claim.
+	interface BoundPhase {
+		readonly suite: string
+		readonly role: "baseline" | "restore" | "variant"
+		readonly variantId?: string
+	}
+	const boundPhases = new Map<string, BoundPhase>()
+	const boundSuites = new Set<string>()
+	for (const id of target.productionMutantIds) {
+		const spec = specs.get(id)!
+		const crossPackage = !spec.file.startsWith("apps/vscode/")
+		if (spec.vitestConfig === undefined) {
+			if (crossPackage) {
+				throw new GateFailure(
+					"AA01_SOURCE_BINDING",
+					`VARIANT ${id} mutates cross-package source ${spec.file} without a registered import binding`,
+				)
+			}
+			continue
+		}
+		if (spec.vitestConfig !== AA01C3C4_AGENTS_SOURCE_CONFIG || spec.file !== AA01C3C4_AGENTS_SOURCE_RUNTIME) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `VARIANT ${id} carries a binding config not registered for its source`)
+		}
+		boundSuites.add(spec.suite)
+	}
+	for (const suite of requiredSuites) {
+		if (!boundSuites.has(suite)) continue
+		const base = suite.split("/").pop()!
+		boundPhases.set(`baseline-${base}`, { suite, role: "baseline" })
+		boundPhases.set(`restore-${base}`, { suite, role: "restore" })
+	}
+	for (const id of target.productionMutantIds) {
+		const spec = specs.get(id)!
+		if (!boundSuites.has(spec.suite)) continue
+		boundPhases.set(`variant-${id}-mutant`, { suite: spec.suite, role: "variant", variantId: id })
+	}
+	for (const phase of bindings.keys()) {
+		if (!boundPhases.has(phase)) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail carries a BINDING row for an unbound phase ${phase}`)
+		}
+	}
 	// Raw artifact binding: exact alias set, exact file name, exact digest, exact existence.
 	const expectedArtifacts = new Map<string, string>()
 	const addExpected = (alias: string, filename: string): void => {
@@ -6148,6 +6257,9 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 	for (const id of target.productionMutantIds) {
 		addExpected(`LOG:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant.log`)
 		addExpected(`REPORT:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-report.json`)
+	}
+	for (const phase of boundPhases.keys()) {
+		addExpected(`TRACE:${phase}`, `pm-${runId}-${phase}-load-trace.json`)
 	}
 	for (const [alias, expectedFile] of expectedArtifacts) {
 		const got = artifacts.get(alias)
@@ -6166,6 +6278,105 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 		const actual = sha256(readFileSync(p))
 		if (actual !== got.sha) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT ${alias} digest ${got.sha} != SHA-256 of the actual bytes ${actual}`)
 	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: verify the BINDING identity rows
+	// against the RAW loader-trace artifact and the recomputed frozen source /
+	// mutant digests. Fails closed when the binding cannot be verified.
+	const artifactBytes = (alias: string): Buffer => {
+		const got = artifacts.get(alias)
+		if (got === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks ARTIFACT ${alias}`)
+		return readFileSync(join(outDir, got.file))
+	}
+	const worktreeMarker = `/.worktrees/aa01c3c4-pm-${runId}/`
+	for (const [phase, meta] of boundPhases) {
+		const row = bindings.get(phase)
+		if (row === undefined) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} carries no BINDING identity row`)
+		}
+		if (row.configRel !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
+			throw new GateFailure(
+				"AA01_SOURCE_BINDING",
+				`bound phase ${phase} used config ${row.configRel} != registered ${AA01C3C4_AGENTS_SOURCE_CONFIG}`,
+			)
+		}
+		if (row.configSha !== sha256(read(join(ROOT, AA01C3C4_AGENTS_SOURCE_CONFIG)))) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} config SHA does not match the frozen binding config`)
+		}
+		if (row.entryRel !== AA01C3C4_AGENTS_SOURCE_ENTRY) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} binds ${row.entryRel} != registered ${AA01C3C4_AGENTS_SOURCE_ENTRY}`)
+		}
+		const frozenEntrySha = sha256(read(join(ROOT, AA01C3C4_AGENTS_SOURCE_ENTRY)))
+		if (row.entrySha !== frozenEntrySha) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} entry SHA != frozen ${AA01C3C4_AGENTS_SOURCE_ENTRY}`)
+		}
+		if (row.cwd !== "apps/vscode") {
+			throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} cwd ${row.cwd} != apps/vscode`)
+		}
+		let expectedRuntimeSha = sha256(read(join(ROOT, AA01C3C4_AGENTS_SOURCE_RUNTIME)))
+		if (meta.role === "variant") {
+			const vspec = specs.get(meta.variantId!)!
+			// Only a variant that mutates the agents runtime changes the loaded
+			// source identity; any other variant in a bound suite must still load
+			// the UNCHANGED frozen runtime.
+			if (vspec.file === AA01C3C4_AGENTS_SOURCE_RUNTIME) {
+				expectedRuntimeSha = aa01RecomputeMutant(vspec.file, vspec.from, vspec.to).mutantSha
+			}
+		}
+		const traceAlias = `TRACE:${phase}`
+		const traceBuf = artifactBytes(traceAlias)
+		let traceRecords: unknown
+		try {
+			traceRecords = (JSON.parse(traceBuf.toString("utf8")) as { records?: unknown }).records
+		} catch {
+			traceRecords = undefined
+		}
+		if (!Array.isArray(traceRecords)) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} loader trace artifact is unreadable`)
+		}
+		const asRecords = traceRecords as Array<{ role?: unknown; path?: unknown; sha256?: unknown }>
+		for (const [role, rel, expectedSha] of [
+			["runtime", AA01C3C4_AGENTS_SOURCE_RUNTIME, expectedRuntimeSha],
+			["entry", AA01C3C4_AGENTS_SOURCE_ENTRY, frozenEntrySha],
+		] as const) {
+			const matched = asRecords.filter((r) => r.role === role)
+			if (matched.length !== 1) {
+				throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} loader trace has ${matched.length} ${role} records (1 required)`)
+			}
+			const rec = matched[0]!
+			const recPath = typeof rec.path === "string" ? rec.path : ""
+			const recSha = typeof rec.sha256 === "string" ? rec.sha256 : ""
+			if (!recPath.includes(worktreeMarker) || !recPath.endsWith(`/${rel}`)) {
+				throw new GateFailure(
+					"AA01_SOURCE_BINDING",
+					`bound phase ${phase} ${role} loaded ${recPath} which is not the OWNED worktree ${rel}`,
+				)
+			}
+			if (recSha !== expectedSha) {
+				throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} ${role} loaded SHA ${recSha} != expected ${expectedSha}`)
+			}
+			const detailLoaded = row.loaded.get(role)
+			if (detailLoaded === undefined || detailLoaded.file !== rel || detailLoaded.sha !== expectedSha) {
+				throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} BINDING loaded row for ${role} does not match the raw loader trace`)
+			}
+		}
+		const escapes: string[] = []
+		for (const rec of asRecords) {
+			const recPath = typeof rec.path === "string" ? rec.path : ""
+			if (AA01C3C4_AGENTS_DIST_FORBIDDEN.some((f) => recPath.endsWith(`/${f}`))) {
+				throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} loaded forbidden dist identity ${recPath}`)
+			}
+			if (rec.role === "escape") {
+				if (!recPath.endsWith(`/${AA01C3C4_AGENTS_DIST_ALLOWED_DEEP}`)) {
+					throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} loaded an unexpected escaped module ${recPath}`)
+				}
+				escapes.push(AA01C3C4_AGENTS_DIST_ALLOWED_DEEP)
+			}
+		}
+		for (const key of row.escapes.keys()) {
+			if (key !== AA01C3C4_AGENTS_DIST_ALLOWED_DEEP || !escapes.includes(key)) {
+				throw new GateFailure("AA01_SOURCE_BINDING", `bound phase ${phase} BINDING escape row ${key} is not supported by the raw loader trace`)
+			}
+		}
+	}
 	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1: bind receipt/detail identity AND
 	// re-derive every baseline/restoration/case status from the ACTUAL raw Vitest
 	// report bytes using the shared interpreter. Nothing is accepted from a
@@ -6181,11 +6392,6 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 	const receiptRunId = receipt.get("AA01C3C4_PM_RUN_ID") ?? ""
 	if (receiptRunId.length === 0 || receiptRunId !== runId) {
 		throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail RUN ${runId} != receipt AA01C3C4_PM_RUN_ID ${receiptRunId}`)
-	}
-	const artifactBytes = (alias: string): Buffer => {
-		const got = artifacts.get(alias)
-		if (got === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks ARTIFACT ${alias}`)
-		return readFileSync(join(outDir, got.file))
 	}
 	const requiredPrefixesFor = (suite: string): string[] => [
 		...new Set(
@@ -6723,17 +6929,74 @@ function completeAa01SyntheticReceipt(
 				),
 			)
 		}
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: bound-suite synthetic loader
+		// traces + BINDING identity rows (synthetic positive control only).
+		const boundSuiteList = [
+			...new Set(
+				target.productionMutantIds
+					.filter((id) => specs.get(id)!.vitestConfig !== undefined)
+					.map((id) => specs.get(id)!.suite.split("/").pop()!),
+			),
+		]
+		const syntheticEntrySha = sha(AA01C3C4_AGENTS_SOURCE_ENTRY)
+		const syntheticDeepSha = "1".repeat(64)
+		const traceFor = (runtimeSha: string): Buffer =>
+			Buffer.from(
+				`${JSON.stringify(
+					{
+						agentsSourceRoot: "<synthetic>",
+						agentsSourceEntry: `<synthetic>/${AA01C3C4_AGENTS_SOURCE_ENTRY}`,
+						records: [
+							{
+								role: "entry",
+								path: `/.worktrees/aa01c3c4-pm-${runId}/${AA01C3C4_AGENTS_SOURCE_ENTRY}`,
+								sha256: syntheticEntrySha,
+							},
+							{
+								role: "runtime",
+								path: `/.worktrees/aa01c3c4-pm-${runId}/${AA01C3C4_AGENTS_SOURCE_RUNTIME}`,
+								sha256: runtimeSha,
+							},
+							{ role: "escape", path: `<synthetic>/${AA01C3C4_AGENTS_DIST_ALLOWED_DEEP}`, sha256: syntheticDeepSha },
+						],
+					},
+					null,
+					"\t",
+				)}\n`,
+				"utf8",
+			)
+		const bindingLinesFor = (phase: string, runtimeSha: string): string[] => [
+			`BINDING phase=${phase} config=${AA01C3C4_AGENTS_SOURCE_CONFIG} config_sha256=${sha(AA01C3C4_AGENTS_SOURCE_CONFIG)} entry=${AA01C3C4_AGENTS_SOURCE_ENTRY} entry_sha256=${syntheticEntrySha} cwd=apps/vscode argv_sha256=${"2".repeat(64)}`,
+			`BINDING phase=${phase} loaded role=runtime file=${AA01C3C4_AGENTS_SOURCE_RUNTIME} sha256=${runtimeSha}`,
+			`BINDING phase=${phase} loaded role=entry file=${AA01C3C4_AGENTS_SOURCE_ENTRY} sha256=${syntheticEntrySha}`,
+			`BINDING phase=${phase} escape file=${AA01C3C4_AGENTS_DIST_ALLOWED_DEEP} sha256=${syntheticDeepSha}`,
+		]
+		const syntheticRuntimeSha = sha(AA01C3C4_AGENTS_SOURCE_RUNTIME)
 		for (const s of suites) {
 			addArtifact(`LOG:baseline-${s}`, `pm-${runId}-baseline-${s}.log`, Buffer.from("synthetic baseline log\n", "utf8"))
 			addArtifact(`REPORT:baseline-${s}`, `pm-${runId}-baseline-${s}-report.json`, greenFor(s))
+			if (boundSuiteList.includes(s)) {
+				addArtifact(`TRACE:baseline-${s}`, `pm-${runId}-baseline-${s}-load-trace.json`, traceFor(syntheticRuntimeSha))
+			}
 		}
 		for (const id of target.productionMutantIds) {
 			addArtifact(`LOG:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant.log`, Buffer.from(`synthetic mutant log ${id}\n`, "utf8"))
 			addArtifact(`REPORT:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-report.json`, mutantFor(id))
+			const vspec = specs.get(id)!
+			if (boundSuiteList.includes(vspec.suite.split("/").pop()!)) {
+				const runtimeSha =
+					vspec.file === AA01C3C4_AGENTS_SOURCE_RUNTIME
+						? aa01RecomputeMutant(vspec.file, vspec.from, vspec.to).mutantSha
+						: syntheticRuntimeSha
+				addArtifact(`TRACE:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-load-trace.json`, traceFor(runtimeSha))
+			}
 		}
 		for (const s of suites) {
 			addArtifact(`LOG:restore-${s}`, `pm-${runId}-restore-${s}.log`, Buffer.from("synthetic restore log\n", "utf8"))
 			addArtifact(`REPORT:restore-${s}`, `pm-${runId}-restore-${s}-report.json`, greenFor(s))
+			if (boundSuiteList.includes(s)) {
+				addArtifact(`TRACE:restore-${s}`, `pm-${runId}-restore-${s}-load-trace.json`, traceFor(syntheticRuntimeSha))
+			}
 		}
 		const detailLines = [
 			`RUN=${runId}`,
@@ -6761,6 +7024,18 @@ function completeAa01SyntheticReceipt(
 			}),
 			...suites.map((s) => `RESTORED suite=${s} exit=0 failed=0 skipped=0 PASS`),
 			...files.map((f) => `SOURCE_CONSERVED file=${f} sha256=${sha(f)}`),
+			...boundSuiteList.flatMap((s) => bindingLinesFor(`baseline-${s}`, syntheticRuntimeSha)),
+			...target.productionMutantIds
+				.filter((id) => boundSuiteList.includes(specs.get(id)!.suite.split("/").pop()!))
+				.flatMap((id) => {
+					const vspec = specs.get(id)!
+					const runtimeSha =
+						vspec.file === AA01C3C4_AGENTS_SOURCE_RUNTIME
+							? aa01RecomputeMutant(vspec.file, vspec.from, vspec.to).mutantSha
+							: syntheticRuntimeSha
+					return bindingLinesFor(`variant-${id}-mutant`, runtimeSha)
+				}),
+			...boundSuiteList.flatMap((s) => bindingLinesFor(`restore-${s}`, syntheticRuntimeSha)),
 			...artifactLines,
 		]
 		const bytes = Buffer.from(`${detailLines.join("\n")}\n`, "utf8")

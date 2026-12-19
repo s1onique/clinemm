@@ -20,6 +20,33 @@ export const AA01C3C4_R11P_SUITE =
 export const AA01C3C4_P09_SUITE =
 	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts"
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — CROSS-PACKAGE SOURCE BINDING.
+ *
+ * `@cline/agents` is consumed by apps/vscode through the linked workspace
+ * package (`node_modules/@cline/agents` -> sdk/packages/agents) whose
+ * `exports.import` is the PREBUILT `./dist/index.js`. The isolated producer
+ * mirrors node_modules as symlinks to the authoritative checkout, so mutating
+ * `sdk/packages/agents/src/agent-runtime.ts` inside the worktree is UNOBSERVED
+ * unless the package name is bound to the OWNED worktree's source.
+ *
+ * `AA01C3C4_AGENTS_SOURCE_CONFIG` is the incumbent Vitest config that composes
+ * `vitest.config.ts` and adds the exact alias `/^@cline\/agents$/` ->
+ * `<this checkout>/sdk/packages/agents/src/index.ts` plus the loader-trace
+ * plugin. It is used IDENTICALLY for baseline, variant and restoration.
+ */
+export const AA01C3C4_AGENTS_SOURCE_ROOT = "sdk/packages/agents/src"
+export const AA01C3C4_AGENTS_SOURCE_ENTRY = "sdk/packages/agents/src/index.ts"
+export const AA01C3C4_AGENTS_SOURCE_RUNTIME = "sdk/packages/agents/src/agent-runtime.ts"
+export const AA01C3C4_AGENTS_SOURCE_CONFIG = "apps/vscode/vitest.config.aa01-agents-source.ts"
+/** Package entry / runtime identity modules that must NEVER load from dist. */
+export const AA01C3C4_AGENTS_DIST_FORBIDDEN = [
+	"sdk/packages/agents/dist/index.js",
+	"sdk/packages/agents/dist/agent-runtime.js",
+] as const
+/** The single declared pre-existing deep dist import (trace-observer bridge). */
+export const AA01C3C4_AGENTS_DIST_ALLOWED_DEEP = "sdk/packages/agents/dist/internal-w-trace.js"
+
 export interface Aa01ProductionMutantSpec {
 	readonly id: string
 	readonly families: readonly string[]
@@ -37,6 +64,13 @@ export interface Aa01ProductionMutantSpec {
 	 * without tokens still requires the designated case to FAIL (never skip).
 	 */
 	readonly expectedTokens?: readonly string[]
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: OPT-IN import binding for a
+	 * variant whose mutated source lives OUTSIDE apps/vscode. Repo-relative path
+	 * of the incumbent Vitest config that binds the package to the OWNED
+	 * worktree's source for baseline, variant and restoration alike.
+	 */
+	readonly vitestConfig?: string
 }
 
 export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] = [
@@ -127,6 +161,26 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		suite: AA01C3C4_E01A_SUITE,
 		designatedCase: "E01-A:",
 		expectedTokens: ["UNEXPECTED_MANUAL_PENDING"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — RP-09 same-stream
+		// identity collapse. The governing production predicate is the
+		// complete-tool-call occurrence key selection in the `tool-call-delta`
+		// stream assembly: occurrence identity IS the `toolCallId`. The
+		// mutation replaces ONLY that key selection with input-text coalescing,
+		// so two distinct complete tool calls with byte-identical input in ONE
+		// model response collapse into ONE occurrence. The fallback for events
+		// without an `input` (partial inputText chunks) is preserved.
+		id: "PM-M09",
+		families: ["M09"],
+		defect: "complete tool-call occurrence identity collapsed to input text (same-stream distinct toolCallIds with identical input coalesce into one occurrence)",
+		file: AA01C3C4_AGENTS_SOURCE_RUNTIME,
+		from: "\t\t\t\t\t\tconst key =\n\t\t\t\t\t\t\tevent.toolCallId ?? `tool_${event.index ?? nextToolIndex}`;",
+		to: "\t\t\t\t\t\t// MUTATION PM-M09: key complete tool-call occurrences by input text\n\t\t\t\t\t\tconst key =\n\t\t\t\t\t\t\tevent.input !== undefined\n\t\t\t\t\t\t\t\t? `input_${JSON.stringify(event.input)}`\n\t\t\t\t\t\t\t\t: (event.toolCallId ?? `tool_${event.index ?? nextToolIndex}`);",
+		suite: AA01C3C4_P09_SUITE,
+		designatedCase: "A09-9",
+		expectedTokens: ["RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT"],
+		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
 	},
 ]
 
