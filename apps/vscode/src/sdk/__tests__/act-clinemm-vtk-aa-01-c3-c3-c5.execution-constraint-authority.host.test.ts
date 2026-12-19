@@ -1770,7 +1770,9 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 				toolCallStep(toolCallId, { command: `cat ${outsideFilePath}`, requires_approval: false }),
 				finishStep,
 			])
-			const observed = await runExpectingAskAndDeny(runtime, seam)
+			const observed = await runExpectingAskAndDeny(runtime, seam, {
+				grantToken: "RP18_INACTIVE_ROOT_MUST_NOT_AUTO_ADMIT",
+			})
 
 			expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots, "RP18_INACTIVE_TEMP_ROOT_NOT_ACCEPTED").toEqual([])
 			expect(observed.kind, "RP18_INACTIVE_ROOT_MUST_NOT_AUTO_ADMIT").toBe("ask")
@@ -1844,6 +1846,13 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		])
 		const result = await runExpectingAutoDispatch(runtime, seam, "T04 snapshot")
 
+		// The pre-await snapshot MUST drive the decision (snapshot coherence is
+		// asserted BEFORE the read-count so a broken snapshot is named by its
+		// semantic consequence, never by bookkeeping alone).
+		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots, "RP18_DECISION_USES_PRE_AWAIT_SNAPSHOT").toEqual([
+			outsideDir,
+		])
+		expect(seam.decisions[0].approved, "RP18_COHERENT_SNAPSHOT_ALLOWS").toBe(true)
 		// The actual backing-file reader ran exactly ONCE for this occurrence,
 		// and it ran BEFORE the path-evidence await.
 		expect(reads, "RP18_SINGLE_SNAPSHOT_READ_ONCE").toBe(1)
@@ -1851,10 +1860,6 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		// The pre-await snapshot drove BOTH the evidence fact and the effective
 		// authorization (no live revalidation inside the occurrence).
 		expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([outsideDir])
-		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots, "RP18_DECISION_USES_PRE_AWAIT_SNAPSHOT").toEqual([
-			outsideDir,
-		])
-		expect(seam.decisions[0].approved, "RP18_COHERENT_SNAPSHOT_ALLOWS").toBe(true)
 		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow" })
 		expect(result.status).toBe("completed")
 

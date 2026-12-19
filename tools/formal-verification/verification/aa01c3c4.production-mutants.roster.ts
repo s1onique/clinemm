@@ -503,7 +503,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\tif (false && now >= expiryMs) continue",
 		suite: AA01C3C4_C5_SUITE,
 		designatedCase: "T02",
-		expectedTokens: ["RP18_INACTIVE_TEMP_ROOT_NOT_ACCEPTED"],
+		expectedTokens: ["RP18_INACTIVE_ROOT_MUST_NOT_AUTO_ADMIT"],
 	},
 	{
 		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W2) — RP-18 / single-snapshot
