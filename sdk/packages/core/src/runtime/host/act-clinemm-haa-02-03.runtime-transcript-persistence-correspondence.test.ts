@@ -40,14 +40,19 @@
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type {
 	AgentConfig,
 	AgentModel,
 	AgentModelEvent,
 	AgentModelRequest,
 } from "@cline/shared";
-import { setClineDir, setHomeDir } from "@cline/shared/storage";
+import {
+	resolveClineDir,
+	resolveDocumentsClineDirectoryPath,
+	setClineDir,
+	setHomeDir,
+} from "@cline/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoreSessionConfig } from "../../types/config";
 import { LocalRuntimeHost as RuntimeHostUnderTest } from "./local-runtime-host";
@@ -251,10 +256,19 @@ function createHarness(modelTexts: string[], homeDir: string): Harness {
 // ---------------------------------------------------------------------------
 
 describe("ACT-CLINEMM-HAA-02-03 runtime transcript persistence correspondence", () => {
-	const envSnapshot = {
-		HOME: process.env.HOME,
-		CLINE_DIR: process.env.CLINE_DIR,
-	};
+	// ACT-CLINEMM-HAA-02-04 (fixture isolation): capture the AMBIENT state before
+	// any isolation. Environment slots are captured with PRESENCE, because a key
+	// that was absent must be restored by DELETION — assigning `undefined` to
+	// `process.env.X` stores the literal string "undefined" instead of removing
+	// the variable. The SDK's effective storage configuration is captured
+	// through the incumbent path getters, so restoration reproduces the
+	// configuration that was actually in force rather than a "~" guess.
+	const envSnapshot = new Map<string, string | undefined>([
+		["HOME", process.env.HOME],
+		["CLINE_DIR", process.env.CLINE_DIR],
+	]);
+	const ambientHomeDir = dirname(dirname(resolveDocumentsClineDirectoryPath()));
+	const ambientClineDir = resolveClineDir();
 	let isolatedHomeDir = "";
 	let harness: Harness | undefined;
 
@@ -270,10 +284,19 @@ describe("ACT-CLINEMM-HAA-02-03 runtime transcript persistence correspondence", 
 	afterEach(async () => {
 		await harness?.dispose();
 		harness = undefined;
-		process.env.HOME = envSnapshot.HOME;
-		process.env.CLINE_DIR = envSnapshot.CLINE_DIR;
-		setHomeDir(envSnapshot.HOME ?? "~");
-		setClineDir(envSnapshot.CLINE_DIR ?? join("~", ".cline"));
+		for (const [key, value] of envSnapshot) {
+			if (value === undefined) {
+				delete process.env[key];
+			} else {
+				process.env[key] = value;
+			}
+		}
+		// Limitation (incumbent API): the storage module keeps module-local
+		// "set explicitly" flags that have no reset export, so the EFFECTIVE
+		// resolved paths are restored while the internal "explicitly set" state
+		// remains set. The resolved values are the ambient ones captured above.
+		setHomeDir(ambientHomeDir);
+		setClineDir(ambientClineDir);
 		rmSync(isolatedHomeDir, { recursive: true, force: true });
 	});
 
