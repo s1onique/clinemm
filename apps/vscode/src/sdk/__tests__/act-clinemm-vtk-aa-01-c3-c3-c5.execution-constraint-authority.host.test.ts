@@ -3039,6 +3039,78 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 				expect(h.prepares, "SP_S02_BARRIER_NO_PREPARE_WHEN_UNAVAILABLE").toHaveLength(0)
 				expect(h.supervisors, "SP_S02_BARRIER_NO_HOST_SHELL_FALLBACK").toHaveLength(0)
 				expect(JSON.stringify(h.results), "SP_S02_BARRIER_REFUSAL_SIGNAL").toContain("seatbelt-required-but-unavailable")
+
+				// ---- C5 (W1) SP-S02-BARRIER observation artifact ---------------
+				// ADDITIVE OBSERVER ONLY: written exclusively when the invocation
+				// supplies AA01C5_SP_S02_BARRIER_OUT. No assertion above is relaxed
+				// and no production behaviour is altered. `sequence` records
+				// OBSERVER order only — it is not an identity.
+				const observationOut = (process.env.AA01C5_SP_S02_BARRIER_OUT ?? "").trim()
+				if (observationOut.length > 0) {
+					const { createHash } = await import("node:crypto")
+					const sha256 = (value: string | Uint8Array): string => createHash("sha256").update(value).digest("hex")
+					const decision = seam.decisions[0]
+					const startCall = h.startSpy.mock.calls[0]
+					const startOptions = (startCall?.[0] ?? {}) as { command?: string }
+					const observation = {
+						scope_id: "SP-S02-BARRIER",
+						parent_row: "RP-15-SEATBELT-OBLIGATION",
+						run_id: (process.env.AA01C5_SP_RUN_ID ?? "").trim(),
+						subject: {
+							head: (process.env.AA01C5_SP_SUBJECT_HEAD ?? "").trim(),
+							tree: (process.env.AA01C5_SP_SUBJECT_TREE ?? "").trim(),
+						},
+						occurrence: {
+							toolCallId,
+							owner: seam.state.sessionId,
+							runtimeStatus: result.status,
+							admittedToolCallId: h.admissions[0]?.toolCallId ?? null,
+						},
+						ordered_observations: [
+							{
+								sequence: 1,
+								stage: "authorization-decision",
+								decisionKind: decision.kind ?? null,
+								decisionSource: decision.source ?? null,
+								decisionApproved: decision.approved ?? null,
+								mandatorySeatbeltExecution: decision.mandatorySeatbeltExecution ?? null,
+							},
+							{
+								sequence: 2,
+								stage: "barrier-before-availability-write",
+								availability: observations.find((o) => o.stage === "barrier-before-flip")?.available ?? null,
+							},
+							{
+								sequence: 3,
+								stage: "barrier-after-availability-write",
+								availability: observations.find((o) => o.stage === "barrier-after-flip")?.available ?? null,
+							},
+							{
+								sequence: 4,
+								stage: "manager-start-entry",
+								toolCallId: (managerContext as { toolCallId?: string }).toolCallId ?? null,
+								mandatorySeatbeltExecutionOnContext: managerContext.mandatorySeatbeltExecution ?? null,
+								command: startOptions.command ?? null,
+							},
+							{
+								sequence: 5,
+								stage: "manager-outcome",
+								prepares: h.prepares.length,
+								supervisors: h.supervisors.length,
+								resultContainsRefusal: JSON.stringify(h.results).includes("seatbelt-required-but-unavailable"),
+							},
+						],
+						counts: {
+							sdkAdmissions: h.admissions.length,
+							managerStarts: h.startSpy.mock.calls.length,
+							prepares: h.prepares.length,
+							supervisors: h.supervisors.length,
+						},
+						raw_result_bytes_sha256: sha256(JSON.stringify(h.results)),
+					}
+					mkdirSync(dirname(observationOut), { recursive: true })
+					writeFileSync(observationOut, `${JSON.stringify(observation, null, "\t")}\n`, "utf8")
+				}
 			} finally {
 				delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 				await disposeW2Harness(h)
