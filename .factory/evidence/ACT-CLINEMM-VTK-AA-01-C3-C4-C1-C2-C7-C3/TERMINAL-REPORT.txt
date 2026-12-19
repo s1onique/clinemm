@@ -1,0 +1,20 @@
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3
+ENTRY_HEAD/TREE=fb4dbf5cd4c705231d1dcb91b887fe80bbc34ab4 / 54ccf696427e771259114e51ad5aff9a2b0b17e0
+STATUS=D6 (PARTIAL; NOT D2)
+
+WHAT WAS ACTUALLY ESTABLISHED THIS SESSION:
+- Admission matched expected HEAD/TREE; tracked tree clean; protected stash SEP01-baseline-vscode intact; no git lock.
+- Reconnaissance of canonical correspondence producer (aa01c3c4.correspondence.ts), roster (24 rows: P01-P16 + 8 controls, P15 pairedProjection), gate validators (validateAa01GateReceipt / validateAa01GateSemantics / aa01VerifyCorrespondenceDetail) and the six SP producer/validator scripts.
+- Baseline gate regression suite executed: 133 pass / 0 fail (bun 1.4.4, node v26.0.0).
+- Toolchain: nix develop FAILED (read-only nix fetcher cache); bun/node/dafny(4.11.0) located directly and usable.
+
+WHAT WAS NOT DONE (FIRST UNESTABLISHED BOUNDARY):
+- W1 canonical correspondence raw-report boundary: NOT implemented (no source edits made). Producer still resolves rows by suite-basename + title-prefix; detail still only checked for ROW text VERDICT=PASS + KIND/DISPOSITION; raw per-row report/artifact sha binding, exact full case identity, per-config grouping (aa01-agents-source / aa01c3c3c4c1 / rp13-source), and independent expected run binding are absent.
+- W2 six independent scope subproperty receipts wired into canonical correspondence: NOT implemented.
+- W3 four-layer fresh canonical qualification (formal-verify 106/0, proof-mutation 22/22, correspondence 24 rows + 6 SP, production-mutation 23 variants): NOT executed on the frozen subject.
+- W4 source gates (apps/vscode lint, tsc --noEmit, check-types, repository hygiene): NOT run; evidence manifest for those absent.
+- No source or evidence commit for W1/W2/W3/W4 was produced.
+
+HONEST CLASSIFICATION: D6. No fabricated success claims. No push/reset/stash pop/global prune performed. VSIX not built/installed. LIVE_STATUS=NOT_LIVE. ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED. NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED.
+
+REOPEN_CONDITION: implement W1 canonical correspondence raw-report boundary + W2 six-SP integration, then run the full frozen-subject four-layer gate (W3) and source gates (W4) on a committed clean subject.
