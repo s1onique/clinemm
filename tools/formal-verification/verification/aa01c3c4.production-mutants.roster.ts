@@ -44,6 +44,16 @@ export const AA01C3C4_C5_SUITE =
 	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts"
 export const AA01C3C4_CORE_COMMAND_POLICY_SOURCE =
 	"sdk/packages/core/src/runtime/command-policy/command-policy.ts"
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1): the real structured
+ * command-risk consumer that verifies the parser result's provenance digest
+ * (`verifySourceBinding`) before any V2 structured analysis may promote. It is
+ * loaded through the same vitest stub/core alias as the command-policy source,
+ * so the load-trace plugin records its actual transformed bytes in the owned
+ * worktree for every phase.
+ */
+export const AA01C3C4_CORE_STRUCTURED_COMMAND_RISK_SOURCE =
+	"sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts"
 
 /**
  * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — CROSS-PACKAGE SOURCE BINDING.
@@ -362,6 +372,29 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		suite: AA01C3C4_C5_SUITE,
 		designatedCase: "X14-4b:",
 		expectedTokens: ["X14_4B_ROOT_SUBSTITUTION_MUST_NOT_GRANT"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1) — RP-19 / parser-fallback
+		// provenance gate. RP-19 carries NO proof family in the frozen contract
+		// (proofFamilies: []), so this variant is registered with an EMPTY family
+		// list (an extra concrete protection, not an invented proof family).
+		//
+		// The governing production predicate is `verifySourceBinding` in the real
+		// structured command-risk consumer: the parsed result's `sourceSha256` must
+		// equal the SHA-256 of the joined source actually classified. Disabling
+		// ONLY that digest comparison accepts a parser result that does NOT prove
+		// it parsed the command under evaluation (wrong provenance substitution) ->
+		// X14-3p (safe-only persisted, real selected callback, wrong digest benign
+		// AST) promotes instead of staying ASK with zero admissions.
+		id: "PM-RP19",
+		families: [],
+		defect: "parser-result provenance digest binding disabled in the structured command-risk consumer (mismatched sourceSha256 accepted)",
+		file: AA01C3C4_CORE_STRUCTURED_COMMAND_RISK_SOURCE,
+		from: "\tif (parserResult.sourceSha256 !== expected) {",
+		to: "\tif (false) {",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "X14-3p:",
+		expectedTokens: ["X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT"],
 	},
 ]
 

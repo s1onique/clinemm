@@ -30,9 +30,9 @@
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM. NOT LIVE. Dispatch admission only —
  * no OS process launch or live extension claim.
  */
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
 import {
 	type CommandCapability,
@@ -397,6 +397,14 @@ function buildSeam(initial?: {
 	 */
 	helperAst?: unknown
 	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W2): additive OBSERVATION hook
+	 * for the helper transport seam. Records the exact object the selected
+	 * callback's `helper.invoke(input)` returned (and the input it passed) so
+	 * the X14-3d-real observer can record the same-object transport fact.
+	 * The returned value is unchanged: the SAME object reference is returned.
+	 */
+	onHelperInvoke?: (input: unknown, result: unknown) => void
+	/**
 	 * X14-3: force the production path-authority evidence builder to fail
 	 * (nonexistent workspace root -> realpath fails -> `ok:false` ->
 	 * evidence `undefined` -> path authority disabled). No synthetic evidence.
@@ -522,7 +530,12 @@ function buildSeam(initial?: {
 			},
 			getHelper: () => {
 				if (initial?.helperAst !== undefined) {
-					return { invoke: async (_input: unknown) => initial.helperAst } as never
+					return {
+						invoke: async (input: unknown) => {
+							initial.onHelperInvoke?.(input, initial.helperAst)
+							return initial.helperAst
+						},
+					} as never
 				}
 				const mode = initial?.helperMode ?? "null"
 				if (mode === "throw") {
@@ -1277,7 +1290,13 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 
 		// Controlled transport: the EXACT emitted object (by reference) is handed
 		// to the real selected callback; no re-constructed structure is passed.
-		const seam = buildSeam({ helperAst: emitted, sandboxMode: "seatbelt-experimental" as SandboxMode })
+		// C1 (W2): additive OBSERVATION of the transport seam (same-object fact).
+		const helperTransport: Array<{ input: unknown; result: unknown }> = []
+		const seam = buildSeam({
+			helperAst: emitted,
+			sandboxMode: "seatbelt-experimental" as SandboxMode,
+			onHelperInvoke: (input, result) => helperTransport.push({ input, result }),
+		})
 		seam.store.setOverride(seam.state.sessionId, "all")
 		const toolCallId = "tc_x14_3d_real_parser_positive"
 		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, HARDENED_REQUIRED_INPUT), finishStep])
@@ -1306,6 +1325,122 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 		expect(transformed.command).toContain("--no-ext-diff")
 		expect(context.commandExecutionPlan?.commands?.[0].profileSource).toBe("host_safe_git_diff_profile")
 		expect(result.status).toBe("completed")
+
+		// ---- C1 (W2) SP-X14-3D-REAL-PARSER observation artifact --------------
+		// ADDITIVE OBSERVER ONLY: written exclusively when the invocation supplies
+		// AA01C1_SP_X14_3D_REAL_OUT. No assertion above is relaxed and no
+		// production behaviour is altered. Raw wrapper stdout is NOT exposed at
+		// this test boundary (MvdanShHelper.invoke returns only the decoded
+		// ParsedShell object); the exact independently executed binary probe
+		// request/response is recorded by the scope-receipt producer as a
+		// SEPARATE invocation. Here we record the hash of the DECODED OBJECT's
+		// deterministic serialization (distinct from a raw stdout hash).
+		const observationOut = (process.env.AA01C1_SP_X14_3D_REAL_OUT ?? "").trim()
+		if (observationOut.length > 0) {
+			const { joinRunCommandsForParse } = await import("@cline/core/internal/command-risk-internal")
+			const sha256 = (value: string | Uint8Array): string => createHash("sha256").update(value).digest("hex")
+			const binaryPath = helper.binaryPath()
+			const binaryRealpath = binaryPath === null ? null : realpathSync(binaryPath)
+			const binaryBytes = binaryRealpath === null ? null : readFileSync(binaryRealpath)
+			const binaryStat = binaryRealpath === null ? null : statSync(binaryRealpath)
+			const { joined } = joinRunCommandsForParse(HARDENED_REQUIRED_INPUT)
+			const protocolRequestBytes = JSON.stringify({ dialect: "bash", source: joined })
+			const emittedCanonical = JSON.stringify(emitted)
+			const plan = context.commandExecutionPlan as
+				| {
+						transformedInput?: unknown
+						commands?: Array<{ profileSource?: string; matchedRuleSource?: string }>
+				  }
+				| undefined
+			const transportEntry = helperTransport[0]
+			const transportResult = transportEntry?.result
+			const transportInput = transportEntry?.input
+			const transportJoined = joinRunCommandsForParse(transportInput ?? null).joined
+			const decision = seam.decisions[0]
+			const observation = {
+				scopeId: "SP-X14-3D-REAL-PARSER",
+				caseId: "X14-3d-real",
+				toolCallId,
+				occurrence: {
+					decisionIndex: 0,
+					executorInvocationIndex: 0,
+					decidedToolCallId: decision?.toolCallId ?? null,
+					admittedToolCallId: invocation.toolCallId,
+				},
+				runId: (process.env.AA01C1_SP_RUN_ID ?? "").trim() || null,
+				sourceSubject: {
+					head: (process.env.AA01C1_SP_SUBJECT_HEAD ?? "").trim() || null,
+					tree: (process.env.AA01C1_SP_SUBJECT_TREE ?? "").trim() || null,
+				},
+				helper: {
+					wrapperClass: "MvdanShHelper",
+					binaryPath,
+					binaryRealpath,
+					binarySha256: binaryBytes === null ? null : sha256(binaryBytes),
+					binaryByteLength: binaryStat?.size ?? null,
+					binaryExecutable: binaryStat === null ? null : (binaryStat.mode & 0o111) !== 0,
+					platform: helper.platform,
+				},
+				joinedSource: {
+					text: joined,
+					byteLength: Buffer.byteLength(joined, "utf8"),
+					sha256: sha256(joined),
+				},
+				protocolRequest: {
+					bytes: protocolRequestBytes,
+					byteLength: Buffer.byteLength(protocolRequestBytes, "utf8"),
+					sha256: sha256(protocolRequestBytes),
+				},
+				decodedObject: {
+					protocolVersion: emittedOut.protocolVersion ?? null,
+					parseStatus: emittedOut.parseStatus ?? null,
+					sourceSha256: emittedOut.sourceSha256 ?? null,
+					programFirstStmtKind: emittedOut.program?.stmts?.[0]?.kind ?? null,
+					canonicalSerializationSha256: sha256(emittedCanonical),
+					canonicalSerializationByteLength: Buffer.byteLength(emittedCanonical, "utf8"),
+				},
+				boundary: {
+					wrapperExposes:
+						"MvdanShHelper.invoke returns only the decoded ParsedShell object at this test boundary; plain wrapper stdout is not exposed here",
+					rawStdoutProbe:
+						"independent direct binary probe request/response recorded by the scope-receipt producer as a SEPARATE invocation (same helper, same source bytes) — canonical object hash above is NOT the raw stdout hash",
+				},
+				transport: {
+					sameObjectReference: helperTransport.length === 1 && Object.is(transportResult, emitted),
+					helperInvokeCountInDecision: helperTransport.length,
+					invokeInputJson: JSON.stringify(transportInput ?? null),
+					invokeJoinedSource: {
+						text: transportJoined,
+						byteLength: Buffer.byteLength(transportJoined, "utf8"),
+						sha256: sha256(transportJoined),
+					},
+					invokeJoinedMatchesHardenedJoined: transportJoined === joined,
+				},
+				decision: {
+					toolCallId: decision?.toolCallId ?? null,
+					approved: decision?.approved ?? null,
+					kind: decision?.kind ?? null,
+					source: decision?.source ?? null,
+					matchedRuleSource: decision?.matchedRuleSource ?? null,
+					hasExecutionPlan: decision?.hasExecutionPlan ?? null,
+					mandatorySeatbeltExecution: decision?.mandatorySeatbeltExecution ?? null,
+				},
+				plan: {
+					profileSource: plan?.commands?.[0]?.profileSource ?? null,
+					matchedRuleSource: plan?.commands?.[0]?.matchedRuleSource ?? null,
+					transformedCommand: transformed.command ?? null,
+					transformedCommandIsRawCommand: transformed.command === "git diff --stat",
+					canonicalSerializationSha256: sha256(JSON.stringify(plan ?? null)),
+				},
+				admission: {
+					executorInvocations: seam.executorInvocations.length,
+					admittedToolCallId: invocation.toolCallId,
+					admittedInputJson: JSON.stringify(invocation.input),
+				},
+			}
+			mkdirSync(dirname(observationOut), { recursive: true })
+			writeFileSync(observationOut, `${JSON.stringify(observation, null, "\t")}\n`, "utf8")
+		}
 	})
 
 	it("X14-3p: parser-result provenance digest mismatch is rejected by the real consumer — a substituted benign static AST cannot promote a structure-only ASK (stays ASK, 0 admissions)", async () => {
