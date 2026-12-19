@@ -5984,6 +5984,63 @@ function aa01SuiteDigest(): string {
 	return sha256(lines.join("\n"))
 }
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 — SCOPED 24-ROW CORRESPONDENCE
+ * REPLAY ENTRY POINT.
+ *
+ * This is a NARROW scope-specific replay of ONE already-produced correspondence
+ * evidence directory through the ACTUAL canonical validation functions under an
+ * INDEPENDENTLY SUPPLIED subject identity and invocation run id. It is NOT a
+ * full correspondence / four-layer PASS: the six required SP identities and the
+ * other AA layers (formal verification, proof mutation, production mutation,
+ * required coverage) are NOT validated here, and the full canonical target
+ * still fails closed without them.
+ */
+export interface Aa01CorrespondenceScopeResult {
+	readonly scope: "SCOPED_ROW_VALIDATION_NOT_FULL_CORRESPONDENCE"
+	readonly runId: string
+	readonly subjectHead: string
+	readonly subjectTree: string
+	readonly receiptSha256: string
+	readonly detailSha256: string
+	readonly rows: number
+}
+
+export function validateAa01CorrespondenceScope(
+	outDir: string,
+	expected: { subject: Vtk08SubjectIdentity; runId: string },
+): Aa01CorrespondenceScopeResult {
+	const gate = VTK_AA_01_TARGET.externalGates.find((g) => g.gateId === "correspondence")
+	if (gate === undefined) throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", "correspondence gate is not registered")
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) throw new GateFailure("AA01_SUBJECT_IDENTITY", `scoped correspondence replay: no receipt at ${receiptPath}`)
+	const text = read(receiptPath)
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(text)
+	} catch (error) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	const runId = map.get("AA01C3C4_RUN_ID") ?? ""
+	if (runId !== expected.runId) {
+		throw new GateFailure("AA01_SUBJECT_MISMATCH", `correspondence receipt run id '${runId}' != independently supplied run '${expected.runId}'`)
+	}
+	const receiptSha256 = validateAa01GateReceipt(gate, VTK_AA_01_TARGET, text, expected.subject, outDir)
+	const detailSha256 = map.get("AA01C3C4_DETAIL_SHA256") ?? ""
+	if (!/^[0-9a-f]{64}$/.test(detailSha256)) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", "correspondence receipt carries no valid detail digest")
+	}
+	return {
+		scope: "SCOPED_ROW_VALIDATION_NOT_FULL_CORRESPONDENCE",
+		runId,
+		subjectHead: expected.subject.head,
+		subjectTree: expected.subject.tree,
+		receiptSha256,
+		detailSha256,
+		rows: VTK_AA_01_TARGET.rosterRowIds.length,
+	}
+}
+
 function aa01VerifyDetailIntegrity(outDir: string, filename: string, expectedSha: string): string {
 	const detailPath = join(outDir, filename)
 	if (!existsSync(detailPath)) {
