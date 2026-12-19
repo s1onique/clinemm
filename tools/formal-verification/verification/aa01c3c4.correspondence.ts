@@ -188,9 +188,10 @@ const rowVerdicts: Array<{ id: string; verdict: "PASS" | "FAIL"; detail: string 
 const joinLines: string[] = []
 for (const row of AA01_CORRESPONDENCE_ROWS as readonly AaRowSpec[]) {
 	if (row.pairedProjection) {
-		// handled below via the incumbent paired projection runner
+		// handled below via the incumbent paired projection runner; its ROW line
+		// is emitted ONLY with the independently checked paired evidence, so a
+		// failed pair never leaves a contradictory placeholder row behind.
 		rowVerdicts.push({ id: row.id, verdict: "FAIL", detail: "paired-projection-pending" })
-		rowDetail.push(`ROW ${row.id} KIND=${row.kind} DISPOSITION=${row.disposition} VERDICT=FAIL PROPERTY=${row.property}`)
 		continue
 	}
 	const caseResults = row.cases.map((c) => ({ c, r: resolveCase(c.suite, c.caseId) }))
