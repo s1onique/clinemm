@@ -1,0 +1,21 @@
+ACT-CLINEMM-TDP-01-C1 custody snapshot
+
+repository: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+origin: s1onique/clinemm
+branch: main
+head_at_delivery_base: dbd649458ecb53c5a018ae42f92d78e7f8b9ce22
+tree_at_delivery_base: e113e412de4c518ed67d97440e730df528ee34fa
+parent_tdp01_subject: 8265e30ab24a044d47ab8f8ca2eef884544d14a7
+parent_pre_rebase_subject: cd79beee44173a2b5646ff620630a7acc86cd9bc
+protected_stash: stash@{0}: On main: SEP01-baseline-vscode (preserved)
+concurrent_unrelated_commits_preserved:
+  d0f4a3bdf ACT-CLINEMM-AA-02-PASSIVE-EVIDENCE-INSPECTION-APPROVAL-RECON-01: W1 decision-seam witness
+  dbd649458 ACT-CLINEMM-AA-02-PASSIVE-EVIDENCE-INSPECTION-APPROVAL-RECON-01: evidence root
+working-tree_scope:
+  M apps/vscode/src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts
+  M apps/vscode/src/sdk/task-work-ledger/committed-decomposition.test.ts
+  M apps/vscode/src/sdk/task-work-ledger/committed-decomposition.ts
+  M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+  ?? apps/vscode/src/sdk/task-work-ledger/committed-decomposition.tdp01-c1.test.ts
+  ?? tools/formal-verification/verification/tdp01c1.formal-verify.ts
+  ?? tools/formal-verification/verification/tdp01c1.projection-contract.dfy

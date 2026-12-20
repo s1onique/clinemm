@@ -1,0 +1,674 @@
+Q01|PASS|schemaVersion=2,noRawModelIdentifierOrTitle=true,textCaptureDisabled=false,rootPresentVerbatim=true,onlyHostOrAliasPresented=true
+Q02|PASS|rootVerbatim=root,nonRootAliased=true,deterministicSameScope=true,scopeIsolated=true,injective=true,collisionStillInjective=true,collisionReasonRecorded=true,noRawInAliasDiagnostics=true,aliasDiagnosticFieldsOnlyAliasAndReason=true,collidingEdgeJoinsEmittedNodes=true
+Q03|PASS|r02CompleteRecordWithinBudget=true,metadataNonAsciiWithinBudget=true,exactFitAccepted=true,oneByteBelowBoundedOrRefused=true,minimumEnvelopeRefused=true
+Q04|PASS|duplicateNotComplete=false,duplicateGraphNotComplete=true,duplicateObserved=2,duplicateUnique=1,duplicateRecords=1,duplicateEmitted=1,duplicateOmitted=0,malformedInvalid=invalid,malformedObserved=3,malformedUnique=1,malformedRecords=2,invalidInputsAllInvalidAndIncomplete=true,validComplete=complete,validCompleteFlag=true,validEdgesObserved=2,validEdgesEmitted=2,truncatedExplicit=truncated,truncatedNotComplete=false,truncatedOmittedNodes=1,partitionsConserve=true
+Q05|PASS|edgesObserved=3,edgesEmitted=3,allEdgeEndpointsEmitted=true,emittedNodeIdentitiesUnique=true,distinctTopologyDistinguished=true,truncatedOmissionExplicit=1,truncatedOmittedIdsListed=1,truncatedOmittedIdsNotTruncated=false,truncationDeterministic=true,pendingZeroRoundNodeRepresented=true
+Q06|PASS|snapshotUnmutated=true,canonicalChargedRounds=2,graphChargedRoundsSum=2,allocationCoverageMatchesCanonical=true,allocationCoverageIndependentOfTruncation=true,ledgerRevisionConserved=true,identityConserved=true,quantumRoundsConserved=true,unknownAllocationCoverage=unavailable,unknownCountersStayNull=true
+Q07|PASS|v2Classified=v2,legacyV1Classified=legacy_v1,unknownVersionUnreadable=unreadable,missingVersionUnreadable=unreadable,nullUnreadable=unreadable,legacyCannotBeAssignedV2Semantics=true
+Q08|PASS|unavailableCoverage=unavailable,unavailableReasonPresent=true,unavailableRecordBounded=true,malformedStateTypedUnknown=unknown,malformedStateReason=true,malformedStateNotComplete=false,minimumEnvelopeRefusalIsExplicitNull=true,malformedInputUnmutated=true,noAuthorityDelta=true
+Q09|PASS|defaultStructuralOnly=true,textKeysAbsent=true,rawModelTextAbsentFromNewSubrecord=true,aliasDiagnosticsBoundedToAliasAndReason=true,newSubrecordDistinguishedFromLegacyIncumbentFields=true,captureNotWidened=true
+Q10|PASS|nodePartitionConservationMatchesSpec=true,validityPredicateMatchesSpec=true,injectivePresentationMatchesSpec=true,emittedGraphRelationsMatchSpec=true,budgetAcceptRefuseMatchesSpec=true,allNamedInvariantsPresent=true,noVerificationBypassConstructs=true,dafnyVerifiedCountAtLeastFrozenFloor=42,dafnyErrorsZero=0,formalQualificationProved=true
+{
+  "act": "ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION",
+  "evidence_class": "PURE_PRODUCTION_PROJECTION_CORRESPONDENCE",
+  "production_seam_witnesses": {
+    "test": "apps/vscode/src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts",
+    "coverage": "Q01 default incident canary, Q03 exported subrecord byte budget, Q06 canonical totals, Q07 retained/unobserved identity, Q08 explicit absence, Q09 new-vs-legacy incident audit"
+  },
+  "model": "tools/formal-verification/verification/tdp01c1.projection-contract.dfy",
+  "model_sha256": "193ed21ffea617cb1211cc2664349dfe81d1a9fa2e099adb7c908507b4b87551",
+  "runner": "tools/formal-verification/verification/tdp01c1.formal-verify.ts",
+  "runner_sha256": "d2934bb75b0552bacd10f9fc208ab4b4d2e7a5c46488896c8ae6d285581e6fc6",
+  "dafny_bin": "/run/current-system/sw/bin/dafny",
+  "dafny_version": "4.11.0",
+  "formal_verification": {
+    "status": "PROVED",
+    "verify_exit": 0,
+    "verified": 42,
+    "errors": 0,
+    "frozen_verified_floor": 42,
+    "no_bypass": true,
+    "named_invariants": [
+      "NodePartitionConservation",
+      "EdgePartitionConservation",
+      "InjectivePresentedIdentity",
+      "NoInventedEdges",
+      "CompletenessIsSound",
+      "BudgetConservation",
+      "StructuralProvenance"
+    ],
+    "diagnostic": "Dafny program verifier finished with 42 verified, 0 errors"
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "contract": "default structural identity privacy",
+      "checks": [
+        {
+          "name": "schemaVersion",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "noRawModelIdentifierOrTitle",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "textCaptureDisabled",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "rootPresentVerbatim",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "onlyHostOrAliasPresented",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q02",
+      "contract": "injective scoped presentation without raw leakage",
+      "checks": [
+        {
+          "name": "rootVerbatim",
+          "expected": "root",
+          "observed": "root",
+          "pass": true
+        },
+        {
+          "name": "nonRootAliased",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "deterministicSameScope",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "scopeIsolated",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "injective",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "collisionStillInjective",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "collisionReasonRecorded",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "noRawInAliasDiagnostics",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "aliasDiagnosticFieldsOnlyAliasAndReason",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "collidingEdgeJoinsEmittedNodes",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q03",
+      "contract": "whole-record UTF-8 byte budget and fail-closed minimum envelope",
+      "checks": [
+        {
+          "name": "r02CompleteRecordWithinBudget",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "metadataNonAsciiWithinBudget",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "exactFitAccepted",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "oneByteBelowBoundedOrRefused",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "minimumEnvelopeRefused",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q04",
+      "contract": "truthful completeness and disjoint count partitions",
+      "checks": [
+        {
+          "name": "duplicateNotComplete",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "duplicateGraphNotComplete",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "duplicateObserved",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "duplicateUnique",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "duplicateRecords",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "duplicateEmitted",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "duplicateOmitted",
+          "expected": 0,
+          "observed": 0,
+          "pass": true
+        },
+        {
+          "name": "malformedInvalid",
+          "expected": "invalid",
+          "observed": "invalid",
+          "pass": true
+        },
+        {
+          "name": "malformedObserved",
+          "expected": 3,
+          "observed": 3,
+          "pass": true
+        },
+        {
+          "name": "malformedUnique",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "malformedRecords",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "invalidInputsAllInvalidAndIncomplete",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "validComplete",
+          "expected": "complete",
+          "observed": "complete",
+          "pass": true
+        },
+        {
+          "name": "validCompleteFlag",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "validEdgesObserved",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "validEdgesEmitted",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "truncatedExplicit",
+          "expected": "truncated",
+          "observed": "truncated",
+          "pass": true
+        },
+        {
+          "name": "truncatedNotComplete",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "truncatedOmittedNodes",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "partitionsConserve",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q05",
+      "contract": "observed-only topology and deterministic omissions",
+      "checks": [
+        {
+          "name": "edgesObserved",
+          "expected": 3,
+          "observed": 3,
+          "pass": true
+        },
+        {
+          "name": "edgesEmitted",
+          "expected": 3,
+          "observed": 3,
+          "pass": true
+        },
+        {
+          "name": "allEdgeEndpointsEmitted",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "emittedNodeIdentitiesUnique",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "distinctTopologyDistinguished",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "truncatedOmissionExplicit",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "truncatedOmittedIdsListed",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "truncatedOmittedIdsNotTruncated",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "truncationDeterministic",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "pendingZeroRoundNodeRepresented",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q06",
+      "contract": "canonical allocation conservation and read-only single snapshot",
+      "checks": [
+        {
+          "name": "snapshotUnmutated",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "canonicalChargedRounds",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "graphChargedRoundsSum",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "allocationCoverageMatchesCanonical",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "allocationCoverageIndependentOfTruncation",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "ledgerRevisionConserved",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "identityConserved",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "quantumRoundsConserved",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "unknownAllocationCoverage",
+          "expected": "unavailable",
+          "observed": "unavailable",
+          "pass": true
+        },
+        {
+          "name": "unknownCountersStayNull",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q07",
+      "contract": "legacy subrecord classification and no silent promotion",
+      "checks": [
+        {
+          "name": "v2Classified",
+          "expected": "v2",
+          "observed": "v2",
+          "pass": true
+        },
+        {
+          "name": "legacyV1Classified",
+          "expected": "legacy_v1",
+          "observed": "legacy_v1",
+          "pass": true
+        },
+        {
+          "name": "unknownVersionUnreadable",
+          "expected": "unreadable",
+          "observed": "unreadable",
+          "pass": true
+        },
+        {
+          "name": "missingVersionUnreadable",
+          "expected": "unreadable",
+          "observed": "unreadable",
+          "pass": true
+        },
+        {
+          "name": "nullUnreadable",
+          "expected": "unreadable",
+          "observed": "unreadable",
+          "pass": true
+        },
+        {
+          "name": "legacyCannotBeAssignedV2Semantics",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q08",
+      "contract": "malformed input and budget failure are explicit, bounded and read-only",
+      "checks": [
+        {
+          "name": "unavailableCoverage",
+          "expected": "unavailable",
+          "observed": "unavailable",
+          "pass": true
+        },
+        {
+          "name": "unavailableReasonPresent",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "unavailableRecordBounded",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "malformedStateTypedUnknown",
+          "expected": "unknown",
+          "observed": "unknown",
+          "pass": true
+        },
+        {
+          "name": "malformedStateReason",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "malformedStateNotComplete",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "minimumEnvelopeRefusalIsExplicitNull",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "malformedInputUnmutated",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "noAuthorityDelta",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q09",
+      "contract": "structural privacy audit and legacy-field distinction",
+      "checks": [
+        {
+          "name": "defaultStructuralOnly",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "textKeysAbsent",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "rawModelTextAbsentFromNewSubrecord",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "aliasDiagnosticsBoundedToAliasAndReason",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "newSubrecordDistinguishedFromLegacyIncumbentFields",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "captureNotWidened",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Q10",
+      "contract": "formal model correspondence and verifier receipt",
+      "checks": [
+        {
+          "name": "nodePartitionConservationMatchesSpec",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "validityPredicateMatchesSpec",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "injectivePresentationMatchesSpec",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "emittedGraphRelationsMatchSpec",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "budgetAcceptRefuseMatchesSpec",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "allNamedInvariantsPresent",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "noVerificationBypassConstructs",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "dafnyVerifiedCountAtLeastFrozenFloor",
+          "expected": 42,
+          "observed": 42,
+          "pass": true
+        },
+        {
+          "name": "dafnyErrorsZero",
+          "expected": 0,
+          "observed": 0,
+          "pass": true
+        },
+        {
+          "name": "formalQualificationProved",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "table": [
+    "Q01|PASS|schemaVersion=2,noRawModelIdentifierOrTitle=true,textCaptureDisabled=false,rootPresentVerbatim=true,onlyHostOrAliasPresented=true",
+    "Q02|PASS|rootVerbatim=root,nonRootAliased=true,deterministicSameScope=true,scopeIsolated=true,injective=true,collisionStillInjective=true,collisionReasonRecorded=true,noRawInAliasDiagnostics=true,aliasDiagnosticFieldsOnlyAliasAndReason=true,collidingEdgeJoinsEmittedNodes=true",
+    "Q03|PASS|r02CompleteRecordWithinBudget=true,metadataNonAsciiWithinBudget=true,exactFitAccepted=true,oneByteBelowBoundedOrRefused=true,minimumEnvelopeRefused=true",
+    "Q04|PASS|duplicateNotComplete=false,duplicateGraphNotComplete=true,duplicateObserved=2,duplicateUnique=1,duplicateRecords=1,duplicateEmitted=1,duplicateOmitted=0,malformedInvalid=invalid,malformedObserved=3,malformedUnique=1,malformedRecords=2,invalidInputsAllInvalidAndIncomplete=true,validComplete=complete,validCompleteFlag=true,validEdgesObserved=2,validEdgesEmitted=2,truncatedExplicit=truncated,truncatedNotComplete=false,truncatedOmittedNodes=1,partitionsConserve=true",
+    "Q05|PASS|edgesObserved=3,edgesEmitted=3,allEdgeEndpointsEmitted=true,emittedNodeIdentitiesUnique=true,distinctTopologyDistinguished=true,truncatedOmissionExplicit=1,truncatedOmittedIdsListed=1,truncatedOmittedIdsNotTruncated=false,truncationDeterministic=true,pendingZeroRoundNodeRepresented=true",
+    "Q06|PASS|snapshotUnmutated=true,canonicalChargedRounds=2,graphChargedRoundsSum=2,allocationCoverageMatchesCanonical=true,allocationCoverageIndependentOfTruncation=true,ledgerRevisionConserved=true,identityConserved=true,quantumRoundsConserved=true,unknownAllocationCoverage=unavailable,unknownCountersStayNull=true",
+    "Q07|PASS|v2Classified=v2,legacyV1Classified=legacy_v1,unknownVersionUnreadable=unreadable,missingVersionUnreadable=unreadable,nullUnreadable=unreadable,legacyCannotBeAssignedV2Semantics=true",
+    "Q08|PASS|unavailableCoverage=unavailable,unavailableReasonPresent=true,unavailableRecordBounded=true,malformedStateTypedUnknown=unknown,malformedStateReason=true,malformedStateNotComplete=false,minimumEnvelopeRefusalIsExplicitNull=true,malformedInputUnmutated=true,noAuthorityDelta=true",
+    "Q09|PASS|defaultStructuralOnly=true,textKeysAbsent=true,rawModelTextAbsentFromNewSubrecord=true,aliasDiagnosticsBoundedToAliasAndReason=true,newSubrecordDistinguishedFromLegacyIncumbentFields=true,captureNotWidened=true",
+    "Q10|PASS|nodePartitionConservationMatchesSpec=true,validityPredicateMatchesSpec=true,injectivePresentationMatchesSpec=true,emittedGraphRelationsMatchSpec=true,budgetAcceptRefuseMatchesSpec=true,allNamedInvariantsPresent=true,noVerificationBypassConstructs=true,dafnyVerifiedCountAtLeastFrozenFloor=42,dafnyErrorsZero=0,formalQualificationProved=true"
+  ],
+  "failures": [],
+  "overall": "PASS"
+}

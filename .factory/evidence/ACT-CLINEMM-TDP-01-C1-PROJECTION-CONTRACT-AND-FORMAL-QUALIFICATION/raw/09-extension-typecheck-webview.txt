@@ -1,0 +1,2 @@
+[0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
+WEBVIEW_EXIT=0

@@ -1,0 +1,34 @@
+ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION
+ACT-owned source/test/proof/evidence paths:
+
+Source/tests/proof — committed as subject c10afcb9aa4a59135a0827974776f7889e663f30
+(tree 9aad88ae2ee9fb09bc53cd4e0737b405dc573b84) on delivery base
+dbd649458ecb53c5a018ae42f92d78e7f8b9ce22 (tree e113e412de4c518ed67d97440e730df528ee34fa):
+
+M apps/vscode/src/sdk/task-work-ledger/committed-decomposition.ts
+M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+M apps/vscode/src/sdk/task-work-ledger/committed-decomposition.test.ts
+M apps/vscode/src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts
+A apps/vscode/src/sdk/task-work-ledger/committed-decomposition.tdp01-c1.test.ts
+A tools/formal-verification/verification/tdp01c1.projection-contract.dfy
+A tools/formal-verification/verification/tdp01c1.formal-verify.ts
+
+Evidence — committed as the child evidence commit:
+
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/admission.md
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/w1-w2-qualification.md
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/w3-gates.md
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/manifest.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/SHA256SUMS
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/00-custody.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/01-subject-custody.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/02-focused-tdp01-c1.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/03-affected-tel03-incident.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/04-dafny-verify.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/05-correspondence-q01-q10.json
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/06-repository-hygiene.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/07-extension-typecheck-core.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/08-extension-typecheck-compat.txt
+A .factory/evidence/ACT-CLINEMM-TDP-01-C1-PROJECTION-CONTRACT-AND-FORMAL-QUALIFICATION/raw/09-extension-typecheck-webview.txt
+
+No path outside this set was modified by this ACT.

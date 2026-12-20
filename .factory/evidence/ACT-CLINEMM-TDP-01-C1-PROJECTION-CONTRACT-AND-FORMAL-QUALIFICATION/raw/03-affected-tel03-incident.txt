@@ -1,0 +1,9 @@
+ ✓ src/sdk/__tests__/automatic-incident-export01.aice01.test.ts (11 tests) 48ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-f2-automatic-incident-witness.test.ts (1 test) 243ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts (1 test) 258ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-f1-availability-integrity.test.ts (4 tests) 308ms
+ ✓ src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts (11 tests) 481ms
+ ✓ src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts (24 tests) 545ms
+ ✓ src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts (8 tests) 1133ms
+ Test Files  7 passed (7)
+      Tests  60 passed (60)
