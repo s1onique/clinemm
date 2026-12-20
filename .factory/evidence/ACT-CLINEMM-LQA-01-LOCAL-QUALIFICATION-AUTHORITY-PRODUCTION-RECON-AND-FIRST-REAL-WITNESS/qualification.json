@@ -1,0 +1,52 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01",
+  "terminal_disposition": "D2 LQA01_PRODUCTION_MAP_QUALIFIED_REAL_WITNESS_OPEN",
+  "classification": "INFRASTRUCTURE_CORRECTNESS_RECON",
+  "entry_head": "8864713f879888cd577f51a8ac90b5a965bb3be8",
+  "entry_tree": "a7a40dfde8f422dd80ffaf153817ed9d1bdd3e00",
+  "subject_head": "8864713f879888cd577f51a8ac90b5a965bb3be8",
+  "subject_tree": "a7a40dfde8f422dd80ffaf153817ed9d1bdd3e00",
+  "production_delta": "NONE",
+  "checkpoint_a_decision": "ENVIRONMENT_UNAVAILABLE — Electron SIGSEGV (rc=139) on all three Electron hosts; no isolated Extension Development Host available.",
+  "selected_production_route": "code_intelligence (definition) -> code-intelligence-vscode-host.ts -> code-intelligence-editor-host.ts -> vscode.executeDefinitionProvider -> built-in TS/JS provider",
+  "boundary_map": "boundary-map.json (B01-B09)",
+  "witness_matrix": "witness-matrix.json (LQ01-LQ06)",
+  "readiness_decision": "readiness-decision.json",
+  "admission": "admission.json",
+  "gates": {
+    "repository_hygiene": "PASS EXIT=0 (22381 tracked paths, 0 ephemeral root fixtures) — raw/repository-hygiene.log",
+    "extension_typecheck": "PASS EXIT=0 (bun x tsc --noEmit) — raw/extension-typecheck.log",
+    "sdk_artifact_freshness": "NOT_EXECUTED (no production delta; real extension-host route not a declared covered profile)",
+    "formal_verification": "NOT_EXECUTED",
+    "live_model_qualification": "NOT_EXECUTED",
+    "push": "NOT_PERFORMED"
+  },
+  "incumbent_proof_and_receipt_reuse": {
+    "reuse_candidates": [
+      "tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy (admission-evidence contract)",
+      "tools/formal-verification/verification/vtk08c1.terminal-success-admission.dfy (terminal-success admission)",
+      "tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy (baseline-relative qualification)",
+      "apps/vscode/src/sdk/completion-authority-elm-authority.ts + background-notify-authority-elm.ts (compiled Elm policy kernels with executed correspondence)",
+      "leamas ledger verification receipts (executable_verification) + SHA256SUMS-sealed dossiers"
+    ],
+    "first_uncovered_obligation": "A qualification-adjudication + receipt-admission path that binds an executed local real-provider witness (scenario + exact source/artifacts + environment + required observations + terminal disposition) to the correct obligation — no incumbent law covers LQA-L1..L7 over external observations."
+  },
+  "proposed_successor_contract": {
+    "recommended_successor": "Narrowly scoped operator-run readiness witness using already approved infrastructure (operator-launched isolated Extension Development Host on this subject), resuming W2 without redoing settled recon.",
+    "responsibility_split": [
+      "Qualification catalog: reviewed scenarios bound to approved executable artifacts, required observations, allowed environments; no arbitrary commands/caller-selected paths.",
+      "Existing control plane (native tool / lab MCP) with incumbent authorization; observe bounded status/evidence, not general host control.",
+      "Environment/lifecycle: incumbent operator-approved service/lab/testbed; preserve containment; unknown capability unavailable.",
+      "Verified decision authority: pure deterministic accept/classify over trusted observations + explicit eligibility/identity rules; reuse proved semantics first (only new law if genuinely uncovered LQA-02).",
+      "Receipt admission: incumbent verified execution/TWL/CQ path; stdout string or model report is not an authoritative receipt."
+    ],
+    "candidate_laws_reconcile_only": ["LQA-L1 Eligibility", "LQA-L2 Identity", "LQA-L3 Non-vacuity", "LQA-L4 Terminal consistency", "LQA-L5 Evidence sufficiency", "LQA-L6 Recovery conservation", "LQA-L7 Source-to-artifact correspondence"],
+    "outcome_vocabulary": ["PASS", "FAIL", "ENVIRONMENT_UNAVAILABLE", "CANCELLED", "TIMED_OUT", "INDETERMINATE"]
+  },
+  "haa03_05_sb01_reopen_disposition": "NOT_REOPENED — LQ03/LQ04 NOT_EXECUTED (no real provider witness); HAA-03-05 D4 evidence preserved.",
+  "als05_s08_reuse_disposition": "NOT_REUSED_FOR_S08 — no executed witness; ALS-05 S08 remains NOT_EXECUTED.",
+  "new_formal_verification_execution": "NOT_EXECUTED",
+  "host_service_or_permission_change": "NONE",
+  "vsix_install": "NOT_PERFORMED",
+  "successor_or_reopen_condition": "An operator-launched isolated Extension Development Host on this subject that can invoke code_intelligence definition on a disposable TS/JS fixture; resume W2/LQ03-LQ04."
+}

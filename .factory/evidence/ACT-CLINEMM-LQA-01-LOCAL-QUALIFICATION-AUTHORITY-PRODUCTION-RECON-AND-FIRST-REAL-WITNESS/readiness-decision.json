@@ -1,0 +1,22 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01",
+  "checkpoint_a": {
+    "question": "Is a genuine, authorized isolated test environment already available for the selected provider scenario?",
+    "answer": "NO — ENVIRONMENT_UNAVAILABLE",
+    "missing_condition": "An operator-launched isolated Extension Development Host (or other authorized isolated runtime) that can host the approved verified subject and execute the built-in TS/JS definition provider via vscode.executeDefinitionProvider.",
+    "evidence": [
+      "Electron main process SIGSEGV rc=139 on .vscode-test Electron (1.103.0) — raw/electron-readiness-probe.log",
+      "Electron main process SIGSEGV rc=139 on installed Visual Studio Code app — raw/electron-readiness-probe.log",
+      "Electron main process SIGSEGV rc=139 on installed VSCodium binary — raw/electron-readiness-probe.log",
+      "Host-helper health OK (pid 80798) — raw/helper-health.json (service health, NOT extension-host readiness)",
+      "No isolated Extension Development Host running; only operator dogfood VSCodium profiles (.vscodium-clinemm/2/4), untouched"
+    ]
+  },
+  "selected_scenario_and_oracle": {
+    "scenario": "One disposable owned TS/JS fixture with a simple known symbol and one unambiguous in-file definition; one code_intelligence definition operation through the current real production adapter -> real editor-host adapter -> built-in TS/JS definition provider -> actual returned semantic location.",
+    "oracle": "Independent expected fixture result (expected subject/range determined from fixture content, not from the provider result). Not materialized because the execution environment is unavailable.",
+    "status": "NOT_EXECUTED (environment unavailable)"
+  },
+  "disposition_target": "D2 LQA01_PRODUCTION_MAP_QUALIFIED_REAL_WITNESS_OPEN",
+  "reopen_condition": "An operator-launched isolated Extension Development Host on this subject (or a recorded operator dogfood build bound by artifact identity) that can invoke code_intelligence definition on a disposable TS/JS fixture; resume W2 without redoing settled recon."
+}

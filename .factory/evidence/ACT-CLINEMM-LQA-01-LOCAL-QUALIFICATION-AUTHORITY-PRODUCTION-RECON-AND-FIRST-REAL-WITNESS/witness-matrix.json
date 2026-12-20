@@ -1,0 +1,43 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01",
+  "selected_route": "ClineMM code_intelligence (definition) -> vscode.executeDefinitionProvider -> built-in TS/JS provider",
+  "checkpoint_a_decision": "BLOCKED — no genuine authorized isolated test environment available for the real extension-host/provider scenario (Electron SIGSEGV rc=139 on all three Electron hosts observed this session). Proceed to bounded D2.",
+  "witnesses": {
+    "LQ01": {
+      "required": "Actual selected source, test harness and loaded artifact correspondence; capture relevant environment and identity.",
+      "classification": "SOURCE_MAPPED_ONLY",
+      "observation": "Subject 8864713f879888cd577f51a8ac90b5a965bb3be8 / tree a7a40dfde8f422dd80ffaf153817ed9d1bdd3e00. Blob identities recorded in boundary-map.json (tool 4c5b2ea0, host 0f3e96da, editor-host a43a087f, protocol 2223deae). Loaded runtime artifact correspondence for the real provider route NOT established: the real extension-host artifact (Electron app + packaged extension) is not a declared SDK-AFV covered route (B07).",
+      "missing": "Loaded extension-host/provider artifact correspondence to the subject (source mapping only; no execution)."
+    },
+    "LQ02": {
+      "required": "Real selected environment readiness; distinguish healthy service/MCP from real extension-host/provider readiness.",
+      "classification": "ENVIRONMENT_UNAVAILABLE",
+      "observation": "Host-helper health OK (pid 80798, uid 501; raw/helper-health.json) — a healthy SERVICE, NOT extension-host readiness. Real extension-host readiness: Electron main process SIGSEGV, rc=139 on .vscode-test Electron (1.103.0), installed VS Code app, and installed VSCodium binary (raw/electron-readiness-probe.log). No isolated Extension Development Host running; only operator dogfood VSCodium profiles (.vscodium-clinemm/2/4), untouched.",
+      "missing": "An operator-launched isolated Extension Development Host that can host the approved verified subject."
+    },
+    "LQ03": {
+      "required": "Real ClineMM tool-to-built-in-provider execution on the approved disposable fixture; capture actual returned location and source identity at the observable boundary.",
+      "classification": "NOT_EXECUTED",
+      "observation": "NOT_EXECUTED — no real extension host available. No synthetic provider, canned response or direct-engine substitution made.",
+      "missing": "A running extension host to dispatch vscode.executeDefinitionProvider via the real editor-host adapter."
+    },
+    "LQ04": {
+      "required": "Independent fixture oracle matches the expected subject/range; actual test terminal outcome and correlated evidence.",
+      "classification": "NOT_EXECUTED",
+      "observation": "NOT_EXECUTED — no provider execution, so no oracle comparison. The disposable fixture oracle was not materialized because the environment to run it was unavailable.",
+      "missing": "Actual provider terminal outcome to correlate with the independent fixture oracle."
+    },
+    "LQ05": {
+      "required": "Correct classification of the observed outcome; missing required observation remains unqualified.",
+      "classification": "ENVIRONMENT_UNAVAILABLE",
+      "observation": "Outcome correctly classified as ENVIRONMENT_UNAVAILABLE/NOT_EXECUTED; real provider witness remains unqualified. Incumbent ALS tool tests (21/21) and HAA-03 core (38/38) are conservation evidence only, not a provider witness (predecessor HAA-03-05). No PASS claimed.",
+      "missing": "n/a (classification correct); qualification remains open."
+    },
+    "LQ06": {
+      "required": "Actual evidence handoff to incumbent qualification/ledger interface if supported by this route; otherwise record the exact missing binding without fabricating a host-verified receipt.",
+      "classification": "SOURCE_MAPPED_ONLY",
+      "observation": "No applicable existing evidence-consumer binding for a local-qualification provider witness exists. Incumbent: leamas ledger verification receipts (executable_verification) + SHA256SUMS-sealed dossiers. Missing binding: a qualification-adjudication + receipt-admission path associating an executed provider witness with the correct obligation. No host-verified receipt fabricated.",
+      "missing": "Qualification-adjudication + receipt-admission integration (successor obligation)."
+    }
+  }
+}

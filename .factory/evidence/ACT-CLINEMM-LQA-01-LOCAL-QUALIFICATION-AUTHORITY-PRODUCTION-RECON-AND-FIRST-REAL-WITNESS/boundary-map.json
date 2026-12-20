@@ -1,0 +1,118 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01",
+  "selected_route": "ClineMM code_intelligence (definition) -> vscode.executeDefinitionProvider -> built-in TS/JS language provider (REAL editor host required)",
+  "boundaries": {
+    "B01": {
+      "boundary": "Model-facing/native tool and lab MCP",
+      "sources": [
+        { "path": "apps/vscode/src/sdk/code-intelligence-tool.ts", "symbol": "createCodeIntelligenceTool / CODE_INTELLIGENCE_PROVIDER_COMMANDS", "blob": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033" },
+        { "path": "apps/vscode/src/sdk/control-seam/control-seam-proxy.ts", "symbol": "clinemm_start_act/get_run/read_events/send_feedback/cancel_run", "blob": "cbd32d573f717f6f72dbc7ed066848deeb045396" }
+      ],
+      "owns": "code_intelligence: closed operation union (definition|references|hover), workspace-relative path, 1-based line/UTF-16 column; provider command chosen internally from fixed table; 8KiB cap, 5s deadline, 50 locations. Control-seam: MCP tool surface over the authority seam.",
+      "forwards": "Provider dispatch delegated to host adapter; control-seam ops are a transport/proxy over control-seam-authority (not decision authority for tests).",
+      "tests_receipts": "code-intelligence-tool.test.ts (21/21 incumbent PASS); control-seam.*.test.ts (synthetic/proxy).",
+      "availability": "SOURCE_MAPPED_ONLY for real provider; MCP transport exists but is NOT host authority or reliable evidence.",
+      "first_missing_obligation": "No qualification-catalog binding of a reviewed scenario to exact executable artifacts."
+    },
+    "B02": {
+      "boundary": "Host helper and user-session service",
+      "sources": [
+        { "path": "tools/macos-host-helper/protocol.ts", "symbol": "ALLOWED_METHODS / validateTestbedRunSpec / FORBIDDEN_REQUEST_KEYS", "blob": "2223deae1b03e17d77ccab5d27f4b3e01611150b" },
+        { "path": "tools/macos-host-helper/server.ts", "symbol": "createHelperServer", "blob": "6fee61b8da4194628e730f5f543d47dced3c923a" },
+        { "path": "tools/macos-host-helper/client.ts", "symbol": "createHelperClient.health", "blob": "93e2aa4d5226f46780b4539635a21d4daa7aadd2" }
+      ],
+      "owns": "Methods: health, testbed.run-installed-vsix-smoke, client.open/close, process-group.register/terminate/release-owned, helper.restart, tart.preflight, tart.testbed.run, tart.guest.smoke. Fail-closed on exec-shaped keys (command/argv/shell/exec/script/spawn/cmd/cmdline/path/file).",
+      "forwards": "tart.* deferred to C helper dispatch (TS fallback returns METHOD_NOT_AVAILABLE_IN_TS_FALLBACK).",
+      "tests_receipts": "server.test.ts/client.test.ts/helper.test.ts (incumbent); live health probe OK this session (raw/helper-health.json).",
+      "availability": "REAL for health/lifecycle (pid 80798, uid 501). tart.testbed.run WIRE-QUALIFIED ONLY, not a proven working isolated VM route.",
+      "first_missing_obligation": "No helper method authorizes a specific qualification scenario+artifact+environment; service lifecycle is NOT test approval."
+    },
+    "B03": {
+      "boundary": "Execution scope and admission",
+      "sources": [
+        { "path": "apps/vscode/src/sdk/control-seam/control-seam-authority.ts", "symbol": "authority seam for clinemm_start_act/cancel", "blob": "aa44b280420f15aef578906353aac16d97fbcbec" },
+        { "path": "apps/vscode/src/sdk/control-seam/control-seam-operation-ledger.ts", "symbol": "start_act idempotency ledger", "blob": "1407118ca687c1820939fd49ba6a466ae8aa3cf5" }
+      ],
+      "owns": "HAA-01/VTK-AA admission + occurrence authority; control-seam admission for MCP start_act. Containment: classifyEditTarget (realpath + workspace containment) + incumbent .clineignore read authority in code_intelligence host adapter.",
+      "forwards": "Admission authority is incumbent; no qualification-scenario admission exists for the provider witness.",
+      "tests_receipts": "HAA-01 tool-call-authority production-seam witness (D3 partial); HAA-02-08 admission-evidence contract (Dafny).",
+      "availability": "REAL_PRODUCTION_SEAM for incumbent admission; NOT_EXECUTED for a local-qualification scenario admission.",
+      "first_missing_obligation": "Who authorizes a particular scenario, source/artifact and target environment for a local qualification test."
+    },
+    "B04": {
+      "boundary": "Lab or extension test host",
+      "sources": [
+        { "path": "apps/vscode/.vscode-test.mjs", "symbol": "@vscode/test-cli harness config (Electron extension host)", "blob": "n/a (config)" },
+        { "path": "apps/vscode/src/hosts/vscode/code-intelligence-editor-host.ts", "symbol": "dispatchCodeIntelligenceProviderCommand (vscode.commands.executeCommand)", "blob": "a43a087f5fd0ae24c8d0d5d780233574618f979d" }
+      ],
+      "owns": "Real runtime for built-in TS/JS provider is a running VS Code extension host (Electron). The editor-host adapter is the ONLY place vscode.commands.executeCommand(command, uri, position) is reached; provider command is a fixed allowlist.",
+      "forwards": "Nothing — this IS the real provider boundary. Requires a running Electron extension host.",
+      "tests_receipts": "editor-host adapter mapped; vscode-test harness present (.vscode-test/vscode-darwin-arm64-1.103.0).",
+      "availability": "ENVIRONMENT_UNAVAILABLE — Electron main process SIGSEGV (rc=139) on all three Electron hosts (vscode-test Electron, installed VS Code, installed VSCodium). No isolated Extension Development Host running; only operator dogfood VSCodium profiles (untouched).",
+      "first_missing_obligation": "An operator-launched isolated Extension Development Host that can host the approved verified subject."
+    },
+    "B05": {
+      "boundary": "Test dispatch and result",
+      "sources": [
+        { "path": "apps/vscode/src/sdk/code-intelligence-tool.ts", "symbol": "dispatchProviderCommand + finalizeLocationResult/readProviderRange (0-based->1-based)", "blob": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033" },
+        { "path": "apps/vscode/.vscode-test.mjs", "symbol": "mocha runner in extension host", "blob": "n/a (config)" }
+      ],
+      "owns": "Tool dispatches one fixed provider command, awaits raw, normalizes to locations[{path, range}] + documentVersion. Observable completion = provider promise settles + normalized result; independent terminal = runner exit.",
+      "forwards": "Provider execution delegated to editor host.",
+      "tests_receipts": "code-intelligence-tool.test.ts (incumbent, host doubles).",
+      "availability": "NOT_EXECUTED for real provider (no extension host); SOURCE_MAPPED_ONLY for real dispatch; result carries only locations + documentVersion (no excerpt/digest/revision).",
+      "first_missing_obligation": "An independently observable, attributable terminal outcome tied to the exact fixture oracle and source identity."
+    },
+    "B06": {
+      "boundary": "Cancellation, timeout and recovery",
+      "sources": [
+        { "path": "apps/vscode/src/sdk/code-intelligence-tool.ts", "symbol": "CODE_INTELLIGENCE_DEADLINE_MS (5000), deadline_or_occupied/cancelled, host-scoped lane", "blob": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033" },
+        { "path": "apps/vscode/src/sdk/control-seam/control-seam-authority.ts", "symbol": "clinemm_cancel_run / expectedEpoch reconciliation", "blob": "aa44b280420f15aef578906353aac16d97fbcbec" },
+        { "path": "tools/macos-host-helper/protocol.ts", "symbol": "process-group.*-owned / helper.restart lifecycle", "blob": "2223deae1b03e17d77ccab5d27f4b3e01611150b" }
+      ],
+      "owns": "Tool owns per-request deadline + single host lane; control-seam owns run lifecycle/cancel; host-helper owns process-group lifecycle. Terminal states: cancelled/deadline_or_occupied/provider_error.",
+      "forwards": "Actual test-host process supervision delegated to host-helper/launchd.",
+      "tests_receipts": "bounded-request-lifecycle.test.ts, supervision tests (incumbent, synthetic).",
+      "availability": "Real for tool lane/deadline; NOT_EXECUTED for real test host loss (no provider ran).",
+      "first_missing_obligation": "Durable conservation of qualification state across test-host loss is not bound to a qualification obligation."
+    },
+    "B07": {
+      "boundary": "Source/artifact freshness",
+      "sources": [
+        { "path": "factory/scripts/sdk-artifact-freshness.ts", "symbol": "supported route profile vscode-vitest-base-sdk-route (vitest.config.ts); source-vs-dist classification; rebuild+receipt", "blob": "40c2b5f06e7458433808fc3ce0e381e723078f83" }
+      ],
+      "owns": "SDK-AFV/CQ freshness for the vscode-vitest-base route only: resolves config alias table, classifies compiled-dist vs source-direct vs foreign, rebuilds compiled closure, emits a receipt bound to subject HEAD/TREE + digests.",
+      "forwards": "Only one supported route profile; other routes refused UNSUPPORTED_ROUTE.",
+      "tests_receipts": "sdk-artifact-freshness.test.ts; ACT-CLINEMM-SDK-AFV-01 evidence (Route A fresh-only).",
+      "availability": "SOURCE_MAPPED_ONLY for this ACT's route — the real extension-host/provider route (Electron app + packaged extension) is NOT a declared covered route.",
+      "first_missing_obligation": "A source-to-artifact correspondence binding the loaded extension-host artifact for the real provider route to the subject (the Electron/vscode-test artifact is not covered by the existing freshness profile)."
+    },
+    "B08": {
+      "boundary": "Evidence/qualification and TWL",
+      "sources": [
+        { "path": ".leamas/ledger/", "symbol": "canonical Factory Work Ledger (leamas CLI)", "blob": "n/a (durable state)" },
+        { "path": ".factory/evidence/", "symbol": "SHA256SUMS-sealed evidence dossiers", "blob": "n/a (evidence)" }
+      ],
+      "owns": "Host-owned executable receipts = leamas ledger verification receipts (executable_verification); root is semantic_attestation. Evidence dossiers sealed with SHA256SUMS. TWL/Verified Execution (VE-BRQ) tests deterministic production-decision correspondence.",
+      "forwards": "leamas CLI (/usr/local/bin/leamas) owns ledger mutations; ledger validation enforces canonical ACT path.",
+      "tests_receipts": "VE-BRQ-04-A/B/C correspondence gates; VTK-CQ selective qualification; ledger validate.",
+      "availability": "REAL for incumbent ledger/evidence mechanisms; no binding of a local-qualification witness receipt to an obligation exists.",
+      "first_missing_obligation": "A qualification-adjudication + receipt-admission path associating an executed provider witness with the correct obligation (no fabricated host receipt)."
+    },
+    "B09": {
+      "boundary": "Dafny/Elm decision semantics",
+      "sources": [
+        { "path": "tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy", "blob": "0eceb343baca4bae71b0a106cbf64cacf5ddc519" },
+        { "path": "tools/formal-verification/verification/vtk08c1.terminal-success-admission.dfy", "blob": "1450979060c2db7ab66745eb682b26c91e3e24cd" },
+        { "path": "tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy", "blob": "84011aaea75116cb97ef4598b5c07e4bcb6ef27c" },
+        { "path": "apps/vscode/src/sdk/completion-authority-elm-authority.ts", "blob": "6d87d76cf91a05af80fb3ad5ec2bdef6ed2e4995" },
+        { "path": "apps/vscode/src/sdk/background-notify-authority-elm.ts", "blob": "6df6e35ff0844fd252744200d3b9229bcde8e93f" }
+      ],
+      "owns": "Existing proved invariants (39 .dfy models) for admission/evidence contracts, terminal-success admission, baseline-relative qualification; compiled Elm policy kernels with executed correspondence tests (e.g. VTK-10 eligibility).",
+      "forwards": "Reported proofs verify stated models under stated assumptions; they do not certify external observations, host permissions or real provider behavior.",
+      "tests_receipts": "Elm correspondence tests (synthetic/production-seam); VTK-10 campaign; formal-verification tooling present.",
+      "availability": "SOURCE_MAPPED_ONLY reuse candidates; NEW_FORMAL_VERIFICATION_EXECUTION=NOT_EXECUTED in this ACT.",
+      "first_missing_obligation": "No proved law yet covers LQA-L1..L7 specifically for local qualification over external observations; reuse first, new law only if genuinely uncovered."
+    }
+  }
+}

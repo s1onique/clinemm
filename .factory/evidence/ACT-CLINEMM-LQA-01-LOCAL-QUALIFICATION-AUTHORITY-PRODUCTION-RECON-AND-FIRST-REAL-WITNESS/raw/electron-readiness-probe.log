@@ -1,0 +1,27 @@
+# ACT-CLINEMM-LQA-01 — env-layer readiness observation (Checkpoint A)
+# Recorded 2026-12-20 (session) on the admitted subject 8864713f879888cd577f51a8ac90b5a965bb3be8
+# Owner: agent session; read-only, non-destructive. One observation per Electron host boundary.
+
+# 1. vscode-test bundled Electron (incumbent harness binary)
+$ timeout 20 .vscode-test/vscode-darwin-arm64-1.103.0/Visual\ Studio\ Code.app/Contents/MacOS/Electron --version
+rc=139   # SIGSEGV, no stdout
+
+# 2. Installed Visual Studio Code (macOS app bundle)
+$ timeout 20 "/Applications/Visual Studio Code.app/Contents/MacOS/Code" --version
+rc=139   # SIGSEGV, no stdout
+
+# 3. Installed VSCodium (operator dogfood host binary)
+$ timeout 20 /Applications/VSCodium.app/Contents/MacOS/VSCodium --version
+rc=139   # SIGSEGV, no stdout
+
+# Interpretation: the Electron main process crashes at startup in the agent sandbox on ALL
+# three Electron-based hosts. This reproduces the historical HAA-03-05 environment blocker
+# (SIGSEGV at Electron startup). It is an ENVIRONMENT_UNAVAILABLE observation for the real
+# extension-host boundary; it is NOT proof that a different configuration fails.
+
+# 4. Contained Node CLI (bun) — works, but is NOT a GUI extension host.
+$ ~/.bun/bin/bun --version
+1.4.4
+
+# 5. In-process editor-host adapter / code_intelligence tool tests (Node/Vitest, no Electron)
+#    are incumbent conservation evidence only, not a real provider witness.

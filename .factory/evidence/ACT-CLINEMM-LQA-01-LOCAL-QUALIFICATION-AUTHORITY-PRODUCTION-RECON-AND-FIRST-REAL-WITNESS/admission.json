@@ -1,0 +1,43 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01",
+  "classification": "INFRASTRUCTURE_CORRECTNESS_RECON",
+  "mode": "SOURCE_RECON + TEST_ONLY + EVIDENCE_ONLY",
+  "repository": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+  "origin": "git@github.com:s1onique/clinemm.git",
+  "branch": "main",
+  "entry_head": "8864713f879888cd577f51a8ac90b5a965bb3be8",
+  "entry_tree": "a7a40dfde8f422dd80ffaf153817ed9d1bdd3e00",
+  "tracked_staged_clean_at_entry": true,
+  "active_git_operation": "none",
+  "protected_stashes": [
+    "stash@{0}: On main: daf01-wip",
+    "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+  ],
+  "protected_stashes_untouched": true,
+  "foreign_worktrees": "13 prunable worktrees under /private/tmp (untouched)",
+  "execution_scope_authority": "ACT executor: source inspection, read-only health/capability observations, approved non-destructive test commands in the assigned contained workspace. Operator owns service install/reconfig, host access approvals, starting a separate GUI test environment, privileged/broader execution.",
+  "resource_budget": {
+    "selected_scenario": "1 (code_intelligence definition on disposable TS/JS fixture)",
+    "independent_expected_result": "1",
+    "readiness_observation_per_boundary": 1,
+    "meaningful_execution_attempt": "1 if an authorized isolated environment is available"
+  },
+  "predecessor_custody": {
+    "HAA-03-05": {
+      "disposition": "D4 HAA03_05_READINESS_OR_EVIDENCE_BLOCKED",
+      "subject": "e1a2bb1e9e4713dd0c42df490eb87b8cd3c7c39a",
+      "subject_tree": "5f86e31d1f7d0ccb42e658415043cac35f1b2803",
+      "evidence_commit": "dc3c64e826f6139de6e7e1f5020926b7556e012a",
+      "dossier": ".factory/evidence/ACT-CLINEMM-HAA-03-05-REVISION-BOUND-SEMANTIC-EDITING/",
+      "sha256sums_verified": "9/9 OK at ENTRY_HEAD",
+      "real_provider": "NOT_EXECUTED (Electron SIGSEGV historical blocker)"
+    },
+    "ALS-05": {
+      "disposition": "D2 ECONOMICS_CAMPAIGN_PREPARED_OR_PARTIAL",
+      "s08": "NOT_EXECUTED",
+      "dossier": ".factory/evidence/ACT-CLINEMM-ALS-05/",
+      "sha256sums_verified": "19/19 OK at ENTRY_HEAD"
+    },
+    "intervening_real_provider_qualification": "none found in .factory/evidence (no REAL-PROVIDER/SB01 dossier)"
+  }
+}

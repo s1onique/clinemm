@@ -1,0 +1,17 @@
+{
+  "observation": "host-helper read-only health probe",
+  "request": "{\"version\":1,\"request_id\":\"lqa01-health-1\",\"method\":\"health\"}",
+  "response": {
+    "version": 1,
+    "request_id": "lqa01-health-1",
+    "ok": true,
+    "service": "clinemm-host-helper",
+    "pid": 80798,
+    "uid": 501,
+    "build_id": "585ef8cb29cb2cff695a090c5c81c7cab4958e07f6e7383cf40da0613e958052",
+    "active_client_count": 64,
+    "active_job_count": 128
+  },
+  "note": "Helper health is healthy. This is NOT real extension-host/provider readiness (B04 is ENVIRONMENT_UNAVAILABLE).",
+  "socket": "/Volumes/UserData/Users/chistyakov/.clinemm/host-helper.sock"
+}
