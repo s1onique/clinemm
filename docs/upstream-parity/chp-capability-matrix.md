@@ -18,14 +18,14 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 | ID | Domain | Capability | OpenCode availability / evidence | ClineMM availability / evidence | Comparison | Intent |
 |---|---|---|---|---|---|---|
-| `surface.cli` | Surface | Interactive command-line harness | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.tui` | Surface | Terminal UI | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.desktop` | Surface | Standalone native desktop client | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.web` | Surface | Web client | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.sdk` | Surface | Programmatic SDK | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.api` | Surface | Server API | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.acp` | Surface | Agent Client Protocol adapter | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `surface.ide` | Surface | IDE integration | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.cli` | Surface | Interactive command-line harness | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.tui` | Surface | Terminal UI | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.desktop` | Surface | Standalone native desktop client | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.web` | Surface | Web client | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.sdk` | Surface | Programmatic SDK | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.api` | Surface | Server API | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.acp` | Surface | Agent Client Protocol adapter | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `surface.ide` | Surface | IDE integration | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.catalog` | Model | Model and provider catalogue | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.custom` | Model | Custom gateway/endpoint | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.local` | Model | Local model deployment support | REACHABLE_GATED / STATIC_PRODUCTION_PATH (10 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
@@ -79,7 +79,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `session.background.result` | Lifecycle | Background result delivery | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `session.history` | Lifecycle | History/fork/transfer | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
 | `session.automation` | Lifecycle | Scheduled/workflow automation | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
-| `session.remote` | Lifecycle | Remote server access | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.remote` | Lifecycle | Remote server access | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `policy.permissions` | Authority | Allow/ask/deny tool permissions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `policy.managed` | Authority | Centrally managed configuration/policy | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `policy.provider` | Authority | Provider allow/deny policies | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
@@ -88,14 +88,14 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `policy.enterprise` | Authority | Enterprise SSO and gateway configuration | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `obs.logs` | Observability | Logs and diagnostics export | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `obs.trace` | Observability | Performance traces and profiling | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.themes` | UX | Themes | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.notifications` | UX | Notifications | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.dictation` | UX | Voice dictation | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.review` | UX | Native review and annotations | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.terminal` | UX | Integrated terminal surface | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.inbox` | UX | Inbox for pending interactions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
-| `ux.workspace.picker` | UX | Project and workspace switching | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `ux.updates` | UX | Client auto-update | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.themes` | UX | Themes | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `ux.notifications` | UX | Notifications | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
+| `ux.dictation` | UX | Voice dictation | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (4 anchors) | OPENCODE_ONLY | ADAPT |
+| `ux.review` | UX | Native review and annotations | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `ux.terminal` | UX | Integrated terminal surface | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `ux.inbox` | UX | Inbox for pending interactions | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `ux.workspace.picker` | UX | Project and workspace switching | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (3 anchors) | OPENCODE_ONLY | ADOPT |
+| `ux.updates` | UX | Client auto-update | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.completion.elm` | Verification | Mandatory Elm completion decision on selected VS Code path | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (7 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.verification.twl` | Verification | Task work-ledger with host-owned qualification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.verification.formal` | Verification | Dafny models and executable correspondence/adversarial packaging gate | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
@@ -120,59 +120,59 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `surface.cli`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/cli/src (tree 9a22a875a852, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src (tree 5932d88714bb, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/cli/package.json (blob 4202143dc828, ENTRYPOINT); opencode-v2.6.6:packages/cli/src/index.ts (blob 1440a9a4458e, ENTRYPOINT); opencode-v2.6.6:packages/cli/src/commands/commands.ts (blob 3f9282061160, REGISTRATION); opencode-v2.6.6:packages/cli/src/commands/handlers/default.ts (blob 2e66a105b266, CONSUMER); opencode-v2.6.6:packages/cli/src/commands/handlers/run.ts (blob a018101648f3, EFFECT)
+- ClineMM: clinemm-current:apps/cli/package.json (blob 6503b4b55096, ENTRYPOINT); clinemm-current:apps/cli/src/index.ts (blob f4a028da1dbb, ENTRYPOINT); clinemm-current:apps/cli/src/main.ts (blob c69719d29dcc, CONSUMER); clinemm-current:apps/cli/src/commands/program.ts (blob b0940495a6ce, REGISTRATION); clinemm-current:apps/cli/src/runtime/run-interactive.ts (blob f7922acefb59, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C7_CLI_ENTRYPOINTS_BOTH_SIDES_OPENCODE_RUN_COMMAND_VS_CLINEMM_MODE_INFERENCE
 
 ### `surface.tui`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/tui/src (tree 7b26ab1ff634, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/tui (tree bd4de836ed92, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/tui/package.json (blob 8c64fea84ae0, REGISTRATION); opencode-v2.6.6:packages/tui/src/index.tsx (blob e1350bcc2bb5, ENTRYPOINT); opencode-v2.6.6:packages/tui/src/app.tsx (blob 32eb1052fa20, EFFECT); opencode-v2.6.6:packages/cli/src/commands/handlers/default.ts (blob 2e66a105b266, ACTIVATION); opencode-v2.6.6:packages/tui/src/config/index.tsx (blob 546462f3ee63, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:apps/cli/src/tui/index.tsx (blob 703511ff797a, ENTRYPOINT); clinemm-current:apps/cli/src/tui/root.tsx (blob 43fbfef5aae1, EFFECT); clinemm-current:apps/cli/src/runtime/run-interactive.ts (blob f7922acefb59, ACTIVATION); clinemm-current:apps/cli/src/tui/components/status-bar.tsx (blob 0fd86d7ca1dd, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C7_TUI_BOTH_TERMINAL_UI_OPENCODE_PRIVATE_TUI_PACKAGE_VS_CLINEMM_APP_MODULE
 
 ### `surface.desktop`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/apps/desktop (tree 6f0a939fdb53, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode (tree 149ba6fea946, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/apps/desktop/Cargo.toml (blob 85d11d165258, ENTRYPOINT); opencode-v2.6.6:packages/desktop/apps/desktop/src/app.rs (blob f9e301759913, EFFECT); opencode-v2.6.6:packages/desktop/README.md (blob 5b26387f7ceb, DOC_PLATFORM_SCOPE)
+- ClineMM: clinemm-current:apps/examples/desktop-app/package.json (blob 7970d6a18714, ENTRYPOINT); clinemm-current:apps/examples/desktop-app/src-tauri/Cargo.toml (blob d1815f342f8b, ENTRYPOINT); clinemm-current:apps/examples/desktop-app/src-tauri/tauri.conf.json (blob 7e0be406428b, REGISTRATION); clinemm-current:apps/examples/desktop-app/sidecar/index.ts (blob 4ff4b9a993d8, EFFECT); clinemm-current:apps/examples/desktop-app/README.md (blob c5803142bfe6, DOC_PLATFORM_SCOPE)
+- Contract normalized: YES
+- Disposition: CHP02C7_DESKTOP_OPENCODE_PRIMARY_RUNE_CLIENT_VS_CLINEMM_TAURI_EXAMPLE_SHELL_BETA
 
 ### `surface.web`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/apps/web (tree d2973f5c0a11, STRUCTURAL)
-- ClineMM: clinemm:apps/cline-hub (tree d3757844c5d2, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/cli/src/services/web-ui.ts (blob ab76a40db02c, EFFECT); opencode-v2.6.6:packages/desktop/apps/web/src/web.rs (blob aff1bd68aff0, EFFECT); opencode-v2.6.6:packages/cli/src/commands/handlers/pair.ts (blob 2a208a80dd9b, ENTRYPOINT); opencode-v2.6.6:packages/server/src/auth.ts (blob b55a88a295e9, POLICY_DECISION)
+- ClineMM: clinemm-current:apps/cline-hub/package.json (blob 312efa891b85, ENTRYPOINT); clinemm-current:apps/cline-hub/src/server.ts (blob 669846a64472, ENTRYPOINT); clinemm-current:apps/cline-hub/src/server/http.ts (blob 9aa88b97d92c, EFFECT); clinemm-current:apps/cline-hub/src/server/browser-auth.ts (blob 628e8f9b6675, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C7_WEB_OPENCODE_SELFHOSTED_RUNE_WEB_VS_CLINEMM_HUB_BROWSER_DASHBOARD
 
 ### `surface.sdk`
 
-- OpenCode: opencode-v2.6.6:packages/sdk (tree ed898b48e8cd, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/sdk (tree 987897fbf27f, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/sdk/package.json (blob 12d0099c87f0, ENTRYPOINT); opencode-v2.6.6:packages/sdk/src/index.ts (blob 937560cf4798, ENTRYPOINT); opencode-v2.6.6:packages/sdk/src/contracts.ts (blob c0d77612e2b1, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/sdk/package.json (blob 75136a20e16a, ENTRYPOINT); clinemm-current:sdk/packages/sdk/src/index.ts (blob 863f12eff334, ENTRYPOINT); clinemm-current:sdk/packages/core/src/ClineCore.ts (blob 9151840ec035, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C7_SDK_OPENCODE_CLIENT_BINDINGS_AND_EMBEDDED_ENVIRONMENTS_VS_CLINEMM_CORE_ALIAS
 
 ### `surface.api`
 
-- OpenCode: opencode-v2.6.6:packages/protocol/openapi.json (blob 223e23ae8278, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/remote (tree e0e550056ab1, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/server/src/api.ts (blob 2e137d08e02d, REGISTRATION); opencode-v2.6.6:packages/server/src/handlers.ts (blob b31218d448ee, EFFECT); opencode-v2.6.6:packages/server/src/auth.ts (blob b55a88a295e9, POLICY_DECISION); opencode-v2.6.6:packages/cli/src/commands/handlers/api.ts (blob 27a95d4e6546, ENTRYPOINT); opencode-v2.6.6:packages/protocol/openapi.json (blob 223e23ae8278, REGISTRATION)
+- ClineMM: clinemm-current:apps/cline-hub/src/server.ts (blob 669846a64472, ENTRYPOINT); clinemm-current:apps/cline-hub/src/server/http.ts (blob 9aa88b97d92c, EFFECT); clinemm-current:apps/cline-hub/src/server/browser-auth.ts (blob 628e8f9b6675, POLICY_DECISION); clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts (blob 500d9a68e845, EFFECT); clinemm-current:sdk/packages/core/src/hub/server/browser-websocket.ts (blob eaf8de918a9d, EFFECT); clinemm-current:sdk/packages/core/src/hub/server/hub-websocket-server.ts (blob c71a5ddfc433, REGISTRATION)
+- Contract normalized: YES
+- Disposition: CHP02C7_API_OPENCODE_OPENAPI_HTTP_SSE_VS_CLINEMM_HUB_WS_COMMAND_TRANSPORT_AND_DASHBOARD
 
 ### `surface.acp`
 
-- OpenCode: opencode-v2.6.6:packages/cli/src/acp (tree de7ae4907e9e, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/acp (tree 2f51d40b049f, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/cli/src/acp/agent.ts (blob bbfd4b2537e9, EFFECT); opencode-v2.6.6:packages/cli/src/commands/handlers/acp.ts (blob d729c7c99f3e, ENTRYPOINT); opencode-v2.6.6:packages/cli/src/index.ts (blob 1440a9a4458e, REGISTRATION)
+- ClineMM: clinemm-current:apps/cli/src/commands/program.ts (blob b0940495a6ce, REGISTRATION); clinemm-current:apps/cli/src/main.ts (blob c69719d29dcc, ENTRYPOINT); clinemm-current:apps/cli/src/acp/index.ts (blob 4aabec2d2780, ENTRYPOINT); clinemm-current:apps/cli/src/acp/acpAgent.ts (blob 1469f2c9cc05, EFFECT); clinemm-current:apps/cli/src/acp/permissions.ts (blob b1e109ab0cb0, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C7_ACP_BOTH_STDIO_BRIDGES_OPENCODE_EXPLICIT_METHOD_TABLE_VS_CLINEMM_CLI_FLAG
 
 ### `surface.ide`
 
-- OpenCode: opencode-v2.6.6:sdks/vscode (tree f767211ddd98, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode (tree 149ba6fea946, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:sdks/vscode/package.json (blob 512479f2af11, ENTRYPOINT); opencode-v2.6.6:sdks/vscode/src/extension.ts (blob e8aeee9aa243, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/package.json (blob 7d5af2685a6e, ENTRYPOINT); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, EFFECT); clinemm-current:apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts (blob dd008c3392a2, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C7_IDE_CLINEMM_NATIVE_SIDEBAR_EXTENSION_VS_OPENCODE_TERMINAL_LAUNCH_HELPER
 
 ### `provider.catalog`
 
@@ -548,7 +548,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `session.remote`
 
 - OpenCode: opencode-v2.6.6:packages/server/src/remote-access.ts (blob af685fe55ff0, POLICY_DECISION); opencode-v2.6.6:packages/server/src/remote-access.ts (blob af685fe55ff0, ACTIVATION)
-- ClineMM: clinemm-current:sdk/packages/core/src/remote/remote-environments.ts (blob a632a03c10b0, EFFECT); clinemm-current:sdk/packages/core/src/remote/remote-environments.ts (blob a632a03c10b0, ENTRYPOINT)
+- ClineMM: clinemm-current:sdk/packages/core/src/remote/remote-environments.ts (blob a632a03c10b0, EFFECT); clinemm-current:sdk/packages/core/src/remote/remote-environments.ts (blob a632a03c10b0, ENTRYPOINT); clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts (blob 500d9a68e845, EFFECT); clinemm-current:sdk/packages/core/src/hub/server/hub-websocket-server.ts (blob c71a5ddfc433, REGISTRATION)
 - Contract normalized: YES
 - Disposition: CHP02C3_INSPECTED_REMOTE_ACCESS_SERVER_POLICY_VS_SSH_ENVIRONMENTS
 
@@ -610,59 +610,59 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `ux.themes`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/themes.mdx (blob 5c7dbaae75d1, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/theme (tree ddc15528673f, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/ui (tree 793206530f92, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/theme/src/tui/index.ts (blob 16bc42d42a5a, REGISTRATION); opencode-v2.6.6:packages/theme/src/tui/select.ts (blob 8cc3b3a6f21b, EFFECT); opencode-v2.6.6:packages/tui/src/config/index.tsx (blob 546462f3ee63, CONFIG_DEFAULT); opencode-v2.6.6:packages/tui/src/theme/index.ts (blob 3c0e249056e6, CONSUMER); opencode-v2.6.6:packages/tui/src/theme/assets/dracula.json (blob 0e493194a512, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:apps/cli/src/tui/themes.ts (blob 3b20c981db98, EFFECT); clinemm-current:apps/cli/src/tui/palette.ts (blob daa2f66c63fd, CONFIG_DEFAULT); clinemm-current:apps/vscode/webview-ui/src/theme.css (blob b1a5610fd425, CONFIG_DEFAULT)
+- Contract normalized: YES
+- Disposition: CHP02C7_THEMES_SELECTABLE_TUI_THEMES_BOTH_VSCODE_WEBVIEW_INHERITS_HOST_THEME
 
 ### `ux.notifications`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/notifications (tree 49828748fae7, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/notifications/src/lib.rs (blob 69dbfcd95ebb, EFFECT); opencode-v2.6.6:packages/desktop/features/notifications/src/actions.rs (blob ffeddbf92c44, REGISTRATION); opencode-v2.6.6:packages/desktop/features/notifications/src/host.rs (blob 302930118117, POLICY_DECISION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C7_NOTIFICATIONS_OPENCODE_OS_NATIVE_ACTIONABLE_NO_CLINEMM_NATIVE_COMPLETION_DELIVERY_LOCATED
 
 ### `ux.dictation`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/dictation (tree 8ab4eea471ea, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/llms/src/transcription.ts (blob 871da8c5a35f, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/dictation/src/lib.rs (blob d5a2eee55f2e, EFFECT); opencode-v2.6.6:packages/desktop/features/dictation/src/machine.rs (blob 767b675c7a88, POLICY_DECISION); opencode-v2.6.6:packages/desktop/features/dictation/src/delivery.rs (blob c355d6cfc625, EFFECT); opencode-v2.6.6:packages/desktop/features/dictation/src/view.rs (blob 93eeb579f3f8, CONSUMER); opencode-v2.6.6:packages/desktop/features/dictation/Cargo.toml (blob fc791c82057f, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/llms/src/transcription.ts (blob 871da8c5a35f, EFFECT); clinemm-current:sdk/packages/llms/src/index.ts (blob c4048d0936e4, REGISTRATION); clinemm-current:apps/cline-hub/src/webview/src/components/ai-elements/speech-input.tsx (blob b9ee55599c5c, COMPONENT_UNWIRED); clinemm-current:apps/vscode/webview-ui/src/components/chat/ChatView.tsx (blob 069b52b02a2f, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C7_DICTATION_OPENCODE_COMPOSER_MIC_HEX_TRANSCRIPTION_NO_CLINEMM_WIRED_OPERATOR_DICTATION
 
 ### `ux.review`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/review (tree 8dbb99d0c307, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/webview-ui/src (tree bffc46532fa7, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/review/src/engine.rs (blob 09accf266423, EFFECT); opencode-v2.6.6:packages/desktop/features/review/src/session/mod.rs (blob 3247925f436a, EFFECT); opencode-v2.6.6:packages/desktop/features/review/src/chrome.rs (blob 6ce91a808014, CONSUMER); opencode-v2.6.6:packages/desktop/features/review/src/mobile/mod.rs (blob 681914323219, EFFECT); opencode-v2.6.6:packages/desktop/features/review/Cargo.toml (blob 402d11cd068a, REGISTRATION)
+- ClineMM: clinemm-current:apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx (blob 5f8f28abbafe, EFFECT); clinemm-current:apps/vscode/webview-ui/src/components/chat/ChatView.tsx (blob 069b52b02a2f, CONSUMER); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, EFFECT); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, REGISTRATION); clinemm-current:apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts (blob be776f8989e4, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C7_REVIEW_OPENCODE_DESKTOP_REVIEW_SURFACE_VS_CLINEMM_INLINE_DIFF_AND_HOST_MULTI_FILE_DIFF
 
 ### `ux.terminal`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/terminal-surface (tree 29d046977e39, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/vscode-terminal-execution-mode.ts (blob 9c7cb4c49fba, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/terminal-surface/src/lib.rs (blob ff948830b576, EFFECT); opencode-v2.6.6:packages/desktop/features/terminal-surface/src/grid/mod.rs (blob e7b81f21f626, EFFECT); opencode-v2.6.6:packages/desktop/features/terminal-surface/src/input.rs (blob c5fe892efe70, EFFECT); opencode-v2.6.6:packages/desktop/features/terminal-surface/src/persist/mod.rs (blob 5cf744925d21, STATE_PERSISTENCE); opencode-v2.6.6:packages/desktop/features/terminal-surface/Cargo.toml (blob 6969cc8f41eb, REGISTRATION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/vscode-terminal-execution-mode.ts (blob 9c7cb4c49fba, POLICY_DECISION); clinemm-current:apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts (blob e6b4a2b56fbb, EFFECT); clinemm-current:apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts (blob eda39fdeb64f, EFFECT); clinemm-current:apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts (blob dd008c3392a2, CONSUMER); clinemm-current:apps/vscode/package.json (blob 7d5af2685a6e, REGISTRATION)
+- Contract normalized: YES
+- Disposition: CHP02C7_TERMINAL_OPENCODE_BUILTIN_TERMINAL_SURFACE_VS_CLINEMM_VSCODE_HOST_TERMINAL
 
 ### `ux.inbox`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/inbox (tree 8fb420af1a3c, STRUCTURAL)
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/inbox/src/lib.rs (blob 18ed131f7dc3, EFFECT); opencode-v2.6.6:packages/desktop/features/inbox/src/queue/machine/mod.rs (blob 6b6ae7f177e4, POLICY_DECISION); opencode-v2.6.6:packages/desktop/features/inbox/src/queue/view/mod.rs (blob a1388b89cae3, CONSUMER); opencode-v2.6.6:packages/desktop/features/inbox/src/send_failed/mod.rs (blob c6e917d12d49, STATE_PERSISTENCE); opencode-v2.6.6:packages/desktop/features/inbox/Cargo.toml (blob 8d9038b672ab, REGISTRATION)
+- ClineMM: clinemm-current:apps/cli/src/tui/components/queued-prompts.tsx (blob 73080f1d99ed, CONSUMER); clinemm-current:apps/cli/src/tui/hooks/use-queued-prompts.ts (blob 3d3fc67df79d, EFFECT); clinemm-current:apps/vscode/webview-ui/src/components/chat/ChatView.tsx (blob 069b52b02a2f, CONSUMER); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, REGISTRATION)
+- Contract normalized: YES
+- Disposition: CHP02C7_INBOX_SESSION_PROMPT_QUEUE_BOTH_SIDES_OPENCODE_OUTBOX_RECONCILIATION_VS_CLINEMM_TUI_QUEUE_STRIP
 
 ### `ux.workspace.picker`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/projects (tree 971ab2b7cc38, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode (tree 149ba6fea946, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/projects/src/home.rs (blob 3810481ef343, EFFECT); opencode-v2.6.6:packages/desktop/features/projects/src/remote_picker/view.rs (blob bf75b4dd3e67, CONSUMER); opencode-v2.6.6:packages/desktop/features/projects/Cargo.toml (blob ae3ad7f6bee6, REGISTRATION)
+- ClineMM: clinemm-current:apps/cli/src/commands/program.ts (blob b0940495a6ce, CONFIG_DEFAULT); clinemm-current:apps/cli/src/tui/components/status-bar.tsx (blob 0fd86d7ca1dd, CONSUMER); clinemm-current:apps/cli/src/tui/root.tsx (blob 43fbfef5aae1, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C7_WORKSPACE_PICKER_OPENCODE_PROJECT_HOME_VS_CLINEMM_HOST_WORKSPACE_AND_CLI_CWD
 
 ### `ux.updates`
 
-- OpenCode: opencode-v2.6.6:packages/desktop/features/updater (tree f4a21f54006a, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/commands/update.ts (blob 35aef9da8153, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/updater/src/lib.rs (blob a62d51fb564e, EFFECT); opencode-v2.6.6:packages/desktop/features/updater/src/apply.rs (blob bef4bdeb9260, EFFECT); opencode-v2.6.6:packages/desktop/features/updater/src/transport.rs (blob a08348c568f7, EFFECT); opencode-v2.6.6:packages/desktop/features/updater/src/requests.rs (blob 5ac9143195a3, CONSUMER); opencode-v2.6.6:packages/desktop/features/updater/Cargo.toml (blob 50b1d3fcd51b, REGISTRATION)
+- ClineMM: clinemm-current:apps/cli/src/commands/update.ts (blob 35aef9da8153, EFFECT); clinemm-current:apps/cli/src/main.ts (blob c69719d29dcc, REGISTRATION)
+- Contract normalized: YES
+- Disposition: CHP02C7_UPDATES_OPENCODE_DESKTOP_UPDATER_VS_CLINEMM_CLI_PACKAGE_MANAGER_UPDATE_AND_MARKETPLACE_EXTENSION
 
 ### `cm.completion.elm`
 

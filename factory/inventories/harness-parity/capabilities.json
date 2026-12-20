@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"document": "CHP-01 normalized capability catalogue",
-	"act_id": "ACT-CLINEMM-CHP-02-C4",
+	"act_id": "ACT-CLINEMM-CHP-02-C7",
 	"observed_date": "2026-12-20",
 	"seed_provenance": {
 		"seed_schema_version": 1,
@@ -41,56 +41,120 @@
 			"domain": "Surface",
 			"label": "Interactive command-line harness",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator invoking the harness from a terminal, interactively or non-interactively",
+				"precondition": "the CLI entrypoint is launched in a terminal or from a script/CI invocation",
+				"action": "the operator starts the CLI, optionally with a prompt, session, workspace or subcommand; the harness runs an interactive session or a non-interactive task, connects to its session/service layer and reports through output and exit status",
+				"observableResult": "an interactive prompt loop opens, or a non-interactive invocation executes a prompt and exits with an explicit status; continuation of a named session is possible where supported",
+				"failureAuthority": "the CLI process entrypoint and its command dispatcher; an invalid invocation fails with an explicit error and exit status",
+				"commonDimensions": [
+					"both publish a CLI package entrypoint that dispatches subcommands and start an interactive terminal session when no subcommand is given",
+					"both provide a non-interactive prompt path that runs a task against a session and returns control to the shell"
+				],
+				"differingDimensions": [
+					"OpenCode: @opencode/cli 2.6.6, bin opencode -> ./bin/opencode.cjs (packages/cli/package.json); packages/cli/src/index.ts (bun shebang) maps commands to lazy handler modules (default, upgrade, uninstall, acp, api, auth, mcp, machine, plugin, pair, run); the default handler launches the TUI through @opencode/tui run (commands/handlers/default.ts L111-112) after resolving or creating a named --session; a dedicated run command (commands/handlers/run.ts) accepts session/model/agent for one-shot execution",
+					"ClineMM: @cline/cli 3.0.74, bin cline -> src/index.ts (apps/cli/package.json); apps/cli/src/main.ts dispatches commands and derives headless vs interactive mode from flags, piped stdin and prompt presence (isHeadless/isInteractive around L977-987) and runs the CLI auto-update check at startup (L154); apps/cli/src/commands/program.ts declares options (-c, --cwd L38, --acp L72); the interactive runtime mounts the OpenTUI app through apps/cli/src/runtime/run-interactive.ts L510 (renderOpenTui)",
+					"Distinction: both are terminal entrypoints with interactive and non-interactive paths; OpenCode exposes run as an explicit command while ClineMM infers headless/interactive mode. The CLI is a client surface only: session/runtime authority stays with the C3 orchestration rows (session.admission, agent.commands)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/index.mdx",
+							"path": "packages/cli/package.json",
 							"objectType": "blob",
-							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "4202143dc82839dbec5bb19b40564913a3c4eb07",
+							"kind": "ENTRYPOINT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/cli/src",
-							"objectType": "tree",
-							"objectId": "9a22a875a85233b8d45428772934c04b4432adeb",
-							"kind": "STRUCTURAL"
+							"path": "packages/cli/src/index.ts",
+							"objectType": "blob",
+							"objectId": "1440a9a4458ea0a63f07916707b3836e0e325f56",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/commands.ts",
+							"objectType": "blob",
+							"objectId": "3f9282061160b5184e36f47dbedc8c35cf14699f",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/handlers/default.ts",
+							"objectType": "blob",
+							"objectId": "2e66a105b266953c6a25e35b58e27f0764192407",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/handlers/run.ts",
+							"objectType": "blob",
+							"objectId": "a018101648f3104d5084676b7c5e53d2fdbc8f51",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/cli/src",
-							"objectType": "tree",
-							"objectId": "5932d88714bbd0e0bd8f4fdb91e00b1c0ddc26d7",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/package.json",
+							"objectType": "blob",
+							"objectId": "6503b4b5509662b7116d2bfc1a14f0671b3a6035",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/index.ts",
+							"objectType": "blob",
+							"objectId": "f4a028da1dbbd54aabe8a91deeb24d367d0452d8",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/main.ts",
+							"objectType": "blob",
+							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/commands/program.ts",
+							"objectType": "blob",
+							"objectId": "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/runtime/run-interactive.ts",
+							"objectType": "blob",
+							"objectId": "f7922acefb5952575e65cd74fbbc31cea7613a57",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_CLI_ENTRYPOINTS_BOTH_SIDES_OPENCODE_RUN_COMMAND_VS_CLINEMM_MODE_INFERENCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a non-interactive prompt run must terminate with an explicit exit status, and a follow-up invocation targeting the same session must continue it, across supported CLI clients.",
 				"origin": "opencode-first"
 			}
 		},
@@ -99,56 +163,113 @@
 			"domain": "Surface",
 			"label": "Terminal UI",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator working inside the terminal-native interactive UI",
+				"precondition": "the CLI starts its interactive terminal UI in a TTY",
+				"action": "the operator navigates sessions, selects model/workspace context, submits prompts and consumes streamed output/events in the terminal",
+				"observableResult": "a mounted terminal UI renders the session, accepts input, streams assistant/tool events and exposes session/model selection controls",
+				"failureAuthority": "the TUI runtime; missing terminal capabilities or an unresolved session/server fail the launch explicitly",
+				"commonDimensions": [
+					"both mount a terminal-native interactive UI as the CLI default interactive experience (distinct from plain command-line text output)",
+					"both consume session events and expose prompt input plus session/model selection in the terminal"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/tui (private @opencode/tui 2.6.6, exports \".\" -> src/index.tsx -> run from app.tsx Tui.run L220); SessionTabsProvider/session tabs, DialogSessionList, DialogModel, DialogAgent, prompt history/frecency/stash providers; TUI settings (theme name, keybind) in packages/tui/src/config/index.tsx",
+					"ClineMM: apps/cli/src/tui (OpenTUI): index.tsx renderOpenTui imported by runtime/run-interactive.ts L510, root.tsx keyboard routing, views (chat-view), dialogs (model/skills/session pickers), hooks (use-queued-prompts, use-autocomplete); status bar renders workspaceName and git branch",
+					"Distinction: both are terminal UIs consuming the shared session runtime; OpenCode TUI is a separate private package with its own config schema, ClineMM TUI is an app-internal module of the CLI"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/index.mdx",
+							"path": "packages/tui/package.json",
 							"objectType": "blob",
-							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "8c64fea84ae018b26d0155daee6f23cb9e73bbf3",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/tui/src",
-							"objectType": "tree",
-							"objectId": "7b26ab1ff6345be65f09be9e7472649c76e396b1",
-							"kind": "STRUCTURAL"
+							"path": "packages/tui/src/index.tsx",
+							"objectType": "blob",
+							"objectId": "e1350bcc2bb52e311951ba876db0df9c44f50723",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/tui/src/app.tsx",
+							"objectType": "blob",
+							"objectId": "32eb1052fa20740773945d29e0bd670adabe35aa",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/handlers/default.ts",
+							"objectType": "blob",
+							"objectId": "2e66a105b266953c6a25e35b58e27f0764192407",
+							"kind": "ACTIVATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/tui/src/config/index.tsx",
+							"objectType": "blob",
+							"objectId": "546462f3ee63286fd265307420d1c4ad888213e2",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/cli/src/tui",
-							"objectType": "tree",
-							"objectId": "bd4de836ed92153e1b2ae80b4405f0426c57411b",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/index.tsx",
+							"objectType": "blob",
+							"objectId": "703511ff797ace107c2aecac0580fafc5f98e292",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/root.tsx",
+							"objectType": "blob",
+							"objectId": "43fbfef5aae15dafd4a6a7a58c45aeca18aad72a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/runtime/run-interactive.ts",
+							"objectType": "blob",
+							"objectId": "f7922acefb5952575e65cd74fbbc31cea7613a57",
+							"kind": "ACTIVATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/components/status-bar.tsx",
+							"objectType": "blob",
+							"objectId": "0fd86d7ca1dd7a57d949b33a0051512804c87004",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_TUI_BOTH_TERMINAL_UI_OPENCODE_PRIVATE_TUI_PACKAGE_VS_CLINEMM_APP_MODULE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: inside the TUI, selecting a session and submitting a prompt must stream model/tool events and keep session/model/workspace selection state consistent after a restart.",
 				"origin": "opencode-first"
 			}
 		},
@@ -157,56 +278,106 @@
 			"domain": "Surface",
 			"label": "Standalone native desktop client",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator using a standalone desktop application window instead of an IDE or terminal",
+				"precondition": "a standalone desktop application source exists and is built/launched on a supported platform",
+				"action": "the operator launches the desktop app, connects it to a harness server/engine, and works with sessions from a native window",
+				"observableResult": "a standalone window renders sessions, accepts prompts and streams events against the connected engine; the runtime is hosted by the app or by an external server it connects to",
+				"failureAuthority": "the desktop shell and its engine connection; an unreachable server or missing build target fails explicitly",
+				"commonDimensions": [
+					"both contain a standalone native desktop application source (not an IDE extension) with a documented build/launch target and a connection to a harness server/engine"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop (Rust Rune application): apps/desktop Cargo package opencode-desktop (bin src/main.rs) is the primary native client; app.rs models per-window Live { server, requests, writes }, windows/peer, inbox receivers, notifications/deep links/updater services; README states macOS/Windows/Linux native plus the same app in the browser over WebGPU (source scope only; no installed/released assertion)",
+					"ClineMM: standalone desktop source lives under apps/examples/desktop-app (package @cline/code 0.0.49): Tauri shell (src-tauri/tauri.conf.json, Cargo.toml) + Bun sidecar (sidecar/index.ts) + Next.js UI; README states the packaged app bundles a self-contained Cline CLI binary that starts the shared Hub; EXPERIMENTAL.md documents the desktop-experimental branch shipped as a separate Cline Beta app with its own bundle id and update feed; a second example apps/examples/menubar is a Tauri menubar shell",
+					"Distinction: both have standalone desktop sources; OpenCode Rune desktop is a first-party primary client with its own renderer/engine, ClineMM desktop lives in the examples tree with experimental/beta channel process and a Tauri webview + bundled CLI/Hub architecture. The ClineMM VS Code extension (apps/vscode) is an IDE extension, not a standalone desktop client",
+					"Platform scope: platform compatibility was not trialled; only in-repo build/packaging targets and documentation were read"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/index.mdx",
+							"path": "packages/desktop/apps/desktop/Cargo.toml",
 							"objectType": "blob",
-							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "85d11d165258bd2d9c6b7a072ed64d4f53d5fd66",
+							"kind": "ENTRYPOINT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/apps/desktop",
-							"objectType": "tree",
-							"objectId": "6f0a939fdb5384dd5ed476ad01044545415bbfaa",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/apps/desktop/src/app.rs",
+							"objectType": "blob",
+							"objectId": "f9e301759913cb43a77f152b8472f7f08cdb6467",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/README.md",
+							"objectType": "blob",
+							"objectId": "5b26387f7ceb70eeec5e6f37e5c841b9214691fa",
+							"kind": "DOC_PLATFORM_SCOPE"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode",
-							"objectType": "tree",
-							"objectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/examples/desktop-app/package.json",
+							"objectType": "blob",
+							"objectId": "7970d6a187144dbfd5ad65db0663d4389809e924",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/examples/desktop-app/src-tauri/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "d1815f342f8bcceb6024da4275a4f075743d10c6",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/examples/desktop-app/src-tauri/tauri.conf.json",
+							"objectType": "blob",
+							"objectId": "7e0be406428b77eafc9c26db50915cae76d7d280",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/examples/desktop-app/sidecar/index.ts",
+							"objectType": "blob",
+							"objectId": "4ff4b9a993d8c91fe560f2f0d54aa38771e97779",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/examples/desktop-app/README.md",
+							"objectType": "blob",
+							"objectId": "c5803142bfe6b43f8fd81072f376d19bd31efba6",
+							"kind": "DOC_PLATFORM_SCOPE"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_DESKTOP_OPENCODE_PRIMARY_RUNE_CLIENT_VS_CLINEMM_TAURI_EXAMPLE_SHELL_BETA",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: launch the packaged desktop shell from its documented build target and confirm it binds a real harness session (no release/availability claim from source).",
 				"origin": "opencode-first"
 			}
 		},
@@ -215,56 +386,105 @@
 			"domain": "Surface",
 			"label": "Web client",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator opening the harness in a web browser",
+				"precondition": "a local server/hub is serving the web client and the operator has a valid origin/pairing credential",
+				"action": "the operator opens the browser client, authenticates/pairs, selects a session or workspace and interacts with the harness",
+				"observableResult": "the browser renders an operator client backed by server sessions/events; unauthenticated or disallowed-origin requests are refused explicitly",
+				"failureAuthority": "the serving process and its browser auth/origin policy; refusal is an explicit HTTP/WS rejection",
+				"commonDimensions": [
+					"both serve a browser-accessible operator client from a local process that enforces an origin/credential boundary"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/cli/src/services/web-ui.ts serves the embedded Rune Web assets (index.html + wasm chunks, ETag/CSP) from the CLI server; the web app source is packages/desktop/apps/web (Rust wasm; web.rs start(server, password) reads ?server= and optional password); pairing links /auth/connect/<code> are minted by the pair command (commands/handlers/pair.ts) and verified against the server password/session tokens (packages/server/src/auth.ts)",
+					"ClineMM: apps/cline-hub is the browser dashboard for the Cline hub (@cline/cline-hub, private 0.0.0: live clients, sessions, streaming chat, hub restart); startClineHubDashboardServer (server.ts L82) serves the React webview SPA and routes (/ , /chat, /sessions, /models, /mcp, /plugins, /skills, /agents, /tools, /marketplace, /schedules, /settings ...) through isWebviewRoute (http.ts L58-81); browser-auth requires allowed origins/hosts for non-public routes and offers a local bind-host guard",
+					"Distinction: OpenCode browser client is the same desktop UI compiled to wasm and paired to a server; ClineMM browser client is an operator dashboard/chat over the hub. Static comparison only: no hosted availability, exposure probing or security-effectiveness claim"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/index.mdx",
+							"path": "packages/cli/src/services/web-ui.ts",
 							"objectType": "blob",
-							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "ab76a40db02c0b11bc17a0e1a932c02a689bdd78",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/apps/web",
-							"objectType": "tree",
-							"objectId": "d2973f5c0a11aaf379d70dbd542be6b26a82ceb5",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/apps/web/src/web.rs",
+							"objectType": "blob",
+							"objectId": "aff1bd68aff0d9a6c0d2eec84e307906b40eb6a3",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/handlers/pair.ts",
+							"objectType": "blob",
+							"objectId": "2a208a80dd9b9e4301c556efb178127c5964f2fb",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/server/src/auth.ts",
+							"objectType": "blob",
+							"objectId": "b55a88a295e913ffd00189d9b142c6e855d584e1",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/cline-hub",
-							"objectType": "tree",
-							"objectId": "d3757844c5d27a829aeb0fd813db2c50bfc54d07",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/package.json",
+							"objectType": "blob",
+							"objectId": "312efa891b85ca0bae4d66b19a21ba96d0f3c136",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/server.ts",
+							"objectType": "blob",
+							"objectId": "669846a644723beaf6ab439a32c66446d48abe60",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/server/http.ts",
+							"objectType": "blob",
+							"objectId": "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/server/browser-auth.ts",
+							"objectType": "blob",
+							"objectId": "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_WEB_OPENCODE_SELFHOSTED_RUNE_WEB_VS_CLINEMM_HUB_BROWSER_DASHBOARD",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: load the browser client against a local server with pairing/auth, submit a prompt and observe the streamed session; an unauthorized request must be refused.",
 				"origin": "opencode-first"
 			}
 		},
@@ -273,49 +493,91 @@
 			"domain": "Surface",
 			"label": "Programmatic SDK",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a developer embedding the harness programmatically through its public SDK package",
+				"precondition": "the published SDK package is installed and its entrypoint imported",
+				"action": "the application creates/loads a session, sends a prompt/request, consumes events and cancels or disposes",
+				"observableResult": "the public entrypoint exposes session/request/result/event APIs that drive a real runtime; cancellation/lifecycle outcomes are observable",
+				"failureAuthority": "the SDK entrypoint and its runtime; unsupported operations fail explicitly",
+				"commonDimensions": [
+					"both publish a public package whose entrypoint exposes session-oriented programmatic APIs and typed contracts over the core runtime"
+				],
+				"differingDimensions": [
+					"OpenCode: @opencode/sdk 2.6.6 exports \".\" (src/index.ts: OpenCode, Tool, ClientError, OpenCodeEvent and schema contracts), ./effect, ./environment, ./environment/effect, ./workerd, ./workerd/effect; depends on @opencode/client, core, plugin, schema, server, util; contracts.ts re-exports schema types (Session, SessionInbox, SessionMessage, Prompt, Permission, Event, Project, Worktree, Pty, ...) so the package spans client bindings and embeddable/edge runtime editions",
+					"ClineMM: @cline/sdk 0.2.0 is described in its manifest as the user-facing alias for @cline/core; exports \".\" -> dist/index.js (src/index.ts re-exports core); the engine is sdk/packages/core (ClineCore class: session bootstrap/start/dispose, session lifecycle) rather than a separate client-bindings package",
+					"Distinction: OpenCode SDK bundles generated client bindings plus embeddable environment/workerd editions; ClineMM SDK is a thin public alias over the core embedding engine. Private imports are not claimed as supported API"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/sdk",
-							"objectType": "tree",
-							"objectId": "ed898b48e8cd304bac0e12403074ee0d76a49892",
-							"kind": "STRUCTURAL"
+							"path": "packages/sdk/package.json",
+							"objectType": "blob",
+							"objectId": "12d0099c87f09de20b3540af53b19b2486b6e5cd",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/sdk/src/index.ts",
+							"objectType": "blob",
+							"objectId": "937560cf47985585580a76963dcb76e5bc9563c1",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/sdk/src/contracts.ts",
+							"objectType": "blob",
+							"objectId": "c0d77612e2b14e04b628dc80c3838523ec39c24f",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/sdk",
-							"objectType": "tree",
-							"objectId": "987897fbf27fc63bb057335faca80cae6c1f2147",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/sdk/package.json",
+							"objectType": "blob",
+							"objectId": "75136a20e16a299c9713a873fb34c10f628b2cbe",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/sdk/src/index.ts",
+							"objectType": "blob",
+							"objectId": "863f12eff334e296f894a661bd1c954c72d045df",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/ClineCore.ts",
+							"objectType": "blob",
+							"objectId": "9151840ec035c05f6c288be30859be98500da824",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_SDK_OPENCODE_CLIENT_BINDINGS_AND_EMBEDDED_ENVIRONMENTS_VS_CLINEMM_CORE_ALIAS",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: create a session through the public SDK entrypoint, subscribe to its events and cancel it; a private import must not be required.",
 				"origin": "opencode-first"
 			}
 		},
@@ -324,49 +586,127 @@
 			"domain": "Surface",
 			"label": "Server API",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a client process or browser calling the harness local server API",
+				"precondition": "the harness server/hub is running and the caller holds the required credential/origin",
+				"action": "the caller issues session/run commands or subscribes to events over the server transport",
+				"observableResult": "session operations and event streams are served over a defined request/envelope interface; unauthenticated callers are refused explicitly",
+				"failureAuthority": "the server transport and its auth/origin policy; refusal is an explicit rejection (HTTP status or transport error frame)",
+				"commonDimensions": [
+					"both expose an inbound local server interface that serves harness session operations and event streams to clients, guarded by an explicit access-control decision"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/server exposes an OpenAPI-described HTTP API (packages/protocol/openapi.json; api.ts makeDefaultApi; handlers.ts) with ServerAuth password/session-cookie tokens (auth.ts) and a remote-access middleware that refuses non-loopback/unpaired peers when managed policy denies pairing (remote-access.ts); the cli `api` command (commands/handlers/api.ts) calls the server operations and streams /api/event",
+					"ClineMM: inbound server API = (a) the hub server WebSocket command transport: sdk/packages/core/src/hub/server/hub-server-transport.ts dispatches command envelopes (client.register/client.unregister, session/run/approval handlers) with hub-websocket-server.ts (ws WebSocketServer) and browser-websocket.ts (browser adapter, registered client ids); and (b) apps/cline-hub dashboard server routes (http.ts isWebviewRoute, browser-auth.ts origin/host authorization). This is an inbound harness session interface, distinct from the outbound SSH remote-environment transport in sdk/packages/core/src/remote",
+					"Distinction: OpenCode exposes a documented REST/SSE OpenAPI surface; ClineMM exposes a framed WebSocket command transport plus the hub dashboard HTTP routes. Static comparison only: no endpoint interaction, exposure testing or security-effectiveness claim",
+					"C3 lineage: this anchor set is the bounded C3 reopen for ClineMM inbound session API; see session.remote differing dimensions and .factory/evidence/ACT-CLINEMM-CHP-02-C7/"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/server/src/api.ts",
+							"objectType": "blob",
+							"objectId": "2e137d08e02de5bdd9d4dbf8b47d0afa7023cc5f",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/server/src/handlers.ts",
+							"objectType": "blob",
+							"objectId": "b31218d448ee4b03f8f11fd0b431856a4132f88d",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/server/src/auth.ts",
+							"objectType": "blob",
+							"objectId": "b55a88a295e913ffd00189d9b142c6e855d584e1",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/handlers/api.ts",
+							"objectType": "blob",
+							"objectId": "27a95d4e6546863120653c4953cb63c8bda34f1d",
+							"kind": "ENTRYPOINT"
+						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/protocol/openapi.json",
 							"objectType": "blob",
 							"objectId": "223e23ae8278d7285503b0d2defcc9ef1c87315c",
-							"kind": "STRUCTURAL"
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/remote",
-							"objectType": "tree",
-							"objectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/server.ts",
+							"objectType": "blob",
+							"objectId": "669846a644723beaf6ab439a32c66446d48abe60",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/server/http.ts",
+							"objectType": "blob",
+							"objectId": "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/server/browser-auth.ts",
+							"objectType": "blob",
+							"objectId": "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/hub-server-transport.ts",
+							"objectType": "blob",
+							"objectId": "500d9a68e8453bd5709134308dc88db0f6f74836",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/browser-websocket.ts",
+							"objectType": "blob",
+							"objectId": "eaf8de918a9d4e2ff9f6d27402a44dab1251c5cf",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/hub-websocket-server.ts",
+							"objectType": "blob",
+							"objectId": "c71a5ddfc433bd09567f6c38d78b22e21b52c452",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_API_OPENCODE_OPENAPI_HTTP_SSE_VS_CLINEMM_HUB_WS_COMMAND_TRANSPORT_AND_DASHBOARD",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an inbound client must be able to open a session over the local API with a valid credential, stream events and be refused without one.",
 				"origin": "opencode-first"
 			}
 		},
@@ -375,49 +715,105 @@
 			"domain": "Surface",
 			"label": "Agent Client Protocol adapter",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an ACP-capable editor/client connecting to the harness through the Agent Client Protocol adapter",
+				"precondition": "the adapter is launched on a stdio transport and the client speaks ACP",
+				"action": "the client initializes the connection, creates/loads a session, sends prompts, receives session updates and may cancel or answer permission requests",
+				"observableResult": "ACP initialize/session/prompt/cancel exchanges are mapped to real harness sessions and events; permission requests are mediated; unsupported requests fail explicitly",
+				"failureAuthority": "the ACP adapter and its permission mediation; protocol errors are returned to the ACP client",
+				"commonDimensions": [
+					"both ship an Agent Client Protocol adapter launched from the CLI over a stdio JSON-RPC stream that maps ACP sessions/prompts onto harness sessions"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/cli/src/acp/agent.ts connects via @agentclientprotocol/sdk and registers an explicit method table: initialize, session/new, session/load, session/list, session/delete, session/resume, session/close, session/fork, session/set_config_option, session/set_mode, session/prompt, session/cancel and _session/steering, with ACPSessions/ACPTurn/ACPClient/permission modules; the `acp` CLI handler (commands/handlers/acp.ts) runs it over ndJsonStream and sets OPENCODE_CLIENT=acp",
+					"ClineMM: apps/cli/src/commands/program.ts declares --acp (L72) and maps it to acpMode (L138); main.ts L805-806 imports runAcpMode from apps/cli/src/acp/index.ts; acpAgent.ts implements the agent, permissions.ts mediates permission requests, with session-load/session-updates/config-options/auto-approve helpers. Generic editor support and MCP are separate (see agent.mcp.*)",
+					"Distinction: ACP is a protocol bridge, not an editor extension or MCP server; protocol declaration is not a compatibility certification and no ACP client was executed"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/cli/src/acp",
-							"objectType": "tree",
-							"objectId": "de7ae4907e9eef29269c31d70b4c201c3de5845f",
-							"kind": "STRUCTURAL"
+							"path": "packages/cli/src/acp/agent.ts",
+							"objectType": "blob",
+							"objectId": "bbfd4b2537e99dd6f88578a43cadb5d3c8f5526a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/commands/handlers/acp.ts",
+							"objectType": "blob",
+							"objectId": "d729c7c99f3e404db4e6f9ea61252986fcbc7658",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/index.ts",
+							"objectType": "blob",
+							"objectId": "1440a9a4458ea0a63f07916707b3836e0e325f56",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/cli/src/acp",
-							"objectType": "tree",
-							"objectId": "2f51d40b049f13cc40645005c006cb73823cd03d",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/commands/program.ts",
+							"objectType": "blob",
+							"objectId": "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/main.ts",
+							"objectType": "blob",
+							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/acp/index.ts",
+							"objectType": "blob",
+							"objectId": "4aabec2d27808326b87c176adb9e54dc7ffa45ac",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/acp/acpAgent.ts",
+							"objectType": "blob",
+							"objectId": "1469f2c9cc0501518b9006f1a52de765bd2c907a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/acp/permissions.ts",
+							"objectType": "blob",
+							"objectId": "b1e109ab0cb04928196c13c5a8d0cf172756248e",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_ACP_BOTH_STDIO_BRIDGES_OPENCODE_EXPLICIT_METHOD_TABLE_VS_CLINEMM_CLI_FLAG",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: point an ACP client at the adapter over stdio, initialize, create a session, send a prompt, observe streamed updates and cancel it with an explicit outcome.",
 				"origin": "opencode-first"
 			}
 		},
@@ -426,49 +822,84 @@
 			"domain": "Surface",
 			"label": "IDE integration",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator working inside a supported IDE integration",
+				"precondition": "the IDE extension is installed and activated in its host editor",
+				"action": "the operator invokes extension commands or panels to open a session, attach editor context (selection/file/diagnostics) and dispatch work",
+				"observableResult": "editor commands/panels open the harness surface, dispatch context into a session and receive session events in the editor",
+				"failureAuthority": "the IDE extension host API; unsupported hosts or refused commands fail explicitly",
+				"commonDimensions": [
+					"both ship an IDE integration registered through editor commands that launches or opens the harness from the editor"
+				],
+				"differingDimensions": [
+					"OpenCode: sdks/vscode (VS Code extension opencode 2.6.6): package.json contributes commands openTerminal/openNewTerminal/addFilepathToTerminal; extension.ts registers opencode.openTerminal, opencode.openNewTerminal and opencode.addFilepathToTerminal, creates a terminal named opencode and sends the opencode command/context text into it - a terminal launch helper, not a native panel",
+					"ClineMM: apps/vscode (VS Code extension clinemm 4.1.26, engines ^1.101.0): package.json contributes 50 commands and an activity-bar view container (clinemm-ActivityBar) with one view; extension.ts activate (L349) registers the sidebar webview view provider (L1134), editor-context commands (AddToChat, FixWithCline, ExplainCode, ImproveCode, FocusChatInput, TerminalOutput, GenerateCommit, history/worktrees/account buttons), and diff/edit-preview content providers",
+					"Distinction: ClineMM is a native sidebar+editor-context extension bound to the VS Code host; OpenCode editor integration is a terminal-launch helper (its native desktop client is a separate surface, see surface.desktop). Host-specific gating of ClineMM commands is recorded in the extension manifest; no second IDE host was verified"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "sdks/vscode",
-							"objectType": "tree",
-							"objectId": "f767211ddd980fb1b40e48cfb9dba8401eb3da7e",
-							"kind": "STRUCTURAL"
+							"path": "sdks/vscode/package.json",
+							"objectType": "blob",
+							"objectId": "512479f2af116c0c283c6355f3a6d55e469646b4",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "sdks/vscode/src/extension.ts",
+							"objectType": "blob",
+							"objectId": "e8aeee9aa243e47dbce5eca0fd7f9c8f4340382c",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode",
-							"objectType": "tree",
-							"objectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/package.json",
+							"objectType": "blob",
+							"objectId": "7d5af2685a6e6d82740f974d6992a228d531b517",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/extension.ts",
+							"objectType": "blob",
+							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts",
+							"objectType": "blob",
+							"objectId": "dd008c3392a22304a5c2dca4421de871fcd8adf4",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_IDE_CLINEMM_NATIVE_SIDEBAR_EXTENSION_VS_OPENCODE_TERMINAL_LAUNCH_HELPER",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: from an editor command/context action, send the active selection into a session and observe the resulting session event in the editor surface.",
 				"origin": "opencode-first"
 			}
 		},
@@ -1502,7 +1933,7 @@
 				"differingDimensions": [
 					"OpenCode: plan is a built-in AGENT identity (plugin/plan.ts, Agent.ID \"plan\", mode primary) whose restriction is expressed as permission rules — edit deny \"*\" with allow for the `<home>/.opencode/plan/*` directory and question allow — plus mode instructions via instructions.selected/unselected and a tool execute.after hook that rewrites a Permission.BlockedError on edit/write/patch into a Plan-directory message; the default agent stays \"build\" (agent.ts defaultID)",
 					"ClineMM: plan/act is a session MODE (`config.mode === \"plan\"` in runtime-builder.ts L421/L604-612) that arms the plan-mode command guard extension (extensions/tools/command-guard-extension.ts beforeTool hook rejecting file-editing shell commands in run_commands with skip:true so the run continues); apps/cli/src/runtime/interactive/mode.ts exposes a switch_to_act_mode tool with a pending-mode-change source (\"tool\" vs \"ui\") and a separate ACT_MODE_CONTINUATION_PROMPT; the VS Code path toggles via SdkController.togglePlanActMode; plan and act carry separate provider/model settings (planModeApiProvider / actModeApiProvider)",
-					"Distinction: OpenCode enforces the plan restriction at agent-permission level on edit tools; ClineMM enforces it as a session mode plus a command-guard beforeTool hook on run_commands — different enforcement seams, both real"
+					"Distinction: OpenCode enforces the plan restriction at agent-permission level on edit tools; ClineMM enforces it as a session mode plus a command-guard beforeTool hook on run_commands — different enforcement seams, both real [C7 W0 scope: the enforced restriction is scoped to the actual host/mode and the recognized mutation routes (plan-mode command-guard beforeTool hook on run_commands and the structured tool-permission seam); universal read-only behavior across every host and tool is NOT claimed.]"
 				]
 			},
 			"surfaces": [],
@@ -1888,7 +2319,7 @@
 				"differingDimensions": [
 					"OpenCode: packages/core/src/skill.ts Skill.Service with manifest `SKILL.md`, source variants DirectorySource | UrlSource | EmbeddedSource, SkillDiscovery (skill/discovery.ts), permission-gated `available(skills, policy)`, Skill.prepare + toModelOutput; config plugin packages/core/src/config/plugin/skill.ts watches skill sources with a coalescing serialized rescan (Watcher, SkillScan.ignore, SkillFile) and supports URL/embedded sources; the model-facing `skill` tool (packages/core/src/tool/plugin/skill.ts, name \"skill\") resolves an id, asserts permission, and returns directory + content",
 					"ClineMM: extensions/agent-plugin/agent-skill.ts parses SKILL.md frontmatter via parseAgentSkillMarkdown (fields name/description/license/compatibility/metadata/allowed-tools; name validated lowercase/hyphenated, max 64 chars; description max 1024); extensions/agent-plugin/loader.ts loads skill directories from Agent Plugin packages and configured skills roots (SKILLS_CONFIG_DIRECTORY_NAME \"skills\"; resolveAgentPluginSearchPaths; sdk/packages/shared/src/storage/paths.ts); a `skills` default tool is registered in the tool catalog (extensions/tools/constants.ts DefaultToolNames.SKILLS=\"skills\" + ALL_DEFAULT_TOOL_NAMES; extensions/tools/runtime.ts) — skills are instructions loaded through that tool, distinct from executable plugins",
-					"Scope honesty: ClineMM's `skills` tool execute body was not traced to a single source line in this pass (registration + parser + loader + tests located); ClineMM also accepts skills delivered inside Agent Plugin packages, which OpenCode does not locate in the same form"
+					"Scope honesty (C7 W0 narrowed): the ClineMM skills tool execute wrapper is resolved at the pin: sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606cc4b1afdf9886462d8b04d95663e3) createSkillsTool L1324-1374 with execute delegating validateWithZod plus executor(skill, args, context) under withTimeout (L1345-1355), registered when enableSkills && executors.skills (L1553-1555); wiring in sdk/packages/core/src/runtime/orchestration/runtime-builder.ts (blob 8249120909a592620481814bef3bc67ef5203719) L192/L197 skills executor enablement, L554-594 config skills service and allowedSkillNames, L737-740 agent.skills. Remaining reopen narrowed to only the SkillsExecutorWithMetadata implementation that resolves configured skill content at call time (not traced to a defining line). No universal skill-permission claim."
 				]
 			},
 			"surfaces": [],
@@ -2177,7 +2608,7 @@
 				"differingDimensions": [
 					"OpenCode: packages/core/src/plugin.ts Plugin.Service (list/gui/load; activation with a fork'd Scope; a transform failure disables the plugin — \"Plugin disabled after ... transform failed\"); plugin/internal.ts registers internal plugins; config plugins (e.g. config/plugin/agent.ts) are themselves plugins contributing config transforms, tool hooks, commands and providers through ctx.* transform APIs",
 					"ClineMM: extensions/plugin/plugin-loader.ts loadAgentPluginFromPath imports a module (plugin-module-import.ts); plugin-config-loader.ts resolves plugin paths and selects CLINE_PLUGIN_MODE (\"worker\" default vs \"sandbox\"); plugin-contributions.ts collectPluginContributions gathers AgentExtension + tools + registerTool; extensions/agent-plugin/loader.ts separately loads DECLARATIVE Agent Plugins v1 packages (plugin.json manifest with skills + MCP servers, schema https://agent-plugins.org/schemas/1.0.0/plugin.schema.json); apps/cli/src/commands/plugin.ts installs/uninstalls plugin packages and prompts to authorize plugin MCP servers",
-					"Distinction: OpenCode plugins are in-process Effect plugin modules contributing transforms; ClineMM splits executable AgentExtension plugins (worker/sandbox execution) from declarative plugin packages (plugin.json -> skills + MCP servers) and adds a CLI package lifecycle. Trust boundaries differ in shape (in-process vs worker/sandbox), which is a scope difference, not a security-effectiveness claim"
+					"Distinction: OpenCode plugins are in-process Effect plugin modules contributing transforms; ClineMM splits executable AgentExtension plugins (worker/sandbox execution) from declarative plugin packages (plugin.json -> skills + MCP servers) and adds a CLI package lifecycle. Trust boundaries differ in shape (in-process vs worker/sandbox), which is a scope difference, not a security-effectiveness claim [C7 W0 scope: worker and subprocess lifecycle paths are execution-mode plumbing, not proof of a uniformly enforced plugin policy or runtime isolation across every host.]"
 				]
 			},
 			"surfaces": [],
@@ -5658,7 +6089,8 @@
 				"differingDimensions": [
 					"OpenCode: packages/server exposes an HTTP server with ServerAuth and a remote-access middleware; the middleware refuses a request whose peer is not loopback (or a paired device) when managed policy experimental.server.pair has effect deny, returning 403 ForbiddenError and not starting the tunnel; tunnel traffic arrives over loopback and is stopped by its paired session instead",
 					"ClineMM: sdk/packages/core/src/remote is an SSH-based remote-ENVIRONMENT service - RemoteEnvironmentService stores named profiles in <cline data>/settings/remote-environments.json, runs a remote helper under .cline/remote, tracks connection state disconnected/connecting/connected, and exposes remoteCommand/remoteTunnel with an sshPath (CLINE_SSH_PATH) and connect timeout; that is a remote-execution environment, not the same contract as a local HTTP server with a paired-device access policy",
-					"The two are only partially comparable: OpenCode's contract is inbound HTTP session access control, ClineMM's is outbound SSH environment provisioning. No live network probing and no security-effectiveness claim is made"
+					"The two are only partially comparable: OpenCode's contract is inbound HTTP session access control, ClineMM's is outbound SSH environment provisioning. No live network probing and no security-effectiveness claim is made",
+					"C7 reopen (bounded, C3 lineage): ClineMM inbound session API evidence located at this pin - sdk/packages/core/src/hub/server/hub-server-transport.ts dispatches WebSocket command envelopes (client.register/client.unregister plus session/run/approval handlers) under hub-websocket-server.ts and browser-websocket.ts, and apps/cline-hub serves dashboard HTTP routes under browser-auth origin/host checks; both are inbound harness session interfaces distinct from the outbound SSH remote-environment transport. Comparison stays PARTIAL_OVERLAP / KEEP with prior evidence conserved; anchors recorded on surface.api and in .factory/evidence/ACT-CLINEMM-CHP-02-C7/."
 				]
 			},
 			"surfaces": [],
@@ -5703,6 +6135,20 @@
 							"objectType": "blob",
 							"objectId": "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
 							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/hub-server-transport.ts",
+							"objectType": "blob",
+							"objectId": "500d9a68e8453bd5709134308dc88db0f6f74836",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/hub-websocket-server.ts",
+							"objectType": "blob",
+							"objectId": "c71a5ddfc433bd09567f6c38d78b22e21b52c452",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
@@ -6294,56 +6740,105 @@
 			"domain": "UX",
 			"label": "Themes",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator choosing the visual theme of the harness UI",
+				"precondition": "the surface exposes theme selection or inherits host styling",
+				"action": "the operator selects a theme/palette preference; the surface renders with it and persists the preference where supported",
+				"observableResult": "the UI renders the selected palette and keeps the selection across restarts; a host-bound surface follows the host theme",
+				"failureAuthority": "the theme resolver/config; an invalid theme specification fails explicitly",
+				"commonDimensions": [
+					"both offer user-selectable terminal themes including dark/light modes and named palettes, resolved through a theme module and persisted as configuration"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/theme/src/tui (schema, resolveTheme/resolveThemeDocument, selectTheme/selectThemeMode, generateSyntax, expandTheme, v1 migration) consumed by packages/tui/src/theme (index.ts loads v1 assets plus assets/v2/*.json; discovery.ts/system.ts); TUI config packages/tui/src/config/index.tsx exposes theme.name; theme JSON assets (dracula, gruvbox, catppuccin, ...) ship in packages/tui/src/theme/assets",
+					"ClineMM: apps/cli/src/tui/themes.ts defines user-selectable TUI themes - adaptive (terminal background), dark/light and named themes with their own accent/diff/syntax palettes - derived from apps/cli/src/tui/palette.ts; the VS Code webview does NOT implement its own theme engine: apps/vscode/webview-ui/src/theme.css maps design tokens onto --vscode-* host variables (87 references) so the webview inherits the IDE theme",
+					"Distinction: both implement selectable TUI themes; ClineMM IDE surface relies on host theme inheritance (not a bundled theme engine), OpenCode theme package additionally feeds its desktop/web wasm renderer. Overall persisted theme count is qualified by static source only"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/themes.mdx",
+							"path": "packages/theme/src/tui/index.ts",
 							"objectType": "blob",
-							"objectId": "5c7dbaae75d1d88d85434f9cabfe661f543edf6e",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "16bc42d42a5aa235a51deb5bfb5be25b7475b24a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/theme",
-							"objectType": "tree",
-							"objectId": "ddc15528673fd328aeec648ca8d6a4a9b11df3e3",
-							"kind": "STRUCTURAL"
+							"path": "packages/theme/src/tui/select.ts",
+							"objectType": "blob",
+							"objectId": "8cc3b3a6f21b798e73e0c09416f0d0c1fb6c314e",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/tui/src/config/index.tsx",
+							"objectType": "blob",
+							"objectId": "546462f3ee63286fd265307420d1c4ad888213e2",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/tui/src/theme/index.ts",
+							"objectType": "blob",
+							"objectId": "3c0e249056e6e0aec824120d03978c42f3378dc1",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/tui/src/theme/assets/dracula.json",
+							"objectType": "blob",
+							"objectId": "0e493194a512939e6912bc94d8cc19128810ef57",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/ui",
-							"objectType": "tree",
-							"objectId": "793206530f924ea0bc508bd2e62e8d5823b2bfb4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/themes.ts",
+							"objectType": "blob",
+							"objectId": "3b20c981db989be1dd945e94cf0bb3001020b899",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/palette.ts",
+							"objectType": "blob",
+							"objectId": "daa2f66c63fdc31a3a2dafd2a7e49f275d573119",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/webview-ui/src/theme.css",
+							"objectType": "blob",
+							"objectId": "b1a5610fd425108cf073ec0666a42d996185428c",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_THEMES_SELECTABLE_TUI_THEMES_BOTH_VSCODE_WEBVIEW_INHERITS_HOST_THEME",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: select a named theme in the TUI, restart and confirm the selection persists and the rendered palette follows it.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6352,49 +6847,78 @@
 			"domain": "UX",
 			"label": "Notifications",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator who must notice a harness event while the window is not focused",
+				"precondition": "the desktop/host supports native notification delivery and the event kind is enabled",
+				"action": "the harness posts an OS-native notification for a completion/permission/question/failure event with optional action buttons; the operator clicks or answers it",
+				"observableResult": "an OS notification appears only for eligible events while unfocused; a click routes to the originating session; inline actions answer the request; disabled kinds post nothing",
+				"failureAuthority": "the notification platform/host; unavailable notification platforms are safe no-ops",
+				"commonDimensions": [
+					"both define eligibility/attention conditions for surfacing harness events to an operator (ClineMM background-completion authority is owned by C3 cm.background.elm and is linked, not recounted)"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/notifications posts system notifications (Notification Center on macOS, toasts on Windows, org.freedesktop.Notifications on Linux, browser Notification API on wasm32) via rune_notify: agent-finished (off by default), permission asked (on), question/MCP input (on), run failed (off); NotificationPrefs per window, only while the window is unfocused, max 40 in system list; actions.rs builds inline choice/answer buttons (Ask/Choice, Windows max 5 buttons) and resolves click routing to the window/session (preferred_window_for_session, route_session for child requests)",
+					"ClineMM: the BackgroundNotifyCoordinator (apps/vscode/src/sdk/background-notify-coordinator.ts) owns notification admission/settlement authority and dispatches an IN-SESSION continuation wake prompt (enqueueTerminalWake -> formatTerminalWakePrompt) rather than an OS notification; a bounded search of apps/vscode/src, apps/cli/src and apps/cline-hub/src found only command/diagnostic/confirmation uses of show*Message (e.g. SdkController viewLatestCheckpointChanges/deleteAllTaskHistory, extension.ts diagnostic commands) and no operator-visible native completion notification delivery. VS Code host notifications exist as host capability but are not wired for completion delivery in this perimeter",
+					"Distinction: OpenCode delivers actionable OS-native notifications; ClineMM has completion authority plus in-session wake, but native delivery/presentation was not located. Notifications must not be implied by settlement or notification readiness (C3 owned)",
+					"Delegation note: no OS/IDE notification capability is counted as a bundled ClineMM capability here; a future adoption would wrap a host/platform notification API, owner = ClineMM extension/CLI host adapter"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/notifications",
-							"objectType": "tree",
-							"objectId": "49828748fae76f814f152bd7283b9b08a1864b15",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/notifications/src/lib.rs",
+							"objectType": "blob",
+							"objectId": "69dbfcd95ebb196e9d71cb8a7e011d8d21724a86",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/notifications/src/actions.rs",
+							"objectType": "blob",
+							"objectId": "ffeddbf92c44ea8df6ab0812f21e16440ba60896",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/notifications/src/host.rs",
+							"objectType": "blob",
+							"objectId": "30293011811752f29fb9fed501d85a599576c7b9",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
-							"kind": "STRUCTURAL"
+							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": null
+					"negativeSearchScope": "clinemm-current 20a7e051: apps/vscode/src, apps/cli/src, apps/cline-hub/src searched for operator-visible native completion notification delivery. Commands (exit 0): git grep -nE \"show(Information|Warning|ErrorMessage)\" -- apps/vscode/src apps/cli/src --include=*.ts (94 non-test hits, all command/diagnostic/confirmation messages, e.g. extension.ts L1510+ diagnostic commands, dev/commands/tasks.ts, SdkController viewLatestCheckpointChanges/deleteAllTaskHistory); git grep -nE \"consumeTerminal|enqueueTerminalWake\" -- apps/vscode/src (coordinator wake dispatch, in-session prompt). Result: no OS/native notification delivery for background completion located; the VS Code window.notification capability is host-owned and not counted as bundled. Zero-match caveat: none of these searches returned zero hits; absence is scoped to native notification DELIVERY, not to notification authority (C3)."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADOPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_NOTIFICATIONS_OPENCODE_OS_NATIVE_ACTIONABLE_NO_CLINEMM_NATIVE_COMPLETION_DELIVERY_LOCATED",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: with the app window unfocused, a background completion/approval request must raise an OS-visible notification whose click opens the right session; an enabled/disabled preference must gate it.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6403,49 +6927,112 @@
 			"domain": "UX",
 			"label": "Voice dictation",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator speaking input into the composer instead of typing",
+				"precondition": "the surface provides a dictation affordance and a transcription engine is available",
+				"action": "the operator starts/stops recording via mic button or shortcut; audio is transcribed and the text is inserted into the composer or ingress and optionally submitted",
+				"observableResult": "transcribed words appear in the composer (with live preview where supported), can be cancelled, and are submitted only on the operator submit action",
+				"failureAuthority": "the dictation host and transcription provider; missing permissions/engine fail explicitly and no microphone opens when unavailable",
+				"commonDimensions": [
+					"both have an audio transcription utility in the codebase (ClineMM sdk/packages/llms transcription.ts)"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/dictation implements composer dictation through Hex: mic in the composer toolbar or Shift+Cmd+M (hold = push-to-talk until release, Esc discards), on-device/Hex transcription streamed into the composer (machine.rs/view.rs), delivery.rs inserts words into the target editor request or the composer and sends only when recording ended via Send/Return (SubmitKind); DictationTarget distinguishes request editors from the composer",
+					"ClineMM: sdk/packages/llms/src/transcription.ts provides transcription functions (resolveAudioTranscriptionRoute, createStreamingAudioTranscriptionSession, transcribeAudio incl. ElevenLabs route) exported from sdk/packages/llms/src/index.ts; the hub webview ships an unattached ai-elements speech-input component (apps/cline-hub/src/webview/src/components/ai-elements/speech-input.tsx, Web Speech API + MediaRecorder fallback with onAudioRecorded) but a bounded search of apps/cline-hub/src/webview/src found no importer outside ai-elements, and no dictation/mic wiring exists in the VS Code webview composer (ChatView.tsx) or CLI TUI",
+					"Distinction: a transcription utility without microphone/composer invocation is NOT available dictation (per C7 contract); ClineMM has the engine pieces but no wired operator dictation initiation in declared surfaces. Intent ADAPT: reuse the existing transcription utility behind a composer affordance rather than building a new engine"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/dictation",
-							"objectType": "tree",
-							"objectId": "8ab4eea471ea48a6a1995dba7d6ce98dbf9d7e57",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/dictation/src/lib.rs",
+							"objectType": "blob",
+							"objectId": "d5a2eee55f2e0d4b6e0ca0192edccad218f8e66d",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/dictation/src/machine.rs",
+							"objectType": "blob",
+							"objectId": "767b675c7a88441456c991255e28def1dfd7f0ed",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/dictation/src/delivery.rs",
+							"objectType": "blob",
+							"objectId": "c355d6cfc6254547f884ed66eb84fe2b40d1a384",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/dictation/src/view.rs",
+							"objectType": "blob",
+							"objectId": "93eeb579f3f88f228d37b49ba617cfd6c0f9f216",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/dictation/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "fc791c82057f7cdc60a8a1494a6fc9e5e47a4792",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "sdk/packages/llms/src/transcription.ts",
 							"objectType": "blob",
 							"objectId": "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/index.ts",
+							"objectType": "blob",
+							"objectId": "c4048d0936e49b34d15fe47a769638ecc1258d81",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cline-hub/src/webview/src/components/ai-elements/speech-input.tsx",
+							"objectType": "blob",
+							"objectId": "b9ee55599c5c67c6b698dd012ae700edf2946732",
+							"kind": "COMPONENT_UNWIRED"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
+							"objectType": "blob",
+							"objectId": "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": null
+					"negativeSearchScope": "clinemm-current 20a7e051: operator dictation wiring searched. Commands (exit 0): git grep -nEi \"transcrib|dictat|microphone|voice\" -- apps/vscode/webview-ui/src apps/cli/src/tui apps/cline-hub/src --include=*.ts --include=*.tsx (matches only cline-hub ai-elements mic-selector/speech-input/voice-selector components); git grep -nE \"SpeechInput|speech-input|MicSelector\" -- apps/cline-hub/src/webview/src (zero non-ai-elements importers). Result: no microphone/composer dictation initiation located outside the unattached ai-elements component; transcription.ts utility present. Absence is scoped to wired operator dictation, not to transcription capability."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADAPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_DICTATION_OPENCODE_COMPOSER_MIC_HEX_TRANSCRIPTION_NO_CLINEMM_WIRED_OPERATOR_DICTATION",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: start dictation from the composer, speak a short phrase, stop, and confirm the transcript is inserted into the composer and sent only on submit.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6454,49 +7041,119 @@
 			"domain": "UX",
 			"label": "Native review and annotations",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator reviewing changes produced by the agent",
+				"precondition": "a session has produced file changes or a checkpoint exists",
+				"action": "the operator opens the review/diff surface, selects files, inspects changes, optionally annotates, and accepts/rejects where supported",
+				"observableResult": "changed files and their diffs are shown and linked to actual changes; approval or rejection has an explicit effect; persistent annotations appear where implemented",
+				"failureAuthority": "the review surface and the edit-approval authority (C5 tool.edit); a failed diff fetch or rejected edit is explicit",
+				"commonDimensions": [
+					"both present agent-produced file changes as diffs the operator can inspect per file, distinct from plain chat text"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/review implements a dedicated per-session Review surface: engine.rs fetches diffs/VCS, applies debounced invalidation on events (filesystem.changed, session.execution.succeeded, session.step.ended, session.revert.committed), expand/fold and unified/split diff mode (set_diff_mode), folders.rs groups files, session/mod.rs holds SessionReview state, chrome.rs draws the surface; mobile/mod.rs + flat.rs attach line notes (opencode_code_view::notes::LineNotes) to open inline diffs - annotations are scoped to the mobile/narrow path",
+					"ClineMM: review is chat-local plus host diff: apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx renders inline diffs in chat rows; SdkController.viewLatestCheckpointChanges opens a multi-file diff of all changes since the last message via HostProvider.diff.openMultiFileDiff (or reports no checkpoint/no changes); extension.ts registers DIFF_VIEW_URI_SCHEME/EDIT_PREVIEW_URI_SCHEME content providers (VscodeDiffContentProvider.ts) so diffs render in the VS Code host diff editor. Edit approval/rejection authority is C5 tool.edit (linked, not recounted)",
+					"Distinction: OpenCode desktop owns a persistent review workflow surface (file tree, layout modes, annotations on mobile, event-driven refresh); ClineMM relies on inline chat diff rows plus host diff facilities and edit approval - a persistent review workflow with annotations is not located in ClineMM"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/review",
-							"objectType": "tree",
-							"objectId": "8dbb99d0c3077b8d05b1bf7a54f319b773ccfa16",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/review/src/engine.rs",
+							"objectType": "blob",
+							"objectId": "09accf26642323c0d76fa15b75c052d16636c700",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/review/src/session/mod.rs",
+							"objectType": "blob",
+							"objectId": "3247925f436a015ffc725edf688c8498f7904cff",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/review/src/chrome.rs",
+							"objectType": "blob",
+							"objectId": "6ce91a808014212c9271aac81883a25d1c57d484",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/review/src/mobile/mod.rs",
+							"objectType": "blob",
+							"objectId": "681914323219c1625657b44f3747358d3f6fa654",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/review/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "402d11cd068a530d332a8303f8d4d61111501462",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode/webview-ui/src",
-							"objectType": "tree",
-							"objectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx",
+							"objectType": "blob",
+							"objectId": "5f8f28abbafebaccc891096e969aa847b01256b4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
+							"objectType": "blob",
+							"objectId": "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/extension.ts",
+							"objectType": "blob",
+							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts",
+							"objectType": "blob",
+							"objectId": "be776f8989e4c28c7c713ae66f0329ee0ec67cd5",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_REVIEW_OPENCODE_DESKTOP_REVIEW_SURFACE_VS_CLINEMM_INLINE_DIFF_AND_HOST_MULTI_FILE_DIFF",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: make an agent edit, open the review surface and confirm the changed file/diff matches the workspace change and that accept/reject semantics are explicit.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6505,49 +7162,119 @@
 			"domain": "UX",
 			"label": "Integrated terminal surface",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator using a visible terminal to watch or interact with a process",
+				"precondition": "the surface can create or attach to a terminal session",
+				"action": "the operator opens the terminal, observes streaming output and sends input/keystrokes to the running process",
+				"observableResult": "a user-visible terminal renders the process output and accepts interactive input, owned by a defined session/process manager",
+				"failureAuthority": "the terminal owner (built-in terminal engine or host terminal API); unsupported hosts refuse or clamp the mode explicitly",
+				"commonDimensions": [
+					"both give the operator a visible terminal that streams command output and accepts input, distinct from headless shell tool execution"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/terminal-surface is a built-in terminal surface for the desktop/wasm client: grid rendering (grid/* paint, rows, cells, pointer, selection), input.rs key/pointer encoding, find.rs search, osc8 links, persist/ restore, idle_detach detach/reattach, streams.rs and menu.rs, with shell integrations bash.sh/pwsh.ps1 - the terminal is owned by the desktop app",
+					"ClineMM: no built-in terminal UI located; the VS Code host terminal is the operator surface: apps/vscode/src/sdk/vscode-terminal-execution-mode.ts defines vscodeTerminal vs backgroundExec and clamps to backgroundExec when the host is standalone (getEffectiveTerminalExecutionMode); executeCommandInTerminal.ts calls vscode.window.createTerminal, VscodeTerminalManager.ts creates/owns terminals via TerminalRegistry, openTerminalPanel.ts focuses workbench.action.terminal.focus. TUI/webview show terminal telemetry/report rows, not a terminal emulator",
+					"Distinction: OpenCode owns a built-in terminal surface (desktop); ClineMM delegates terminal ownership to the IDE host terminal and clamps execution mode when no host terminal exists. Command execution mode and shell tools are C5 mechanisms (linked)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/terminal-surface",
-							"objectType": "tree",
-							"objectId": "29d046977e39508686e3ae639d6062ae1a6f2e7b",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/terminal-surface/src/lib.rs",
+							"objectType": "blob",
+							"objectId": "ff948830b57604baa5e7979fe26e73bfcf0e452c",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/terminal-surface/src/grid/mod.rs",
+							"objectType": "blob",
+							"objectId": "e7b81f21f626c9d65df45a0d476cd65737c4aa0a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/terminal-surface/src/input.rs",
+							"objectType": "blob",
+							"objectId": "c5fe892efe70afa612da10ac5238d4ccf7e7fea4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/terminal-surface/src/persist/mod.rs",
+							"objectType": "blob",
+							"objectId": "5cf744925d2199e028c8a0e99717601776780505",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/terminal-surface/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "6969cc8f41ebf5a78de21b37861e1f8d1236e1c1",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/vscode-terminal-execution-mode.ts",
 							"objectType": "blob",
 							"objectId": "9c7cb4c49fbac419ba1ab51983d31493551b085b",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts",
+							"objectType": "blob",
+							"objectId": "e6b4a2b56fbb34ecdd2df2db538f73674397e9e4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts",
+							"objectType": "blob",
+							"objectId": "eda39fdeb64f4682c7fd9aff20ed566b748f05d4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts",
+							"objectType": "blob",
+							"objectId": "dd008c3392a22304a5c2dca4421de871fcd8adf4",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/package.json",
+							"objectType": "blob",
+							"objectId": "7d5af2685a6e6d82740f974d6992a228d531b517",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_TERMINAL_OPENCODE_BUILTIN_TERMINAL_SURFACE_VS_CLINEMM_VSCODE_HOST_TERMINAL",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: run a command in the terminal surface, interact with the process, and confirm the operator sees streamed output and can type into the same process.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6556,41 +7283,112 @@
 			"domain": "UX",
 			"label": "Inbox for pending interactions",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator with pending prompts/interactions queued while a session is busy",
+				"precondition": "a session is running and the surface accepts queued follow-up prompts",
+				"action": "the operator views the pending collection, edits/reorders/steers or removes an item, and observes acknowledgement/clearing",
+				"observableResult": "pending items are visible with counts, associated to the session, and their acknowledgement/clearing follows delivery or explicit removal",
+				"failureAuthority": "the queue/outbox owner and the session admission authority (C3 session.admission); failed delivery is surfaced rather than silently dropped",
+				"commonDimensions": [
+					"both expose a session-local pending prompt queue strip above the composer with edit/steer semantics, distinct from durable backend backlog (C3 session.admission)"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/inbox implements the session prompt queue strip and durable prompt outbox: queue/machine/mod.rs models active/pending attempts, edit-in-composer, drag reorder and steer operations against inbox revisions; queue/view/mod.rs renders the strip; send_failed/* is a durable outbox (journaled prompts, backoff pump, delivery receipts) reconciling unconfirmed sends",
+					"ClineMM: apps/cli/src/tui/components/queued-prompts.tsx renders the pending prompt strip with inline edit and selection (hooks/use-queued-prompts.ts maps pending-prompt events to items); the VS Code webview displays queued prompt count/banner in ChatView.tsx (queuedPrompts.length, footer queue banner) with SdkController exposing readQueuedPromptCount; the durable run queue/backlog belongs to C3 (hub-run-queue)",
+					"Distinction: both are session-local pending-prompt collections; OpenCode adds a durable send-failed outbox with receipt reconciliation; neither side shows an aggregated cross-session actionable inbox in the compared perimeter (C3 owns backlog semantics)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/inbox",
-							"objectType": "tree",
-							"objectId": "8fb420af1a3c8746875c11138d7ce13e1ba17305",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/inbox/src/lib.rs",
+							"objectType": "blob",
+							"objectId": "18ed131f7dc3daee1efb6a26015b7284b17ab1c4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/inbox/src/queue/machine/mod.rs",
+							"objectType": "blob",
+							"objectId": "6b6ae7f177e4756c89960eec0e6be4610b2ac834",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/inbox/src/queue/view/mod.rs",
+							"objectType": "blob",
+							"objectId": "a1388b89cae344cf1a521deac4111f8778df6b50",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/inbox/src/send_failed/mod.rs",
+							"objectType": "blob",
+							"objectId": "c6e917d12d49c4ba14aceaaeafc0e421fb998abb",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/inbox/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "8d9038b672ab2121cbd8daa72ff18768882384c5",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/components/queued-prompts.tsx",
+							"objectType": "blob",
+							"objectId": "73080f1d99ed852447d98c9e199455ce66511d97",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/hooks/use-queued-prompts.ts",
+							"objectType": "blob",
+							"objectId": "3d3fc67df79d21d792841ea5dd73b12f413d8e4f",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
+							"objectType": "blob",
+							"objectId": "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "REGISTRATION"
+						}
+					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_INBOX_SESSION_PROMPT_QUEUE_BOTH_SIDES_OPENCODE_OUTBOX_RECONCILIATION_VS_CLINEMM_TUI_QUEUE_STRIP",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: submit two prompts while a run is active, confirm both are queued and visible, edit or reorder one, and confirm delivery order and acknowledgement after the run completes.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6599,49 +7397,91 @@
 			"domain": "UX",
 			"label": "Project and workspace switching",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator switching between projects/workspaces and their sessions",
+				"precondition": "multiple workspaces or servers exist and the surface offers a picker",
+				"action": "the operator opens the workspace picker, selects/imports a project, and continues in that context",
+				"observableResult": "the picker lists projects/workspaces with path and session association, marks the current context and restores the last selection",
+				"failureAuthority": "the picker and its workspace registry; an unavailable or invalid path fails explicitly",
+				"commonDimensions": [
+					"a workspace/project context must exist and be selectable by the operator in both harnesses (ClineMM via host workspace or CLI cwd)"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/projects implements Home across servers: ServerView/Home state (home.rs) lists each server health and its used projects most-recently-active first, tracks selection (layout.home.selection, server.hidden, home.servers.collapsed persisted), project add flow (project.add -> project.added) and a Projects/History browser modal; remote_picker/* browses remote paths; worktree listing participates in project context",
+					"ClineMM: no in-product project/workspace picker located: the VS Code surface delegates workspace switching to the host IDE (extension uses vscode.workspace.workspaceFolders[0], L1094), the CLI accepts -c, --cwd <path> (program.ts L38, applied L222) and the TUI status bar shows the current workspaceName/branch, but neither restores a recent-project list with session association. Worktree creation is a separate mechanism (workspace.worktree, linked)",
+					"Delegation note: VS Code host folder switching is host-owned and NOT counted as a bundled ClineMM picker; the CLI cwd option is a path flag, not a picker. Intent ADOPT: a recent project/session picker in CLI/TUI/hub is the adoption candidate"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/projects",
-							"objectType": "tree",
-							"objectId": "971ab2b7cc3811adfd96e3f9448671893e12615a",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/projects/src/home.rs",
+							"objectType": "blob",
+							"objectId": "3810481ef3434aa7a4d9e4941937d0fd7259c96a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/projects/src/remote_picker/view.rs",
+							"objectType": "blob",
+							"objectId": "bf75b4dd3e67aef8fbeb03a19c17d39d7d0f0433",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/projects/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "ae3ad7f6bee6cd5c13ea2f5b7c38df31aa387875",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode",
-							"objectType": "tree",
-							"objectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/commands/program.ts",
+							"objectType": "blob",
+							"objectId": "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/components/status-bar.tsx",
+							"objectType": "blob",
+							"objectId": "0fd86d7ca1dd7a57d949b33a0051512804c87004",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/tui/root.tsx",
+							"objectType": "blob",
+							"objectId": "43fbfef5aae15dafd4a6a7a58c45aeca18aad72a",
+							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": null
+					"negativeSearchScope": "clinemm-current 20a7e051: apps/vscode, apps/cli, apps/cline-hub, sdk searched for an in-product project/workspace picker with recent-list/restoration: git grep -nEi \"recentProjects|projectPicker|workspacePicker|WorkspaceSelect|switchProject|projectList\" over apps/vscode apps/cli apps/cline-hub sdk (--include=*.ts,*.tsx, tests excluded) returned no matches (exit 1 = zero matches, not an error); a broader git grep -nEi \"workspace|folder\" over apps/cli/src/tui found only status-bar workspaceName/checkpoint-restore/fork references and no picker. The only workspace-selection UI in the repo lives in apps/examples/desktop-app (example app), not in the core surfaces. VS Code host folder switcher and CLI --cwd are delegation/path flags, not a bundled picker."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADOPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_WORKSPACE_PICKER_OPENCODE_PROJECT_HOME_VS_CLINEMM_HOST_WORKSPACE_AND_CLI_CWD",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: switch between two recent projects/workspaces from the picker and confirm the selected path and its sessions restore for the new context.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6650,49 +7490,98 @@
 			"domain": "UX",
 			"label": "Client auto-update",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or automated startup maintaining the harness installation",
+				"precondition": "the distribution channel exposes an update source and the install mode permits updating",
+				"action": "the harness checks for a newer build (manually or at startup/background), reports availability and, if approved/configured, downloads and installs it with defined restart behaviour",
+				"observableResult": "an update check reports available/current state; install/download is either performed by an owned updater or explicitly delegated to a package manager/marketplace; restart/install-on-quit behaviour is explicit where implemented",
+				"failureAuthority": "the updater or delegated package manager/marketplace; failures are reported and never silently install",
+				"commonDimensions": [
+					"both provide an explicit update check/reporting path for their CLI/desktop distributions and an install path that is owned or explicitly delegated"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/desktop/features/updater owns the desktop update lifecycle: BuildInfo channel/version/commit, auto_check_enabled and install_on_quit_enabled preferences, check_with/install_with/state_view requests, transport.rs feed requests, apply.rs out-of-process --apply-update (plus Linux --install-linux/--uninstall-linux), windows.rs installer coordination, suppressed state - the app downloads and applies artifacts from its channel feed",
+					"ClineMM: apps/cli/src/commands/update.ts implements a manual `update` command: detects package manager (npm/pnpm/yarn/bun), resolves the npm registry dist-tag version, builds the package-manager install command (with minimum-release-age bypass where needed) and reports; autoUpdateOnStartup() runs a non-blocking startup check (main.ts L154, update command dispatch L644/L700). The VS Code extension update channel is marketplace-owned (host) and not counted as a bundled updater",
+					"Distinction: OpenCode desktop owns artifact download/apply/channel logic; ClineMM CLI delegates installation to the operator package manager after a registry version check, and the IDE extension is updated by the marketplace. No update execution, release availability or trust-effectiveness claim"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/desktop/features/updater",
-							"objectType": "tree",
-							"objectId": "f4a21f54006ae5d84b64498b7dd3a52ff87a967f",
-							"kind": "STRUCTURAL"
+							"path": "packages/desktop/features/updater/src/lib.rs",
+							"objectType": "blob",
+							"objectId": "a62d51fb564e8f284f0e9910f3e5c07f2d97d233",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/updater/src/apply.rs",
+							"objectType": "blob",
+							"objectId": "bef4bdeb926087e018b0c45ab4e7f2f77c147294",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/updater/src/transport.rs",
+							"objectType": "blob",
+							"objectId": "a08348c568f76480cd35c7f658519167c0d1e0dd",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/updater/src/requests.rs",
+							"objectType": "blob",
+							"objectId": "5ac9143195a3b8bc6c11acff9a075603a7b743f5",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/updater/Cargo.toml",
+							"objectType": "blob",
+							"objectId": "50b1d3fcd51b181c4466e6d9750b45d7ee38989b",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/cli/src/commands/update.ts",
 							"objectType": "blob",
 							"objectId": "35aef9da8153fe98ec4a1a63095a9a687331179d",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/main.ts",
+							"objectType": "blob",
+							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C7_UPDATES_OPENCODE_DESKTOP_UPDATER_VS_CLINEMM_CLI_PACKAGE_MANAGER_UPDATE_AND_MARKETPLACE_EXTENSION",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: trigger a manual update check and confirm it reports current/available channel state without installing; confirm an install path is explicit and restart behaviour is stated.",
 				"origin": "opencode-first"
 			}
 		},

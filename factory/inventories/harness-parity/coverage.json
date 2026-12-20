@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"document": "CHP-01 coverage rows",
-	"act_id": "ACT-CLINEMM-CHP-02-C6",
+	"act_id": "ACT-CLINEMM-CHP-02-C7",
 	"observed_date": "2026-12-20",
 	"note": "One row per CHP-01 coverage domain per repository. status is EXAMINED (leaves accounted for by explicit rules AND the domain's candidate anchors recorded), PARTIAL (accounted, named sub-surface deferred to CHP-02), or PENDING (explicitly not examined, reason in note). Leaf accounting completeness is recorded separately per snapshot in source-inventory.json and never implies content-level or contract-level examination.",
 	"rows": [
@@ -38,14 +38,14 @@
 			"domain": "CLI commands/options, TUI routes/actions, desktop/mobile/web/IDE entrypoints and surfaces",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "apps/cli (CLI + TUI), apps/vscode (extension + webview-ui), apps/cline-hub and apps/examples leaf-accounted. Rendered-action enumeration is CHP-02 work. || CHP-02: deferred. Deferred: CLI commands/options, TUI routes/actions, IDE/desktop/web entrypoints."
+			"note": "apps/cli (CLI + TUI), apps/vscode (extension + webview-ui), apps/cline-hub and apps/examples leaf-accounted. Rendered-action enumeration is CHP-02 work. || CHP-02: deferred. Deferred: CLI commands/options, TUI routes/actions, IDE/desktop/web entrypoints. || CHP-02-C7: 16-row interface/UX cohort (surface.cli,tui,desktop,web,sdk,api,acp,ide; ux.themes,notifications,dictation,review,terminal,inbox,workspace.picker,updates) compared at the pins; delegation/limits in .factory/evidence/ACT-CLINEMM-CHP-02-C7/."
 		},
 		{
 			"id": "surfaces.opencode",
 			"domain": "CLI commands/options, TUI routes/actions, desktop/mobile/web/IDE entrypoints and surfaces",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/cli, cli-rs, tui, desktop, ui, nav-menus, theme and sdks/vscode leaf-accounted. || CHP-02: deferred. Deferred: CLI/TUI/desktop/web navigation surfaces."
+			"note": "packages/cli, cli-rs, tui, desktop, ui, nav-menus, theme and sdks/vscode leaf-accounted. || CHP-02: deferred. Deferred: CLI/TUI/desktop/web navigation surfaces. || CHP-02-C7: same 16-row interface/UX cohort compared; desktop/web/theme/notifications/dictation/review/terminal/inbox/projects/updater anchors on surface.* and ux.* rows."
 		},
 		{
 			"id": "registration.clinemm",
@@ -136,14 +136,14 @@
 			"domain": "hosted/closed-service interfaces, deployment, distribution, platform conditionals, feature flags",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "apps/cline-hub (service interface), config/, .github/workflows and patches/ leaf-accounted. Feature-flag defaults are NOT extracted: feature-gate-observations.json is intentionally absent, so every gate default is absent or UNKNOWN. || CHP-02: deferred. Deferred: feature-flag defaults (feature-gate-observations absent; all gates UNKNOWN), deployment/distribution."
+			"note": "apps/cline-hub (service interface), config/, .github/workflows and patches/ leaf-accounted. Feature-flag defaults are NOT extracted: feature-gate-observations.json is intentionally absent, so every gate default is absent or UNKNOWN. || CHP-02: deferred. Deferred: feature-flag defaults (feature-gate-observations absent; all gates UNKNOWN), deployment/distribution. || CHP-02-C7: ux.updates compared (CLI package-manager update vs OpenCode desktop updater); marketplace-owned extension update not counted as bundled."
 		},
 		{
 			"id": "distribution.opencode",
 			"domain": "hosted/closed-service interfaces, deployment, distribution, platform conditionals, feature flags",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "services/update, services/data, services/files, nix/ and .github/release leaf-accounted. Hosted services are NOT qualified: static inference never proves hosted-service behaviour. || CHP-02: deferred. Hosted services remain NOT qualified (static inference only)."
+			"note": "services/update, services/data, services/files, nix/ and .github/release leaf-accounted. Hosted services are NOT qualified: static inference never proves hosted-service behaviour. || CHP-02: deferred. Hosted services remain NOT qualified (static inference only). || CHP-02-C7: ux.updates compared (desktop updater channel/apply) and surface.web self-hosted serving; no hosted availability claim."
 		},
 		{
 			"id": "nonproduct.clinemm",
