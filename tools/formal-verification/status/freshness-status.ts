@@ -517,21 +517,30 @@ function validateKernelScopeResults(
 		const composition = asObj(ex["composition"]);
 		if (composition === null) {
 			reasons.push({ code: "COMPOSITION_RESULT_MISSING", detail: scope });
-		} else if (composition.qualified === true) {
-			// composition settled
-		} else if (
-			composition.skipped === true &&
-			typeof composition.reason === "string" &&
-			composition.reason.startsWith("SCOPED_")
-		) {
-			// Explicit, self-declared scoped exclusion: NOT inferred as qualified.
-			exclusions.push(`FINAL_COMPOSED_QUALIFICATION:composition:${composition.reason.slice(0, 160)}`);
-		} else {
-			reasons.push({
-				code: "COMPOSITION_NOT_QUALIFIED",
-				detail: String(composition.reason ?? "skipped"),
-			});
+		} else if (composition.qualified === false || composition.skipped === true) {
+			// A refused/skipped composition is only accepted when the receipt ITSELF
+			// declares it excluded by its scoped selection (`SCOPED_*` reason).
+			if (
+				composition.skipped === true &&
+				typeof composition.reason === "string" &&
+				composition.reason.startsWith("SCOPED_")
+			) {
+				// Explicit, self-declared scoped exclusion: NOT inferred as qualified.
+				exclusions.push(
+					`FINAL_COMPOSED_QUALIFICATION:composition:${composition.reason.slice(0, 160)}`,
+				);
+			} else {
+				reasons.push({
+					code: "COMPOSITION_NOT_QUALIFIED",
+					detail: String(composition.reason ?? "skipped"),
+				});
+			}
+		} else if (Object.keys(composition).length === 0) {
+			// An empty composition object establishes nothing.
+			reasons.push({ code: "COMPOSITION_RESULT_MISSING", detail: scope });
 		}
+		// Otherwise: composition ACTUALLY settled (legacy receipts carry no explicit
+		// `qualified` flag; their composition object is the settled result).
 	}
 }
 
