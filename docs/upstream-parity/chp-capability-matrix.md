@@ -58,7 +58,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `tool.read` | Tools | File/directory read | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `tool.glob` | Tools | File glob | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `tool.grep` | Tools | Content search | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.edit` | Tools | File edit | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (2 anchors) | UNQUALIFIED | UNREVIEWED |
+| `tool.edit` | Tools | File edit | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `tool.write` | Tools | File write | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `tool.patch` | Tools | Patch application | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `tool.shell` | Tools | Shell command execution | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
@@ -96,23 +96,24 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `ux.inbox` | UX | Inbox for pending interactions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
 | `ux.workspace.picker` | UX | Project and workspace switching | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `ux.updates` | UX | Client auto-update | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `cm.completion.elm` | Verification | Mandatory Elm completion decision on selected VS Code path | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
-| `cm.verification.twl` | Verification | Task work-ledger with host-owned qualification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
-| `cm.verification.formal` | Verification | Dafny models and executable correspondence/adversarial packaging gate | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
+| `cm.completion.elm` | Verification | Mandatory Elm completion decision on selected VS Code path | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (7 anchors) | CLINEMM_ONLY | KEEP |
+| `cm.verification.twl` | Verification | Task work-ledger with host-owned qualification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `cm.verification.formal` | Verification | Dafny models and executable correspondence/adversarial packaging gate | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.approval.revision` | Authority | Revision-bound tool approval identity | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
-| `cm.admission.durable` | Lifecycle | Durable job lifecycle persistence boundary | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `cm.admission.durable` | Lifecycle | Durable job lifecycle persistence boundary | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.background.elm` | Authority | Elm-backed background notification consumption | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `cm.continuation.cardinality` | Lifecycle | Continuation-cardinality authority | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `cm.continuation.cardinality` | Lifecycle | Continuation-cardinality authority | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.sandbox` | Authority | Host sandbox selection and macOS Seatbelt boundary | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.capture.provider` | Observability | Provider-request capture and summary export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.capture.incident` | Observability | Incident capture and export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `cm.qualification.cq` | Verification | Continuous qualification substrate | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | CLINEMM_ONLY | KEEP |
-| `cm.sdk.freshness` | Verification | SDK artifact freshness verification | UNKNOWN / STRUCTURAL (0 anchors) | UNKNOWN / STRUCTURAL (0 anchors) | UNQUALIFIED | DEFER |
+| `cm.qualification.cq` | Verification | Continuous qualification substrate | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `cm.sdk.freshness` | Verification | SDK artifact freshness verification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.policy.shadow` | Context | HEP compaction policy observation / shadow | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.semantic.navigation` | Tools | Editor-backed semantic navigation | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.instructions.provenance` | Authority | Instruction provenance binding | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.resource.admission` | Authority | Resource admission control | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
-| `cm.verification.baseline` | Verification | Baseline-relative verification of pre-existing failures | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
+| `cm.verification.baseline` | Verification | Baseline-relative qualification decision relation (pure) and typed relative receipt representation | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | CODE_PRESENT_UNREACHABLE / STATIC_PRODUCTION_PATH (5 anchors) | UNQUALIFIED | KEEP |
+| `cm.verification.verifiedexecution` | Verification | Verified Execution: host-verifiable engineering qualification requirement | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (6 anchors) | CLINEMM_ONLY | KEEP |
 
 ## Anchor index
 
@@ -357,9 +358,9 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `context.compaction.objective`
 
 - OpenCode: opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, ACTIVATION); opencode-v2.6.6:packages/core/src/session/compaction-background.ts (blob 511d58d91809, CONSUMER); opencode-v2.6.6:packages/core/src/session/context.ts (blob 97e16f908155, ACTIVATION)
-- ClineMM: clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts (blob ea2c7bcf1b60, ACTIVATION); clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts (blob 816d96449b33, CONSUMER); clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts (blob 76424291510c, POLICY_DECISION); clinemm-current:tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy (blob b647e1d5a60b, FORMAL_MODEL)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts (blob ea2c7bcf1b60, ACTIVATION); clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts (blob 816d96449b33, CONSUMER); clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts (blob 76424291510c, STRUCTURAL); clinemm-current:tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy (blob b647e1d5a60b, FORMAL_MODEL)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE
+- Disposition: CHP02C2_COMPACTION_SHADOW_OBSERVATIONAL_CONSUMER_FACT_AVAILABILITY_UNKNOWN
 
 ### `context.media`
 
@@ -398,10 +399,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `tool.edit`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/tool/plugin/edit.ts (blob 390acaeef506, CONSUMER); opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts (blob 963b691b2d50, CONSUMER)
-- ClineMM: clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts (blob c4655719aa27, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts (blob fe8b9a58dcd7, CONSUMER)
-- Contract normalized: NO
-- Disposition: CHP02C1_UNRESOLVED_REOPEN_REVISION_SAFE_EDITING
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, ACTIVATION); opencode-v2.6.6:packages/core/src/tool/plugin/edit.ts (blob 390acaeef506, CONSUMER); opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts (blob 963b691b2d50, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, ACTIVATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts (blob 53f60ff57342, CONSUMER); clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts (blob 98019985d29d, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts (blob c4655719aa27, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts (blob fe8b9a58dcd7, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C2_COMPARED_EDIT_REVISION_CONTRACT_EXACT_MATCH_VS_OPTIONAL_REVISION_GUARD
 
 ### `tool.write`
 
@@ -665,23 +666,23 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `cm.completion.elm`
 
 - OpenCode: opencode-v2.6.6:packages/core/src/session/interaction-settlement.ts (blob be3748bcea2d, NEGATIVE_SEARCH)
-- ClineMM: clinemm-current:apps/vscode/elm/completion-authority/src/Authority.elm (blob 9f5d5229c265, POLICY_DECISION); clinemm-current:apps/vscode/elm/completion-authority/src/Domain.elm (blob b907a49a721b, STRUCTURAL); clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts (blob edc0f06c2ace, CONSUMER); clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts (blob 7baaa2ff0965, ACTIVATION)
+- ClineMM: clinemm-current:apps/vscode/elm/completion-authority/src/Authority.elm (blob 9f5d5229c265, POLICY_DECISION); clinemm-current:apps/vscode/elm/completion-authority/src/Domain.elm (blob b907a49a721b, STRUCTURAL); clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts (blob edc0f06c2ace, CONSUMER); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, ACTIVATION); clinemm-current:apps/vscode/src/sdk/dogfood-diagnostic-profile.ts (blob 93cefb112cc3, ACTIVATION); clinemm-current:apps/vscode/src/sdk/sdk-session-event-coordinator.ts (blob ccd43a58a91c, CONSUMER); clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts (blob 7baaa2ff0965, STRUCTURAL)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE
+- Disposition: CHP02C2_COMPLETION_AUTHORITY_ACTIVATION_CORRECTED_SCOPE_NARROWED
 
 ### `cm.verification.twl`
 
 - OpenCode: opencode-v2.6.6:packages/core/src/session/inbox.ts (blob aac327795388, ACTIVATION); opencode-v2.6.6:packages/core/src/job.ts (blob a53f89edfb60, ACTIVATION); opencode-v2.6.6:packages/core/src/job/recovery.ts (blob 973d75bb0246, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session/background.ts (blob 06aeaba6e163, CONSUMER)
 - ClineMM: clinemm-current:apps/vscode/elm/task-work-ledger/src/Transition.elm (blob 6d5e79fbc083, POLICY_DECISION); clinemm-current:apps/vscode/elm/task-work-ledger/src/Codec.elm (blob f369357dd1bb, STATE_PERSISTENCE); clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts (blob d08a3a63057a, ACTIVATION); clinemm-current:apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts (blob af8ed036cfaf, CONSUMER); clinemm-current:apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts (blob a33778c9a7e9, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE
+- Disposition: CHP02C2_TWL_AVAILABILITY_DOWNGRADED_TO_GATED_PER_MODEL_IDENTITY_SCOPE
 
 ### `cm.verification.formal`
 
 - OpenCode: opencode-v2.6.6:packages/ai/test/fixtures/recordings/meta-video/generates-a-video.json (blob 6e7baa61d1f8, NEGATIVE_SEARCH)
 - ClineMM: clinemm-current:tools/formal-verification/gate/vtk-qualify.ts (blob 8972a657af7d, ENTRYPOINT); clinemm-current:tools/formal-verification/gate/kernels.ts (blob d63d92957af2, POLICY_DECISION); clinemm-current:tools/formal-verification/verification/aa01.auto-approval-authority.dfy (blob 4c2561382c90, FORMAL_MODEL); clinemm-current:tools/formal-verification/verification/aa01c3c4.correspondence.ts (blob 005a44e393c9, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE_FORMAL_MODEL
+- Disposition: CHP02C2_FORMAL_GATE_GATED_SCOPE_AND_BROAD_PERIMETER_RECEIPT
 
 ### `cm.approval.revision`
 
@@ -693,9 +694,9 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `cm.admission.durable`
 
 - OpenCode: opencode-v2.6.6:packages/core/src/session/inbox.ts (blob aac327795388, ACTIVATION); opencode-v2.6.6:packages/core/src/job/recovery.ts (blob 973d75bb0246, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/job.ts (blob a53f89edfb60, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session/background.ts (blob 06aeaba6e163, CONSUMER)
-- ClineMM: clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STATE_PERSISTENCE); clinemm-current:apps/vscode/elm/background-notify-authority/src/Policy.elm (blob c0f50d0a1deb, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts (blob 7baaa2ff0965, ACTIVATION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STATE_PERSISTENCE); clinemm-current:apps/vscode/elm/background-notify-authority/src/Policy.elm (blob c0f50d0a1deb, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, CONSUMER); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ACTIVATION)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE
+- Disposition: CHP02C2_DURABLE_ADMISSION_ACTIVATION_CORRECTED_SCOPE_NARROWED
 
 ### `cm.background.elm`
 
@@ -707,9 +708,9 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `cm.continuation.cardinality`
 
 - OpenCode: opencode-v2.6.6:packages/core/src/session/run-coordinator.ts (blob f6cc4f028171, POLICY_DECISION); opencode-v2.6.6:packages/core/src/session/execution.ts (blob c01fcfb2ae69, ACTIVATION); opencode-v2.6.6:packages/core/src/session/interaction-settlement.ts (blob be3748bcea2d, CONSUMER)
-- ClineMM: clinemm-current:apps/vscode/src/sdk/continuation-cardinality-authority.ts (blob 5d5e8c5698b1, POLICY_DECISION); clinemm-current:apps/vscode/elm/completion-continuation-control/src/Policy.elm (blob 73023ae90a4a, POLICY_DECISION); clinemm-current:apps/vscode/elm/completion-authority/src/Authority.elm (blob 9f5d5229c265, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts (blob 7baaa2ff0965, ACTIVATION)
+- ClineMM: clinemm-current:apps/vscode/elm/completion-continuation-control/src/Policy.elm (blob 73023ae90a4a, POLICY_DECISION); clinemm-current:apps/vscode/elm/completion-authority/src/Authority.elm (blob 9f5d5229c265, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/completion-continuation-control-elm.ts (blob ca45fcd29216, CONSUMER); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, ACTIVATION); clinemm-current:apps/vscode/src/sdk/sdk-session-event-coordinator.ts (blob ccd43a58a91c, CONSUMER); clinemm-current:apps/vscode/src/sdk/continuation-cardinality-authority.ts (blob 5d5e8c5698b1, STRUCTURAL)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE
+- Disposition: CHP02C2_CONTINUATION_CARDINALITY_ACTIVATION_CORRECTED_DIAGNOSTIC_SEPARATED
 
 ### `cm.sandbox`
 
@@ -734,17 +735,17 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `cm.qualification.cq`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, NEGATIVE_SEARCH)
+- OpenCode: opencode-v2.6.6:turbo.json (blob ba7104156bb1, POLICY_DECISION); opencode-v2.6.6:.github/workflows/check-test.yml (blob f714eb076fef, ENTRYPOINT)
 - ClineMM: clinemm-current:tools/formal-verification/status/freshness-status.ts (blob dad363eee70a, POLICY_DECISION); clinemm-current:tools/formal-verification/status/selective-requalify.ts (blob a178672ce51c, POLICY_DECISION); clinemm-current:tools/formal-verification/status/registrations.ts (blob 9ae99cf53520, REGISTRATION); clinemm-current:tools/formal-verification/status/ci-qualification.ts (blob c323c6ecd9fa, ENTRYPOINT); clinemm-current:tools/formal-verification/status/accepted-receipts.index.json (blob dd433b78e593, STATE_PERSISTENCE)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE
+- Disposition: CHP02C2_CQ_RECLASSIFIED_PARTIAL_OVERLAP_BUILD_TEST_SELECTION_COUNTERPART
 
 ### `cm.sdk.freshness`
 
-- OpenCode: UNMAPPED
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: CHP02C1_UNRESOLVED_REOPEN_SDK_ARTIFACT_FRESHNESS
+- OpenCode: opencode-v2.6.6:turbo.json (blob ba7104156bb1, POLICY_DECISION); opencode-v2.6.6:.github/workflows/check-test.yml (blob f714eb076fef, ENTRYPOINT)
+- ClineMM: clinemm-current:factory/scripts/sdk-artifact-freshness.ts (blob 40c2b5f06e74, POLICY_DECISION); clinemm-current:factory/scripts/run-sdk-qualified-witness.ts (blob a9807a795dbe, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C2_COMPARED_SDK_ARTIFACT_FRESHNESS_FACTORY_ROUTE_VS_BUILD_CACHE
 
 ### `cm.policy.shadow`
 
@@ -772,12 +773,19 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 - OpenCode: opencode-v2.6.6:packages/core/src/instance.ts (blob 2dfe424b6039, ACTIVATION); opencode-v2.6.6:packages/ai/src/cost.ts (blob 8e7d5b7f4916, CONSUMER); opencode-v2.6.6:packages/ai/src/cache-policy.ts (blob 8ca0ad0177f0, POLICY_DECISION)
 - ClineMM: clinemm-current:apps/vscode/src/sdk/operator-resource-limits.ts (blob 9cd8b28ebf93, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts (blob 2f9ce83ac57d, ACTIVATION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, REGISTRATION)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE
+- Disposition: CHP02C2_RESOURCE_ADMISSION_DEFAULT_SCOPE_AND_GRANT_BOUNDARY_CLARIFIED
 
 ### `cm.verification.baseline`
 
 - OpenCode: opencode-v2.6.6:packages/core/src/session/context-usage.ts (blob 25f1a204f823, NEGATIVE_SEARCH)
-- ClineMM: clinemm-current:apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts (blob c58eb6a6b7a3, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/task-work-ledger/baseline-relative-observation.ts (blob 9310936bfbbb, CONSUMER); clinemm-current:apps/vscode/elm/task-work-ledger/src/Codec.elm (blob f369357dd1bb, STATE_PERSISTENCE); clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts (blob d08a3a63057a, ACTIVATION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts (blob c58eb6a6b7a3, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/task-work-ledger/baseline-relative-observation.ts (blob 9310936bfbbb, EFFECT); clinemm-current:apps/vscode/elm/task-work-ledger/src/Codec.elm (blob f369357dd1bb, STATE_PERSISTENCE); clinemm-current:apps/vscode/elm/task-work-ledger/src/Domain.elm (blob 59ca038f83b8, STRUCTURAL); clinemm-current:tools/formal-verification/verification/brq04a.correspondence.ts (blob 1a0252340ff6, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE_NEW_CANDIDATE
+- Disposition: CHP02C2_DOWNGRADED_BASELINE_RELATIVE_PURE_RELATION_NO_RUNTIME_SETTLEMENT
+
+### `cm.verification.verifiedexecution`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/execution.ts (blob c01fcfb2ae69, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts (blob d08a3a63057a, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts (blob ec726a02faf1, CONSUMER); clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts (blob a1f8bf6389da, CONSUMER); clinemm-current:apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts (blob 2022958ca65a, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, REGISTRATION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts (blob 2f9ce83ac57d, ACTIVATION)
+- Contract normalized: YES
+- Disposition: CHP02C2_CREATED_VERIFIED_EXECUTION_SEPARATE_FROM_COMPLETION_AUTHORITY
 
