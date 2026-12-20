@@ -1336,6 +1336,60 @@ export interface BroPairedCaseEvidence {
 }
 
 /**
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1 — THE COMPLETE OBLIGATION ASSOCIATION.
+ *
+ * The exact task/session/item/condition/request association that a comparison is
+ * authorized FOR. It is bound to the comparison authorization BEFORE the candidate
+ * evaluation is authorized/run, so the frozen decision's `ObligationBinding` is
+ * derived from a STORED authorized relation rather than filled from the destination
+ * ledger at settlement time.
+ */
+export interface BroObligationBindingRef {
+	readonly taskId: string
+	readonly sessionId: string
+	readonly itemId: string
+	readonly conditionId: string
+	readonly requestRevision: number
+}
+
+/** Usable non-empty text, bounded and trimmed. */
+function usableBindingText(value: unknown): string | null {
+	if (typeof value !== "string") return null
+	if (value.length === 0 || value.length > 400) return null
+	if (value !== value.trim()) return null
+	return value
+}
+
+/**
+ * Normalize a complete obligation association, or `null` when ANY member is
+ * unusable or absent. A comparison authorization requires ALL FIVE members, so
+ * an incomplete association can never be stored as authority.
+ */
+export function usableObligationBinding(value: unknown): BroObligationBindingRef | null {
+	if (value === null || typeof value !== "object") return null
+	const raw = value as Partial<Record<keyof BroObligationBindingRef, unknown>>
+	const taskId = usableBindingText(raw.taskId)
+	const sessionId = usableBindingText(raw.sessionId)
+	const itemId = usableBindingText(raw.itemId)
+	const conditionId = usableBindingText(raw.conditionId)
+	const requestRevision = raw.requestRevision
+	if (taskId === null || sessionId === null || itemId === null || conditionId === null) return null
+	if (typeof requestRevision !== "number" || !Number.isInteger(requestRevision) || requestRevision < 1) return null
+	return Object.freeze({ taskId, sessionId, itemId, conditionId, requestRevision })
+}
+
+/** Two obligation associations name exactly the same relation. */
+export function sameObligationBinding(left: BroObligationBindingRef, right: BroObligationBindingRef): boolean {
+	return (
+		left.taskId === right.taskId &&
+		left.sessionId === right.sessionId &&
+		left.itemId === right.itemId &&
+		left.conditionId === right.conditionId &&
+		left.requestRevision === right.requestRevision
+	)
+}
+
+/**
  * The typed paired-evidence handoff.
  *
  * It carries EXACTLY the facts the corrected formal model's input relation needs, so no
@@ -1351,6 +1405,12 @@ export interface BroPairedEvidenceHandoff {
 	readonly evaluationId: string
 	readonly baselineObservationId: string
 	readonly candidateObservationId: string
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C3-C1: the obligation association the comparison was
+	 * authorized for, copied from the STORED authorization record (never supplied
+	 * by the settlement caller and never filled from the destination ledger).
+	 */
+	readonly obligation: BroObligationBindingRef
 	readonly baseline: BroObservationBinding
 	readonly candidate: BroObservationBinding
 	readonly requiredInventory: readonly string[]
@@ -1416,6 +1476,8 @@ export type BroComparisonAuthorization =
 			readonly candidateInvocationId: string
 			readonly admitsNewCases: boolean
 			readonly sameSourceAsBaseline: boolean
+			/** ACT-CLINEMM-VE-BRQ-04-C3-C1: the bound obligation association. */
+			readonly obligation: BroObligationBindingRef
 			readonly authorizedEventSequence: number
 	  }
 	| { readonly kind: "refused"; readonly reason: BroComparisonAuthorizationRefusalReason; readonly detail: string }
@@ -1493,8 +1555,52 @@ interface BroAuthorizationRecord {
 	readonly candidateInvocationId: string
 	readonly admitsNewCases: boolean
 	readonly requiredAssurance: string
+	/** ACT-CLINEMM-VE-BRQ-04-C3-C1: the obligation association bound BEFORE the evaluation. */
+	readonly obligation: BroObligationBindingRef
 	readonly authorizedEventSequence: number
 }
+
+/**
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1 — one side's AUTHORITY-OWNED bounded repeat evidence.
+ * Derived from owned canonical records only, never from caller-supplied arrays.
+ */
+export interface BroOwnedSideRepeatEvidence {
+	readonly observationIds: readonly string[]
+	readonly invocationIds: readonly string[]
+	readonly jobIds: readonly string[]
+}
+
+/**
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1 — the complete owned settlement evidence the
+ * authority resolves for the CURRENT admitted pair. This is the ONLY input the
+ * settlement mapping boundary may consume.
+ */
+export interface BroOwnedSettlementEvidence {
+	readonly handoff: BroPairedEvidenceHandoff
+	readonly baselineRepeat: BroOwnedSideRepeatEvidence
+	readonly candidateRepeat: BroOwnedSideRepeatEvidence
+	readonly obligation: BroObligationBindingRef
+	/** Observed environment identity shared by both sides (owned observed facts). */
+	readonly environmentIdentity: string
+	readonly assurance: typeof BRO_ASSURANCE_CLASS
+	/** Both sides' retained manifest + artifact bytes were re-verified at resolution. */
+	readonly retainedEvidenceReverified: boolean
+}
+
+export type BroSettlementEvidenceRefusalReason =
+	| "baseline_not_established"
+	| "authorization_unknown"
+	| "authorization_superseded"
+	| "authorization_epoch_stale"
+	| "assurance_not_admitted"
+	| "obligation_binding_mismatch"
+	| "pair_not_admitted"
+	| "observation_not_host_bound"
+	| "observation_identity_mismatch"
+
+export type BroSettlementEvidenceResolution =
+	| { readonly kind: "resolved"; readonly evidence: BroOwnedSettlementEvidence }
+	| { readonly kind: "refused"; readonly reason: BroSettlementEvidenceRefusalReason; readonly detail: string }
 
 /** A read-only view of the authority's current trusted state. */
 export interface BroAuthoritySnapshot {
@@ -1574,6 +1680,8 @@ export type BroCandidateLaunchRefusalReason =
 	| "authorization_superseded"
 	| "authorization_epoch_stale"
 	| "assurance_not_admitted"
+	/** ACT-CLINEMM-VE-BRQ-04-C3-C1: the authorization carries no complete obligation association. */
+	| "scope_unsupported"
 	| "check_definition_not_established"
 	| "incompatible_check_or_runner"
 	| "incompatible_selection"
@@ -1621,6 +1729,12 @@ export class BroPairedEvidenceAuthority {
 	private readonly canonicalRecords = new Map<string, BroCanonicalObservationRecord>()
 	/** The host-owned evaluation occurrences, keyed by evaluation id (one launch each). */
 	private readonly occurrences = new Map<string, BroOccurrenceRecord>()
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C3-C1 — the host-owned record of the admitted pair per
+	 * evaluation. Settlement resolves its evidence from THIS record, never from a
+	 * caller-supplied handoff object.
+	 */
+	private readonly admittedPairs = new Map<string, BroPairedEvidenceHandoff>()
 	private readonly supersededEvaluationIds = new Set<string>()
 	private readonly admittedPairEventSequences: number[] = []
 	private epochs = 0
@@ -1966,6 +2080,15 @@ export class BroPairedEvidenceAuthority {
 		readonly candidateInvocationId: string
 		readonly admitsNewCases?: boolean
 		readonly requiredAssurance?: string
+		/**
+		 * ACT-CLINEMM-VE-BRQ-04-C3-C1 — THE OBLIGATION ASSOCIATION BOUND BEFORE
+		 * THE EVALUATION. The complete task/session/item/condition/request
+		 * association the comparison is authorized FOR is supplied to the
+		 * authority BEFORE the candidate evaluation can be launched, and stored in
+		 * the authorization record. Its absence or malformation refuses: a
+		 * comparison is never authorized without an owning obligation.
+		 */
+		readonly obligation: BroObligationBindingRef
 	}): BroComparisonAuthorization {
 		const refuse = (reason: BroComparisonAuthorizationRefusalReason, detail: string): BroComparisonAuthorization => ({
 			kind: "refused",
@@ -1976,6 +2099,10 @@ export class BroPairedEvidenceAuthority {
 		if (baseline === null) return refuse("baseline_not_established", "no baseline epoch")
 		const requiredAssurance = input.requiredAssurance ?? BRO_ASSURANCE_CLASS
 		if (requiredAssurance !== this.assurance) return refuse("assurance_not_admitted", requiredAssurance)
+		const obligation = usableObligationBinding(input.obligation)
+		if (obligation === null) {
+			return refuse("scope_unsupported", "the comparison requires a complete obligation association")
+		}
 		const invocation = input.candidateInvocationId
 		if (
 			typeof invocation !== "string" ||
@@ -2007,6 +2134,7 @@ export class BroPairedEvidenceAuthority {
 			candidateInvocationId: invocation,
 			admitsNewCases: input.admitsNewCases === true,
 			requiredAssurance,
+			obligation,
 			authorizedEventSequence: sequence,
 		}
 		return {
@@ -2022,6 +2150,7 @@ export class BroPairedEvidenceAuthority {
 			admitsNewCases: this.authorization.admitsNewCases,
 			sameSourceAsBaseline:
 				baseline.source.commitOid === input.candidateCommitOid && baseline.source.treeOid === input.candidateTreeOid,
+			obligation,
 			authorizedEventSequence: sequence,
 		}
 	}
@@ -2110,6 +2239,13 @@ export class BroPairedEvidenceAuthority {
 		}
 		if (this.occurrences.has(authorization.evaluationId)) {
 			return refuseLaunch("authorization", "candidate_occurrence_already_used", authorization.evaluationId)
+		}
+		if (usableObligationBinding(authorization.obligation) === null) {
+			return refuseLaunch(
+				"authorization",
+				"scope_unsupported",
+				"the comparison authorization carries no complete obligation association",
+			)
 		}
 		const launchEventSequence = this.nextEventSequence()
 		const occurrence: BroOccurrenceRecord = {
@@ -2469,6 +2605,7 @@ export class BroPairedEvidenceAuthority {
 			evaluationId: authorization.evaluationId,
 			baselineObservationId: baseline.observationId,
 			candidateObservationId: candidate.observationId,
+			obligation: authorization.obligation,
 			baseline: baselineBinding,
 			candidate: candidateBinding,
 			requiredInventory: [...baseline.requiredInventory],
@@ -2488,8 +2625,178 @@ export class BroPairedEvidenceAuthority {
 				durableCrossRestartIntegrity: "NOT_ESTABLISHED",
 			},
 		})
+		this.admittedPairs.set(authorization.evaluationId, handoff)
 		return { kind: "admitted", handoff }
 	}
+
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C3-C1 — RESOLVE THE OWNED SETTLEMENT EVIDENCE.
+	 *
+	 * The settlement mapping boundary consumes ONLY what this returns. It re-resolves
+	 * from the authority's OWN canonical records and the currently admitted pair:
+	 * the exact canonical baseline/candidate bindings, REVALIDATED against retained
+	 * manifest and structured artifact bytes at THIS moment; the bounded
+	 * repeat-consistency evidence of BOTH sides DERIVED from owned records (accepted
+	 * baseline anchors; captured candidate occurrences of the same approved scope in
+	 * this epoch); the obligation association bound to the authorization; and the
+	 * observed environment identity shared by both sides. The presented `consuming`
+	 * association is VALIDATED against the stored binding — it never creates
+	 * authority and never fills a field.
+	 */
+	resolveSettlementEvidence(input: {
+		readonly consuming: BroObligationBindingRef
+	}): BroSettlementEvidenceResolution {
+		const refuse = (
+			reason: BroSettlementEvidenceRefusalReason,
+			detail: string,
+		): BroSettlementEvidenceResolution => ({ kind: "refused", reason, detail })
+		const baseline = this.baseline
+		const authorization = this.authorization
+		if (baseline === null) return refuse("baseline_not_established", "no baseline epoch")
+		if (authorization === null) return refuse("authorization_unknown", "no current comparison authorization")
+		if (this.supersededEvaluationIds.has(authorization.evaluationId)) {
+			return refuse("authorization_superseded", authorization.evaluationId)
+		}
+		if (authorization.epoch !== baseline.epoch) {
+			return refuse("authorization_epoch_stale", `auth epoch ${authorization.epoch} baseline epoch ${baseline.epoch}`)
+		}
+		if (authorization.requiredAssurance !== this.assurance) {
+			return refuse("assurance_not_admitted", authorization.requiredAssurance)
+		}
+		const consuming = usableObligationBinding(input.consuming)
+		if (consuming === null) return refuse("obligation_binding_mismatch", "incomplete consuming association")
+		if (!sameObligationBinding(authorization.obligation, consuming)) {
+			return refuse(
+				"obligation_binding_mismatch",
+				`bound ${authorization.obligation.itemId}@${authorization.obligation.requestRevision} is not the consuming request`,
+			)
+		}
+		const handoff = this.admittedPairs.get(authorization.evaluationId)
+		if (handoff === undefined) {
+			// A previously admitted pair whose evaluation has since been SUPERSEDED is
+			// reported as a superseded authorization, not as an absent pair.
+			for (const admittedEvaluationId of this.admittedPairs.keys()) {
+				if (this.supersededEvaluationIds.has(admittedEvaluationId)) {
+					return refuse("authorization_superseded", admittedEvaluationId)
+				}
+			}
+			return refuse("pair_not_admitted", `no admitted pair for evaluation ${authorization.evaluationId}`)
+		}
+		if (
+			handoff.evaluationId !== authorization.evaluationId ||
+			handoff.authorizationRevision !== authorization.revision ||
+			handoff.epoch !== baseline.epoch
+		) {
+			return refuse("pair_not_admitted", `no admitted pair for evaluation ${authorization.evaluationId}`)
+		}
+		const resolvedBaseline = this.resolveCanonicalRecord(handoff.baseline)
+		if ("refusal" in resolvedBaseline) {
+			return refuse("observation_not_host_bound", `baseline:${resolvedBaseline.refusal}`)
+		}
+		const resolvedCandidate = this.resolveCanonicalRecord(handoff.candidate)
+		if ("refusal" in resolvedCandidate) {
+			return refuse("observation_not_host_bound", `candidate:${resolvedCandidate.refusal}`)
+		}
+		const baselineBinding = resolvedBaseline.record.binding
+		const candidateBinding = resolvedCandidate.record.binding
+		if (
+			stableCanonical(baselineBinding) !== stableCanonical(handoff.baseline) ||
+			stableCanonical(candidateBinding) !== stableCanonical(handoff.candidate)
+		) {
+			return refuse("observation_identity_mismatch", "the admitted pair no longer names the owned canonical records")
+		}
+		if (
+			baselineBinding.observation.observationId !== baseline.observationId ||
+			baselineBinding.observation.observationId !== authorization.baselineObservationId ||
+			!baseline.acceptedAnchorIds.includes(baselineBinding.anchor.anchorId)
+		) {
+			return refuse("observation_identity_mismatch", "the admitted baseline is not an accepted baseline anchor")
+		}
+		const occurrence = this.occurrences.get(authorization.evaluationId)
+		if (
+			occurrence === undefined ||
+			occurrence.status !== "captured" ||
+			occurrence.authorizationRevision !== authorization.revision ||
+			occurrence.epoch !== baseline.epoch ||
+			occurrence.candidateCommitOid !== authorization.candidateCommitOid ||
+			occurrence.candidateTreeOid !== authorization.candidateTreeOid ||
+			occurrence.invocationId !== authorization.candidateInvocationId ||
+			occurrence.anchorId !== candidateBinding.anchor.anchorId ||
+			occurrence.observationId !== candidateBinding.observation.observationId ||
+			occurrence.jobId !== candidateBinding.jobId
+		) {
+			return refuse(
+				"pair_not_admitted",
+				`the candidate occurrence is not the captured occurrence of evaluation ${authorization.evaluationId}`,
+			)
+		}
+		const baselineObservation = baselineBinding.observation
+		const baselineRepeat: { observationIds: string[]; invocationIds: string[]; jobIds: string[] } = {
+			observationIds: [],
+			invocationIds: [],
+			jobIds: [],
+		}
+		for (const anchorId of baseline.acceptedAnchorIds) {
+			const record = this.canonicalRecords.get(anchorId)
+			if (record === undefined) return refuse("observation_not_host_bound", `baseline repeat ${anchorId}`)
+			const revalidated = this.resolveCanonicalRecord(record.binding)
+			if ("refusal" in revalidated) return refuse("observation_not_host_bound", `baseline repeat ${anchorId}`)
+			baselineRepeat.observationIds.push(record.binding.observation.observationId)
+			baselineRepeat.invocationIds.push(record.binding.invocationId)
+			baselineRepeat.jobIds.push(record.binding.jobId)
+		}
+		const candidateRepeat: { observationIds: string[]; invocationIds: string[]; jobIds: string[] } = {
+			observationIds: [],
+			invocationIds: [],
+			jobIds: [],
+		}
+		for (const captured of this.occurrences.values()) {
+			if (captured.status !== "captured") continue
+			if (captured.epoch !== baseline.epoch) continue
+			if (captured.candidateCommitOid !== authorization.candidateCommitOid) continue
+			if (captured.candidateTreeOid !== authorization.candidateTreeOid) continue
+			if (captured.anchorId === null || captured.observationId === null || captured.jobId === null) continue
+			const record = this.canonicalRecords.get(captured.anchorId)
+			if (record === undefined) continue
+			if (!sameApprovedObservationScope(record.binding.observation, baselineObservation)) continue
+			const revalidated = this.resolveCanonicalRecord(record.binding)
+			if ("refusal" in revalidated) continue
+			candidateRepeat.observationIds.push(record.binding.observation.observationId)
+			candidateRepeat.invocationIds.push(record.binding.invocationId)
+			candidateRepeat.jobIds.push(record.binding.jobId)
+		}
+		if (!candidateRepeat.invocationIds.includes(candidateBinding.invocationId)) {
+			return refuse("pair_not_admitted", "the current candidate occurrence is not part of its own scope repeat")
+		}
+		const environmentIdentity = `bro-owned-environment:${baselineObservation.policyRevision}:${baselineObservation.executableDigest}:${baselineObservation.checkDefinitionDigest}`
+		return {
+			kind: "resolved",
+			evidence: deepFreeze(
+				deepClone({
+					handoff,
+					baselineRepeat,
+					candidateRepeat,
+					obligation: authorization.obligation,
+					environmentIdentity,
+					assurance: BRO_ASSURANCE_CLASS,
+					retainedEvidenceReverified: true,
+				}),
+			) as unknown as BroOwnedSettlementEvidence,
+		}
+	}
+}
+
+/** Two observations describe the same approved repository/check/runner/policy scope. */
+function sameApprovedObservationScope(left: BroObservationContent, right: BroObservationContent): boolean {
+	return (
+		left.repositoryRoot === right.repositoryRoot &&
+		left.checkId === right.checkId &&
+		left.checkFamilyId === right.checkFamilyId &&
+		left.checkDefinitionDigest === right.checkDefinitionDigest &&
+		left.executableDigest === right.executableDigest &&
+		left.policyRevision === right.policyRevision &&
+		canonicalJson(left.selection) === canonicalJson(right.selection)
+	)
 }
 
 /**

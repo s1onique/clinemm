@@ -967,32 +967,41 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 	{
 		id: "twl-baseline-relative-admission",
 		label: "TWL host-owned baseline-relative obligation admission + settlement (authority-bearing, C3)",
-		// ACT-CLINEMM-VE-BRQ-04-C3 — OPERATOR-AUTHORIZED DOGFOOD DEFAULT ON.
+		// ACT-CLINEMM-VE-BRQ-04-C3-C1 — DOGFOOD DEFAULT CONTAINED TO OFF DURING
+		// THE SETTLEMENT AUTHORITY INTEGRITY REPAIR.
 		//
 		// This is the activation switch for the NARROW host-owned baseline-relative
 		// route that commits ONE pending baseline-relative obligation AND settles
 		// it with a typed relative verification receipt through the real compiled
 		// Elm kernel. It is AUTHORITY-BEARING.
 		//
-		// DOGFOOD DEFAULT ON (operator-authorized by BRQ-04-C3 W4, upon the
-		// qualified settlement slice): the dogfood profile makes the qualified
-		// relative settlement route REACHABLE with no feature environment
-		// variable. ENABLING makes the capability REACHABLE, never AUTHORITATIVE:
-		// a relative settlement still requires SEPARATE host-owned obligation
-		// authorization and the bounded repeat-consistency / assurance policy, and
-		// an absolute obligation is never converted. The stable profile stays OFF.
+		// BRQ-04-C3 promoted this to the dogfood default on the C3 slice. The
+		// C3-C1 review established that the COMPOSED authority was only PARTIALLY
+		// qualified: authority-owned repeat consistency and exact canonical pair
+		// identity, pre-evaluation obligation binding and effect-time currentness
+		// were not yet established at the actual owner. Explicit operator authority
+		// for C3-C1 therefore contains the default OFF — in EVERY profile, including
+		// dogfood — while that repair is outstanding, and restores the dogfood-only
+		// default ON only on successful authority closure and final gates.
+		//
+		// The qualified operating mode is unchanged: a relative settlement still
+		// requires separate host-owned obligation authorization, the bounded
+		// authority-owned repeat-consistency policy and the explicit assurance
+		// mapping, and an absolute obligation is never converted. The stable
+		// profile stays OFF.
 		//
 		// An explicit operator override wins in either direction
-		// (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=0` is the immediate disable).
-		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		// (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=0` is the immediate disable,
+		// `=1` the explicit opt-in used by disposable qualification fixtures).
+		classification: "EXPLICIT_OPT_IN",
 		behaviour: "CHANGES",
 		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION",
 		stableDefault: false,
-		dogfoodDefault: true,
+		dogfoodDefault: false,
 		dogfoodOnly: false,
 		justification:
-			"ACT-CLINEMM-VE-BRQ-04-C3 W4: ENABLED AS THE DOGFOOD PROFILE DEFAULT BY EXPLICIT OPERATOR AUTHORITY, AS A QUALIFIED CAPABILITY. Basis: the C3 authoritative relative settlement slice closed the real host-owned settlement route (C2 admission -> incumbent request_verification -> bounded repeat-consistent canonical observations -> frozen classifyBroPair/admitBroCredit -> effect-time currentness settlement -> typed v4 relative receipt). Enabling the profile makes the route REACHABLE only; it does NOT widen what it decides. A relative obligation still requires separate host-owned obligation authorization, the explicit bounded repeat-consistency policy (>= 2 independently executed agreeing observations per side) and the explicit assurance mapping (LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION satisfies host_verification only); REGRESSION/INDETERMINATE and insufficient assurance refuse; an absolute obligation is never converted to relative; the ordinary model/tool/webview-facing ingress keeps refusing a baseline-relative criterion and the generic initialize/breakdown path is untouched. The stable, default, unset and other profiles stay OFF, so the public install gains nothing. An explicit operator override still wins in either direction (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=0` disables).",
+			"ACT-CLINEMM-VE-BRQ-04-C3-C1: CONTAINED TO OFF IN EVERY PROFILE PENDING THE SETTLEMENT AUTHORITY INTEGRITY CLOSURE. The C3 slice had promoted this authority-bearing route to the dogfood default; the C3-C1 review disposition was composed authority qualification PARTIAL because (a) authority-owned repeat consistency and exact canonical pair identity were supplied rather than resolved at the settlement mapping boundary, (b) the complete obligation association was not bound before the candidate evaluation was authorized, and (c) the actual decision-to-commit boundary lacked a sufficient currentness witness. While that repair is open the route is reachable ONLY through the explicit operator opt-in, so no unqualified default-on authority-bearing feature remains in source. ENABLING makes the capability REACHABLE, never AUTHORITATIVE: a relative obligation still requires separate host-owned obligation authorization, the authority-owned bounded repeat-consistency policy and the explicit assurance mapping, and an absolute obligation is never converted. The stable, default, unset and other profiles stay OFF. An explicit operator override still wins in either direction.",
 	},
 ] as const
 

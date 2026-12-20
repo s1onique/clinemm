@@ -50,6 +50,18 @@ import {
 	validateCommittedSubjectQualificationEvidence,
 } from "../task-work-ledger/committed-subject-qualification"
 
+/**
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1: the obligation association BOUND to the comparison
+ * authorization before the candidate evaluation (BRQ-03-C1 fixture values).
+ */
+const BRQ03_OBLIGATION = {
+	taskId: "task-brq03-c1",
+	sessionId: "session-brq03-c1",
+	itemId: "brq03-rel-1",
+	conditionId: "cond:brq03 binding",
+	requestRevision: 1,
+} as const
+
 const BUN_EXECUTABLE = (() => {
 	const versions = process.versions as Record<string, string | undefined>
 	if (versions.bun !== undefined) return process.execPath
@@ -254,6 +266,7 @@ function authorizeCandidate(input: {
 	readonly requiredAssurance?: string
 }): AuthorizedComparison {
 	const authorization = input.authority.authorizeComparison({
+		obligation: BRQ03_OBLIGATION,
 		candidateCommitOid: input.commit,
 		candidateTreeOid: treeOf(input.repository, input.commit),
 		candidateInvocationId: input.invocationId,
@@ -1110,6 +1123,7 @@ describe("P11 — current authority: epoch, supersession, replacement and fresh 
 
 		// No baseline yet: an authorization cannot be manufactured.
 		const premature = authority.authorizeComparison({
+		obligation: BRQ03_OBLIGATION,
 			candidateCommitOid: commits.repaired,
 			candidateTreeOid: treeOf(repository, commits.repaired),
 			candidateInvocationId: "inv-c-pre",
@@ -1134,6 +1148,7 @@ describe("P11 — current authority: epoch, supersession, replacement and fresh 
 
 		// A candidate invocation may not reuse a baseline invocation.
 		const reused = authority.authorizeComparison({
+		obligation: BRQ03_OBLIGATION,
 			candidateCommitOid: commits.repaired,
 			candidateTreeOid: treeOf(repository, commits.repaired),
 			candidateInvocationId: "inv-b-debt",
@@ -1749,6 +1764,7 @@ describe("C1 — domain conservation control (G10)", () => {
 		const establishment = authority.establishBaseline({ observations: [baseline] })
 		if (establishment.kind !== "established") throw new Error("baseline not established")
 		const mismatched = authority.authorizeComparison({
+		obligation: BRQ03_OBLIGATION,
 			candidateCommitOid: commits.cleanTwin,
 			candidateTreeOid: treeOf(repository, commits.cleanTwin),
 			candidateInvocationId: "inv-c-g10",

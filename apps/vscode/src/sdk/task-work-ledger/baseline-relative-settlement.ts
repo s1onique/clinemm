@@ -1,24 +1,25 @@
 /**
  * ACT-CLINEMM-VE-BRQ-04-C3 — HOST-OWNED BASELINE-RELATIVE SETTLEMENT MAPPING.
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1 — AUTHORITY-OWNED EVIDENCE BOUNDARY.
  *
  * WHAT THIS IS
  * ------------
- * The pure, host-owned bridge between the ACTUAL paired-evidence producer
- * (`baseline-relative-observation.ts`, BRQ-03/BRQ-04-C1) and the FROZEN pure
- * decision relation (`baseline-relative-decision.ts`, SHA-256 cc4496ba…). It:
+ * The pure, host-owned bridge between the ACTUAL paired-evidence authority
+ * (`baseline-relative-observation.ts`) and the FROZEN pure decision relation
+ * (`baseline-relative-decision.ts`, SHA-256 cc4496ba…).
  *
- *   - maps an ADMITTED paired-evidence handoff into the corrected formal input
- *     domain (`BroDecisionObservation` / `BroDecisionScopeAuth` /
- *     `BroDecisionComparisonAuth` / `BroDecisionBaselineState`);
- *   - applies the EXPLICIT host-owned BOUNDED REPEAT-CONSISTENCY POLICY to both
- *     sides (agreeing repeats are bounded empirical evidence, never a proof of
- *     absence of nondeterminism);
- *   - applies the EXPLICIT host-owned ASSURANCE MAPPING of
- *     `LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION` into the formal
- *     assurance ordering (the numeric ordering and local class are NOT
- *     interchangeable — an unknown/insufficient class refuses);
- *   - derives the result with the frozen `classifyBroPair` and the credit with
- *     the frozen `admitBroCredit` / `admitBroRelative`.
+ * C3-C1 REPAIR: this mapping consumes ONLY the AUTHORITY-OWNED evidence the
+ * authority resolves for the exact currently admitted pair
+ * (`BroPairedEvidenceAuthority.resolveSettlementEvidence`). The caller supplies
+ * NO handoff, NO repeat-consistency arrays and NO obligation identity. Every
+ * qualifying input is derived from the resolved owned data and the explicit
+ * host-owned policy below:
+ *
+ *   - bounded repeat consistency of BOTH sides from owned records;
+ *   - observed completeness, terminal state, policy/environment compatibility,
+ *     anchoring and validation from the owned bindings (never hard-coded);
+ *   - the obligation association from the STORED, pre-evaluation authorization;
+ *   - the explicit assurance mapping (an unknown/insufficient class refuses).
  *
  * WHAT THIS IS NOT
  * ----------------
@@ -28,7 +29,7 @@
  *   - NOT a change to the incumbent absolute route. It never turns a relative
  *     result into absolute executable qualification.
  *   - NOT in-process authority persistence: it is a pure mapping over
- *     host-supplied, host-owned facts. Nothing here is serialised.
+ *     authority-owned facts. Nothing here is serialised.
  *
  * BOUNDED LIMITS (recorded, never claimed stronger): in-process, run-scoped.
  * Report provenance, OS isolation, continuous integrity and durable
@@ -40,20 +41,22 @@ import {
 	type BroDecisionBaselineState,
 	type BroDecisionCaseEntry,
 	type BroDecisionComparisonAuth,
+	type BroDecisionCompleteness,
 	type BroDecisionCredit,
 	type BroDecisionCreditContext,
 	type BroDecisionObservation,
 	type BroDecisionResult,
 	type BroDecisionScopeAuth,
+	type BroDecisionTerminalState,
 	broDecisionCreditName,
 	broDecisionSignatureFromBroFailure,
 	classifyBroPair,
 } from "./baseline-relative-decision"
 import {
 	BRO_ASSURANCE_CLASS,
-	BRO_OBSERVATION_POLICY_REVISION,
 	type BroObservationBinding,
-	type BroPairedEvidenceHandoff,
+	type BroOwnedSideRepeatEvidence,
+	type BroOwnedSettlementEvidence,
 } from "./baseline-relative-observation"
 import type { TWLRelativeBindingJson } from "./elm-bridge"
 
@@ -64,7 +67,8 @@ export const BRO_SETTLEMENT_POLICY_ID = "clinemm.baseline-relative-settlement.po
  * BOUNDED REPEAT-CONSISTENCY POLICY. A positive witness requires at least this
  * many independently executed, complete observations of EACH side. Agreeing
  * repeats are bounded empirical evidence, NOT a proof of the absence of
- * nondeterminism.
+ * nondeterminism. The repeat facts themselves are AUTHORITY-OWNED (resolved
+ * from canonical records); this policy only bounds them.
  */
 export const BRO_BOUNDED_REPEAT_MIN_OBSERVATIONS = 2
 
@@ -91,26 +95,14 @@ export const BRO_PROVIDED_ASSURANCE_LEVELS: Readonly<Record<string, number>> = O
 	[BRO_ASSURANCE_CLASS]: 1,
 })
 
-/** The host-owned, approved oracle/environment identity shared by both sides. */
-export const BRO_APPROVED_ORACLE_ENV = BRO_OBSERVATION_POLICY_REVISION
-
-/** One side's independently executed, complete observation facts. */
-export interface BroSideRepeatEvidence {
-	/** Normalized observation identities, one per independently executed observation. */
-	readonly observationIds: readonly string[]
-	/** Distinct invocation identities (one per fresh authorized occurrence). */
-	readonly invocationIds: readonly string[]
-	/** Distinct host-observed job identities. */
-	readonly jobIds: readonly string[]
-}
-
 /**
- * BOUNDED STABILITY. "stable" ONLY when at least the minimum number of
- * independently executed observations (distinct invocations AND jobs) agree on
- * their complete normalized observation identity. Contradictory, unavailable or
- * insufficient observations stay "unknown" — never forced stable.
+ * BOUNDED STABILITY over AUTHORITY-OWNED repeat evidence. "stable" ONLY when at
+ * least the minimum number of independently executed observations (distinct
+ * invocations AND jobs) agree on their complete normalized observation identity.
+ * Contradictory, unavailable or insufficient observations stay "unknown" — never
+ * forced stable.
  */
-export function broSideStability(evidence: BroSideRepeatEvidence): "stable" | "unknown" {
+export function broSideStability(evidence: BroOwnedSideRepeatEvidence): "stable" | "unknown" {
 	if (evidence.observationIds.length < BRO_BOUNDED_REPEAT_MIN_OBSERVATIONS) return "unknown"
 	if (evidence.invocationIds.length !== evidence.observationIds.length) return "unknown"
 	if (evidence.jobIds.length !== evidence.observationIds.length) return "unknown"
@@ -121,63 +113,121 @@ export function broSideStability(evidence: BroSideRepeatEvidence): "stable" | "u
 	return "stable"
 }
 
-/** Map ONE admitted observation binding into the formal decision domain. */
+/** Derive the OBSERVED completeness of one side from its owned binding. */
+function sideCompleteness(binding: BroObservationBinding): BroDecisionCompleteness {
+	if (binding.completion === "completed_all_pass" || binding.completion === "completed_with_failures") {
+		return { kind: "complete" }
+	}
+	return { kind: "incomplete", reason: String(binding.completion) }
+}
+
+/** Derive the OBSERVED terminal state of one side from its owned host terminal fact. */
+function sideTerminal(binding: BroObservationBinding): BroDecisionTerminalState {
+	const terminal = binding.terminal
+	if (terminal === null || terminal === undefined) return { kind: "unavailable" }
+	if (terminal.cancelled === true) return { kind: "cancelled" }
+	if (terminal.timeout === true) return { kind: "timeout" }
+	if (terminal.terminalState !== "exited") return { kind: "unavailable" }
+	if (terminal.signal !== undefined) return { kind: "runner_error" }
+	if (typeof terminal.exitCode !== "number" || !Number.isInteger(terminal.exitCode)) return { kind: "unavailable" }
+	return { kind: "exit", code: terminal.exitCode }
+}
+
+/**
+ * Derive OBSERVED policy/environment compatibility of the two owned sides from
+ * the owned observation facts. A policy version alone is NOT compatibility: the
+ * repository, check/family/definition, executable and selection must agree, the
+ * retained evidence must have been re-verified at resolution, both sides must
+ * carry the admitted assurance class and an observed environment identity must
+ * exist.
+ */
+function evidenceCompatible(evidence: BroOwnedSettlementEvidence): boolean {
+	if (evidence.retainedEvidenceReverified !== true) return false
+	if (typeof evidence.environmentIdentity !== "string" || evidence.environmentIdentity.length === 0) return false
+	const baseline = evidence.handoff.baseline
+	const candidate = evidence.handoff.candidate
+	if (baseline.assurance !== BRO_ASSURANCE_CLASS || candidate.assurance !== BRO_ASSURANCE_CLASS) return false
+	const left = baseline.observation
+	const right = candidate.observation
+	return (
+		left.repositoryRoot === right.repositoryRoot &&
+		left.checkId === right.checkId &&
+		left.checkFamilyId === right.checkFamilyId &&
+		left.checkDefinitionDigest === right.checkDefinitionDigest &&
+		left.executableDigest === right.executableDigest &&
+		left.policyRevision === right.policyRevision &&
+		left.selection.length === right.selection.length &&
+		left.selection.every((entry, index) => entry === right.selection[index])
+	)
+}
+
+/** Derive host anchoring from the owned bindings' recorded host anchors. */
+function evidenceAnchored(evidence: BroOwnedSettlementEvidence): boolean {
+	if (evidence.retainedEvidenceReverified !== true) return false
+	const anchorOf = (binding: BroObservationBinding): string | null => {
+		const anchorId = (binding as { anchor?: { anchorId?: unknown } } | null)?.anchor?.anchorId
+		return typeof anchorId === "string" && anchorId.length > 0 ? anchorId : null
+	}
+	return anchorOf(evidence.handoff.baseline) !== null && anchorOf(evidence.handoff.candidate) !== null
+}
+
+/** Map ONE authority-owned observation binding into the formal decision domain. */
 function mapObservation(
 	binding: BroObservationBinding,
 	role: "baseline" | "subject",
 	params: {
-		readonly sessionId: string
-		readonly obligationId: string
-		readonly requestRevision: number
-		readonly baselineEpoch: number
+		readonly obligation: BroOwnedSettlementEvidence["obligation"]
+		readonly epoch: number
+		readonly environmentIdentity: string
 		readonly stability: "stable" | "unknown"
+		readonly compatible: boolean
+		readonly anchored: boolean
+		readonly validated: boolean
 	},
 ): BroDecisionObservation {
 	const o = binding.observation
-	const cases: BroDecisionCaseEntry[] = o.cases.map((row) => ({
-		caseId: row.key,
-		outcome:
-			row.outcome === "pass"
-				? ({ kind: "pass" } as const)
-				: ({ kind: "fail", signature: broDecisionSignatureFromBroFailure(row.failure) } as const),
-	}))
+	const cases: BroDecisionCaseEntry[] = o.cases.map((row) => {
+		if (row.outcome === "pass") return { caseId: row.key, outcome: { kind: "pass" } as const }
+		if (row.outcome === "fail") {
+			return {
+				caseId: row.key,
+				outcome: { kind: "fail", signature: broDecisionSignatureFromBroFailure(row.failure) } as const,
+			}
+		}
+		if (row.outcome === "skip") return { caseId: row.key, outcome: { kind: "skip" } as const }
+		return { caseId: row.key, outcome: { kind: "error" } as const }
+	})
 	return {
 		role,
 		repoId: o.repositoryRoot,
 		subjectId: { commitOid: o.subjectCommitOid, treeOid: o.subjectTreeOid, contentDigest: o.subjectContentDigest },
 		defId: { family: o.checkFamilyId, checkId: o.checkId, definitionDigest: o.checkDefinitionDigest },
-		runner: { executableDigest: o.executableDigest, runtimeVersion: o.policyRevision },
+		runner: { executableDigest: o.executableDigest, runtimeVersion: params.environmentIdentity },
 		policyRev: o.policyRevision,
-		oracleEnv: BRO_APPROVED_ORACLE_ENV,
+		oracleEnv: params.environmentIdentity,
 		obsId: o.observationId,
 		invocationId: binding.invocationId,
-		taskId: binding.taskId,
-		sessionId: params.sessionId,
-		obligationId: params.obligationId,
-		requestRevision: params.requestRevision,
-		baselineEpoch: params.baselineEpoch,
-		completeness: { kind: "complete" },
-		terminal: { kind: "exit", code: binding.completion === "completed_all_pass" ? 0 : 1 },
-		compat: "compatible",
+		taskId: params.obligation.taskId,
+		sessionId: params.obligation.sessionId,
+		obligationId: params.obligation.itemId,
+		requestRevision: params.obligation.requestRevision,
+		baselineEpoch: params.epoch,
+		completeness: sideCompleteness(binding),
+		terminal: sideTerminal(binding),
+		compat: params.compatible ? "compatible" : "incompatible",
 		stability: params.stability,
-		anchor: "host_anchored",
-		validation: "validated",
+		anchor: params.anchored ? "host_anchored" : "unanchored",
+		validation: params.validated ? "validated" : "unvalidated",
 		cases,
 	}
 }
 
-/** The host-owned facts of one relative settlement attempt. */
+/** The host-owned AUTHORITY-RESOLVED facts of one relative settlement attempt. */
 export interface BroSettlementFacts {
-	readonly handoff: BroPairedEvidenceHandoff
-	readonly taskId: string
-	readonly sessionId: string
-	readonly itemId: string
-	readonly conditionId: string
-	readonly requestRevision: number
+	/** The authority-resolved owned evidence for the CURRENT admitted pair. */
+	readonly evidence: BroOwnedSettlementEvidence
 	/** The committed obligation's assurance requirement (e.g. host_verification). */
 	readonly assuranceRequirement: string
-	readonly baselineRepeat: BroSideRepeatEvidence
-	readonly candidateRepeat: BroSideRepeatEvidence
 }
 
 /**
@@ -199,20 +249,17 @@ function refuseDecision(result: BroDecisionResult, detail: string): BroSettlemen
 }
 
 /**
- * Derive the relative settlement decision from host-owned facts using the
- * FROZEN `classifyBroPair` and `admitBroCredit` relations.
- *
- * Refuses (issues NO result/binding/credit) when:
- *   - the observation assurance class is not the admitted local class;
- *   - the obligation's required assurance class has no host-owned mapping
- *     (never lowered to make a positive);
- *   - the derived result is not ELIGIBLE (REGRESSION / INDETERMINATE);
- *   - the frozen credit guard refuses.
+ * Derive the relative settlement decision from AUTHORITY-OWNED evidence using
+ * the FROZEN `classifyBroPair` and `admitBroCredit` relations.
  */
 export function decideBroRelativeSettlement(facts: BroSettlementFacts): BroSettlementDecision {
-	const handoff = facts.handoff
-	if (handoff.assurance !== BRO_ASSURANCE_CLASS) {
-		return refuseDecision("INDETERMINATE", `observation assurance class not admitted: ${String(handoff.assurance)}`)
+	const evidence = facts.evidence
+	if (evidence === null || typeof evidence !== "object") {
+		return refuseDecision("INDETERMINATE", "no authority-owned settlement evidence")
+	}
+	const handoff = evidence.handoff
+	if (evidence.assurance !== BRO_ASSURANCE_CLASS) {
+		return refuseDecision("INDETERMINATE", `observation assurance class not admitted: ${String(evidence.assurance)}`)
 	}
 	const requiredLevel = BRO_REQUIRED_ASSURANCE_LEVELS[facts.assuranceRequirement]
 	if (requiredLevel === undefined) {
@@ -222,22 +269,36 @@ export function decideBroRelativeSettlement(facts: BroSettlementFacts): BroSettl
 	if (providedLevel === undefined || providedLevel < requiredLevel) {
 		return refuseDecision("INDETERMINATE", `local observation assurance insufficient for ${facts.assuranceRequirement}`)
 	}
-	if (handoff.baseline.taskId !== facts.taskId || handoff.candidate.taskId !== facts.taskId) {
-		return refuseDecision("INDETERMINATE", "observation task identity disagrees with the obligation")
+	if (typeof evidence.environmentIdentity !== "string" || evidence.environmentIdentity.length === 0) {
+		return refuseDecision("INDETERMINATE", "no authority-owned environment identity")
 	}
+	const obligation = evidence.obligation
+	if (handoff.baseline.assurance !== BRO_ASSURANCE_CLASS || handoff.candidate.assurance !== BRO_ASSURANCE_CLASS) {
+		return refuseDecision("INDETERMINATE", "an authority-owned observation does not carry the admitted assurance class")
+	}
+	if (handoff.baseline.taskId !== obligation.taskId || handoff.candidate.taskId !== obligation.taskId) {
+		return refuseDecision("INDETERMINATE", "observation task identity disagrees with the bound obligation")
+	}
+	const compatible = evidenceCompatible(evidence)
+	const anchored = evidenceAnchored(evidence)
+	const validated = evidence.retainedEvidenceReverified === true
 	const baseline = mapObservation(handoff.baseline, "baseline", {
-		sessionId: facts.sessionId,
-		obligationId: facts.itemId,
-		requestRevision: facts.requestRevision,
-		baselineEpoch: handoff.epoch,
-		stability: broSideStability(facts.baselineRepeat),
+		obligation,
+		epoch: handoff.epoch,
+		environmentIdentity: evidence.environmentIdentity,
+		stability: broSideStability(evidence.baselineRepeat),
+		compatible,
+		anchored,
+		validated,
 	})
 	const subject = mapObservation(handoff.candidate, "subject", {
-		sessionId: facts.sessionId,
-		obligationId: facts.itemId,
-		requestRevision: facts.requestRevision,
-		baselineEpoch: handoff.epoch,
-		stability: broSideStability(facts.candidateRepeat),
+		obligation,
+		epoch: handoff.epoch,
+		environmentIdentity: evidence.environmentIdentity,
+		stability: broSideStability(evidence.candidateRepeat),
+		compatible,
+		anchored,
+		validated,
 	})
 	const required = handoff.requiredInventory
 	const admitsNewCases = handoff.inventoryPolicy === "authorized_additive"
@@ -261,10 +322,10 @@ export function decideBroRelativeSettlement(facts: BroSettlementFacts): BroSettl
 		admitsNewCases,
 		requiredAssurance: { n: requiredLevel },
 		binding: {
-			taskId: facts.taskId,
-			sessionId: facts.sessionId,
-			obligationId: facts.itemId,
-			requestRevision: facts.requestRevision,
+			taskId: obligation.taskId,
+			sessionId: obligation.sessionId,
+			obligationId: obligation.itemId,
+			requestRevision: obligation.requestRevision,
 		},
 	}
 	const state: BroDecisionBaselineState = {
@@ -279,7 +340,7 @@ export function decideBroRelativeSettlement(facts: BroSettlementFacts): BroSettl
 			obsId: handoff.baselineObservationId,
 			required: [...required],
 			authorizedObservation: true,
-			compatiblePolicy: true,
+			compatiblePolicy: compatible && baseline.policyRev === subject.policyRev,
 		},
 		comparison: { kind: "authorized", auth },
 	}
@@ -316,11 +377,11 @@ export function decideBroRelativeSettlement(facts: BroSettlementFacts): BroSettl
 	}
 	const relativeResult = result === "PASS" ? "pass" : "baseline_preserved"
 	const relativeBinding: TWLRelativeBindingJson = {
-		taskId: facts.taskId,
-		sessionId: facts.sessionId,
-		itemId: facts.itemId,
-		conditionId: facts.conditionId,
-		requestRevision: facts.requestRevision,
+		taskId: obligation.taskId,
+		sessionId: obligation.sessionId,
+		itemId: obligation.itemId,
+		conditionId: obligation.conditionId,
+		requestRevision: obligation.requestRevision,
 		candidateIdentity: `bro-observation:${handoff.candidateObservationId}`,
 		baselineIdentity: `bro-observation:${handoff.baselineObservationId}`,
 		comparisonEpoch: handoff.epoch,

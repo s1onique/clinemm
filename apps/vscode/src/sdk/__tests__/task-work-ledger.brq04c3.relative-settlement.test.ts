@@ -22,6 +22,7 @@ import { CommandJobManager } from "../command-job-manager"
 import { resolveBaselineRelativeAdmissionMandate } from "../task-work-ledger/activation-policy"
 import {
 	type BroCandidateLaunchResult,
+	type BroObligationBindingRef,
 	type BroComparisonAuthorization,
 	type BroObservationBinding,
 	type BroObservationExpectation,
@@ -205,6 +206,7 @@ function authorizeCandidate(input: {
 		candidateCommitOid: input.commit,
 		candidateTreeOid: treeOf(input.repository, input.commit),
 		candidateInvocationId: input.invocationId,
+		obligation: obligationFor(activeSessionId),
 	})
 	if (authorization.kind !== "authorized") {
 		throw new Error(`authorization refused: ${authorization.reason} (${authorization.detail})`)
@@ -255,7 +257,23 @@ async function authorizedCandidate(input: {
 }
 
 const TASK_ID = "task-brq04c3"
+/**
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1: the obligation association BOUND to the comparison
+ * authorization BEFORE the candidate evaluation. The fixture opens ONE ledger per
+ * test, so the latest opened session names the consuming obligation association.
+ */
+let activeSessionId = ""
+function obligationFor(sessionId: string): BroObligationBindingRef {
+	return {
+		taskId: TASK_ID,
+		sessionId,
+		itemId: "rel-1",
+		conditionId: "cond:candidate preserves the baseline behaviour",
+		requestRevision: 3,
+	}
+}
 function openLedger(sessionId: string): Promise<TaskWorkLedgerCoordinator> {
+	activeSessionId = sessionId
 	return TaskWorkLedgerCoordinator.open({
 		sessionId,
 		taskId: TASK_ID,
@@ -354,9 +372,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q01 authoritative clean relative settleme
 		const settled = await coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q01",
-			handoff: admission.handoff,
-			baselineRepeat: repeatOf(b1.binding, b2.binding),
-			candidateRepeat: repeatOf(c1.binding, c2.binding),
 			authority,
 		})
 		expect(settled.kind).toBe("committed")
@@ -482,9 +497,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement
 		const settled = await coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q02",
-			handoff: admission.handoff,
-			baselineRepeat: repeatOf(b1.binding, b2.binding),
-			candidateRepeat: repeatOf(c1.binding, c2.binding),
 			authority,
 		})
 		expect(settled.kind).toBe("committed")
@@ -609,9 +621,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q04 changed failure signature -> REGRESSI
 		const settled = await coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q04",
-			handoff: admission.handoff,
-			baselineRepeat: repeatOf(b1.binding, b2.binding),
-			candidateRepeat: repeatOf(c1.binding, c2.binding),
 			authority,
 		})
 		expect(settled.kind).toBe("refused")
@@ -702,9 +711,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q09 effect-time currentness (supersession
 		const settled = await coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q09a",
-			handoff: admission.handoff,
-			baselineRepeat: repeatOf(b1.binding, b2.binding),
-			candidateRepeat: repeatOf(c1.binding, c2.binding),
 			authority,
 		})
 		expect(settled.kind).toBe("refused")
@@ -789,9 +795,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q09 effect-time currentness (supersession
 		const settled = await coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q09b",
-			handoff: admission.handoff,
-			baselineRepeat: repeatOf(b1.binding, b2.binding),
-			candidateRepeat: repeatOf(c1.binding, c2.binding),
 			authority,
 		})
 		expect(settled.kind).toBe("refused")
@@ -811,6 +814,14 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q12 profile matrix (dogfood ON / operator
 		delete process.env[ADMISSION_ENV]
 		process.env.CLINEMM_RUNTIME_PROFILE = "dogfood"
 		try {
+			// C3-C1 CONTAINMENT: the unqualified composed route is OFF in EVERY profile,
+			// dogfood included. Only an explicit operator opt-in reaches it.
+			const contained = resolveBaselineRelativeAdmissionMandate()
+			expect(contained.enabled).toBe(false)
+			expect(contained.authority).toBe("SDK_DEFAULT")
+			process.env[ADMISSION_ENV] = "1"
+			expect(resolveBaselineRelativeAdmissionMandate().authority).toBe("EXPLICIT_ENVIRONMENT_OVERRIDE")
+
 			const repository = createRepository()
 			const baselineCommit = commitFiles(
 				repository,
@@ -881,9 +892,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q12 profile matrix (dogfood ON / operator
 			const settled = await coordinator.settleBaselineRelativeObligation({
 				itemId: "rel-1",
 				receiptId: "rel-receipt-q12-dogfood",
-				handoff: admission.handoff,
-				baselineRepeat: repeatOf(b1.binding, b2.binding),
-				candidateRepeat: repeatOf(c1.binding, c2.binding),
 				authority,
 			})
 			expect(settled.kind).toBe("committed")
@@ -928,7 +936,12 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q12 profile matrix (dogfood ON / operator
 })
 
 type AdmittedHandoff = Extract<ReturnType<BroPairedEvidenceAuthority["admitPairedEvidence"]>, { kind: "admitted" }>["handoff"]
-async function settledClean(input: { readonly sessionId: string; readonly candidateSource: string }): Promise<{
+async function settledClean(input: {
+	readonly sessionId: string
+	readonly candidateSource: string
+	/** C3-C1: an INSUFFICIENT repeat witness (one baseline observation only). */
+	readonly baselineRepeats?: 1 | 2
+}): Promise<{
 	readonly coordinator: TaskWorkLedgerCoordinator
 	readonly authority: BroPairedEvidenceAuthority
 	readonly handoff: AdmittedHandoff
@@ -958,7 +971,8 @@ async function settledClean(input: { readonly sessionId: string; readonly candid
 	expect((await coordinator.requestVerification("rel-1")).kind).toBe("committed")
 	const b1 = await observe({ authority, repository, commit: baselineCommit, check, invocationId: "inv-b1", taskId: TASK_ID })
 	const b2 = await observe({ authority, repository, commit: baselineCommit, check, invocationId: "inv-b2", taskId: TASK_ID })
-	expect(authority.establishBaseline({ observations: [b1.binding, b2.binding] }).kind).toBe("established")
+	const baselineObservations = input.baselineRepeats === 1 ? [b1.binding] : [b1.binding, b2.binding]
+	expect(authority.establishBaseline({ observations: baselineObservations }).kind).toBe("established")
 	const c1 = await authorizedCandidate({
 		authority,
 		repository,
@@ -993,9 +1007,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls", () => {
 		const settled = await s.coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q03",
-			handoff: s.handoff,
-			baselineRepeat: repeatOf(s.b[0].binding, s.b[1].binding),
-			candidateRepeat: repeatOf(s.c[0].binding, s.c[1].binding),
 			authority: s.authority,
 		})
 		expect(settled.kind).toBe("committed")
@@ -1008,15 +1019,12 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls", () => {
 	}, 240_000)
 
 	test("Q05: insufficient repeat evidence (single baseline observation) refuses with ZERO settlement", async () => {
-		const s = await settledClean({ sessionId: "session-brq04c3-q05", candidateSource: CORRECT_SOURCE })
+		const s = await settledClean({ sessionId: "session-brq04c3-q05", candidateSource: CORRECT_SOURCE, baselineRepeats: 1 })
 		const before = s.coordinator.model()
 		const settled = await s.coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q05",
-			handoff: s.handoff,
 			// ONLY ONE baseline observation => bounded stability is unknown.
-			baselineRepeat: repeatOf(s.b[0].binding),
-			candidateRepeat: repeatOf(s.c[0].binding, s.c[1].binding),
 			authority: s.authority,
 		})
 		expect(settled.kind).toBe("refused")
@@ -1033,9 +1041,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls", () => {
 		const first = await s.coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q10",
-			handoff: s.handoff,
-			baselineRepeat: repeatOf(s.b[0].binding, s.b[1].binding),
-			candidateRepeat: repeatOf(s.c[0].binding, s.c[1].binding),
 			authority: s.authority,
 		})
 		expect(first.kind).toBe("committed")
@@ -1044,9 +1049,6 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls", () => {
 		const second = await s.coordinator.settleBaselineRelativeObligation({
 			itemId: "rel-1",
 			receiptId: "rel-receipt-q10-dup",
-			handoff: s.handoff,
-			baselineRepeat: repeatOf(s.b[0].binding, s.b[1].binding),
-			candidateRepeat: repeatOf(s.c[0].binding, s.c[1].binding),
 			authority: s.authority,
 		})
 		expect(second.kind).toBe("refused")

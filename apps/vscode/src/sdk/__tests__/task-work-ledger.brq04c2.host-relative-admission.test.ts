@@ -654,18 +654,20 @@ describe("ACT-CLINEMM-VE-BRQ-04-C2 — A07 profile defaults and ingress", () => 
 		// default, unset and other profiles stay OFF; an explicit override wins.
 		expect(resolveBaselineRelativeAdmissionMandate({}).enabled).toBe(false)
 		expect(resolveBaselineRelativeAdmissionMandate({}).authority).toBe("SDK_DEFAULT")
-		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).enabled).toBe(true)
-		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).authority).toBe(
-			"DOGFOOD_PROFILE_DEFAULT",
-		)
+		// ACT-CLINEMM-VE-BRQ-04-C3-C1 CONTAINMENT: the composed authority was only
+		// PARTIALLY qualified, so the route is OFF in EVERY profile — dogfood
+		// included — until the settlement authority integrity closure lands. Only an
+		// explicit operator opt-in reaches it.
+		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).enabled).toBe(false)
+		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).authority).toBe("SDK_DEFAULT")
 		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "stable" }).enabled).toBe(false)
 
 		const definition = getDogfoodFeatureDefinition(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never)
 		expect(definition).toBeDefined()
-		expect(definition?.classification).toBe("DOGFOOD_DEFAULT_ON_QUALIFIED")
+		expect(definition?.classification).toBe("EXPLICIT_OPT_IN")
 		expect(definition?.stableDefault).toBe(false)
-		expect(definition?.dogfoodDefault).toBe(true)
-		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "dogfood")).toBe(true)
+		expect(definition?.dogfoodDefault).toBe(false)
+		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "dogfood")).toBe(false)
 		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "stable")).toBe(false)
 
 		const explicit = resolveBaselineRelativeAdmissionMandate({ [ADMISSION_ENV]: "1" })

@@ -27,8 +27,12 @@ import type {
 } from "../hep-twl-allocation-shadow"
 import { resolveBaselineRelativeAdmissionMandate } from "./activation-policy"
 import { advisoryCandidateFor, isOpenTwlState } from "./allocation-advisory"
-import type { BroAuthoritySnapshot, BroPairedEvidenceHandoff } from "./baseline-relative-observation"
-import { type BroSideRepeatEvidence, decideBroRelativeSettlement } from "./baseline-relative-settlement"
+import type {
+	BroAuthoritySnapshot,
+	BroObligationBindingRef,
+	BroSettlementEvidenceResolution,
+} from "./baseline-relative-observation"
+import { decideBroRelativeSettlement } from "./baseline-relative-settlement"
 import {
 	effectRequiresPersistence,
 	operationIdentityArguments,
@@ -107,6 +111,32 @@ export { snapshotValid, TWLIdentityError, TWLReconciliationRequiredError } from 
  * state at the same revision) from "a DIFFERENT state exists at that revision"
  * (conflicting durable state).
  */
+/**
+ * ACT-CLINEMM-VE-BRQ-04-C3-C1 — two relative bindings name exactly the same bound
+ * obligation association and comparison identity. Used by the effect-time guard
+ * to prove the RE-DERIVED canonical decision still equals the decision the
+ * transition carries.
+ */
+function sameRelativeBinding(
+	left: import("./elm-bridge").TWLRelativeBindingJson,
+	right: import("./elm-bridge").TWLRelativeBindingJson,
+): boolean {
+	return (
+		left.taskId === right.taskId &&
+		left.sessionId === right.sessionId &&
+		left.itemId === right.itemId &&
+		left.conditionId === right.conditionId &&
+		left.requestRevision === right.requestRevision &&
+		left.candidateIdentity === right.candidateIdentity &&
+		left.baselineIdentity === right.baselineIdentity &&
+		left.comparisonEpoch === right.comparisonEpoch &&
+		left.comparisonRevision === right.comparisonRevision &&
+		left.evaluationOccurrenceId === right.evaluationOccurrenceId &&
+		left.policyRevision === right.policyRevision &&
+		left.assuranceClass === right.assuranceClass
+	)
+}
+
 function sameSnapshot(a: TWLSnapshotJson, b: TWLSnapshotJson): boolean {
 	return JSON.stringify(a) === JSON.stringify(b)
 }
@@ -831,31 +861,38 @@ export class TaskWorkLedgerCoordinator {
 
 	/**
 	 * ACT-CLINEMM-VE-BRQ-04-C3 — THE HOST-OWNED BASELINE-RELATIVE SETTLEMENT
-	 * ROUTE.
+	 * ROUTE. ACT-CLINEMM-VE-BRQ-04-C3-C1 — AUTHORITY-OWNED EVIDENCE + BOUND
+	 * OBLIGATION + EFFECT-TIME CURRENTNESS.
 	 *
 	 * The ONLY path that may commit a typed relative verification receipt for an
 	 * authorized pending `baseline_relative` obligation. Like admission it is
-	 * gated at the host owner, re-evaluated INSIDE the serialized chain, and
-	 * NOT reachable through any model-facing route. It commits the existing
-	 * typed v4 relative criterion/result/binding through the compiled Elm
+	 * gated at the host owner, re-evaluated INSIDE the serialized chain, and NOT
+	 * reachable through any model-facing route. It commits the existing typed v4
+	 * relative criterion/result/binding through the compiled Elm
 	 * `consume_verification` transition — no parallel engine, no absolute
 	 * reinterpretation.
 	 *
-	 * The DECISION is derived by the pure `decideBroRelativeSettlement` over the
-	 * frozen `classifyBroPair` / `admitBroCredit` relations. The EFFECT-TIME
-	 * currentness pre-check then re-reads the observation-authority snapshot and
-	 * the committed item against the exact snapshot the transition applies to, so
-	 * a superseded comparison, an advanced baseline epoch, a changed request or a
-	 * disabled policy refuses with NO effect. Only an ELIGIBLE result issues a
-	 * receipt; REGRESSION / INDETERMINATE / insufficient assurance refuse.
+	 * C3-C1 REPAIR: the caller supplies NEITHER the handoff NOR the repeat
+	 * evidence NOR the obligation identity. The AUTHORITY resolves the owned
+	 * evidence for the currently admitted pair (`resolveSettlementEvidence`),
+	 * VALIDATING the presented consuming request association against the
+	 * association bound to the comparison authorization BEFORE the candidate
+	 * evaluation ran. The frozen decision is derived from that resolved owned
+	 * data and the explicit host policy. The EFFECT-TIME pre-check then RE-RESOLVES
+	 * the owned evidence and RE-DERIVES the canonical decision against the exact
+	 * snapshot the transition applies to, so a disabled policy, a superseded
+	 * comparison, an advanced baseline epoch, a changed request, an unavailable
+	 * or altered retained artifact, or a changed repeat/assurance fact refuses
+	 * with NO effect. Only an ELIGIBLE result issues a receipt; REGRESSION /
+	 * INDETERMINATE / insufficient assurance refuse.
 	 */
 	async settleBaselineRelativeObligation(input: {
 		readonly itemId: string
 		readonly receiptId: string
-		readonly handoff: BroPairedEvidenceHandoff
-		readonly baselineRepeat: BroSideRepeatEvidence
-		readonly candidateRepeat: BroSideRepeatEvidence
-		readonly authority: { snapshot(): BroAuthoritySnapshot }
+		readonly authority: {
+			snapshot(): BroAuthoritySnapshot
+			resolveSettlementEvidence(i: { readonly consuming: BroObligationBindingRef }): BroSettlementEvidenceResolution
+		}
 	}): Promise<TWLOpOutcome> {
 		const refuseSettlement = (violation: string): TWLOpOutcome => ({
 			kind: "refused",
@@ -877,34 +914,41 @@ export class TaskWorkLedgerCoordinator {
 		if (requestRevision === null || requestRevision === undefined) {
 			return refuseSettlement(`verification_request_identity_missing:${input.itemId}`)
 		}
-		const conditionId = item.conditionId
-		const decision = decideBroRelativeSettlement({
-			handoff: input.handoff,
+		// The CONSUMING request association, presented for VALIDATION against the
+		// association bound to the comparison authorization. It never creates
+		// authority and never fills a field.
+		const consuming: BroObligationBindingRef = {
 			taskId: this.committed.taskId,
 			sessionId: this.committed.sessionId,
 			itemId: input.itemId,
-			conditionId,
+			conditionId: item.conditionId,
 			requestRevision,
+		}
+		const resolved = input.authority.resolveSettlementEvidence({ consuming })
+		if (resolved.kind !== "resolved") {
+			if (resolved.reason === "authorization_superseded") {
+				return refuseSettlement(`relative_settlement_authority_stale:${resolved.detail}`)
+			}
+			if (resolved.reason === "obligation_binding_mismatch") {
+				return refuseSettlement(`relative_settlement_binding_stale:${input.itemId}`)
+			}
+			return refuseSettlement(`relative_settlement_authority_unresolved:${resolved.reason}`)
+		}
+		const decision = decideBroRelativeSettlement({
+			evidence: resolved.evidence,
 			assuranceRequirement: item.assuranceRequirement,
-			baselineRepeat: input.baselineRepeat,
-			candidateRepeat: input.candidateRepeat,
 		})
 		if (decision.kind !== "eligible" || decision.relativeResult === null || decision.relativeBinding === null) {
 			return refuseSettlement(`relative_settlement_ineligible:${decision.detail}`)
 		}
-		const relativeResult = decision.relativeResult
-		const relativeBinding = decision.relativeBinding
-		const expectedBinding = relativeBinding
 		return this.runBaselineRelativeConsume({
 			itemId: input.itemId,
 			receiptId: input.receiptId,
-			conditionId,
-			requestRevision,
-			relativeResult,
-			relativeBinding,
-			handoff: input.handoff,
+			relativeResult: decision.relativeResult,
+			relativeBinding: decision.relativeBinding,
 			authority: input.authority,
-			expectedBinding,
+			consuming,
+			expectedBinding: decision.relativeBinding,
 		})
 	}
 
@@ -912,16 +956,24 @@ export class TaskWorkLedgerCoordinator {
 	 * ACT-CLINEMM-VE-BRQ-04-C3 — the serialized consume transition with the
 	 * EFFECT-TIME currentness guard for a relative settlement. Kept separate so
 	 * the guard reads the exact snapshot the kernel transition applies to.
+	 *
+	 * C3-C1: at the consuming effect the guard RE-RESOLVES the authority-owned
+	 * evidence (canonical pair identity + retained evidence + owned repeat /
+	 * assurance / environment facts + the bound obligation association) and
+	 * RE-DERIVES the canonical decision, requiring it to equal the decision the
+	 * transition carries. A preflight snapshot or a prior accepted pure decision
+	 * is never authority.
 	 */
 	private runBaselineRelativeConsume(input: {
 		readonly itemId: string
 		readonly receiptId: string
-		readonly conditionId: string
-		readonly requestRevision: number
 		readonly relativeResult: "pass" | "baseline_preserved"
 		readonly relativeBinding: import("./elm-bridge").TWLRelativeBindingJson
-		readonly handoff: BroPairedEvidenceHandoff
-		readonly authority: { snapshot(): BroAuthoritySnapshot }
+		readonly authority: {
+			snapshot(): BroAuthoritySnapshot
+			resolveSettlementEvidence(i: { readonly consuming: BroObligationBindingRef }): BroSettlementEvidenceResolution
+		}
+		readonly consuming: BroObligationBindingRef
 		readonly expectedBinding: import("./elm-bridge").TWLRelativeBindingJson
 	}): Promise<TWLOpOutcome> {
 		return this.run(
@@ -931,8 +983,8 @@ export class TaskWorkLedgerCoordinator {
 				receiptId: input.receiptId,
 				source: "host_observation",
 				verdict: "verified",
-				conditionId: input.conditionId,
-				requestRevision: input.requestRevision,
+				conditionId: input.consuming.conditionId,
+				requestRevision: input.consuming.requestRevision,
 				criterion: TWL_CRITERION_BASELINE_RELATIVE,
 				relativeResult: input.relativeResult,
 				relativeBinding: input.relativeBinding,
@@ -952,8 +1004,10 @@ export class TaskWorkLedgerCoordinator {
 					live === undefined ||
 					live.criterion !== TWL_CRITERION_BASELINE_RELATIVE ||
 					live.state !== "awaiting_verification" ||
-					live.conditionId !== input.conditionId ||
-					live.pendingRequestRevision !== input.requestRevision
+					live.conditionId !== input.consuming.conditionId ||
+					live.pendingRequestRevision !== input.consuming.requestRevision ||
+					snapshot.taskId !== input.consuming.taskId ||
+					snapshot.sessionId !== input.consuming.sessionId
 				) {
 					return {
 						kind: "refused",
@@ -963,31 +1017,43 @@ export class TaskWorkLedgerCoordinator {
 					}
 				}
 				const authorityState = input.authority.snapshot()
-				const current =
-					authorityState.epoch === input.handoff.epoch &&
-					authorityState.baselineObservationId === input.handoff.baselineObservationId &&
-					authorityState.currentAuthorizationRevision === input.handoff.authorizationRevision &&
-					authorityState.currentEvaluationId === input.handoff.evaluationId &&
-					!authorityState.supersededEvaluationIds.includes(input.handoff.evaluationId) &&
-					authorityState.admittedPairEventSequences.includes(input.handoff.admissionEventSequence)
+				const resolved = input.authority.resolveSettlementEvidence({ consuming: input.consuming })
+				if (resolved.kind !== "resolved") {
+					const violation =
+						resolved.reason === "authorization_superseded"
+							? `relative_settlement_authority_stale:${resolved.detail}`
+							: `relative_settlement_authority_unresolved:${resolved.reason}`
+					return { kind: "refused", violation, model: snapshot, projection: this.projection }
+				}
+				const evidence = resolved.evidence
+				const current=
+					authorityState.epoch === evidence.handoff.epoch &&
+					authorityState.baselineObservationId === evidence.handoff.baselineObservationId &&
+					authorityState.currentAuthorizationRevision === evidence.handoff.authorizationRevision &&
+					authorityState.currentEvaluationId === evidence.handoff.evaluationId &&
+					!authorityState.supersededEvaluationIds.includes(evidence.handoff.evaluationId)
 				if (!current) {
 					return {
 						kind: "refused",
-						violation: `relative_settlement_authority_stale:${input.handoff.evaluationId}`,
+						violation: `relative_settlement_authority_stale:${evidence.handoff.evaluationId}`,
 						model: snapshot,
 						projection: this.projection,
 					}
 				}
+				const decision = decideBroRelativeSettlement({
+					evidence,
+					assuranceRequirement: live.assuranceRequirement,
+				})
 				if (
-					input.expectedBinding.taskId !== snapshot.taskId ||
-					input.expectedBinding.sessionId !== snapshot.sessionId ||
-					input.expectedBinding.itemId !== live.itemId ||
-					input.expectedBinding.conditionId !== live.conditionId ||
-					input.expectedBinding.requestRevision !== live.pendingRequestRevision
+					decision.kind !== "eligible" ||
+					decision.relativeResult !== input.relativeResult ||
+					decision.relativeBinding === null ||
+					!sameRelativeBinding(decision.relativeBinding, input.expectedBinding) ||
+					!sameRelativeBinding(decision.relativeBinding, input.relativeBinding)
 				) {
 					return {
 						kind: "refused",
-						violation: `relative_settlement_binding_stale:${input.itemId}`,
+						violation: `relative_settlement_decision_stale:${input.itemId}`,
 						model: snapshot,
 						projection: this.projection,
 					}
