@@ -1,0 +1,91 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-06",
+  "gate": "W0 selected-consumer authority admission gate",
+  "date": "2026-12-20",
+  "classification": "NEW_CORRECTNESS_CAPABILITY",
+  "evidenceClass": "SOURCE_RECON",
+  "entryHead": "a0bcd36f4207f69a002bbdbc1c938d650e4896a0",
+  "entryTree": "13f5688bca892b93aac730f6c0d7fcd372f1aa88",
+  "productionChanges": "NONE",
+  "disposition": "D4 CFP06_REQUIRED_CONSUMER_AUTHORITY_UNAVAILABLE",
+  "sourceAnchors": {
+    "cap": { "symbol": "MAX_CARRIED_OUTCOMES", "value": 12, "path": "sdk/packages/core/src/extensions/context/evidence-continuity.ts:201" },
+    "maxChars": { "symbol": "MAX_CARRIED_OUTCOME_CHARS", "value": 240, "path": "evidence-continuity.ts:211" },
+    "maxSubjects": { "symbol": "MAX_CARRIED_SUBJECTS", "value": 4, "path": "evidence-continuity.ts:939" },
+    "extract": { "symbol": "extractVerifiedToolOutcomes", "path": "evidence-continuity.ts:1736", "note": "K cap applied inside: sort by call sourceIndex asc, splice(0, length-K), drop oldest" },
+    "aliasPrefix": { "symbol": "EVIDENCE_REFERENCE_ALIAS_PREFIX", "value": "ev", "path": "evidence-continuity.ts:2070" },
+    "render": { "symbol": "renderEvidenceSection", "path": "evidence-continuity.ts:2186" },
+    "apply": { "symbol": "applyVerifiedEvidenceToCompactedMessages", "path": "evidence-continuity.ts:2751", "callSites": ["compaction.ts:3061", "compaction.ts:3267", "compaction.ts:3389"] },
+    "canonicalSourceMessages": { "path": "session-compaction.ts:54" },
+    "createState": { "path": "session-compaction.ts:201" },
+    "projectState": { "path": "session-compaction.ts:229" }
+  },
+  "grepEvidence": {
+    "pattern": "requiredFact|requiredEvidence|requiredOutcome|requiredIds|requiredToolUse|evidence_ids|required_set|requiredSet|demand|mustCarry|mustInclude",
+    "scope": "sdk/packages/core/src, apps/vscode/src (excluding *.test.ts)",
+    "productionRequiredSetSymbols": 0,
+    "note": "Only hits were unrelated (on-demand reads, provider field placeholders, TWL local-working-copy 'demand' of assurance scope, runtime-evidence-reference evidenceRefs as FILE paths). No production typed required-set over verified tool outcomes."
+  },
+  "candidateConsumers": [
+    {
+      "module": "projectSessionCompactionState / applyVerifiedEvidenceToCompactedMessages",
+      "explicitEvidenceReferences": false,
+      "hasTypedRequiredSetDemand": false,
+      "verdict": "REJECTED_AS_CONSUMER",
+      "reason": "Pure projection/carry-forward over canonical prefix; no required-set input. CFP-05 established Required(T,consumer) UNDEFINED. Without demand, a required-availability authority would be an orphaned library."
+    },
+    {
+      "module": "adjudication-continuity (resolveAdjudicationCandidate, deriveAcceptedAdjudications)",
+      "explicitEvidenceReferences": true,
+      "hasTypedRequiredSetDemand": "model-authored",
+      "verdict": "REJECTED_AS_AUTHORITY",
+      "reason": "evidence_tool_use_ids originate in a strictly-parsed model-authored assistant-text envelope (authority PROVISIONAL). ACT prohibits model/narrative-authored demand authority."
+    },
+    {
+      "module": "task-conditioned-evidence-selection",
+      "explicitEvidenceReferences": "toolUseId provenance",
+      "hasTypedRequiredSetDemand": false,
+      "verdict": "REJECTED_AS_CONSUMER",
+      "reason": "Relevance-scored selection; an arbitrary relevance policy explicitly excluded by the ACT."
+    },
+    {
+      "module": "bounded-evidence-contract",
+      "explicitEvidenceReferences": false,
+      "hasTypedRequiredSetDemand": false,
+      "verdict": "REJECTED_AS_CONSUMER",
+      "reason": "Summarizer-input admission projection; relevance/selectivity heuristics; no deterministic required set."
+    },
+    {
+      "module": "source-bound-evidence",
+      "explicitEvidenceReferences": "source-attributed excerpts",
+      "hasTypedRequiredSetDemand": false,
+      "verdict": "REJECTED_AS_CONSUMER",
+      "reason": "SOURCE_BOUND_EVIDENCE_CARRY_FORWARD_ENABLED = false (default OFF); approval/selection-based; no required set."
+    },
+    {
+      "module": "precompaction-knowledge-checkpoint",
+      "explicitEvidenceReferences": "toolCallId evidence joins",
+      "hasTypedRequiredSetDemand": false,
+      "verdict": "REJECTED_AS_CONSUMER",
+      "reason": "Default OFF; model-proposed records; no runtime-authored deterministic required set."
+    },
+    {
+      "module": "knowledge-loss-discriminator",
+      "explicitEvidenceReferences": "extracts verified-opinion section text",
+      "hasTypedRequiredSetDemand": false,
+      "verdict": "REJECTED_AS_CONSUMER",
+      "reason": "Observability/diagnostic consumer; not a production decision boundary."
+    }
+  ],
+  "runtimeAuthoredRequiredDemandFound": false,
+  "globalRequiredRegisterWritesChecked": true,
+  "gateFields": {
+    "SELECTED_CONSUMER": "UNAVAILABLE",
+    "REQUIRED_SET_AUTHORITY": "UNAVAILABLE",
+    "CANONICAL_READ_AUTHORITY": "PRESENT_NO_BOUND_CONSUMER",
+    "EXACT_FACT_DOMAIN": "EvidenceAndVerification verified tool-outcome records (VerifiedToolOutcome)",
+    "ADMISSION_LINEARIZATION_POINT": "UNAVAILABLE",
+    "BUDGET_AUTHORITY": "K=12 MAX_CARRIED_OUTCOMES (selection only, not required set)"
+  },
+  "minimumReopenCondition": "A source-supported, runtime-authored (non-model) typed demand producer for a specific canonical verified-tool-outcome fact at a named deterministic consumer and admission boundary must exist or be authorized as a new cross-cutting feature with documented authority basis and finite budget."
+}
