@@ -365,10 +365,10 @@ const l3 = run(
 		"run",
 		"--config",
 		"vitest.config.ts",
-		"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts",
-		"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
+		"src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts",
+		"src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
 	],
-	{ cwd: ROOT },
+	{ cwd: join(ROOT, "apps/vscode") },
 );
 const l3Text = `${l3.stdout}\n${l3.stderr}`.replace(/\u001b\[[0-9;]*m/g, "");
 const l3Passed = toInt(/Tests\s+(\d+) passed/i, l3Text, -1);
