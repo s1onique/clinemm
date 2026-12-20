@@ -12,6 +12,6 @@ ca95c68d6dad37cd18f9504255f5ecd85734f72651dfb3f00ffa0fa0f2f927a6  ./w2/l2-elm-ch
 102123dcf33dcca071375557d8f05ea303dc581e9c9bb2071ca3e0e12d58d820  ./w2/l2-runner.log
 4d718530cfdf98782cfadcf546791be5755cee54de8cbb24f5a9d67508c2fdd6  ./w2/l3-production-seam.log
 a0540263fc9cc82cad91ac6cd45ed3057770aa7b8745f3cc31222caf8bbf8dda  ./w3/route-design-and-gap.md
-27e67ef0f7ce82ec63318f98af18f31632b70d257c8541a111c3d9920c9ccb60  ./w5/gate-extension-typecheck.log
-610e6a75ac20d959aebbf2bf84bb94ae4eb55474138ec77dcdf58411c39a64ad  ./w5/gate-repository-hygiene.log
+6647280fe8da540202b33a675cd5d40acfbe1a7cb116fc32c847b83bcee9d96d  ./w5/gate-extension-typecheck.log
+116f7643e0dc5611aa18093477638ac630a14904221361b58f79c6365e566ddc  ./w5/gate-repository-hygiene.log
 b5a0f6fb2fac9ded8b49747800ab6197d4604b1689ac9972adaabd470a1395a3  ./w5/terminal-report.md
