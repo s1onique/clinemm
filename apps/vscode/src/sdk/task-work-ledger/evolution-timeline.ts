@@ -1,69 +1,43 @@
 /**
- * ACT-CLINEMM-TDP-02-COMMITTED-DECOMPOSITION-EVOLUTION-TIMELINE-01.
+ * ACT-CLINEMM-TDP-02-C1 — corrected bounded committed-evolution timeline contract.
  *
- * THE BOUNDED, PRIVACY-SAFE COMMITTED DECOMPOSITION EVOLUTION TIMELINE.
- *
- * WHAT THIS IS
- * ------------
  * A bounded, immutable observation window over the COMMITTED transitions the
- * task-work-ledger coordinator actually published. It exists because the
- * terminal graph is not a history: the same final snapshot can be reached by
- * many distinct committed histories (initial breakdown vs additive breakdown,
- * selection, checkpoint, settlement, recovery adoption). The timeline preserves
- * those differences as bounded STRUCTURAL evidence instead of inferring them
- * from final counters, conversational text or the UI.
+ * task-work-ledger coordinator actually published. It is strictly
+ * observational: no value it records may decide, defer or alter any
+ * transition. Only authority values the coordinator already established are
+ * recorded (acknowledged publications, exact readback adoptions, typed
+ * refusals/non-persistence/unresolved attempts and loaded baselines).
  *
- * WHAT IT IS NOT
- * --------------
- *   - It is NOT a transition authority. It never decides, defers or alters any
- *     transition. Every value it records is taken from an authority value the
- *     coordinator has already established (an acknowledged publication, an
- *     exact readback adoption, a kernel refusal, ...).
- *   - It is NOT durable history. Retention is an in-memory bounded ring. The
- *     absence of an early prefix is an EXPLICIT coverage state, never a
- *     fabricated zero and never a claim of complete task history.
- *   - It contains NO raw model text, NO raw operation payload, NO recovery key,
- *     NO free-form error string. Only allowlisted operation FAMILIES and
- *     bounded opaque identifiers cross the boundary.
- *
- * UNAVAILABLE IS NOT ZERO
- * -----------------------
- * A record that could not be observed is `null` with an explicit reason, never
- * a zero. An empty window produced by an armed observer that genuinely saw
- * nothing is `known_empty`, which is DISTINCT from `unavailable`.
+ * CORRECTIONS OVER TDP-02 (R01–R09):
+ *   R01 whole-record UTF-8 budget has a final guard; if the minimum envelope
+ *       cannot fit, a typed `unavailable` result is returned and NO timeline
+ *       subrecord is emitted (never an oversized object).
+ *   R02 the freeze validates the snapshot cut; a mismatched/future cut yields
+ *       typed unavailable with no certified history claim; a candidate revision
+ *       is separately typed and never a committed endpoint.
+ *   R03 raw model-authored affected references are never emitted: they are
+ *       presented as capture-local injective aliases (`rf-<n>`), or omitted.
+ *   R04 unavailable snapshot is `unavailable` (never known_empty); a restored
+ *       baseline is a baseline, not a commit, and never claims complete history.
+ *   R05 uniqueness is claimed only over proven transition identities; no fake
+ *       anonymous ordinal; identity-unavailable commits yield a scoped lower bound.
+ *   R06 counts live in explicit, conserved namespaces.
+ *   R07 freeze takes an explicit cut; no second snapshot read.
+ *   R08 every retained container is bounded and retired with ring eviction;
+ *       non-finite bounds are clamped; freeze never throws outside its guard.
+ *   R09 (assertions live with the tests).
  */
 
-/**
- * The timeline record schema version.
- *
- * A dedicated subrecord carries its OWN schema version so a legacy allocation
- * evidence record (schema 1, no timeline) remains readable: a record with no
- * timeline is `timeline-unavailable`, never an empty timeline tied to a
- * fictitious snapshot.
- */
-export const TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION = 1
+export const TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION = 2
 
-/** Default bounded events retained in the in-memory ring. */
 export const TWL_EVOLUTION_TIMELINE_DEFAULT_RETAIN = 256
-/** Hard ceiling on retained events — a configured retain can never exceed it. */
 export const TWL_EVOLUTION_TIMELINE_MAX_RETAIN = 1024
-/** Default exact whole-record UTF-8 byte budget for an export. */
 export const TWL_EVOLUTION_TIMELINE_DEFAULT_EXPORT_BYTES = 32 * 1024
-/** Absolute ceiling on the export byte budget. */
 export const TWL_EVOLUTION_TIMELINE_ABSOLUTE_EXPORT_BYTES = 128 * 1024
-
-/** The maximum number of item/affected references carried on one event. */
 export const TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS = 8
-/** The maximum characters of any opaque alias retained on an event. */
 export const TWL_EVOLUTION_TIMELINE_MAX_ALIAS_CHARS = 64
+export const TWL_EVOLUTION_TIMELINE_MAX_RAW_REF_CHARS = 128
 
-/**
- * The typed event classes.
- *
- * These are a DISJOINT taxonomy on purpose: only the two `committed_*` classes
- * are certified commits. A refusal, a non-persistence, an unresolved attempt or
- * a loaded baseline can NEVER be classified as a committed transition.
- */
 export type TwlEvolutionEventClass =
 	| "committed_acknowledged"
 	| "committed_reconciled"
@@ -73,12 +47,6 @@ export type TwlEvolutionEventClass =
 	| "reconciliation_not_applied"
 	| "reconciliation_unresolved"
 	| "baseline_loaded"
-
-// ---------------------------------------------------------------------------
-// Operation families (allowlisted). Mirrors the coordinator's real operation
-// tags. Anything not in this allowlist collapses to `other` — verbatim
-// free-form tag text is NEVER emitted.
-// ---------------------------------------------------------------------------
 
 const OPERATION_FAMILIES = [
 	"initialize",
@@ -107,68 +75,50 @@ const OPERATION_FAMILIES = [
 ] as const
 
 export type TwlEvolutionOperationFamily = (typeof OPERATION_FAMILIES)[number]
-
 const OPERATION_FAMILY_SET = new Set<string>(OPERATION_FAMILIES)
 
-/**
- * Map a raw coordinator operation tag to an allowlisted family.
- *
- * Any tag outside the allowlist collapses to `other` — the raw tag is never
- * copied through, so a malformed or adversarial tag cannot leak free text.
- */
 export function classifyTwlOperationFamily(tag: string | null | undefined): TwlEvolutionOperationFamily {
 	if (typeof tag !== "string") return "other"
 	if (OPERATION_FAMILY_SET.has(tag)) return tag as TwlEvolutionOperationFamily
 	return "other"
 }
 
-// ---------------------------------------------------------------------------
-// Certified event (what is exported). `internal` holds the exact identity used
-// for de-duplication that is never exported verbatim.
-// ---------------------------------------------------------------------------
-
 /** One exported, privacy-safe timeline event. */
 export interface TwlEvolutionEvent {
-	/** The observation ordinal at the serialized host boundary (never wall time). */
 	readonly ordinal: number
 	readonly eventClass: TwlEvolutionEventClass
 	readonly family: TwlEvolutionOperationFamily
-	/** The committed ledger revision BEFORE the transition, when known. */
+	/** Committed ledger revision BEFORE the transition (actual published cut). */
 	readonly beforeRevision: number | null
-	/** The committed ledger revision AFTER the transition, when known. */
+	/** Committed ledger revision AFTER the transition (actual published cut). Never a candidate. */
 	readonly afterRevision: number | null
-	/**
-	 * A timeline-local opaque alias of the committed transition identity.
-	 *
-	 * This is a capture-local presentation (`tr-<n>`), NOT a proof of identity
-	 * across projections. Cross-projection graph joins are reported unavailable.
-	 */
+	/** Predicted candidate revision — ONLY for unresolved classes; never a committed endpoint. */
+	readonly candidateRevision: number | null
+	/** Capture-local opaque alias of the committed transition identity (never raw). */
 	readonly transitionAlias: string | null
-	/** Up to `MAX_EVENT_REFS` bounded affected-item aliases, when observed. */
+	/** Whether this event carries a proven committed transition identity. */
+	readonly identityStatus: "present" | "unavailable"
+	/** Capture-local opaque alias of the attempt correlation, when one exists. */
+	readonly attemptAlias: string | null
+	/** Up to MAX_EVENT_REFS capture-local injective affected-reference aliases. */
 	readonly affectedRefs: readonly string[]
-	/** The affected-item aliases that were truncated off this event. */
+	/** Affected references omitted (truncated or unjoinable). */
 	readonly affectedRefsOmitted: number
 }
 
-/** The internal record: the exported event plus the exact identity used for
- * de-duplication, which is NEVER exported. */
-interface TwlEvolutionInternalEvent {
+interface InternalEvent {
 	readonly exported: TwlEvolutionEvent
-	/** The exact committed transition identity (internal only). */
 	readonly transitionId: string | null
-	/** The exact before/after revisions, for conflict detection. */
+	readonly attemptId: string | null
+	readonly refKeys: readonly string[]
+	readonly eventClass: TwlEvolutionEventClass
+	readonly family: TwlEvolutionOperationFamily
 	readonly beforeRevision: number | null
 	readonly afterRevision: number | null
 }
 
-/**
- * Coverage status for the timeline observation window.
- *
- * `known_empty` (armed observer saw nothing) is DISTINCT from `unavailable`
- * (no observation existed). Neither is ever silently promoted to
- * `complete_history`.
- */
 export type TwlEvolutionCoverageStatus =
+	| "available"
 	| "known_empty"
 	| "complete_window"
 	| "partial_history"
@@ -177,34 +127,44 @@ export type TwlEvolutionCoverageStatus =
 	| "observer_failed"
 	| "unavailable"
 
+export type TwlEvolutionTaskHistory = "complete" | "partial" | "unavailable"
+
 export interface TwlEvolutionCoverage {
 	readonly timelineObservation: TwlEvolutionCoverageStatus
+	readonly taskHistory: TwlEvolutionTaskHistory
 	readonly eventFamilies: "observed" | "partial" | "unavailable"
-	readonly dedup: "window_scoped" | "unavailable"
+	readonly dedup: "retained_window" | "unavailable"
+	readonly uniqueCommits: "exact" | "lower_bound" | "unavailable"
 	readonly graphJoin: "unavailable"
 	readonly reasons: readonly string[]
 }
 
-/** Counts partitioned by an explicit namespace (deliveries vs unique). */
 export interface TwlEvolutionCounts {
-	/** Every observation delivered to the sink, including duplicates. */
+	/** Every record* call, including duplicates and conflicts. */
 	readonly deliveries: number
-	/** Unique non-duplicate events retained plus omitted. */
+	/** Idempotent repeat deliveries of a known identity. */
+	readonly duplicates: number
+	/** Conflicting identity deliveries (rejected). */
+	readonly conflicts: number
+	/** Accepted distinct events = retained + evicted (within stated scope). */
 	readonly uniqueEvents: number
-	/** Unique committed transition identities recorded (acknowledged + reconciled). */
+	/** Distinct proven committed identities retained (lower bound if identity incomplete). */
 	readonly uniqueCommits: number
-	/** Events currently retained in the window. */
+	/** Committed events retained that lack a proven identity. */
+	readonly commitsWithoutIdentity: number
+	/** Pre-export retained ring count. */
 	readonly retained: number
-	/** Events still in retention but omitted from the export for byte budget. */
+	/** Events actually emitted in this window. */
+	readonly emittedEvents: number
+	/** Retained events omitted from emission for the byte budget. */
 	readonly omittedForExport: number
-	/** Events evicted from the bounded ring and no longer retained. */
+	/** Events evicted from the bounded ring. */
 	readonly evicted: number
 }
 
 export interface TwlEvolutionScope {
 	readonly sessionId: string
 	readonly taskId: string
-	/** A per-observer-lifetime epoch; distinguishes a re-bound observer. */
 	readonly observationEpoch: string
 }
 
@@ -215,14 +175,13 @@ export interface TwlEvolutionLimits {
 	readonly absoluteExportByteCeiling: number
 }
 
-/** The immutable observation window returned to a capture boundary. */
+/** Successful timeline observation window. */
 export interface TwlEvolutionTimelineWindow {
+	readonly available: true
 	readonly schemaVersion: number
 	readonly scope: TwlEvolutionScope
-	/** The committed ledger revision the window was frozen at, when known. */
 	readonly snapshotRevision: number | null
 	readonly snapshotOrigin: "live" | "retained" | "unavailable"
-	/** The established start / end committed revisions, when known. */
 	readonly startRevision: number | null
 	readonly endRevision: number | null
 	readonly lowerOrdinal: number | null
@@ -231,16 +190,25 @@ export interface TwlEvolutionTimelineWindow {
 	readonly counts: TwlEvolutionCounts
 	readonly coverage: TwlEvolutionCoverage
 	readonly limits: TwlEvolutionLimits
-	/** True when the export dropped events for the byte budget (explicit loss). */
 	readonly truncatedForExport: boolean
 }
 
-/**
- * The mutable, bounded observer owned by one coordinator.
- *
- * NOT intended to be exported as a type to consumers; the coordinator holds one
- * internally and freezes a `TwlEvolutionTimelineWindow` at capture time.
- */
+/** Typed unavailability: NO timeline subrecord may be emitted for this result. */
+export interface TwlEvolutionTimelineUnavailable {
+	readonly available: false
+	readonly schemaVersion: number
+	readonly reason: string
+	readonly scope: TwlEvolutionScope
+}
+
+export type TwlEvolutionTimelineResult = TwlEvolutionTimelineWindow | TwlEvolutionTimelineUnavailable
+
+export interface TwlEvolutionCut {
+	readonly snapshotRevision: number | null
+	readonly snapshotOrigin: "live" | "retained" | "unavailable"
+	readonly observationOrdinalCut?: number
+}
+
 export interface TwlEvolutionTimelineRecorder {
 	readonly recordCommitted: (input: {
 		readonly reconciled: boolean
@@ -251,37 +219,59 @@ export interface TwlEvolutionTimelineRecorder {
 		readonly affectedRefs?: readonly string[]
 	}) => void
 	readonly recordNonCommitted: (input: {
-		readonly eventClass: "refused" | "not_persisted" | "commit_unresolved" | "reconciliation_not_applied"
+		readonly eventClass:
+			| "refused"
+			| "not_persisted"
+			| "commit_unresolved"
+			| "reconciliation_not_applied"
+			| "reconciliation_unresolved"
 		readonly family: TwlEvolutionOperationFamily
 		readonly beforeRevision: number | null
 		readonly afterRevision: number | null
-		readonly transitionId?: string | null
+		readonly candidateRevision?: number | null
+		readonly attemptId?: string | null
 	}) => void
 	readonly recordBaselineLoaded: (input: { readonly revision: number }) => void
 	readonly markObserverFailed: (reason: string) => void
-	readonly freeze: (input: {
-		readonly snapshotRevision: number | null
-		readonly snapshotOrigin: "live" | "retained" | "unavailable"
-	}) => TwlEvolutionTimelineWindow
+	readonly freeze: (cut: TwlEvolutionCut) => TwlEvolutionTimelineResult
 }
 
-/**
- * A per-observer epoch generator. Bounded and opaque; it is a scope identity,
- * never a proof of anything else.
- */
 let epochCounter = 0
 function nextObservationEpoch(): string {
 	epochCounter += 1
 	return `evo-epoch-${epochCounter}`
 }
 
-/**
- * Create the bounded observer for one coordinator binding.
- *
- * The recorder is strictly observational: it holds no authority and its return
- * values are ignored by the coordinator. Its only mutable state is the bounded
- * ring and bounded de-dup index.
- */
+function clampRetain(value: number | undefined): number {
+	if (typeof value !== "number" || !Number.isFinite(value)) return TWL_EVOLUTION_TIMELINE_DEFAULT_RETAIN
+	return Math.max(1, Math.min(Math.floor(value), TWL_EVOLUTION_TIMELINE_MAX_RETAIN))
+}
+
+export function clampTimelineExportBudget(value: number | undefined): number {
+	if (typeof value !== "number" || !Number.isFinite(value)) return TWL_EVOLUTION_TIMELINE_DEFAULT_EXPORT_BYTES
+	return Math.max(0, Math.min(Math.floor(value), TWL_EVOLUTION_TIMELINE_ABSOLUTE_EXPORT_BYTES))
+}
+
+export function exactUtf8ByteLength(value: unknown): number {
+	const serialized = JSON.stringify(value)
+	return new TextEncoder().encode(serialized).length
+}
+
+function cloneEvent(e: TwlEvolutionEvent): TwlEvolutionEvent {
+	return { ...e, affectedRefs: e.affectedRefs.slice() }
+}
+
+function cloneWindow(w: TwlEvolutionTimelineWindow): TwlEvolutionTimelineWindow {
+	return {
+		...w,
+		events: w.events.map(cloneEvent),
+		counts: { ...w.counts },
+		coverage: { ...w.coverage, reasons: w.coverage.reasons.slice() },
+		scope: { ...w.scope },
+		limits: { ...w.limits },
+	}
+}
+
 export function createTwlEvolutionTimelineRecorder(input: {
 	readonly sessionId: string
 	readonly taskId: string
@@ -289,38 +279,42 @@ export function createTwlEvolutionTimelineRecorder(input: {
 	readonly exportByteBudget?: number
 	readonly observationEpoch?: string
 }): TwlEvolutionTimelineRecorder {
-	const retainedCap = Math.max(
-		1,
-		Math.min(Math.floor(input.retainedCap ?? TWL_EVOLUTION_TIMELINE_DEFAULT_RETAIN), TWL_EVOLUTION_TIMELINE_MAX_RETAIN),
-	)
-	const exportByteBudget = Math.max(
-		64,
-		Math.min(
-			Math.floor(input.exportByteBudget ?? TWL_EVOLUTION_TIMELINE_DEFAULT_EXPORT_BYTES),
-			TWL_EVOLUTION_TIMELINE_ABSOLUTE_EXPORT_BYTES,
-		),
-	)
+	const retainedCap = clampRetain(input.retainedCap)
+	const exportByteBudget = clampTimelineExportBudget(input.exportByteBudget)
 	const scope: TwlEvolutionScope = {
-		sessionId: input.sessionId,
-		taskId: input.taskId,
+		sessionId: String(input.sessionId),
+		taskId: String(input.taskId),
 		observationEpoch: input.observationEpoch ?? nextObservationEpoch(),
 	}
 
-	const ring: TwlEvolutionInternalEvent[] = []
-	// Bounded de-dup index by exact transition identity. Bounded by the ring:
-	// we only track identities still retained, so the set cannot grow without
-	// limit. A stale duplicate outside the window is treated as a new delivery
-	// and counted as such (the dedup claim is explicitly window-scoped).
-	const committedByIdentity = new Map<string, { before: number | null; after: number | null }>()
+	const ring: InternalEvent[] = []
+	// Bounded de-dup index, retired with the ring: each entry is removed when
+	// the event it belongs to is evicted, so the index can never grow without
+	// bound. Dedup scope is explicitly the RETAINED window.
+	const committedByIdentity = new Map<
+		string,
+		{ before: number | null; after: number | null; eventClass: TwlEvolutionEventClass; family: TwlEvolutionOperationFamily }
+	>()
 	const committedAliases = new Map<string, string>()
-	let aliasCounter = 0
+	const attemptAliases = new Map<string, { alias: string; count: number }>()
+	const refAliases = new Map<string, { alias: string; count: number }>()
+	let identAliasCounter = 0
+	let attemptAliasCounter = 0
+	let refAliasCounter = 0
 
 	let deliveries = 0
+	let duplicates = 0
+	let conflicts = 0
 	let evicted = 0
 	let conflict = false
 	let observerFailed = false
+	let restoredBaseline = false
 	let ordinal = 0
 	const reasons = new Set<string>()
+
+	const addReason = (r: string): void => {
+		if (reasons.size < 32) reasons.add(r)
+	}
 
 	const evictIfNeeded = (): void => {
 		while (ring.length > retainedCap) {
@@ -331,68 +325,131 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				committedByIdentity.delete(removed.transitionId)
 				committedAliases.delete(removed.transitionId)
 			}
+			if (removed.attemptId !== null) {
+				const a = attemptAliases.get(removed.attemptId)
+				if (a !== undefined) {
+					a.count -= 1
+					if (a.count <= 0) attemptAliases.delete(removed.attemptId)
+				}
+			}
+			for (const key of removed.refKeys) {
+				const r = refAliases.get(key)
+				if (r !== undefined) {
+					r.count -= 1
+					if (r.count <= 0) refAliases.delete(key)
+				}
+			}
 		}
 	}
 
-	const aliasFor = (transitionId: string): string => {
-		let alias = committedAliases.get(transitionId)
+	const aliasForIdentity = (id: string): string => {
+		let alias = committedAliases.get(id)
 		if (alias === undefined) {
-			aliasCounter += 1
-			alias = `tr-${aliasCounter}`
-			committedAliases.set(transitionId, alias)
+			identAliasCounter += 1
+			alias = `tr-${identAliasCounter}`
+			committedAliases.set(id, alias)
 		}
 		return alias
 	}
 
-	const boundedRefs = (refs: readonly string[] | undefined): { refs: string[]; omitted: number } => {
-		if (refs === undefined || refs.length === 0) return { refs: [], omitted: 0 }
-		const capped = refs
-			.slice(0, TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS)
-			.map((ref) => String(ref).slice(0, TWL_EVOLUTION_TIMELINE_MAX_ALIAS_CHARS))
-		return { refs: capped, omitted: Math.max(0, refs.length - TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS) }
+	const aliasForAttempt = (id: string): string => {
+		let entry = attemptAliases.get(id)
+		if (entry === undefined) {
+			attemptAliasCounter += 1
+			entry = { alias: `at-${attemptAliasCounter}`, count: 0 }
+			attemptAliases.set(id, entry)
+		}
+		entry.count += 1
+		return entry.alias
 	}
 
-	const push = (event: TwlEvolutionInternalEvent): void => {
+	// Present affected references as capture-local injective aliases. Raw
+	// model-authored text is NEVER emitted; an over-long / blank reference is
+	// treated as unjoinable and omitted (counted), with graphJoin unavailable.
+	const aliasRefs = (refs: readonly string[] | undefined): { aliases: string[]; omitted: number; keys: string[] } => {
+		if (refs === undefined || refs.length === 0) return { aliases: [], omitted: 0, keys: [] }
+		const aliases: string[] = []
+		const keys: string[] = []
+		let omitted = 0
+		for (const raw of refs) {
+			if (aliases.length >= TWL_EVOLUTION_TIMELINE_MAX_EVENT_REFS) {
+				omitted += 1
+				continue
+			}
+			if (typeof raw !== "string" || raw.length === 0 || raw.length > TWL_EVOLUTION_TIMELINE_MAX_RAW_REF_CHARS) {
+				omitted += 1
+				addReason("affected_reference_unjoinable")
+				continue
+			}
+			let entry = refAliases.get(raw)
+			if (entry === undefined) {
+				refAliasCounter += 1
+				entry = { alias: `rf-${refAliasCounter}`, count: 0 }
+				refAliases.set(raw, entry)
+			}
+			entry.count += 1
+			aliases.push(entry.alias)
+			keys.push(raw)
+		}
+		return { aliases, omitted, keys }
+	}
+
+	const push = (event: InternalEvent): void => {
 		ordinal += 1
-		ring.push({
-			...event,
-			exported: { ...event.exported, ordinal },
-		})
+		let exported = event.exported
+		exported = { ...exported, ordinal }
+		ring.push({ ...event, exported })
 		evictIfNeeded()
 	}
 
 	const recordCommitted: TwlEvolutionTimelineRecorder["recordCommitted"] = (rec) => {
 		deliveries += 1
 		const transitionId = rec.transitionId
-		// Exact-identity de-duplication. A repeated delivery of a KNOWN identical
-		// commit is not a new commit; a conflicting identity at the same
-		// transition is INVALID evidence, never silently merged.
+		const eventClass: TwlEvolutionEventClass = rec.reconciled ? "committed_reconciled" : "committed_acknowledged"
 		if (transitionId !== null) {
 			const seen = committedByIdentity.get(transitionId)
 			if (seen !== undefined) {
-				if (seen.before !== rec.beforeRevision || seen.after !== rec.afterRevision) {
+				if (
+					seen.before !== rec.beforeRevision ||
+					seen.after !== rec.afterRevision ||
+					seen.eventClass !== eventClass ||
+					seen.family !== rec.family
+				) {
 					conflict = true
-					reasons.add("conflicting_committed_identity")
+					conflicts += 1
+					addReason("conflicting_committed_identity")
 					return
 				}
-				// Idempotent repeat delivery: not a new commit, not a conflict.
+				duplicates += 1
 				return
 			}
-			committedByIdentity.set(transitionId, { before: rec.beforeRevision, after: rec.afterRevision })
+			committedByIdentity.set(transitionId, {
+				before: rec.beforeRevision,
+				after: rec.afterRevision,
+				eventClass,
+				family: rec.family,
+			})
 		}
-		const bounded = boundedRefs(rec.affectedRefs)
+		const bounded = aliasRefs(rec.affectedRefs)
 		push({
 			exported: {
 				ordinal: 0,
-				eventClass: rec.reconciled ? "committed_reconciled" : "committed_acknowledged",
+				eventClass,
 				family: rec.family,
 				beforeRevision: rec.beforeRevision,
 				afterRevision: rec.afterRevision,
-				transitionAlias: transitionId === null ? null : aliasFor(transitionId),
-				affectedRefs: bounded.refs,
+				candidateRevision: null,
+				transitionAlias: transitionId === null ? null : aliasForIdentity(transitionId),
+				identityStatus: transitionId === null ? "unavailable" : "present",
+				attemptAlias: null,
+				affectedRefs: bounded.aliases,
 				affectedRefsOmitted: bounded.omitted,
 			},
 			transitionId,
+			attemptId: null,
+			refKeys: bounded.keys,
+			eventClass,
+			family: rec.family,
 			beforeRevision: rec.beforeRevision,
 			afterRevision: rec.afterRevision,
 		})
@@ -400,6 +457,8 @@ export function createTwlEvolutionTimelineRecorder(input: {
 
 	const recordNonCommitted: TwlEvolutionTimelineRecorder["recordNonCommitted"] = (rec) => {
 		deliveries += 1
+		const attemptId = rec.attemptId ?? null
+		if (rec.candidateRevision != null) addReason("candidate_revision_separately_typed")
 		push({
 			exported: {
 				ordinal: 0,
@@ -407,13 +466,20 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				family: rec.family,
 				beforeRevision: rec.beforeRevision,
 				afterRevision: rec.afterRevision,
-				transitionAlias: rec.transitionId == null ? null : aliasFor(rec.transitionId),
+				candidateRevision: rec.candidateRevision ?? null,
+				transitionAlias: null,
+				identityStatus: "unavailable",
+				attemptAlias: attemptId === null ? null : aliasForAttempt(attemptId),
 				affectedRefs: [],
 				affectedRefsOmitted: 0,
 			},
-			// A non-committed observation never enters the committed identity
-			// index: it can never certify or de-duplicate a commit.
+			// A non-committed observation NEVER enters the committed identity
+			// index; it can never certify or de-duplicate a commit.
 			transitionId: null,
+			attemptId,
+			refKeys: [],
+			eventClass: rec.eventClass,
+			family: rec.family,
 			beforeRevision: rec.beforeRevision,
 			afterRevision: rec.afterRevision,
 		})
@@ -421,6 +487,11 @@ export function createTwlEvolutionTimelineRecorder(input: {
 
 	const recordBaselineLoaded: TwlEvolutionTimelineRecorder["recordBaselineLoaded"] = (rec) => {
 		deliveries += 1
+		// A restored baseline establishes the current committed revision only; it
+		// makes NO statement about prior commits. Mark the restore prefix so a
+		// window built on it never claims complete task history.
+		restoredBaseline = true
+		addReason("restored_baseline_prior_history_unknown")
 		push({
 			exported: {
 				ordinal: 0,
@@ -428,12 +499,18 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				family: "restore_snapshot",
 				beforeRevision: null,
 				afterRevision: rec.revision,
+				candidateRevision: null,
 				transitionAlias: null,
+				identityStatus: "unavailable",
+				attemptAlias: null,
 				affectedRefs: [],
 				affectedRefsOmitted: 0,
 			},
-			// A loaded baseline is NOT a commit and never enters the identity index.
 			transitionId: null,
+			attemptId: null,
+			refKeys: [],
+			eventClass: "baseline_loaded",
+			family: "restore_snapshot",
 			beforeRevision: null,
 			afterRevision: rec.revision,
 		})
@@ -441,50 +518,138 @@ export function createTwlEvolutionTimelineRecorder(input: {
 
 	const markObserverFailed: TwlEvolutionTimelineRecorder["markObserverFailed"] = () => {
 		observerFailed = true
-		reasons.add("observer_failed")
+		addReason("observer_failed")
 	}
 
+	const unavailable = (reason: string): TwlEvolutionTimelineUnavailable => ({
+		available: false,
+		schemaVersion: TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION,
+		reason,
+		scope,
+	})
+
 	const freeze: TwlEvolutionTimelineRecorder["freeze"] = (cut) => {
-		const retained = ring.slice()
-		const commits = retained.filter(
-			(e) => e.exported.eventClass === "committed_acknowledged" || e.exported.eventClass === "committed_reconciled",
+		try {
+			// ---- Validate the snapshot cut (R02). ----
+			if (cut.snapshotOrigin === "unavailable" || cut.snapshotRevision === null) {
+				// No snapshot can be established: no known-empty, no certified
+				// history claim, and no retained event is emitted under a
+				// fictitious cut.
+				const base = buildBase(cut, "unavailable", [], null, null)
+				return finishBudget(base, exportByteBudget)
+			}
+			const snapshotRevision = cut.snapshotRevision
+			const snapshotOrigin: "live" | "retained" = cut.snapshotOrigin
+			const retained = ring.slice()
+			// Cut validation: no certified revision beyond the captured cut and no
+			// later observation beyond the capture ordinal cut.
+			let cutInvalid = false
+			for (const e of retained) {
+				if (cut.observationOrdinalCut !== undefined && e.exported.ordinal > cut.observationOrdinalCut) cutInvalid = true
+				if (
+					(e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled") &&
+					((e.afterRevision !== null && e.afterRevision > snapshotRevision) ||
+						(e.beforeRevision !== null && e.beforeRevision > snapshotRevision))
+				) {
+					cutInvalid = true
+				}
+			}
+			if (cutInvalid) return unavailable("snapshot_cut_mismatch")
+			const base = buildBase(cut, "available", retained, snapshotRevision, snapshotRevision)
+			return finishBudget(base, exportByteBudget)
+		} catch {
+			return unavailable("freeze_failed")
+		}
+	}
+
+	const buildBase = (
+		cut: TwlEvolutionCut,
+		observation: TwlEvolutionCoverageStatus,
+		retained: readonly InternalEvent[],
+		snapshotRevision: number | null,
+		_effectiveCut: number | null,
+	): TwlEvolutionTimelineWindow => {
+		const committed = retained.filter(
+			(e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled",
 		)
-		const uniqueCommits = new Set(commits.map((e) => e.transitionId ?? `anon-${e.exported.ordinal}`)).size
-		const startRevision = retained.length > 0 ? (retained[0]?.exported.beforeRevision ?? null) : null
-		const endRevision = retained.length > 0 ? (retained[retained.length - 1]?.exported.afterRevision ?? null) : null
+		const presentIdentities = new Set<string>()
+		let commitsWithoutIdentity = 0
+		for (const e of committed) {
+			if (e.transitionId !== null) presentIdentities.add(e.transitionId)
+			else commitsWithoutIdentity += 1
+		}
+		const uniqueCommits = presentIdentities.size
+		// Established committed start/end: first committed before-revision and last
+		// committed after-revision (baselines establish current revision only).
+		const firstCommitted = committed.find((e) => e.beforeRevision !== null) ?? committed[0]
+		const lastCommitted = [...committed].reverse().find((e) => e.afterRevision !== null) ?? committed[committed.length - 1]
+		const startRevision = firstCommitted?.beforeRevision ?? null
+		const endRevision = lastCommitted?.afterRevision ?? null
 
-		const timelineObservation: TwlEvolutionCoverageStatus = conflict
-			? "conflicting"
-			: observerFailed
-				? "observer_failed"
-				: evicted > 0
-					? "retention_truncated"
-					: retained.length === 0
-						? "known_empty"
-						: "complete_window"
-		if (cut.snapshotOrigin === "unavailable") reasons.add("snapshot_unavailable")
+		let status: TwlEvolutionCoverageStatus = observation
+		if (observation !== "unavailable") {
+			if (conflict) status = "conflicting"
+			else if (observerFailed) status = "observer_failed"
+			else if (evicted > 0) status = "retention_truncated"
+			else if (restoredBaseline) status = "partial_history"
+			else if (retained.length === 0) status = "known_empty"
+			else status = "complete_window"
+		}
+		const unavailableStatus = status === "unavailable" || status === "conflicting" || status === "observer_failed"
+		if (snapshotRevision === null) addReason("snapshot_unavailable")
+		if (evicted > 0) addReason("dedup_retained_window_only")
+		if (commitsWithoutIdentity > 0) addReason("unique_commit_identity_unavailable")
 
-		const baseWindow: Omit<TwlEvolutionTimelineWindow, "events" | "truncatedForExport"> = {
+		let taskHistory: TwlEvolutionTaskHistory
+		if (unavailableStatus) taskHistory = "unavailable"
+		else if (
+			!restoredBaseline &&
+			evicted === 0 &&
+			!observerFailed &&
+			!conflict &&
+			(retained.length === 0 || (startRevision !== null && startRevision === 0))
+		)
+			taskHistory = "complete"
+		else taskHistory = "partial"
+
+		let uniqueCommitExactness: TwlEvolutionCoverage["uniqueCommits"]
+		if (unavailableStatus) uniqueCommitExactness = "unavailable"
+		else if (commitsWithoutIdentity > 0) uniqueCommitExactness = "lower_bound"
+		else uniqueCommitExactness = "exact"
+
+		const preExportRetained = retained.length
+		const events = retained.map((e) => cloneEvent(e.exported))
+		const lowerOrdinal = events.length > 0 ? events[0]!.ordinal : null
+		const upperOrdinal = events.length > 0 ? events[events.length - 1]!.ordinal : null
+		return {
+			available: true,
 			schemaVersion: TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION,
 			scope,
-			snapshotRevision: cut.snapshotRevision,
-			snapshotOrigin: cut.snapshotOrigin,
-			startRevision,
-			endRevision,
-			lowerOrdinal: retained.length > 0 ? (retained[0]?.exported.ordinal ?? null) : null,
-			upperOrdinal: retained.length > 0 ? (retained[retained.length - 1]?.exported.ordinal ?? null) : null,
+			snapshotRevision,
+			snapshotOrigin: underOrigin(cut),
+			startRevision: status === "unavailable" ? null : startRevision,
+			endRevision: status === "unavailable" ? null : endRevision,
+			lowerOrdinal,
+			upperOrdinal,
+			events,
 			counts: {
 				deliveries,
-				uniqueEvents: retained.length + evicted,
+				duplicates,
+				conflicts,
+				uniqueEvents: preExportRetained + evicted,
 				uniqueCommits,
-				retained: retained.length,
+				commitsWithoutIdentity,
+				retained: preExportRetained,
+				emittedEvents: events.length,
 				omittedForExport: 0,
 				evicted,
 			},
 			coverage: {
-				timelineObservation,
-				eventFamilies: retained.length > 0 ? "partial" : "unavailable",
-				dedup: "window_scoped",
+				timelineObservation: status,
+				taskHistory,
+				eventFamilies: retained.length > 0 ? "partial" : unavailableStatus ? "unavailable" : "observed",
+				dedup: unavailableStatus ? "unavailable" : "retained_window",
+				uniqueCommits: uniqueCommitExactness,
 				graphJoin: "unavailable",
 				reasons: [...reasons],
 			},
@@ -494,83 +659,75 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				exportByteBudget,
 				absoluteExportByteCeiling: TWL_EVOLUTION_TIMELINE_ABSOLUTE_EXPORT_BYTES,
 			},
+			truncatedForExport: false,
 		}
-
-		const exportedEvents = retained.map((e) => e.exported)
-		return applyEvolutionTimelineBudget(
-			{ ...baseWindow, events: exportedEvents, truncatedForExport: false },
-			exportByteBudget,
-		)
 	}
+
+	const underOrigin = (cut: TwlEvolutionCut): "live" | "retained" | "unavailable" => cut.snapshotOrigin
 
 	return { recordCommitted, recordNonCommitted, recordBaselineLoaded, markObserverFailed, freeze }
 }
 
-/**
- * The exact UTF-8 serialized byte length of a value.
- */
-export function exactUtf8ByteLength(value: unknown): number {
-	const serialized = JSON.stringify(value)
-	// TextEncoder is available in both Node and the VS Code extension host.
-	return new TextEncoder().encode(serialized).length
-}
-
-/**
- * Apply the exact whole-record UTF-8 byte budget DETERMINISTICALLY.
- *
- * The budget covers the ENTIRE subrecord: metadata, reasons and omission
- * counts. When it is exceeded we drop the OLDEST exported events until the
- * record fits, recording the exact number dropped (`omittedForExport`). If even
- * the MINIMUM envelope (no events) does not fit, the record fails closed to a
- * typed `unavailable` reason rather than silently exceeding the budget.
- */
-export function applyEvolutionTimelineBudget(window: TwlEvolutionTimelineWindow, byteBudget: number): TwlEvolutionTimelineWindow {
-	if (exactUtf8ByteLength(window) <= byteBudget) return window
-
-	const retainedEvents = window.events.slice()
-	let dropped = 0
-	while (retainedEvents.length > 0) {
-		const candidate: TwlEvolutionTimelineWindow = {
-			...window,
-			events: retainedEvents,
-			counts: { ...window.counts, omittedForExport: dropped },
-			coverage: {
-				...window.coverage,
-				timelineObservation:
-					window.coverage.timelineObservation === "complete_window"
-						? "retention_truncated"
-						: window.coverage.timelineObservation,
-			},
-			truncatedForExport: dropped > 0,
-		}
-		if (exactUtf8ByteLength(candidate) <= byteBudget) return candidate
-		retainedEvents.shift()
-		dropped += 1
-	}
-
-	// Minimum envelope: no events at all.
-	const minimal: TwlEvolutionTimelineWindow = {
+function withEmission(
+	window: TwlEvolutionTimelineWindow,
+	keptEvents: readonly TwlEvolutionEvent[],
+	preExportRetained: number,
+	omitted: number,
+): TwlEvolutionTimelineWindow {
+	const events = keptEvents.map(cloneEvent)
+	const lowerOrdinal = events.length > 0 ? events[0]!.ordinal : null
+	const upperOrdinal = events.length > 0 ? events[events.length - 1]!.ordinal : null
+	const reasons =
+		omitted > 0 ? [...new Set([...window.coverage.reasons, "export_byte_budget_omitted"])] : window.coverage.reasons
+	return {
 		...window,
-		events: [],
-		counts: { ...window.counts, retained: 0, omittedForExport: dropped },
-		coverage: {
-			...window.coverage,
-			timelineObservation: "unavailable",
-			reasons: [...new Set([...window.coverage.reasons, "export_budget_exceeds_minimum_envelope"])],
+		events,
+		lowerOrdinal,
+		upperOrdinal,
+		counts: {
+			...window.counts,
+			retained: preExportRetained,
+			emittedEvents: events.length,
+			omittedForExport: omitted,
 		},
-		lowerOrdinal: null,
-		upperOrdinal: null,
-		truncatedForExport: true,
+		coverage: { ...window.coverage, reasons },
+		truncatedForExport: omitted > 0,
 	}
-	return minimal
 }
 
 /**
- * Serialize a frozen window to its exact canonical JSON string.
+ * Apply the exact whole-record UTF-8 byte budget deterministically (R01).
  *
- * The byte length of the returned string is the exact UTF-8 budget the freeze
- * already enforced.
+ * The budget covers the ENTIRE subrecord (scope, counts, coverage, reasons,
+ * limits and events). Oldest events are dropped first; the conservation
+ * `retained = emittedEvents + omittedForExport` holds at every step. If even
+ * the empty-events envelope cannot fit, an `unavailable` result is returned —
+ * NO timeline subrecord may be emitted for it (never an oversized object).
  */
+export function applyEvolutionTimelineBudget(window: TwlEvolutionTimelineWindow, byteBudget: number): TwlEvolutionTimelineResult {
+	const budget = clampTimelineExportBudget(byteBudget)
+	if (window.available !== true) return window
+	if (exactUtf8ByteLength(window) <= budget) return window
+	const preExportRetained = window.counts.retained
+	const total = window.events.length
+	const alreadyOmitted = Math.max(0, preExportRetained - total)
+	for (let kept = total; kept >= 0; kept -= 1) {
+		const keptEvents = window.events.slice(total - kept)
+		const omitted = alreadyOmitted + (total - kept)
+		const candidate = withEmission(window, keptEvents, preExportRetained, omitted)
+		if (exactUtf8ByteLength(candidate) <= budget) return candidate
+	}
+	return {
+		available: false,
+		schemaVersion: window.schemaVersion,
+		reason: "export_budget_exceeds_minimum_envelope",
+		scope: window.scope,
+	}
+}
+
+const finishBudget = applyEvolutionTimelineBudget
+
+/** Serialize a frozen window to its exact canonical JSON string. */
 export function serializeTwlEvolutionTimelineWindow(window: TwlEvolutionTimelineWindow): string {
 	return JSON.stringify(window)
 }

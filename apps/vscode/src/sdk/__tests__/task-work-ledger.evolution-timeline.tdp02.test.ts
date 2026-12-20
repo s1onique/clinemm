@@ -1,6 +1,6 @@
 /**
- * ACT-CLINEMM-TDP-02 — production-seam witnesses for the committed
- * decomposition evolution timeline.
+ * ACT-CLINEMM-TDP-02-C1 — production-seam witnesses for the corrected bounded
+ * committed-decomposition evolution timeline.
  *
  * EVIDENCE CLASS: SYNTHETIC_REAL (real production path — real coordinator +
  * real compiled Elm kernel + real durable sidecar — synthetic stimulus) and
@@ -10,7 +10,9 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { projectCommittedDecomposition, type TWLCommittedDecomposition } from "../task-work-ledger/committed-decomposition"
 import { TaskWorkLedgerCoordinator } from "../task-work-ledger/coordinator"
+import type { TwlEvolutionTimelineResult, TwlEvolutionTimelineWindow } from "../task-work-ledger/evolution-timeline"
 import { defaultVerificationDeps } from "../task-work-ledger/host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "../task-work-ledger/kernel-path"
 import { SidecarTWLSnapshotStore, TWLSnapshotError } from "../task-work-ledger/snapshot-store"
@@ -19,8 +21,8 @@ let sessionsDir: string
 let workspace: string
 
 beforeEach(() => {
-	sessionsDir = mkdtempSync(join(tmpdir(), "twl-tdp02-"))
-	workspace = mkdtempSync(join(tmpdir(), "twl-tdp02-ws-"))
+	sessionsDir = mkdtempSync(join(tmpdir(), "twl-tdp02c1-"))
+	workspace = mkdtempSync(join(tmpdir(), "twl-tdp02c1-ws-"))
 })
 
 afterEach(() => {
@@ -61,8 +63,8 @@ class FaultStore extends SidecarTWLSnapshotStore {
 	}
 }
 
-async function openLedger(store: FaultStore, sessionId = "tdp02-session"): Promise<TaskWorkLedgerCoordinator> {
-	const ledger = await TaskWorkLedgerCoordinator.open({
+async function openLedger(store: FaultStore, sessionId = "tdp02c1-session"): Promise<TaskWorkLedgerCoordinator> {
+	return TaskWorkLedgerCoordinator.open({
 		sessionId,
 		taskId: sessionId,
 		objective: "A benign neutral documentation consistency fixture",
@@ -71,33 +73,60 @@ async function openLedger(store: FaultStore, sessionId = "tdp02-session"): Promi
 		verificationDeps: defaultVerificationDeps(),
 		kernelPath: resolveTaskWorkLedgerKernelPath(),
 	})
-	return ledger
+}
+
+function asWindow(r: TwlEvolutionTimelineResult): TwlEvolutionTimelineWindow {
+	if (r.available !== true) throw new Error(`expected available window, got unavailable: ${r.reason}`)
+	return r
+}
+
+/**
+ * Normalize a committed decomposition to its STRUCTURAL terminal graph,
+ * canonically relabeling scoped aliases so two independent histories (which
+ * carry different scope-derived alias digests) compare on TOPOLOGY: nodes,
+ * states, edges and emitted counts. The kernel-owned `root` identity is
+ * preserved verbatim.
+ */
+function normalizeGraph(g: TWLCommittedDecomposition) {
+	const aliasIds = g.nodes
+		.map((n) => n.itemId)
+		.filter((id) => id !== "root")
+		.sort()
+	const relabel = new Map<string, string>()
+	aliasIds.forEach((id, index) => relabel.set(id, `node-${index}`))
+	const map = (id: string | null): string | null => (id === null ? null : (relabel.get(id) ?? id))
+	const nodes = g.nodes
+		.map((n) => ({
+			itemId: map(n.itemId),
+			parentItemId: map(n.parentItemId),
+			state: n.state,
+			childCount: n.childCount,
+		}))
+		.sort((a, b) => String(a.itemId).localeCompare(String(b.itemId)))
+	const edges = g.edges
+		.map((e) => ({ kind: e.kind, from: map(e.from), to: map(e.to) }))
+		.sort((a, b) => `${a.kind}|${a.from}|${a.to}`.localeCompare(`${b.kind}|${b.from}|${b.to}`))
+	return { nodes, edges, nodesEmitted: g.nodesEmitted, edgesEmitted: g.edgesEmitted }
 }
 
 const SPEC_A = { itemId: "doc-a", title: "documentation consistency" }
 const SPEC_B = { itemId: "doc-b", title: "fixture validation" }
 
-describe("ACT-CLINEMM-TDP-02 — Q01/Q02: committed breakdown observation over distinct histories", () => {
-	it("Q01/Q02: a genuine breakdown + selection is recorded as committed events with real operation families and revisions", async () => {
+describe("ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories", () => {
+	it("Q01/Q02: a genuine breakdown is recorded as committed events with real operation families and revisions", async () => {
 		const store = new FaultStore(sessionsDir)
-		const ledger = await openLedger(store, "tdp02-q01")
+		const ledger = await openLedger(store, "tdp02c1-q01")
 		try {
-			// Initial breakdown is proposed AFTER open (root exists). Use decompose
-			// on root to add two children.
 			const decomposed = await ledger.decompose("root", [SPEC_A, SPEC_B])
 			expect(decomposed.kind).toBe("committed")
 
-			const w = ledger.evolutionTimelineWindow("live")
-			// At least the decompose transition is a certified acknowledged commit.
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
 			const commits = w.events.filter((e) => e.eventClass === "committed_acknowledged")
 			expect(commits.length).toBeGreaterThanOrEqual(1)
 			const decomposeEvent = commits.find((e) => e.family === "decompose_item")
 			expect(decomposeEvent).toBeDefined()
-			// The after-revision is the committed snapshot revision.
 			expect(decomposeEvent?.afterRevision).toBe(ledger.model().revision)
-			// Before/after endpoints are consecutive revisions of a real commit.
 			expect((decomposeEvent?.afterRevision ?? 0) - (decomposeEvent?.beforeRevision ?? 0)).toBe(1)
-			// Every commit is a certified class, never a refusal/non-persistence.
 			expect(w.counts.uniqueCommits).toBeGreaterThanOrEqual(1)
 			expect(w.coverage.graphJoin).toBe("unavailable")
 		} finally {
@@ -105,70 +134,80 @@ describe("ACT-CLINEMM-TDP-02 — Q01/Q02: committed breakdown observation over d
 		}
 	})
 
-	it("Q01: two histories that end in an equivalent terminal breakdown can differ in the committed event sequence", async () => {
+	it("R09/Q01: two histories reach an equivalent terminal structural graph while the timeline sequence differs", async () => {
 		// History A (initial breakdown): decompose(root -> [A,B]) in ONE commit.
 		const storeA = new FaultStore(sessionsDir)
-		const ledgerA = await openLedger(storeA, "tdp02-hist-a")
-		let committedA: number
-		let baselineA: boolean
+		const ledgerA = await openLedger(storeA, "tdp02c1-hist-a")
+		let graphA: TWLCommittedDecomposition | null
+		let commitsA: number
+		let revisionA: number
+		let uniqueA: number
 		try {
 			await ledgerA.decompose("root", [SPEC_A, SPEC_B])
-			const wA = ledgerA.evolutionTimelineWindow("live")
-			committedA = wA.events.filter((e) => e.eventClass === "committed_acknowledged").length
-			baselineA = wA.events.some((e) => e.eventClass === "baseline_loaded")
+			graphA = projectCommittedDecomposition(ledgerA.model(), { capturedAt: "2026-12-20T00:00:00.000Z", origin: "live" })
+			const wA = asWindow(ledgerA.evolutionTimelineWindow("live"))
+			commitsA = wA.events.filter((e) => e.eventClass === "committed_acknowledged").length
+			uniqueA = wA.counts.uniqueCommits
+			revisionA = ledgerA.model().revision
 		} finally {
 			ledgerA.dispose()
 		}
-		// History B (additive breakdown): decompose(root -> [A]), then decompose(root -> [B]).
+		// History B (additive breakdown): decompose(root -> [A]) then decompose(root -> [B]).
 		const storeB = new FaultStore(sessionsDir)
-		const ledgerB = await openLedger(storeB, "tdp02-hist-b")
-		let committedB: number
-		let baselineB: boolean
+		const ledgerB = await openLedger(storeB, "tdp02c1-hist-b")
+		let graphB: TWLCommittedDecomposition | null
+		let commitsB: number
+		let revisionB: number
+		let uniqueB: number
 		try {
 			await ledgerB.decompose("root", [SPEC_A])
 			await ledgerB.decompose("root", [SPEC_B])
-			const wB = ledgerB.evolutionTimelineWindow("live")
-			committedB = wB.events.filter((e) => e.eventClass === "committed_acknowledged").length
-			baselineB = wB.events.some((e) => e.eventClass === "baseline_loaded")
+			graphB = projectCommittedDecomposition(ledgerB.model(), { capturedAt: "2026-12-20T00:00:00.000Z", origin: "live" })
+			const wB = asWindow(ledgerB.evolutionTimelineWindow("live"))
+			commitsB = wB.events.filter((e) => e.eventClass === "committed_acknowledged").length
+			uniqueB = wB.counts.uniqueCommits
+			revisionB = ledgerB.model().revision
 		} finally {
 			ledgerB.dispose()
 		}
-		// Each history has ONE initialize commit + decompose commits. History A has
-		// ONE decompose; History B has TWO — a distinguishing committed sequence
-		// even though both reach a structurally equivalent terminal breakdown.
-		expect(committedA).toBe(2) // initialize + one decompose
-		expect(committedB).toBe(3) // initialize + two decomposes
-		expect(committedA).not.toBe(committedB)
-		// A fresh ledger was INITIALIZED, not restored: no baseline_loaded event.
-		expect(baselineA).toBe(false)
-		expect(baselineB).toBe(false)
+		expect(graphA).not.toBeNull()
+		expect(graphB).not.toBeNull()
+		// Structural terminal graph equality (nodes, states, edges, counts).
+		expect(normalizeGraph(graphA!)).toEqual(normalizeGraph(graphB!))
+		// The timeline earns its place: the committed SEQUENCE differs.
+		expect(commitsA).toBe(2) // initialize + one decompose
+		expect(commitsB).toBe(3) // initialize + two decomposes
+		expect(commitsA).not.toBe(commitsB)
+		expect(uniqueA).not.toBe(uniqueB)
+		// Revisions differ — reported honestly, not falsified.
+		expect(revisionA).not.toBe(revisionB)
 	})
 })
 
-describe("ACT-CLINEMM-TDP-02 — Q03: refusal/unresolved never count as committed", () => {
+describe("ACT-CLINEMM-TDP-02-C1 — Q03: refusal/unresolved never count as committed", () => {
 	it("Q03: an acknowledgement mismatch is recorded unresolved (commit_unresolved), NOT a committed transition", async () => {
 		const store = new FaultStore(sessionsDir)
-		const ledger = await openLedger(store, "tdp02-q03")
+		const ledger = await openLedger(store, "tdp02c1-q03")
 		try {
-			// The initialize commit is a legitimate acknowledged commit.
-			const before = ledger.evolutionTimelineWindow("live")
+			const before = asWindow(ledger.evolutionTimelineWindow("live"))
 			const commitsBefore = before.events.filter(
 				(e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled",
 			).length
 
-			// Drive a real publish whose acknowledgement is lost (returns mismatched ack).
 			store.arm("lose_ack")
 			const outcome = await ledger.decompose("root", [SPEC_A])
 			expect(outcome.kind).toBe("commit_failed")
 
-			const w = ledger.evolutionTimelineWindow("live")
-			// The unresolved attempt added NO certified commit.
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
 			const commitsAfter = w.events.filter(
 				(e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled",
 			).length
 			expect(commitsAfter).toBe(commitsBefore)
-			expect(w.events.some((e) => e.eventClass === "commit_unresolved")).toBe(true)
-			// The unresolved decompose did not add a unique commit either.
+			const unresolved = w.events.find((e) => e.eventClass === "commit_unresolved")
+			expect(unresolved).toBeDefined()
+			// R02: the unresolved event carries the published cut, candidate separately typed.
+			expect(unresolved?.afterRevision).toBe(before.endRevision)
+			expect(unresolved?.candidateRevision).toBe((before.endRevision ?? 0) + 1)
 			expect(w.counts.uniqueCommits).toBe(before.counts.uniqueCommits)
 		} finally {
 			ledger.dispose()
@@ -176,33 +215,61 @@ describe("ACT-CLINEMM-TDP-02 — Q03: refusal/unresolved never count as committe
 	})
 })
 
-describe("ACT-CLINEMM-TDP-02 — Q04: recovery adoption is ONE reconciled commit", () => {
+describe("ACT-CLINEMM-TDP-02-C1 — Q04: recovery adoption is ONE reconciled commit", () => {
 	it("Q04: a lost acknowledgement followed by exact adoption yields exactly one reconciled commit", async () => {
 		const store = new FaultStore(sessionsDir)
-		const ledger = await openLedger(store, "tdp02-q04")
+		const ledger = await openLedger(store, "tdp02c1-q04")
 		try {
-			// The candidate DOES land on disk, but its acknowledgement is lost.
 			store.arm("lose_ack")
 			const failed = await ledger.decompose("root", [SPEC_A])
 			expect(failed.kind).toBe("commit_failed")
 
-			// Storage is healthy again; reconciliation adopts the EXACT candidate.
 			store.clear()
 			const reconciled = await ledger.reconcile()
 			expect(reconciled.kind).toBe("committed")
 
-			const w = ledger.evolutionTimelineWindow("live")
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
 			const reconciledEvents = w.events.filter((e) => e.eventClass === "committed_reconciled")
-			// Exactly ONE reconciled commit was certified for the interrupted attempt.
 			expect(reconciledEvents.length).toBe(1)
 			expect(reconciledEvents[0]?.family).toBe("decompose_item")
-			// The reconciled commit carries the real before/after endpoint.
 			expect((reconciledEvents[0]?.afterRevision ?? 0) - (reconciledEvents[0]?.beforeRevision ?? 0)).toBe(1)
-			// The earlier unresolved observation is preserved (chronology + linkage).
 			expect(w.events.some((e) => e.eventClass === "commit_unresolved")).toBe(true)
-			// uniqueCommits = initialize (ack) + decompose (reconciled) = 2 — the
-			// lost-ack attempt is counted ONCE, never twice.
 			expect(w.counts.uniqueCommits).toBe(2)
+		} finally {
+			ledger.dispose()
+		}
+	})
+})
+
+describe("ACT-CLINEMM-TDP-02-C1 — Q05/Q06: identity uniqueness and cut validation", () => {
+	it("Q05: distinct commits get distinct proven identities; uniqueCommits is exact", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "tdp02c1-q05")
+		try {
+			await ledger.decompose("root", [SPEC_A])
+			await ledger.decompose("root", [SPEC_B])
+			const w = asWindow(ledger.evolutionTimelineWindow("live"))
+			expect(w.coverage.uniqueCommits).toBe("exact")
+			expect(w.counts.commitsWithoutIdentity).toBe(0)
+			const aliases = w.events.filter((e) => e.identityStatus === "present").map((e) => e.transitionAlias)
+			expect(new Set(aliases).size).toBe(aliases.length)
+		} finally {
+			ledger.dispose()
+		}
+	})
+
+	it("Q06: a future/mismatched snapshot cut is rejected as typed unavailable (R02)", async () => {
+		const store = new FaultStore(sessionsDir)
+		const ledger = await openLedger(store, "tdp02c1-q06")
+		try {
+			await ledger.decompose("root", [SPEC_A])
+			const future = ledger.evolutionTimelineWindow({ snapshotRevision: 0, snapshotOrigin: "live" })
+			expect(future.available).toBe(false)
+			if (future.available === false) expect(future.reason).toBe("snapshot_cut_mismatch")
+			const exact = asWindow(
+				ledger.evolutionTimelineWindow({ snapshotRevision: ledger.model().revision, snapshotOrigin: "live" }),
+			)
+			expect(exact.snapshotRevision).toBe(ledger.model().revision)
 		} finally {
 			ledger.dispose()
 		}

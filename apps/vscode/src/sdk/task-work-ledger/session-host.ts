@@ -62,6 +62,7 @@ import {
 	TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_PROJECTION_FAILED,
 	TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_UNAVAILABLE,
 	TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING,
+	TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE,
 	type TwlAllocationAbsence,
 	type TwlAllocationEvidence,
 } from "./allocation-evidence"
@@ -83,7 +84,7 @@ import {
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
-import type { TwlEvolutionTimelineWindow } from "./evolution-timeline"
+import type { TwlEvolutionCut, TwlEvolutionTimelineResult } from "./evolution-timeline"
 import { consumeExecutableQualificationEvidence } from "./executable-qualification-consumer"
 import {
 	computeSubjectIdentity,
@@ -1121,10 +1122,15 @@ export function forgetRetainedTerminalTelemetrySnapshots(): void {
  * limit as the retained snapshots) and invalidated when a NEW binding opens for
  * the session, so it can never shadow a live binding's own timeline.
  */
-const lastEvolutionTimelines = new Map<string, TwlEvolutionTimelineWindow>()
+const lastEvolutionTimelines = new Map<string, TwlEvolutionTimelineResult>()
 
-/** Capture (or evict) the retained evolution timeline for a session, bounded. */
-function retainLastEvolutionTimeline(sessionId: string, window: TwlEvolutionTimelineWindow | undefined): void {
+/**
+ * ACT-CLINEMM-TDP-02-C1 (R07): retain the evolution timeline paired with the
+ * retained committed snapshot's revision. The retained window carries its OWN
+ * `snapshotRevision` cut; a capture validates the pair (same revision) before
+ * claiming correspondence.
+ */
+function retainLastEvolutionTimeline(sessionId: string, window: TwlEvolutionTimelineResult | undefined): void {
 	if (window === undefined) {
 		lastEvolutionTimelines.delete(sessionId)
 		return
@@ -1139,7 +1145,7 @@ function retainLastEvolutionTimeline(sessionId: string, window: TwlEvolutionTime
 }
 
 /** Testing/diagnostics: the retained evolution timeline for a session, if any. */
-export function retainedEvolutionTimelineForTesting(sessionId: string): TwlEvolutionTimelineWindow | undefined {
+export function retainedEvolutionTimelineForTesting(sessionId: string): TwlEvolutionTimelineResult | undefined {
 	return lastEvolutionTimelines.get(sessionId)
 }
 
@@ -1149,29 +1155,50 @@ export function forgetRetainedEvolutionTimelines(): void {
 }
 
 /**
- * ACT-CLINEMM-TDP-02 — capture the committed-evolution timeline for a session.
+ * ACT-CLINEMM-TDP-02-C1 — capture the committed-evolution timeline for a session
+ * at an EXPLICIT, established snapshot cut (R07).
  *
- * The window is tied to the SAME committed snapshot cut the allocation evidence
- * uses: the live binding's frozen window when the binding is alive, or the
- * disposal-retained window when it is gone. Never a second coordinator read,
- * never throws (a diagnostic capture must not change a task outcome).
+ * The caller passes the `snapshotRevision`/`snapshotOrigin` it ALREADY read
+ * from the same single snapshot the allocation evidence uses, so the timeline
+ * and the decomposition graph can never describe mixed revisions. When the
+ * binding is live the recorder is frozen at that cut; when it is disposed the
+ * retained window is returned ONLY if its own cut matches the requested one (a
+ * mismatched retained pair is reported unavailable, never a stale fallback).
  *
- * A session with no timeline is `undefined` — an explicit unavailability, never
- * an empty timeline tied to a fictitious snapshot.
+ * Never a second coordinator snapshot read; never throws.
  */
 export function captureTwlEvolutionTimelineForSession(input: {
 	readonly sessionId: string
-}): TwlEvolutionTimelineWindow | undefined {
+	readonly snapshotRevision: number | null
+	readonly snapshotOrigin: "live" | "retained" | "unavailable"
+	readonly observationOrdinalCut?: number
+}): TwlEvolutionTimelineResult | undefined {
 	const sessionId = input.sessionId.trim()
 	if (sessionId.length === 0) return undefined
+	const cut: TwlEvolutionCut = {
+		snapshotRevision: input.snapshotRevision,
+		snapshotOrigin: input.snapshotOrigin,
+		...(input.observationOrdinalCut !== undefined ? { observationOrdinalCut: input.observationOrdinalCut } : {}),
+	}
 	try {
 		const binding = registry.get(sessionId)
 		if (binding !== undefined) {
-			return binding.coordinator.evolutionTimelineWindow("live")
+			// LIVE source: freeze the live recorder at the established cut. A
+			// live failure returns typed unavailable, never a stale retained
+			// record from a previous binding.
+			try {
+				return binding.coordinator.evolutionTimelineWindow(cut)
+			} catch {
+				return undefined
+			}
 		}
-		return lastEvolutionTimelines.get(sessionId)
+		const retained = lastEvolutionTimelines.get(sessionId)
+		if (retained === undefined) return undefined
+		// Validate the retained pair: same logical snapshot cut.
+		if (retained.available && retained.snapshotRevision !== input.snapshotRevision) return undefined
+		return retained
 	} catch {
-		return lastEvolutionTimelines.get(sessionId)
+		return undefined
 	}
 }
 
@@ -2140,6 +2167,29 @@ export function captureTwlAllocationEvidenceForSession(input: {
 	// subject and detect a mismatch. It is never taken from the caller's
 	// claim.
 	const projection = availability.kind === "available" ? availability.projection : null
+	// ACT-CLINEMM-TDP-02-C1 (R07): freeze the bounded evolution timeline at the
+	// SAME immutable snapshot cut this record was captured from. One snapshot
+	// read serves TEL-03 accounting, the C1 graph and the timeline, so they can
+	// never describe mixed revisions. A failure is independent typed
+	// unavailability — it never changes the canonical ledger state or task.
+	let evolutionTimeline: TwlEvolutionTimelineResult | null = null
+	let evolutionTimelineUnavailableReason: string | undefined
+	try {
+		const frozen = captureTwlEvolutionTimelineForSession({
+			sessionId,
+			snapshotRevision: snapshot?.revision ?? null,
+			snapshotOrigin,
+		})
+		if (frozen === undefined) {
+			evolutionTimeline = null
+			evolutionTimelineUnavailableReason = TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE
+		} else {
+			evolutionTimeline = frozen
+		}
+	} catch {
+		evolutionTimeline = null
+		evolutionTimelineUnavailableReason = TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE
+	}
 	return buildTwlAllocationEvidence({
 		capturedAt,
 		sessionId: projection?.sessionId ?? snapshot?.sessionId ?? sessionId,
@@ -2164,6 +2214,8 @@ export function captureTwlAllocationEvidenceForSession(input: {
 			: {}),
 		committedDecomposition,
 		...(committedDecompositionUnavailableReason !== undefined ? { committedDecompositionUnavailableReason } : {}),
+		evolutionTimeline,
+		...(evolutionTimelineUnavailableReason !== undefined ? { evolutionTimelineUnavailableReason } : {}),
 	})
 }
 
@@ -3744,9 +3796,14 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	//
 	// A read that throws (malformed sidecar) captures nothing, which is the
 	// fail-closed direction: no snapshot means `unavailable`, never zeros.
+	// ACT-CLINEMM-TDP-02-C1 (R07): read the committed snapshot ONCE before
+	// disposal and bind the retained timeline to the SAME snapshot revision cut.
+	let disposedSnapshot: TWLSnapshotJson | undefined
 	try {
-		retainLastCommittedSnapshot(sessionId, binding.coordinator.model())
+		disposedSnapshot = binding.coordinator.model()
+		retainLastCommittedSnapshot(sessionId, disposedSnapshot)
 	} catch (error) {
+		disposedSnapshot = undefined
 		retainLastCommittedSnapshot(sessionId, undefined)
 		Logger.warn(
 			`[TWL] could not capture the terminal telemetry snapshot before disposal for ${sessionId}: ${
@@ -3761,13 +3818,15 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// with no observed window retains nothing, and the capture seam then
 	// reports an explicit unavailability rather than a zero.
 	retainLastRuntimeObservations(sessionId, runtimeObservations)
-	// ACT-CLINEMM-TDP-02: CAPTURE THE EVOLUTION TIMELINE WINDOW BEFORE DISPOSAL.
-	// Same reason the committed snapshot is retained: a cancelled/failed run
-	// publishes its incident bundle after disposal, when the coordinator is gone.
-	// The window is tied to the retained snapshot's revision cut. A read that
+	// ACT-CLINEMM-TDP-02-C1 (R07): CAPTURE THE EVOLUTION TIMELINE WINDOW BEFORE
+	// DISPOSAL, bound to the retained snapshot's revision cut. A read that
 	// throws captures nothing (fail-closed: unavailable, never an empty window).
 	try {
-		retainLastEvolutionTimeline(sessionId, binding.coordinator.evolutionTimelineWindow("retained"))
+		const cut: TwlEvolutionCut = {
+			snapshotRevision: disposedSnapshot?.revision ?? null,
+			snapshotOrigin: disposedSnapshot === undefined ? "unavailable" : "retained",
+		}
+		retainLastEvolutionTimeline(sessionId, binding.coordinator.evolutionTimelineWindow(cut))
 	} catch {
 		retainLastEvolutionTimeline(sessionId, undefined)
 	}

@@ -34,6 +34,7 @@
  */
 
 import type { TWLCommittedDecomposition } from "./committed-decomposition"
+import type { TwlEvolutionTimelineResult } from "./evolution-timeline"
 import type { TWLTerminalTelemetry, TWLTerminalTelemetryAllocationBreakdown } from "./terminal-telemetry-projection"
 
 /**
@@ -162,6 +163,15 @@ export interface TwlAllocationEvidence {
 	readonly committedDecomposition?: TWLCommittedDecomposition | null
 	/** Why the committed decomposition is absent, when it is. */
 	readonly committedDecompositionUnavailableReason?: string
+	/**
+	 * ACT-CLINEMM-TDP-02-C1 — the bounded committed-evolution timeline of the
+	 * SAME immutable snapshot this record was captured from, or `null` when no
+	 * representable timeline exists. A typed unavailable result is carried
+	 * verbatim so the reason is explicit rather than an empty timeline.
+	 */
+	readonly evolutionTimeline?: TwlEvolutionTimelineResult | null
+	/** Why the evolution timeline is absent, when it is (legacy/older records). */
+	readonly evolutionTimelineUnavailableReason?: string
 }
 
 /**
@@ -174,10 +184,20 @@ export interface TwlAllocationEvidence {
  * `committedDecomposition`, and consumers treat its decomposition coverage as
  * `unavailable` rather than as an empty graph.
  */
-export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 2
+export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 3
 
 /** The legacy schema version that predates the committed decomposition. */
 export const TWL_ALLOCATION_EVIDENCE_LEGACY_SCHEMA_VERSION = 1
+
+/** The schema version that carried the committed decomposition but no timeline. */
+export const TWL_ALLOCATION_EVIDENCE_V2_SCHEMA_VERSION = 2
+
+/**
+ * The reason recorded when an older (pre-v3) record carries no timeline, or no
+ * representable timeline could be produced at the capture boundary.
+ */
+export const TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE =
+	"no evolution timeline subrecord was captured at the boundary: an older record carries none, or the minimum timeline envelope did not fit its byte budget"
 
 /**
  * The reason recorded when the committed decomposition could not be projected.
@@ -304,6 +324,13 @@ export function buildTwlAllocationEvidence(input: {
 	 */
 	readonly committedDecomposition?: TWLCommittedDecomposition | null
 	readonly committedDecompositionUnavailableReason?: string
+	/**
+	 * ACT-CLINEMM-TDP-02-C1 — the ALREADY-FROZEN evolution timeline at the SAME
+	 * snapshot cut, carried verbatim (or `null` when unavailable). The builder
+	 * never reads the ledger.
+	 */
+	readonly evolutionTimeline?: TwlEvolutionTimelineResult | null
+	readonly evolutionTimelineUnavailableReason?: string
 }): TwlAllocationEvidence {
 	const projection = input.projection
 	const committed: TwlAllocationEvidenceCommitted | null =
@@ -341,6 +368,12 @@ export function buildTwlAllocationEvidence(input: {
 		...(input.committedDecomposition !== undefined ? { committedDecomposition: input.committedDecomposition } : {}),
 		...(input.committedDecompositionUnavailableReason
 			? { committedDecompositionUnavailableReason: input.committedDecompositionUnavailableReason }
+			: {}),
+		// ACT-CLINEMM-TDP-02-C1: carried verbatim when supplied (including an
+		// explicit typed `unavailable` result); omitted only for a legacy caller.
+		...(input.evolutionTimeline !== undefined ? { evolutionTimeline: input.evolutionTimeline } : {}),
+		...(input.evolutionTimelineUnavailableReason
+			? { evolutionTimelineUnavailableReason: input.evolutionTimelineUnavailableReason }
 			: {}),
 	}
 }

@@ -65,8 +65,9 @@ import {
 import {
 	classifyTwlOperationFamily,
 	createTwlEvolutionTimelineRecorder,
+	type TwlEvolutionCut,
 	type TwlEvolutionTimelineRecorder,
-	type TwlEvolutionTimelineWindow,
+	type TwlEvolutionTimelineResult,
 } from "./evolution-timeline"
 import {
 	classifyArtifactAdmissibility,
@@ -322,19 +323,34 @@ export class TaskWorkLedgerCoordinator {
 	}
 
 	/**
-	 * ACT-CLINEMM-TDP-02: freeze the bounded timeline window at a capture cut.
+	 * ACT-CLINEMM-TDP-02-C1: freeze the bounded timeline window at an explicit
+	 * capture cut (R07).
 	 *
-	 * Returns the immutable window; it never throws and never reads a second
-	 * coordinator snapshot (the caller already holds the committed revision).
+	 * If the caller supplies a cut (the snapshot revision/origin it ALREADY
+	 * read from this coordinator), that cut is used so the timeline is bound to
+	 * the SAME immutable snapshot — never a second coordinator read. A legacy
+	 * string argument defaults the cut to the current committed revision.
+	 *
+	 * Returns a typed result: a bounded window, or an explicit `unavailable`
+	 * object. It never throws.
 	 */
-	evolutionTimelineWindow(snapshotOrigin: "live" | "retained" | "unavailable" = "live"): TwlEvolutionTimelineWindow {
+	evolutionTimelineWindow(cut: TwlEvolutionCut | "live" | "retained" | "unavailable" = "live"): TwlEvolutionTimelineResult {
+		const resolved: TwlEvolutionCut =
+			typeof cut === "string"
+				? {
+						snapshotRevision: cut === "unavailable" ? null : this.committed.revision,
+						snapshotOrigin: cut,
+					}
+				: cut
 		try {
-			return this.evolutionTimeline.freeze({
-				snapshotRevision: snapshotOrigin === "unavailable" ? null : this.committed.revision,
-				snapshotOrigin,
-			})
+			return this.evolutionTimeline.freeze(resolved)
 		} catch {
-			return this.evolutionTimeline.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" })
+			return {
+				available: false,
+				schemaVersion: 2,
+				reason: "freeze_failed",
+				scope: { sessionId: this.committed.sessionId, taskId: this.committed.taskId, observationEpoch: "unavailable" },
+			}
 		}
 	}
 
@@ -3267,8 +3283,11 @@ export class TaskWorkLedgerCoordinator {
 			recorder.recordNonCommitted({
 				eventClass: "commit_unresolved",
 				family: classifyTwlOperationFamily(operation?.tag),
+				// R02: the published cut is the committed endpoint; the candidate
+				// revision is SEPARATELY typed and never a committed endpoint.
 				beforeRevision: this.committed.revision,
-				afterRevision: candidate.revision,
+				afterRevision: this.committed.revision,
+				candidateRevision: candidate.revision,
 			}),
 		)
 	}
