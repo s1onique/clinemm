@@ -301,6 +301,16 @@ const CANONICAL_UNDERSTOOD_UNKNOWN_CODES = new Set([
 	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
 	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
 	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+	// ACT-CLINEMM-VTK-CQ-05-C6 — a canonical compiled-artifact binding whose
+	// historical baseline recorded inputs have genuinely moved (e.g. the
+	// BRQ-induced Elm source drift) is STILL an understood UNKNOWN: the
+	// registered canonical campaign binds a FRESH v2 descriptor to the ACTUAL
+	// committed subject (bounded candidate source rebinding) and the acceptance
+	// authority re-validates every recorded input against the committed subject.
+	// This never widens any other registration class, and it does not weaken the
+	// relevant-input-change REFUSAL: that is enforced on candidate acceptance
+	// (recorded input != committed subject) and by the STALE path, not here.
+	"INPUT_CHANGED",
 ]);
 
 function diagnosisUnderstood(observation: SubjectObservation, reg: Registration | null): boolean {
