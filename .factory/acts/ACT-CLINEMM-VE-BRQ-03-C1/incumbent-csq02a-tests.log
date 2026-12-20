@@ -1,0 +1,44 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+apps/vscode/src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.clinemm-subject.test.ts:
+[0m[32m✓[0m [0mW2.7 — a real ClineMM committed subject[2m >[0m[1m the authorized ClineMM check executes against the exact materialized commit[0m [0m[2m[[1m7674.33ms[0m[2m][0m
+[0m
+apps/vscode/src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.lifecycle.test.ts:
+[0m[32m✓[0m [0mC09 — real bounded timeout[2m >[0m[1m C09 an execution that exceeds its deadline is a truthful timeout[0m [0m[2m[[1m1124.24ms[0m[2m][0m
+[0m[32m✓[0m [0mC10 — real cancellation[2m >[0m[1m C10 a cancelled qualification is a truthful cancellation with bounded cleanup[0m [0m[2m[[1m1448.56ms[0m[2m][0m
+[0m[32m✓[0m [0mC29 — settlement when the observation budget expires first[2m >[0m[1m C29 a live invocation beyond the observation budget is settled and disposed[0m [0m[2m[[1m858.64ms[0m[2m][0m
+[0m
+apps/vscode/src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.test.ts:
+[0m[32m✓[0m [0mW2 — real committed execution[2m >[0m[1m C01 the authorized check passes against the exact committed subject[0m [0m[2m[[1m241.20ms[0m[2m][0m
+[0m[32m✓[0m [0mW2 — real committed execution[2m >[0m[1m C02 the same authorized check genuinely fails against a different committed subject[0m [0m[2m[[1m262.55ms[0m[2m][0m
+[0m[32m✓[0m [0mW1 — committed-source isolation[2m >[0m[1m C03 conflicting uncommitted tracked content does not influence the result[0m [0m[2m[[1m241.83ms[0m[2m][0m
+[0m[32m✓[0m [0mW1 — committed-source isolation[2m >[0m[1m C04 untracked, ignored and stale result files are not consumed[0m [0m[2m[[1m214.72ms[0m[2m][0m
+[0m[32m✓[0m [0mW1 — committed-source isolation[2m >[0m[1m C05 a branch that moves after resolution cannot change the qualified subject[0m [0m[2m[[1m475.58ms[0m[2m][0m
+[0m[32m✓[0m [0mW1 — committed-source isolation[2m >[0m[1m C06 an invalid or unavailable subject never produces success evidence[0m [0m[2m[[1m286.40ms[0m[2m][0m
+[0m[32m✓[0m [0mW4 — authorization, truth and bounded lifecycle[2m >[0m[1m C07 an edited or arbitrary check definition is refused before execution[0m [0m[2m[[1m141.31ms[0m[2m][0m
+[0m[32m✓[0m [0mW4 — authorization, truth and bounded lifecycle[2m >[0m[1m C11 subprocess-authored PASS claims cannot manufacture a qualification[0m [0m[2m[[1m221.99ms[0m[2m][0m
+[0m[32m✓[0m [0mW4 — authorization, truth and bounded lifecycle[2m >[0m[1m C12 an exit-zero run that discovers too few tests is not a qualification[0m [0m[2m[[1m226.45ms[0m[2m][0m
+[0m[32m✓[0m [0mW4 — authorization, truth and bounded lifecycle[2m >[0m[1m C18 a terminal run leaves no producer-owned workspace behind[0m [0m[2m[[1m219.00ms[0m[2m][0m
+[0m[32m✓[0m [0mW2C1 — exact selection, well-formedness and executed accounting[2m >[0m[1m C23 a malformed or truncated result report is refused[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mW2C1 — exact selection, well-formedness and executed accounting[2m >[0m[1m C24 a run whose required tests were all skipped is not a qualification[0m [0m[2m[[1m215.38ms[0m[2m][0m
+[0m[32m✓[0m [0mW2C1 — exact selection, well-formedness and executed accounting[2m >[0m[1m C25 an unauthorized matching test file outside the selection is excluded[0m [0m[2m[[1m211.75ms[0m[2m][0m
+[0m
+apps/vscode/src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.integrity.test.ts:
+[0m[32m✓[0m [0mC13 — evidence tampering[2m >[0m[1m C13 an artifact modified after production is detected[0m [0m[2m[[1m214.27ms[0m[2m][0m
+[0m[32m✓[0m [0mC13 — evidence tampering[2m >[0m[1m C13 a fabricated manifest with foreign artifacts is refused[0m [0m[2m[[1m207.28ms[0m[2m][0m
+[0m[32m✓[0m [0mC14 — subject and invocation correlation[2m >[0m[1m C14 evidence for subject A cannot be accepted for subject B or invocation B[0m [0m[2m[[1m448.92ms[0m[2m][0m
+[0m[32m✓[0m [0mC16 — repository conservation[2m >[0m[1m C16 qualification execution does not modify the operator repository[0m [0m[2m[[1m444.93ms[0m[2m][0m
+[0m[32m✓[0m [0mC19 / C20 — authority conservation[2m >[0m[1m C19 producer availability does not create a task qualification requirement[0m [0m[2m[1.53ms[0m[2m][0m
+[0m[32m✓[0m [0mC19 / C20 — authority conservation[2m >[0m[1m C20 the producer exports no completion or settlement authority[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mC21 / C22 — the validator re-derives PASS from the manifest's own facts[2m >[0m[1m C21 a manifest whose own facts contradict PASS is refused[0m [0m[2m[[1m225.58ms[0m[2m][0m
+[0m[32m✓[0m [0mC21 / C22 — the validator re-derives PASS from the manifest's own facts[2m >[0m[1m C22 a PASS manifest without the mandatory structured-result artifact is refused[0m [0m[2m[[1m235.26ms[0m[2m][0m
+[0m[32m✓[0m [0mW3C1 — workspace contents and evidence publication[2m >[0m[1m C26 an unexpected file in the materialized workspace is a violation[0m [0m[2m[[1m126.66ms[0m[2m][0m
+[0m[32m✓[0m [0mW3C1 — workspace contents and evidence publication[2m >[0m[1m C27 a manifest that could not be published is not a PASS[0m [0m[2m[[1m222.37ms[0m[2m][0m
+[0m[32m✓[0m [0mW3C1 — workspace contents and evidence publication[2m >[0m[1m C28 the source-integrity record states its narrowed scope[0m [0m[2m[[1m206.29ms[0m[2m][0m
+[0m[32m✓[0m [0mW5C1 — evidence authenticity binding[2m >[0m[1m C30 evidence rewritten along with its recorded digests is not authoritative[0m [0m[2m[[1m213.93ms[0m[2m][0m
+
+[0m[32m 29 pass[0m
+[0m[2m 0 fail[0m
+ 198 expect() calls
+Ran 29 tests across 4 files. [0m[2m[[1m17.29s[0m[2m][0m
+EXIT=0

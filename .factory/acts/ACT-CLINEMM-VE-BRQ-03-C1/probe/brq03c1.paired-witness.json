@@ -1,0 +1,360 @@
+{
+  "actId": "ACT-CLINEMM-VE-BRQ-03-C1",
+  "evidenceClass": "REAL_PRODUCTION_SEAM",
+  "assurance": "LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION",
+  "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+  "runner": {
+    "executablePath": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc"
+  },
+  "fixture": {
+    "debtCommit": "ef40ba0ada28b771835474b1d638ae3e853cad12",
+    "debtTree": "c49bf233260c69509061ccb2ff9cdf2a8977002d",
+    "cleanTwinCommit": "a77a47d9be5ec5ae8e998706c9e626941f9178df",
+    "cleanTwinTree": "1c8f5f9ca3e30913fcf7b84ce1a236ec74220a6a",
+    "cleanSuccessorCommit": "1376938cc1811ec5f6c3561785014adbe0cff432",
+    "cleanSuccessorTree": "5cbaeabe5d3a0d1312521c00ef34ea8316951ef6"
+  },
+  "checkDefinition": {
+    "checkId": "brq03c1.probe.bun-test.v1",
+    "familyId": "clinemm.commit-subject.bun-test.v1",
+    "definitionDigest": "83642623b5f8f6b4bd41254caac0098fc056f5e03215b052b8cc667d855e374e",
+    "selection": [
+      "test/calc.test.ts"
+    ],
+    "argumentVectorTemplate": [
+      "test",
+      "./test/calc.test.ts",
+      "--reporter=junit",
+      "--reporter-outfile={resultArtifact}"
+    ],
+    "minimumDiscoveredTests": 1
+  },
+  "orderedEvents": [
+    {
+      "sequence": 1,
+      "event": "baseline_observation_captured",
+      "observationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+      "anchorId": "bro-anchor-1-426cc15c35d0030b",
+      "jobId": "cmd_mxvhal5gujg8qsv9"
+    },
+    {
+      "sequence": 2,
+      "event": "baseline_established",
+      "epoch": 1,
+      "baselineObservationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82"
+    },
+    {
+      "sequence": 3,
+      "event": "comparison_authorized",
+      "epoch": 1,
+      "revision": 1,
+      "evaluationId": "bro-eval-1-754f22ce3618646e",
+      "candidateCommitOid": "a77a47d9be5ec5ae8e998706c9e626941f9178df",
+      "candidateTreeOid": "1c8f5f9ca3e30913fcf7b84ce1a236ec74220a6a",
+      "candidateInvocationId": "bro-c1-probe-candidate"
+    },
+    {
+      "sequence": 4,
+      "event": "candidate_launch_started",
+      "evaluationId": "bro-eval-1-754f22ce3618646e",
+      "authorizationRevision": 1,
+      "invocationId": "bro-c1-probe-candidate",
+      "jobId": "cmd_mxvhal8lp4li4u5n"
+    },
+    {
+      "sequence": 5,
+      "event": "candidate_observation_captured",
+      "observationId": "bc696d0fc5eae4b068f660944d8ed3011491cf2130553543f9ff5c36f869834d",
+      "anchorId": "bro-anchor-2-a7ebd803cc2434da",
+      "jobId": "cmd_mxvhal8lp4li4u5n",
+      "terminal": {
+        "jobId": "cmd_mxvhal8lp4li4u5n",
+        "terminalState": "exited",
+        "exitCode": 0,
+        "timeout": false,
+        "cancelled": false
+      }
+    },
+    {
+      "sequence": 6,
+      "event": "paired_evidence_admitted",
+      "epoch": 1,
+      "authorizationRevision": 1,
+      "evaluationId": "bro-eval-1-754f22ce3618646e",
+      "baselineObservationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+      "candidateObservationId": "bc696d0fc5eae4b068f660944d8ed3011491cf2130553543f9ff5c36f869834d"
+    }
+  ],
+  "baseline": {
+    "observation": {
+      "observationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+      "subjectCommitOid": "ef40ba0ada28b771835474b1d638ae3e853cad12",
+      "subjectTreeOid": "c49bf233260c69509061ccb2ff9cdf2a8977002d",
+      "subjectContentDigest": "6248230caa372d77d95b00552a772148241c13af41dbf66f4a8ed93ca369e428",
+      "checkId": "brq03c1.probe.bun-test.v1",
+      "checkFamilyId": "clinemm.commit-subject.bun-test.v1",
+      "checkDefinitionDigest": "83642623b5f8f6b4bd41254caac0098fc056f5e03215b052b8cc667d855e374e",
+      "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc",
+      "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+      "selection": [
+        "test/calc.test.ts"
+      ],
+      "counts": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "canonicalCaseIdentityDigest": "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "adds",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        },
+        {
+          "canonicalCaseIdentityDigest": "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "multiplies",
+          "outcome": "fail",
+          "failureKind": "known",
+          "failureDigest": "82709edef4446af89246cfa50b206f6f783235a1c827a00b7196842f433b52f6",
+          "failureType": "AssertionError"
+        }
+      ],
+      "invocationId": "bro-c1-probe-baseline",
+      "taskId": "task-brq03c1-probe",
+      "jobId": "cmd_mxvhal5gujg8qsv9",
+      "terminal": {
+        "jobId": "cmd_mxvhal5gujg8qsv9",
+        "terminalState": "exited",
+        "exitCode": 1,
+        "timeout": false,
+        "cancelled": false
+      },
+      "completion": "completed_with_failures",
+      "role": "baseline",
+      "producerIdentity": "clinemm.task-work-ledger.committed-subject-producer.v1",
+      "assurance": "LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION",
+      "capturedEventSequence": 1
+    },
+    "anchor": {
+      "anchorId": "bro-anchor-1-426cc15c35d0030b",
+      "kind": "committed-subject-evidence-manifest",
+      "manifestByteSize": 3782,
+      "manifestSha256": "426cc15c35d0030b9e035c8640f8cf044176bebd1bb3123377f055271d6eb53b",
+      "structuredArtifactByteSize": 820,
+      "structuredArtifactSha256": "bc581336755dd5d5e3ec09f3da5e098c53376585742fe420fd43d45eeefdfb9f",
+      "captureSequence": 1
+    },
+    "absoluteValidator": {
+      "valid": false,
+      "cause": "outcome_not_pass"
+    }
+  },
+  "establishment": {
+    "kind": "established",
+    "epoch": 1,
+    "baselineObservationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+    "requiredInventory": [
+      "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+      "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+    ],
+    "stability": "single_observation_not_nondeterminism_proof",
+    "establishedEventSequence": 2,
+    "observationCount": 1
+  },
+  "authorization": {
+    "kind": "authorized",
+    "epoch": 1,
+    "revision": 1,
+    "evaluationId": "bro-eval-1-754f22ce3618646e",
+    "baselineObservationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+    "requiredInventory": [
+      "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+      "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+    ],
+    "candidateCommitOid": "a77a47d9be5ec5ae8e998706c9e626941f9178df",
+    "candidateTreeOid": "1c8f5f9ca3e30913fcf7b84ce1a236ec74220a6a",
+    "candidateInvocationId": "bro-c1-probe-candidate",
+    "admitsNewCases": false,
+    "sameSourceAsBaseline": false,
+    "authorizedEventSequence": 3
+  },
+  "candidate": {
+    "observation": {
+      "observationId": "bc696d0fc5eae4b068f660944d8ed3011491cf2130553543f9ff5c36f869834d",
+      "subjectCommitOid": "a77a47d9be5ec5ae8e998706c9e626941f9178df",
+      "subjectTreeOid": "1c8f5f9ca3e30913fcf7b84ce1a236ec74220a6a",
+      "subjectContentDigest": "6395863461467db925d735291bf7d013fdc0065c27b1d19fba5d3caca8a82afe",
+      "checkId": "brq03c1.probe.bun-test.v1",
+      "checkFamilyId": "clinemm.commit-subject.bun-test.v1",
+      "checkDefinitionDigest": "83642623b5f8f6b4bd41254caac0098fc056f5e03215b052b8cc667d855e374e",
+      "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc",
+      "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+      "selection": [
+        "test/calc.test.ts"
+      ],
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "canonicalCaseIdentityDigest": "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "adds",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        },
+        {
+          "canonicalCaseIdentityDigest": "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "multiplies",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        }
+      ],
+      "invocationId": "bro-c1-probe-candidate",
+      "taskId": "task-brq03c1-probe",
+      "jobId": "cmd_mxvhal8lp4li4u5n",
+      "terminal": {
+        "jobId": "cmd_mxvhal8lp4li4u5n",
+        "terminalState": "exited",
+        "exitCode": 0,
+        "timeout": false,
+        "cancelled": false
+      },
+      "completion": "completed_all_pass",
+      "role": "subject",
+      "producerIdentity": "clinemm.task-work-ledger.committed-subject-producer.v1",
+      "assurance": "LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION",
+      "capturedEventSequence": 5
+    },
+    "anchor": {
+      "anchorId": "bro-anchor-2-a7ebd803cc2434da",
+      "kind": "committed-subject-evidence-manifest",
+      "manifestByteSize": 3749,
+      "manifestSha256": "a7ebd803cc2434dada1abf3f628f55569b433b2aed461868a8687699d8336c94",
+      "structuredArtifactByteSize": 544,
+      "structuredArtifactSha256": "4090de3f3854097306bb216aa52fd55ead5087df747afb48e17d192db70e761c",
+      "captureSequence": 5
+    },
+    "launch": {
+      "evaluationId": "bro-eval-1-754f22ce3618646e",
+      "authorizationRevision": 1,
+      "epoch": 1,
+      "invocationId": "bro-c1-probe-candidate",
+      "jobId": "cmd_mxvhal8lp4li4u5n",
+      "launchEventSequence": 4,
+      "capturedEventSequence": 5,
+      "manifestPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-roPBjN/brq03c1-probe-evidence-WDrpPn/bro-c1-probe-candidate.committed-subject-qualification.json",
+      "anchorId": "bro-anchor-2-a7ebd803cc2434da",
+      "observationId": "bc696d0fc5eae4b068f660944d8ed3011491cf2130553543f9ff5c36f869834d",
+      "terminal": {
+        "jobId": "cmd_mxvhal8lp4li4u5n",
+        "terminalState": "exited",
+        "exitCode": 0,
+        "timeout": false,
+        "cancelled": false
+      }
+    },
+    "producer": {
+      "invocationId": "bro-c1-probe-candidate",
+      "outcome": "pass",
+      "cause": null,
+      "jobId": "cmd_mxvhal8lp4li4u5n",
+      "terminalState": "exited",
+      "exitCode": 0,
+      "timeout": false,
+      "cancelled": false
+    },
+    "absoluteValidator": {
+      "valid": true,
+      "cause": null
+    }
+  },
+  "admission": {
+    "kind": "admitted",
+    "epoch": 1,
+    "authorizationRevision": 1,
+    "evaluationId": "bro-eval-1-754f22ce3618646e",
+    "baselineObservationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+    "candidateObservationId": "bc696d0fc5eae4b068f660944d8ed3011491cf2130553543f9ff5c36f869834d",
+    "inventoryPolicy": "closed",
+    "requiredInventory": [
+      "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+      "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+    ],
+    "admittedCaseKeys": [
+      "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+      "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+    ],
+    "stability": "single_observation_not_nondeterminism_proof",
+    "admissionEventSequence": 6,
+    "assurance": "LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION",
+    "authorityClass": "in_process_host_authority_v1",
+    "absoluteCredit": "not_issued",
+    "settlement": "not_performed",
+    "limits": {
+      "reportProvenance": "NOT_ESTABLISHED",
+      "osIsolation": "NOT_ESTABLISHED",
+      "continuousIntegrity": "NOT_ESTABLISHED",
+      "durableCrossRestartIntegrity": "NOT_ESTABLISHED"
+    },
+    "canonicalBindingConserved": true,
+    "handoffFrozen": true,
+    "cases": [
+      {
+        "name": "adds",
+        "file": "test/calc.test.ts",
+        "baselineOutcome": "pass",
+        "candidateOutcome": "pass",
+        "failureEquivalence": "not_applicable",
+        "baselineFailureKind": null,
+        "candidateFailureKind": null
+      },
+      {
+        "name": "multiplies",
+        "file": "test/calc.test.ts",
+        "baselineOutcome": "fail",
+        "candidateOutcome": "pass",
+        "failureEquivalence": "not_applicable",
+        "baselineFailureKind": "known",
+        "candidateFailureKind": null
+      }
+    ]
+  },
+  "snapshot": {
+    "epoch": 1,
+    "baselineObservationId": "35ff2f0c1781e89f051b554b7518bbc47a8e11628e149656b09e5d89eafc9b82",
+    "requiredInventory": [
+      "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+      "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+    ],
+    "currentAuthorizationRevision": 1,
+    "currentEvaluationId": "bro-eval-1-754f22ce3618646e",
+    "supersededEvaluationIds": [],
+    "eventSequence": 6,
+    "anchorCount": 2,
+    "admittedPairEventSequences": [
+      6
+    ]
+  }
+}

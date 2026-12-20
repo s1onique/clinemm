@@ -1,0 +1,28 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+apps/vscode/src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03.test.ts:
+[0m[32m✓[0m [0mP01/P02/P12 — real paired evidence and absolute-path conservation[2m >[0m[1m P01/P02 a genuine completed FALLING baseline and a distinct failing candidate are admitted as EVIDENCE; the absolute route still refuses both[0m [0m[2m[[1m659.63ms[0m[2m][0m
+[0m[32m✓[0m [0mP01/P02/P12 — real paired evidence and absolute-path conservation[2m >[0m[1m P01 clean pair: two distinct all-pass revisions admit as evidence while the clean absolute receipt stays valid[0m [0m[2m[[1m661.48ms[0m[2m][0m
+[0m[32m✓[0m [0mP03/P04/P05 — debt evolution over the SAME required inventory[2m >[0m[1m repair, replacement and shifted signature are distinguished per case, not by aggregate count[0m [0m[2m[[1m865.49ms[0m[2m][0m
+[0m[32m✓[0m [0mP06 — scope conservation and authorized additive extension[2m >[0m[1m missing, skipped and unauthorized additive cases refuse; an AUTHORIZED additive passing case is admitted[0m [0m[2m[[1m997.91ms[0m[2m][0m
+[0m[32m✓[0m [0mP07 — structure: nested suites, parameterized identity, duplicates, and bounded refusals[2m >[0m[1m nested describe + parameterized cases keep structural identity; duplicate logical keys refuse[0m [0m[2m[[1m652.05ms[0m[2m][0m
+[0m[32m✓[0m [0mP07 — structure: nested suites, parameterized identity, duplicates, and bounded refusals[2m >[0m[1m SYNTHETIC structure controls: an unsupported or inconsistent report can never become a partial observation[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m [0mP08 — terminal completeness and the bounded terminal rule[2m >[0m[1m a module-level import error produces a non-pass manifest with NO report and is refused as runner failure, not test failure[0m [0m[2m[[1m524.04ms[0m[2m][0m
+[0m[32m✓[0m [0mP08 — terminal completeness and the bounded terminal rule[2m >[0m[1m SYNTHETIC terminal controls: contradiction, runner error, unsupported exit, signal, timeout and cancellation refuse[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m [0mP09 — bounded stability policy over repeated observations[2m >[0m[1m two real observations of the SAME committed source agree exactly; a contradictory repeat refuses[0m [0m[2m[[1m1728.57ms[0m[2m][0m
+[0m[32m✓[0m [0mP10 — evidence identity and independent host anchor[2m >[0m[1m an unbound, tampered or mismatched binding never yields an authorized pair[0m [0m[2m[[1m664.78ms[0m[2m][0m
+[0m[32m✓[0m [0mP11 — current authority: epoch, supersession, replacement and fresh evaluation occurrence[2m >[0m[1m an old evaluation cannot settle a superseded comparison, and a new authorized comparison has a fresh evaluation identity[0m [0m[2m[[1m992.16ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — observation binding and evaluation occurrence conservation (G01–G12)[2m >[0m[1m G01/G12 real clean pair: canonical bindings conserved, authorize<launch<capture<admission, no credit or settlement[0m [0m[2m[[1m673.35ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — observation binding and evaluation occurrence conservation (G01–G12)[2m >[0m[1m G03 binding guards: changed/unbound canonical binding fields refuse; the authoritative original still admits[0m [0m[2m[[1m651.87ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — retained evidence, owned state and evaluation occurrence conservation[2m >[0m[1m G04 retained evidence: changed or missing manifest/structured artifact refuses; restored bytes admit[0m [0m[2m[[1m650.59ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — owned state conservation (G05)[2m >[0m[1m G05 returned snapshots, inventories, authorizations, launch views and handoffs cannot mutate authority state[0m [0m[2m[[1m602.51ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — evaluation occurrence conservation (G06–G08)[2m >[0m[1m G06/NEG-ORIGINAL-P10 a candidate executed BEFORE authorization cannot be captured or admitted as the authorized occurrence[0m [0m[2m[[1m699.43ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — exact occurrence and same-epoch supersession (G07, G08)[2m >[0m[1m G07 exact occurrence: fresh launch/job correlates to its authorization; a reused or foreign occurrence refuses[0m [0m[2m[[1m596.65ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — same-epoch supersession (G08)[2m >[0m[1m G08 prior candidate no longer admits; same-source successor needs and gets a fresh occurrence[0m [0m[2m[[1m723.10ms[0m[2m][0m
+[0m[32m✓[0m [0mC1 — domain conservation control (G10)[2m >[0m[1m G10 a mismatched required assurance refuses authorization and leaves no current authorization[0m [0m[2m[[1m553.61ms[0m[2m][0m
+
+[0m[32m 19 pass[0m
+[0m[2m 0 fail[0m
+ 261 expect() calls
+Ran 19 tests across 1 file. [0m[2m[[1m13.46s[0m[2m][0m
+EXIT=0

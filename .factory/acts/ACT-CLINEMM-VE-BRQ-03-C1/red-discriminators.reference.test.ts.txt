@@ -1,0 +1,320 @@
+/**
+ * ACT-CLINEMM-VE-BRQ-03-C1 — W1 RED CHARACTERIZATION (TEMPORARY, NOT COMMITTED).
+ *
+ * Asserts the INVARIANTS the corrected authority must satisfy. This file is EXPECTED TO
+ * FAIL against the unmodified BRQ-03 module (it encodes the two reviewed P0 defects) and
+ * is deleted before the repair is committed. The RED output is preserved under
+ * `.factory/acts/ACT-CLINEMM-VE-BRQ-03-C1/`.
+ */
+
+import { execFileSync } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterEach, beforeEach, describe, expect, test } from "vitest"
+
+import { CommandJobManager } from "../command-job-manager"
+import {
+	type BroObservationBinding,
+	type BroObservationExpectation,
+	BroPairedEvidenceAuthority,
+	computeBroObservationId,
+} from "../task-work-ledger/baseline-relative-observation"
+import {
+	type CommittedSubjectCheckDefinition,
+	type CommittedSubjectQualificationResult,
+	defineCommittedSubjectCheck,
+	runCommittedSubjectQualification,
+} from "../task-work-ledger/committed-subject-qualification"
+
+const BUN_EXECUTABLE = (() => {
+	const versions = process.versions as Record<string, string | undefined>
+	if (versions.bun !== undefined) return process.execPath
+	const candidates = [path.join(process.env.HOME ?? "", ".bun", "bin", "bun"), "/opt/homebrew/bin/bun", "/usr/local/bin/bun"]
+	const found = candidates.find((candidate) => fs.existsSync(candidate))
+	if (found === undefined) throw new Error("the BRQ-03 C1 witnesses require a bun runtime")
+	return found
+})()
+
+const CORRECT_SOURCE =
+	"export function add(left: number, right: number): number {\n\treturn left + right\n}\n\nexport function mul(left: number, right: number): number {\n\treturn left * right\n}\n"
+const TEST_FILE =
+	'import { expect, test } from "bun:test"\nimport { add, mul } from "../src/calc"\n\ntest("adds", () => {\n\texpect(add(2, 3)).toBe(5)\n})\n\ntest("multiplies", () => {\n\texpect(mul(2, 3)).toBe(6)\n})\n'
+
+const tempRoots: string[] = []
+const managers: CommandJobManager[] = []
+const savedSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+
+function git(cwd: string, args: readonly string[]): string {
+	return execFileSync("git", [...args], { cwd, encoding: "utf8" }).trim()
+}
+
+function createRepository(): string {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), "brq03c1-red-repo-"))
+	tempRoots.push(root)
+	git(root, ["init", "-q", "-b", "main"])
+	git(root, ["config", "user.email", "brq03c1@example.invalid"])
+	git(root, ["config", "user.name", "BRQ-03-C1"])
+	git(root, ["config", "commit.gpgsign", "false"])
+	return root
+}
+
+function commitFiles(root: string, files: Record<string, string>, message: string): string {
+	for (const [relativePath, content] of Object.entries(files)) {
+		const absolute = path.join(root, relativePath)
+		fs.mkdirSync(path.dirname(absolute), { recursive: true })
+		fs.writeFileSync(absolute, content)
+	}
+	git(root, ["add", "-A"])
+	git(root, ["commit", "-q", "-m", message])
+	return git(root, ["rev-parse", "HEAD"])
+}
+
+function createManager(): CommandJobManager {
+	const manager = new CommandJobManager({ maxExecutionDeadlineMs: 60_000, maxWaitBudgetMs: 60_000 })
+	managers.push(manager)
+	return manager
+}
+
+function evidenceRoot(): string {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), "brq03c1-red-evidence-"))
+	tempRoots.push(root)
+	return root
+}
+
+function fixtureCheck(): CommittedSubjectCheckDefinition {
+	const definition = defineCommittedSubjectCheck({
+		checkId: "brq03c1.red.bun-test.v1",
+		executablePath: BUN_EXECUTABLE,
+		testSelection: ["test/calc.test.ts"],
+		minimumDiscoveredTests: 1,
+		maximumExecutionMs: 60_000,
+	})
+	if (definition.kind !== "defined") throw new Error(`the fixture check was refused: ${definition.cause}`)
+	return definition.check
+}
+
+beforeEach(() => {
+	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+})
+
+afterEach(() => {
+	if (savedSandbox === undefined) delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+	else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = savedSandbox
+	for (const manager of managers.splice(0)) manager.dispose?.()
+	for (const root of tempRoots.splice(0)) fs.rmSync(root, { recursive: true, force: true })
+})
+
+interface Observed {
+	readonly result: CommittedSubjectQualificationResult
+	readonly binding: BroObservationBinding
+}
+
+async function observe(input: {
+	readonly authority: BroPairedEvidenceAuthority
+	readonly repository: string
+	readonly commit: string
+	readonly check: CommittedSubjectCheckDefinition
+	readonly invocationId: string
+	readonly role: "baseline" | "subject"
+}): Promise<Observed> {
+	const result = await runCommittedSubjectQualification({
+		invocationId: input.invocationId,
+		taskId: "task-brq03c1",
+		repositoryRoot: input.repository,
+		revision: input.commit,
+		check: input.check,
+		manager: createManager(),
+		evidenceDestination: evidenceRoot(),
+		waitBudgetMs: 60_000,
+	})
+	if (result.evidence === null || result.execution === null) {
+		throw new Error(`producer published no evidence for ${input.invocationId}: ${result.outcome}/${result.cause}`)
+	}
+	const execution = result.execution
+	const expectation: BroObservationExpectation = {
+		role: input.role,
+		invocationId: input.invocationId,
+		taskId: "task-brq03c1",
+		repositoryRoot: input.repository,
+		commitOid: input.commit,
+		treeOid: git(input.repository, ["rev-parse", `${input.commit}^{tree}`]),
+		check: input.check,
+		terminal: {
+			jobId: execution.jobId,
+			terminalState: execution.terminalState,
+			exitCode: execution.exitCode,
+			signal: execution.terminationSignal,
+			timeout: execution.timeout,
+			cancelled: execution.cancelled,
+		},
+	}
+	const admission = input.authority.captureObservation({ expectation, manifestPath: result.evidence.manifestPath })
+	if (admission.kind !== "admitted_observation") {
+		throw new Error(`${input.role} observation refused: ${admission.reason} (${admission.detail})`)
+	}
+	return { result, binding: admission.binding }
+}
+
+function seed(): {
+	readonly repository: string
+	readonly check: CommittedSubjectCheckDefinition
+	readonly base: string
+	readonly candidate: string
+} {
+	const repository = createRepository()
+	const base = commitFiles(repository, { "src/calc.ts": CORRECT_SOURCE, "test/calc.test.ts": TEST_FILE }, "base")
+	const candidate = commitFiles(repository, { "src/README.md": "distinct candidate revision\n" }, "candidate")
+	return { repository, check: fixtureCheck(), base, candidate }
+}
+
+function tree(repository: string, commit: string): string {
+	return git(repository, ["rev-parse", `${commit}^{tree}`])
+}
+
+describe("ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation", () => {
+	test("R-A1: a self-consistent forged binding that is NOT the host-recorded canonical observation must be refused", async () => {
+		const { repository, check, base, candidate } = seed()
+		const authority = new BroPairedEvidenceAuthority()
+		const baseline = (await observe({ authority, repository, commit: base, check, invocationId: "inv-b", role: "baseline" })).binding
+		const candidateBinding = (await observe({ authority, repository, commit: candidate, check, invocationId: "inv-c", role: "subject" })).binding
+		const establishment = authority.establishBaseline({ observations: [baseline] })
+		if (establishment.kind !== "established") throw new Error("baseline not established")
+		const authorization = authority.authorizeComparison({
+			candidateCommitOid: candidate,
+			candidateTreeOid: tree(repository, candidate),
+			candidateInvocationId: "inv-c",
+		})
+		if (authorization.kind !== "authorized") throw new Error(`authorization refused: ${authorization.reason}`)
+
+		// Same anchor, same manifest path, SELF-CONSISTENT recomputed observation identity,
+		// but a content field the host never observed.
+		const { observationId: _ignored, ...rest } = candidateBinding.observation
+		const forgedNoId = { ...rest, subjectContentDigest: "0".repeat(64) }
+		const forged: BroObservationBinding = {
+			...candidateBinding,
+			observation: { ...forgedNoId, observationId: computeBroObservationId(forgedNoId) },
+		}
+		const admission = authority.admitPairedEvidence({
+			baseline,
+			candidate: forged,
+			authorizationRevision: authorization.revision,
+			evaluationId: authorization.evaluationId,
+		})
+		expect(admission.kind).toBe("refused")
+		if (admission.kind === "refused") {
+			expect(admission.reason).toBe("observation_not_host_bound")
+			expect(admission.evidenceClass).toBe("stale_or_foreign_authority")
+		}
+	}, 180_000)
+
+	test("R-A2: retained structured artifact bytes must be revalidated (tampered artifact refused)", async () => {
+		const { repository, check, base, candidate } = seed()
+		const authority = new BroPairedEvidenceAuthority()
+		const baseline = (await observe({ authority, repository, commit: base, check, invocationId: "inv-b", role: "baseline" })).binding
+		const candidateBinding = (await observe({ authority, repository, commit: candidate, check, invocationId: "inv-c", role: "subject" })).binding
+		const establishment = authority.establishBaseline({ observations: [baseline] })
+		if (establishment.kind !== "established") throw new Error("baseline not established")
+		const authorization = authority.authorizeComparison({
+			candidateCommitOid: candidate,
+			candidateTreeOid: tree(repository, candidate),
+			candidateInvocationId: "inv-c",
+		})
+		if (authorization.kind !== "authorized") throw new Error(`authorization refused: ${authorization.reason}`)
+
+		const artifactPath = candidateBinding.anchor.structuredArtifactPath
+		const original = fs.readFileSync(artifactPath)
+		try {
+			// Manifest bytes are UNCHANGED; only the retained JUnit artifact is rewritten.
+			fs.writeFileSync(artifactPath, Buffer.concat([original, Buffer.from("\n")]))
+			const admission = authority.admitPairedEvidence({
+				baseline,
+				candidate: candidateBinding,
+				authorizationRevision: authorization.revision,
+				evaluationId: authorization.evaluationId,
+			})
+			expect(admission.kind).toBe("refused")
+			if (admission.kind === "refused") {
+				expect(admission.reason).toBe("observation_not_host_bound")
+				expect(admission.evidenceClass).toBe("stale_or_foreign_authority")
+			}
+		} finally {
+			fs.writeFileSync(artifactPath, original)
+		}
+	}, 180_000)
+
+	test("R-A3: returned value views must not mutate owned authority state", async () => {
+		const { repository, check, base } = seed()
+		const authority = new BroPairedEvidenceAuthority()
+		const baselineObserved = await observe({ authority, repository, commit: base, check, invocationId: "inv-b", role: "baseline" })
+		const establishment = authority.establishBaseline({ observations: [baselineObserved.binding] })
+		if (establishment.kind !== "established") throw new Error("baseline not established")
+		const before = authority.snapshot()
+
+		// Attempt to inject a key through the returned establishment view and snapshot view.
+		const establishmentView = establishment.requiredInventory as string[]
+		establishmentView.push("injected-key")
+		const snapshotView = authority.snapshot().requiredInventory as string[]
+		snapshotView.push("injected-key-2")
+
+		const after = authority.snapshot()
+		expect(after.requiredInventory).toEqual(before.requiredInventory)
+		expect(after.requiredInventory).not.toContain("injected-key")
+		expect(after.requiredInventory).not.toContain("injected-key-2")
+	}, 180_000)
+
+	test("R-B1: a candidate observation whose execution began BEFORE authorization must not be admitted", async () => {
+		const { repository, check, base, candidate } = seed()
+		const authority = new BroPairedEvidenceAuthority()
+		const baseline = (await observe({ authority, repository, commit: base, check, invocationId: "inv-b", role: "baseline" })).binding
+		// Executed and captured BEFORE any comparison authorization exists.
+		const candidateBinding = (await observe({ authority, repository, commit: candidate, check, invocationId: "inv-c", role: "subject" })).binding
+		const establishment = authority.establishBaseline({ observations: [baseline] })
+		if (establishment.kind !== "established") throw new Error("baseline not established")
+		const authorization = authority.authorizeComparison({
+			candidateCommitOid: candidate,
+			candidateTreeOid: tree(repository, candidate),
+			candidateInvocationId: "inv-c",
+		})
+		if (authorization.kind !== "authorized") throw new Error(`authorization refused: ${authorization.reason}`)
+		const admission = authority.admitPairedEvidence({
+			baseline,
+			candidate: candidateBinding,
+			authorizationRevision: authorization.revision,
+			evaluationId: authorization.evaluationId,
+		})
+		expect(admission.kind).toBe("refused")
+		if (admission.kind === "refused") expect(admission.evidenceClass).toBe("stale_or_foreign_authority")
+	}, 180_000)
+
+	test("R-B2: a candidate observation captured under an earlier occurrence must not admit under a same-scope successor authorization", async () => {
+		const { repository, check, base, candidate } = seed()
+		const authority = new BroPairedEvidenceAuthority()
+		const baseline = (await observe({ authority, repository, commit: base, check, invocationId: "inv-b", role: "baseline" })).binding
+		const candidateBinding = (await observe({ authority, repository, commit: candidate, check, invocationId: "inv-c", role: "subject" })).binding
+		const establishment = authority.establishBaseline({ observations: [baseline] })
+		if (establishment.kind !== "established") throw new Error("baseline not established")
+		const first = authority.authorizeComparison({
+			candidateCommitOid: candidate,
+			candidateTreeOid: tree(repository, candidate),
+			candidateInvocationId: "inv-c",
+		})
+		if (first.kind !== "authorized") throw new Error(`first refused: ${first.reason}`)
+		// Same epoch, same source, same invocation string, fresh evaluation occurrence.
+		const second = authority.authorizeComparison({
+			candidateCommitOid: candidate,
+			candidateTreeOid: tree(repository, candidate),
+			candidateInvocationId: "inv-c",
+		})
+		if (second.kind !== "authorized") throw new Error(`second refused: ${second.reason}`)
+		expect(second.evaluationId).not.toBe(first.evaluationId)
+		const admission = authority.admitPairedEvidence({
+			baseline,
+			candidate: candidateBinding,
+			authorizationRevision: second.revision,
+			evaluationId: second.evaluationId,
+		})
+		expect(admission.kind).toBe("refused")
+		if (admission.kind === "refused") expect(admission.evidenceClass).toBe("stale_or_foreign_authority")
+	}, 180_000)
+})

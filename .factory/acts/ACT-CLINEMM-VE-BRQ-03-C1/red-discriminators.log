@@ -1,0 +1,104 @@
+(node:3175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ × src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-A1: a self-consistent forged binding that is NOT the host-recorded canonical observation must be refused 372ms
+   → expected 'admitted' to be 'refused' // Object.is equality
+ × src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-A2: retained structured artifact bytes must be revalidated (tampered artifact refused) 347ms
+   → expected 'admitted' to be 'refused' // Object.is equality
+ × src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-A3: returned value views must not mutate owned authority state 227ms
+   → expected [ …(4) ] to not include 'injected-key'
+ × src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-B1: a candidate observation whose execution began BEFORE authorization must not be admitted 348ms
+   → expected 'admitted' to be 'refused' // Object.is equality
+ × src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-B2: a candidate observation captured under an earlier occurrence must not admit under a same-scope successor authorization 365ms
+   → expected 'admitted' to be 'refused' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-A1: a self-consistent forged binding that is NOT the host-recorded canonical observation must be refused
+AssertionError: expected 'admitted' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "admitted"
+
+ ❯ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts:204:26
+    202|    evaluationId: authorization.evaluationId,
+    203|   })
+    204|   expect(admission.kind).toBe("refused")
+       |                          ^
+    205|   if (admission.kind === "refused") {
+    206|    expect(admission.reason).toBe("observation_not_host_bound")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-A2: retained structured artifact bytes must be revalidated (tampered artifact refused)
+AssertionError: expected 'admitted' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "admitted"
+
+ ❯ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts:236:27
+    234|     evaluationId: authorization.evaluationId,
+    235|    })
+    236|    expect(admission.kind).toBe("refused")
+       |                           ^
+    237|    if (admission.kind === "refused") {
+    238|     expect(admission.reason).toBe("observation_not_host_bound")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-A3: returned value views must not mutate owned authority state
+AssertionError: expected [ …(4) ] to not include 'injected-key'
+ ❯ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts:262:39
+    260|   const after = authority.snapshot()
+    261|   expect(after.requiredInventory).toEqual(before.requiredInventory)
+    262|   expect(after.requiredInventory).not.toContain("injected-key")
+       |                                       ^
+    263|   expect(after.requiredInventory).not.toContain("injected-key-2")
+    264|  }, 180_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-B1: a candidate observation whose execution began BEFORE authorization must not be admitted
+AssertionError: expected 'admitted' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "admitted"
+
+ ❯ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts:286:26
+    284|    evaluationId: authorization.evaluationId,
+    285|   })
+    286|   expect(admission.kind).toBe("refused")
+       |                          ^
+    287|   if (admission.kind === "refused") expect(admission.evidenceClass).to…
+    288|  }, 180_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts > ACT-CLINEMM-VE-BRQ-03-C1 RED — observation binding and evaluation occurrence conservation > R-B2: a candidate observation captured under an earlier occurrence must not admit under a same-scope successor authorization
+AssertionError: expected 'admitted' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "admitted"
+
+ ❯ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03c1.red.tmp.test.ts:317:26
+    315|    evaluationId: second.evaluationId,
+    316|   })
+    317|   expect(admission.kind).toBe("refused")
+       |                          ^
+    318|   if (admission.kind === "refused") expect(admission.evidenceClass).to…
+    319|  }, 180_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  09:32:57
+   Duration  3.85s (transform 1.40s, setup 2.06s, import 79ms, tests 1.66s, environment 0ms)
+
+EXIT=1
