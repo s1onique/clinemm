@@ -564,6 +564,7 @@ function createDisposableNodeModules(disposableDir: string): {
 
 const consumerRoot = mkdtempSync(join(tmpdir(), "cq05c4-consumer-"));
 let dependencyContext: ReturnType<typeof createDisposableNodeModules>;
+let rootDependencyContext: ReturnType<typeof createDisposableNodeModules>;
 {
 	const archive = spawnSync(
 		"git",
@@ -585,6 +586,12 @@ let dependencyContext: ReturnType<typeof createDisposableNodeModules>;
 	// disposable dependency context here (never a shared mutable symlink).
 	rmSync(resolve(consumerRoot, "apps/vscode/node_modules"), { recursive: true, force: true });
 	dependencyContext = createDisposableNodeModules(resolve(consumerRoot, "apps/vscode/node_modules"));
+	// ACT-CLINEMM-VTK-CQ-05-C6: the extracted `sdk/packages/core/src/**` resolves
+	// workspace packages (`@cline/agents`, ...) UPWARD from the consumer root, so
+	// the consumer root also carries a DISPOSABLE dependency context (fresh
+	// cache entries, linked immutable package content) — nothing resolves from
+	// or writes into the canonical dependency tree.
+	rootDependencyContext = createDisposableNodeModules(resolve(consumerRoot, "node_modules"));
 	const consumerVendorDir = resolve(consumerRoot, ELM_PROJECT, "vendor");
 	rmSync(consumerVendorDir, { recursive: true, force: true });
 	mkdirSync(consumerVendorDir, { recursive: true });
@@ -592,6 +599,7 @@ let dependencyContext: ReturnType<typeof createDisposableNodeModules>;
 	cpSync(resolve(build1.projectDir, "vendor"), consumerVendorDir, { recursive: true });
 }
 requireTrue(dependencyContext.linkedEntries > 0, "disposable dependency context linked no dependency entries");
+requireTrue(rootDependencyContext.linkedEntries > 0, "consumer-root disposable dependency context linked no dependency entries");
 requireTrue(
 	dependencyContext.dependencyIdentity.vitestRealPath !== null,
 	"disposable dependency context could not observe the effective vitest identity",
