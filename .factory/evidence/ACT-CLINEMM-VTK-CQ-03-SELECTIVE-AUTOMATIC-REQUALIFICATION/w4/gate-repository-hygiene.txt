@@ -1,0 +1,6 @@
+CMD: bun run verify:repository-hygiene
+HEAD: f42aad3df19a6fc4ae602a2e57ea2816cceb22c1
+DATE: 2026-12-20T06:19:36Z
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 21960 tracked paths, 0 ephemeral root fixtures
+REPOSITORY_HYGIENE_EXIT=0

@@ -1,0 +1,168 @@
+CMD: bun run -F clinemm check-types (apps/vscode)
+HEAD: f42aad3df19a6fc4ae602a2e57ea2816cceb22c1
+DATE: 2026-12-20T06:19:36Z
+[?2026h[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[1 lines elided][0m
+[36m│[0m (node:39359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[2 lines elided][0m
+[36m│[0m (Use `node --trace-warnings ...` to show where the warning was created)
+[36m│[0m [1m[34mCompiling Protocol Buffers...[39m[22m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[4 lines elided][0m
+[36m│[0m [36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[5 lines elided][0m
+[36m│[0m Generated ProtoBus files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[36m│[0m [0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[6 lines elided][0m
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[36m│[0m [0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+[36m│[0m Formatted 345 files in 46ms. Fixed 1 file.
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[7 lines elided][0m
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[36m│[0m [0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+[36m│[0m Formatted 345 files in 46ms. Fixed 1 file.
+[36m│[0m [0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[8 lines elided][0m
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[36m│[0m [0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+[36m│[0m Formatted 345 files in 46ms. Fixed 1 file.
+[36m│[0m [0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1mclinemm[0m check-types $ [2mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[36m│[0m [2m[8 lines elided][0m
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+[36m│[0m Generated Host Bridge client files at:
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+[36m│[0m - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[36m│[0m [0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+[36m│[0m Formatted 345 files in 46ms. Fixed 1 file.
+[36m│[0m [0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
+[36m└─[0m [36mDone in 41.90 s[0m
+[?2026lEXT_CHECK_TYPES_EXIT=0
