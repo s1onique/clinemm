@@ -1,0 +1,12 @@
+# MANIFEST — ACT-CLINEMM-VTK-CQ-05-C1 evidence package
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./w2/campaign.stderr.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./w2/campaign.stdout.log
+8cac497b79800b660a8977437dcd5a4576433e088879caca311b57432d42b345  ./w3/repeat.stdout.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./w3/route.stderr.log
+90c22de18bcb986ac4014077851bb37982779aa0d554144365735efd8211c99f  ./w3/route.stdout.json
+be6f6f0b2f21d130d7f92357bbe9121ede25768350e29a04c6404990b1e08f96  ./w3/status-after.txt
+2691db28eadcb6440fc3c91cfd354ba1b639ccf17fec2cf44e553a200f4d0c6c  ./w3/status-before.txt
+1ef6fbc1df512fe6b271ec98ecdcd7dd2dc0ac5c127a0764258cab03f2efb23d  ./w3/vtk10.elm-obligation-eligibility.32618eefc79b.qualify-receipt.json
+c66bf533d74706b6b6dfa785095a6b0d2a65fb923aafcb3350298a01202278cf  ./w5/gate-extension-typecheck.log
+ac9e01c610eb71259da67cad2ff68fa7c8cd188045c9ba6a3885bc4e2e5f2a65  ./w5/gate-repository-hygiene.log
+04c052b507610b6286e5aa516f21376f9ff3f423590f52f1e140cf366405eb6f  ./w5/terminal-report.md
