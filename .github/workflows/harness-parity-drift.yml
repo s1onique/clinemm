@@ -1,0 +1,78 @@
+name: harness-parity-drift
+# ACT-CLINEMM-CHP-04-B — periodic read-only comparative-catalogue drift report.
+#
+# Purpose: run the existing deterministic maintenance CLI in READ-ONLY detect
+# mode against the revision the workflow evaluates and emit a drift report as a
+# build artifact. The report observes drift; it never decides equivalence,
+# never stages, never publishes and never accepts a comparison epoch.
+#
+# Least privilege: contents: read only. No write token, no secrets, no package
+# publication, no upstream code execution, no dependency installation beyond
+# the repository's standard pinned Bun setup, no publication capability.
+# Third-party actions are unchanged repository standards.
+#
+# Triggers:
+#   - schedule: weekly, Monday 07:37 UTC (suggested cadence; an epoch is not
+#     generated merely because a week elapsed);
+#   - workflow_dispatch: manual run when a release or major architecture change
+#     is observed.
+#
+# HONEST ACTIVATION STATUS: this definition is committed LOCALLY by
+# ACT-CLINEMM-CHP-04-B and was NOT pushed. A scheduled workflow observes the
+# default-branch version, so a locally committed definition is NOT proof of
+# hosted activation. Activation requires an operator push and (if required) a
+# separate readiness review. See the ACT handoff.
+
+on:
+    schedule:
+        - cron: "37 7 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: harness-parity-drift-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    drift-report:
+        name: Read-only comparison drift report
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Checkout evaluated revision (full history for provenance)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Bun (repository-pinned version)
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            - name: Run the comparison maintenance tests
+              run: bun test factory/scripts/harness-parity/
+
+            # Writes ONLY into the disposable runner temp directory. Never
+            # modifies tracked files and has no --authorize-publish flag.
+            - name: Read-only drift detection (no write, no publication)
+              run: |
+                  bun factory/scripts/harness-parity/maintain-comparison.ts \
+                    --mode detect \
+                    --root . \
+                    --summary-out "${{ runner.temp }}/chp04b-drift-summary.txt" \
+                    --out "${{ runner.temp }}/chp04b-drift-report.json" \
+                    --run-log "${{ runner.temp }}/chp04b-run-log.json"
+
+            - name: Upload drift report (transport only — not acceptance)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: chp04b-drift-${{ github.run_id }}
+                  path: |
+                      ${{ runner.temp }}/chp04b-drift-report.json
+                      ${{ runner.temp }}/chp04b-drift-summary.txt
+                      ${{ runner.temp }}/chp04b-run-log.json
+                  if-no-files-found: warn
+                  retention-days: 14
