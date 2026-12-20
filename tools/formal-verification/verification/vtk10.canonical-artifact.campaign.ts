@@ -569,11 +569,12 @@ let rootDependencyContext: ReturnType<typeof createDisposableNodeModules>;
 	const archive = spawnSync(
 		"git",
 		// ACT-CLINEMM-VTK-CQ-05-C6: the apps/vscode vitest setup imports
-		// `sdk/packages/core/src/**` by RELATIVE path from its `@cline/core`
-		// test stub, so the disposable consumer checkout must carry that tree
+		// `sdk/packages/core/**` by RELATIVE path from its `@cline/core` test
+		// stub (and that source reads its own package.json), so the disposable
+		// consumer checkout must carry the whole `sdk/packages/core` package
 		// too (still a clean extraction of the SAME committed execution tree —
 		// nothing from the canonical working tree is read or written).
-		["archive", "--format=tar", commit, "--", "apps/vscode", "sdk/packages/core/src"],
+		["archive", "--format=tar", commit, "--", "apps/vscode", "sdk/packages/core"],
 		{
 			cwd: ROOT,
 			maxBuffer: 1024 * 1024 * 1024,
