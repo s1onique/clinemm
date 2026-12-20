@@ -1,0 +1,56 @@
+=== STEP 1: bootstrap entrypoint ===
+CQ06_BOOTSTRAP_NIX_BIN_DIR=/nix/store/w93yk548gswd1xvnjh102p9ds0mgmjc2-system-path/bin
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+(node:85786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 215 packages in 5s
+[0m[1mbun install [0m[2mv1.4.4 (38afee6c8)[0m
+Resolving dependencies
+Resolved, downloaded and extracted [3]
+
+[0m[2m[35m$[0m [2m[1mhusky[0m
+
+Checked [32m2492 installs[0m across 2621 packages [2m(no changes)[0m [0m[2m[[1m318.00ms[0m[2m][0m[0m
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+[build-elm] capturing the material build inputs before compilation
+   build input digest (before) -> sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xyXWIf/tmp.QDrTRJ2lko/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xyXWIf/tmp.QDrTRJ2lko/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+[build-elm] binding vendor/task-work-ledger.js to its material build inputs
+   build input digest (after)  -> sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+[build-elm] done:
+   elm version            -> 0.19.2
+   elm compiler path      -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xyXWIf/tmp.QDrTRJ2lko/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm
+   task-work-ledger.js    -> 79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+CQ06_BOOTSTRAP_SUMMARY=4.11.0|Z3 version 4.16.0 - 64 bit|v22.22.3|/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny
+CQ06_BOOTSTRAP_ELM=0.19.2|3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+CQ06_BOOTSTRAP_FLAKE_LOCK_SHA256=28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8
+CQ06_BOOTSTRAP_ELM_HOME=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xyXWIf/tmp.B3xg4NWyWu
+CQ06_BOOTSTRAP_OK=1
+BOOTSTRAP_EXIT=0
+=== STEP 2: admitted wrapper + canonical admission probe (separate process) ===
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+ADMITTED_WRAPPER_PROBE_EXIT=0

@@ -1,0 +1,17 @@
+SUBJECT_HEAD=97541f97123156e4bdc999e1900f7c3beaa5f5dc
+SUBJECT_TREE=e630cbb81f101f636d118726e398663f26b63f15
+CMD=bun test tools/formal-verification/status/ci-runner-bootstrap.test.ts
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/ci-runner-bootstrap.test.ts:
+[0m[32m✓[0m[0m[1m C2C1/B01 devShell reference is resolved against the canonical root, not the CWD[0m [0m[2m[[1m12.79ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2C1/B01 corrected reference selects the pinned devShell from the disposable warm-up CWD[0m [0m[2m[[0m[33m9966.30ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2C1/B02 separate CI steps: GITHUB_PATH handoff binds the admitted wrapper's nix[0m [0m[2m[[1m248.54ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2C1/B02 untrusted directory refused; local invocation keeps PATH binding only[0m [0m[2m[[1m23.24ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2C1/B03 bootstrap entrypoint uses the shared seams (no relative devShell reference)[0m [0m[2m[0.36ms[0m[2m][0m
+
+[0m[32m 5 pass[0m
+[0m[2m 0 fail[0m
+ 69 expect() calls
+Ran 5 tests across 1 file. [0m[2m[[1m10.37s[0m[2m][0m
+TEST_EXIT=0

@@ -1,0 +1,19 @@
+SUBJECT_HEAD=97541f97123156e4bdc999e1900f7c3beaa5f5dc
+SUBJECT_TREE=e630cbb81f101f636d118726e398663f26b63f15
+CMD=bun test tools/formal-verification/status/ci-unattended-qualification.test.ts
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/ci-unattended-qualification.test.ts:
+[0m[32m✓[0m[0m[1m A01 enrolled roster is frozen to the single VTK-10 scope; nothing else auto-enrols[0m [0m[2m[0.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m A01 trusted publication context refuses PR/fork/unauthorized/stale contexts[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m A01/A07 workflow: enrolled check read-only; candidate/publication trusted-context + activation gated[0m [0m[2m[9.60ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m A02 action table maps each observation to exactly one action[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m A03/A07 evidence-only classification and invocation-owned evidence root[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m A04 unsupported/unavailable enrollment is a typed non-success with zero invocations[0m [0m[2m[[1m4159.54ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m A03 fixture control: a supported relevant change launches exactly ONE invocation; evidence-only skips[0m [0m[2m[[1m3642.64ms[0m[2m][0m
+
+[0m[32m 7 pass[0m
+[0m[2m 0 fail[0m
+ 87 expect() calls
+Ran 7 tests across 1 file. [0m[2m[[1m7.87s[0m[2m][0m
+TEST_EXIT=0

@@ -1,0 +1,16 @@
+SUBJECT_HEAD=97541f97123156e4bdc999e1900f7c3beaa5f5dc
+SUBJECT_TREE=e630cbb81f101f636d118726e398663f26b63f15
+CMD=bun test tools/formal-verification/status/ci-runner-admission.test.ts
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/ci-runner-admission.test.ts:
+[0m[32m✓[0m[0m[1m C2/A01 runner-admission job: read-only, activation-independent, trusted revision, bounded[0m [0m[2m[[1m10.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2/A02 admitted environment binds the enrolled route; existing policy unchanged[0m [0m[2m[4.42ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2/A03 committed bootstrap observes the repository pin constants (no substitution)[0m [0m[2m[0.17ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2/A04 admission probe is bounded, read-only and reuses the canonical preflight seam[0m [0m[2m[0.12ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 64 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m86.00ms[0m[2m][0m
+TEST_EXIT=0

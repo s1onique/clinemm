@@ -1,0 +1,106 @@
+{
+  "schema": "cq06c2-runner-admission-v1",
+  "readOnly": true,
+  "subject": {
+    "head": "97541f97123156e4bdc999e1900f7c3beaa5f5dc",
+    "tree": "e630cbb81f101f636d118726e398663f26b63f15"
+  },
+  "runner": {
+    "platform": "Darwin arm64",
+    "runnerOs": null,
+    "runnerArch": null,
+    "runnerName": null,
+    "imageOs": null,
+    "imageVersion": null,
+    "macos": {
+      "productVersion": "14.7.4",
+      "buildVersion": "23H420"
+    },
+    "github": {
+      "eventName": null,
+      "ref": null,
+      "runId": null,
+      "runAttempt": null,
+      "sha": null,
+      "workflow": null
+    }
+  },
+  "setupIdentity": {
+    "bootstrapScript": "tools/formal-verification/status/ci-runner-bootstrap.sh",
+    "bootstrapScriptSha256": "47a038da2ffe5f5ebc47b96932224757cf96655bc4bc0e1f10cae21b89b7463b",
+    "devShell": "tools/formal-verification/flake.nix+flake.lock",
+    "flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+    "bunLockSha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86",
+    "formalVerificationLockSha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "elmHome": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xyXWIf/tmp.B3xg4NWyWu"
+  },
+  "preflight": {
+    "ok": true,
+    "selectedEnvironment": "single-host-effective-toolchain",
+    "reasons": []
+  },
+  "effectiveToolchain": {
+    "elm": {
+      "path": "apps/vscode/elm/completion-authority/vendor/elm",
+      "version": "0.19.2",
+      "sha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b"
+    },
+    "dafny": {
+      "which": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "version": "4.11.0"
+    },
+    "solver": {
+      "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "version": "4.16.0"
+    },
+    "node": {
+      "version": "v22.22.3"
+    },
+    "bun": {
+      "version": "1.4.4"
+    },
+    "npm": {
+      "version": "10.9.8"
+    }
+  },
+  "disposableCleanBuild": {
+    "ok": true,
+    "exit": 0,
+    "artifactSha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+    "artifactByteSize": 256124,
+    "metadataSha256": "cc5a3dbeb784198030a9ddeb78e8be549b86661013a2497d0c2150f4f6944bf5",
+    "buildInputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f",
+    "compilerIdentity": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "detail": null
+  },
+  "loaderCorrespondence": {
+    "exit": 0,
+    "admitted": true,
+    "kernelMethodCount": 10,
+    "kernelMethods": [
+      "next",
+      "shiftMeaningful",
+      "ensureAuthoritySemantics",
+      "probeAuthoritySemantics",
+      "authoritySemantics",
+      "probeAuthorityCapabilities",
+      "requireRelativeAdmissionCapability",
+      "apply",
+      "postOperation",
+      "dispose"
+    ],
+    "refusedTampered": true,
+    "sha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+    "sizeBytes": 256124,
+    "detail": null
+  },
+  "canonicalConservation": {
+    "vendorBefore": "sha256:3d8ec630fd2d1095d6b63d9afb0c4b8b7d717005d34bec3230259ee11de78033",
+    "vendorAfter": "sha256:3d8ec630fd2d1095d6b63d9afb0c4b8b7d717005d34bec3230259ee11de78033",
+    "nodeModulesBefore": "sha256:99ec578b8f2ab062894af17e1e29b2dd883908bfdf5a301aaa5dd770de6e7693",
+    "nodeModulesAfter": "sha256:99ec578b8f2ab062894af17e1e29b2dd883908bfdf5a301aaa5dd770de6e7693",
+    "conserved": true
+  },
+  "admitted": true,
+  "reasons": []
+}

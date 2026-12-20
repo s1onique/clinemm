@@ -1,0 +1,21 @@
+SUBJECT_HEAD=97541f97123156e4bdc999e1900f7c3beaa5f5dc
+SUBJECT_TREE=e630cbb81f101f636d118726e398663f26b63f15
+CMD=bun test ./factory/scripts/repository-hygiene.test.ts
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/repository-hygiene.test.ts:
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m reports the 30 historically leaked fixtures[0m [0m[2m[0.25ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m does not report ordinary tracked paths[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m does not report a root-level FILE that starts with the prefix[0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m normalizes Windows-style separators[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m ignores empty path entries[0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m exposes the documented prefix list[0m
+[0m[32m✓[0m [0mrepository root hygiene — formatRootFixtureViolations[2m >[0m[1m mentions every offending path and the remediation[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — live repository state[2m >[0m[1m has no ephemeral root fixture tracked by git[0m [0m[2m[[1m17.34ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — live repository state[2m >[0m[1m has an ignore rule that keeps leaked fixtures out of the index[0m [0m[2m[7.68ms[0m[2m][0m
+
+[0m[32m 9 pass[0m
+[0m[2m 0 fail[0m
+ 17 expect() calls
+Ran 9 tests across 1 file. [0m[2m[[1m36.00ms[0m[2m][0m
+GATE_REPOSITORY_HYGIENE_EXIT=0

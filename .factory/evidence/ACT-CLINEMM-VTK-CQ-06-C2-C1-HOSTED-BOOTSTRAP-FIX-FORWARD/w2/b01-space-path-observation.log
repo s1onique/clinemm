@@ -1,0 +1,9 @@
+SUBJECT_HEAD=97541f97123156e4bdc999e1900f7c3beaa5f5dc
+OBSERVATION=space-containing flake reference with nix path: scheme
+CMD=nix develop 'path:/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-koVXBS/tmp.MZtaf4XMh6/space dir/formal-verification' --command bash -c 'echo SPACE_PATH_OK'
+error: getting status of "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/path:/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-koVXBS/tmp.MZtaf4XMh6/space dir/formal-verification": No such file or directory
+SPACE_PATH_REF_EXIT=1
+--- seam refusal (production function) ---
+CI_DEVSHELL_REF_EXIT=2
+--- bare path (NOT used: git+file resolution type, different store path) ---
+{"description":"ClineMM formal-verification toolchain (development-only, VTK-02). Provides a PINNED Dafny + Node.js + npm + Bun shell. It is NOT a runtime dependency of ClineMM and MUST NOT become a p
