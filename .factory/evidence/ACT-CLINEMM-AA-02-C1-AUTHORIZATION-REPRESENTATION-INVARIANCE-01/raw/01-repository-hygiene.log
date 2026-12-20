@@ -1,0 +1,2 @@
+repository-root hygiene gate PASS: 22993 tracked paths, 0 ephemeral root fixtures
+HYGIENE_EXIT=0

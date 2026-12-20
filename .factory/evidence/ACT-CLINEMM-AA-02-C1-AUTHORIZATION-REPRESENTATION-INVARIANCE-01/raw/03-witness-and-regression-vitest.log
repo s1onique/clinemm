@@ -1,0 +1,40 @@
+(node:93218) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-two-element-red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / live two-element real-seam RED + POST-FIX GREEN > LIVE_CATEGORY_A (SYNTHETIC-REAL PRODUCTION-SEAM RED; SAME-SHAPE-CATEGORY SIBLING, NOT 54T24A8CE5): commands=['wc -l <inside>','cat <inside>'] under ALL+Seatbelt+valid evidence -> ALLOW / host_mode_all_seatbelt_required / mandatorySeatbeltExecution=true (POST-FIX GREEN)
+[LIVE_CATEGORY_A] aggregate.kind=allow source=host_mode_all_seatbelt_required approved=true; perCommand: [0].matchedRuleSource=<none>, [1].matchedRuleSource=host_safe_cat
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-compound-shape.red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / synthetic production-seam witnesses > C1_SINGLE_R0_WITNESS: single-R0 'cat <inside>' under ALL+Seatbelt+valid evidence — current source=host_mode_all_seatbelt_required, mandatorySeatbeltExecution=true (POST_FIX_REGRESSION_GUARD; migrated from SIBLING_DEFECT_CANDIDATE_NOT_BUNDLED by ACT-CLINEMM-SEATBELT-ALL-R0-EXECUTION-OBLIGATION-REPAIR01)
+[C1_SINGLE_R0_WITNESS POST_FIX] decision.kind=allow source=host_mode_all_seatbelt_required mandatorySeatbeltExecution=true approved=true
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-compound-shape.red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / synthetic production-seam witnesses > WITNESS_SINGLE_STRING_COMPOUND: 'wc -l <inside> && cat <inside>' under ALL+Seatbelt+valid evidence — synthetic witness; current source=host_mode_all_seatbelt_required (NOT on live causal path under S1)
+[WITNESS_SINGLE_STRING_COMPOUND] decision.kind=allow source=host_mode_all_seatbelt_required mandatorySeatbeltExecution=true approved=true
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-two-element-red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / live two-element real-seam RED + POST-FIX GREEN > LIVE_CATEGORY_B (MIRRORS 54T24A8CE5 LIVE CATEGORY — OUTSIDE+INSIDE): commands=['wc -l <inside>','cat <outside>'] under ALL+Seatbelt+valid evidence -> ASK / host_workspace_realpath_authority (CONSERVATION: outside operand legitimately fails realpath gate; ASK expected post-fix; live prompt remains policy-expected under the repair)
+[LIVE_CATEGORY_A] aggregate.kind=ask source=host_workspace_realpath_authority approved=false; perCommand: [0].matchedRuleSource=<none>, [1].matchedRuleSource=<none>
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-compound-shape.red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / synthetic production-seam witnesses > ABL_ARRAY_WITNESS (POST-FIX): commands=['wc -l <inside>', 'cat <inside>'] under ALL+Seatbelt+valid evidence → ALLOW / host_mode_all_seatbelt_required / mandatorySeatbeltExecution=true (POST_FIX_REGRESSION_GUARD; per-command cardinality binding repair)
+[ABL_ARRAY_WITNESS POST-FIX] decision.kind=allow source=host_mode_all_seatbelt_required mandatorySeatbeltExecution=true approved=true
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-compound-shape.red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / synthetic production-seam witnesses > C2_STALE_EVIDENCE_WITNESS: single-string operand-identity mismatch under ALL+Seatbelt → ASK / host_workspace_realpath_authority (CONSERVATION; must NOT promote)
+[C2_STALE_EVIDENCE_WITNESS] decision.kind=ask source=host_workspace_realpath_authority mandatorySeatbeltExecution=false approved=false
+
+stdout | src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-compound-shape.red.test.ts > ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / synthetic production-seam witnesses > C3_OUTSIDE_ROOT_WITNESS: single-string outside-root operand under ALL+Seatbelt → ASK fail-closed (CONSERVATION; must NOT promote)
+[C3_OUTSIDE_ROOT_WITNESS] decision.kind=ask source=host_workspace_realpath_authority mandatorySeatbeltExecution=false approved=false
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c1.authorization-representation-invariance.test.ts (7 tests) 12ms
+ ✓ src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-two-element-red.test.ts (4 tests) 13ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02.passive-evidence-approval-recon.test.ts (6 tests) 13ms
+ ✓ src/sdk/__tests__/seatbelt-all-workspace-realpath-authority-correction02.live-compound-shape.red.test.ts (5 tests) 13ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  20:29:53
+   Duration  2.97s (transform 7.30s, setup 11.37s, import 163ms, tests 50ms, environment 1ms)
+
+VITEST_EXIT=0
