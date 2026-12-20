@@ -1,0 +1,66 @@
+ACT-CLINEMM-CHP-02-C6 — W0 custody, pins and predecessor manifests (actual observed values)
+
+=== canonical checkout ===
+workdir:   /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+origin:    git@github.com:s1onique/clinemm.git (fetch/push); upstream https://github.com/cline/cline.git
+branch:    main (## main...origin/main)
+worktree:  clean at ENTRY (git status --porcelain=v1 empty)
+active git operation: none (.git has no MERGE_HEAD / rebase / cherry-pick / revert / BISECT markers)
+stashes:   two protected stashes preserved unchanged:
+           stash@{0} cb839fdfc7e47df720c924c98b9ec6a744b0226d  On main: daf01-wip
+           stash@{1} 7e501263a5a52a1793458e4d273ab29f9622461d  WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02
+           No stash pop/apply/drop, no pull/rebase, no pruning performed.
+
+=== ENTRY ===
+ENTRY_HEAD = 6a57788c1dcb96b851a22979d2028d8904e6a58f
+ENTRY_TREE = 12d0f148f04441674c616b3fd2414c961ee32ac7
+
+=== history resolution (external replays) ===
+C5 reported SUBJECT_HEAD 48fae4204857d909a608d79ce0b0305587035854,
+         gate subject 2ce28d7e0a3bdc09d08c05d26d0ee79446ca1122 and
+         FINAL_HEAD 5026168c7900608fb4a1c6d055c9db7b3a5d4526.
+git cat-file -t on all three: fatal: could not get object info (exit 128).
+History was externally replayed between C5 and C6; those external commit ids are not in this
+object database and are NOT an ancestry floor. Custody binds (a) predecessor evidence bytes and
+(b) the C6 ENTRY/SUBJECT/FINAL identities. No branch/ref was rewritten by this ACT.
+Local C5 commits present: cbbf9902d/7156e65a6/00ee5e9ce (C5 cohort+evidence), then
+2c638205c..0c913ae29 VTK CQ-05-C6, then 6a57788c1 ENTRY.
+
+=== predecessor evidence manifests (shasum -a 256 -c SHA256SUMS) ===
+ACT-CLINEMM-CHP-01      12/12 OK
+ACT-CLINEMM-CHP-02       6/6  OK
+ACT-CLINEMM-CHP-02-C1  10/16 OK; 6 FAILED = the documented superseded canonical-substrate
+      references (factory/inventories/harness-parity/{capabilities,coverage}.json,
+      docs/upstream-parity/chp-{capability-matrix.md,capability-matrix.csv,decision-summary.md,claim-cards.md}).
+      C1 report.md and its own receipts verify OK. Intentionally superseded, not evidence damage.
+ACT-CLINEMM-CHP-02-C2  11/11 OK
+ACT-CLINEMM-CHP-02-C3  13/13 OK
+ACT-CLINEMM-CHP-02-C4  14/14 OK
+ACT-CLINEMM-CHP-02-C5  17/17 OK
+Predecessor reports and receipts preserved byte-identical; no C5 corrective ACT was created.
+
+=== comparison pins (verified from committed objects only) ===
+clinemm-current  commit 20a7e05108e92839a271618815cb31de9ea8c14a  tree 05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9  (git cat-file -t => commit)
+clinemm          commit b78983823caa3f4e56b88c8546b12292c261c82c  tree a6d30518e78cae3373389773d48508249c3bcab6  (historical, conserved)
+opencode-v2.6.6 commit bd15a6c20e7fc1af357e209f5627f184e644c40c  tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+opencode-dev     commit 285ae0a4e7d11efa8591fed211fa4183957a5802  OBSERVED ONLY, not used for any claim.
+
+OpenCode bare snapshot /private/tmp/chp-opencode-stable: bare, shallow; refs/tags/v2.6.6 ->
+bd15a6c20e7fc1af357e209f5627f184e644c40c; rev-parse bd15a6c2^{tree} =
+2ecf21f6f88ff20ee383e342f582af77cd90c9a2 — exact commit/tree MATCH. Every OpenCode read used
+the pinned commit object (git cat-file / git grep <commit>), never a branch. No upstream script,
+hook, install, build, plugin or server was run.
+
+No comparison-pin advance was made.
+
+=== C6 subject binding ===
+SUBJECT_HEAD = 4c9b152f5c0db7892eb6eded320ca69a8efafaa8
+SUBJECT_TREE = caeb82180e5074ff0e02efbbf028695012702230
+Committed paths (ACT-only substrate):
+  factory/inventories/harness-parity/capabilities.json
+  factory/inventories/harness-parity/coverage.json
+  docs/upstream-parity/chp-capability-matrix.md
+  docs/upstream-parity/chp-capability-matrix.csv
+  docs/upstream-parity/chp-decision-summary.md
+  docs/upstream-parity/chp-claim-cards.md
+No production source changed (PRODUCTION_DELTA=NONE).

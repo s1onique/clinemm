@@ -1,0 +1,27 @@
+ACT-CLINEMM-CHP-02-C6 — negative-search receipts for ONLY claims
+
+All nine C6 admitted rows were qualified PARTIAL_OVERLAP (bilateral REACHABLE_GATED /
+STATIC_PRODUCTION_PATH), so C6 created NO new ONLY comparison and required no new negative
+absence proof. The only in-domain ONLY claim reviewed by C6 is the pre-existing
+cm.semantic.navigation (CLINEMM_ONLY / KEEP), whose OpenCode negative-search scope is
+PRESERVED UNCHANGED (narrowed only in its ClineMM-positive wording):
+
+  scope: opencode v2.6.6 bd15a6c2, packages/core/src searched for LSP / semantic navigation.
+  command: git grep -nEi 'lsp|LanguageServer|textDocument/definition|executeDefinitionProvider' (packages/core/src)
+  result: only config normalization (config/normalize.ts ConfigLSP import + 'lsp' registry entry)
+          plus an unrelated prompt-text mention; 'semantic.?(symbol|navigat)' pass: no hit;
+          git ls-tree --name-only packages/ : no lsp package.
+  exclusions: LSP CONFIG schema exists but no LSP-backed model-facing semantic-navigation tool
+          was located in the declared perimeter. Uninspected LSP wiring elsewhere is NOT
+          claimed absent.
+
+ClineMM custom-agent discovery (scope-honest exploratory grep, NOT an absence proof):
+  command: git grep -nEi 'customAgent|agentDefinition|defineAgent|AgentConfig' 20a7e051 -- sdk/packages/core/src apps/vscode/src/sdk
+  result: only AgentConfig type references (cline-core/types.ts, plugin loaders, team/configured-agent-config.ts).
+  disposition: agent.custom was still qualified REACHABLE_GATED/PARTIAL_OVERLAP on the ClineMM side
+          (configured agents exist as team subagents); the grep only bounds the claim that no
+          selectable primary custom-agent identity was located in the declared perimeter.
+
+No git grep was reported as 0/1/error ambiguity: the exploratory grep above returned matches
+(exit 0). The C5 semantic-navigation negative-search text is inherited verbatim from the C5
+capability record and was not re-run by C6 (no pin change).
