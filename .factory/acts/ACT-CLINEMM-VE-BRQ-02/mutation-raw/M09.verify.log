@@ -1,0 +1,47 @@
+M09.dfy(579,28): Error: assertion might not hold
+    |
+579 |     assert SpecIndeterminate(b, s, a, required, admitsNewCases);
+    |                             ^
+
+M09.dfy(339,49): Related location: this proposition could not be proved
+    |
+339 |   !Admissible(b, s, a, required, admitsNewCases) ||
+    |                                                  ^^
+
+M09.dfy(622,2): Error: a postcondition could not be proved on this return path
+    |
+622 |   {
+    |   ^
+
+M09.dfy(604,52): Related location: this is the postcondition that could not be proved
+    |
+604 |     ==> Classify(b, s, a, required, admitsNewCases) == RPass
+    |                                                     ^^
+
+M09.dfy(671,2): Error: a postcondition could not be proved on this return path
+    |
+671 |   {
+    |   ^
+
+M09.dfy(651,52): Related location: this is the postcondition that could not be proved
+    |
+651 |     ==> Classify(b, s, a, required, admitsNewCases) == RBaselinePreserved
+    |                                                     ^^
+
+M09.dfy(707,2): Error: a postcondition could not be proved on this return path
+    |
+707 |   if Classify(b, s, a, required, admitsNewCases) == RRegression {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+M09.dfy(695,52): Related location: this is the postcondition that could not be proved
+    |
+695 |     ==> Classify(b, s, a, required, admitsNewCases) == RRegression
+    |                                                     ^^
+
+M09.dfy(1194,6): Error: assertion might not hold
+     |
+1194 |       assert Classify(b, s, a, required, admitsNewCases) == RRegression;
+     |       ^^^^^^
+
+
+Dafny program verifier finished with 79 verified, 5 errors

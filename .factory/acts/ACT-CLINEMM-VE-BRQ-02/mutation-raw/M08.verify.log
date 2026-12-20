@@ -1,0 +1,17 @@
+M08.dfy(1524,4): Error: assertion might not hold
+     |
+1524 |     assert Step(st, OpCandidateEvaluation(verdict)) == st;
+     |     ^^^^^^
+
+M08.dfy(1602,4): Error: a postcondition could not be proved on this return path
+     |
+1602 |     case OpCandidateEvaluation(_) => {}
+     |     ^^^^
+
+M08.dfy(1591,7): Related location: this is the postcondition that could not be proved
+     |
+1591 |     op.OpReplace? && op.authorized && op.hostOperator
+     |        ^^^^^^^^^^
+
+
+Dafny program verifier finished with 82 verified, 2 errors

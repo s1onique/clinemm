@@ -1,0 +1,22 @@
+M05.dfy(1426,0): Error: a postcondition could not be proved on this return path
+     |
+1426 | {
+     | ^
+
+M05.dfy(1425,28): Related location: this is the postcondition that could not be proved
+     |
+1425 |   ensures AdmitCredit(ctx1) == AdmitCredit(ctx2)
+     |                             ^^
+
+M05.dfy(1448,0): Error: a postcondition could not be proved on this return path
+     |
+1448 | {
+     | ^
+
+M05.dfy(1447,27): Related location: this is the postcondition that could not be proved
+     |
+1447 |   ensures AdmitCredit(ctx) != CAbsolutePass
+     |                            ^^
+
+
+Dafny program verifier finished with 82 verified, 2 errors

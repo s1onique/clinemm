@@ -1,0 +1,82 @@
+M07.dfy(1473,0): Error: a postcondition could not be proved on this return path
+     |
+1473 | {
+     | ^
+
+M07.dfy(1470,17): Related location: this is the postcondition that could not be proved
+     |
+1470 |      EpochCurrent(ctx) &&
+     |                  ^
+
+M07.dfy(1362,12): Related location: this proposition could not be proved
+     |
+1362 |   ctx.state.Admitted? &&
+     |             ^^^^^^^^^
+
+M07.dfy(1473,0): Error: a postcondition could not be proved on this return path
+     |
+1473 | {
+     | ^
+
+M07.dfy(1470,17): Related location: this is the postcondition that could not be proved
+     |
+1470 |      EpochCurrent(ctx) &&
+     |                  ^
+
+M07.dfy(1363,18): Related location: this proposition could not be proved
+     |
+1363 |   ctx.state.epoch == ctx.authorization.scope.baselineEpoch &&
+     |                   ^^
+
+M07.dfy(1473,0): Error: a postcondition could not be proved on this return path
+     |
+1473 | {
+     | ^
+
+M07.dfy(1470,17): Related location: this is the postcondition that could not be proved
+     |
+1470 |      EpochCurrent(ctx) &&
+     |                  ^
+
+M07.dfy(1364,28): Related location: this proposition could not be proved
+     |
+1364 |   ctx.state.baseline.repoId == ctx.authorization.scope.repoId &&
+     |                             ^^
+
+M07.dfy(1473,0): Error: a postcondition could not be proved on this return path
+     |
+1473 | {
+     | ^
+
+M07.dfy(1470,17): Related location: this is the postcondition that could not be proved
+     |
+1470 |      EpochCurrent(ctx) &&
+     |                  ^
+
+M07.dfy(1365,31): Related location: this proposition could not be proved
+     |
+1365 |   ctx.state.baseline.subjectId == ctx.authorization.scope.baselineSubject &&
+     |                                ^^
+
+M07.dfy(1473,0): Error: a postcondition could not be proved on this return path
+     |
+1473 | {
+     | ^
+
+M07.dfy(1470,17): Related location: this is the postcondition that could not be proved
+     |
+1470 |      EpochCurrent(ctx) &&
+     |                  ^
+
+M07.dfy(1366,27): Related location: this proposition could not be proved
+     |
+1366 |   ctx.state.baseline.defId == ctx.authorization.scope.defId &&
+     |                            ^^
+
+M07.dfy(1629,2): Error: assertion might not hold
+     |
+1629 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 82 verified, 6 errors

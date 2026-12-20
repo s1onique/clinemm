@@ -1,0 +1,17 @@
+M02.dfy(610,4): Error: assertion might not hold
+    |
+610 |     assert |required| > 0;
+    |     ^^^^^^
+
+M02.dfy(612,22): Error: assertion might not hold
+    |
+612 |     assert AllExecuted(s.cases);
+    |                       ^
+
+M02.dfy(130,2): Related location: this proposition could not be proved
+    |
+130 |   forall i | 0 <= i < |es| :: ExecutedEntry(es[i])
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 83 verified, 2 errors

@@ -1,0 +1,96 @@
+# ACT-CLINEMM-VE-BRQ-02 formal-verify gate log
+MODEL=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy
+MODEL_SHA256=145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3
+HARNESS_SHA256=27f5175d109879be30d6a6ed9fffcf7b91f26843edd6c656c0cbc1a5c032ce5b
+AUDIT_EXIT=0 AUDIT_FINDINGS=0 AUDIT_OUT=Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+DECLARATION_ROSTER_OK=true REQUIRED=28 TOTAL_DECLARATIONS=126
+VERIFY_EXIT=0 VERIFIED=84 ERRORS=0
+DAFNY_VERSION=4.11.0
+EXECUTE_EXIT=0 ARTIFACT_SHA256=061b6ddf4f2714fbc2964fc1853d85e878a94977484018586a56e12e67081352 OUTPUT_ROWS=59
+HARNESS_EXPECTED_EQUALITY=EXACT NEGATIVE_CONTROL=DETECTED DISTINCT_VERDICT_VALUES=15
+--- BRQ02_FORMAL_VERIFY --- PASS failures=0
+# RAW COMPILE OUTPUT (tail)
+Dafny program verifier finished with 7 verified, 0 errors
+Error: Unable to start node.js (node): An error occurred trying to start process 'node' with working directory '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-gxX0XW/brq02-formal-eLtJoA'. No such file or directory
+# RAW EXECUTION OUTPUT
+W01-clean-pair|PASS
+W01-clean-pair-relative-credit|NON_REGRESSION_CREDIT
+W02-historical-a-persists|BASELINE_PRESERVED
+W03-historical-ab-to-b|BASELINE_PRESERVED
+W04-historical-ab-to-c|REGRESSION
+W05-historical-a-to-b|REGRESSION
+W06-same-id-non-equivalent-sig|REGRESSION
+W07-same-id-unknown-equivalence|INDETERMINATE
+W08-all-old-failures-fixed|PASS
+W09a-new-passing-expanded|PASS
+W09b-new-passing-expanded-with-debt|BASELINE_PRESERVED
+W10-new-failing-expanded|REGRESSION
+W11a-required-removed|INDETERMINATE
+W11b-required-skipped|INDETERMINATE
+W11c-required-error|INDETERMINATE
+W12a-duplicate-subject-key|INDETERMINATE
+W12b-duplicate-baseline-key|INDETERMINATE
+W12c-ambiguous-id|INDETERMINATE
+W13a-empty-scope|INDETERMINATE
+W13b-incomplete-report|INDETERMINATE
+W13c-terminal-contradiction|INDETERMINATE
+W14a-timeout|INDETERMINATE
+W14b-cancelled|INDETERMINATE
+W14c-runner-failure|INDETERMINATE
+W15a-unknown-compat|INDETERMINATE
+W15b-unstable|INDETERMINATE
+W16-original-classification|BASELINE_PRESERVED
+W16-permuted-classification|BASELINE_PRESERVED
+W16-permuted-credit|NON_REGRESSION_CREDIT
+W17-pass-no-absolute|REFUSED:absolute_evidence_not_valid
+W17-baseline-preserved-no-absolute|REFUSED:absolute_evidence_not_valid
+W17-regression-no-absolute|REFUSED:absolute_evidence_not_valid
+W17-indeterminate-no-absolute|REFUSED:absolute_evidence_not_valid
+W18a-absolute-varied-no-auth|ABSOLUTE_PASS
+W18b-absolute-varied-wrong-claim|ABSOLUTE_PASS
+W18c-absolute-varied-indeterminate-pair|ABSOLUTE_PASS
+W19a-relative-no-authorization|REFUSED:missing_authorization
+W19b-relative-not-committed|REFUSED:missing_authorization
+W20-base-relative-credit|NON_REGRESSION_CREDIT
+W20a-stale-epoch|REFUSED:stale_epoch
+W20b-wrong-role|REFUSED:result_not_eligible
+W20c-wrong-repository|REFUSED:binding_mismatch
+W20d-wrong-source|REFUSED:binding_mismatch
+W20e-wrong-check|REFUSED:binding_mismatch
+W20f-wrong-scope|REFUSED:binding_mismatch
+W20g-wrong-task|REFUSED:binding_mismatch
+W20h-wrong-session|REFUSED:binding_mismatch
+W20i-wrong-item|REFUSED:binding_mismatch
+W20j-wrong-request|REFUSED:binding_mismatch
+W20k-wrong-invocation|REFUSED:binding_mismatch
+W21a-missing-anchor|REFUSED:result_not_eligible
+W21b-insufficient-assurance|REFUSED:assurance_mismatch
+W22a-establish|ADMITTED(e0,noauth)
+W22b-replace|ADMITTED(e1,noauth)
+W22c-prior-admission-stale|REFUSED:stale_epoch
+W23a-unauthorized-establish|NO_BASELINE
+W23b-unauthorized-replace|ADMITTED(e0,noauth)
+W23c-candidate-pass-no-advance|ADMITTED(e0,noauth)
+W23d-op-unauthorized-no-change|ADMITTED(e0,noauth)
+# RECEIPT
+BRQ02_FORMAL_VERIFY=PASS
+MODEL_SHA256=145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3
+HARNESS_SHA256=27f5175d109879be30d6a6ed9fffcf7b91f26843edd6c656c0cbc1a5c032ce5b
+VERIFIED=84
+ERRORS=0
+TIMEOUTS=0
+AUDIT_FINDINGS=0
+NO_BYPASS_STATIC_SCAN=CLEAN
+DECLARATION_ROSTER=28
+COMPILED_ARTIFACT_SHA256=061b6ddf4f2714fbc2964fc1853d85e878a94977484018586a56e12e67081352
+EXECUTED_ROWS=59
+HARNESS_EXPECTED_EQUALITY=EXACT
+HARNESS_NEGATIVE_CONTROL=DETECTED
+INPUT_SENSITIVITY_DISTINCT_VERDICTS=15
+DAFNY_VERSION=4.11.0
+VERIFY_TIME_LIMIT=120
+EXECUTION_RUNTIME=/Volumes/UserData/Users/chistyakov/.bun/bin/bun
+GATE=tools/formal-verification/verification/brq02.formal-verify.ts
+CLASSIFICATION=EXECUTED_FORMAL_MODEL

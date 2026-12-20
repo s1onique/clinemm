@@ -1,0 +1,42 @@
+M03.dfy(529,20): Error: assertion might not hold
+    |
+529 |     assert UniqueIds(b.cases);
+    |                     ^
+
+M03.dfy(114,2): Related location: this proposition could not be proved
+    |
+114 |   forall i, j | 0 <= i < j < |es| :: es[i].caseId != es[j].caseId
+    |   ^^^^^^
+
+M03.dfy(668,20): Error: assertion might not hold
+    |
+668 |     assert UniqueIds(b.cases);
+    |                     ^
+
+M03.dfy(114,2): Related location: this proposition could not be proved
+    |
+114 |   forall i, j | 0 <= i < j < |es| :: es[i].caseId != es[j].caseId
+    |   ^^^^^^
+
+M03.dfy(676,20): Error: assertion might not hold
+    |
+676 |     assert UniqueIds(b.cases);
+    |                     ^
+
+M03.dfy(114,2): Related location: this proposition could not be proved
+    |
+114 |   forall i, j | 0 <= i < j < |es| :: es[i].caseId != es[j].caseId
+    |   ^^^^^^
+
+M03.dfy(1159,2): Error: assertion might not hold
+     |
+1159 |   assert !Comparable(b, s);
+     |   ^^^^^^
+
+M03.dfy(1173,2): Error: assertion might not hold
+     |
+1173 |   assert !Comparable(b, s);
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 80 verified, 5 errors
