@@ -76,10 +76,13 @@ import {
 import {
 	buildCanonicalObservation,
 	type CanonicalArtifactObservation,
+	deriveElmSourceMembership,
+	type ObservationSnapshotView,
 	proofConsumerInputPaths,
 	requiredBuildInputPaths,
 	VTK10_CANONICAL_RAW_EVIDENCE_PHASES,
 	VTK10_CANONICAL_RAW_EVIDENCE_ROOT_PREFIX,
+	VTK10_ELM_PROJECT_ROOT,
 } from "./canonical-artifact-binding.ts";
 
 export const CQ02_STATUS_SCHEMA = "cq02c1-freshness-status-v2";
@@ -156,6 +159,16 @@ export interface Snapshot {
 	 * for synthetic fixtures: an unobservable membership refuses, never shrinks.
 	 */
 	listBlobPaths?(prefix: string): readonly string[] | null;
+	/**
+	 * ACT-CLINEMM-VTK-CQ-05-C5 — resolve an immutable EXECUTION snapshot at a
+	 * recorded commit through local Git objects. The descriptor's execution
+	 * provenance (commit/tree, required-input closure, Elm membership, dependency
+	 * commitment, elm.json) is validated against that snapshot, while the
+	 * evaluated/publication snapshot supplies the COMMITTED raw evidence bytes —
+	 * so an evidence-only publication commit (current HEAD != execution HEAD) is
+	 * legitimate. Absent for synthetic fixtures (the evaluated snapshot is used).
+	 */
+	subSnapshot?(commit: string): Snapshot | null;
 }
 
 export interface HostToolObservation {
@@ -303,6 +316,15 @@ export class GitSnapshot implements Snapshot {
 		return result;
 	}
 
+	/**
+	 * ACT-CLINEMM-VTK-CQ-05-C5 — a fresh immutable snapshot pinned to a resolved
+	 * execution commit (local Git objects only), or null when it does not resolve.
+	 */
+	subSnapshot(commit: string): Snapshot | null {
+		if (this.subjectProvenance(commit) === null) return null;
+		return new GitSnapshot(this.repoRoot, commit);
+	}
+
 	private resolveProvenance(commit: string): SubjectProvenance | null {
 		if (!/^[0-9a-f]{40}$/.test(commit)) return null;
 		const c = git(this.repoRoot, ["rev-parse", "--verify", `${commit}^{commit}`]);
@@ -397,6 +419,11 @@ export class FixtureSnapshot implements Snapshot {
 	 */
 	subjectProvenance(commit: string): SubjectProvenance | null {
 		return this.base?.subjectProvenance ? this.base.subjectProvenance(commit) : null;
+	}
+
+	/** Execution snapshot resolution delegates to the immutable base. */
+	subSnapshot(commit: string): Snapshot | null {
+		return this.base?.subSnapshot ? this.base.subSnapshot(commit) : null;
 	}
 
 	/** Listing over the base snapshot plus visible in-memory path overrides. */
@@ -2195,6 +2222,21 @@ function selectAcceptedReceipt(
 	};
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C5 — resolve the immutable EXECUTION snapshot view for a
+ * canonical acceptance's recorded execution provenance. When the evaluated
+ * snapshot can resolve that commit through local Git objects, committed-input
+ * reads use the execution snapshot; otherwise the evaluated snapshot is used
+ * (synthetic fixtures) and the existing strict provenance checks decide.
+ */
+function canonicalExecutionObservationView(snapshot: Snapshot, selection: ReceiptSelection): ObservationSnapshotView {
+	if (selection.source === "ACCEPTED_INDEX_ENTRY" && selection.qualifiedSubjectCommit !== null) {
+		const exec = snapshot.subSnapshot ? snapshot.subSnapshot(selection.qualifiedSubjectCommit) : null;
+		if (exec !== null) return exec;
+	}
+	return snapshot;
+}
+
 function parseBindingReceipt(
 	snapshot: Snapshot,
 	reg: Registration,
@@ -2228,13 +2270,24 @@ function parseBindingReceipt(
 				receiptIdentity: cReceiptIdentity,
 			};
 		}
-		const observation = buildCanonicalObservation(snapshot, {
+		// ACT-CLINEMM-VTK-CQ-05-C5 — EXECUTION vs EVALUATED vs PUBLICATION snapshot.
+		// The descriptor's immutable EXECUTION provenance (commit/tree, required-input
+		// closure, Elm membership, dependency commitment, elm.json) is validated
+		// against the EXECUTION snapshot resolved through actual Git objects; the
+		// evaluated/publication snapshot supplies the COMMITTED raw evidence bytes.
+		// After an evidence-only publication commit the current HEAD need NOT equal
+		// the execution commit; required-input drift against the evaluated snapshot
+		// is decided separately in evaluateInputs (STALE on known drift, UNKNOWN when
+		// the baseline is invalid/unobservable).
+		const executionView = canonicalExecutionObservationView(snapshot, selection);
+		const observation = buildCanonicalObservation(executionView, {
 			selectedIndexEntry: selected
 				? {
 						qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
 						qualifiedSubjectTree: selection.qualifiedSubjectTree,
 					}
 				: null,
+			evidenceSnapshot: snapshot,
 		});
 		return {
 			parsed: parseCanonicalArtifactReceipt(cText, effective, reg.subjectId, observation),
@@ -2368,6 +2421,27 @@ function evaluateInputs(
 		});
 	}
 	let requiredPaths: string[];
+	if (reg.binding?.kind === "canonical-compiled-artifact") {
+		// ACT-CLINEMM-VTK-CQ-05-C5 — dynamic Elm source membership must be compared
+		// on the EVALUATED snapshot as well as on the recorded closure: an ADDED
+		// `.elm` source member is not in recordedPaths, so it would otherwise be
+		// invisible and reuse could wrongly stay CURRENT. Derive the evaluated
+		// membership from the evaluated elm.json + tree; an added member is known
+		// relevant drift (CHANGED → STALE), an unobservable membership degrades.
+		const elmJsonText = snapshot.readText(`${VTK10_ELM_PROJECT_ROOT}/elm.json`);
+		const listBlobs = typeof snapshot.listBlobPaths === "function" ? (p: string) => snapshot.listBlobPaths?.(p) ?? null : null;
+		const evaluatedMembership = deriveElmSourceMembership({ elmJsonText, listBlobPaths: listBlobs });
+		if (evaluatedMembership === null || evaluatedMembership.length === 0) {
+			unobservable.push("elm-source-membership");
+		} else {
+			const recordedMembership = new Set(
+				recordedPaths.filter((p) => p.startsWith(`${VTK10_ELM_PROJECT_ROOT}/`) && p.endsWith(".elm")),
+			);
+			for (const member of evaluatedMembership) {
+				if (!recordedMembership.has(member)) changed.push(member);
+			}
+		}
+	}
 	if (reg.binding?.kind === "sha256-manifest") {
 		const set = new Set(recordedPaths);
 		// Consistency guard: the manifest cannot shrink below the files the

@@ -30,9 +30,12 @@ import {
 	chmodSync,
 	cpSync,
 	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	readdirSync,
+	realpathSync,
 	rmSync,
 	statSync,
 	symlinkSync,
@@ -248,6 +251,13 @@ if (innerDafny.length > 0) {
 }
 const nodeVersion = run("node", ["--version"]).stdout.trim();
 const bunVersion = run("bun", ["--version"]).stdout.trim();
+// ACT-CLINEMM-VTK-CQ-05-C5 — the campaign's pinned Node binary for the Elm build
+// scripts. Validated to exist and to report a version; recorded in the observed
+// effective-environment identity (no implicit repin, no silent fallback).
+const NODE_BIN = "/opt/homebrew/bin/node";
+requireTrue(existsSync(NODE_BIN), `campaign NODE_BIN missing: ${NODE_BIN}`);
+const nodeBinVersion = run(NODE_BIN, ["--version"]).stdout.trim();
+requireTrue(nodeBinVersion.length > 0, `campaign NODE_BIN did not report a version: ${NODE_BIN}`);
 const platform = `${process.platform}-${process.arch}`;
 const environment = {
 	elm: compilerIdentity,
@@ -256,6 +266,8 @@ const environment = {
 	solverVersion,
 	solverPath,
 	node: nodeVersion,
+	nodeBin: NODE_BIN,
+	nodeBinVersion,
 	bun: bunVersion,
 	platform,
 	boundary: "single-host",
@@ -263,6 +275,46 @@ const environment = {
 	solverResolvedOnInjectedPath: solverOnPath,
 	solverAbsentDiscriminatorExit: noSolverExit,
 };
+
+// ---------------------------------------------------------------------------
+// 1b. ACT-CLINEMM-VTK-CQ-05-C5 — ACT-OWNED RAW PHASE EVIDENCE SINK.
+//
+// C4 declared these bindings AFTER the first `recordRawEvidence()` calls
+// (build-1 / build-2), so recording the first phase hit a temporal-dead-zone
+// ReferenceError. The sink is now initialized and validated BEFORE any phase
+// runs:
+//   - confined to an ACT-owned `.factory/evidence/ACT-…` directory;
+//   - exact per-phase / per-path uniqueness (no duplicate phase, no reused path);
+//   - no-clobber: an existing destination is never overwritten (a historical or
+//     previously produced artifact is conserved, not replaced).
+// ---------------------------------------------------------------------------
+const evidenceDirRel = (process.env.CANONICAL_EVIDENCE_DIR ?? "").trim();
+requireTrue(evidenceDirRel.length > 0, "CANONICAL_EVIDENCE_DIR is required for ACT-owned raw phase evidence");
+requireTrue(
+	evidenceDirRel.startsWith(".factory/evidence/ACT-"),
+	`CANONICAL_EVIDENCE_DIR must be an ACT-owned evidence directory: ${evidenceDirRel}`,
+);
+const evidenceDirAbs = resolve(ROOT, evidenceDirRel);
+mkdirSync(evidenceDirAbs, { recursive: true });
+const rawEvidence: { phase: string; path: string; sha256: string; byteSize: number }[] = [];
+const recordedRawPhases = new Set<string>();
+const recordedRawPaths = new Set<string>();
+function recordRawEvidence(phase: string, fileName: string, content: string): void {
+	requireTrue(
+		fileName.length > 0 && !fileName.includes("/") && !fileName.includes("\\") && !fileName.includes(".."),
+		`raw evidence destination must be a bare file name inside the ACT root: ${fileName}`,
+	);
+	requireTrue(!recordedRawPhases.has(phase), `raw evidence phase recorded more than once: ${phase}`);
+	const rel = `${evidenceDirRel}/${fileName}`;
+	requireTrue(!recordedRawPaths.has(rel), `raw evidence path reused by another phase: ${rel}`);
+	const abs = resolve(ROOT, rel);
+	requireTrue(!existsSync(abs), `raw evidence destination already exists (no-clobber): ${rel}`);
+	writeFileSync(abs, content, "utf8");
+	const buf = Buffer.from(content, "utf8");
+	rawEvidence.push({ phase, path: rel, sha256: sha256Hex(buf), byteSize: buf.length });
+	recordedRawPhases.add(phase);
+	recordedRawPaths.add(rel);
+}
 
 // ---------------------------------------------------------------------------
 // 2. Two independent clean builds from the immutable committed subject.
@@ -362,7 +414,7 @@ function independentBuild(label: string): BuildWitness {
 	requireTrue(!existsSync(join(projectDir, "elm-stuff")), "preexisting elm-stuff in the clean context");
 	const build = run("bash", ["scripts/build-elm.sh"], {
 		cwd: projectDir,
-		env: { ...process.env, ELM_HOME: elmHome, NODE_BIN: "/opt/homebrew/bin/node" },
+		env: { ...process.env, ELM_HOME: elmHome, NODE_BIN },
 	});
 	const artifactPath = join(projectDir, "vendor", "task-work-ledger.js");
 	requireTrue(existsSync(artifactPath), `build ${label} produced no artifact`);
@@ -413,7 +465,104 @@ recordRawEvidence(
 // never stay untouched. Every write now stays inside an ACT-owned disposable
 // consumer context extracted from the SAME committed execution tree; the
 // canonical checkout and its vendor outputs are read-only to this campaign.
+// ACT-CLINEMM-VTK-CQ-05-C5 (P1 containment): a symlink of the whole shared
+// `apps/vscode/node_modules` let the consumer write its caches (.vite, .cache,
+// .twl-qualification) back into the CANONICAL tree. We instead build an
+// ACT-owned disposable node_modules directory: package entries link to the SAME
+// immutable resolved package content (an observed effective dependency
+// identity), while every writable/cache entry is a fresh, empty, ACT-owned
+// directory so the consumer never mutates a shared dependency output. The
+// canonical vendor + dependency trees are hashed before and after and required
+// to be byte-unchanged.
+
+/** Deterministic recursive digest of a tree WITHOUT following symlinks. */
+function hashTree(root: string): string {
+	const lines: string[] = [];
+	const walk = (rel: string): void => {
+		const abs = rel.length === 0 ? root : join(root, rel);
+		const st = lstatSync(abs);
+		if (st.isSymbolicLink()) {
+			lines.push(`L ${rel} -> ${realpathSync(abs)}`);
+			return;
+		}
+		if (st.isDirectory()) {
+			lines.push(`D ${rel}`);
+			for (const child of readdirSync(abs).sort()) {
+				walk(rel.length === 0 ? child : `${rel}/${child}`);
+			}
+			return;
+		}
+		lines.push(`F ${rel} ${sha256Hex(readFileSync(abs))}`);
+	};
+	if (!existsSync(root)) return "ABSENT";
+	walk("");
+	return `sha256:${sha256Hex(lines.join("\n"))}`;
+}
+
+const CANONICAL_NODE_MODULES = resolve(ROOT, "apps/vscode/node_modules");
+const CANONICAL_VENDOR_DIR = resolve(ROOT, ELM_PROJECT, "vendor");
+const canonicalVendorBefore = hashTree(CANONICAL_VENDOR_DIR);
+const canonicalNodeModulesBefore = hashTree(CANONICAL_NODE_MODULES);
+
+/**
+ * Build an ACT-owned disposable dependency context. Writable cache entries are
+ * fresh empty directories; every other entry links to the SAME resolved package
+ * content (so the effective dependency identity is observed, not copied and not
+ * a shared mutable directory).
+ */
+function createDisposableNodeModules(disposableDir: string): {
+	linkedEntries: number;
+	freshCacheEntries: string[];
+	dependencyIdentity: { vitestRealPath: string | null; vitestPackageSha256: string | null; vitestVersion: string | null };
+} {
+	mkdirSync(disposableDir, { recursive: true });
+	const freshCacheEntries: string[] = [];
+	let linkedEntries = 0;
+	const linkPath = (from: string, to: string): void => {
+		const st = lstatSync(from);
+		if (st.isSymbolicLink()) {
+			symlinkSync(realpathSync(from), to);
+			linkedEntries += 1;
+			return;
+		}
+		if (st.isDirectory()) {
+			mkdirSync(to, { recursive: true });
+			for (const child of readdirSync(from)) linkPath(join(from, child), join(to, child));
+			return;
+		}
+		cpSync(from, to);
+		linkedEntries += 1;
+	};
+	for (const name of readdirSync(CANONICAL_NODE_MODULES).sort()) {
+		if (name === ".vite" || name === ".vite-temp" || name === ".cache" || name === ".twl-qualification") {
+			mkdirSync(join(disposableDir, name), { recursive: true });
+			freshCacheEntries.push(name);
+			continue;
+		}
+		linkPath(join(CANONICAL_NODE_MODULES, name), join(disposableDir, name));
+	}
+	const vitestFrom = join(CANONICAL_NODE_MODULES, "vitest");
+	let vitestRealPath: string | null = null;
+	let vitestPackageSha256: string | null = null;
+	let vitestVersion: string | null = null;
+	if (existsSync(vitestFrom)) {
+		vitestRealPath = realpathSync(vitestFrom);
+		const pkgPath = join(vitestRealPath, "package.json");
+		if (existsSync(pkgPath)) {
+			const text = readFileSync(pkgPath, "utf8");
+			vitestPackageSha256 = sha256Hex(text);
+			try {
+				vitestVersion = (JSON.parse(text) as { version?: string }).version ?? null;
+			} catch {
+				vitestVersion = null;
+			}
+		}
+	}
+	return { linkedEntries, freshCacheEntries, dependencyIdentity: { vitestRealPath, vitestPackageSha256, vitestVersion } };
+}
+
 const consumerRoot = mkdtempSync(join(tmpdir(), "cq05c4-consumer-"));
+let dependencyContext: ReturnType<typeof createDisposableNodeModules>;
 {
 	const archive = spawnSync("git", ["archive", "--format=tar", commit, "--", "apps/vscode"], {
 		cwd: ROOT,
@@ -422,15 +571,21 @@ const consumerRoot = mkdtempSync(join(tmpdir(), "cq05c4-consumer-"));
 	requireTrue(archive.status === 0 && archive.stdout !== null, "consumer git archive failed");
 	const extracted = spawnSync("tar", ["-x", "-C", consumerRoot], { input: archive.stdout as Buffer });
 	requireTrue(extracted.status === 0, "consumer tar extract failed");
-	// Consume the workspace dependency tree read-only through a symlink; nothing
-	// is written into the canonical node_modules by this campaign.
-	symlinkSync(resolve(ROOT, "apps/vscode/node_modules"), resolve(consumerRoot, "apps/vscode/node_modules"));
+	// git archive excludes the gitignored node_modules; build the ACT-owned
+	// disposable dependency context here (never a shared mutable symlink).
+	rmSync(resolve(consumerRoot, "apps/vscode/node_modules"), { recursive: true, force: true });
+	dependencyContext = createDisposableNodeModules(resolve(consumerRoot, "apps/vscode/node_modules"));
 	const consumerVendorDir = resolve(consumerRoot, ELM_PROJECT, "vendor");
 	rmSync(consumerVendorDir, { recursive: true, force: true });
 	mkdirSync(consumerVendorDir, { recursive: true });
 	// The exact vendor outputs produced by build 1 (artifact + sidecars + metadata).
 	cpSync(resolve(build1.projectDir, "vendor"), consumerVendorDir, { recursive: true });
 }
+requireTrue(dependencyContext.linkedEntries > 0, "disposable dependency context linked no dependency entries");
+requireTrue(
+	dependencyContext.dependencyIdentity.vitestRealPath !== null,
+	"disposable dependency context could not observe the effective vitest identity",
+);
 const consumerArtifact = resolve(consumerRoot, VTK10_UNCOMMITTED_ARTIFACT);
 const consumerSidecar = `${consumerArtifact}.sha256`;
 const consumerMetadata = `${consumerArtifact}.build.json`;
@@ -439,28 +594,37 @@ requireTrue(exactArtifactSha256 === build1.sha256, "consumer-path artifact is no
 requireTrue(readFileSync(consumerMetadata, "utf8") === build1.metadataBytes, "consumer metadata is not the build metadata");
 requireTrue(readFileSync(consumerSidecar, "utf8").trim() === build1.sha256, "consumer sidecar is not the built digest");
 
-// ACT-CLINEMM-VTK-CQ-05-C4 — LOADER-PATH CORRESPONDENCE. Drive the REAL
+// ACT-CLINEMM-VTK-CQ-05-C4/C5 — LOADER-PATH CORRESPONDENCE. Drive the REAL
 // integrity-gated production loader on the exact built bytes at its production
 // path inside the disposable consumer checkout. A refusal, or admitted bytes
-// whose digest differs from the built digest, halts the campaign.
-const loaderProbe = run(
-	"bun",
-	[
-		"-e",
-		`const { createHash } = await import("node:crypto");
-const { readFileSync } = await import("node:fs");
+// whose digest differs from the built digest, halts the campaign. The loader
+// contract is SYNCHRONOUS: it validates integrity, evaluates the validated bytes
+// and returns a TaskWorkLedgerKernel, throwing on refusal. The returned kernel
+// is OBSERVED (never fire-and-forget) and a tampered disposable copy must be
+// refused.
+const loaderProbeScript = `const { createHash } = await import("node:crypto");
+const { readFileSync, writeFileSync } = await import("node:fs");
 const { loadTaskWorkLedgerKernel } = await import(${JSON.stringify(
-			join(consumerRoot, "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts"),
-		)});
+	join(consumerRoot, "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts"),
+)});
 const kernelPath = ${JSON.stringify(consumerArtifact)};
 const bytes = readFileSync(kernelPath);
 const digest = createHash("sha256").update(bytes).digest("hex");
-loadTaskWorkLedgerKernel(kernelPath);
-console.log(JSON.stringify({ kernelPath, productionPath: ${JSON.stringify(VTK10_UNCOMMITTED_ARTIFACT)}, sizeBytes: bytes.length, sha256: digest, admitted: true }));`,
-	],
-	{ cwd: join(consumerRoot, "apps/vscode") },
-);
-requireTrue(loaderProbe.exit === 0, `production loader refused the exact built artifact: ${loaderProbe.stderr}`);
+const kernel = loadTaskWorkLedgerKernel(kernelPath);
+const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(kernel)).filter((n) => n !== "constructor");
+const refusalPath = kernelPath + ".tampered.js";
+const tampered = Buffer.from(bytes);
+tampered[tampered.length - 1] = tampered[tampered.length - 1] ^ 0xff;
+writeFileSync(refusalPath, tampered);
+let refused = false;
+try {
+	loadTaskWorkLedgerKernel(refusalPath);
+} catch {
+	refused = true;
+}
+console.log(JSON.stringify({ kernelPath, productionPath: ${JSON.stringify(VTK10_UNCOMMITTED_ARTIFACT)}, sizeBytes: bytes.length, sha256: digest, admitted: typeof kernel === "object" && kernel !== null, kernelMethodCount: methods.length, kernelMethods: methods, refusedTampered: refused }));`;
+const loaderProbe = run("bun", ["-e", loaderProbeScript], { cwd: join(consumerRoot, "apps/vscode") });
+requireTrue(loaderProbe.exit === 0, `production loader probe failed: ${loaderProbe.stderr}`);
 const loaderLine = loaderProbe.stdout
 	.trim()
 	.split("\n")
@@ -473,10 +637,22 @@ const loaderObservation = JSON.parse(loaderLine as string) as {
 	sizeBytes: number;
 	sha256: string;
 	admitted: boolean;
+	kernelMethodCount: number;
+	kernelMethods: string[];
+	refusedTampered: boolean;
 };
 requireTrue(loaderObservation.admitted === true, "production loader did not admit the artifact");
+requireTrue(loaderObservation.kernelMethodCount > 0, "production loader returned an unusable kernel (no methods observed)");
+requireTrue(loaderObservation.refusedTampered === true, "production loader did NOT refuse a tampered disposable copy");
 requireTrue(loaderObservation.sha256 === build1.sha256, "loader admitted bytes differ from the built bytes");
 requireTrue(loaderObservation.sizeBytes === build1.sizeBytes, "loader admitted size differs from the built size");
+const canonicalVendorAfterLoader = hashTree(CANONICAL_VENDOR_DIR);
+const canonicalNodeModulesAfterLoader = hashTree(CANONICAL_NODE_MODULES);
+requireTrue(canonicalVendorAfterLoader === canonicalVendorBefore, "canonical vendor outputs mutated during the disposable loader probe");
+requireTrue(
+	canonicalNodeModulesAfterLoader === canonicalNodeModulesBefore,
+	"canonical dependency outputs mutated during the disposable loader probe",
+);
 recordRawEvidence(
 	"loader-correspondence",
 	"loader-correspondence.json",
@@ -490,6 +666,20 @@ recordRawEvidence(
 			metadataSha256: sha256Hex(build1.metadataBytes),
 			sidecarDigest: build1.sha256,
 			admitted: loaderObservation.admitted,
+			kernelMethodCount: loaderObservation.kernelMethodCount,
+			kernelMethods: loaderObservation.kernelMethods,
+			refusedTampered: loaderObservation.refusedTampered,
+			disposableDependencyContext: {
+				linkedEntries: dependencyContext.linkedEntries,
+				freshCacheEntries: dependencyContext.freshCacheEntries,
+				...dependencyContext.dependencyIdentity,
+			},
+			canonicalConservation: {
+				vendorBefore: canonicalVendorBefore,
+				vendorAfterLoader: canonicalVendorAfterLoader,
+				nodeModulesBefore: canonicalNodeModulesBefore,
+				nodeModulesAfterLoader: canonicalNodeModulesAfterLoader,
+			},
 		},
 		null,
 		2,
@@ -498,28 +688,6 @@ recordRawEvidence(
 
 const VERIF = "tools/formal-verification/verification";
 const scratch = mkdtempSync(join(tmpdir(), "cq05c1-campaign-"));
-
-// ---------------------------------------------------------------------------
-// 2b. ACT-CLINEMM-VTK-CQ-05-C4 — ACT-OWNED RAW PHASE EVIDENCE.
-// Every required phase binds a unique raw evidence artifact inside an ACT-owned
-// committed evidence directory; the descriptor records its exact path, digest
-// and byte size so the status authority can independently re-observe it.
-// ---------------------------------------------------------------------------
-const evidenceDirRel = (process.env.CANONICAL_EVIDENCE_DIR ?? "").trim();
-requireTrue(evidenceDirRel.length > 0, "CANONICAL_EVIDENCE_DIR is required for ACT-owned raw phase evidence");
-requireTrue(
-	evidenceDirRel.startsWith(".factory/evidence/ACT-"),
-	`CANONICAL_EVIDENCE_DIR must be an ACT-owned evidence directory: ${evidenceDirRel}`,
-);
-const evidenceDirAbs = resolve(ROOT, evidenceDirRel);
-mkdirSync(evidenceDirAbs, { recursive: true });
-const rawEvidence: { phase: string; path: string; sha256: string; byteSize: number }[] = [];
-function recordRawEvidence(phase: string, fileName: string, content: string): void {
-	const rel = `${evidenceDirRel}/${fileName}`;
-	writeFileSync(resolve(ROOT, rel), content, "utf8");
-	const buf = Buffer.from(content, "utf8");
-	rawEvidence.push({ phase, path: rel, sha256: sha256Hex(buf), byteSize: buf.length });
-}
 
 // ---------------------------------------------------------------------------
 // 3. Source-binding adapter --check (byte-identical regeneration).
@@ -584,7 +752,7 @@ const l2ObservedPath = join(scratch, "l2-observed.log");
 // (not the raw host cache).
 const l2ElmHome = materializeVerifiedElmHome(join(scratch, "l2"));
 const l2 = run("bun", [`${VERIF}/vtk10.elm-eligibility.l2-witness.ts`], {
-	env: { ...process.env, ELM_HOME: l2ElmHome, NODE_BIN: "/opt/homebrew/bin/node" },
+	env: { ...process.env, ELM_HOME: l2ElmHome, NODE_BIN },
 });
 const l2ObservedLines = `${l2.stdout}\n${l2.stderr}`
 	.split("\n")
@@ -635,9 +803,16 @@ const l3Passed = toInt(/Tests\s+(\d+) passed/i, l3Text, -1);
 const l3Failed = toInt(/Tests\s+.*?(\d+) failed/i, l3Text, 0);
 const l3Pass = l3.exit === 0 && l3Passed > 0 && l3Failed === 0;
 recordRawEvidence("l3", "l3-consumer.log", `L3_EXIT=${String(l3.exit)}\n${l3Text}`);
-
-// ---------------------------------------------------------------------------
-// 8. Adverse and source-binding controls (disposable mkdtemp copies only).
+// ACT-CLINEMM-VTK-CQ-05-C5 — POST-L3 CANONICAL CONSERVATION. The disposable L3
+// consumer now owns its dependency context, so the canonical vendor outputs and
+// the canonical dependency tree must be byte-unchanged after the consumer ran.
+const canonicalVendorAfterL3 = hashTree(CANONICAL_VENDOR_DIR);
+const canonicalNodeModulesAfterL3 = hashTree(CANONICAL_NODE_MODULES);
+requireTrue(canonicalVendorAfterL3 === canonicalVendorBefore, "canonical vendor outputs mutated during disposable L3 consumer run");
+requireTrue(
+	canonicalNodeModulesAfterL3 === canonicalNodeModulesBefore,
+	"canonical dependency outputs mutated during disposable L3 consumer run",
+);
 // ---------------------------------------------------------------------------
 const adverse = run("bun", [`${VERIF}/vtk10.elm-eligibility.adverse.ts`]);
 const adverseText = `${adverse.stdout}\n${adverse.stderr}`;

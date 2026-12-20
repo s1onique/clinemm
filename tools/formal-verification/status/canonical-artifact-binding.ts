@@ -147,10 +147,24 @@ export function buildCanonicalObservation(
 	options: {
 		readonly selectedIndexEntry?: CanonicalArtifactObservation["selectedIndexEntry"];
 		readonly evidenceTexts?: Readonly<Record<string, string>> | null;
+		/**
+		 * ACT-CLINEMM-VTK-CQ-05-C5 — PUBLICATION EVIDENCE SNAPSHOT. The committed
+		 * raw-evidence bytes live in the publication/evaluated snapshot, which may be
+		 * a LATER evidence-only commit than the immutable EXECUTION snapshot the
+		 * descriptor binds. `snapshot` supplies the execution-binding reads (subject
+		 * commit/tree, required-input closure, Elm membership, dependency commitment,
+		 * elm.json); `evidenceSnapshot` (default: same) supplies raw-evidence reads.
+		 */
+		readonly evidenceSnapshot?: ObservationSnapshotView;
 	} = {},
 ): CanonicalArtifactObservation {
 	const committedSha = (path: string): string | null => {
 		const entry = snapshot.read(path);
+		return entry.objectType === "blob" ? entry.sha256 : null;
+	};
+	const evidenceView = options.evidenceSnapshot ?? snapshot;
+	const evidenceCommittedSha = (path: string): string | null => {
+		const entry = evidenceView.read(path);
 		return entry.objectType === "blob" ? entry.sha256 : null;
 	};
 	const list = typeof snapshot.listBlobPaths === "function" ? (p: string) => snapshot.listBlobPaths?.(p) ?? null : null;
@@ -181,7 +195,7 @@ export function buildCanonicalObservation(
 				const text = evidenceTexts[path];
 				if (typeof text === "string") return sha256Hex(text);
 			}
-			return committedSha(path);
+			return evidenceCommittedSha(path);
 		},
 	};
 }
