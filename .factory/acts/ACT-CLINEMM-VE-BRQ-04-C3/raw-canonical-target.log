@@ -1,0 +1,9 @@
+VTK-BRQ target qualification  mode=qualify  target=brq-baseline-relative-qualification
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-wZ97NS/vtk-brq-run-qC8hv4
+  PASS  [BRQ_MODEL_IDENTITY] sha256=7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8
+  PASS  [BRQ_IDENTITY_BINDING] model/harness/decision/oracle identities bound
+  PASS  [BRQ_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=a0be2383817670ed
+  PASS  [BRQ_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=3c0b5e91d7af7d50
+
+BRQ_QUALIFICATION_VERDICT=PASS
+CANON_EXIT=0

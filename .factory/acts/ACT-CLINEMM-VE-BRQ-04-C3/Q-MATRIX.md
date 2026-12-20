@@ -1,0 +1,20 @@
+# ACT-CLINEMM-VE-BRQ-04-C3 — Q01–Q12 witness matrix
+
+Label: REAL_PRODUCTION_SEAM/SYNTHETIC_REAL (disposable local git fixtures, genuine Bun runs, real compiled Elm kernel + TS bridge + durable v4 persistence). NOT LIVE.
+
+| ID | Required production witness | Direct C3 host witness | Observed result | Effect / receipt |
+| --- | --- | --- | --- | --- |
+| Q01 | Clean comparable pair, bounded policy + host authority -> PASS, one typed relative receipt, not absolute | YES (C3 suite) | PASS, committed | `session-brq04c3-q01:4:consume_verification`; rel-receipt-q01 relativeResult=pass; binding epoch 1/rev 2 |
+| Q02 | Genuine failing pair preserved bounded debt -> BASELINE_PRESERVED; absolute refuses; durable readback | YES (C3 suite) | BASELINE_PRESERVED, committed; absolute validator refuses both failing manifests; new coordinator restores criterion/result/binding | `session-brq04c3-q02:4:consume_verification`; rel-receipt-q02 relativeResult=baseline_preserved |
+| Q03 | Repair/reduction/all-fixed -> correct outcome, inventory conserved, no baseline replacement/epoch advance | YES (C3 suite) | repair DEBT->CORRECT -> PASS; comparisonEpoch 1; authority epoch unchanged | committed rel-receipt-q03 pass |
+| Q04 | New/replaced failure or changed known signature -> REGRESSION, zero credit | YES (C3 suite) | changed signature (SHIFTED_DEFECT) -> case failureEquivalence known_different -> REGRESSION | refused `relative_settlement_ineligible:…`; zero effect |
+| Q05 | Unknown equivalence / inconsistent repeat / insufficient assurance -> refusal, zero settlement | YES (C3 suite) | single baseline observation -> stability unknown -> refused | refused `relative_settlement_ineligible:…`; zero effect |
+| Q06 | Required inventory conserved; additive passing eligible; new additive failure REGRESSION | Owning boundaries (BRQ-03-C1 + BRQ-04-A + 81/81 pure correspondence); re-exercised via composed route | incumbent suites green 43/43 | n/a new |
+| Q07 | Current baseline/comparison/evaluation/launch association; superseded refuses; fresh successor works | q09 supersession + BRQ-03-C1 G07/G08 | superseded -> authority_stale; fresh successor authorized | refused zero effect / fresh authorization accepted |
+| Q08 | Exact current task/session/item/condition/request/kind/subject/check/assurance binding; unrelated evidence cannot settle | BRQ-03-C1 G03 binding guards + composed route binding checks | changed/unbound binding refuses; bound control settles | incumbent green 43/43 |
+| Q09 | Supersession / cancel / request change between decision and effect -> stale settlement no effect; current valid control commits | YES (C3 suite) | superseded -> `relative_settlement_authority_stale:<eval>`; disabled at effect -> `relative_settlement_disabled` | both zero effect (state/receipt/revision unchanged) |
+| Q10 | Duplicate/competing requests at most one settlement; restart issues no new credit; history readable | YES (C3 suite) | duplicate settle -> refused `verification_request_required:rel-1`; one receipt; Q02 durable readback | at most one receipt |
+| Q11 | Absolute clean settles absolute; failing/stale/invalid absolute refused; relative PASS/BASELINE_PRESERVED cannot satisfy absolute | Q02 absolute refusal + CSQ02A 29/29 + criterion baseline_relative | absolute route conserved; relative receipt is never absolute | incumbent green 29/29 |
+| Q12 | Disabled policy/evidence-only confer no authority; generic ingress closed; dogfood default ON settles; stable/default/unset OFF; operator opt-out honored | YES (C3 suite) + C2 A05/A07 | dogfood ON settles (pass); explicit OFF -> disabled; stable/default/unset -> OFF; override EXPLICIT_ENVIRONMENT_OVERRIDE | dogfood route rel-receipt-q12-dogfood pass |
+
+All refusal witnesses asserted NO unintended state/receipt/revision change. Evidence: raw-c3-suite.log (10/10), raw-c2-a01-a07.log (16/16), raw-focused-conservation.log (43/43), raw-csq02a.log (29/29), raw-elm-suite.log (83/83), raw-canonical-target.log (PASS), raw-extension-typecheck.log (EXIT 0), raw-repository-hygiene.log (PASS).
