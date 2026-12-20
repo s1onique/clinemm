@@ -6439,12 +6439,12 @@
 				"actor": "an administrator declaring which providers may be used, and the harness selecting an inference provider",
 				"precondition": "an agent request must select an inference provider route",
 				"action": "a policy layer evaluates provider availability statements and the harness selects or refuses a provider route",
-				"observableResult": "disallowed providers are denied before inference; allowed providers proceed to the selected route",
+				"observableResult": "a denied provider is removed from the effective provider registry and is not offered as a selectable provider; an allowed provider remains in the registry. Inference-time behaviour after registry removal was NOT exercised at this pin",
 				"failureAuthority": "the provider policy layer; unmatched statements fall back to the configured default decision",
 				"commonDimensions": [],
 				"differingDimensions": [
-					"OpenCode: packages/core/src/managed-policy.ts evaluates provider statements (provider.use matches provider ids, decision allow/deny) inside managed policy; packages/core/src/config/normalize.ts migrates legacy enabled_providers/disabled_providers into provider.use deny/allow rules; packages/core/src/config/plugin/policy.ts consumes the evaluated decision and the refusal surfaces as a permission/policy error",
-					"ClineMM: no source-defined provider availability/operation-authorisation policy located at clinemm-current; a bounded search found only design/metadata comments. Provider routing options (sdk/packages/llms/src/providers/routing/provider-options.ts), model-catalog filtering and credential requirements (sdk/packages/core/src/auth/provider-auth-registry.ts) are configuration/credential prerequisites, not provider operation authority",
+					"OpenCode: packages/core/src/managed-policy.ts evaluates provider statements (provider.use matches provider ids, decision allow/deny) inside managed policy; packages/core/src/config/normalize.ts migrates legacy enabled_providers/disabled_providers into provider.use deny/allow rules; packages/core/src/config/plugin/policy.ts consumes the evaluated decision inside ctx.provider.transform and removes a denied provider from the effective provider registry (providers.remove(record.provider.id)); the demonstrated effect is registry removal, and a later inference call / specific per-inference refusal exception was NOT exercised and is not asserted",
+					"ClineMM: no source-defined provider availability/operation-authorisation policy located at the active clinemm pin 2767b0f3; a bounded search found only design/metadata comments. Provider routing options (sdk/packages/llms/src/providers/routing/provider-options.ts), model-catalog filtering and credential requirements (sdk/packages/core/src/auth/provider-auth-registry.ts) are configuration/credential prerequisites, not provider operation authority",
 					"Distinction: OpenCode defines authoritative provider-use policy; ClineMM provider availability is user configuration plus credential availability"
 				]
 			},
@@ -9591,20 +9591,20 @@
 		{
 			"id": "cm.verification.baseline",
 			"domain": "Verification",
-			"label": "Baseline-relative qualification decision relation (pure) and typed relative receipt representation",
+			"label": "Baseline-relative qualification: pure decision relation, typed relative receipt representation, and host-owned gated admission/settlement methods (no established ordinary production invocation)",
 			"origin": "CLINEMM_FIRST",
 			"contract": {
-				"actor": "the ClineMM host qualification tooling \u2014 the pure baseline-relative decision relation, the paired-observation production module, the TWL Elm codec representation and the formal correspondence harness. There is NO product-runtime settlement consumer at this pin",
+				"actor": "the ClineMM host qualification tooling \u2014 the pure baseline-relative decision relation, the paired-observation production module, the TWL Elm codec representation and the formal correspondence harness (a correspondence harness is NOT a product caller) \u2014 AND, at this pin, the host-owned baseline-relative admission/settlement methods on TaskWorkLedgerCoordinator (admitBaselineRelativeObligation L811, settleBaselineRelativeObligation L889), the host-owned activation selector in activation-policy.ts and the dogfood feature registry entry twl-baseline-relative-admission (EXPLICIT_OPT_IN; stableDefault false, dogfoodDefault false). The host-owned methods and the gate EXIST at this pin, but ordinary production invocation is not established within the declared search perimeter",
 				"precondition": "two normalized check observations (baseline and subject) exist, and an obligation may be bound to a specifically authorized criterion (absolute or committed non-regression)",
-				"action": "a PURE TOTAL relation (classifyBroPair / stepBroBaselineState / admitBroCredit) classifies the pair as PASS / BASELINE_PRESERVED / REGRESSION / INDETERMINATE, steps the baseline-epoch lifecycle and derives conditional credit eligibility from EXPLICITLY SUPPLIED host facts; a separate pure module produces the paired evidence; the TWL Elm kernel encodes/decodes a typed relativeResult + relativeBinding and validates a BaselineRelativeCriterion receipt",
-				"observableResult": "the relation returns typed data with an ordered refusal cause; the Elm kernel refuses an ineligible, ill-formed or non-admitted relative receipt. NOTHING at this pin turns that data into a settled obligation: there is no runtime selector and no runtime settlement consumer",
-				"failureAuthority": "the host. The relation is explicitly NOT a verdict, NOT an authenticated receipt and NOT permission to settle anything; the incumbent absolute validator (committed-subject-qualification.ts / obligation-verification-settlement.ts) remains the ONLY production absolute authority",
+				"action": "a PURE TOTAL relation (classifyBroPair / stepBroBaselineState / admitBroCredit) classifies the pair as PASS / BASELINE_PRESERVED / REGRESSION / INDETERMINATE, steps the baseline-epoch lifecycle and derives conditional credit eligibility from EXPLICITLY SUPPLIED host facts; a separate pure module produces the paired evidence; the TWL Elm kernel encodes/decodes a typed relativeResult + relativeBinding and validates a BaselineRelativeCriterion receipt; AT THIS PIN the coordinator additionally exposes host-owned baseline-relative admission (admitBaselineRelativeObligation, coordinator.ts L811) and relative settlement (settleBaselineRelativeObligation, coordinator.ts L889) which, behind the host-owned gate resolveBaselineRelativeAdmissionMandate, commit a pending baseline-relative obligation and settle it with a typed relative receipt through the compiled Elm kernel using decideBroRelativeSettlement over authority-resolved paired evidence",
+				"observableResult": "the relation returns typed data with an ordered refusal cause; the Elm kernel refuses an ineligible, ill-formed or non-admitted relative receipt. At this pin the coordinator EXPOSES host-owned relative admission and settlement methods and a host-owned gate (resolveBaselineRelativeAdmissionMandate, activation-policy.ts L459) that reads the dogfood registry entry's profile default; the registry entry twl-baseline-relative-admission is EXPLICIT_OPT_IN with stableDefault false and dogfoodDefault false, so the route is OFF in every profile unless the operator explicitly opts in (CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=1), and both methods refuse with relative_admission_disabled / relative_settlement_disabled when not enabled. Ordinary production invocation is NOT established within the declared perimeter: no production call site invokes either method (tests only). No ordinary runtime settlement is established at this pin",
+				"failureAuthority": "the host. The relation is explicitly NOT a verdict, NOT an authenticated receipt and NOT permission to settle anything; the incumbent absolute validator (committed-subject-qualification.ts / obligation-verification-settlement.ts) remains the ONLY production absolute authority; the relative settlement authority that exists at this pin is host-owned and coordinator-gated (settleBaselineRelativeObligation) and is not invoked by any production caller within the declared perimeter",
 				"differingDimensions": [
-					"dimension 1 \u2014 baseline-relative decision/relation calculation: ClineMM baseline-relative-decision.ts exposes pure total functions (classifyBroPair, stepBroBaselineState, admitBroCredit) that describe themselves as conditional semantic eligibility as ordinary data. FIRST ACTUAL CONSUMER = the formal correspondence harness tools/formal-verification/verification/brq04a.correspondence.ts plus its unit test. OpenCode: no counterpart in the declared perimeter",
-					"dimension 2 \u2014 baseline/current observation and evidence binding: ClineMM baseline-relative-observation.ts is a pure paired-evidence PRODUCTION module; its only consumer at this pin is its own unit test. OpenCode: no counterpart in the declared perimeter",
+					"dimension 1 \u2014 baseline-relative decision/relation calculation: ClineMM baseline-relative-decision.ts exposes pure total functions (classifyBroPair, stepBroBaselineState, admitBroCredit) that describe themselves as conditional semantic eligibility as ordinary data. FIRST ACTUAL CONSUMER = the formal correspondence harness tools/formal-verification/verification/brq04a.correspondence.ts plus its unit test (a correspondence harness is NOT a product caller); at this pin the host-side consumer of the pure relation is baseline-relative-settlement.ts (decideBroRelativeSettlement) used by coordinator.ts (L937/L1043). OpenCode: no counterpart in the declared perimeter",
+					"dimension 2 \u2014 baseline/current observation and evidence binding: ClineMM baseline-relative-observation.ts is a paired-evidence PRODUCTION module; at this pin it is imported in production source by baseline-relative-settlement.ts (L60) and coordinator.ts (L29\u201333 type imports), with NO caller outside the coordinator/settlement modules and the test suite. OpenCode: no counterpart in the declared perimeter",
 					"dimension 3 \u2014 acceptance of an authenticated host qualification receipt: the TWL Elm kernel carries a typed relativeResult/relativeBinding on a receipt and refuses RelativeReceiptIneligible / RelativeBindingInvalid / RelativeCriterionNotAdmitted (Codec.elm, Domain.elm). No TS host emits a BaselineRelativeCriterion receipt at this pin. OpenCode: no counterpart in the declared perimeter",
-					"dimension 4 \u2014 authority to settle a required obligation against a known failing baseline: NOT PRESENT at this pin. The pure module declares itself not settlement authority, and the incumbent absolute route is untouched. OpenCode: no counterpart in the declared perimeter",
-					"dimension 5 \u2014 policy/profile activation and incumbent absolute route: activation-policy.ts declares NO baseline-relative selector at this pin (it resolves TWL enablement, semantic-attestation authorization and executable qualification only); committed-subject-qualification.ts / obligation-verification-settlement.ts remains the only production absolute authority. OpenCode: no counterpart in the declared perimeter"
+					"dimension 4 \u2014 authority to settle a required obligation against a known failing baseline: PRESENT AS A HOST-OWNED, GATED METHOD but NOT ESTABLISHED AS ORDINARY PRODUCTION INVOCATION at this pin. coordinator.settleBaselineRelativeObligation (L889) enforces an authority-only settlement path with effect-time currentness re-resolution/re-derivation (L994\u2013L1043) and a bounded repeat-consistency/assurance mapping (baseline-relative-settlement.ts); no production call site invokes it (tests only) and the route is OFF in every profile by default. The pure module still declares itself not settlement authority, and the incumbent absolute route is untouched. OpenCode: no counterpart in the declared perimeter",
+					"dimension 5 \u2014 policy/profile activation and incumbent absolute route: activation-policy.ts NOW declares the host-owned relative-admission selector TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID (L433) resolved by resolveBaselineRelativeAdmissionMandate (L459) from the dogfood-feature-profile registry entry twl-baseline-relative-admission (classification EXPLICIT_OPT_IN, stableDefault false, dogfoodDefault false, overrideEnvVar CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION): OFF in every profile unless the operator explicitly opts in; committed-subject-qualification.ts / obligation-verification-settlement.ts remains the only production absolute authority. OpenCode: no counterpart in the declared perimeter"
 				]
 			},
 			"surfaces": [],
@@ -9671,9 +9671,60 @@
 								37,
 								40
 							]
+						},
+						{
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+							"path": "apps/vscode/src/sdk/task-work-ledger/coordinator.ts",
+							"objectType": "blob",
+							"objectId": "5edad8a2205605ca54753ce05b721dc870ac663d",
+							"kind": "CONSUMER",
+							"lineRange": [
+								811,
+								903
+							]
+						},
+						{
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+							"path": "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
+							"objectType": "blob",
+							"objectId": "9458eee2ce22d8fc74d62da15d3b23b2e1853f80",
+							"kind": "POLICY_DECISION",
+							"lineRange": [
+								433,
+								433
+							]
+						},
+						{
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+							"path": "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
+							"objectType": "blob",
+							"objectId": "9458eee2ce22d8fc74d62da15d3b23b2e1853f80",
+							"kind": "POLICY_DECISION",
+							"lineRange": [
+								459,
+								481
+							]
+						},
+						{
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+							"objectType": "blob",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
+							"kind": "CONFIG_DEFAULT",
+							"lineRange": [
+								968,
+								1002
+							]
+						},
+						{
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+							"path": "apps/vscode/src/sdk/task-work-ledger/baseline-relative-settlement.ts",
+							"objectType": "blob",
+							"objectId": "6a21a24ad5cd90b10cd38dd662cc4c4fc958dc73",
+							"kind": "POLICY_DECISION"
 						}
 					],
-					"negativeSearchScope": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c@2767b0f3 (ACT-CLINEMM-CHP-04-A refreshed RUNTIME-CONSUMER search, production tree only): (a) git grep -n 'admitBaselineRelativeObligation|settleBaselineRelativeObligation' apps/vscode/src (tests excluded) -> definitions only in apps/vscode/src/sdk/task-work-ledger/coordinator.ts (L811 admitBaselineRelativeObligation, L889 settleBaselineRelativeObligation); no production call site invokes either method (tests only). (b) git grep -n 'decideBroRelativeSettlement' apps/vscode/src (tests excluded) -> baseline-relative-settlement.ts and coordinator.ts (L35 import, L937/L1043 internal use). (c) activation-policy.ts NOW contains the host-owned relative-admission selector TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID (L433) resolved by resolveBaselineRelativeAdmissionMandate (L443) from the dogfood-feature-profile registry entry twl-baseline-relative-admission (classification EXPLICIT_OPT_IN, dogfoodDefault false, overrideEnvVar CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION); default OFF in EVERY profile including dogfood (VE-BRQ-04-C3-C1 containment). (d) baseline-relative-observation.ts and baseline-relative-settlement.ts have no production caller outside coordinator.ts. Bounded to the pinned tree: the relative route is code-present, reachable only through coordinator methods that no production caller invokes, and additionally gated OFF in every profile by explicit opt-in, so relative admission/settlement is not reachable at this pin."
+					"negativeSearchScope": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c@2767b0f3 (ACT-CLINEMM-CHP-04-A refreshed RUNTIME-CONSUMER search, production tree only): (a) git grep -n 'admitBaselineRelativeObligation|settleBaselineRelativeObligation' apps/vscode/src (tests excluded) -> definitions only in apps/vscode/src/sdk/task-work-ledger/coordinator.ts (L811 admitBaselineRelativeObligation, L889 settleBaselineRelativeObligation); no production call site invokes either method (tests only). (b) git grep -n 'decideBroRelativeSettlement' apps/vscode/src (tests excluded) -> baseline-relative-settlement.ts and coordinator.ts (L35 import, L937/L1043 internal use). (c) activation-policy.ts NOW contains the host-owned relative-admission selector TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID (L433) resolved by resolveBaselineRelativeAdmissionMandate (L459) from the dogfood-feature-profile registry entry twl-baseline-relative-admission (classification EXPLICIT_OPT_IN, dogfoodDefault false, overrideEnvVar CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION); default OFF in EVERY profile including dogfood (VE-BRQ-04-C3-C1 containment). (d) baseline-relative-observation.ts and baseline-relative-settlement.ts have no production caller outside coordinator.ts. Bounded to the pinned tree: the relative route is code-present, reachable only through coordinator methods that no production caller invokes, and additionally gated OFF in every profile by explicit opt-in, so relative admission/settlement is not reachable at this pin."
 				}
 			},
 			"comparison": "UNQUALIFIED",
@@ -9682,10 +9733,10 @@
 			"predecessor": null,
 			"successor": null,
 			"reviewedAt": "2026-12-20",
-			"disposition": "CHP02C2_DOWNGRADED_BASELINE_RELATIVE_PURE_RELATION_NO_RUNTIME_SETTLEMENT",
+			"disposition": "CHP03_CORRECTED_BASELINE_RELATIVE_HOST_METHODS_AND_GATE_PRESENT_NO_ESTABLISHED_PRODUCTION_INVOCATION",
 			"seed_provenance": {
 				"origin": "chp02c1-new",
-				"next_action": "Reopen when a product-runtime selector and settlement consumer for baseline-relative qualification exist at a comparison pin (advance the pin first if needed). Until then the implemented mechanism is the pure relation + typed relative receipt representation only; no settlement-authority claim."
+				"next_action": "Reopen when a production caller invokes coordinator.admitBaselineRelativeObligation / settleBaselineRelativeObligation, or the relative route becomes reachable in ordinary production use (an observed effect at a comparison pin). At the active pin the mechanism is the pure relation + typed relative receipt representation PLUS host-owned coordinator admission/settlement methods gated by an EXPLICIT_OPT_IN selector that is OFF in every profile by default, with no established ordinary production invocation; no ordinary settlement-authority claim."
 			}
 		},
 		{
