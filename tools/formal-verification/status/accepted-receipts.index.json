@@ -39,23 +39,23 @@
       "supersedesAcceptanceId": null
     },
     {
-      "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-32618eefc79b",
+      "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-17d47d868d6e",
       "subjectId": "vtk10.elm-obligation-eligibility",
       "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
       "requestedScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE/w3/vtk10.elm-obligation-eligibility.32618eefc79b.qualify-receipt.json",
-      "receiptSha256": "1ef6fbc1df512fe6b271ec98ecdcd7dd2dc0ac5c127a0764258cab03f2efb23d",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C6-SOURCE-DRIFT-REBINDING-AND-GENUINE-REQUALIFICATION/w2/vtk10.elm-obligation-eligibility.17d47d868d6e.qualify-receipt.json",
+      "receiptSha256": "e52baf38a9272d37a18c97e9de91b0bf138ae0c595d2548f341cd58f60505826",
       "requiredScopes": [
         "BUILD_REPRODUCIBILITY",
         "PROOF_CONSUMER_CORRESPONDENCE",
         "EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE"
       ],
-      "inputFingerprint": "efd788ab02bec0be119ace72692adc7ee02994feb5f33edc3c9d49df4ca8f9d7",
+      "inputFingerprint": "a1090366577cd567de7e6e79af37ea566a9104826f24a8577e4076277b28bbbb",
       "acceptanceState": "ACCEPTED",
       "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "029a0a5a6ac991ffa1669e044d6fe0b2552937d4",
-      "qualifiedSubjectTree": "8974a3f2811769859de24e4b8993d6ead0d77d74",
-      "supersedesAcceptanceId": null
+      "qualifiedSubjectCommit": "430d17a9f309f5c182c79d3e216421954d0045d6",
+      "qualifiedSubjectTree": "66e1bc1deeb627735255aa14deecccba0d896c64",
+      "supersedesAcceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-32618eefc79b"
     }
   ]
 }

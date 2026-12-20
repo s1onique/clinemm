@@ -1,0 +1,39 @@
+L3_EXIT=1
+
+ RUN  v4.1.10 /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-pfGIoT/cq05c4-consumer-401xrz/apps/vscode
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts (0 test)
+ ❯ src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts (0 test)
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  16:27:38
+   Duration  2.48s (transform 3.29s, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+
+(node:48533) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:48554) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48553) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts [ src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts ]
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts [ src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts ]
+Error: Cannot find module '../../../package.json' imported from /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-pfGIoT/cq05c4-consumer-401xrz/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
+ ❯ ../../sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts:30:1
+     28|  ModelBehaviorTraceSink,
+     29| } from "@cline/shared";
+     30| import { version as clineCoreVersion } from "../../../package.json";
+       | ^
+     31|
+     32| /**
+ ❯ ../../sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts:119:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+

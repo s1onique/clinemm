@@ -1,0 +1,40 @@
+L3_EXIT=0
+
+ RUN  v4.1.10 /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-PD3BaH/cq05c4-consumer-d7lDML/apps/vscode
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts (3 tests) 204ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts (2 tests) 90ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  16:32:18
+   Duration  3.40s (transform 4.39s, setup 5.73s, import 488ms, tests 294ms, environment 0ms)
+
+
+(node:71900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:71920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71919) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts > ACT-CLINEMM-VTK-10-02 — L3 production-consumer correspondence > L3-A — multiple direct dependencies with ONE unresolved: refused until ALL resolve
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts > ACT-CLINEMM-VTK-10-02 — L3 production-consumer correspondence > L3-B — a terminal-but-INAPPLICABLE dependency does not satisfy the dependency relation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts > ACT-CLINEMM-VTK-10-02 — L3 production-consumer correspondence > L3-B — a terminal-but-INAPPLICABLE dependency does not satisfy the dependency relation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts > ACT-CLINEMM-VTK-10-02 — L3 production-consumer correspondence > L3-C — refusal precedence observable at the boundary: suspension wins over the dependency refusal label
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts > ACT-CLINEMM-VTK-10-01 — obligation eligibility at the real production seam > V1/V2/V3/V4 — one dependency fact governs eligibility; identity is required
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts > ACT-CLINEMM-VTK-10-01 — obligation eligibility at the real production seam > V5 — DECOMPOSED dependency: the proxy answers eligible_work_exists while the kernel REFUSES the only candidate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+

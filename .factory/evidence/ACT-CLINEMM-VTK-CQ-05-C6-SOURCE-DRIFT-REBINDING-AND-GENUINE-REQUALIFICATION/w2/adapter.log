@@ -1,0 +1,344 @@
+ADAPTER_MODE=CANDIDATE_REBIND
+exit=0
+PinnedCheckExit=1
+PinnedCheckOutput=[0m[31mSOURCE_PIN_MISMATCH: Transition.elm: pinned bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1 but the file is 80a210b754aba037640f3fe07e2cf821847d9c1a4cf04ac85be5c0b600194bdf; the frozen subject changed[0m
+
+CandidateByteIdentical=true
+CandidateFirstStdout=wrote /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-UVYKmn/cq05c1-campaign-ZIXtKW/candidate-proof/candidate-1.model.dfy (7286 bytes, sha256 2109081877b5bda5407d1f8a175044447bfd95e973507cde80ba84375ed1d0fa)
+CANDIDATE_BINDING commit=430d17a9f309f5c182c79d3e216421954d0045d6 modelSha256=2109081877b5bda5407d1f8a175044447bfd95e973507cde80ba84375ed1d0fa closure=[applicabilityApplies,eligibilityRefusal,findItem,hasTerminalDisposition,isEligible,isOpen,unresolvedDependencies] observedFields=[blockers,dependencies,itemId,items,qualificationApplicability,state,suspended]
+{
+  "candidateRebind": true,
+  "commit": "430d17a9f309f5c182c79d3e216421954d0045d6",
+  "observedWholeFile": {
+    "Transition.elm": "80a210b754aba037640f3fe07e2cf821847d9c1a4cf04ac85be5c0b600194bdf",
+    "Domain.elm": "61d7bfb2e105464b9acc141beb2f34abe10f700c5dc4c41e752157c174817815"
+  },
+  "frozenPins": {
+    "Transition.elm": "bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1",
+    "Domain.elm": "d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c"
+  },
+  "driftClass": "WHOLE_FILE_DRIFT_OUTSIDE_MEASURED_CLOSURE_STABLE_DECLARATIONS",
+  "declarationSpansUnchanged": true,
+  "spanDelta": [
+    {
+      "file": "Transition.elm",
+      "name": "isOpen",
+      "kind": "fn",
+      "actual": "d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c",
+      "recorded": "d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c",
+      "unchanged": true
+    },
+    {
+      "file": "Transition.elm",
+      "name": "eligibilityRefusal",
+      "kind": "fn",
+      "actual": "d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b",
+      "recorded": "d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b",
+      "unchanged": true
+    },
+    {
+      "file": "Transition.elm",
+      "name": "isEligible",
+      "kind": "fn",
+      "actual": "7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134",
+      "recorded": "7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "findItem",
+      "kind": "fn",
+      "actual": "86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984",
+      "recorded": "86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "hasTerminalDisposition",
+      "kind": "fn",
+      "actual": "f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57",
+      "recorded": "f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "applicabilityApplies",
+      "kind": "fn",
+      "actual": "ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1",
+      "recorded": "ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "unresolvedDependencies",
+      "kind": "fn",
+      "actual": "e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae",
+      "recorded": "e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "dependenciesSatisfied",
+      "kind": "fn",
+      "actual": "de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801",
+      "recorded": "de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "WorkState",
+      "kind": "type",
+      "actual": "80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97",
+      "recorded": "80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "EvidenceApplicability",
+      "kind": "type",
+      "actual": "cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4",
+      "recorded": "cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4",
+      "unchanged": true
+    },
+    {
+      "file": "Transition.elm",
+      "name": "EligibilityRefusal",
+      "kind": "type",
+      "actual": "0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a",
+      "recorded": "0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a",
+      "unchanged": true
+    }
+  ],
+  "closure": [
+    "applicabilityApplies",
+    "eligibilityRefusal",
+    "findItem",
+    "hasTerminalDisposition",
+    "isEligible",
+    "isOpen",
+    "unresolvedDependencies"
+  ],
+  "siblings": [
+    "dependenciesSatisfied"
+  ],
+  "referenced": {
+    "isOpen": [],
+    "eligibilityRefusal": [
+      "isOpen",
+      "unresolvedDependencies"
+    ],
+    "isEligible": [
+      "eligibilityRefusal"
+    ],
+    "findItem": [],
+    "hasTerminalDisposition": [],
+    "applicabilityApplies": [],
+    "unresolvedDependencies": [
+      "applicabilityApplies",
+      "findItem",
+      "hasTerminalDisposition"
+    ],
+    "dependenciesSatisfied": [
+      "applicabilityApplies",
+      "findItem",
+      "hasTerminalDisposition"
+    ]
+  },
+  "observedFields": [
+    "blockers",
+    "dependencies",
+    "itemId",
+    "items",
+    "qualificationApplicability",
+    "state",
+    "suspended"
+  ],
+  "rules": [
+    "R-TYPE-NULLARY",
+    "R-TYPE-STRING-ARG",
+    "R-IF-CHAIN",
+    "R-OP-OR-AND-EQ",
+    "R-NOT",
+    "R-LIST-EMPTY",
+    "R-APP",
+    "R-FIELD",
+    "R-MAYBE-CASE",
+    "R-JUST-NOTHING",
+    "R-HEAD-OF-FILTER",
+    "R-LIST-FILTER",
+    "R-LIST-ALL"
+  ],
+  "generatedModelSha256": "2109081877b5bda5407d1f8a175044447bfd95e973507cde80ba84375ed1d0fa",
+  "generatedModelBytes": 7286
+}
+
+CandidateFirstStderr=
+CandidateSecondStdout=wrote /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-UVYKmn/cq05c1-campaign-ZIXtKW/candidate-proof/candidate-2.model.dfy (7286 bytes, sha256 2109081877b5bda5407d1f8a175044447bfd95e973507cde80ba84375ed1d0fa)
+CANDIDATE_BINDING commit=430d17a9f309f5c182c79d3e216421954d0045d6 modelSha256=2109081877b5bda5407d1f8a175044447bfd95e973507cde80ba84375ed1d0fa closure=[applicabilityApplies,eligibilityRefusal,findItem,hasTerminalDisposition,isEligible,isOpen,unresolvedDependencies] observedFields=[blockers,dependencies,itemId,items,qualificationApplicability,state,suspended]
+{
+  "candidateRebind": true,
+  "commit": "430d17a9f309f5c182c79d3e216421954d0045d6",
+  "observedWholeFile": {
+    "Transition.elm": "80a210b754aba037640f3fe07e2cf821847d9c1a4cf04ac85be5c0b600194bdf",
+    "Domain.elm": "61d7bfb2e105464b9acc141beb2f34abe10f700c5dc4c41e752157c174817815"
+  },
+  "frozenPins": {
+    "Transition.elm": "bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1",
+    "Domain.elm": "d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c"
+  },
+  "driftClass": "WHOLE_FILE_DRIFT_OUTSIDE_MEASURED_CLOSURE_STABLE_DECLARATIONS",
+  "declarationSpansUnchanged": true,
+  "spanDelta": [
+    {
+      "file": "Transition.elm",
+      "name": "isOpen",
+      "kind": "fn",
+      "actual": "d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c",
+      "recorded": "d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c",
+      "unchanged": true
+    },
+    {
+      "file": "Transition.elm",
+      "name": "eligibilityRefusal",
+      "kind": "fn",
+      "actual": "d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b",
+      "recorded": "d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b",
+      "unchanged": true
+    },
+    {
+      "file": "Transition.elm",
+      "name": "isEligible",
+      "kind": "fn",
+      "actual": "7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134",
+      "recorded": "7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "findItem",
+      "kind": "fn",
+      "actual": "86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984",
+      "recorded": "86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "hasTerminalDisposition",
+      "kind": "fn",
+      "actual": "f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57",
+      "recorded": "f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "applicabilityApplies",
+      "kind": "fn",
+      "actual": "ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1",
+      "recorded": "ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "unresolvedDependencies",
+      "kind": "fn",
+      "actual": "e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae",
+      "recorded": "e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "dependenciesSatisfied",
+      "kind": "fn",
+      "actual": "de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801",
+      "recorded": "de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "WorkState",
+      "kind": "type",
+      "actual": "80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97",
+      "recorded": "80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97",
+      "unchanged": true
+    },
+    {
+      "file": "Domain.elm",
+      "name": "EvidenceApplicability",
+      "kind": "type",
+      "actual": "cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4",
+      "recorded": "cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4",
+      "unchanged": true
+    },
+    {
+      "file": "Transition.elm",
+      "name": "EligibilityRefusal",
+      "kind": "type",
+      "actual": "0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a",
+      "recorded": "0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a",
+      "unchanged": true
+    }
+  ],
+  "closure": [
+    "applicabilityApplies",
+    "eligibilityRefusal",
+    "findItem",
+    "hasTerminalDisposition",
+    "isEligible",
+    "isOpen",
+    "unresolvedDependencies"
+  ],
+  "siblings": [
+    "dependenciesSatisfied"
+  ],
+  "referenced": {
+    "isOpen": [],
+    "eligibilityRefusal": [
+      "isOpen",
+      "unresolvedDependencies"
+    ],
+    "isEligible": [
+      "eligibilityRefusal"
+    ],
+    "findItem": [],
+    "hasTerminalDisposition": [],
+    "applicabilityApplies": [],
+    "unresolvedDependencies": [
+      "applicabilityApplies",
+      "findItem",
+      "hasTerminalDisposition"
+    ],
+    "dependenciesSatisfied": [
+      "applicabilityApplies",
+      "findItem",
+      "hasTerminalDisposition"
+    ]
+  },
+  "observedFields": [
+    "blockers",
+    "dependencies",
+    "itemId",
+    "items",
+    "qualificationApplicability",
+    "state",
+    "suspended"
+  ],
+  "rules": [
+    "R-TYPE-NULLARY",
+    "R-TYPE-STRING-ARG",
+    "R-IF-CHAIN",
+    "R-OP-OR-AND-EQ",
+    "R-NOT",
+    "R-LIST-EMPTY",
+    "R-APP",
+    "R-FIELD",
+    "R-MAYBE-CASE",
+    "R-JUST-NOTHING",
+    "R-HEAD-OF-FILTER",
+    "R-LIST-FILTER",
+    "R-LIST-ALL"
+  ],
+  "generatedModelSha256": "2109081877b5bda5407d1f8a175044447bfd95e973507cde80ba84375ed1d0fa",
+  "generatedModelBytes": 7286
+}
+
+CandidateSecondStderr=
