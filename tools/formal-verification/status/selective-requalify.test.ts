@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
 	inputClosureFingerprint,
@@ -21,10 +22,19 @@ import {
 } from "./registrations.ts";
 import {
 	SELECTIVE_ACCEPTED_BY_ACT,
+	SELECTIVE_ACT_EVIDENCE_ROOT,
+	SELECTIVE_EXIT_BLOCKED,
+	SELECTIVE_EXIT_INVALID_ARGUMENTS,
+	SELECTIVE_EXIT_OK,
+	SELECTIVE_EXIT_QUALIFICATION_FAILURE,
 	buildSelectivePlan,
 	executeSelectivePlan,
+	receiptDestinationReason,
+	runCli,
+	successorEvidenceIdentity,
 	supportedRouteRoster,
 	unsupportedClassReason,
+	type CliIo,
 	type EnvironmentPreflight,
 	type ExecuteDeps,
 	type QualificationInvocation,
@@ -42,6 +52,7 @@ const TREE = "2".repeat(40);
 const OLD_COMMIT = "3".repeat(40);
 const OLD_TREE = "4".repeat(40);
 const RECEIPT_PATH = "synth/kernel-receipt.json";
+const EVIDENCE_ROOT = "synth/accepted";
 const NEW_RECEIPT_PATH = "synth/accepted/cq03-successor.json";
 
 const ENV_OK: EnvironmentPreflight = {
@@ -324,10 +335,17 @@ function w3Deps(overrides: {
 	readonly registrations: readonly Registration[];
 	readonly runner?: ExecuteDeps["runner"];
 	readonly clock?: () => string;
-	readonly receiptPathFor?: (subjectId: string) => string;
+	readonly receiptPathFor?: (subjectId: string, evidenceToken: string) => string;
 	readonly driftProbe?: ExecuteDeps["driftProbe"];
+	readonly postRunContextProbe?: ExecuteDeps["postRunContextProbe"];
+	readonly indexCustodyProbe?: ExecuteDeps["indexCustodyProbe"];
+	readonly evidenceRoot?: string;
+	/** Existing files on the (synthetic) destination filesystem, for no-clobber controls. */
+	readonly existingFiles?: Record<string, string>;
+	readonly failWriteOn?: string;
 }): { deps: ExecuteDeps; writes: Array<{ path: string; contents: string }> } {
 	const writes: Array<{ path: string; contents: string }> = [];
+	const existing = overrides.existingFiles ?? {};
 	const deps: ExecuteDeps = {
 		snapshot: overrides.snapshot,
 		registrations: overrides.registrations,
@@ -342,9 +360,18 @@ function w3Deps(overrides: {
 				receiptText: null,
 			})),
 		clock: overrides.clock ?? (() => "2026-01-01T00:00:00.000Z"),
-		receiptPathFor: overrides.receiptPathFor ?? (() => NEW_RECEIPT_PATH),
+		evidenceRoot: overrides.evidenceRoot ?? EVIDENCE_ROOT,
+		receiptPathFor:
+			overrides.receiptPathFor ??
+			((_subjectId: string, evidenceToken: string) => `${EVIDENCE_ROOT}/${evidenceToken}.qualify-receipt.json`),
 		driftProbe: overrides.driftProbe,
+		postRunContextProbe: overrides.postRunContextProbe,
+		indexCustodyProbe: overrides.indexCustodyProbe,
+		readFileIfExists: (path: string) => existing[path] ?? null,
 		writeFile: (path: string, contents: string) => {
+			if (overrides.failWriteOn !== undefined && path === overrides.failWriteOn) {
+				throw new Error(`synthetic write failure: ${path}`);
+			}
 			writes.push({ path, contents });
 		},
 	};
@@ -612,7 +639,13 @@ test("CQ03-C10 accepted successor publication is coherent, exact and conserves p
 
 	// receipt written FIRST, then the index (index never points at absent evidence).
 	expect(writes.length).toBe(2);
-	expect(writes[0]?.path).toBe(NEW_RECEIPT_PATH);
+	const expectedToken = successorEvidenceIdentity({
+		subjectId: SUBJECT,
+		commit: COMMIT,
+		tree: TREE,
+		receiptSha256: sha256Hex(fx.runnerReceipt),
+	});
+	expect(writes[0]?.path).toBe(`${EVIDENCE_ROOT}/${expectedToken}.qualify-receipt.json`);
 	expect(writes[0]?.contents).toBe(fx.runnerReceipt);
 	expect(writes[1]?.path).toBe(ACCEPTED_RECEIPT_INDEX_PATH);
 
@@ -624,7 +657,7 @@ test("CQ03-C10 accepted successor publication is coherent, exact and conserves p
 	const successor = outcome?.successor;
 	expect(successor).not.toBeNull();
 	if (successor === null || successor === undefined) throw new Error("no successor");
-	expect(successor.acceptanceId).toBe("ACC-CQ03-RENEWAL-BUDGET-001");
+	expect(successor.acceptanceId).toBe(`ACC-CQ03-RENEWAL-BUDGET-${expectedToken}`);
 	expect(successor.subjectId).toBe(SUBJECT);
 	expect(successor.qualificationScope).toBe("synth.scope");
 	expect(successor.requestedScope).toBe("synth.scope");
@@ -651,10 +684,16 @@ function w3SettledSnapshot() {
 	const { runner } = w3Runner(fx.runnerReceipt);
 	const { deps, writes } = w3Deps({ snapshot: fx.snapshot, registrations: [fx.registration], runner });
 	executeSelectivePlan(planFor(fx.report, [fx.registration]), deps);
+	const receiptWrite = writes[0];
+	const indexWrite = writes[1];
+	if (receiptWrite === undefined || indexWrite === undefined) {
+		throw new Error("settled fixture expected a receipt and an index publication");
+	}
 	const candidateFiles: Record<string, string> = {
 		...fx.files,
-		[NEW_RECEIPT_PATH]: writes[0]?.contents as string,
-		[ACCEPTED_RECEIPT_INDEX_PATH]: writes[1]?.contents as string,
+		// the ACTUAL non-colliding successor destination, not a fixed filename
+		[receiptWrite.path]: receiptWrite.contents,
+		[ACCEPTED_RECEIPT_INDEX_PATH]: indexWrite.contents,
 	};
 	const snapshot = new W3Snapshot(candidateFiles, {
 		subjects: {
@@ -719,6 +758,353 @@ test("CQ03-C12 unrelated committed input change does not invalidate freshness", 
 	const plan = planFor(report, [fx.registration]);
 	expect(plan.entries.find((e) => e.subjectId === SUBJECT)?.selectionAction).toBe("REUSE");
 	expect(calls.length).toBe(0);
+});
+
+// ------------------------------------------------- CQ-03-C1 (W2) controls
+// SYNTHETIC fixtures over the REAL status/judge authority. These never touch
+// actual qualification history or a live subject.
+
+test("CQ03-C1-Q1 post-run subject/context mismatch refuses publication and conserves the raw run", () => {
+	const fx = w3Stale();
+	const { runner, calls } = w3Runner(fx.runnerReceipt);
+	const { deps, writes } = w3Deps({
+		snapshot: fx.snapshot,
+		registrations: [fx.registration],
+		runner,
+		// The gate completed, but the execution context no longer corresponds to
+		// the committed subject (F1).
+		postRunContextProbe: () => ({
+			ok: false,
+			reasons: [{ code: "POST_RUN_INPUT_DRIFT", detail: "synth/prod.ts" }],
+		}),
+	});
+	const result = executeSelectivePlan(planFor(fx.report, [fx.registration]), deps);
+	const o = result.outcomes[0];
+	expect(calls.length).toBe(1);
+	expect(o?.invoked).toBe(true);
+	expect(o?.acceptance).toBe("REFUSED");
+	expect(o?.candidateValidated).toBe(false);
+	expect(o?.candidateFilesPrepared).toBe(false);
+	expect(o?.published).toBe(false);
+	expect(o?.acceptanceStage).toBe("NONE");
+	expect(o?.successor).toBeNull();
+	expect(o?.acceptanceReasons.map((r) => r.code)).toContain("POST_RUN_CONTEXT_DRIFT");
+	expect(o?.acceptanceReasons.map((r) => r.code)).toContain("POST_RUN_INPUT_DRIFT");
+	// the raw run result is conserved verbatim
+	expect(o?.run?.exitStatus).toBe(0);
+	expect(o?.run?.receiptText).toBe(fx.runnerReceipt);
+	expect(o?.postRunConservation?.ok).toBe(false);
+	expect(writes.length).toBe(0);
+});
+
+test("CQ03-C1-Q2 exact-subject conservation qualifies only with a complete receipt and input correspondence", () => {
+	const fx = w3Stale();
+	const { runner } = w3Runner(fx.runnerReceipt);
+	let seenRecorded: Readonly<Record<string, string>> = {};
+	let seenPaths: readonly string[] = [];
+	const { deps, writes } = w3Deps({
+		snapshot: fx.snapshot,
+		registrations: [fx.registration],
+		runner,
+		postRunContextProbe: (recordedInputs, requiredPaths) => {
+			seenRecorded = recordedInputs;
+			seenPaths = requiredPaths;
+			return { ok: true, reasons: [] };
+		},
+	});
+	const result = executeSelectivePlan(planFor(fx.report, [fx.registration]), deps);
+	const o = result.outcomes[0];
+	expect(o?.acceptance).toBe("ACCEPTED");
+	expect(o?.candidateValidated).toBe(true);
+	expect(o?.candidateFilesPrepared).toBe(true);
+	expect(o?.published).toBe(true);
+	expect(o?.acceptanceStage).toBe("INDEX_PUBLISHED");
+	expect(o?.postRunConservation?.ok).toBe(true);
+	// the post-run probe observed THE registered required-input closure, with the
+	// receipt's recorded hashes corresponding to the committed subject
+	expect([...seenPaths].sort()).toEqual(w3RequiredInputs().map((r) => r.path).sort());
+	for (const p of seenPaths) {
+		expect(seenRecorded[p]).toBe(sha256Hex(fx.files[p] as string));
+	}
+	expect(writes.length).toBe(2);
+});
+
+test("CQ03-C1-Q3 distinct successor generations get distinct identities/paths and conserve prior evidence", () => {
+	const fx = w3StaleWithPriorAcceptance();
+	const receiptA = fx.runnerReceipt;
+	// Distinguishable evidence: one extra trailing space changes the receipt bytes.
+	const receiptB = receiptA.replace('"verdict":"PASS"', '"verdict":"PASS" ');
+	expect(receiptB).not.toBe(receiptA);
+
+	const runOnce = (receiptText: string) => {
+		const { runner } = w3Runner(receiptText);
+		const { deps, writes } = w3Deps({
+			snapshot: fx.snapshot,
+			registrations: [fx.registration],
+			runner,
+		});
+		const result = executeSelectivePlan(planFor(fx.report, [fx.registration]), deps);
+		return { result, writes };
+	};
+
+	const a = runOnce(receiptA);
+	const b = runOnce(receiptB);
+	const sa = a.result.outcomes[0]?.successor;
+	const sb = b.result.outcomes[0]?.successor;
+	expect(sa).not.toBeNull();
+	expect(sb).not.toBeNull();
+	expect(sa?.acceptanceId).not.toBe(sb?.acceptanceId);
+	expect(sa?.receiptPath).not.toBe(sb?.receiptPath);
+	expect(a.writes[0]?.path).not.toBe(b.writes[0]?.path);
+	// lineage is recorded and the superseded receipt is never written
+	expect(sa?.supersedesAcceptanceId).toBe(fx.priorEntry.acceptanceId);
+	expect(sb?.supersedesAcceptanceId).toBe(fx.priorEntry.acceptanceId);
+	expect(a.writes.some((w) => w.path === fx.priorEntry.receiptPath)).toBe(false);
+	expect(b.writes.some((w) => w.path === fx.priorEntry.receiptPath)).toBe(false);
+	// identical accepted evidence reuses the identical identity without churn
+	const a2 = runOnce(receiptA);
+	expect(a2.result.outcomes[0]?.successor?.acceptanceId).toBe(sa?.acceptanceId);
+	expect(a2.result.outcomes[0]?.successor?.receiptPath).toBe(sa?.receiptPath);
+});
+
+test("CQ03-C1-Q4 destination/index conflict and publication failure refuse without claiming success", () => {
+	const fx = w3StaleWithPriorAcceptance();
+	const token = successorEvidenceIdentity({
+		subjectId: SUBJECT,
+		commit: COMMIT,
+		tree: TREE,
+		receiptSha256: sha256Hex(fx.runnerReceipt),
+	});
+	const receiptPath = `${EVIDENCE_ROOT}/${token}.qualify-receipt.json`;
+
+	// (a) an uncommitted destination with DIFFERENT bytes is a conflict.
+	const { runner: conflictRunner } = w3Runner(fx.runnerReceipt);
+	const { deps: conflictDeps, writes: conflictWrites } = w3Deps({
+		snapshot: fx.snapshot,
+		registrations: [fx.registration],
+		runner: conflictRunner,
+		existingFiles: { [receiptPath]: "PRE-EXISTING-DIFFERENT-BYTES" },
+	});
+	const oc = executeSelectivePlan(planFor(fx.report, [fx.registration]), conflictDeps).outcomes[0];
+	expect(oc?.acceptance).toBe("REFUSED");
+	expect(oc?.published).toBe(false);
+	expect(oc?.candidateValidated).toBe(true);
+	expect(oc?.acceptanceStage).toBe("CANDIDATE_VALIDATED");
+	expect(oc?.acceptanceReasons.map((r) => r.code)).toContain("PUBLICATION_DESTINATION_CONFLICT");
+	expect(conflictWrites.length).toBe(0);
+
+	// (b) identical existing bytes are REUSED without rewriting the receipt.
+	const { runner: reuseRunner } = w3Runner(fx.runnerReceipt);
+	const { deps: reuseDeps, writes: reuseWrites } = w3Deps({
+		snapshot: fx.snapshot,
+		registrations: [fx.registration],
+		runner: reuseRunner,
+		existingFiles: { [receiptPath]: fx.runnerReceipt },
+	});
+	const reuseOutcome = executeSelectivePlan(planFor(fx.report, [fx.registration]), reuseDeps).outcomes[0];
+	expect(reuseOutcome?.acceptance).toBe("ACCEPTED");
+	expect(reuseWrites.length).toBe(1);
+	expect(reuseWrites[0]?.path).toBe(ACCEPTED_RECEIPT_INDEX_PATH);
+});
+
+// --------------------------------------------- CQ-03-C1 CLI-stage controls
+// The REAL CLI entrypoint with injected io; the fixture repo root is a
+// SYNTHETIC path and no byte is written anywhere on disk.
+
+const SYNTH_REPO_ROOT = "/tmp/cq03c1-synthetic-repo";
+const SYNTH_RECEIPT_DIR = `${SYNTH_REPO_ROOT}/${SELECTIVE_ACT_EVIDENCE_ROOT}/w3`;
+
+function cliIo(overrides: {
+	readonly snapshot: Snapshot;
+	readonly registrations?: readonly Registration[];
+	readonly runner?: ExecuteDeps["runner"];
+	readonly existingFiles?: Record<string, string>;
+	readonly indexCustodyProbe?: ExecuteDeps["indexCustodyProbe"];
+	readonly postRunContextProbe?: ExecuteDeps["postRunContextProbe"];
+}): { io: CliIo; writes: Array<{ path: string; contents: string }>; stage: () => string | null; stdout: () => string } {
+	const chunks: string[] = [];
+	const writes: Array<{ path: string; contents: string }> = [];
+	const io: CliIo = {
+		stdout: (s: string) => {
+			chunks.push(s);
+		},
+		repoRoot: SYNTH_REPO_ROOT,
+		snapshot: overrides.snapshot,
+		registrations: overrides.registrations,
+		runner:
+			overrides.runner ??
+			(() => ({
+				exitStatus: 0,
+				signal: null,
+				timedOut: false,
+				stdout: "",
+				stderr: "",
+				receiptText: null,
+			})),
+		clock: () => "2026-01-01T00:00:00.000Z",
+		driftProbe: () => ({ ok: true, reasons: [] }),
+		postRunContextProbe: overrides.postRunContextProbe ?? (() => ({ ok: true, reasons: [] })),
+		indexCustodyProbe: overrides.indexCustodyProbe ?? (() => ({ ok: true, reasons: [] })),
+		readFileIfExists: (p: string) => (overrides.existingFiles ?? {})[p] ?? null,
+		writeFile: (p: string, c: string) => {
+			writes.push({ path: p, contents: c });
+		},
+		environment: ENV_OK,
+	};
+	const stage = (): string | null => {
+		for (let i = chunks.length - 1; i >= 0; i -= 1) {
+			try {
+				const parsed = JSON.parse(chunks[i] as string) as { stage?: unknown };
+				if (typeof parsed.stage === "string") return parsed.stage;
+			} catch {
+				// not a JSON chunk
+			}
+		}
+		return null;
+	};
+	return { io, writes, stage, stdout: () => chunks.join("") };
+}
+
+test("CQ03-C1-Q5 real CLI blocked/unsupported request is a non-success exit with zero runs and writes", () => {
+	// (a) a selected subject that is not in the roster at all.
+	const fx = w3Stale();
+	const { runner: unusedRunner, calls } = w3Runner(fx.runnerReceipt);
+	const notInRoster = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration], runner: unusedRunner });
+	const code = runCli(
+		["--execute", "--select", "vtk-kernel.not-registered", "--receipt-dir", SYNTH_RECEIPT_DIR],
+		notInRoster.io,
+	);
+	expect(code).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(code).not.toBe(SELECTIVE_EXIT_OK);
+	expect(notInRoster.stage()).toBe("BLOCKED");
+	expect(calls.length).toBe(0);
+	expect(notInRoster.writes.length).toBe(0);
+
+	// (b) REAL roster: a gate TARGET subject is an unsupported route class.
+	const realSnapshot = new GitSnapshot(process.cwd(), "HEAD");
+	const realCli = cliIo({ snapshot: realSnapshot });
+	const realCode = runCli(
+		[
+			"--execute",
+			"--select",
+			"vtk-target.vtk-09-publication-fencing",
+			"--receipt-dir",
+			SYNTH_RECEIPT_DIR,
+			"--out",
+			"/dev/null",
+		],
+		realCli.io,
+	);
+	expect(realCode).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(realCli.stage()).toBe("BLOCKED");
+	expect(realCli.writes.length).toBe(0);
+
+	// (c) a receipt destination outside the ACT-owned evidence root is refused.
+	const outsideDir = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration] });
+	const outsideCode = runCli(
+		["--execute", "--select", SUBJECT, "--receipt-dir", `${SYNTH_REPO_ROOT}/tmp/elsewhere`],
+		outsideDir.io,
+	);
+	expect(outsideCode).toBe(SELECTIVE_EXIT_INVALID_ARGUMENTS);
+	expect(outsideDir.stage()).toBe("INVALID_ARGUMENTS");
+	expect(outsideDir.writes.length).toBe(0);
+	expect(calls.length).toBe(0);
+});
+
+test("CQ03-C1-Q6 multi-selection or excessive limit is rejected before invocation; read-only roster plan is retained", () => {
+	const fx = w3Stale();
+	const { runner: unusedRunner, calls } = w3Runner(fx.runnerReceipt);
+
+	// (a) multi-selection in execution mode is refused before any invocation.
+	const multi = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration], runner: unusedRunner });
+	const multiCode = runCli(
+		[
+			"--execute",
+			"--select",
+			`${SUBJECT},vtk-kernel.renewal-classification`,
+			"--receipt-dir",
+			SYNTH_RECEIPT_DIR,
+		],
+		multi.io,
+	);
+	expect(multiCode).toBe(SELECTIVE_EXIT_INVALID_ARGUMENTS);
+	expect(multi.stage()).toBe("INVALID_ARGUMENTS");
+	expect(calls.length).toBe(0);
+	expect(multi.writes.length).toBe(0);
+
+	// (b) an excessive execution limit is refused before any invocation.
+	const excessive = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration], runner: unusedRunner });
+	const excessiveCode = runCli(
+		[
+			"--execute",
+			"--select",
+			SUBJECT,
+			"--limit",
+			"3",
+			"--receipt-dir",
+			SYNTH_RECEIPT_DIR,
+		],
+		excessive.io,
+	);
+	expect(excessiveCode).toBe(SELECTIVE_EXIT_INVALID_ARGUMENTS);
+	expect(excessive.stage()).toBe("INVALID_ARGUMENTS");
+	expect(calls.length).toBe(0);
+	expect(excessive.writes.length).toBe(0);
+
+	// (c) the READ-ONLY multi-subject plan is still available (zero invocations).
+	const planOnly = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration], runner: unusedRunner });
+	const planCode = runCli(
+		["--select", `${SUBJECT},vtk-kernel.renewal-classification`],
+		planOnly.io,
+	);
+	expect(planCode).toBe(SELECTIVE_EXIT_OK);
+	expect(planOnly.stage()).toBe("PLAN_ONLY");
+	expect(calls.length).toBe(0);
+	expect(planOnly.writes.length).toBe(0);
+	expect(planOnly.stdout()).toContain("vtk-kernel.renewal-classification");
+});
+
+test("CQ03-C1-Q7 successful single-subject candidate path runs once and reports its exact stage", () => {
+	const fx = w3StaleWithPriorAcceptance();
+	const { runner, calls } = w3Runner(fx.runnerReceipt);
+	const cli = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration], runner });
+	const code = runCli(
+		["--execute", "--select", SUBJECT, "--receipt-dir", SYNTH_RECEIPT_DIR],
+		cli.io,
+	);
+	expect(code).toBe(SELECTIVE_EXIT_OK);
+	expect(cli.stage()).toBe("CANDIDATE_PREPARED");
+	expect(calls.length).toBe(1);
+	expect(calls[0]?.argv).toEqual(["--kernel", KERNEL_ID]);
+	// exactly one receipt (inside the confined evidence root) then the index
+	expect(cli.writes.length).toBe(2);
+	expect(cli.writes[0]?.path).toBe(
+		`${SELECTIVE_ACT_EVIDENCE_ROOT}/w3/${SUBJECT}.${successorEvidenceIdentity({
+			subjectId: SUBJECT,
+			commit: COMMIT,
+			tree: TREE,
+			receiptSha256: sha256Hex(fx.runnerReceipt),
+		})}.qualify-receipt.json`,
+	);
+	expect(cli.writes[0]?.contents).toBe(fx.runnerReceipt);
+	expect(cli.writes[1]?.path).toBe(ACCEPTED_RECEIPT_INDEX_PATH);
+	// the CLI never claims a committed acceptance or a CURRENT status
+	expect(cli.stdout()).toContain('"committedAcceptance": false');
+});
+
+test("CQ03-C1-Q8 CURRENT selection is REUSE with zero runner calls and no evidence or index change", () => {
+	const fx = w3Current();
+	expect(w3Subject(fx.report, SUBJECT).applicability.status).toBe("CURRENT");
+	const { runner, calls } = w3Runner("must-not-be-used");
+	const cli = cliIo({ snapshot: fx.snapshot, registrations: [fx.registration], runner });
+	const code = runCli(
+		["--execute", "--select", SUBJECT, "--receipt-dir", SYNTH_RECEIPT_DIR],
+		cli.io,
+	);
+	expect(code).toBe(SELECTIVE_EXIT_OK);
+	expect(cli.stage()).toBe("REUSE_CURRENT");
+	expect(calls.length).toBe(0);
+	expect(cli.writes.length).toBe(0);
 });
 
 

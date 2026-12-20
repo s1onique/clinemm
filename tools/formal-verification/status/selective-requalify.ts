@@ -20,7 +20,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import {
 	FixtureSnapshot,
 	GitSnapshot,
@@ -53,6 +53,40 @@ import {
 export const SELECTIVE_SCHEMA = "cq03-selective-requalification-v1";
 export const SELECTIVE_POLICY_VERSION = "cq03-selective-policy-v1";
 export const SELECTIVE_ACCEPTED_BY_ACT = "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION";
+
+/**
+ * F2 — the designated ACT-owned evidence root for successor receipts. Every
+ * successor receipt written by this CLI MUST live inside it.
+ */
+export const SELECTIVE_ACT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-VTK-CQ-03-C1-SELECTIVE-REQUALIFICATION-PUBLICATION-INTEGRITY";
+
+/**
+ * F3 — documented, machine-readable CLI exit codes.
+ *
+ *   0  OK: read-only plan produced (PLAN_ONLY), CURRENT reused (REUSE_CURRENT),
+ *      or a valid candidate receipt/index prepared in the working tree
+ *      (CANDIDATE_PREPARED — NOT a committed acceptance, NOT a CURRENT claim).
+ *   1  QUALIFICATION/PUBLICATION FAILURE: the run failed, the candidate was
+ *      invalid, the execution context drifted, or publication conflicted/failed.
+ *   2  INVALID ARGUMENTS: malformed request, unsupported batch/multi-selection,
+ *      excessive execution limit, unconfined receipt destination.
+ *   3  BLOCKED: the selected subject is unsupported, not ready, dependency
+ *      blocked, dry-run only or refused before any invocation. Zero invocations.
+ */
+export const SELECTIVE_EXIT_OK = 0;
+export const SELECTIVE_EXIT_QUALIFICATION_FAILURE = 1;
+export const SELECTIVE_EXIT_INVALID_ARGUMENTS = 2;
+export const SELECTIVE_EXIT_BLOCKED = 3;
+
+/** F3 — the exact stage a CLI invocation reached. */
+export type CliStage =
+	| "INVALID_ARGUMENTS"
+	| "PLAN_ONLY"
+	| "REUSE_CURRENT"
+	| "CANDIDATE_PREPARED"
+	| "BLOCKED"
+	| "FAILED";
 
 export type SelectionAction = "REUSE" | "RUN_CANDIDATE" | "DIAGNOSE" | "REPORT";
 
@@ -417,16 +451,34 @@ export interface SuccessorAcceptance {
 
 export type AcceptanceOutcome = "ACCEPTED" | "REFUSED" | "NOT_ATTEMPTED";
 
+/**
+ * F2 — the four publication levels are kept DISTINCT. A working-tree write is
+ * not a committed acceptance and never a CURRENT status: CURRENT is a separate
+ * re-evaluation of the COMMITTED snapshot by the incumbent status authority.
+ */
+export type AcceptanceStage =
+	| "NONE"
+	| "CANDIDATE_VALIDATED"
+	| "CANDIDATE_FILES_PREPARED"
+	| "INDEX_PUBLISHED";
+
 export interface SubjectRunOutcome {
 	readonly subjectId: string;
 	readonly invoked: boolean;
 	readonly invocation: QualificationInvocation | null;
 	readonly run: QualificationRunResult | null;
+	/** ACCEPTED only when the candidate was valid AND the index was published. */
 	readonly acceptance: AcceptanceOutcome;
 	readonly acceptanceReasons: readonly TypedReason[];
 	readonly successor: SuccessorAcceptance | null;
 	readonly candidateValidated: boolean;
+	/** Successor receipt bytes are in place at the ACT-owned destination. */
+	readonly candidateFilesPrepared: boolean;
+	/** Accepted-index published in the working tree — NOT a committed acceptance. */
 	readonly published: boolean;
+	readonly acceptanceStage: AcceptanceStage;
+	/** F1 — post-run conservation of the execution context observed pre-publication. */
+	readonly postRunConservation: DriftProbeResult | null;
 }
 
 export interface SelectiveReport {
@@ -446,10 +498,36 @@ export interface ExecuteDeps {
 	readonly registrations: readonly Registration[];
 	readonly runner: QualificationRunner;
 	readonly clock: () => string;
-	/** Deterministic receipt destination for the successor (ACT-owned evidence). */
-	readonly receiptPathFor: (subjectId: string) => string;
-	/** Clean-tree / exact-commit probe. Defaults to an always-ok fixture probe. */
+	/**
+	 * F2 — the designated ACT-owned evidence root. Successor receipt writes MUST
+	 * stay inside it; an unestablished or outside destination is refused before
+	 * any byte is written.
+	 */
+	readonly evidenceRoot: string;
+	/**
+	 * F2 — non-colliding receipt destination derived from the ACTUAL evidence
+	 * identity (`subjectId`, `evidenceToken`), never a fixed per-kernel filename.
+	 */
+	readonly receiptPathFor: (subjectId: string, evidenceToken: string) => string;
+	/** Pre-run clean-tree / exact-commit probe. Defaults to an always-ok probe. */
 	readonly driftProbe?: () => DriftProbeResult;
+	/**
+	 * F1 — post-run conservation probe. Runs AFTER the gate completed and BEFORE
+	 * acceptance becomes observable: it revalidates subject HEAD/tree, the
+	 * effective required-input closure against the receipt's recorded hashes and
+	 * the relevant execution context (clean tracked tree). Defaults to always-ok.
+	 */
+	readonly postRunContextProbe?: (
+		recordedInputs: Readonly<Record<string, string>>,
+		requiredPaths: readonly string[],
+	) => DriftProbeResult;
+	/**
+	 * F2 — incumbent accepted-index custody probe run immediately before
+	 * publication. A changed index identity is a conflict: nothing is published.
+	 */
+	readonly indexCustodyProbe?: () => DriftProbeResult;
+	/** Existing-destination reader for the no-clobber decision. Absent => nothing exists. */
+	readonly readFileIfExists?: (path: string) => string | null;
 	/** Writes an ACT-owned file (receipt, then index). Absent => no publication. */
 	readonly writeFile?: (path: string, contents: string) => void;
 }
@@ -457,19 +535,72 @@ export interface ExecuteDeps {
 const OK_DRIFT: DriftProbeResult = { ok: true, reasons: [] };
 
 /**
- * Deterministic successor acceptance id for a subject. One ACCEPTED entry per
- * subject/scope; the previous acceptance is superseded (lineage recorded, its
- * evidence file preserved byte-for-byte).
+ * F2 — successor evidence identity is derived from the ACTUAL evidence and the
+ * qualified execution subject (subject + commit + tree + receipt bytes), never
+ * from a per-kernel counter and never from a predicted commit SHA. Identical
+ * accepted evidence re-derives the identical identity (reuse without churn);
+ * two distinguishable successions derive distinguishable identities.
  */
-function successorAcceptanceId(subjectId: string): string {
+export function successorEvidenceIdentity(input: {
+	readonly subjectId: string;
+	readonly commit: string;
+	readonly tree: string;
+	readonly receiptSha256: string;
+}): string {
+	return sha256Hex(
+		`${input.subjectId}\n${input.commit}\n${input.tree}\n${input.receiptSha256}`,
+	).slice(0, 12);
+}
+
+function successorAcceptanceId(subjectId: string, evidenceToken: string): string {
 	const kernel = subjectId.startsWith("vtk-kernel.") ? subjectId.slice("vtk-kernel.".length) : subjectId;
-	return `ACC-CQ03-${kernel.toUpperCase().replace(/[^A-Z0-9]+/g, "-")}-001`;
+	return `ACC-CQ03-${kernel.toUpperCase().replace(/[^A-Z0-9]+/g, "-")}-${evidenceToken}`;
+}
+
+/**
+ * F2 — normalized relative path, or null when the path is absolute, escapes its
+ * root (`..`) or is empty. Used to confine successor evidence writes.
+ */
+function normalizeRelativePath(p: string): string | null {
+	if (p.length === 0) return null;
+	if (p.startsWith("/") || /^[A-Za-z]:[\\/]/.test(p)) return null;
+	const parts: string[] = [];
+	for (const seg of p.split("/")) {
+		if (seg === "" || seg === ".") continue;
+		if (seg === "..") return null;
+		parts.push(seg);
+	}
+	return parts.length === 0 ? null : parts.join("/");
+}
+
+/**
+ * F2 — the successor receipt destination must be a normalized path strictly
+ * INSIDE the designated ACT-owned evidence root. Anything else (absolute,
+ * escaping, unestablished root, the root itself) is a typed refusal.
+ */
+export function receiptDestinationReason(
+	receiptPath: string,
+	evidenceRoot: string,
+): TypedReason | null {
+	const root = normalizeRelativePath(evidenceRoot);
+	if (root === null) {
+		return { code: "PUBLICATION_EVIDENCE_ROOT_UNESTABLISHED", detail: evidenceRoot };
+	}
+	const dest = normalizeRelativePath(receiptPath);
+	if (dest === null) return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptPath };
+	if (dest === root) return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptPath };
+	if (!dest.startsWith(`${root}/`)) {
+		return { code: "PUBLICATION_DESTINATION_OUTSIDE_EVIDENCE_ROOT", detail: receiptPath };
+	}
+	return null;
 }
 
 interface CandidateInput {
 	readonly subjectId: string;
 	readonly receiptText: string;
 	readonly receiptPath: string;
+	/** F2 — evidence identity derived from the actual receipt/subject pairing. */
+	readonly evidenceToken: string;
 	readonly binding: GateKernelBinding;
 	readonly registration: Registration;
 	readonly snapshot: Snapshot;
@@ -529,7 +660,7 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 		}
 	}
 
-	const newId = successorAcceptanceId(input.subjectId);
+	const newId = successorAcceptanceId(input.subjectId, input.evidenceToken);
 	const superseded = priorEntries.find(
 		(e) => e.subjectId === input.subjectId && e.acceptanceState === "ACCEPTED",
 	);
@@ -580,11 +711,149 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 	return { validated: true, reasons: [], successor, indexText };
 }
 
+interface PublicationResult {
+	readonly receiptPrepared: boolean;
+	readonly indexPublished: boolean;
+	readonly stage: AcceptanceStage;
+	readonly reasons: readonly TypedReason[];
+}
+
+/** F2 — write ONE destination with no-clobber semantics. */
+function writeDestination(
+	path: string,
+	contents: string,
+	writeFile: (p: string, c: string) => void,
+	readExisting: (p: string) => string | null,
+	reasons: TypedReason[],
+): boolean {
+	const existing = readExisting(path);
+	if (existing !== null) {
+		// Identical accepted evidence is reused WITHOUT churn; different bytes at
+		// the same destination are a collision and are never overwritten.
+		if (existing === contents) return true;
+		reasons.push({ code: "PUBLICATION_DESTINATION_CONFLICT", detail: path });
+		return false;
+	}
+	try {
+		writeFile(path, contents);
+	} catch (error) {
+		reasons.push({
+			code: "PUBLICATION_WRITE_FAILED",
+			detail: `${path}:${(error as Error).message}`,
+		});
+		return false;
+	}
+	return true;
+}
+
 /**
- * Execute the bounded, serial selection. One attempt per selected subject, no
- * retry, no fallback. The runner result is kept SEPARATE from acceptance: only
- * a complete genuine successful run whose candidate pair the status authority
- * reports CURRENT is published (receipt first, then index).
+ * F2 — the smallest safe publication path: incumbent index custody is rechecked
+ * immediately before publication, the successor receipt is written with
+ * no-clobber semantics FIRST (so the index never points at absent evidence) and
+ * the index is published last. A failed or conflicting publication leaves the
+ * last valid acceptance intact and never claims success.
+ */
+function publishCandidate(input: {
+	readonly receiptPath: string;
+	readonly receiptText: string;
+	readonly indexText: string;
+	readonly deps: ExecuteDeps;
+}): PublicationResult {
+	const reasons: TypedReason[] = [];
+	const writeFile = input.deps.writeFile;
+	if (writeFile === undefined) {
+		return {
+			receiptPrepared: false,
+			indexPublished: false,
+			stage: "CANDIDATE_VALIDATED",
+			reasons: [{ code: "PUBLICATION_SINK_UNAVAILABLE", detail: input.receiptPath }],
+		};
+	}
+	const custody = (input.deps.indexCustodyProbe ?? (() => OK_DRIFT))();
+	if (!custody.ok) {
+		return {
+			receiptPrepared: false,
+			indexPublished: false,
+			stage: "CANDIDATE_VALIDATED",
+			reasons: [
+				{ code: "INDEX_CUSTODY_CHANGED", detail: ACCEPTED_RECEIPT_INDEX_PATH },
+				...custody.reasons,
+			],
+		};
+	}
+	const readExisting = input.deps.readFileIfExists ?? (() => null);
+	const receiptPrepared = writeDestination(
+		input.receiptPath,
+		input.receiptText,
+		writeFile,
+		readExisting,
+		reasons,
+	);
+	if (!receiptPrepared) {
+		return {
+			receiptPrepared: false,
+			indexPublished: false,
+			stage: "CANDIDATE_VALIDATED",
+			reasons,
+		};
+	}
+	try {
+		writeFile(ACCEPTED_RECEIPT_INDEX_PATH, input.indexText);
+	} catch (error) {
+		reasons.push({
+			code: "PUBLICATION_WRITE_FAILED",
+			detail: `${ACCEPTED_RECEIPT_INDEX_PATH}:${(error as Error).message}`,
+		});
+		return {
+			receiptPrepared: true,
+			indexPublished: false,
+			stage: "CANDIDATE_FILES_PREPARED",
+			reasons,
+		};
+	}
+	return { receiptPrepared: true, indexPublished: true, stage: "INDEX_PUBLISHED", reasons: [] };
+}
+
+/** F2 — refusal outcome carrying the raw run result and the exact stage reached. */
+function refusedOutcome(input: {
+	readonly subjectId: string;
+	readonly invocation: QualificationInvocation | null;
+	readonly run: QualificationRunResult | null;
+	readonly reasons: readonly TypedReason[];
+	readonly candidateValidated: boolean;
+	readonly successor: SuccessorAcceptance | null;
+	readonly stage: AcceptanceStage;
+	readonly receiptPrepared: boolean;
+	readonly postRunConservation: DriftProbeResult | null;
+}): SubjectRunOutcome {
+	return {
+		subjectId: input.subjectId,
+		invoked: input.run !== null,
+		invocation: input.invocation,
+		run: input.run,
+		acceptance: "REFUSED",
+		acceptanceReasons: input.reasons,
+		successor: input.successor,
+		candidateValidated: input.candidateValidated,
+		candidateFilesPrepared: input.receiptPrepared,
+		published: false,
+		acceptanceStage: input.stage,
+		postRunConservation: input.postRunConservation,
+	};
+}
+
+/**
+ * Execute the bounded, serial selection. ONE attempt per selected subject, no
+ * retry, no fallback. The runner result is kept SEPARATE from acceptance:
+ *
+ *   pre-run subject probe -> runner -> POST-RUN conservation probe ->
+ *   destination confinement -> candidate validation by the status authority ->
+ *   index custody recheck -> no-clobber receipt write -> index publication
+ *
+ * Only a complete genuine successful run whose candidate pair the status
+ * authority reports CURRENT AND whose execution context was conserved after the
+ * run AND whose evidence could be published without clobbering anything is
+ * ACCEPTED. Everything else is a typed refusal that conserves the raw result.
  */
 export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): SelectiveReport {
 	const startedAt = deps.clock();
@@ -614,7 +883,10 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 					: drift.reasons,
 				successor: null,
 				candidateValidated: false,
+				candidateFilesPrepared: false,
 				published: false,
+				acceptanceStage: "NONE",
+				postRunConservation: null,
 			});
 			continue;
 		}
@@ -632,33 +904,112 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 				reasons.push({ code: "RUNNER_NONZERO_EXIT", detail: String(run.exitStatus) });
 			}
 			if (run.receiptText === null) reasons.push({ code: "RUNNER_NO_RECEIPT_BYTES" });
-			outcomes.push({
-				subjectId: entry.subjectId,
-				invoked: true,
-				invocation,
-				run,
-				acceptance: "REFUSED",
-				acceptanceReasons: reasons,
-				successor: null,
-				candidateValidated: false,
-				published: false,
-			});
+			outcomes.push(
+				refusedOutcome({
+					subjectId: entry.subjectId,
+					invocation,
+					run,
+					reasons,
+					candidateValidated: false,
+					successor: null,
+					stage: "NONE",
+					receiptPrepared: false,
+					postRunConservation: null,
+				}),
+			);
 			continue;
 		}
 
-		const receiptPath = deps.receiptPathFor(entry.subjectId);
 		if (reg.binding.kind !== "gate-canonical-receipt-json") {
-			outcomes.push({
-				subjectId: entry.subjectId,
-				invoked: true,
-				invocation,
-				run,
-				acceptance: "REFUSED",
-				acceptanceReasons: [{ code: "UNSUPPORTED_ROUTE_UNKNOWN_BINDING", detail: entry.subjectId }],
-				successor: null,
-				candidateValidated: false,
-				published: false,
-			});
+			outcomes.push(
+				refusedOutcome({
+					subjectId: entry.subjectId,
+					invocation,
+					run,
+					reasons: [{ code: "UNSUPPORTED_ROUTE_UNKNOWN_BINDING", detail: entry.subjectId }],
+					candidateValidated: false,
+					successor: null,
+					stage: "NONE",
+					receiptPrepared: false,
+					postRunConservation: null,
+				}),
+			);
+			continue;
+		}
+
+		// F1 — the run is complete; the execution subject and its required-input
+		// closure must STILL correspond to the committed subject before anything
+		// observable is produced. Two endpoint probes do NOT establish continuous
+		// isolation: the custody assumption is a clean tracked tree at the
+		// committed HEAD/tree, measured before AND after the gate completed.
+		const commit = deps.snapshot.commit;
+		const tree = deps.snapshot.tree;
+		const receiptSha256 = sha256Hex(run.receiptText);
+		const evidenceToken =
+			commit === null || tree === null
+				? null
+				: successorEvidenceIdentity({
+						subjectId: entry.subjectId,
+						commit,
+						tree,
+						receiptSha256,
+					});
+		const bindingWithPath: GateKernelBinding = {
+			...reg.binding,
+			receiptPath:
+				evidenceToken === null
+					? reg.binding.receiptPath
+					: deps.receiptPathFor(entry.subjectId, evidenceToken),
+		};
+		const probeReceipt = parseGateKernelReceipt(run.receiptText, bindingWithPath);
+		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
+		const postRun = (deps.postRunContextProbe ?? (() => OK_DRIFT))(
+			probeReceipt.recordedInputs,
+			requiredPaths,
+		);
+		if (!postRun.ok || evidenceToken === null || commit === null || tree === null) {
+			const reasons: TypedReason[] = [
+				{ code: "POST_RUN_CONTEXT_DRIFT", detail: entry.subjectId },
+				...postRun.reasons,
+			];
+			if (evidenceToken === null || commit === null || tree === null) {
+				reasons.push({
+					code: "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+					detail: entry.subjectId,
+				});
+			}
+			outcomes.push(
+				refusedOutcome({
+					subjectId: entry.subjectId,
+					invocation,
+					run,
+					reasons,
+					candidateValidated: false,
+					successor: null,
+					stage: "NONE",
+					receiptPrepared: false,
+					postRunConservation: postRun,
+				}),
+			);
+			continue;
+		}
+
+		const receiptPath = deps.receiptPathFor(entry.subjectId, evidenceToken);
+		const destinationReason = receiptDestinationReason(receiptPath, deps.evidenceRoot);
+		if (destinationReason !== null) {
+			outcomes.push(
+				refusedOutcome({
+					subjectId: entry.subjectId,
+					invocation,
+					run,
+					reasons: [destinationReason],
+					candidateValidated: false,
+					successor: null,
+					stage: "NONE",
+					receiptPrepared: false,
+					postRunConservation: postRun,
+				}),
+			);
 			continue;
 		}
 
@@ -666,18 +1017,51 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			subjectId: entry.subjectId,
 			receiptText: run.receiptText,
 			receiptPath,
+			evidenceToken,
 			binding: reg.binding,
 			registration: reg,
 			snapshot: deps.snapshot,
 			registrations: deps.registrations,
 		});
 
-		let published = false;
-		if (candidate.validated && candidate.indexText !== null && deps.writeFile !== undefined) {
-			// Receipt FIRST so the index never points at absent/invalid evidence.
-			deps.writeFile(receiptPath, run.receiptText);
-			deps.writeFile(ACCEPTED_RECEIPT_INDEX_PATH, candidate.indexText);
-			published = true;
+		if (!candidate.validated || candidate.indexText === null) {
+			outcomes.push(
+				refusedOutcome({
+					subjectId: entry.subjectId,
+					invocation,
+					run,
+					reasons: candidate.reasons,
+					candidateValidated: false,
+					successor: null,
+					stage: "NONE",
+					receiptPrepared: false,
+					postRunConservation: postRun,
+				}),
+			);
+			continue;
+		}
+
+		const publication = publishCandidate({
+			receiptPath,
+			receiptText: run.receiptText,
+			indexText: candidate.indexText,
+			deps,
+		});
+		if (!publication.indexPublished) {
+			outcomes.push(
+				refusedOutcome({
+					subjectId: entry.subjectId,
+					invocation,
+					run,
+					reasons: publication.reasons,
+					candidateValidated: true,
+					successor: null,
+					stage: publication.stage,
+					receiptPrepared: publication.receiptPrepared,
+					postRunConservation: postRun,
+				}),
+			);
+			continue;
 		}
 
 		outcomes.push({
@@ -685,11 +1069,14 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			invoked: true,
 			invocation,
 			run,
-			acceptance: candidate.validated ? "ACCEPTED" : "REFUSED",
-			acceptanceReasons: candidate.reasons,
-			successor: candidate.validated ? candidate.successor : null,
-			candidateValidated: candidate.validated,
-			published,
+			acceptance: "ACCEPTED",
+			acceptanceReasons: [],
+			successor: candidate.successor,
+			candidateValidated: true,
+			candidateFilesPrepared: true,
+			published: true,
+			acceptanceStage: "INDEX_PUBLISHED",
+			postRunConservation: postRun,
 		});
 	}
 
@@ -850,6 +1237,91 @@ export function gitDriftProbe(repoRoot: string, expectedCommit: string, expected
 	return { ok: reasons.length === 0, reasons };
 }
 
+/**
+ * F1 — post-run conservation probe used by the real CLI. It revalidates, AFTER
+ * the gate completed and BEFORE acceptance becomes observable:
+ *
+ *  - the committed subject HEAD/tree still resolves to the expected identity and
+ *    the tracked worktree is clean (the pre-run probe is repeated, not trusted),
+ *  - every required input of the registration was RECORDED by the receipt,
+ *  - the receipt's recorded hash for each required input equals the blob stored
+ *    in the committed execution subject (so the gate measured THAT subject).
+ *
+ * The custody assumption (stated, not implied): a clean tracked worktree plus
+ * two endpoint observations bound the interval; they do NOT prove continuous
+ * isolation against an out-of-band mutator. Unobservable or changed inputs are
+ * refusals.
+ */
+export function gitContextConservationProbe(
+	repoRoot: string,
+	snapshot: Snapshot,
+	requiredPaths: readonly string[],
+	recordedInputs: Readonly<Record<string, string>>,
+): DriftProbeResult {
+	const expectedCommit = snapshot.commit;
+	const expectedTree = snapshot.tree;
+	if (expectedCommit === null || expectedTree === null) {
+		return { ok: false, reasons: [{ code: "EXECUTION_SUBJECT_UNRESOLVED" }] };
+	}
+	const drift = gitDriftProbe(repoRoot, expectedCommit, expectedTree);
+	const reasons: TypedReason[] = [...drift.reasons];
+	// Fresh git object reader: no cached reads from the pre-run observation.
+	const subject = new GitSnapshot(repoRoot, expectedCommit);
+	for (const p of requiredPaths) {
+		const recorded = recordedInputs[p];
+		if (recorded === undefined) {
+			reasons.push({ code: "POST_RUN_INPUT_CLOSURE_UNRECORDED", detail: p });
+			continue;
+		}
+		const entry = subject.read(p);
+		if (entry.objectType !== "blob" || entry.sha256 === null) {
+			reasons.push({ code: "POST_RUN_INPUT_UNOBSERVABLE", detail: p });
+			continue;
+		}
+		if (entry.sha256 !== recorded) {
+			reasons.push({ code: "POST_RUN_INPUT_DRIFT", detail: p });
+		}
+	}
+	return { ok: reasons.length === 0, reasons };
+}
+
+/**
+ * F2 — incumbent accepted-index custody probe: immediately before publication
+ * the live index bytes must equal the index the candidate was validated against
+ * (the evaluated snapshot). A divergent, missing or newly created index is a
+ * conflict and nothing is published.
+ */
+export function gitAcceptedIndexCustodyProbe(repoRoot: string, snapshot: Snapshot): DriftProbeResult {
+	const expected = snapshot.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	const abs = resolve(repoRoot, ACCEPTED_RECEIPT_INDEX_PATH);
+	let live: string | null = null;
+	try {
+		if (existsSync(abs)) live = readFileSync(abs, "utf8");
+	} catch {
+		live = null;
+	}
+	if (expected === null && live === null) return { ok: true, reasons: [] };
+	if (expected === null || live === null || live !== expected) {
+		return {
+			ok: false,
+			reasons: [{ code: "INDEX_CUSTODY_CHANGED", detail: ACCEPTED_RECEIPT_INDEX_PATH }],
+		};
+	}
+	return { ok: true, reasons: [] };
+}
+
+/**
+ * F3/F4 — the execution receipt directory must resolve INSIDE the designated
+ * ACT-owned evidence root. Returns the typed reason, or null when confined.
+ */
+export function evidenceDirectoryReason(repoRoot: string, receiptDir: string): TypedReason | null {
+	const rel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+	if (rel.length === 0) {
+		return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptDir };
+	}
+	return receiptDestinationReason(`${rel}/receipt.json`, SELECTIVE_ACT_EVIDENCE_ROOT);
+}
+
 export interface SpawnRunnerOptions {
 	readonly repoRoot: string;
 	readonly timeoutMs?: number;
@@ -929,6 +1401,9 @@ export interface CliIo {
 	readonly runner?: QualificationRunner;
 	readonly clock?: () => string;
 	readonly driftProbe?: () => DriftProbeResult;
+	readonly postRunContextProbe?: ExecuteDeps["postRunContextProbe"];
+	readonly indexCustodyProbe?: ExecuteDeps["indexCustodyProbe"];
+	readonly readFileIfExists?: ExecuteDeps["readFileIfExists"];
 	readonly writeFile?: (path: string, contents: string) => void;
 	readonly environment?: EnvironmentPreflight;
 }
@@ -974,6 +1449,18 @@ function parseCliArgs(argv: readonly string[]): ParsedArgs {
 	if (out.execute && out.selected.length === 0) {
 		return { ...out, error: "--execute requires an explicit --select <subjectId>; an empty selection is not success" };
 	}
+	if (out.execute && out.selected.length > 1) {
+		return {
+			...out,
+			error: `--execute supports EXACTLY ONE selected subject; batch execution is NOT supported (got ${out.selected.length}: ${out.selected.join(",")}). Run the read-only plan (without --execute) to inspect the whole roster.`,
+		};
+	}
+	if (out.execute && out.limit !== 1) {
+		return {
+			...out,
+			error: `--execute only permits --limit 1; batch execution is NOT supported (got ${out.limit})`,
+		};
+	}
 	if (out.execute && out.receiptDir === null) {
 		return { ...out, error: "--execute requires --receipt-dir <act-owned-evidence-dir> for successor receipts" };
 	}
@@ -991,16 +1478,20 @@ function parseCliArgs(argv: readonly string[]): ParsedArgs {
  */
 export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	const write = io.stdout ?? ((s: string) => process.stdout.write(s));
+	const emit = (stage: CliStage, payload: Record<string, unknown>): void => {
+		write(`${JSON.stringify({ stage, ...payload }, null, 2)}\n`);
+	};
+
 	const parsed = parseCliArgs(argv);
 	if (parsed.error !== null) {
-		write(`error: ${parsed.error}\n`);
-		return 2;
+		emit("INVALID_ARGUMENTS", { error: parsed.error });
+		return SELECTIVE_EXIT_INVALID_ARGUMENTS;
 	}
 	const repoRoot = io.repoRoot ?? process.cwd();
 	const snapshot = io.snapshot ?? new GitSnapshot(repoRoot, parsed.ref);
 	if (snapshot.commit === null) {
-		write(`error: cannot resolve ref ${JSON.stringify(parsed.ref)} to a commit\n`);
-		return 2;
+		emit("INVALID_ARGUMENTS", { error: `cannot resolve ref ${JSON.stringify(parsed.ref)} to a commit` });
+		return SELECTIVE_EXIT_INVALID_ARGUMENTS;
 	}
 	const registrations = io.registrations ?? buildRegistrations();
 	const report = evaluateStatus(snapshot, {
@@ -1021,33 +1512,135 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	if (parsed.human) write(`${formatPlanHuman(plan)}\n`);
 	else write(planJson);
 
-	if (!parsed.execute) return 0;
+	if (!parsed.execute) {
+		// A read-only plan reports ONLY that a plan was produced. It never implies
+		// a successful qualification or a CURRENT subject.
+		emit("PLAN_ONLY", {
+			executed: false,
+			invocations: 0,
+			note: "read-only plan; nothing was qualified and no subject status changed",
+		});
+		return SELECTIVE_EXIT_OK;
+	}
 
 	const receiptDir = parsed.receiptDir as string;
+	const dirReason = evidenceDirectoryReason(repoRoot, receiptDir);
+	if (dirReason !== null) {
+		emit("INVALID_ARGUMENTS", { reason: dirReason, receiptDir, evidenceRoot: SELECTIVE_ACT_EVIDENCE_ROOT });
+		return SELECTIVE_EXIT_INVALID_ARGUMENTS;
+	}
+	const selectedId = parsed.selected[0] as string;
+	const selectedEntry = plan.entries.find((e) => e.subjectId === selectedId) ?? null;
+
+	// CURRENT reuse: zero invocations, zero writes, success for THIS stage only.
+	if (selectedEntry !== null && selectedEntry.selectionAction === "REUSE") {
+		emit("REUSE_CURRENT", {
+			executed: false,
+			subjectId: selectedId,
+			invocations: 0,
+			changes: 0,
+			note: "selected subject is CURRENT and was reused without any invocation or evidence churn",
+		});
+		return SELECTIVE_EXIT_OK;
+	}
+	if (selectedEntry === null || !selectedEntry.willExecute) {
+		emit("BLOCKED", {
+			executed: false,
+			subjectId: selectedId,
+			invocations: 0,
+			reasons: selectedEntry === null
+				? [{ code: "SELECTED_SUBJECT_NOT_IN_ROSTER", detail: selectedId }]
+				: selectedEntry.reasons,
+		});
+		return SELECTIVE_EXIT_BLOCKED;
+	}
+
 	const runner = io.runner ?? spawnQualificationRunner({ repoRoot });
-	const receiptPathFor = (subjectId: string): string => `${receiptDir}/${subjectId}.qualify-receipt.json`;
+	// Repo-relative destination INSIDE the confined ACT-owned evidence root; a
+	// non-colliding filename derived from the actual evidence identity.
+	const receiptDirRel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+	const receiptPathFor = (subjectId: string, evidenceToken: string): string =>
+		`${receiptDirRel}/${subjectId}.${evidenceToken}.qualify-receipt.json`;
 	const driftProbe =
 		io.driftProbe ?? (() => gitDriftProbe(repoRoot, snapshot.commit as string, snapshot.tree ?? ""));
+	const postRunContextProbe =
+		io.postRunContextProbe ??
+		((recordedInputs, requiredPaths) =>
+			gitContextConservationProbe(repoRoot, snapshot, requiredPaths, recordedInputs));
+	const indexCustodyProbe =
+		io.indexCustodyProbe ?? (() => gitAcceptedIndexCustodyProbe(repoRoot, snapshot));
+	const readFileIfExists =
+		io.readFileIfExists ??
+		((p: string): string | null => {
+			const abs = resolve(repoRoot, p);
+			try {
+				return existsSync(abs) ? readFileSync(abs, "utf8") : null;
+			} catch {
+				return null;
+			}
+		});
 	const writeFile =
 		io.writeFile ??
 		((p: string, c: string) => {
-			mkdirSync(dirname(p), { recursive: true });
-			writeFileSync(p, c, "utf8");
+			const abs = resolve(repoRoot, p);
+			mkdirSync(dirname(abs), { recursive: true });
+			writeFileSync(abs, c, "utf8");
 		});
 	const result = executeSelectivePlan(plan, {
 		snapshot,
 		registrations,
 		runner,
 		clock: io.clock ?? (() => new Date().toISOString()),
+		evidenceRoot: SELECTIVE_ACT_EVIDENCE_ROOT,
 		receiptPathFor,
 		driftProbe,
+		postRunContextProbe,
+		indexCustodyProbe,
+		readFileIfExists,
 		writeFile,
 	});
 	write(`${JSON.stringify(result, null, 2)}\n`);
-	const plannedRuns = plan.entries.filter((e) => e.willExecute).length;
-	if (plannedRuns === 0) return 0;
-	const accepted = result.outcomes.some((o) => o.acceptance === "ACCEPTED");
-	return accepted ? 0 : 1;
+
+	const outcome = result.outcomes.find((o) => o.subjectId === selectedId) ?? null;
+	if (outcome === null) {
+		emit("BLOCKED", {
+			executed: false,
+			subjectId: selectedId,
+			invocations: result.invocationCount,
+			reasons: [{ code: "SELECTED_SUBJECT_NOT_IN_ROSTER", detail: selectedId }],
+		});
+		return SELECTIVE_EXIT_BLOCKED;
+	}
+	if (outcome.acceptance === "ACCEPTED" && outcome.published) {
+		emit("CANDIDATE_PREPARED", {
+			executed: true,
+			subjectId: selectedId,
+			invocations: result.invocationCount,
+			acceptanceId: outcome.successor?.acceptanceId ?? null,
+			receiptPath: outcome.successor?.receiptPath ?? null,
+			committedAcceptance: false,
+			note: "candidate receipt and accepted index prepared in the working tree; CURRENT requires a re-evaluation of the COMMITTED snapshot",
+		});
+		return SELECTIVE_EXIT_OK;
+	}
+	if (!outcome.invoked) {
+		emit("BLOCKED", {
+			executed: false,
+			subjectId: selectedId,
+			invocations: result.invocationCount,
+			reasons: outcome.acceptanceReasons,
+		});
+		return SELECTIVE_EXIT_BLOCKED;
+	}
+	emit("FAILED", {
+		executed: true,
+		subjectId: selectedId,
+		invocations: result.invocationCount,
+		acceptance: outcome.acceptance,
+		acceptanceStage: outcome.acceptanceStage,
+		reasons: outcome.acceptanceReasons,
+	});
+	return SELECTIVE_EXIT_QUALIFICATION_FAILURE;
 }
 
 if (typeof import.meta !== "undefined" && (import.meta as { main?: boolean }).main === true) {
