@@ -1,0 +1,33 @@
+CQ-02 qualification freshness status (cq02c1-freshness-status-v2) policy=cq02c1-status-policy-v1
+evaluated commit=41317d9cd5d1212c1ab73fdb34e106ee43e76123 tree=f8297926d9e4921a5b5410f054fae4879e8fe0ee
+
+SUBJECT | historical | freshness/completeness | readiness | applicability | action
+vtk-kernel.renewal-budget | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-kernel.renewal-classification | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-kernel.renewal-decision | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-kernel.editor-auto-approval | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-kernel.multi-target-aggregation | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-kernel.local-receipt-gate | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-kernel.local-observed-subject | QUALIFIED | INCOMPLETE/LEGACY_PARTIAL | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk-target.vtk-rid-recovery-attribution | QUALIFIED | CHANGED/LEGACY_PARTIAL | REGISTERED | STALE | REGISTERED_REQUALIFICATION_CANDIDATE
+vtk-target.vtk-toca-terminal-authority | QUALIFIED | CHANGED/LEGACY_PARTIAL | REGISTERED | STALE | REGISTERED_REQUALIFICATION_CANDIDATE
+vtk-target.toca.committed-handoff-settlement | QUALIFIED | CHANGED/LEGACY_PARTIAL | REGISTERED | STALE | REGISTERED_REQUALIFICATION_CANDIDATE
+vtk-target.vtk-08-completion-admission | QUALIFIED | CHANGED/LEGACY_PARTIAL | REGISTERED | STALE | REGISTERED_REQUALIFICATION_CANDIDATE
+vtk-target.vtk-09-publication-fencing | QUALIFIED | CHANGED/LEGACY_PARTIAL | REGISTERED | STALE | REGISTERED_REQUALIFICATION_CANDIDATE
+vtk-target.vtk-aa-01-auto-approval-authority | QUALIFIED | CHANGED/LEGACY_PARTIAL | REGISTERED | STALE | REGISTERED_REQUALIFICATION_CANDIDATE
+vtk10.elm-obligation-eligibility | QUALIFIED | INCOMPLETE/NONE | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+vtk05.background-delivery-authority | NOT_QUALIFIED | INCOMPLETE/NONE | UNKNOWN | NOT_QUALIFIED | REPORT_ONLY
+vtk01.feasibility-closure | PARTIAL | INCOMPLETE/NONE | UNKNOWN | UNKNOWN | RECON_OR_CONTRACT_REVIEW
+vtk-family.cfp | UNKNOWN | INCOMPLETE/NONE | UNKNOWN | UNKNOWN | RECON_OR_CONTRACT_REVIEW
+vtk-family.ca-token-accounting | UNKNOWN | INCOMPLETE/NONE | UNKNOWN | UNKNOWN | RECON_OR_CONTRACT_REVIEW
+vtk-family.bwa-structured-join | PARTIAL | INCOMPLETE/NONE | UNKNOWN | UNKNOWN | RECON_OR_CONTRACT_REVIEW
+vtk-family.vcc04a-reclamation-kernel | UNKNOWN | INCOMPLETE/NONE | UNKNOWN | UNKNOWN | RECON_OR_CONTRACT_REVIEW
+vtk-family.vcc04b-completion-intent-lifecycle | UNKNOWN | INCOMPLETE/NONE | UNKNOWN | UNKNOWN | RECON_OR_CONTRACT_REVIEW
+
+subjects=21 inspectedInputs=124 elapsedMs=1909
+historical Q/P/NQ/U=14/2/1/4
+freshness M/C/I=0/6/15
+readiness REG/BLK/UNK=14/0/7
+applicability C/S/U/NQ=0/6/14/1
+binding complete/legacy/none=0/13/8
+reconciliation census=21 current=21 added=0 removed=0
