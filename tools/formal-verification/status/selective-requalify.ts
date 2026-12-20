@@ -73,14 +73,24 @@ export const SELECTIVE_ACT_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-VTK-CQ-03-C1-SELECTIVE-REQUALIFICATION-PUBLICATION-INTEGRITY";
 
 /**
+ * ACT-CLINEMM-VTK-CQ-05-C6 — the C6 ACT-owned evidence root, admitted as a
+ * third confined destination so the genuine source-drift-rebinding campaign
+ * writes its receipts/raw phase evidence into its OWN newly created ACT root
+ * (historical, sealed roots are never written).
+ */
+export const SELECTIVE_CQ05_C6_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C6-SOURCE-DRIFT-REBINDING-AND-GENUINE-REQUALIFICATION";
+
+/**
  * ACT-CLINEMM-VTK-CQ-05-C1 — successor receipts may also be confined to the
- * canonical-artifact ACT evidence root. Both roots are ACT-owned and sealed
+ * canonical-artifact ACT evidence root. All roots are ACT-owned and sealed
  * historical roots are never written; the canonical route writes only under the
- * CQ-05-C1 root.
+ * CQ-05-C1 root, and the C6 campaign only under the C6 root.
  */
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
+	SELECTIVE_CQ05_C6_EVIDENCE_ROOT,
 ] as const;
 
 /**
