@@ -1,0 +1,33 @@
+(node:44941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:44964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts [ src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts ]
+Error: Cannot find package 'bun:test' imported from /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts
+ ❯ src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts:14:1
+     12|  * execution — no control here is a real execution PASS.
+     13|  */
+     14| import { describe, expect, it } from "bun:test"
+       | ^
+     15| import {
+     16|  LQA01C1_EXPECTED_LOCATION,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:27:00
+   Duration  2.69s (transform 1.77s, setup 2.57s, import 0ms, tests 0ms, environment 0ms)
+
+EXIT=1

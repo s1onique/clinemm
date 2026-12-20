@@ -1,0 +1,185 @@
+(node:44942) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:44966) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44967) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts > F68 — explicit trusted consumer context > EXPLICIT_INSTALLED_CONSUMER admits the same source-free artifact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts > F68 — explicit trusted consumer context > GENUINE_SOURCE_FREE_STAGED_ARTIFACT admits and preserves executable assurance
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts (8 tests) 23ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > an APPLICABLE trusted PASSING result moves the authority to satisfied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F01 — a previously granted qualification does NOT survive a subject mutation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-producer01.eqi03.test.ts (3 tests | 1 failed) 414ms
+     × the CORRECT implementation produces a PASSING, condition-bound observation 211ms
+     ✓ the DELIBERATELY INCORRECT implementation produces a FAILING observation 200ms
+     ✓ an UNREADABLE subject produces an UNAVAILABLE observation, never a pass 2ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > a FABRICATED model-facing receipt grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02 — a restored persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > evidence for ANOTHER task or ANOTHER predicate grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02b — a FABRICATED structurally valid persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02b — a FABRICATED structurally valid persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > STALE evidence is invalidated when the subject changes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F03b — an unauthorized oracle rewrite yields FRESH, APPLICABLE evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F04 — an UNRELATED workspace does NOT qualify through the package-root fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts (6 tests | 2 failed) 544ms
+     × F01 — a previously granted qualification does NOT survive a subject mutation 246ms
+     × F02 — a restored persisted pass grants NO current qualification credit 223ms
+     ✓ F02b — a FABRICATED structurally valid persisted pass grants NO current qualification credit 31ms
+     ✓ F03 — the predicate definition does NOT bind the oracle bytes 1ms
+     ✓ F03b — an unauthorized oracle rewrite yields FRESH, APPLICABLE evidence 25ms
+     ✓ F04 — an UNRELATED workspace does NOT qualify through the package-root fallback 17ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > a LEGACY task is NOT made qualification-required by an observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts (5 tests | 3 failed) 939ms
+     × an APPLICABLE trusted PASSING result moves the authority to satisfied 244ms
+     ✓ a FABRICATED model-facing receipt grants NO credit 31ms
+     × evidence for ANOTHER task or ANOTHER predicate grants NO credit 214ms
+     × STALE evidence is invalidated when the subject changes 228ms
+     ✓ a LEGACY task is NOT made qualification-required by an observation 222ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F01 — a previously granted qualification does NOT survive a subject mutation
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts:286:30
+    284|    workspaceRoot: workspace,
+    285|   })
+    286|   expect(acceptedA.accepted).toBe(true)
+       |                              ^
+    287|   expect(qualificationStatus(binding.coordinator)).toBe("satisfied")
+    288|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02 — a restored persisted pass grants NO current qualification credit
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts:334:29
+    332|    workspaceRoot: workspace,
+    333|   })
+    334|   expect(accepted.accepted).toBe(true)
+       |                             ^
+    335|   expect(qualificationStatus(binding.coordinator)).toBe("satisfied")
+    336|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > an APPLICABLE trusted PASSING result moves the authority to satisfied
+AssertionError: expected 'fail' to be 'pass' // Object.is equality
+
+Expected: "pass"
+Received: "fail"
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts:171:28
+    169|   // THE AUTHORIZED PREDICATE GENUINELY PASSES through the real seam.
+    170|   const evidence = await runPredicate(workspace, sessionId)
+    171|   expect(evidence.outcome).toBe("pass")
+       |                            ^
+    172|
+    173|   // THE CONSUMER ACCEPTS IT.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > evidence for ANOTHER task or ANOTHER predicate grants NO credit
+AssertionError: expected 'fail' to be 'pass' // Object.is equality
+
+Expected: "pass"
+Received: "fail"
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts:256:28
+    254|
+    255|   const evidence = await runPredicate(workspace, sessionId)
+    256|   expect(evidence.outcome).toBe("pass")
+       |                            ^
+    257|   const predicate = admitAuthorizedExecutablePredicate(sessionId, TWL_…
+    258|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > STALE evidence is invalidated when the subject changes
+AssertionError: expected 'fail' to be 'pass' // Object.is equality
+
+Expected: "pass"
+Received: "fail"
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts:311:28
+    309|   // THE PREDICATE PASSES against subject A.
+    310|   const evidence = await runPredicate(workspace, sessionId)
+    311|   expect(evidence.outcome).toBe("pass")
+       |                            ^
+    312|   const predicate = admitAuthorizedExecutablePredicate(sessionId, TWL_…
+    313|   const accepted = await consumeExecutableQualificationEvidence({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.executable-qualification-producer01.eqi03.test.ts > W2 — THE TRUSTED EXECUTABLE PRODUCER > the CORRECT implementation produces a PASSING, condition-bound observation
+AssertionError: expected 'fail' to be 'pass' // Object.is equality
+
+Expected: "pass"
+Received: "fail"
+
+ ❯ src/sdk/__tests__/task-work-ledger.executable-qualification-producer01.eqi03.test.ts:191:28
+    189|
+    190|   // THE HOST-OBSERVED RESULT IS A PASS.
+    191|   expect(evidence.outcome).toBe("pass")
+       |                            ^
+    192|   expect(evidence.exitCode).toBe(0)
+    193|   expect(evidence.terminalState).toBe("exited")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  6 failed | 16 passed (22)
+   Start at  16:27:00
+   Duration  4.02s (transform 7.82s, setup 10.34s, import 939ms, tests 1.92s, environment 0ms)
+
+EXIT=1

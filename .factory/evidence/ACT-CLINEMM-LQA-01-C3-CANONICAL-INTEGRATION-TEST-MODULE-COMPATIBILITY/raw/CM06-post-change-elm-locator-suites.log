@@ -1,0 +1,138 @@
+(node:44324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:44350) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44354) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44353) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44355) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/completion-continuation-control-elm-loader-discriminator.ccld01.test.ts > ACT-CLINEMM-ELMIZE-P1-COMPLETION-CONTINUATION-CONTROL-AUTHORITY02 C27/C11 loader > GREEN: source-tree fallback path resolves and evaluation succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/completion-continuation-control-elm-loader-discriminator.ccld01.test.ts > ACT-CLINEMM-ELMIZE-P1-COMPLETION-CONTINUATION-CONTROL-AUTHORITY02 C27/C11 loader > GREEN: loadCompiledElmKernel returns a kernel after successful evaluation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/completion-continuation-control-elm-loader-discriminator.ccld01.test.ts > ACT-CLINEMM-ELMIZE-P1-COMPLETION-CONTINUATION-CONTROL-AUTHORITY02 C27/C11 loader > GREEN: resetElmKernelForTests clears the cached state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-header-elm-loader-discriminator.test.ts (9 tests) 11ms
+ ✓ src/sdk/__tests__/completion-continuation-control-elm-loader-discriminator.ccld01.test.ts (7 tests) 6ms
+stderr | src/sdk/__tests__/background-notify-authority-elm-correspondence.bnaec01.test.ts > BNAEC01: TS↔Elm correspondence (BackgroundNotifyAuthority) > BNA-01: marker absent -> NoMarker
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts > BNACUT04-C7: production cutover > C7-01: drained → wake delivered
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/completion-continuation-control-elm-correspondence.cccec01.test.ts > ACT-CLINEMM-ELMIZE-P1-COMPLETION-CONTINUATION-CONTROL-AUTHORITY02 C14 differential correspondence > CTRL-01 HELD + observation + retry -> ObserveThenRetry (both)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-header-elm-orchestration-authority01.test.ts > TaskHeader orchestration: Elm authority contract > ELM-AUTH: R1: compacting legacy beats canonical shadow
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/background-notify-authority-elm-correspondence.bnaec01.test.ts (19 tests) 9ms
+ ✓ src/sdk/__tests__/completion-continuation-control-elm-correspondence.cccec01.test.ts (9 tests) 17ms
+ ❯ src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts (23 tests | 1 failed) 21ms
+     ✓ C7-01: drained → wake delivered 7ms
+     ✓ C7-02: held (other markers outstanding) — no wake delivered 0ms
+     ✓ C7-03: containment_no_wake 0ms
+     ✓ C7-04: owner_mismatch preserves the marker 2ms
+     ✓ C7-05: no_marker (marker absent) 0ms
+     ✓ C6-01: production path matches the audit path for drained 0ms
+     ✓ C6-02: an overridden TS policy stub changes the decision 0ms
+     ✓ C6-03: held-then-drained via the production path 0ms
+     ✓ SEQ-1: two outstanding notify jobs → exactly-once grouped wake 2ms
+     ✓ SEQ-2: reverse completion order → same obligation conservation 0ms
+     ✓ SEQ-3: owner switch → no cross-owner delivery 0ms
+     ✓ SEQ-4: duplicate terminal event → no duplicate wake 0ms
+     ✓ SEQ-5: owner_mismatch preserves the marker (cancellation provenance) 0ms
+     × SEQ-6: containment failure → no inappropriate wake 3ms
+     ✓ SEQ-7: kernel offline (stubbed) → obligation preserved via no_marker classification 0ms
+     ✓ SEQ-8: owner switch after snapshot but before decision → decision uses snapshot owner 0ms
+     ✓ SEQ-9: dispose while Elm decision is pending → no late effects committed 2ms
+     ✓ C4-01: exitCode undefined is encoded as -1 (Absent) → drained 0ms
+     ✓ C4-02: empty jobId → no_marker (fail-closed) 0ms
+     ✓ C4-03: exitCode=-1 is the Absent sentinel 1ms
+     ✓ C3-01: kernel_offline (no_marker classification, no duplicate effect) 0ms
+     ✓ C3-02: decode_error → no_marker classification, no wake 0ms
+     ✓ C3-03: response_timeout → no_marker classification, no wake 0ms
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P1 DETERMINISM: the same committed model always yields the same view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-header-elm-orchestration-authority01.test.ts (78 tests) 130ms
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P2 INPUT IMMUTABILITY: the projection never mutates the model it reads
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P3 SCOPE CONSERVATION: the obligation buckets partition the ledger
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P4 SETTLEMENT BOUNDS: a withdrawal is terminal but never a settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P5 DECOMPOSITION: a decomposed parent stays outstanding and its children count separately
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P6 QUANTUM ORTHOGONALITY: a charged round moves the quantum and nothing else
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P7 REVISION COHERENCE: the view reports the committed revision and never advances one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P8 RESTORATION: a reopened ledger conserves its engineering accounting
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P8 RESTORATION: a reopened ledger conserves its engineering accounting
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P9 TASK ISOLATION: two sessions never share a view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P9 TASK ISOLATION: two sessions never share a view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P10 SWEEP: a deterministic random transition sequence keeps every invariant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/task-work-ledger/progress-projection.test.ts (10 tests) 409ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts > BNACUT04-C8: adversarial sequences > SEQ-6: containment failure → no inappropriate wake
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts:394:49
+    392|   expect(decision.kind).toBe("containment_no_wake")
+    393|   expect(h.enqueuedPrompts).toHaveLength(0)
+    394|   expect(h.coordinator.diagnosticMarkerCount()).toBe(0)
+       |                                                 ^
+    395|  })
+    396|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 154 passed (155)
+   Start at  16:26:52
+   Duration  3.41s (transform 13.30s, setup 18.54s, import 1000ms, tests 604ms, environment 0ms)
+
+EXIT=1

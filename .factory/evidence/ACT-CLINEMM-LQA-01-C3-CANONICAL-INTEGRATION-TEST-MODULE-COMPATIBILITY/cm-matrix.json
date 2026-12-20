@@ -1,0 +1,75 @@
+{
+	"contract": "lqa01c3.cm-matrix.v1",
+	"act_id": "ACT-CLINEMM-LQA-01-C3",
+	"entry_head": "3d80e6c65d7daeb39ef37216a4e8b08ad52afc78",
+	"entry_tree": "bbc804aacff1e5566731acb11530c2ca93dfdf6f",
+	"subject_head": "8f50b9a09199652c6afdb4fc6f45da73b9344e16",
+	"subject_tree": "5ee071c325d9f0a89f75f82bcee07e1c4d4b12b2",
+	"toolchain": { "node": "v26.0.0", "bun": "1.3.14", "tsc": "5.9.3" },
+	"controls": [
+		{
+			"id": "CM01",
+			"control": "Current canonical baseline",
+			"result": "REPRODUCED",
+			"classification": "EXECUTED",
+			"evidence": "raw/CM01-canonical-compile-tests.log",
+			"detail": "apps/vscode `bun run compile-tests` WRAPPER_EXIT=1 (tsc status 2); 6 distinct TS1343 diagnostics in the 5 historical modules at ENTRY_HEAD with the discovered toolchain."
+		},
+		{
+			"id": "CM02",
+			"control": "Genuine build closure",
+			"result": "PASS",
+			"classification": "EXECUTED",
+			"evidence": "raw/CM02-final-subject-HEAD-compile.log",
+			"detail": "At SUBJECT_HEAD: `bun run compile-tests` WRAPPER_EXIT=0, 0 TS1343 diagnostics, 815 out/src JS files, 24 mocha test roots; build-tests.js generated config still applies 1056 dynamic bun/vitest excludes."
+		},
+		{
+			"id": "CM03",
+			"control": "Artifact correspondence",
+			"result": "PASS (emitted artifacts) / OPEN (GUI loaded-artifact identity)",
+			"classification": "EXECUTED + DERIVED",
+			"evidence": "raw/CM03-emitted-artifact-load-and-correspondence.log, raw/CM03-final-artifact-digests.txt, raw/CM03-post-fix-test-setup-load.log",
+			"detail": "Fresh emitted CJS artifacts load through the incumbent runner hook (test-setup.js tsconfig-paths @/* -> out/src/*). Complete exports; module-relative paths resolve against the emitted module's own directory; pinned-path precedence and development/installed consumer context preserved. Real extension-host loaded-artifact identity is NOT observed (no GUI launch)."
+		},
+		{
+			"id": "CM04",
+			"control": "Failed-build conservation",
+			"result": "PASS",
+			"classification": "EXECUTED (isolated compiler control through the canonical script)",
+			"evidence": "raw/CM04-failed-build-control.log",
+			"detail": "Owned inert fixture with a deliberate type error in src/test/fixtures/ (included by tsconfig.test.json): `bun run compile-tests` WRAPPER_EXIT=1 and out/src ABSENT (fail-closed via --noEmitOnError); fixture removed immediately after."
+		},
+		{
+			"id": "CM05",
+			"control": "Test ownership / discovery",
+			"result": "PASS (source/config + derived)",
+			"classification": "DERIVED",
+			"evidence": "raw/CM02-final-subject-HEAD-compile.log, raw/CM03-final-artifact-digests.txt",
+			"detail": "24 mocha-owned *.test.js emitted (unchanged set); .vscode-test.mjs unchanged (bun run test:integration still globs out/src/{core,test,utils,shared,integrations,hosts,services}); build-tests.js dynamic exclusion of bun:test/vitest importers unchanged (1056 entries). Actual runner-executed selection not observed (no GUI)."
+		},
+		{
+			"id": "CM06",
+			"control": "Authority / locator conservation",
+			"result": "PASS (no new failures; one pre-existing baseline red)",
+			"classification": "EXECUTED",
+			"evidence": "raw/CM06-baseline-elm-locator-suites.log, raw/CM06-post-change-elm-locator-suites.log, raw/CM06-baseline-predicate-kernelpath-suites.log, raw/CM06-post-P1-predicate-kernelpath-suites.log, raw/CM06-final-focused-suites.log, raw/CM06-baseline-bnacut04-isolated.log",
+			"detail": "Baseline vs post-change: predicate/kernel-path suites 22/22 PASS both; elm-locator suites 154/155 both with the same pre-existing BNACUT04 SEQ-6 failure (diagnosticMarkerCount 1 vs 0) reproduced in isolation before any edit. Final combined focused run at SUBJECT_HEAD: 176 passed / 1 failed (same pre-existing). ELM policy kernels 6 published; elm/** artifacts untouched."
+		},
+		{
+			"id": "CM07",
+			"control": "LQA witness and evidence contract",
+			"result": "PASS",
+			"classification": "EXECUTED (SYNTHETIC/STRUCTURAL controls)",
+			"evidence": "raw/CM07-final-lqa01c1-bun.log, raw/CM03-final-artifact-digests.txt",
+			"detail": "C2 assessment controls 14 pass / 0 fail under `bun test` (suite is bun:test-owned); LQA01-C1-SC01 witness artifact emitted at SUBJECT_HEAD (sha256 906178da...). Fixed C1 scenario/fixture/oracle and route unchanged. Real provider execution NOT_EXECUTED."
+		},
+		{
+			"id": "CM08",
+			"control": "Existing build/regression gates",
+			"result": "PASS",
+			"classification": "EXECUTED",
+			"evidence": "raw/CM08-final-hygiene.log, raw/CM08-final-typecheck.log, raw/CM08-final-elm-policy-kernels.log, raw/CM08-biome-lint-changed-files.log, raw/CM08-sdk-artifact-freshness.log",
+			"detail": "Repository hygiene PASS (22526 tracked paths, 0 ephemeral root fixtures); extension typecheck `bunx tsc --noEmit` EXIT=0; biome lint on the 7 changed files EXIT=0; check:elm-policy-kernels EXIT=0; verify:sdk-artifact-freshness EXIT=0."
+		}
+	]
+}

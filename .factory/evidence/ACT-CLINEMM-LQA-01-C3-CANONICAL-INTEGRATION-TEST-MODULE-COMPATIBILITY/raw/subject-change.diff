@@ -1,0 +1,194 @@
+diff --git a/apps/vscode/scripts/build-tests.js b/apps/vscode/scripts/build-tests.js
+index 65be22948..13a86c9ca 100755
+--- a/apps/vscode/scripts/build-tests.js
++++ b/apps/vscode/scripts/build-tests.js
+@@ -94,7 +94,13 @@ baseTestConfig.exclude = [...(baseTestConfig.exclude ?? []), ...nonMochaOwnedTes
+ const generatedConfigPath = path.join(projectRoot, "tsconfig.test.generated.json")
+ fs.writeFileSync(generatedConfigPath, JSON.stringify(baseTestConfig, null, "\t"))
+ 
+-execSync(`tsc -p ${JSON.stringify(generatedConfigPath)} --outDir out`, { encoding: "utf-8" })
++// ACT-CLINEMM-LQA-01-C3: `--noEmitOnError` makes the test build fail closed.
++// `tsc` otherwise emits JavaScript even when the compile reports diagnostics
++// (and the `rmSync` above has already cleared `out/src`), so a failed compile
++// could leave a partially refreshed `out/` tree that looks like ready test
++// artifacts. With this flag a compile with any diagnostic emits nothing and
++// still exits non-zero; `out/src` stays absent instead of half-populated.
++execSync(`tsc -p ${JSON.stringify(generatedConfigPath)} --outDir out --noEmitOnError`, { encoding: "utf-8" })
+ 
+ main().catch((e) => {
+ 	console.error(e)
+diff --git a/apps/vscode/src/sdk/background-notify-authority-elm.ts b/apps/vscode/src/sdk/background-notify-authority-elm.ts
+index 6df6e35ff..3fe977bf5 100644
+--- a/apps/vscode/src/sdk/background-notify-authority-elm.ts
++++ b/apps/vscode/src/sdk/background-notify-authority-elm.ts
+@@ -33,6 +33,7 @@
+  */
+ 
+ import { Logger } from "@/shared/services/Logger"
++import { pathToFileURL } from "node:url"
+ import type { CommandJobState } from "./command-job-manager"
+ 
+ // ---------------------------------------------------------------------------
+@@ -444,7 +445,14 @@ let _productionKernelPath: string | null = null
+ export const BACKGROUND_NOTIFY_AUTHORITY_ELM_RUNTIME_ASSET_ID = "runtime-assets/background-notify-authority.js" as const
+ 
+ export function defaultElmKernelPath(): string {
+-	const url = new URL("../../elm/background-notify-authority/vendor/background-notify-authority.js", import.meta.url)
++	// ACT-CLINEMM-LQA-01-C3: `pathToFileURL(__filename)` is exactly the value the
++	// production esbuild bundle substitutes for `import.meta.url` (esbuild.mjs),
++	// and the canonical CommonJS integration-test compile cannot emit the
++	// `import.meta` token. Same module-relative URL in every supported context.
++	const url = new URL(
++		"../../elm/background-notify-authority/vendor/background-notify-authority.js",
++		pathToFileURL(__filename),
++	)
+ 	return url.pathname
+ }
+ 
+diff --git a/apps/vscode/src/sdk/completion-continuation-control-elm.ts b/apps/vscode/src/sdk/completion-continuation-control-elm.ts
+index ca45fcd29..bb3020521 100644
+--- a/apps/vscode/src/sdk/completion-continuation-control-elm.ts
++++ b/apps/vscode/src/sdk/completion-continuation-control-elm.ts
+@@ -35,6 +35,7 @@
+  *   dedupe. See Policy.elm C6 invariant.
+  */
+ 
++import { pathToFileURL } from "node:url"
+ import { Logger } from "@/shared/services/Logger"
+ 
+ // ---------------------------------------------------------------------------
+@@ -366,7 +367,14 @@ let _productionKernelPath: string | null = null
+ export const COMPLETION_CONTINUATION_CONTROL_ELM_RUNTIME_ASSET_ID = "runtime-assets/completion-continuation-control.js" as const
+ 
+ export function defaultElmKernelPath(): string {
+-	const url = new URL("../../elm/completion-continuation-control/vendor/completion-continuation-control.js", import.meta.url)
++	// ACT-CLINEMM-LQA-01-C3: `pathToFileURL(__filename)` is exactly the value the
++	// production esbuild bundle substitutes for `import.meta.url` (esbuild.mjs),
++	// and the canonical CommonJS integration-test compile cannot emit the
++	// `import.meta` token. Same module-relative URL in every supported context.
++	const url = new URL(
++		"../../elm/completion-continuation-control/vendor/completion-continuation-control.js",
++		pathToFileURL(__filename),
++	)
+ 	return url.pathname
+ }
+ 
+diff --git a/apps/vscode/src/sdk/task-header-elm-shadow.ts b/apps/vscode/src/sdk/task-header-elm-shadow.ts
+index ad81e7c51..cec50107a 100644
+--- a/apps/vscode/src/sdk/task-header-elm-shadow.ts
++++ b/apps/vscode/src/sdk/task-header-elm-shadow.ts
+@@ -33,6 +33,7 @@
+  */
+ 
+ import type { TaskHeaderPresentationProjection, TurnPhase } from "@shared/ExtensionMessage"
++import { pathToFileURL } from "node:url"
+ import { Logger } from "@/shared/services/Logger"
+ 
+ export interface TaskHeaderElmFactsJson {
+@@ -326,7 +327,14 @@ export interface TaskHeaderElmKernelDiagnostic {
+  * `stage_elm_kernel_runtime_asset` writes into the packaged VSIX.
+  */
+ export function defaultElmKernelPath(): string {
+-	const url = new URL("../../elm/task-header-orchestration/vendor/task-header-orchestration.js", import.meta.url)
++	// ACT-CLINEMM-LQA-01-C3: `pathToFileURL(__filename)` is exactly the value the
++	// production esbuild bundle substitutes for `import.meta.url` (esbuild.mjs),
++	// and the canonical CommonJS integration-test compile cannot emit the
++	// `import.meta` token. Same module-relative URL in every supported context.
++	const url = new URL(
++		"../../elm/task-header-orchestration/vendor/task-header-orchestration.js",
++		pathToFileURL(__filename),
++	)
+ 	return url.pathname
+ }
+ 
+diff --git a/apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts b/apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts
+index ec726a02f..28dc85ec6 100644
+--- a/apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts
++++ b/apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts
+@@ -62,7 +62,6 @@ import { createHash } from "node:crypto"
+ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+ import { createRequire } from "node:module"
+ import { dirname, join, resolve } from "node:path"
+-import { fileURLToPath } from "node:url"
+ 
+ import { Logger } from "@/shared/services/Logger"
+ 
+@@ -164,7 +163,11 @@ export interface TWLExecutableRunnerIdentity {
+  */
+ function resolveTrustedRunner(): { path: string; version: string } | undefined {
+ 	try {
+-		const requireFromHere = createRequire(import.meta.url)
++		// ACT-CLINEMM-LQA-01-C3: `__filename` is the same module path that the
++		// production esbuild bundle substitutes for `import.meta.url`
++		// (`pathToFileURL(__filename)`), and the canonical CommonJS
++		// integration-test compile cannot emit the `import.meta` token.
++		const requireFromHere = createRequire(__filename)
+ 		const packageJsonPath = requireFromHere.resolve("vitest/package.json")
+ 		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+ 			bin?: Record<string, string>
+@@ -243,7 +246,7 @@ export const TWL_EXECUTABLE_PREDICATE_ARGV: readonly string[] = computeTrustedPr
+  * This constant is resolved from THIS module's own location, so it is the
+  * single place the layout is named and it cannot be redirected by the model.
+  */
+-const TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..")
++const TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT = resolve(__dirname, "../../..")
+ 
+ /**
+  * The authoritative evaluation root for this predicate.
+diff --git a/apps/vscode/src/sdk/task-work-ledger/kernel-path.ts b/apps/vscode/src/sdk/task-work-ledger/kernel-path.ts
+index 6f411a570..48ee13dd7 100644
+--- a/apps/vscode/src/sdk/task-work-ledger/kernel-path.ts
++++ b/apps/vscode/src/sdk/task-work-ledger/kernel-path.ts
+@@ -12,7 +12,7 @@
+  *     silent fallback to some other authority.
+  */
+ 
+-import { fileURLToPath } from "node:url"
++import { resolve } from "node:path"
+ 
+ let productionKernelPath: string | null = null
+ 
+@@ -24,9 +24,18 @@ export function getTaskWorkLedgerProductionKernelPath(): string | null {
+ 	return productionKernelPath
+ }
+ 
+-/** Source-tree build output (used by tests and one-shot dev runs). */
++/**
++ * Source-tree build output (used by tests and one-shot dev runs).
++ *
++ * ACT-CLINEMM-LQA-01-C3: resolved from `__dirname`, not `import.meta.url`.
++ * The production esbuild bundle already substitutes `import.meta.url` with
++ * `pathToFileURL(__filename)` (esbuild.mjs), and the canonical CommonJS
++ * integration-test compile (`tsc --module commonjs`) cannot emit the
++ * `import.meta` token. `__dirname` is the same module directory in every
++ * supported context (node CJS, the esbuild bundle, vitest and bun).
++ */
+ export function defaultTaskWorkLedgerKernelPath(): string {
+-	return fileURLToPath(new URL("../../../elm/task-work-ledger/vendor/task-work-ledger.js", import.meta.url))
++	return resolve(__dirname, "../../../elm/task-work-ledger/vendor/task-work-ledger.js")
+ }
+ 
+ /** Production path when pinned; otherwise the source-tree build output. */
+diff --git a/apps/vscode/test-setup.js b/apps/vscode/test-setup.js
+index cf2208fcc..755931386 100644
+--- a/apps/vscode/test-setup.js
++++ b/apps/vscode/test-setup.js
+@@ -3,10 +3,17 @@ const fs = require("fs")
+ const path = require("path")
+ const Module = require("module")
+ const mochaExportNames = Object.keys(require("mocha"))
++// ACT-CLINEMM-LQA-01-C3: `tsconfig.json` is JSONC (it carries the project's
++// exclusion reasons as comments), so strict `JSON.parse` throws
++// "Unexpected token '/'" and the whole mocha alias hook fails to load before
++// the first test is required. `json5` is the incumbent JSONC reader in this
++// project (`scripts/build-tests.js` already parses `tsconfig.test.json` with
++// it); it accepts strict JSON unchanged, so the alias map below is identical.
++const JSON5 = require("json5")
+ 
+ const baseUrl = path.resolve(__dirname)
+ 
+-const tsConfig = JSON.parse(fs.readFileSync(path.join(baseUrl, "tsconfig.json"), "utf-8"))
++const tsConfig = JSON5.parse(fs.readFileSync(path.join(baseUrl, "tsconfig.json"), "utf-8"))
+ 
+ /**
+  * The aliases point towards the `src` directory.

@@ -1,0 +1,7 @@
+bfb9903ce2be1f912cc6ea0c56a0db32aaf0210d420f716fa29e768a6f8831a6  apps/vscode/src/sdk/background-notify-authority-elm.ts (ENTRY_HEAD)
+365d5fc1221d534762a424e4afcaf774a6e758d984e170070d86a31dbfd58b5c  apps/vscode/src/sdk/completion-continuation-control-elm.ts (ENTRY_HEAD)
+1dd278ae59269bafa7c9c2f2184f1b9259bff444899f19f69a8f6d2d4b9d5146  apps/vscode/src/sdk/task-header-elm-shadow.ts (ENTRY_HEAD)
+ea20f6fbf9631a3ed2da3dbd80ea3bb5e937989ebe33b45fe5ebb151f5dc5ce3  apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts (ENTRY_HEAD)
+66868474a3ae7c5b792652c12027444c0ac8c284c4888c0559a1a3e9ba62cb07  apps/vscode/src/sdk/task-work-ledger/kernel-path.ts (ENTRY_HEAD)
+b7dcf6dc434d3360a1bbaffda844490bf5638b0aa1482440d2f7ad3f9736c21d  apps/vscode/scripts/build-tests.js (ENTRY_HEAD)
+a438235c70b0219eba62dc22def7b6b58ea2cbd1b7cac2c7a74a4a7e84cdda40  apps/vscode/test-setup.js (ENTRY_HEAD)

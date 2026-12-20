@@ -1,0 +1,77 @@
+(node:51150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:51173) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts > F68 — explicit trusted consumer context > EXPLICIT_INSTALLED_CONSUMER admits the same source-free artifact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts > F68 — explicit trusted consumer context > GENUINE_SOURCE_FREE_STAGED_ARTIFACT admits and preserves executable assurance
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts (8 tests) 36ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > an APPLICABLE trusted PASSING result moves the authority to satisfied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F01 — a previously granted qualification does NOT survive a subject mutation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > a FABRICATED model-facing receipt grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02 — a restored persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > evidence for ANOTHER task or ANOTHER predicate grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-producer01.eqi03.test.ts (3 tests) 873ms
+     ✓ the CORRECT implementation produces a PASSING, condition-bound observation  434ms
+     ✓ the DELIBERATELY INCORRECT implementation produces a FAILING observation  429ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02 — a restored persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02b — a FABRICATED structurally valid persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > STALE evidence is invalidated when the subject changes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F02b — a FABRICATED structurally valid persisted pass grants NO current qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F03b — an unauthorized oracle rewrite yields FRESH, APPLICABLE evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts > EQI-03-C1 W0 — THE FOUR P0 AUTHORITY COUNTEREXAMPLES > F04 — an UNRELATED workspace does NOT qualify through the package-root fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts (6 tests) 1051ms
+     ✓ F01 — a previously granted qualification does NOT survive a subject mutation  496ms
+     ✓ F02 — a restored persisted pass grants NO current qualification credit  450ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > a LEGACY task is NOT made qualification-required by an observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts (5 tests) 1818ms
+     ✓ an APPLICABLE trusted PASSING result moves the authority to satisfied  493ms
+     ✓ evidence for ANOTHER task or ANOTHER predicate grants NO credit  423ms
+     ✓ STALE evidence is invalidated when the subject changes  445ms
+     ✓ a LEGACY task is NOT made qualification-required by an observation  416ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  16:28:08
+   Duration  5.22s (transform 8.67s, setup 11.31s, import 1.11s, tests 3.78s, environment 0ms)
+
+EXIT=0

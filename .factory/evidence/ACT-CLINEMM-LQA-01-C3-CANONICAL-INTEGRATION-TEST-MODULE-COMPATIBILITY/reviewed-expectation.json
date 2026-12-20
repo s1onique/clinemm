@@ -1,0 +1,42 @@
+{
+	"contract": "lqa01c2.reviewed-expectation.v1",
+	"act_id": "ACT-CLINEMM-LQA-01-C3",
+	"supersedes": ".factory/evidence/ACT-CLINEMM-LQA-01-C2-EXECUTABLE-WITNESS-AND-EVIDENCE-BINDING-CLOSURE/reviewed-expectation.json",
+	"purpose": "Independently reviewed expectation for the single LQA01-C1-SC01 real-provider witness package, REBOUND to the successful canonical compile at the C3 subject. Input 1 of the three-input binding assessment (assessLqa01c2WitnessEvidenceBinding). Fixed at review time from the reviewed source and the observed SUCCESSFUL compile; not derived from any witness result, provider response or runner log.",
+	"reviewed_subject": {
+		"head": "8f50b9a09199652c6afdb4fc6f45da73b9344e16",
+		"tree": "5ee071c325d9f0a89f75f82bcee07e1c4d4b12b2"
+	},
+	"scenarioId": "LQA01-C1-SC01",
+	"scenarioVersion": "v1",
+	"fixtureFilename": "definition-witness.ts",
+	"fixtureSha256": "f0b9fffd283f1669f5f51c5eb807bd6152daf1704dc5ddf66247dd61a125c7dd",
+	"request": { "operation": "definition", "path": "definition-witness.ts", "line": 7, "column": 9 },
+	"expectedLocation": {
+		"path": "definition-witness.ts",
+		"range": { "startLine": 2, "startColumn": 17, "endLine": 2, "endColumn": 30 }
+	},
+	"providerId": "vscode.typescript-language-features",
+	"selectedTestTitle": "ACT-CLINEMM-LQA-01-C1 — real extension-host code_intelligence definition witness",
+	"approvedTestModuleSha256": "906178dac2a4ba5c8735a7e5530f5f7bd4ab52dfe2d01420be03cd0f55a5b675",
+	"approvedRequiredModules": [
+		{ "specifier": "@/sdk/code-intelligence-tool", "sha256": "b70f9f10e70a86b93e9610044d528c14d09b310454c83a2ee0a53fba80b03020" },
+		{ "specifier": "@/sdk/code-intelligence-vscode-host", "sha256": "d90b65b03be827be8920101ed569afb1bfe15544fd6edd2f181f8395a57cd4f8" },
+		{ "specifier": "@/sdk/code-intelligence-session-authority", "sha256": "b637052ec6fbadc92338ffde053fc7bfd643dd5eecd213949dc8c29901dee355" },
+		{ "specifier": "@/hosts/vscode/code-intelligence-editor-host", "sha256": "bb4a8ab3e47549550074cbbc5a3f24e677cf69e609d9f5a3d26daf4ed2bf7c8b" }
+	],
+	"approvedEmittedArtifactFacts": {
+		"artifacts": [
+			{ "path": "apps/vscode/out/src/hosts/vscode/code-intelligence-extension-host-witness.test.js", "bytes": 14139 },
+			{ "path": "apps/vscode/out/src/sdk/code-intelligence-tool.js", "bytes": 46515 },
+			{ "path": "apps/vscode/out/src/sdk/code-intelligence-vscode-host.js", "bytes": 11953 },
+			{ "path": "apps/vscode/out/src/sdk/code-intelligence-session-authority.js", "bytes": 5737 },
+			{ "path": "apps/vscode/out/src/hosts/vscode/code-intelligence-editor-host.js", "bytes": 2972 }
+		],
+		"produced_by": "bun run compile-tests (apps/vscode/scripts/build-tests.js -> tsc -p tsconfig.test.generated.json --outDir out --noEmitOnError) at the C3 reviewed_subject with typescript 5.9.3, node v26.0.0, bun 1.3.14",
+		"compile_exit": "ZERO (0) — genuine canonical build closure, see cm-matrix.json CM02",
+		"digest_provenance": "raw/CM03-final-artifact-digests.txt, produced by the successful compile at SUBJECT_HEAD (NOT recycled from the C2 failed compile). The five module digests are unchanged relative to C2 because those artifacts' bytes are not modified by the C3 repair (the changed modules are outside the witness require closure); the FAILED-build digests of C2 are not used as qualification inputs.",
+		"note": "out/ is gitignored; the operator MUST re-run the canonical compile from the reviewed subject and re-derive these digests; a mismatch is a stop condition, not a pass."
+	},
+	"claimed_classification": "SYNTHETIC/STRUCTURAL binding expectation only — not a real execution PASS, not a host-verified receipt."
+}

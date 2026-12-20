@@ -1,0 +1,10 @@
+906178dac2a4ba5c8735a7e5530f5f7bd4ab52dfe2d01420be03cd0f55a5b675  out/src/hosts/vscode/code-intelligence-extension-host-witness.test.js
+b70f9f10e70a86b93e9610044d528c14d09b310454c83a2ee0a53fba80b03020  out/src/sdk/code-intelligence-tool.js
+d90b65b03be827be8920101ed569afb1bfe15544fd6edd2f181f8395a57cd4f8  out/src/sdk/code-intelligence-vscode-host.js
+b637052ec6fbadc92338ffde053fc7bfd643dd5eecd213949dc8c29901dee355  out/src/sdk/code-intelligence-session-authority.js
+bb4a8ab3e47549550074cbbc5a3f24e677cf69e609d9f5a3d26daf4ed2bf7c8b  out/src/hosts/vscode/code-intelligence-editor-host.js
+171b3bd0a04c56f73b76f0b03b7eee315c1f188329e5922b4710a94bf7c167c0  out/src/sdk/task-work-ledger/kernel-path.js
+879cf6244b80ed60ff7a8b2f17a75d5184bb95fcaef070d735443c98aa362353  out/src/sdk/task-work-ledger/executable-qualification-predicate.js
+d9944868032ddf04547f15606254cf6d91fa66717469c152a214791988823a98  out/src/sdk/background-notify-authority-elm.js
+346f297929a3c6ae2fe45fd8753a6bb1c572e12632db79559ed7e41423621004  out/src/sdk/completion-continuation-control-elm.js
+8278cd5197485483bfb0d6672a43d4cd266cd66cef4e35b1dfcfac7b82963bbd  out/src/sdk/task-header-elm-shadow.js

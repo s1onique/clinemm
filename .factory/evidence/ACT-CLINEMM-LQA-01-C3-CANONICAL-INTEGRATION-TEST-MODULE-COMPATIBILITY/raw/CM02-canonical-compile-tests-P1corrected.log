@@ -1,0 +1,4 @@
+[0m[2m[35m$[0m [2m[1mnode ./scripts/build-tests.js[0m
+[watch] build started
+[watch] build finished
+WRAPPER_EXIT=0

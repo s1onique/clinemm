@@ -1,0 +1,13 @@
+kernel-path exports: defaultTaskWorkLedgerKernelPath,getTaskWorkLedgerProductionKernelPath,resolveTaskWorkLedgerConsumerContext,resolveTaskWorkLedgerKernelPath,setTaskWorkLedgerProductionKernelPath
+defaultTaskWorkLedgerKernelPath (out context) = /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/out/elm/task-work-ledger/vendor/task-work-ledger.js
+resolveTaskWorkLedgerKernelPath (out context) = /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/out/elm/task-work-ledger/vendor/task-work-ledger.js
+consumerContext (unpinned) = development
+resolveTaskWorkLedgerKernelPath (pinned) = /tmp/pinned-task-work-ledger.js
+consumerContext (pinned) = installed
+eqp exports count: [33m22[39m
+getExecutableQualificationEvaluationRoot (out context) = /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/out
+background-notify-authority-elm defaultElmKernelPath = /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/out/elm/background-notify-authority/vendor/background-notify-authority.js | exists: [33mfalse[39m
+completion-continuation-control-elm defaultElmKernelPath = /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/out/elm/completion-continuation-control/vendor/completion-continuation-control.js | exists: [33mfalse[39m
+task-header-elm-shadow defaultElmKernelPath = /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/out/elm/task-header-orchestration/vendor/task-header-orchestration.js | exists: [33mfalse[39m
+(node:42248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

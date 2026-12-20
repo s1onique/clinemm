@@ -1,0 +1,23 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts:
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m reports LOCAL_BINDING_AGREEMENT for a complete corresponding package, never a real PASS[0m [0m[2m[0.52ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m classifies a prepared-but-not-executed package as PREPARED, never agreement[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement when the real provider result is missing (successful exit is not enough)[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement when the returned range mismatches the independent oracle[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement when the provider returned a non-ok status[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement when the reviewed request or oracle declaration disagrees[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m classifies an executed failed terminal result as FAIL, but a failed terminal without an observation as UNQUALIFIED[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement for a non-success, non-zero-exit, missing or unknown terminal result[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m propagates the corresponding runner states[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement when subject, provider, scenario or required module identities are missing or mismatched[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m refuses agreement for a record with the wrong schema or no observation at all[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m C2: refuses agreement when a well-formed digest differs from the independently approved identity[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m C2: refuses agreement when the runner terminal result is not correlated to the same execution[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness binding assessment — SYNTHETIC/STRUCTURAL controls[2m >[0m[1m C2: refuses a missing or relaxed reviewed expectation[0m [0m[2m[3.95ms[0m[2m][0m
+
+[0m[32m 14 pass[0m
+[0m[2m 0 fail[0m
+ 67 expect() calls
+Ran 14 tests across 1 file. [0m[2m[[1m576.00ms[0m[2m][0m
+EXIT=0

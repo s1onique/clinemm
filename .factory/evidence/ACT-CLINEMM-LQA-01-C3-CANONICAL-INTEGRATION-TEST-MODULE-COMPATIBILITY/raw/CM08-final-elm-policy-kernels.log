@@ -1,0 +1,11 @@
+[0m[2m[35m$[0m [2m[1mbun scripts/check-elm-policy-kernels.ts[0m
+Elm policy kernels: OK (6 kernels present and hash-verified)
+elm_policy_kernel=background-notify-authority artifact_sha256=b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40
+elm_policy_kernel=completion-authority artifact_sha256=a65e3bc4fe84c56fb3d03933098c59907f2648ee2ff2f08b4c238709eae61dfa
+elm_policy_kernel=completion-continuation-control artifact_sha256=89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa
+elm_policy_kernel=deferred-completion-barrier artifact_sha256=30dbf762b0ce1ba292f28fef186fac977903cc02837c457ed047dbfeb9d48bbb
+elm_policy_kernel=task-header-orchestration artifact_sha256=f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91
+elm_policy_kernel=task-work-ledger artifact_sha256=81f2c84020499f802fa83e8f7765a8f25867b0188bdbfa87d1bee344fb1f21eb
+ELM_POLICY_KERNEL_PROVENANCE=PUBLISHED kernels=6
+ELM_POLICY_KERNEL_ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+EXIT=0
