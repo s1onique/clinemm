@@ -654,6 +654,21 @@ async function runIncidentAction(
 const HAA02P2_MAX_LISTED_IDENTITIES = 50
 
 /**
+ * ACT-CLINEMM-HAA-02-P2-C1 (D2) — truthful truncation disclosure.
+ *
+ * The identity list offered to the operator is capped at
+ * `HAA02P2_MAX_LISTED_IDENTITIES` so the single Quick Pick stays usable. When
+ * the selected artifact carries MORE distinct identities than the cap, the
+ * operator is told so in the existing placeholder instead of being shown a
+ * silently shortened list. No pagination, search or second UI route is added.
+ */
+function haa02p2ScopePlaceholder(totalIdentityCount: number): string {
+	const base = "Select ONE request-scope correlation identity to inspect (passive)"
+	if (totalIdentityCount <= HAA02P2_MAX_LISTED_IDENTITIES) return base
+	return `${base} — listing the first ${HAA02P2_MAX_LISTED_IDENTITIES} of ${totalIdentityCount} request-scope identities (list truncated)`
+}
+
+/**
  * ACT-CLINEMM-HAA-02-P2 — the operator-controlled, local, read-only diagnostic
  * consumer of the passive historical-admission audit reader.
  *
@@ -666,8 +681,16 @@ const HAA02P2_MAX_LISTED_IDENTITIES = 50
  * artifact through the incumbent VS Code file dialog; the hardened passive
  * reader validates and bounds it; the operator then selects ONE request-scope
  * correlation identity from that selected artifact; the minimized human readout
- * is shown in a read-only text document. No raw log line or sensitive value is
- * displayed, and no production artifact is exported, transmitted or edited.
+ * is shown in a GENERATED untitled text document.
+ *
+ * ACT-CLINEMM-HAA-02-P2-C1 (D1) — accurate presentation terminology. Passive
+ * inspection never modifies the selected source artifact: the reader opens it
+ * read-only and performs no write. The readout, however, is an UNTITLED text
+ * document created from generated text — it is a copy the operator may edit,
+ * NOT a technically immutable or read-only editor. No virtual-document
+ * subsystem is introduced solely to make that copy immutable. No raw log line
+ * or sensitive value is displayed, and no production artifact is exported,
+ * transmitted or edited.
  */
 async function inspectHistoricalAdmissionAudit(): Promise<void> {
 	const selected = await vscode.window.showOpenDialog({
@@ -675,7 +698,7 @@ async function inspectHistoricalAdmissionAudit(): Promise<void> {
 		canSelectFiles: true,
 		canSelectFolders: false,
 		openLabel: "Inspect audit artifact",
-		title: "Select a local v2-capture diagnostic artifact to inspect (passive, read-only)",
+		title: "Select a local v2-capture diagnostic artifact to inspect (passive; the selected artifact is not modified)",
 		filters: { "v2-capture diagnostic JSONL": ["jsonl"] },
 	})
 	const picked = Array.isArray(selected) ? selected[0] : undefined
@@ -706,7 +729,7 @@ async function inspectHistoricalAdmissionAudit(): Promise<void> {
 			description: "request-scope correlation identity",
 			correlationId,
 		})),
-		{ placeHolder: "Select ONE request-scope correlation identity to inspect (passive)" },
+		{ placeHolder: haa02p2ScopePlaceholder(identities.length) },
 	)
 	if (!pick) {
 		// The operator cancelled the scope selection: no inspection, no action.

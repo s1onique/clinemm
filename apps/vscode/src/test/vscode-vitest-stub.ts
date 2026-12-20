@@ -36,6 +36,13 @@ export const __testQuickPick = {
 	 * existing seam changes behavior. A witness may set `openDialogAnswer` to
 	 * the selected resource list to drive the operator selection path.
 	 */
+	/**
+	 * ACT-CLINEMM-HAA-02-P2-C1 (D2) — the option objects the Quick Pick was
+	 * presented with, in order. The scope picker states a truncation notice in
+	 * its `placeHolder`; recording the options lets a witness observe the notice
+	 * the operator would actually see. Test-only seam; no production logic.
+	 */
+	presentedQuickPickOptions: [] as unknown[],
 	openDialogAnswer: undefined as unknown,
 	/** How many times the file-open dialog was presented. */
 	openDialogCalls: 0,
@@ -45,6 +52,7 @@ export const __testQuickPick = {
 		this.answers = []
 		this.quickPickCalls = 0
 		this.presentedItems = []
+		this.presentedQuickPickOptions = []
 		this.warningAnswer = undefined
 		this.executedCommands = []
 		this.openedDocuments = []
@@ -94,10 +102,13 @@ export const window = {
 		onDidChangeTabs: () => ({ dispose: noop }),
 		close: async () => true,
 	},
-	showQuickPick: async (items?: unknown) => {
+	showQuickPick: async (items?: unknown, options?: unknown) => {
 		__testQuickPick.quickPickCalls++
 		if (Array.isArray(items)) {
 			__testQuickPick.presentedItems.push(items)
+		}
+		if (options !== undefined) {
+			__testQuickPick.presentedQuickPickOptions.push(options)
 		}
 		const answer = __testQuickPick.answers.shift()
 		if (answer === undefined) {

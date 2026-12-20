@@ -51,7 +51,7 @@
  * and NoRetryRecommended. It is not a credential, replay instruction or
  * recovery input, and it has no operational consumer.
  */
-import { lstatSync, readFileSync } from "node:fs"
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from "node:fs"
 
 /** Schema tag of the passive observation document. */
 export const HAA02P1_AUDIT_SCHEMA = "haa02p1.historical-audit-observation.v1" as const
@@ -440,7 +440,15 @@ function parseDecisionChainRecord(
  */
 export function readHaa02p1AuditArchiveFromText(raw: string | null | undefined): Haa02p1ArchiveRead {
 	if (raw === null || raw === undefined) return { status: "absent" }
-	if (raw.length > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes) {
+	// ACT-CLINEMM-HAA-02-P2-C1 (I1): `maxArchiveBytes` is a BYTE ceiling. A
+	// JS string is measured in UTF-16 code units (characters), so a character
+	// count alone is NOT a byte bound. The cheap character pre-check rejects the
+	// obviously oversized input first, and the UTF-8 byte length is then checked
+	// against the same ceiling: neither bound is silently weakened.
+	if (
+		raw.length > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes ||
+		Buffer.byteLength(raw, "utf8") > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes
+	) {
 		return { status: "incompatible", reason: "audit archive exceeds the bounded inspection size limit" }
 	}
 	const rawLines = raw.split("\n")
@@ -482,36 +490,138 @@ export function readHaa02p1AuditArchiveFromText(raw: string | null | undefined):
 }
 
 /**
+ * ACT-CLINEMM-HAA-02-P2-C1 (I1) — the INCUMBENT defensive local-read pattern
+ * (`apps/vscode/src/sdk/provider-request-capture-export.ts#readCaptureCandidate`,
+ * PRX-01-C1), applied to the passive audit read.
+ *
+ * The predecessor observed eligibility with `lstatSync` and then read by PATH
+ * with `readFileSync`. Node.js documents that a file descriptor and the path it
+ * was opened from are not the same identity, and warns against separating an
+ * eligibility observation from the subsequent file operation: the object that
+ * is read would not be the object that was validated. The read below is bound
+ * to the OPENED DESCRIPTOR instead:
+ *
+ *   1. `openSync` with `O_NOFOLLOW` where the platform supports it, so a final
+ *      component that is a symbolic link is refused by the kernel;
+ *   2. `fstatSync(descriptor)` — regular-file eligibility and the size ceiling
+ *      are tested on the object actually opened, never on an earlier estimate;
+ *   3. where the platform has no `O_NOFOLLOW`, the opened descriptor identity
+ *      `(dev, ino)` must equal the `lstatSync` identity of the candidate path,
+ *      so a followed symlink is still detected and refused;
+ *   4. the bounded read runs ON THAT DESCRIPTOR and the descriptor is closed in
+ *      `finally` — no write, no rename, no residual handle, no temp artifact;
+ *   5. an accepted length that differs from the opened size is inconsistent
+ *      input (concurrently truncated), never a complete archive.
+ */
+const HAA02P2_OPEN_NO_FOLLOW = (constants as { O_NOFOLLOW?: number }).O_NOFOLLOW ?? 0
+/** Whether the host platform exposes a no-follow open. */
+const HAA02P2_SUPPORTS_NO_FOLLOW_OPEN = HAA02P2_OPEN_NO_FOLLOW !== 0
+
+/** Identity of one local object, used to prove a descriptor is the candidate. */
+interface Haa02p2FileIdentity {
+	readonly dev: number
+	readonly ino: number
+}
+
+function haa02p2DescriptorIdentity(descriptor: number): Haa02p2FileIdentity | undefined {
+	try {
+		const stat = fstatSync(descriptor)
+		return { dev: stat.dev, ino: stat.ino }
+	} catch {
+		return undefined
+	}
+}
+
+function haa02p2PathIdentity(path: string): Haa02p2FileIdentity | undefined {
+	try {
+		const stat = lstatSync(path, { throwIfNoEntry: false })
+		// A final symbolic link, a directory, a FIFO or a device is not an
+		// eligible artifact, and its own identity must never stand in for a
+		// regular file's identity.
+		if (stat === undefined || stat.isSymbolicLink() || !stat.isFile()) return undefined
+		return { dev: stat.dev, ino: stat.ino }
+	} catch {
+		return undefined
+	}
+}
+
+function haa02p2IsSameFile(left: Haa02p2FileIdentity | undefined, right: Haa02p2FileIdentity | undefined): boolean {
+	if (left === undefined || right === undefined) return false
+	return left.dev === right.dev && left.ino === right.ino
+}
+
+/**
  * Passively reads a v2-capture diagnostic archive from a local path. A missing
  * file is classified `absent`; any other read failure is `unreadable`. The file
- * is never modified and no directory is created.
+ * is never modified, nothing is created and the descriptor is always closed.
+ * The size ceiling applies to the object actually opened and to the bytes
+ * actually accepted, so an oversized or concurrently changing artifact is
+ * refused instead of being accepted as a truncated archive.
  */
 export function readHaa02p1AuditArchiveFromFile(filePath: string): Haa02p1ArchiveRead {
-	let stat: ReturnType<typeof lstatSync>
+	let descriptor: number
 	try {
-		stat = lstatSync(filePath)
+		descriptor = openSync(filePath, constants.O_RDONLY | HAA02P2_OPEN_NO_FOLLOW)
 	} catch (error) {
 		const code = isPlainRecord(error) ? error.code : undefined
 		if (code === "ENOENT") return { status: "absent" }
+		// ELOOP is the kernel refusing a final symbolic link.
+		if (code === "ELOOP") return { status: "unreadable", reason: "audit archive is not a regular file" }
 		return { status: "unreadable", reason: "audit archive could not be read" }
 	}
-	// I5: safe regular-file handling. `lstatSync` does NOT follow a symlink, so a
-	// symlink (or a directory / FIFO / device) is not a regular file and is
-	// refused before any byte is read. This keeps the operator's explicit file
-	// selection from being redirected elsewhere.
-	if (!stat.isFile()) {
-		return { status: "unreadable", reason: "audit archive is not a regular file" }
+	let accepted: Buffer
+	try {
+		let stat: ReturnType<typeof fstatSync>
+		try {
+			stat = fstatSync(descriptor)
+		} catch {
+			return { status: "unreadable", reason: "audit archive could not be read" }
+		}
+		if (!stat.isFile()) {
+			return { status: "unreadable", reason: "audit archive is not a regular file" }
+		}
+		if (!HAA02P2_SUPPORTS_NO_FOLLOW_OPEN) {
+			// Without O_NOFOLLOW the open may have followed a final symlink, so
+			// the opened object must be the very object the candidate path
+			// names. An unverifiable comparison is a refusal, never an
+			// admission.
+			if (!haa02p2IsSameFile(haa02p2DescriptorIdentity(descriptor), haa02p2PathIdentity(filePath))) {
+				return { status: "unreadable", reason: "audit archive is not a regular file" }
+			}
+		}
+		if (stat.size > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes) {
+			return { status: "incompatible", reason: "audit archive exceeds the bounded inspection size limit" }
+		}
+		const buffer = Buffer.allocUnsafe(stat.size)
+		let offset = 0
+		try {
+			while (offset < stat.size) {
+				const read = readSync(descriptor, buffer, offset, stat.size - offset, offset)
+				if (read <= 0) break
+				offset += read
+			}
+		} catch {
+			return { status: "unreadable", reason: "audit archive could not be read" }
+		}
+		// The accepted content must be the whole object that was opened. A short
+		// read means the artifact changed under the read: that is inconsistent
+		// evidence, never a complete archive.
+		if (offset !== stat.size) {
+			return { status: "unreadable", reason: "audit archive could not be read" }
+		}
+		accepted = buffer
+	} finally {
+		try {
+			closeSync(descriptor)
+		} catch {
+			// A descriptor that cannot be closed does not change the read
+			// outcome; the read itself already stands.
+		}
 	}
-	if (stat.size > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes) {
+	if (accepted.length > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes) {
 		return { status: "incompatible", reason: "audit archive exceeds the bounded inspection size limit" }
 	}
-	let raw: string
-	try {
-		raw = readFileSync(filePath, "utf8")
-	} catch {
-		return { status: "unreadable", reason: "audit archive could not be read" }
-	}
-	return readHaa02p1AuditArchiveFromText(raw)
+	return readHaa02p1AuditArchiveFromText(accepted.toString("utf8"))
 }
 
 // ---------------------------------------------------------------------------
@@ -1060,6 +1170,7 @@ export function formatHaa02p1ObservationForHuman(observation: Haa02p1HistoricalA
 	const reason = observation.evidence.reason === undefined ? "" : ` (${observation.evidence.reason})`
 	return [
 		"HAA-02 passive historical admission audit observation (passive, retrospective, descriptive only)",
+		"reading: this is a GENERATED text copy; inspecting it does not modify the selected source artifact, and this copy is not an immutable document",
 		"scope: observes the composed host POLICY decision at the approval-request boundary; it is NOT a runtime admission decision",
 		`schema: ${observation.schema}`,
 		`selected request scope: ${scope}`,

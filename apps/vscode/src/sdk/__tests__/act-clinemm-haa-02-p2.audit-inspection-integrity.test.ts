@@ -33,12 +33,14 @@
  * `event.admissionFact === "NotEstablished"`.
  */
 import {
+	chmodSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
+	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs"
@@ -573,5 +575,223 @@ describe("ACT-CLINEMM-HAA-02-P2 audit inspection integrity and operator access",
 		expect(existsSync(probe)).toBe(true)
 		rmSync(tempRoot, { recursive: true, force: true })
 		expect(existsSync(tempRoot)).toBe(false)
+	})
+
+	// -------------------------------------------------------------------------
+	// ACT-CLINEMM-HAA-02-P2-C1 — K1..K7 closure controls
+	// -------------------------------------------------------------------------
+
+	it("K1 — an eligible local artifact yields the minimized observation and stays byte-unchanged", () => {
+		const archivePath = join(tempRoot, "k1-local.jsonl")
+		writeFileSync(archivePath, normalChain(), "utf8")
+		const beforeBytes = readFileSync(archivePath)
+		const beforeStat = statSync(archivePath)
+
+		const observation = observeHaa02p1HistoricalAuditFromFile(archivePath, {
+			correlationId: CORR,
+			commandDigest: DIGEST,
+		})
+		expect(observation.evidence.availability).toBe("ReadableEvidence")
+		expect(observation.event.semantics).toBe("ComposedHostPolicyDecisionObservation")
+		expect(observation.event.policyDecision).toEqual({ status: "Recorded", decision: "allow", source: "host_mode_all" })
+		expect(observation.event.admissionFact).toBe("NotEstablished")
+		expect(observation.evidence.matchedRecordCount).toBe(3)
+		expect(observation.source.authenticity).toBe("NotAuthenticated")
+
+		// side-effect free from the perspective of the selected artifact
+		expect(readFileSync(archivePath).equals(beforeBytes)).toBe(true)
+		const afterStat = statSync(archivePath)
+		expect(afterStat.size).toBe(beforeStat.size)
+		expect(afterStat.mtimeMs).toBe(beforeStat.mtimeMs)
+		expect(readdirSync(tempRoot)).toEqual(["k1-local.jsonl"])
+	})
+
+	it("K2 — the byte, line and record ceilings refuse oversized artifacts as non-positive", () => {
+		const oversizePath = join(tempRoot, "k2-oversize.jsonl")
+		writeFileSync(oversizePath, "x".repeat(HAA02P2_INSPECTION_LIMITS.maxArchiveBytes + 1), "utf8")
+		const oversize = readHaa02p1AuditArchiveFromFile(oversizePath)
+		expect(oversize).toEqual({
+			status: "incompatible",
+			reason: "audit archive exceeds the bounded inspection size limit",
+		})
+		// no partial trusted archive is offered
+		expect("records" in oversize).toBe(false)
+
+		// the ceiling is BYTES, not characters: 2-byte characters below the
+		// character ceiling still exceed the byte ceiling
+		const multibyte = "é".repeat(Math.floor(HAA02P2_INSPECTION_LIMITS.maxArchiveBytes / 2) + 1)
+		expect(multibyte.length).toBeLessThanOrEqual(HAA02P2_INSPECTION_LIMITS.maxArchiveBytes)
+		expect(readHaa02p1AuditArchiveFromText(multibyte)).toEqual({
+			status: "incompatible",
+			reason: "audit archive exceeds the bounded inspection size limit",
+		})
+
+		const tooManyRecords = Array.from({ length: HAA02P2_INSPECTION_LIMITS.maxArchiveRecords + 1 }, () =>
+			line(recordTerminal(CORR, DIGEST)),
+		).join("\n")
+		expect(readHaa02p1AuditArchiveFromText(tooManyRecords)).toEqual({
+			status: "incompatible",
+			reason: "audit archive exceeds the bounded record limit",
+		})
+
+		const tooLongLine = `{${"x".repeat(HAA02P2_INSPECTION_LIMITS.maxArchiveLineLength)}`
+		expect(readHaa02p1AuditArchiveFromText(tooLongLine)).toEqual({
+			status: "incompatible",
+			reason: "line 1 exceeds the bounded line length",
+		})
+
+		// an oversize artifact is refused through the real consumer too
+		expect(observeHaa02p1HistoricalAuditFromFile(oversizePath, { correlationId: CORR }).evidence.availability).toBe(
+			"IncompatibleEvidence",
+		)
+	})
+
+	it("K3 — the read is bound to the opened descriptor and releases it", () => {
+		const archivePath = join(tempRoot, "k3-descriptor.jsonl")
+		writeFileSync(archivePath, normalChain(), "utf8")
+
+		// source correspondence: the eligibility observation, the size ceiling
+		// and the content read all run on the OPENED DESCRIPTOR; the predecessor
+		// path-based read is gone.
+		const moduleSource = readFileSync(new URL("../historical-admission-audit.ts", import.meta.url), "utf8")
+		expect(moduleSource).toContain("openSync(filePath, constants.O_RDONLY | HAA02P2_OPEN_NO_FOLLOW)")
+		expect(moduleSource).toContain("fstatSync(descriptor)")
+		expect(moduleSource).toContain("closeSync(descriptor)")
+		// the predecessor path-based read is gone from CODE (the historical note
+		// in the module doc comment may still name it)
+		expect(moduleSource).not.toMatch(/readFileSync\s*\(/)
+		expect(moduleSource.split("\n").filter((line) => line.trimStart().startsWith("import "))[0]).not.toContain(
+			"readFileSync",
+		)
+
+		// a final symbolic link is refused even when it targets a valid artifact
+		const linkPath = join(tempRoot, "k3-link.jsonl")
+		symlinkSync(archivePath, linkPath)
+		expect(readHaa02p1AuditArchiveFromFile(linkPath)).toEqual({
+			status: "unreadable",
+			reason: "audit archive is not a regular file",
+		})
+
+		// descriptor accounting where the host exposes it: repeated reads must
+		// not accumulate descriptors. Only the ACCUMULATION is bounded here —
+		// unrelated descriptors of the test runner may move the absolute count.
+		let fdRoot: string | undefined
+		try {
+			readdirSync("/dev/fd")
+			fdRoot = "/dev/fd"
+		} catch {
+			fdRoot = undefined
+		}
+		const before = fdRoot === undefined ? undefined : readdirSync(fdRoot).length
+		for (let index = 0; index < 25; index++) {
+			expect(readHaa02p1AuditArchiveFromFile(archivePath).status).toBe("readable")
+		}
+		if (fdRoot !== undefined && before !== undefined) {
+			expect(readdirSync(fdRoot).length - before).toBeLessThanOrEqual(1)
+		}
+		expect(readFileSync(archivePath, "utf8")).toBe(normalChain())
+	})
+
+	it("K4 — missing, unavailable and invalid evidence stay non-positive with no invented facts", () => {
+		const missingPath = join(tempRoot, "k4-missing.jsonl")
+		expect(readHaa02p1AuditArchiveFromFile(missingPath)).toEqual({ status: "absent" })
+		const absent = observeHaa02p1HistoricalAuditFromFile(missingPath, { correlationId: CORR })
+		expect(absent.evidence.availability).toBe("AbsentEvidence")
+		expect(absent.event.semantics).toBe("EvidenceUnavailable")
+		expect(absent.event.admissionFact).toBe("NotEstablished")
+		expect(absent.event.policyDecision).toEqual({ status: "Unavailable" })
+		expect(absent.attribution.correlation).toBe("Unavailable")
+		expect(absent.durabilityClaim).toBe("DurabilityNotEstablished")
+
+		const directoryPath = join(tempRoot, "k4-directory")
+		mkdirSync(directoryPath)
+		expect(readHaa02p1AuditArchiveFromFile(directoryPath)).toEqual({
+			status: "unreadable",
+			reason: "audit archive is not a regular file",
+		})
+
+		// invalid record: the raw payload never reaches observation or readout
+		const invalidPath = join(tempRoot, "k4-invalid.jsonl")
+		writeFileSync(
+			invalidPath,
+			archive(
+				line({
+					codePoint: "approval.entry.v2",
+					correlationId: CORR,
+					commandDigest: DIGEST,
+					scope: "request",
+					data: { raw: SENTINEL },
+				}),
+			),
+			"utf8",
+		)
+		const invalid = observeHaa02p1HistoricalAuditFromFile(invalidPath, { correlationId: CORR })
+		expect(invalid.evidence.availability).toBe("IncompatibleEvidence")
+		expect(invalid.event.semantics).toBe("EvidenceUnavailable")
+		expect(invalid.event.admissionFact).toBe("NotEstablished")
+		expect(serializeHaa02p1Observation(invalid)).not.toContain(SENTINEL)
+		expect(formatHaa02p1ObservationForHuman(invalid)).not.toContain(SENTINEL)
+
+		// unreadable: an unreadable test-owned file (non-root hosts only)
+		const unreadablePath = join(tempRoot, "k4-unreadable.jsonl")
+		writeFileSync(unreadablePath, normalChain(), "utf8")
+		chmodSync(unreadablePath, 0o000)
+		const isRoot = typeof process.getuid === "function" && process.getuid() === 0
+		if (!isRoot) {
+			expect(readHaa02p1AuditArchiveFromFile(unreadablePath)).toEqual({
+				status: "unreadable",
+				reason: "audit archive could not be read",
+			})
+		}
+		chmodSync(unreadablePath, 0o600)
+	})
+
+	it("K7 — the readout is a generated copy (not an immutable editor) and the identity cap is disclosed", async () => {
+		const observation = observeHaa02p1HistoricalAudit(readHaa02p1AuditArchiveFromText(normalChain()), {
+			correlationId: CORR,
+		})
+		const human = formatHaa02p1ObservationForHuman(observation)
+		// accurate terminology: passive inspection does not modify the source
+		// artifact; the generated readout copy is not an immutable editor.
+		expect(human).toContain("GENERATED text copy")
+		expect(human).toContain("does not modify the selected source artifact")
+		expect(human).toContain("not an immutable document")
+		expect(human).not.toContain("read-only text document")
+
+		// 51 distinct identities: the offered list is capped at 50 and the
+		// operator is told that the list is truncated.
+		const identities = Array.from({ length: 51 }, (_, index) => `SYNTHCAP${String(index + 1).padStart(3, "0")}`)
+		const cappedPath = join(tempRoot, "k7-capped.jsonl")
+		writeFileSync(
+			cappedPath,
+			archive(...identities.map((id) => line(recordDecision(id, DIGEST, "allow", "host_mode_all")))),
+			"utf8",
+		)
+		__testQuickPick.answers.push("audit", identities[0])
+		__testQuickPick.openDialogAnswer = [{ fsPath: cappedPath }]
+		await openDiagnosticsQuickPick(context(), buildIdentity)
+		const cappedItems = __testQuickPick.presentedItems[1] as Array<{ label?: string }>
+		expect(cappedItems).toHaveLength(50)
+		const options = __testQuickPick.presentedQuickPickOptions as Array<{ placeHolder?: string }>
+		const cappedPlaceholder = options.find((entry) =>
+			(entry.placeHolder ?? "").includes("request-scope correlation identity"),
+		)
+		expect(cappedPlaceholder?.placeHolder).toContain("first 50 of 51")
+		expect(cappedPlaceholder?.placeHolder).toContain("list truncated")
+		expect(__testQuickPick.openedDocuments).toHaveLength(1)
+		expect(__testQuickPick.executedCommands).toEqual([])
+
+		// below the cap the placeholder carries no truncation notice
+		__testQuickPick.reset()
+		const smallPath = join(tempRoot, "k7-small.jsonl")
+		writeFileSync(smallPath, normalChain(), "utf8")
+		__testQuickPick.answers.push("audit", CORR)
+		__testQuickPick.openDialogAnswer = [{ fsPath: smallPath }]
+		await openDiagnosticsQuickPick(context(), buildIdentity)
+		const smallOptions = __testQuickPick.presentedQuickPickOptions as Array<{ placeHolder?: string }>
+		const smallPlaceholder = smallOptions.find((entry) =>
+			(entry.placeHolder ?? "").includes("request-scope correlation identity"),
+		)
+		expect(smallPlaceholder?.placeHolder).toBe("Select ONE request-scope correlation identity to inspect (passive)")
 	})
 })
