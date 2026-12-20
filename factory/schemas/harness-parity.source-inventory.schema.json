@@ -1,0 +1,81 @@
+{
+	"$schema": "https://json-schema.org/draft-07/schema",
+	"$id": "https://cline--.local/schemas/harness-parity.source-inventory.schema.json",
+	"title": "CHP-01 source inventory",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema_version", "document", "act_id", "enumeration", "repositories", "snapshots"],
+	"properties": {
+		"schema_version": { "type": "integer", "const": 1 },
+		"document": { "type": "string" },
+		"act_id": { "type": "string" },
+		"observed_date": { "type": "string" },
+		"enumeration": { "type": "string" },
+		"excluded_from_accounting": { "type": "object" },
+		"repositories": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["clinemm", "opencode"],
+			"properties": {
+				"clinemm": { "$ref": "#/definitions/pinnedRepository" },
+				"opencode": { "$ref": "#/definitions/pinnedRepository" }
+			}
+		},
+		"observed_unpinned": { "type": "object" },
+		"snapshots": { "type": "array", "items": { "$ref": "#/definitions/snapshot" } }
+	},
+	"definitions": {
+		"pinnedRepository": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["repository", "ref", "ref_kind", "commit", "tree", "accounting"],
+			"properties": {
+				"repository": { "type": "string" },
+				"remote_url": { "type": "string" },
+				"ref": { "type": "string" },
+				"ref_kind": { "enum": ["BRANCH", "TAG"] },
+				"commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"accounting": { "type": "string" }
+			}
+		},
+		"snapshot": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"key",
+				"repository",
+				"ref",
+				"commit",
+				"tree",
+				"leafCount",
+				"byClassification",
+				"pendingByRoot",
+				"pendingCount",
+				"contentReviewedCount",
+				"dirCount",
+				"dirsFile",
+				"pendingLeavesFile",
+				"leavesFile",
+				"coverageStatus"
+			],
+			"properties": {
+				"key": { "type": "string" },
+				"repository": { "type": "string" },
+				"ref": { "type": "string" },
+				"commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"leafCount": { "type": "integer", "minimum": 0 },
+				"byClassification": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+				"pendingByRoot": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+				"pendingCount": { "type": "integer", "minimum": 0 },
+				"contentReviewedCount": { "type": "integer", "minimum": 0 },
+				"dirCount": { "type": "integer", "minimum": 0 },
+				"dirsFile": { "type": "string" },
+				"pendingLeavesFile": { "type": "string" },
+				"leavesFile": { "type": "string" },
+				"coverageStatus": { "enum": ["EXAMINED_COMPLETE", "EXAMINED_PARTIAL"] }
+			}
+		}
+	}
+}

@@ -1,0 +1,163 @@
+{
+	"schema_version": 1,
+	"document": "CHP-01 coverage rows",
+	"act_id": "ACT-CLINEMM-CHP-01",
+	"observed_date": "2026-12-20",
+	"note": "One row per CHP-01 coverage domain per repository. status is EXAMINED (leaves accounted for by explicit rules AND the domain's candidate anchors recorded), PARTIAL (accounted, named sub-surface deferred to CHP-02), or PENDING (explicitly not examined, reason in note). Leaf accounting completeness is recorded separately per snapshot in source-inventory.json and never implies content-level or contract-level examination.",
+	"rows": [
+		{
+			"id": "runtime.clinemm",
+			"domain": "product runtime and native host",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "apps/vscode, apps/cli, apps/cline-hub, sdk/packages and cmd/ leaf-accounted by PRODUCT_ROOT_RULE. Content review deferred to CHP-02."
+		},
+		{
+			"id": "runtime.opencode",
+			"domain": "product runtime and native host",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/core, server, cli, cli-rs, tui, ai, ai-rs, desktop and process-daemon leaf-accounted. packages/desktop/vendor recorded VENDOR and not attributed as product semantics."
+		},
+		{
+			"id": "providers.clinemm",
+			"domain": "provider adapters and protocols; public schemas and endpoints",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "sdk/packages/llms and sdk/packages/core carry the provider surface; factory/schemas holds inventory contract schemas. No contract normalisation in CHP-01."
+		},
+		{
+			"id": "providers.opencode",
+			"domain": "provider adapters and protocols; public schemas and endpoints",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/protocol, schema, sdk, client and httpapi-codegen leaf-accounted; generated HTTP API code is GENERATED."
+		},
+		{
+			"id": "surfaces.clinemm",
+			"domain": "CLI commands/options, TUI routes/actions, desktop/mobile/web/IDE entrypoints and surfaces",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "apps/cli (CLI + TUI), apps/vscode (extension + webview-ui), apps/cline-hub and apps/examples leaf-accounted. Rendered-action enumeration is CHP-02 work."
+		},
+		{
+			"id": "surfaces.opencode",
+			"domain": "CLI commands/options, TUI routes/actions, desktop/mobile/web/IDE entrypoints and surfaces",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/cli, cli-rs, tui, desktop, ui, nav-menus, theme and sdks/vscode leaf-accounted."
+		},
+		{
+			"id": "registration.clinemm",
+			"domain": "built-in agent/tool and extension registration, command/skill/MCP/plugin catalogs",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": ".agents/skills, .claude/skills, .cline/skills, .clinerules, .codex, .kanban leaf-accounted as AGENT_INSTRUCTION_SURFACE. Tool/command registry extraction is CHP-02 work."
+		},
+		{
+			"id": "registration.opencode",
+			"domain": "built-in agent/tool and extension registration, command/skill/MCP/plugin catalogs",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": ".opencode (skills, command, themes, glossary) plus packages/plugin, plugin-browser, plugins and codemode leaf-accounted."
+		},
+		{
+			"id": "lifecycle.clinemm",
+			"domain": "lifecycle, persistence, recovery, cancellation, event delivery and background work",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "sdk/packages/core and apps/vscode/src/sdk leaf-accounted. Existing ClineMM ACT evidence is cited only as discovery provenance, never re-laundered."
+		},
+		{
+			"id": "lifecycle.opencode",
+			"domain": "lifecycle, persistence, recovery, cancellation, event delivery and background work",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/core/src/session tree and specs/v2 specification documents leaf-accounted. Specifications are comparison inputs, never proof of availability."
+		},
+		{
+			"id": "economics.clinemm",
+			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted."
+		},
+		{
+			"id": "economics.opencode",
+			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted."
+		},
+		{
+			"id": "authority.clinemm",
+			"domain": "permissions, managed policy, configuration, sandbox and trust boundaries",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "apps/vscode/src/sdk policy modules and tools/ host helpers leaf-accounted; docs/upstream-parity holds one existing ClineMM authority map (read as discovery provenance, not re-qualified)."
+		},
+		{
+			"id": "authority.opencode",
+			"domain": "permissions, managed policy, configuration, sandbox and trust boundaries",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/core/src/permission and managed-policy modules leaf-accounted; the specs/v2 managed-policy specification is a comparison input only."
+		},
+		{
+			"id": "workspace.clinemm",
+			"domain": "workspace/storage/editing/versioning, snapshots/worktrees/checkpoints, file/diff/search",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "tools/ and sdk/packages leaf-accounted. Worktree and checkpoint semantics are CHP-02 work."
+		},
+		{
+			"id": "workspace.opencode",
+			"domain": "workspace/storage/editing/versioning, snapshots/worktrees/checkpoints, file/diff/search",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "packages/core snapshot/session/diff/search modules and packages/data leaf-accounted."
+		},
+		{
+			"id": "observability.clinemm",
+			"domain": "observability, diagnostics, evaluation, verification, release and qualification tooling",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "factory/, tools/, scripts/, evals/, benchmarks/ and .github/ leaf-accounted. Factory process records are TEST_OR_EVIDENCE or OUT_OF_SCOPE, never product semantics."
+		},
+		{
+			"id": "observability.opencode",
+			"domain": "observability, diagnostics, evaluation, verification, release and qualification tooling",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "script/, .github/, packages/simulation, http-recorder and packages/script leaf-accounted."
+		},
+		{
+			"id": "distribution.clinemm",
+			"domain": "hosted/closed-service interfaces, deployment, distribution, platform conditionals, feature flags",
+			"repository": "clinemm",
+			"status": "PARTIAL",
+			"note": "apps/cline-hub (service interface), config/, .github/workflows and patches/ leaf-accounted. Feature-flag defaults are NOT extracted: feature-gate-observations.json is intentionally absent, so every gate default is absent or UNKNOWN."
+		},
+		{
+			"id": "distribution.opencode",
+			"domain": "hosted/closed-service interfaces, deployment, distribution, platform conditionals, feature flags",
+			"repository": "opencode",
+			"status": "PARTIAL",
+			"note": "services/update, services/data, services/files, nix/ and .github/release leaf-accounted. Hosted services are NOT qualified: static inference never proves hosted-service behaviour."
+		},
+		{
+			"id": "nonproduct.clinemm",
+			"domain": "docs, tests, fixtures, translations, generated code, vendored code, experimental/dead/legacy code",
+			"repository": "clinemm",
+			"status": "EXAMINED",
+			"note": "All non-product leaves classified: TEST_OR_EVIDENCE (incl. docs/acts and factory records), DOCUMENTATION, ASSET, GENERATED, BUILD_OR_DISTRIBUTION and OUT_OF_SCOPE (.leamas ledger state). Zero PENDING."
+		},
+		{
+			"id": "nonproduct.opencode",
+			"domain": "docs, tests, fixtures, translations, generated code, vendored code, experimental/dead/legacy code",
+			"repository": "opencode",
+			"status": "EXAMINED",
+			"note": "All non-product leaves classified, incl. services/site (DOCUMENTATION), services/legacy (LEGACY), salesforce (OUT_OF_SCOPE), packages/desktop/vendor (VENDOR) and packages/locale (ASSET). Zero PENDING."
+		}
+	]
+}

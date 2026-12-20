@@ -1,0 +1,183 @@
+{
+	"$schema": "https://json-schema.org/draft-07/schema",
+	"$id": "https://cline--.local/schemas/harness-parity.capabilities.schema.json",
+	"title": "CHP-01 normalized capability catalogue",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema_version", "document", "act_id", "repositories", "capabilities"],
+	"properties": {
+		"schema_version": { "type": "integer", "const": 1 },
+		"document": { "type": "string" },
+		"act_id": { "type": "string" },
+		"observed_date": { "type": "string" },
+		"seed_provenance": { "type": "object" },
+		"repositories": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["opencode", "clinemm"],
+			"properties": {
+				"opencode": { "$ref": "#/definitions/pinnedIdentity" },
+				"clinemm": { "$ref": "#/definitions/pinnedIdentity" }
+			}
+		},
+		"capabilities": { "type": "array", "items": { "$ref": "#/definitions/capability" } }
+	},
+	"definitions": {
+		"pinnedIdentity": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["commit", "tree"],
+			"properties": {
+				"commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"ref": { "type": "string" }
+			}
+		},
+		"anchor": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["snapshot", "path", "objectType", "objectId", "kind"],
+			"properties": {
+				"snapshot": { "type": "string" },
+				"path": { "type": "string" },
+				"objectType": { "enum": ["blob", "tree", "commit"] },
+				"objectId": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+				"kind": { "type": "string" },
+				"lineRange": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 }
+			}
+		},
+		"harnessState": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["availability", "evidence", "anchors", "negativeSearchScope"],
+			"properties": {
+				"availability": {
+					"enum": [
+						"UNKNOWN",
+						"ABSENT_WITHIN_DECLARED_SCOPE",
+						"DECLARED_ONLY",
+						"CODE_PRESENT_UNREACHABLE",
+						"REACHABLE_GATED",
+						"REACHABLE_DEFAULT",
+						"REMOVED",
+						"EXTERNAL_SERVICE_UNVERIFIED"
+					]
+				},
+				"evidence": {
+					"oneOf": [
+						{ "type": "null" },
+						{
+							"enum": [
+								"STRUCTURAL",
+								"DOC_REPORTED",
+								"STATIC_PRODUCTION_PATH",
+								"TEST_EXECUTED",
+								"REAL_PRODUCTION_SEAM",
+								"LIVE",
+								"FORMAL_MODEL",
+								"FORMAL_CORRESPONDENCE"
+							]
+						}
+					]
+				},
+				"anchors": { "type": "array", "items": { "$ref": "#/definitions/anchor" } },
+				"negativeSearchScope": { "type": ["string", "null"] }
+			}
+		},
+		"capability": {
+			"type": "object",
+			"additionalProperties": true,
+			"required": [
+				"id",
+				"domain",
+				"label",
+				"origin",
+				"contract",
+				"harness",
+				"comparison",
+				"intent",
+				"aliases",
+				"disposition"
+			],
+			"properties": {
+				"id": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)+$" },
+				"domain": { "type": "string" },
+				"label": { "type": "string" },
+				"origin": { "enum": ["OPENCODE_FIRST", "CLINEMM_FIRST"] },
+				"contract": {
+					"oneOf": [
+						{ "type": "null" },
+						{
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["actor", "precondition", "action", "observableResult", "failureAuthority"],
+							"properties": {
+								"actor": { "type": "string" },
+								"precondition": { "type": "string" },
+								"action": { "type": "string" },
+								"observableResult": { "type": "string" },
+								"failureAuthority": { "type": "string" }
+							}
+						}
+					]
+				},
+				"surfaces": { "type": "array", "items": { "type": "string" } },
+				"legacyStatus": { "type": "string" },
+				"gate": {
+					"oneOf": [
+						{ "type": "null" },
+						{
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["flag", "defaultAtPin"],
+							"properties": {
+								"flag": { "type": "string" },
+								"defaultAtPin": { "enum": ["ON", "OFF", "UNKNOWN"] }
+							}
+						}
+					]
+				},
+				"harness": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["opencode", "clinemm"],
+					"properties": {
+						"opencode": { "$ref": "#/definitions/harnessState" },
+						"clinemm": { "$ref": "#/definitions/harnessState" }
+					}
+				},
+				"comparison": {
+					"enum": [
+						"UNQUALIFIED",
+						"EQUIVALENT",
+						"PARTIAL_OVERLAP",
+						"DIFFERENT_SEMANTICS",
+						"CLINEMM_STRONGER",
+						"OPENCODE_STRONGER",
+						"CLINEMM_ONLY",
+						"OPENCODE_ONLY",
+						"NOT_COMPARABLE"
+					]
+				},
+				"intent": { "enum": ["UNREVIEWED", "KEEP", "ADOPT", "ADAPT", "INTENTIONALLY_OMIT", "DEFER", "RETIRE"] },
+				"aliases": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["id", "relation", "note"],
+						"properties": {
+							"id": { "type": "string" },
+							"relation": { "type": "string" },
+							"note": { "type": "string" }
+						}
+					}
+				},
+				"predecessor": { "type": ["string", "null"] },
+				"successor": { "type": ["string", "null"] },
+				"reviewedAt": { "type": ["string", "null"] },
+				"disposition": { "type": "string" }
+			}
+		}
+	}
+}

@@ -1,0 +1,131 @@
+{
+	"schema_version": 1,
+	"document": "CHP-01 source inventory",
+	"act_id": "ACT-CLINEMM-CHP-01",
+	"observed_date": "2026-12-20",
+	"enumeration": "git ls-tree -r -l <pinned commit>",
+	"excluded_from_accounting": {
+		"working_tree": "NOT_READ (committed tree only)",
+		"untracked_files": "NOT_READ",
+		"submodule_contents": "NOT_ATTRIBUTED (typed gitlink leaf recorded only)",
+		"symlink_targets": "NOT_DEREFERENCED (typed blob leaf recorded only)",
+		"installed_distribution": "NOT_READ"
+	},
+	"repositories": {
+		"clinemm": {
+			"repository": "s1onique/clinemm",
+			"remote_url": "git@github.com:s1onique/clinemm.git",
+			"ref": "main",
+			"ref_kind": "BRANCH",
+			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
+			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"accounting": "REQUIRED_COMPLETE"
+		},
+		"opencode": {
+			"repository": "anomalyco/opencode",
+			"remote_url": "https://github.com/anomalyco/opencode.git",
+			"ref": "v2.6.6",
+			"ref_kind": "TAG",
+			"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+			"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+			"accounting": "REQUIRED_COMPLETE"
+		}
+	},
+	"observed_unpinned": {
+		"opencode_dev": {
+			"repository": "anomalyco/opencode",
+			"ref": "dev",
+			"ref_kind": "BRANCH",
+			"commit": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+			"tree": "1e736a218845be0a2055469d2a782be3919485fb",
+			"accounting": "OBSERVED_SEPARATE_NOT_PINNED",
+			"note": "Observed from the operator's local checkout of the same remote on branch dev. Recorded separately from the stable release; the two are never mixed. Not fetched to a pin."
+		}
+	},
+	"snapshots": [
+		{
+			"key": "clinemm",
+			"repository": "s1onique/clinemm",
+			"ref": "main",
+			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
+			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"leafCount": 22220,
+			"byClassification": {
+				"EXAMINED_CANDIDATE_BEARING": 3804,
+				"GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 34,
+				"TEST_OR_EVIDENCE": 16253,
+				"DOCUMENTATION": 429,
+				"ASSET": 154,
+				"VENDOR": 0,
+				"BUILD_OR_DISTRIBUTION": 220,
+				"LEGACY": 0,
+				"OUT_OF_SCOPE": 1326,
+				"PENDING": 0
+			},
+			"pendingByRoot": {},
+			"pendingCount": 0,
+			"contentReviewedCount": 11,
+			"dirCount": 3228,
+			"dirsFile": "factory/inventories/harness-parity/leaves/clinemm.dirs.tsv",
+			"leavesFile": "factory/inventories/harness-parity/leaves/clinemm.leaves.tsv",
+			"coverageStatus": "EXAMINED_COMPLETE",
+			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/clinemm.pending.tsv"
+		},
+		{
+			"key": "opencode-v2.6.6",
+			"repository": "anomalyco/opencode",
+			"ref": "v2.6.6",
+			"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+			"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+			"leafCount": 17965,
+			"byClassification": {
+				"EXAMINED_CANDIDATE_BEARING": 9262,
+				"GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 24,
+				"TEST_OR_EVIDENCE": 2736,
+				"DOCUMENTATION": 4134,
+				"ASSET": 1280,
+				"VENDOR": 136,
+				"BUILD_OR_DISTRIBUTION": 369,
+				"LEGACY": 11,
+				"OUT_OF_SCOPE": 13,
+				"PENDING": 0
+			},
+			"pendingByRoot": {},
+			"pendingCount": 0,
+			"contentReviewedCount": 0,
+			"dirCount": 2356,
+			"dirsFile": "factory/inventories/harness-parity/leaves/opencode-v2.6.6.dirs.tsv",
+			"leavesFile": "factory/inventories/harness-parity/leaves/opencode-v2.6.6.leaves.tsv",
+			"coverageStatus": "EXAMINED_COMPLETE",
+			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/opencode-v2.6.6.pending.tsv"
+		},
+		{
+			"key": "opencode-dev",
+			"repository": "anomalyco/opencode",
+			"ref": "dev",
+			"commit": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+			"tree": "1e736a218845be0a2055469d2a782be3919485fb",
+			"leafCount": 17789,
+			"byClassification": {
+				"EXAMINED_CANDIDATE_BEARING": 9086,
+				"GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 24,
+				"TEST_OR_EVIDENCE": 2736,
+				"DOCUMENTATION": 4134,
+				"ASSET": 1280,
+				"VENDOR": 136,
+				"BUILD_OR_DISTRIBUTION": 369,
+				"LEGACY": 11,
+				"OUT_OF_SCOPE": 13,
+				"PENDING": 0
+			},
+			"pendingByRoot": {},
+			"pendingCount": 0,
+			"contentReviewedCount": 0,
+			"dirCount": 2312,
+			"dirsFile": "factory/inventories/harness-parity/leaves/opencode-dev.dirs.tsv",
+			"leavesFile": "factory/inventories/harness-parity/leaves/opencode-dev.leaves.tsv",
+			"coverageStatus": "EXAMINED_COMPLETE",
+			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/opencode-dev.pending.tsv"
+		}
+	]
+}

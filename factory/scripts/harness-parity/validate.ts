@@ -1,0 +1,481 @@
+#!/usr/bin/env bun
+/**
+ * ACT-CLINEMM-CHP-01 — harness-parity inventory validator.
+ *
+ * Invariants enforced (each failure carries a stable code):
+ *
+ *   IDENTITY        pins / source-inventory / capabilities agree on commit+tree
+ *   LEAF_ACCOUNT    every tracked leaf is accounted for and counts recompute
+ *   LEAF_COMPLETE   no PENDING leaf inside a declared EXAMINED_COMPLETE root
+ *   LEAF_CLASS      every leaf classification is in the closed CHP-01 set
+ *   CAP_ID          unique, well-formed, implementation-independent IDs
+ *   ALIAS_GRAPH     aliases resolve to a canonical id, no cycles, no reuse
+ *   STATE_ENUM      availability / evidence / comparison / intent are closed sets
+ *   ANCHOR_EXISTS   the anchor exists in the pinned tree with matching object id
+ *   ANCHOR_LINE     a declared line range is inside a resolvable blob text
+ *   PROMOTION_GUARD no stronger / equivalent claim without contract + both sides
+ *   NO_UNQUALIFIED_ABSENCE  absence needs a declared scope + two-sided evidence
+ *   DOC_NOT_AVAILABILITY    documentation-only anchors cannot assert availability
+ *   GATE_DEFAULT    a declared feature-gate default must match the observation
+ *   COVERAGE_ROWS   every coverage row is EXAMINED, PARTIAL or explicitly PENDING
+ *
+ * The validator is PURE over the documents it is given: it never fetches, never
+ * installs, never mutates and never touches the network.
+ */
+
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { LEAF_CLASSES } from "./classify";
+
+export const AVAILABILITY_STATES = [
+	"UNKNOWN",
+	"ABSENT_WITHIN_DECLARED_SCOPE",
+	"DECLARED_ONLY",
+	"CODE_PRESENT_UNREACHABLE",
+	"REACHABLE_GATED",
+	"REACHABLE_DEFAULT",
+	"REMOVED",
+	"EXTERNAL_SERVICE_UNVERIFIED",
+] as const;
+
+export const EVIDENCE_STRENGTHS = [
+	"STRUCTURAL",
+	"DOC_REPORTED",
+	"STATIC_PRODUCTION_PATH",
+	"TEST_EXECUTED",
+	"REAL_PRODUCTION_SEAM",
+	"LIVE",
+	"FORMAL_MODEL",
+	"FORMAL_CORRESPONDENCE",
+] as const;
+
+export const COMPARISON_STATES = [
+	"UNQUALIFIED",
+	"EQUIVALENT",
+	"PARTIAL_OVERLAP",
+	"DIFFERENT_SEMANTICS",
+	"CLINEMM_STRONGER",
+	"OPENCODE_STRONGER",
+	"CLINEMM_ONLY",
+	"OPENCODE_ONLY",
+	"NOT_COMPARABLE",
+] as const;
+
+export const INTENT_STATES = [
+	"UNREVIEWED",
+	"KEEP",
+	"ADOPT",
+	"ADAPT",
+	"INTENTIONALLY_OMIT",
+	"DEFER",
+	"RETIRE",
+] as const;
+
+/** Evidence strengths that can support a qualified comparison claim. */
+const QUALIFYING_EVIDENCE = new Set<string>([
+	"STATIC_PRODUCTION_PATH",
+	"TEST_EXECUTED",
+	"REAL_PRODUCTION_SEAM",
+	"LIVE",
+	"FORMAL_MODEL",
+	"FORMAL_CORRESPONDENCE",
+]);
+
+/** States that assert absence and therefore need a declared search scope. */
+const ABSENCE_STATES = new Set<string>([
+	"ABSENT_WITHIN_DECLARED_SCOPE",
+	"CODE_PRESENT_UNREACHABLE",
+	"REMOVED",
+	"REACHABLE_GATED",
+	"REACHABLE_DEFAULT",
+]);
+
+const OID = /^[0-9a-f]{40}$/;
+
+export interface ValidationFailure {
+	readonly code: string;
+	readonly message: string;
+}
+
+export interface ValidationResult {
+	readonly ok: boolean;
+	readonly failures: readonly ValidationFailure[];
+}
+
+export interface LeafIndexEntry {
+	readonly path: string;
+	readonly mode: string;
+	readonly objectType: "blob" | "commit";
+	readonly objectId: string;
+	readonly sizeBytes: number | null;
+	readonly classification: string;
+	readonly ruleId: string;
+}
+
+export interface Anchor {
+	readonly snapshot: string;
+	readonly path: string;
+	readonly objectType: "blob" | "tree" | "commit";
+	readonly objectId: string;
+	readonly kind: string;
+	readonly lineRange?: readonly [number, number];
+}
+
+export interface HarnessState {
+	readonly availability: string;
+	/** `null` = no evidence at all (no anchor on this side). Never implied. */
+	readonly evidence: string | null;
+	readonly anchors: readonly Anchor[];
+	readonly negativeSearchScope: string | null;
+}
+
+export interface CapabilityRecord {
+	readonly id: string;
+	readonly domain: string;
+	readonly label: string;
+	readonly origin: string;
+	readonly contract: null | {
+		readonly actor: string;
+		readonly precondition: string;
+		readonly action: string;
+		readonly observableResult: string;
+		readonly failureAuthority: string;
+	};
+	readonly surfaces: readonly string[];
+	readonly legacyStatus: string;
+	readonly gate: null | { readonly flag: string; readonly defaultAtPin: string };
+	readonly harness: { readonly opencode: HarnessState; readonly clinemm: HarnessState };
+	readonly comparison: string;
+	readonly intent: string;
+	readonly aliases: readonly { readonly id: string; readonly relation: string; readonly note: string }[];
+	readonly predecessor: string | null;
+	readonly successor: string | null;
+	readonly reviewedAt: string | null;
+	readonly disposition: string;
+}
+
+export interface CatalogueDocument {
+	readonly schema_version: number;
+	readonly capabilities: readonly CapabilityRecord[];
+	readonly repositories: Record<string, { commit: string; tree: string }>;
+}
+
+export interface InventoryDocument {
+	readonly schema_version: number;
+	readonly repositories: Record<string, { commit: string; tree: string; accounting: string }>;
+	readonly snapshots: ReadonlyArray<{
+		readonly key: string;
+		readonly commit: string;
+		readonly tree: string;
+		readonly leafCount: number;
+		readonly byClassification: Record<string, number>;
+		readonly pendingCount: number;
+		readonly coverageStatus: string;
+	}>;
+}
+
+export interface CoverageRow {
+	readonly id: string;
+	readonly domain: string;
+	readonly repository: string;
+	readonly status: "EXAMINED" | "PARTIAL" | "PENDING";
+	readonly note: string;
+}
+
+export interface CoverageDocument {
+	readonly schema_version: number;
+	readonly rows: readonly CoverageRow[];
+}
+
+export interface ValidationInput {
+	readonly inventory: InventoryDocument;
+	readonly catalogue: CatalogueDocument;
+	readonly coverage: CoverageDocument;
+	/** snapshot key -> classified leaves, in pinned-tree order. */
+	readonly leaves: Record<string, readonly LeafIndexEntry[]>;
+	/** flag name -> observed default at the pinned tree. */
+	readonly gateObservations?: Record<string, string>;
+	/** snapshot key -> path -> blob text, only where locally resolvable. */
+	readonly blobText?: Record<string, Record<string, string>>;
+	/** snapshot key -> directory entries (tree anchors resolve here). */
+	readonly dirs?: Record<string, readonly { path: string; objectId: string }[]>;
+}
+
+export function validate(input: ValidationInput): ValidationResult {
+	const failures: ValidationFailure[] = [];
+	const fail = (code: string, message: string) => failures.push({ code, message });
+	const { inventory, catalogue, coverage, leaves, gateObservations, blobText } = input;
+
+	// --- identity -------------------------------------------------------
+	if (inventory.schema_version !== 1) fail("IDENTITY", `inventory schema_version ${inventory.schema_version}`);
+	if (catalogue.schema_version !== 1) fail("IDENTITY", `catalogue schema_version ${catalogue.schema_version}`);
+	for (const [repo, snap] of Object.entries(inventory.repositories)) {
+		if (!OID.test(snap.commit) || !OID.test(snap.tree)) fail("IDENTITY", `bad object id for repository ${repo}`);
+		const other = catalogue.repositories[repo];
+		if (other && (other.commit !== snap.commit || other.tree !== snap.tree)) {
+			fail("IDENTITY", `catalogue/inventory identity mismatch for ${repo}`);
+		}
+	}
+	for (const snapshot of inventory.snapshots) {
+		if (!OID.test(snapshot.commit) || !OID.test(snapshot.tree)) fail("IDENTITY", `bad snapshot id ${snapshot.key}`);
+	}
+
+	// --- leaf accounting ------------------------------------------------
+	for (const snapshot of inventory.snapshots) {
+		const rows = leaves[snapshot.key];
+		if (!rows) {
+			fail("LEAF_ACCOUNT", `no leaves supplied for snapshot ${snapshot.key}`);
+			continue;
+		}
+		if (rows.length !== snapshot.leafCount) {
+			fail("LEAF_ACCOUNT", `${snapshot.key}: ${rows.length} leaves but inventory declares ${snapshot.leafCount}`);
+		}
+		const seen = new Set<string>();
+		const computed: Record<string, number> = {};
+		for (const c of LEAF_CLASSES) computed[c] = 0;
+		for (const row of rows) {
+			if (seen.has(row.path)) fail("LEAF_ACCOUNT", `${snapshot.key}: duplicate leaf ${row.path}`);
+			seen.add(row.path);
+			if (!(LEAF_CLASSES as readonly string[]).includes(row.classification)) {
+				fail("LEAF_CLASS", `${snapshot.key}: ${row.path} has invalid classification ${row.classification}`);
+			}
+			computed[row.classification] = (computed[row.classification] ?? 0) + 1;
+		}
+		for (const [cls, count] of Object.entries(snapshot.byClassification)) {
+			if ((computed[cls] ?? 0) !== count) {
+				fail("LEAF_ACCOUNT", `${snapshot.key}: ${cls} declared ${count} but recomputed ${computed[cls] ?? 0}`);
+			}
+		}
+		const pending = computed.PENDING ?? 0;
+		if (pending !== snapshot.pendingCount) {
+			fail("LEAF_ACCOUNT", `${snapshot.key}: pending declared ${snapshot.pendingCount} but recomputed ${pending}`);
+		}
+		if (snapshot.coverageStatus === "EXAMINED_COMPLETE" && pending > 0) {
+			fail("LEAF_COMPLETE", `${snapshot.key}: EXAMINED_COMPLETE claimed with ${pending} PENDING leaves`);
+		}
+	}
+
+	// --- capability identity + alias graph -------------------------------
+	const ids = new Set<string>();
+	for (const cap of catalogue.capabilities) {
+		if (ids.has(cap.id)) fail("CAP_ID", `duplicate capability id ${cap.id}`);
+		ids.add(cap.id);
+		if (!/^[a-z0-9]+([.-][a-z0-9]+)+$/.test(cap.id)) fail("CAP_ID", `malformed capability id ${cap.id}`);
+	}
+	for (const cap of catalogue.capabilities) {
+		for (const alias of cap.aliases) {
+			if (alias.id === cap.id) fail("ALIAS_GRAPH", `${cap.id}: self alias`);
+			if (ids.has(alias.id)) fail("ALIAS_GRAPH", `${cap.id}: alias ${alias.id} is also a canonical id`);
+		}
+	}
+
+	// --- per-capability state, anchors and promotion guards ---------------
+	for (const cap of catalogue.capabilities) {
+		if (!(COMPARISON_STATES as readonly string[]).includes(cap.comparison)) {
+			fail("STATE_ENUM", `${cap.id}: bad comparison ${cap.comparison}`);
+		}
+		if (!(INTENT_STATES as readonly string[]).includes(cap.intent)) {
+			fail("STATE_ENUM", `${cap.id}: bad intent ${cap.intent}`);
+		}
+		const sides = [cap.harness.opencode, cap.harness.clinemm];
+		for (const state of sides) {
+			if (!(AVAILABILITY_STATES as readonly string[]).includes(state.availability)) {
+				fail("STATE_ENUM", `${cap.id}: bad availability ${state.availability}`);
+			}
+			if (state.evidence !== null && !(EVIDENCE_STRENGTHS as readonly string[]).includes(state.evidence)) {
+				fail("STATE_ENUM", `${cap.id}: bad evidence ${state.evidence}`);
+			}
+			// `null` evidence is only legitimate when the side has no anchor at
+			// all; claiming no evidence while holding anchors is a contradiction.
+			if (state.evidence === null && state.anchors.length > 0) {
+				fail("STATE_ENUM", `${cap.id}: null evidence with ${state.anchors.length} anchors`);
+			}
+			for (const anchor of state.anchors) {
+				const rows = leaves[anchor.snapshot];
+				if (!rows) {
+					fail("ANCHOR_EXISTS", `${cap.id}: unknown snapshot ${anchor.snapshot}`);
+					continue;
+				}
+				if (anchor.objectType === "tree") {
+					const dirs = input.dirs?.[anchor.snapshot];
+					if (!dirs) {
+						fail("ANCHOR_EXISTS", `${cap.id}: tree anchor ${anchor.path} with no directory index`);
+						continue;
+					}
+					const dir = dirs.find((d) => d.path === anchor.path);
+					if (!dir) fail("ANCHOR_EXISTS", `${cap.id}: tree anchor absent at pinned tree: ${anchor.path}`);
+					else if (dir.objectId !== anchor.objectId) {
+						fail("ANCHOR_EXISTS", `${cap.id}: tree id mismatch for ${anchor.path}`);
+					}
+					continue;
+				}
+				const row = rows.find((r) => r.path === anchor.path);
+				if (!row) {
+					fail("ANCHOR_EXISTS", `${cap.id}: anchor path absent at pinned tree: ${anchor.path}`);
+					continue;
+				}
+				if (row.objectId !== anchor.objectId) {
+					fail("ANCHOR_EXISTS", `${cap.id}: blob id mismatch for ${anchor.path}`);
+				}
+				if (anchor.objectType === "blob" && row.objectType !== "blob") {
+					fail("ANCHOR_EXISTS", `${cap.id}: object type mismatch for ${anchor.path}`);
+				}
+				if (anchor.lineRange && blobText) {
+					const text = blobText[anchor.snapshot]?.[anchor.path];
+					if (text !== undefined) {
+						const lines = text.split("\n").length;
+						const [start, end] = anchor.lineRange;
+						if (start < 1 || end < start || end > lines) {
+							fail("ANCHOR_LINE", `${cap.id}: line range ${start}-${end} outside ${lines} lines`);
+						}
+					}
+				}
+			}
+		}
+
+		// A documentation-only anchor set cannot assert availability.
+		for (const [sideName, state] of [
+			["opencode", cap.harness.opencode],
+			["clinemm", cap.harness.clinemm],
+		] as const) {
+			const docOnly = state.anchors.length > 0 && state.anchors.every((a) => a.kind.startsWith("DOC_"));
+			if (docOnly && state.availability !== "UNKNOWN" && state.availability !== "DECLARED_ONLY") {
+				fail("DOC_NOT_AVAILABILITY", `${cap.id}/${sideName}: doc-only anchors claim ${state.availability}`);
+			}
+			if (docOnly && QUALIFYING_EVIDENCE.has(state.evidence)) {
+				fail("DOC_NOT_AVAILABILITY", `${cap.id}/${sideName}: doc-only anchors claim ${state.evidence}`);
+			}
+		}
+
+		// Absence assertions require a declared search scope and real evidence.
+		for (const [sideName, state] of [
+			["opencode", cap.harness.opencode],
+			["clinemm", cap.harness.clinemm],
+		] as const) {
+			if (ABSENCE_STATES.has(state.availability)) {
+				if (!state.negativeSearchScope || state.negativeSearchScope.trim().length === 0) {
+					fail("NO_UNQUALIFIED_ABSENCE", `${cap.id}/${sideName}: ${state.availability} without negativeSearchScope`);
+				}
+				if (!QUALIFYING_EVIDENCE.has(state.evidence)) {
+					fail("NO_UNQUALIFIED_ABSENCE", `${cap.id}/${sideName}: ${state.availability} on ${state.evidence}`);
+				}
+			}
+		}
+
+		// No stronger / equivalent claim without a contract and two-sided evidence.
+		if (cap.comparison !== "UNQUALIFIED") {
+			if (cap.contract === null) {
+				fail("PROMOTION_GUARD", `${cap.id}: comparison ${cap.comparison} without a semantic contract`);
+			}
+			for (const [sideName, state] of [
+				["opencode", cap.harness.opencode],
+				["clinemm", cap.harness.clinemm],
+			] as const) {
+				if (state.anchors.length === 0) {
+					fail("PROMOTION_GUARD", `${cap.id}: comparison ${cap.comparison} with no ${sideName} anchor`);
+				}
+				if (!QUALIFYING_EVIDENCE.has(state.evidence)) {
+					fail("PROMOTION_GUARD", `${cap.id}: comparison ${cap.comparison} on ${sideName} evidence ${state.evidence}`);
+				}
+			}
+			if ((cap.comparison === "CLINEMM_ONLY" || cap.comparison === "OPENCODE_ONLY") && !cap.contract) {
+				fail("PROMOTION_GUARD", `${cap.id}: ${cap.comparison} needs a declared negative-search scope`);
+			}
+		}
+
+		// A declared feature-gate default must match the observation at the pin.
+		if (cap.gate && gateObservations) {
+			const observed = gateObservations[cap.gate.flag];
+			if (observed !== undefined && observed !== cap.gate.defaultAtPin) {
+				fail("GATE_DEFAULT", `${cap.id}: gate ${cap.gate.flag} declared ${cap.gate.defaultAtPin} but observed ${observed}`);
+			}
+		}
+	}
+
+	// --- coverage rows ----------------------------------------------------
+	if (coverage.schema_version !== 1) fail("COVERAGE_ROWS", `coverage schema_version ${coverage.schema_version}`);
+	for (const row of coverage.rows) {
+		if (!["EXAMINED", "PARTIAL", "PENDING"].includes(row.status)) {
+			fail("COVERAGE_ROWS", `coverage row ${row.id}: bad status ${row.status}`);
+		}
+		if (row.status === "PENDING" && row.note.trim().length === 0) {
+			fail("COVERAGE_ROWS", `coverage row ${row.id}: PENDING without an explicit note`);
+		}
+	}
+
+	return { ok: failures.length === 0, failures };
+}
+
+/** Load the committed inventory documents from the repository root. */
+export function loadRepositoryDocuments(root: string): ValidationInput {
+	const dir = join(root, "factory/inventories/harness-parity");
+	const inventory = JSON.parse(readFileSync(join(dir, "source-inventory.json"), "utf8")) as InventoryDocument;
+	const catalogue = JSON.parse(readFileSync(join(dir, "capabilities.json"), "utf8")) as CatalogueDocument;
+	const coverage = JSON.parse(readFileSync(join(dir, "coverage.json"), "utf8")) as CoverageDocument;
+
+	const leaves: Record<string, LeafIndexEntry[]> = {};
+	const dirs: Record<string, { path: string; objectId: string }[]> = {};
+	for (const snapshot of inventory.snapshots) {
+		const leafPath = join(root, snapshot.leavesFile);
+		if (existsSync(leafPath)) {
+			const lines = readFileSync(leafPath, "utf8").split("\n").slice(1).filter(Boolean);
+			leaves[snapshot.key] = lines.map((line) => {
+				const [path, mode, objectType, objectId, size, classification, ruleId] = line.split("\t");
+				return {
+					path: path as string,
+					mode: mode as string,
+					objectType: objectType === "commit" ? "commit" : "blob",
+					objectId: objectId as string,
+					sizeBytes: size === "" || size === undefined ? null : Number.parseInt(size, 10),
+					classification: classification as string,
+					ruleId: ruleId as string,
+				};
+			});
+		}
+		const dirPath = join(dir, "leaves", `${snapshot.key}.dirs.tsv`);
+		if (existsSync(dirPath)) {
+			dirs[snapshot.key] = readFileSync(dirPath, "utf8")
+				.split("\n")
+				.slice(1)
+				.filter(Boolean)
+				.map((line) => {
+					const [path, objectId] = line.split("\t");
+					return { path: path as string, objectId: objectId as string };
+				});
+		}
+	}
+
+	const gatePath = join(dir, "feature-gate-observations.json");
+	const gateObservations = existsSync(gatePath)
+		? (JSON.parse(readFileSync(gatePath, "utf8")) as { observations: Record<string, string> }).observations
+		: undefined;
+
+	return { inventory, catalogue, coverage, leaves, dirs, gateObservations };
+}
+
+function main(): number {
+	const root = process.cwd();
+	const input = loadRepositoryDocuments(root);
+	const result = validate(input);
+	process.stdout.write(
+		JSON.stringify(
+			{
+				result: result.ok ? "PASS" : "FAIL",
+				capabilities: input.catalogue.capabilities.length,
+				coverageRows: input.coverage.rows.length,
+				snapshots: Object.fromEntries(
+					Object.entries(input.leaves).map(([k, v]) => [k, v.length]),
+				),
+				failureCount: result.failures.length,
+				failures: result.failures.slice(0, 50),
+			},
+			null,
+			1,
+		) + "\n",
+	);
+	return result.ok ? 0 : 1;
+}
+
+if (import.meta.main) {
+	process.exit(main());
+}

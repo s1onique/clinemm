@@ -1,0 +1,775 @@
+# CHP capability matrix (generated)
+
+**GENERATED — do not edit.** Human-authored claims live in
+`factory/inventories/harness-parity/capabilities.json`; this file is a projection.
+
+**NOT a parity, equivalence or availability assertion.** `comparison = UNQUALIFIED`
+means exactly that: the contract has not been normalized and neither side has
+two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
+
+## Pinned identities
+
+| Repository | Ref | Commit | Tree |
+|---|---|---|---|
+| clinemm | main | `b78983823caa3f4e56b88c8546b12292c261c82c` | `a6d30518e78cae3373389773d48508249c3bcab6` |
+| opencode | v2.6.6 | `bd15a6c20e7fc1af357e209f5627f184e644c40c` | `2ecf21f6f88ff20ee383e342f582af77cd90c9a2` |
+
+## Candidates
+
+| ID | Domain | Capability | OpenCode availability / evidence | ClineMM availability / evidence | Comparison | Intent |
+|---|---|---|---|---|---|---|
+| `surface.cli` | Surface | Interactive command-line harness | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.tui` | Surface | Terminal UI | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.desktop` | Surface | Standalone native desktop client | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.web` | Surface | Web client | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.sdk` | Surface | Programmatic SDK | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.api` | Surface | Server API | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.acp` | Surface | Agent Client Protocol adapter | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `surface.ide` | Surface | IDE integration | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.catalog` | Model | Model and provider catalogue | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.custom` | Model | Custom gateway/endpoint | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.local` | Model | Local model deployment support | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.auth` | Model | Provider authentication | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.switch` | Model | Model selection and switching | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.reasoning` | Model | Reasoning effort/configuration | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.cache` | Model | Prompt caching and cache options | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.usage` | Model | Usage and cost accounting | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `provider.warming` | Model | Model cache warming | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `agent.custom` | Agent | Custom agents | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.plan` | Agent | Plan/build modes | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.subagent` | Agent | Subagent lifecycle | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.subagent.depth` | Agent | Subagent depth limits | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `agent.parallel.sessions` | Agent | Multiple concurrent sessions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.skills` | Extensibility | Skill discovery and loading | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.instructions` | Context | Instruction discovery and precedence | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.commands` | Extensibility | Custom commands and arguments | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.plugin` | Extensibility | Plugin lifecycle and extension hooks | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.mcp.local` | Extensibility | Local MCP servers | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.mcp.remote` | Extensibility | Remote MCP servers | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.mcp.oauth` | Extensibility | MCP OAuth | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.mcp.resources` | Extensibility | MCP resources and server instructions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.attachments` | Context | Prompt attachments | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.references` | Context | Named local/Git references | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `context.compaction` | Context | Automatic and manual context compaction | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.compaction.background` | Context | Background compaction | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.compaction.objective` | Context | Objective/next-move preservation in compaction | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.media` | Context | Images and media in model context | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.search` | Context | Session search and history index | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.read` | Tools | File/directory read | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.glob` | Tools | File glob | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.grep` | Tools | Content search | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.edit` | Tools | File edit | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.write` | Tools | File write | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.patch` | Tools | Patch application | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.shell` | Tools | Shell command execution | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.webfetch` | Tools | Web fetch | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.websearch` | Tools | Web search | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.browser` | Tools | Interactive browser tool | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.question` | Tools | User questions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `tool.codemode` | Tools | Code-mode execution/catalog | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `tool.formatters` | Tools | Automatic file formatting | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `workspace.worktree` | Workspace | Git worktree management | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `workspace.snapshot` | Workspace | Filesystem snapshots / undo and redo | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `workspace.diff` | Workspace | Session change/diff review | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.persistence` | Lifecycle | Persistent sessions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.admission` | Lifecycle | Run and prompt admission | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.lifecycle` | Lifecycle | Run coordination and stop handling | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.recovery` | Lifecycle | Session recovery contract | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.background` | Lifecycle | Asynchronous jobs and background results | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.background.result` | Lifecycle | Background result delivery | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.history` | Lifecycle | History/fork/transfer | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.automation` | Lifecycle | Scheduled/workflow automation | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `session.remote` | Lifecycle | Remote server access | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.permissions` | Authority | Allow/ask/deny tool permissions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.managed` | Authority | Centrally managed configuration/policy | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.provider` | Authority | Provider allow/deny policies | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.directory` | Authority | Directory-scoped access controls | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.config` | Authority | Configuration discovery and precedence | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.enterprise` | Authority | Enterprise SSO and gateway configuration | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `obs.logs` | Observability | Logs and diagnostics export | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `obs.trace` | Observability | Performance traces and profiling | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.themes` | UX | Themes | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.notifications` | UX | Notifications | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.dictation` | UX | Voice dictation | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.review` | UX | Native review and annotations | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.terminal` | UX | Integrated terminal surface | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.inbox` | UX | Inbox for pending interactions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `ux.workspace.picker` | UX | Project and workspace switching | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `ux.updates` | UX | Client auto-update | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.completion.elm` | Verification | Mandatory Elm completion decision on selected VS Code path | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.verification.twl` | Verification | Task work-ledger with host-owned qualification | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.verification.formal` | Verification | Dafny models and executable correspondence/adversarial packaging gate | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.approval.revision` | Authority | Revision-bound tool approval identity | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.admission.durable` | Lifecycle | Durable job lifecycle persistence boundary | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.background.elm` | Authority | Elm-backed background notification consumption | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.continuation.cardinality` | Lifecycle | Continuation-cardinality authority | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.sandbox` | Authority | Host sandbox selection and macOS Seatbelt boundary | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.capture.provider` | Observability | Provider-request capture and summary export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.capture.incident` | Observability | Incident capture and export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.qualification.cq` | Verification | Continuous qualification substrate | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.sdk.freshness` | Verification | SDK artifact freshness verification | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.policy.shadow` | Context | HEP compaction policy observation / shadow | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.semantic.navigation` | Tools | Editor-backed semantic navigation | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.instructions.provenance` | Authority | Instruction provenance binding | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.resource.admission` | Authority | Resource admission control | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+
+## Anchor index
+
+### `surface.cli`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/cli/src (tree 9a22a875a852, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src (tree 5932d88714bb, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.tui`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/tui/src (tree 7b26ab1ff634, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/tui (tree bd4de836ed92, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.desktop`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/apps/desktop (tree 6f0a939fdb53, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode (tree 149ba6fea946, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.web`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/index.mdx (blob 0ce9b279c08b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/apps/web (tree d2973f5c0a11, STRUCTURAL)
+- ClineMM: clinemm:apps/cline-hub (tree d3757844c5d2, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.sdk`
+
+- OpenCode: opencode-v2.6.6:packages/sdk (tree ed898b48e8cd, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/sdk (tree 987897fbf27f, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.api`
+
+- OpenCode: opencode-v2.6.6:packages/protocol/openapi.json (blob 223e23ae8278, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/remote (tree e0e550056ab1, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.acp`
+
+- OpenCode: opencode-v2.6.6:packages/cli/src/acp (tree de7ae4907e9e, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/acp (tree 2f51d40b049f, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `surface.ide`
+
+- OpenCode: opencode-v2.6.6:sdks/vscode (tree f767211ddd98, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode (tree 149ba6fea946, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.catalog`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/models-dev.ts (blob 8642915e6775, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/llms/src/catalog (tree fff77b4517b8, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.custom`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/providers.mdx (blob 780b7997f864, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/llms/src/providers.ts (blob 2b83ef0a3b33, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.local`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/llms/src/providers (tree 72225ed3f1b4, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.auth`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/providers.mdx (blob 780b7997f864, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/credential.ts (blob c790e9a1d3c6, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/auth (tree 81853f0d0a08, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.switch`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts (blob 6ca195a2eea3, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.reasoning`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/ai/src/effort-updates.ts (blob 2c722ce18c01, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/llms/src/providers (tree 72225ed3f1b4, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.cache`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/ai/src/cache-policy.ts (blob 8ca0ad0177f0, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/cache-usage-evidence-source.ts (blob 763fb5b15442, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.usage`
+
+- OpenCode: opencode-v2.6.6:packages/ai/src/cost.ts (blob 8e7d5b7f4916, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/cache-economics-export.ts (blob 5594dd9641be, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `provider.warming`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/warming.mdx (blob a5a7dbd5f0d4, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/config.ts (blob 9cab84ec1187, STRUCTURAL)
+- ClineMM: UNMAPPED
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.custom`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/agents.mdx (blob 538cbdb3b7b7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/agent.ts (blob 5100b353e110, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/agents (tree 88f647d8d2eb, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.plan`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/agents.mdx (blob 538cbdb3b7b7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/agent.ts (blob 5100b353e110, STRUCTURAL)
+- ClineMM: clinemm:docs/core-workflows/plan-and-act.mdx (blob b62cf1fb351d, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.subagent`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/agents.mdx (blob 538cbdb3b7b7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/subagent-job.ts (blob 79b78de50629, STRUCTURAL)
+- ClineMM: clinemm:docs/features/subagents.mdx (blob 2469b7ef119b, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.subagent.depth`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/config.mdx (blob c78936d37df8, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/subagent-depth.ts (blob 5112dfdbbf68, STRUCTURAL)
+- ClineMM: UNMAPPED
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.parallel.sessions`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/session.ts (blob c35e29997b34, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/session/team (tree 5920e884db87, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.skills`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/skills.mdx (blob 3829aae0a91d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/skill.ts (blob 2f7ecf1ee3ab, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/commands/skill.ts (blob 24a15a616733, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.instructions`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/instructions.mdx (blob a090dc5b70d2, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/instruction-discovery.ts (blob ea384f200027, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.commands`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/commands.mdx (blob b5f5784e091f, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/command.ts (blob a959332cf954, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/builtin-slash-commands.ts (blob 95cc3dda2f7d, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.plugin`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/plugins.mdx (blob 6b162130a15b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/plugin.ts (blob 2cfa79eba3b0, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/commands/plugin.ts (blob 1fc74cb0ceda, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.mcp.local`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/mcp (tree a9fe66f06c1d, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/commands/mcp.ts (blob 4f16d2a7e101, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.mcp.remote`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/mcp (tree a9fe66f06c1d, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/commands/mcp.ts (blob 4f16d2a7e101, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.mcp.oauth`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/oauth (tree 37c1cd1c8627, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/auth (tree 81853f0d0a08, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `agent.mcp.resources`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/mcp (tree a9fe66f06c1d, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.attachments`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/attachments.mdx (blob 2dd52976f68e, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/asset.ts (blob 00a531108a9d, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/webview-ui/src (tree bffc46532fa7, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.references`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/references.mdx (blob c37bbe5bb990, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/reference.ts (blob e436ddb971a8, STRUCTURAL)
+- ClineMM: UNMAPPED
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.compaction`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/compaction.mdx (blob afaf458f67ff, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-compaction.ts (blob 816d96449b33, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.compaction.background`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/compaction.mdx (blob afaf458f67ff, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/compaction-background.ts (blob 511d58d91809, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-compaction-coordinator.ts (blob ea2c7bcf1b60, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.compaction.objective`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/compaction.mdx (blob afaf458f67ff, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.media`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/attachments.mdx (blob 2dd52976f68e, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/media-limit.ts (blob fa455a980d02, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/llms/src/providers (tree 72225ed3f1b4, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `context.search`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/search-index.ts (blob 6b2327f4ce80, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/session/search (tree e710044a7702, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.read`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts (blob b8e02d2bfbd3, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.glob`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/search.ts (blob f634a19b39c4, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.grep`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/ripgrep.ts (blob 7ccd36b09966, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.edit`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/file-mutation.ts (blob ea920cb96414, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.write`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/file-write.ts (blob 6474d6090ae3, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.patch`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/patch-grammar.txt (blob 5aa41b0af797, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.shell`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/shell (tree 7469ef234585, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.webfetch`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/http-body.ts (blob beaad3851d66, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.websearch`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/websearch.mdx (blob 9861f8f45bd3, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/websearch.ts (blob dfe051aad2a3, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.browser`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/plugin-browser (tree 7d87e9843c6b, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.question`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/modal (tree 6f1f2608dce2, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.codemode`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/codemode (tree b3199d78cbaf, STRUCTURAL)
+- ClineMM: UNMAPPED
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `tool.formatters`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/formatters.mdx (blob dc5c532fba79, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/formatter.ts (blob a03ac7c1a959, STRUCTURAL)
+- ClineMM: UNMAPPED
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `workspace.worktree`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/worktree.ts (blob 6c5813844785, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `workspace.snapshot`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/snapshots.mdx (blob e8f67bbf2b7f, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/snapshot.ts (blob 93af4cefe9ca, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-checkpoints.ts (blob e5dd9b6d0539, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `workspace.diff`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/snapshots.mdx (blob e8f67bbf2b7f, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/diff.ts (blob 7945023f7cbb, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/session/checkpoint-diff.ts (blob 9c2d77ab6b61, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.persistence`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/store.ts (blob 7d4984dc842e, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/session/stores (tree 70b52fe20876, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.admission`
+
+- OpenCode: opencode-v2.6.6:specs/v2/session.md (blob 631f1e49f14e, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/runtime/turn-queue (tree 2ca87371819e, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.lifecycle`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/run-coordinator.ts (blob f6cc4f028171, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-session-lifecycle.ts (blob 28e33be0bfa7, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.recovery`
+
+- OpenCode: opencode-v2.6.6:specs/v2/session.md (blob 631f1e49f14e, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.background`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/background.ts (blob 06aeaba6e163, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/command-job-manager.ts (blob cfb3d6fb9164, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.background.result`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/background-result.ts (blob e86b9d93cb4c, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.history`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/session/history.ts (blob d466fefad81a, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/session/session-versioning-service.ts (blob 15f8a9da4d7a, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.automation`
+
+- OpenCode: opencode-v2.6.6:packages/core/src/automation.ts (blob fe67a4106ef3, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/commands/schedule.ts (blob 643fb7b533eb, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `session.remote`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/network.mdx (blob 73c576459243, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/server/src/remote-access.ts (blob af685fe55ff0, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/remote (tree e0e550056ab1, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `policy.permissions`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/permissions.mdx (blob 69f652cfa307, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/permission.ts (blob 97925518efec, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-tool-policies.ts (blob 9f7da73b04d5, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `policy.managed`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/policies.mdx (blob e34e78ed52ca, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/managed-policy.ts (blob 9a9571d4c511, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/remote-config (tree a96a5a8d7d1a, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `policy.provider`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/policies.mdx (blob e34e78ed52ca, DOC_READ_HEADING_INDEX); opencode-v2.6.6:specs/v2/provider-policy.md (blob f41119df7972, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/policy-host (tree 2e84379d719c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `policy.directory`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/permissions.mdx (blob 69f652cfa307, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/file-access.ts (blob 336871eb9806, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/editor-path-authority.ts (blob c4655719aa27, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `policy.config`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/config.mdx (blob c78936d37df8, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/config/discovery.ts (blob 302a3a77d5c0, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/settings/settings-service.ts (blob 4fe2fffbeddf, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `policy.enterprise`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/enterprise.mdx (blob de475b44f4b6, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/identity.ts (blob d390dda9169d, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/core/src/auth (tree 81853f0d0a08, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `obs.logs`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/troubleshooting.mdx (blob 6cb375a3a5b9, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/features/export-logs (tree 0cdc942bae7a, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/automatic-incident-export.ts (blob 888af1a71a7d, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `obs.trace`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/troubleshooting.mdx (blob 6cb375a3a5b9, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/features/diag (tree 5fa98a2c2dbf, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/model-behavior-trace-runtime.ts (blob 5f9c684fe87b, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.themes`
+
+- OpenCode: opencode-v2.6.6:services/site/src/docs/content/themes.mdx (blob 5c7dbaae75d1, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/theme (tree ddc15528673f, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/ui (tree 793206530f92, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.notifications`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/notifications (tree 49828748fae7, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.dictation`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/dictation (tree 8ab4eea471ea, STRUCTURAL)
+- ClineMM: clinemm:sdk/packages/llms/src/transcription.ts (blob 871da8c5a35f, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.review`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/review (tree 8dbb99d0c307, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/webview-ui/src (tree bffc46532fa7, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.terminal`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/terminal-surface (tree 29d046977e39, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode/src/sdk/vscode-terminal-execution-mode.ts (blob 9c7cb4c49fba, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.inbox`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/inbox (tree 8fb420af1a3c, STRUCTURAL)
+- ClineMM: UNMAPPED
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.workspace.picker`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/projects (tree 971ab2b7cc38, STRUCTURAL)
+- ClineMM: clinemm:apps/vscode (tree 149ba6fea946, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `ux.updates`
+
+- OpenCode: opencode-v2.6.6:packages/desktop/features/updater (tree f4a21f54006a, STRUCTURAL)
+- ClineMM: clinemm:apps/cli/src/commands/update.ts (blob 35aef9da8153, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.completion.elm`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts (blob edc0f06c2ace, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.verification.twl`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/task-work-ledger (tree 7e34cd157efe, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.verification.formal`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:tools/formal-verification (tree ecbe73087cbe, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.approval.revision`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/approval-request-identity.ts (blob ffea12a46748, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.admission.durable`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.background.elm`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/background-notify-authority-elm.ts (blob 6df6e35ff084, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.continuation.cardinality`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/continuation-cardinality-authority.ts (blob 5d5e8c5698b1, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.sandbox`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/sandbox-policy.ts (blob 0df4e7c7dd0f, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.capture.provider`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/provider-request-capture-export.ts (blob cff2a6cdd235, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.capture.incident`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/automatic-incident-export.ts (blob 888af1a71a7d, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.qualification.cq`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:factory/scripts (tree c6cb7ece7ab6, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.sdk.freshness`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:factory/scripts/sdk-artifact-freshness.ts (blob 40c2b5f06e74, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.policy.shadow`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/hep-compaction-shadow.ts (blob 76424291510c, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.semantic.navigation`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:apps/vscode/src/sdk/code-intelligence-tool.ts (blob 4c5b2ea074ad, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.instructions.provenance`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.instruction-provenance-request-binding.ag04c1.test.ts (blob 1bd8b33609c6, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+
+### `cm.resource.admission`
+
+- OpenCode: UNMAPPED
+- ClineMM: clinemm:sdk/packages/agents/src/resource-admission.ts (blob b2e14e8d7cb9, STRUCTURAL)
+- Contract normalized: NO
+- Disposition: UNREVIEWED
+

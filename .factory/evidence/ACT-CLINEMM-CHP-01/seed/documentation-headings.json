@@ -1,0 +1,1659 @@
+{
+  "status": "RAW_DISCOVERY_CANDIDATES_NOT_FEATURES",
+  "on": {
+    "repository": "anomalyco/opencode",
+    "ref": "v2.6.6",
+    "commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+    "tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2"
+  },
+  "files": [
+    {
+      "path": "services/site/src/docs/content/agents.mdx",
+      "blob": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+      "headings": [
+        {
+          "line": 33,
+          "text": "## Locations"
+        },
+        {
+          "line": 50,
+          "text": "## Formats"
+        },
+        {
+          "line": 52,
+          "text": "### Markdown"
+        },
+        {
+          "line": 67,
+          "text": "### JSONC"
+        },
+        {
+          "line": 87,
+          "text": "## Selection"
+        },
+        {
+          "line": 103,
+          "text": "## Modes"
+        },
+        {
+          "line": 139,
+          "text": "## Built-ins"
+        },
+        {
+          "line": 166,
+          "text": "## Merging"
+        },
+        {
+          "line": 187,
+          "text": "## Options"
+        },
+        {
+          "line": 189,
+          "text": "### Description"
+        },
+        {
+          "line": 197,
+          "text": "### Mode"
+        },
+        {
+          "line": 205,
+          "text": "### Model"
+        },
+        {
+          "line": 232,
+          "text": "### System"
+        },
+        {
+          "line": 246,
+          "text": "### Permissions"
+        },
+        {
+          "line": 288,
+          "text": "### Steps"
+        },
+        {
+          "line": 298,
+          "text": "### Hidden"
+        },
+        {
+          "line": 308,
+          "text": "### Color"
+        },
+        {
+          "line": 316,
+          "text": "### Disabled"
+        },
+        {
+          "line": 328,
+          "text": "### Request"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/attachments.mdx",
+      "blob": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+      "headings": [
+        {
+          "line": 6,
+          "text": "## Attach"
+        },
+        {
+          "line": 24,
+          "text": "## Syntax"
+        },
+        {
+          "line": 57,
+          "text": "## Formats"
+        },
+        {
+          "line": 81,
+          "text": "## Images"
+        },
+        {
+          "line": 124,
+          "text": "## Processing"
+        },
+        {
+          "line": 154,
+          "text": "## Limits"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/claude-agent.mdx",
+      "blob": "09c38efce08ffa9d8b53b27c4dedb651f4cb66af",
+      "headings": [
+        {
+          "line": 19,
+          "text": "# Select Claude Agent."
+        },
+        {
+          "line": 31,
+          "text": "## How it works"
+        },
+        {
+          "line": 41,
+          "text": "## Cost"
+        },
+        {
+          "line": 54,
+          "text": "## Configure"
+        },
+        {
+          "line": 88,
+          "text": "## Use a second Claude account"
+        },
+        {
+          "line": 124,
+          "text": "## Rotate between accounts"
+        },
+        {
+          "line": 149,
+          "text": "## Web search"
+        },
+        {
+          "line": 165,
+          "text": "## Limitations"
+        },
+        {
+          "line": 174,
+          "text": "## Errors"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/commands.mdx",
+      "blob": "b5f5784e091f45cabd93710662bea4324554df6c",
+      "headings": [
+        {
+          "line": 20,
+          "text": "## Markdown"
+        },
+        {
+          "line": 50,
+          "text": "## JSON"
+        },
+        {
+          "line": 67,
+          "text": "## Fields"
+        },
+        {
+          "line": 98,
+          "text": "## Arguments"
+        },
+        {
+          "line": 108,
+          "text": "## Positions"
+        },
+        {
+          "line": 126,
+          "text": "## Fallback"
+        },
+        {
+          "line": 142,
+          "text": "## Shell"
+        },
+        {
+          "line": 168,
+          "text": "## Attachments"
+        },
+        {
+          "line": 179,
+          "text": "## Execution"
+        },
+        {
+          "line": 211,
+          "text": "## Background"
+        },
+        {
+          "line": 244,
+          "text": "## Loading"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/compaction.mdx",
+      "blob": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+      "headings": [
+        {
+          "line": 9,
+          "text": "## How it works"
+        },
+        {
+          "line": 26,
+          "text": "## Start"
+        },
+        {
+          "line": 43,
+          "text": "## Manual"
+        },
+        {
+          "line": 69,
+          "text": "## Settings"
+        },
+        {
+          "line": 93,
+          "text": "### Buffer"
+        },
+        {
+          "line": 107,
+          "text": "### Window"
+        },
+        {
+          "line": 130,
+          "text": "## Model"
+        },
+        {
+          "line": 146,
+          "text": "## Background compaction"
+        },
+        {
+          "line": 179,
+          "text": "## Providers"
+        },
+        {
+          "line": 218,
+          "text": "## Summaries"
+        },
+        {
+          "line": 223,
+          "text": "## Objective"
+        },
+        {
+          "line": 226,
+          "text": "## Next Move"
+        },
+        {
+          "line": 239,
+          "text": "## Limits"
+        },
+        {
+          "line": 255,
+          "text": "## Migration"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/config.mdx",
+      "blob": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+      "headings": [
+        {
+          "line": 17,
+          "text": "## Format"
+        },
+        {
+          "line": 29,
+          "text": "## Locations"
+        },
+        {
+          "line": 121,
+          "text": "## Schema"
+        },
+        {
+          "line": 138,
+          "text": "### Shell"
+        },
+        {
+          "line": 148,
+          "text": "### Model"
+        },
+        {
+          "line": 161,
+          "text": "### Agent"
+        },
+        {
+          "line": 174,
+          "text": "### Updates"
+        },
+        {
+          "line": 189,
+          "text": "### Username"
+        },
+        {
+          "line": 200,
+          "text": "### Permissions"
+        },
+        {
+          "line": 219,
+          "text": "### Policies"
+        },
+        {
+          "line": 238,
+          "text": "### Agents"
+        },
+        {
+          "line": 258,
+          "text": "### Snapshots"
+        },
+        {
+          "line": 270,
+          "text": "### Watcher"
+        },
+        {
+          "line": 282,
+          "text": "### Formatter"
+        },
+        {
+          "line": 295,
+          "text": "### Media"
+        },
+        {
+          "line": 315,
+          "text": "### Output"
+        },
+        {
+          "line": 328,
+          "text": "### Search"
+        },
+        {
+          "line": 344,
+          "text": "### MCP"
+        },
+        {
+          "line": 365,
+          "text": "### Compaction"
+        },
+        {
+          "line": 406,
+          "text": "### Warming"
+        },
+        {
+          "line": 427,
+          "text": "### Skills"
+        },
+        {
+          "line": 439,
+          "text": "### Commands"
+        },
+        {
+          "line": 456,
+          "text": "### Instructions"
+        },
+        {
+          "line": 469,
+          "text": "### References"
+        },
+        {
+          "line": 491,
+          "text": "### Worktrees"
+        },
+        {
+          "line": 525,
+          "text": "### Plugins"
+        },
+        {
+          "line": 546,
+          "text": "### Providers"
+        },
+        {
+          "line": 574,
+          "text": "## Variables"
+        },
+        {
+          "line": 578,
+          "text": "### Env vars"
+        },
+        {
+          "line": 598,
+          "text": "### Files"
+        },
+        {
+          "line": 627,
+          "text": "## Experimental"
+        },
+        {
+          "line": 648,
+          "text": "### Todos"
+        },
+        {
+          "line": 652,
+          "text": "### Subagent depth"
+        },
+        {
+          "line": 658,
+          "text": "### Image generation"
+        },
+        {
+          "line": 674,
+          "text": "### Video generation"
+        },
+        {
+          "line": 694,
+          "text": "### Location idle timeout"
+        },
+        {
+          "line": 709,
+          "text": "### Deprecated policies"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/enterprise.mdx",
+      "blob": "de475b44f4b6279f9ee72b6bbe163a7760a7e199",
+      "headings": [
+        {
+          "line": 9,
+          "text": "## Deploy"
+        },
+        {
+          "line": 34,
+          "text": "## Block free models"
+        },
+        {
+          "line": 54,
+          "text": "## Require your Console workspace"
+        },
+        {
+          "line": 77,
+          "text": "## Allow only approved providers"
+        },
+        {
+          "line": 98,
+          "text": "## Serve config from your domain"
+        },
+        {
+          "line": 110,
+          "text": "### Manifest"
+        },
+        {
+          "line": 148,
+          "text": "### Credentials"
+        },
+        {
+          "line": 172,
+          "text": "### Behavior"
+        },
+        {
+          "line": 201,
+          "text": "### Managed config or an endpoint"
+        },
+        {
+          "line": 213,
+          "text": "### Example"
+        },
+        {
+          "line": 253,
+          "text": "## Company sign-in"
+        },
+        {
+          "line": 289,
+          "text": "### Signing in"
+        },
+        {
+          "line": 302,
+          "text": "### Identities"
+        },
+        {
+          "line": 333,
+          "text": "### Using an identity"
+        },
+        {
+          "line": 350,
+          "text": "### Okta"
+        },
+        {
+          "line": 366,
+          "text": "## AI gateways"
+        },
+        {
+          "line": 374,
+          "text": "### LiteLLM"
+        },
+        {
+          "line": 434,
+          "text": "### Kong AI Gateway"
+        },
+        {
+          "line": 522,
+          "text": "## Restrict MCP servers and tools"
+        },
+        {
+          "line": 539,
+          "text": "## Hardening template"
+        },
+        {
+          "line": 595,
+          "text": "### Remote access"
+        },
+        {
+          "line": 632,
+          "text": "### Console workspace"
+        },
+        {
+          "line": 644,
+          "text": "## Check it works"
+        },
+        {
+          "line": 652,
+          "text": "## Versions"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/formatters.mdx",
+      "blob": "dc5c532fba7935a3a4832a58c903fb8fc5de4c15",
+      "headings": [
+        {
+          "line": 16,
+          "text": "## Enable"
+        },
+        {
+          "line": 40,
+          "text": "## Built-ins"
+        },
+        {
+          "line": 83,
+          "text": "## Customize"
+        },
+        {
+          "line": 126,
+          "text": "## Commands"
+        },
+        {
+          "line": 143,
+          "text": "## Matching"
+        },
+        {
+          "line": 180,
+          "text": "## Disable"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/index.mdx",
+      "blob": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+      "headings": [
+        {
+          "line": 9,
+          "text": "## CLI"
+        },
+        {
+          "line": 41,
+          "text": "## Desktop"
+        },
+        {
+          "line": 52,
+          "text": "## Web"
+        },
+        {
+          "line": 64,
+          "text": "## Docker"
+        },
+        {
+          "line": 69,
+          "text": "## System requirements"
+        },
+        {
+          "line": 82,
+          "text": "## Connect"
+        },
+        {
+          "line": 97,
+          "text": "## Customize"
+        },
+        {
+          "line": 105,
+          "text": "## Learn"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/instructions.mdx",
+      "blob": "a090dc5b70d240b7f98c08a1ed52d0a72abb60f4",
+      "headings": [
+        {
+          "line": 9,
+          "text": "# Project instructions"
+        },
+        {
+          "line": 18,
+          "text": "## Scope"
+        },
+        {
+          "line": 42,
+          "text": "### CLAUDE.md fallback"
+        },
+        {
+          "line": 52,
+          "text": "## Discovery"
+        },
+        {
+          "line": 70,
+          "text": "## Ordering"
+        },
+        {
+          "line": 85,
+          "text": "## Updates"
+        },
+        {
+          "line": 108,
+          "text": "## Configuration"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/mcp-servers.mdx",
+      "blob": "04645d5db9a76495428499cf22dca288e1a8570f",
+      "headings": [
+        {
+          "line": 8,
+          "text": "## Setup"
+        },
+        {
+          "line": 29,
+          "text": "## Config"
+        },
+        {
+          "line": 78,
+          "text": "## Local"
+        },
+        {
+          "line": 135,
+          "text": "## Remote"
+        },
+        {
+          "line": 192,
+          "text": "## OAuth"
+        },
+        {
+          "line": 218,
+          "text": "### Browser on another machine"
+        },
+        {
+          "line": 228,
+          "text": "### Client registration"
+        },
+        {
+          "line": 264,
+          "text": "### Pre-registered clients"
+        },
+        {
+          "line": 304,
+          "text": "## Timeouts"
+        },
+        {
+          "line": 340,
+          "text": "## Protocol version"
+        },
+        {
+          "line": 367,
+          "text": "## Shared connections"
+        },
+        {
+          "line": 394,
+          "text": "## Names"
+        },
+        {
+          "line": 422,
+          "text": "## Permissions"
+        },
+        {
+          "line": 454,
+          "text": "## Resources"
+        },
+        {
+          "line": 477,
+          "text": "## Server instructions"
+        },
+        {
+          "line": 493,
+          "text": "## Input requests"
+        },
+        {
+          "line": 503,
+          "text": "## Context"
+        },
+        {
+          "line": 527,
+          "text": "## Management"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/migrate-v1.mdx",
+      "blob": "b5db0d4f1dda064081c7cdf2367c891344f58f8b",
+      "headings": [
+        {
+          "line": 9,
+          "text": "## Breaking changes"
+        },
+        {
+          "line": 31,
+          "text": "## Install V2"
+        },
+        {
+          "line": 46,
+          "text": "## Configuration"
+        },
+        {
+          "line": 50,
+          "text": "### Use your existing configuration"
+        },
+        {
+          "line": 75,
+          "text": "### Ask OpenCode to migrate"
+        },
+        {
+          "line": 96,
+          "text": "### Permissions and tools"
+        },
+        {
+          "line": 143,
+          "text": "### Agents and modes"
+        },
+        {
+          "line": 205,
+          "text": "### Snapshots"
+        },
+        {
+          "line": 217,
+          "text": "### Media"
+        },
+        {
+          "line": 229,
+          "text": "### MCP servers"
+        },
+        {
+          "line": 268,
+          "text": "### Compaction"
+        },
+        {
+          "line": 298,
+          "text": "### Skills"
+        },
+        {
+          "line": 319,
+          "text": "### Commands"
+        },
+        {
+          "line": 352,
+          "text": "### References"
+        },
+        {
+          "line": 367,
+          "text": "### Providers"
+        },
+        {
+          "line": 414,
+          "text": "### Models and variants"
+        },
+        {
+          "line": 450,
+          "text": "### Supported fields without direct native equivalents"
+        },
+        {
+          "line": 469,
+          "text": "### Accepted but unsupported fields"
+        },
+        {
+          "line": 488,
+          "text": "### Agent files"
+        },
+        {
+          "line": 514,
+          "text": "### Command files"
+        },
+        {
+          "line": 528,
+          "text": "# V1"
+        },
+        {
+          "line": 533,
+          "text": "# V2"
+        },
+        {
+          "line": 540,
+          "text": "### Skill files"
+        },
+        {
+          "line": 552,
+          "text": "### Instruction files"
+        },
+        {
+          "line": 563,
+          "text": "## Terminal client configuration"
+        },
+        {
+          "line": 578,
+          "text": "## Plugins"
+        },
+        {
+          "line": 610,
+          "text": "## Server API and clients"
+        },
+        {
+          "line": 618,
+          "text": "### Server authentication"
+        },
+        {
+          "line": 626,
+          "text": "# V1"
+        },
+        {
+          "line": 629,
+          "text": "# V2"
+        },
+        {
+          "line": 635,
+          "text": "## Verify your setup"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/models.mdx",
+      "blob": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+      "headings": [
+        {
+          "line": 16,
+          "text": "## Select"
+        },
+        {
+          "line": 31,
+          "text": "## Runs"
+        },
+        {
+          "line": 41,
+          "text": "## Defaults"
+        },
+        {
+          "line": 61,
+          "text": "## Free models"
+        },
+        {
+          "line": 81,
+          "text": "## Variants"
+        },
+        {
+          "line": 160,
+          "text": "## Options"
+        },
+        {
+          "line": 202,
+          "text": "## Aliases"
+        },
+        {
+          "line": 260,
+          "text": "## Reasoning"
+        },
+        {
+          "line": 285,
+          "text": "## Prompt caching"
+        },
+        {
+          "line": 318,
+          "text": "### Cache lifetime"
+        },
+        {
+          "line": 351,
+          "text": "## Compatibility"
+        },
+        {
+          "line": 395,
+          "text": "## Local"
+        },
+        {
+          "line": 406,
+          "text": "### Ollama"
+        },
+        {
+          "line": 439,
+          "text": "### LM Studio"
+        },
+        {
+          "line": 472,
+          "text": "### vLLM"
+        },
+        {
+          "line": 509,
+          "text": "### Compatible"
+        },
+        {
+          "line": 547,
+          "text": "## References"
+        },
+        {
+          "line": 578,
+          "text": "## Caveats"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/network.mdx",
+      "blob": "73c5764592439bd192e11fb2c2c758e7d3c9691a",
+      "headings": [
+        {
+          "line": 20,
+          "text": "## Service"
+        },
+        {
+          "line": 42,
+          "text": "## Authentication"
+        },
+        {
+          "line": 58,
+          "text": "## Certificates"
+        },
+        {
+          "line": 75,
+          "text": "## Antivirus and HTTPS inspection"
+        },
+        {
+          "line": 95,
+          "text": "## Client certificates"
+        },
+        {
+          "line": 127,
+          "text": "## Foreground"
+        },
+        {
+          "line": 145,
+          "text": "## Verify"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/permissions.mdx",
+      "blob": "69f652cfa30761a5dee64441248d70b855ea49d9",
+      "headings": [
+        {
+          "line": 8,
+          "text": "## Configure"
+        },
+        {
+          "line": 32,
+          "text": "## Rules"
+        },
+        {
+          "line": 59,
+          "text": "## Matching"
+        },
+        {
+          "line": 105,
+          "text": "## Actions"
+        },
+        {
+          "line": 145,
+          "text": "## Directories"
+        },
+        {
+          "line": 196,
+          "text": "## Scanner"
+        },
+        {
+          "line": 216,
+          "text": "## Defaults"
+        },
+        {
+          "line": 247,
+          "text": "## Agents"
+        },
+        {
+          "line": 275,
+          "text": "## Approvals"
+        },
+        {
+          "line": 301,
+          "text": "## Policies"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/plugins.mdx",
+      "blob": "6b162130a15b9a81e614560ebeb3d45eb464ff03",
+      "headings": [
+        {
+          "line": 8,
+          "text": "## Configure"
+        },
+        {
+          "line": 46,
+          "text": "## Discover"
+        },
+        {
+          "line": 74,
+          "text": "## Control"
+        },
+        {
+          "line": 92,
+          "text": "## Manage"
+        },
+        {
+          "line": 133,
+          "text": "## Reload"
+        },
+        {
+          "line": 145,
+          "text": "## Desktop"
+        },
+        {
+          "line": 161,
+          "text": "## Terminal"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/policies.mdx",
+      "blob": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+      "headings": [
+        {
+          "line": 14,
+          "text": "## Configure"
+        },
+        {
+          "line": 39,
+          "text": "## Statements"
+        },
+        {
+          "line": 52,
+          "text": "## Matching"
+        },
+        {
+          "line": 66,
+          "text": "## Order"
+        },
+        {
+          "line": 83,
+          "text": "## Providers"
+        },
+        {
+          "line": 112,
+          "text": "## Tools"
+        },
+        {
+          "line": 154,
+          "text": "## Integrations"
+        },
+        {
+          "line": 195,
+          "text": "## MCP servers, skills, and plugins"
+        },
+        {
+          "line": 223,
+          "text": "### Upgrading from `integration.use`"
+        },
+        {
+          "line": 257,
+          "text": "## Web search"
+        },
+        {
+          "line": 277,
+          "text": "## Remote access"
+        },
+        {
+          "line": 296,
+          "text": "## Precedence"
+        },
+        {
+          "line": 327,
+          "text": "## Console"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/providers.mdx",
+      "blob": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+      "headings": [
+        {
+          "line": 9,
+          "text": "## Setup"
+        },
+        {
+          "line": 18,
+          "text": "## Go"
+        },
+        {
+          "line": 25,
+          "text": "# Select OpenCode, then sign in with your OpenCode account."
+        },
+        {
+          "line": 31,
+          "text": "## ChatGPT"
+        },
+        {
+          "line": 41,
+          "text": "### Context limits"
+        },
+        {
+          "line": 62,
+          "text": "## Claude Agent"
+        },
+        {
+          "line": 76,
+          "text": "# Select Claude Agent."
+        },
+        {
+          "line": 82,
+          "text": "## Google"
+        },
+        {
+          "line": 94,
+          "text": "## Custom"
+        },
+        {
+          "line": 135,
+          "text": "## Endpoint"
+        },
+        {
+          "line": 155,
+          "text": "## Requests"
+        },
+        {
+          "line": 200,
+          "text": "## Timeouts"
+        },
+        {
+          "line": 226,
+          "text": "## Request encoding"
+        },
+        {
+          "line": 244,
+          "text": "## Packages"
+        },
+        {
+          "line": 306,
+          "text": "## Models"
+        },
+        {
+          "line": 349,
+          "text": "## Azure"
+        },
+        {
+          "line": 399,
+          "text": "### Deployments"
+        },
+        {
+          "line": 441,
+          "text": "### Azure for organizations"
+        },
+        {
+          "line": 463,
+          "text": "### Azure with an identity"
+        },
+        {
+          "line": 531,
+          "text": "## Bedrock"
+        },
+        {
+          "line": 579,
+          "text": "## Vertex"
+        },
+        {
+          "line": 622,
+          "text": "### Vertex for organizations"
+        },
+        {
+          "line": 646,
+          "text": "### Vertex with an identity"
+        },
+        {
+          "line": 694,
+          "text": "## Copilot"
+        },
+        {
+          "line": 701,
+          "text": "# Select GitHub Copilot, then Login with GitHub Copilot."
+        },
+        {
+          "line": 716,
+          "text": "## Kong AI Gateway"
+        },
+        {
+          "line": 755,
+          "text": "## Ollama"
+        },
+        {
+          "line": 786,
+          "text": "## Runtimes"
+        },
+        {
+          "line": 809,
+          "text": "## Bifrost"
+        },
+        {
+          "line": 853,
+          "text": "## Portkey"
+        },
+        {
+          "line": 906,
+          "text": "## Gateways"
+        },
+        {
+          "line": 959,
+          "text": "### Gateway model discovery"
+        },
+        {
+          "line": 1007,
+          "text": "## LiteLLM"
+        },
+        {
+          "line": 1083,
+          "text": "## Errors"
+        },
+        {
+          "line": 1106,
+          "text": "## WebSockets"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/references.mdx",
+      "blob": "c37bbe5bb9908ab5f3c3882a7b33a2393d27b2bf",
+      "headings": [
+        {
+          "line": 31,
+          "text": "## Local"
+        },
+        {
+          "line": 68,
+          "text": "## Git"
+        },
+        {
+          "line": 122,
+          "text": "## Storage"
+        },
+        {
+          "line": 144,
+          "text": "## Refresh"
+        },
+        {
+          "line": 185,
+          "text": "## Guidance"
+        },
+        {
+          "line": 214,
+          "text": "## Visibility"
+        },
+        {
+          "line": 233,
+          "text": "## Usage"
+        },
+        {
+          "line": 245,
+          "text": "## Permissions"
+        },
+        {
+          "line": 257,
+          "text": "## Fields"
+        },
+        {
+          "line": 282,
+          "text": "## Aliases"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/skills.mdx",
+      "blob": "3829aae0a91dfdef75caa224b150b414e3e6b92f",
+      "headings": [
+        {
+          "line": 14,
+          "text": "## Workflow"
+        },
+        {
+          "line": 24,
+          "text": "## Create"
+        },
+        {
+          "line": 40,
+          "text": "## Discovery"
+        },
+        {
+          "line": 68,
+          "text": "## Sources"
+        },
+        {
+          "line": 95,
+          "text": "## Catalogs"
+        },
+        {
+          "line": 121,
+          "text": "## Frontmatter"
+        },
+        {
+          "line": 147,
+          "text": "## IDs"
+        },
+        {
+          "line": 165,
+          "text": "## Precedence"
+        },
+        {
+          "line": 185,
+          "text": "## Loading"
+        },
+        {
+          "line": 208,
+          "text": "## Permissions"
+        },
+        {
+          "line": 230,
+          "text": "## MCP skills"
+        },
+        {
+          "line": 254,
+          "text": "## Troubleshooting"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/snapshots.mdx",
+      "blob": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+      "headings": [
+        {
+          "line": 9,
+          "text": "## Workflow"
+        },
+        {
+          "line": 17,
+          "text": "# Edit the restored prompt, then submit it again."
+        },
+        {
+          "line": 37,
+          "text": "## Capture"
+        },
+        {
+          "line": 51,
+          "text": "## Scope"
+        },
+        {
+          "line": 68,
+          "text": "## Restore"
+        },
+        {
+          "line": 87,
+          "text": "## Storage"
+        },
+        {
+          "line": 93,
+          "text": "# Your repository remains an ordinary dirty worktree after capture."
+        },
+        {
+          "line": 100,
+          "text": "## Settings"
+        },
+        {
+          "line": 115,
+          "text": "## Safety"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/themes.mdx",
+      "blob": "5c7dbaae75d1d88d85434f9cabfe661f543edf6e",
+      "headings": [
+        {
+          "line": 21,
+          "text": "## Modes"
+        },
+        {
+          "line": 42,
+          "text": "## Built-ins"
+        },
+        {
+          "line": 64,
+          "text": "## Files"
+        },
+        {
+          "line": 95,
+          "text": "## Format"
+        },
+        {
+          "line": 120,
+          "text": "## Colors"
+        },
+        {
+          "line": 141,
+          "text": "## Hues"
+        },
+        {
+          "line": 171,
+          "text": "## States"
+        },
+        {
+          "line": 198,
+          "text": "## Tokens"
+        },
+        {
+          "line": 237,
+          "text": "## Raised surfaces"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/tools.mdx",
+      "blob": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+      "headings": [
+        {
+          "line": 21,
+          "text": "## Files"
+        },
+        {
+          "line": 23,
+          "text": "### Read"
+        },
+        {
+          "line": 40,
+          "text": "### Glob"
+        },
+        {
+          "line": 53,
+          "text": "### Grep"
+        },
+        {
+          "line": 67,
+          "text": "### Edit"
+        },
+        {
+          "line": 80,
+          "text": "### Write"
+        },
+        {
+          "line": 92,
+          "text": "### Patch"
+        },
+        {
+          "line": 111,
+          "text": "## Commands"
+        },
+        {
+          "line": 113,
+          "text": "### Shell"
+        },
+        {
+          "line": 133,
+          "text": "## Web"
+        },
+        {
+          "line": 135,
+          "text": "### Webfetch"
+        },
+        {
+          "line": 149,
+          "text": "### Websearch"
+        },
+        {
+          "line": 161,
+          "text": "## Images"
+        },
+        {
+          "line": 163,
+          "text": "### Image generate"
+        },
+        {
+          "line": 180,
+          "text": "## Interaction"
+        },
+        {
+          "line": 182,
+          "text": "### Question"
+        },
+        {
+          "line": 195,
+          "text": "### Skill"
+        },
+        {
+          "line": 208,
+          "text": "## Automation"
+        },
+        {
+          "line": 210,
+          "text": "### Subagent"
+        },
+        {
+          "line": 228,
+          "text": "### Execute"
+        },
+        {
+          "line": 247,
+          "text": "### Sessions"
+        },
+        {
+          "line": 262,
+          "text": "### Worktrees"
+        },
+        {
+          "line": 281,
+          "text": "## Browser"
+        },
+        {
+          "line": 301,
+          "text": "## Extensions"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/troubleshooting.mdx",
+      "blob": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+      "headings": [
+        {
+          "line": 14,
+          "text": "## Check the background service"
+        },
+        {
+          "line": 46,
+          "text": "## Allow a browser origin"
+        },
+        {
+          "line": 80,
+          "text": "## Inspect the API"
+        },
+        {
+          "line": 93,
+          "text": "## Read logs"
+        },
+        {
+          "line": 115,
+          "text": "## Export logs"
+        },
+        {
+          "line": 148,
+          "text": "## Export telemetry"
+        },
+        {
+          "line": 178,
+          "text": "## Capture a heap snapshot"
+        },
+        {
+          "line": 208,
+          "text": "### In the desktop app"
+        },
+        {
+          "line": 230,
+          "text": "## Capture a performance trace"
+        },
+        {
+          "line": 253,
+          "text": "## Capture CPU and memory profiles"
+        },
+        {
+          "line": 288,
+          "text": "## Service files"
+        },
+        {
+          "line": 315,
+          "text": "## Illegal instruction at startup"
+        },
+        {
+          "line": 334,
+          "text": "## Report an issue"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/warming.mdx",
+      "blob": "a5a7dbd5f0d4ff8dfb92f0b702ba7ef5268c7c6f",
+      "headings": [
+        {
+          "line": 25,
+          "text": "## Options"
+        },
+        {
+          "line": 58,
+          "text": "## Automatic interval"
+        },
+        {
+          "line": 78,
+          "text": "## Per provider and model"
+        },
+        {
+          "line": 103,
+          "text": "## Durations"
+        },
+        {
+          "line": 118,
+          "text": "## Timing"
+        },
+        {
+          "line": 159,
+          "text": "## Requests"
+        },
+        {
+          "line": 175,
+          "text": "## Failures"
+        },
+        {
+          "line": 196,
+          "text": "## Costs"
+        },
+        {
+          "line": 209,
+          "text": "## Disabling"
+        }
+      ]
+    },
+    {
+      "path": "services/site/src/docs/content/websearch.mdx",
+      "blob": "9861f8f45bd3fc2c9ca88abf428709a531a74617",
+      "headings": [
+        {
+          "line": 14,
+          "text": "## Providers"
+        },
+        {
+          "line": 32,
+          "text": "### Claude Agent"
+        },
+        {
+          "line": 49,
+          "text": "### Perplexity"
+        },
+        {
+          "line": 61,
+          "text": "## Selection"
+        },
+        {
+          "line": 85,
+          "text": "## Limits"
+        },
+        {
+          "line": 97,
+          "text": "## Permissions"
+        },
+        {
+          "line": 116,
+          "text": "## Disable"
+        }
+      ]
+    }
+  ]
+}

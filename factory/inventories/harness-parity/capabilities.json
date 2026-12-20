@@ -1,0 +1,5050 @@
+{
+	"schema_version": 1,
+	"document": "CHP-01 normalized capability catalogue",
+	"act_id": "ACT-CLINEMM-CHP-01",
+	"observed_date": "2026-12-20",
+	"seed_provenance": {
+		"seed_schema_version": 1,
+		"seed_date": "2026-12-20",
+		"seed_state": "DISCOVERY_SEED_NOT_PARITY_AUTHORITY",
+		"seed_capability_count": 94,
+		"seed_repositories": {
+			"opencode": {
+				"repository": "anomalyco/opencode",
+				"ref": "v2.6.6",
+				"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+				"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2"
+			},
+			"clinemm": {
+				"repository": "s1onique/clinemm",
+				"ref": "main",
+				"commit": "455fb95cc3813430fecfe50dea4879d2a79eb3e4",
+				"tree": "c1828b0a5e88ebca0cfc0ed68295e40d53d80e26"
+			}
+		}
+	},
+	"repositories": {
+		"opencode": {
+			"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+			"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+			"ref": "v2.6.6"
+		},
+		"clinemm": {
+			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
+			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"ref": "main"
+		}
+	},
+	"capabilities": [
+		{
+			"id": "surface.cli",
+			"domain": "Surface",
+			"label": "Interactive command-line harness",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/index.mdx",
+							"objectType": "blob",
+							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src",
+							"objectType": "tree",
+							"objectId": "9a22a875a85233b8d45428772934c04b4432adeb",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src",
+							"objectType": "tree",
+							"objectId": "5932d88714bbd0e0bd8f4fdb91e00b1c0ddc26d7",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.tui",
+			"domain": "Surface",
+			"label": "Terminal UI",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/index.mdx",
+							"objectType": "blob",
+							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/tui/src",
+							"objectType": "tree",
+							"objectId": "7b26ab1ff6345be65f09be9e7472649c76e396b1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/tui",
+							"objectType": "tree",
+							"objectId": "bd4de836ed92153e1b2ae80b4405f0426c57411b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.desktop",
+			"domain": "Surface",
+			"label": "Standalone native desktop client",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/index.mdx",
+							"objectType": "blob",
+							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/apps/desktop",
+							"objectType": "tree",
+							"objectId": "6f0a939fdb5384dd5ed476ad01044545415bbfaa",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode",
+							"objectType": "tree",
+							"objectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.web",
+			"domain": "Surface",
+			"label": "Web client",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/index.mdx",
+							"objectType": "blob",
+							"objectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/apps/web",
+							"objectType": "tree",
+							"objectId": "d2973f5c0a11aaf379d70dbd542be6b26a82ceb5",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cline-hub",
+							"objectType": "tree",
+							"objectId": "d3757844c5d27a829aeb0fd813db2c50bfc54d07",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.sdk",
+			"domain": "Surface",
+			"label": "Programmatic SDK",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/sdk",
+							"objectType": "tree",
+							"objectId": "ed898b48e8cd304bac0e12403074ee0d76a49892",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/sdk",
+							"objectType": "tree",
+							"objectId": "987897fbf27fc63bb057335faca80cae6c1f2147",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.api",
+			"domain": "Surface",
+			"label": "Server API",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/protocol/openapi.json",
+							"objectType": "blob",
+							"objectId": "223e23ae8278d7285503b0d2defcc9ef1c87315c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/remote",
+							"objectType": "tree",
+							"objectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.acp",
+			"domain": "Surface",
+			"label": "Agent Client Protocol adapter",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/cli/src/acp",
+							"objectType": "tree",
+							"objectId": "de7ae4907e9eef29269c31d70b4c201c3de5845f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/acp",
+							"objectType": "tree",
+							"objectId": "2f51d40b049f13cc40645005c006cb73823cd03d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "surface.ide",
+			"domain": "Surface",
+			"label": "IDE integration",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "sdks/vscode",
+							"objectType": "tree",
+							"objectId": "f767211ddd980fb1b40e48cfb9dba8401eb3da7e",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode",
+							"objectType": "tree",
+							"objectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.catalog",
+			"domain": "Model",
+			"label": "Model and provider catalogue",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/models.mdx",
+							"objectType": "blob",
+							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/models-dev.ts",
+							"objectType": "blob",
+							"objectId": "8642915e6775806cbb49d4fa8c32976fd1a5846a",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/llms/src/catalog",
+							"objectType": "tree",
+							"objectId": "fff77b4517b8e86f24cceb21df7c895f20406b2a",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.custom",
+			"domain": "Model",
+			"label": "Custom gateway/endpoint",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/providers.mdx",
+							"objectType": "blob",
+							"objectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/llms/src/providers.ts",
+							"objectType": "blob",
+							"objectId": "2b83ef0a3b33d42b583a652d92b9799b7938d631",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.local",
+			"domain": "Model",
+			"label": "Local model deployment support",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/models.mdx",
+							"objectType": "blob",
+							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/llms/src/providers",
+							"objectType": "tree",
+							"objectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.auth",
+			"domain": "Model",
+			"label": "Provider authentication",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/providers.mdx",
+							"objectType": "blob",
+							"objectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/credential.ts",
+							"objectType": "blob",
+							"objectId": "c790e9a1d3c6683834b647bd5a81848fe2429fcc",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/auth",
+							"objectType": "tree",
+							"objectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.switch",
+			"domain": "Model",
+			"label": "Model selection and switching",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/models.mdx",
+							"objectType": "blob",
+							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/model-resolver.ts",
+							"objectType": "blob",
+							"objectId": "5a95ca485dc6542c0af57f447892ff63ba6393e1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.reasoning",
+			"domain": "Model",
+			"label": "Reasoning effort/configuration",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/models.mdx",
+							"objectType": "blob",
+							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/effort-updates.ts",
+							"objectType": "blob",
+							"objectId": "2c722ce18c013b5a226f680a03cfcd6f359e7b45",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/llms/src/providers",
+							"objectType": "tree",
+							"objectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.cache",
+			"domain": "Model",
+			"label": "Prompt caching and cache options",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/models.mdx",
+							"objectType": "blob",
+							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/cache-policy.ts",
+							"objectType": "blob",
+							"objectId": "8ca0ad0177f08079f827defbac5f32df869c169d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/cache-usage-evidence-source.ts",
+							"objectType": "blob",
+							"objectId": "763fb5b15442eebb25eca4a78814af7981a1b53f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.usage",
+			"domain": "Model",
+			"label": "Usage and cost accounting",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/cost.ts",
+							"objectType": "blob",
+							"objectId": "8e7d5b7f4916b5b73167043015bd58eeb5e855b1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/cache-economics-export.ts",
+							"objectType": "blob",
+							"objectId": "5594dd9641bec63489ebff5eb17ba01071188145",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "provider.warming",
+			"domain": "Model",
+			"label": "Model cache warming",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/warming.mdx",
+							"objectType": "blob",
+							"objectId": "a5a7dbd5f0d4ff8dfb92f0b702ba7ef5268c7c6f",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config.ts",
+							"objectType": "blob",
+							"objectId": "9cab84ec1187ae8789f4c58db2e4c8372e543b65",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.custom",
+			"domain": "Agent",
+			"label": "Custom agents",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/agents.mdx",
+							"objectType": "blob",
+							"objectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/agent.ts",
+							"objectType": "blob",
+							"objectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/agents",
+							"objectType": "tree",
+							"objectId": "88f647d8d2eb90ec6a56d580a74f9075e7ad59b1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.plan",
+			"domain": "Agent",
+			"label": "Plan/build modes",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/agents.mdx",
+							"objectType": "blob",
+							"objectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/agent.ts",
+							"objectType": "blob",
+							"objectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "docs/core-workflows/plan-and-act.mdx",
+							"objectType": "blob",
+							"objectId": "b62cf1fb351d4ee7fd633f34a6efcd68d832d519",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.subagent",
+			"domain": "Agent",
+			"label": "Subagent lifecycle",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/agents.mdx",
+							"objectType": "blob",
+							"objectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/subagent-job.ts",
+							"objectType": "blob",
+							"objectId": "79b78de506293c4018ea247d2c1528e4cdbb8576",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "docs/features/subagents.mdx",
+							"objectType": "blob",
+							"objectId": "2469b7ef119b916feb2ef8fa998b4702ffccbb5c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.subagent.depth",
+			"domain": "Agent",
+			"label": "Subagent depth limits",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/config.mdx",
+							"objectType": "blob",
+							"objectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/subagent-depth.ts",
+							"objectType": "blob",
+							"objectId": "5112dfdbbf6863de99e814053243f883f40808ae",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.parallel.sessions",
+			"domain": "Agent",
+			"label": "Multiple concurrent sessions",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/session.ts",
+							"objectType": "blob",
+							"objectId": "c35e29997b34cbd211c30a778575ea47b64f5ca5",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/session/team",
+							"objectType": "tree",
+							"objectId": "5920e884db8778b898bda42a2a966a7be0ac13c9",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.skills",
+			"domain": "Extensibility",
+			"label": "Skill discovery and loading",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/skills.mdx",
+							"objectType": "blob",
+							"objectId": "3829aae0a91dfdef75caa224b150b414e3e6b92f",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/skill.ts",
+							"objectType": "blob",
+							"objectId": "2f7ecf1ee3ab2956ec546cd4e43057310d15a39f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/commands/skill.ts",
+							"objectType": "blob",
+							"objectId": "24a15a616733950d2db7d6f5952e1615181e8739",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.instructions",
+			"domain": "Context",
+			"label": "Instruction discovery and precedence",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/instructions.mdx",
+							"objectType": "blob",
+							"objectId": "a090dc5b70d240b7f98c08a1ed52d0a72abb60f4",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/instruction-discovery.ts",
+							"objectType": "blob",
+							"objectId": "ea384f2000278ad2650affeb152765ea6795e1c6",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/agents/src/agent-runtime.ts",
+							"objectType": "blob",
+							"objectId": "634872152c588a79d0102ec1bce587827b069327",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.commands",
+			"domain": "Extensibility",
+			"label": "Custom commands and arguments",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/commands.mdx",
+							"objectType": "blob",
+							"objectId": "b5f5784e091f45cabd93710662bea4324554df6c",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/command.ts",
+							"objectType": "blob",
+							"objectId": "a959332cf954f670d377ac83d1e21f796ee5b27d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/builtin-slash-commands.ts",
+							"objectType": "blob",
+							"objectId": "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.plugin",
+			"domain": "Extensibility",
+			"label": "Plugin lifecycle and extension hooks",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/plugins.mdx",
+							"objectType": "blob",
+							"objectId": "6b162130a15b9a81e614560ebeb3d45eb464ff03",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin.ts",
+							"objectType": "blob",
+							"objectId": "2cfa79eba3b0ea5f5585b3b7bb3e8f2e1e40df0d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/commands/plugin.ts",
+							"objectType": "blob",
+							"objectId": "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.mcp.local",
+			"domain": "Extensibility",
+			"label": "Local MCP servers",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"objectType": "blob",
+							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/mcp",
+							"objectType": "tree",
+							"objectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/commands/mcp.ts",
+							"objectType": "blob",
+							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.mcp.remote",
+			"domain": "Extensibility",
+			"label": "Remote MCP servers",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"objectType": "blob",
+							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/mcp",
+							"objectType": "tree",
+							"objectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/commands/mcp.ts",
+							"objectType": "blob",
+							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.mcp.oauth",
+			"domain": "Extensibility",
+			"label": "MCP OAuth",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"objectType": "blob",
+							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/oauth",
+							"objectType": "tree",
+							"objectId": "37c1cd1c8627820286d783f8491d621e8f061ede",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/auth",
+							"objectType": "tree",
+							"objectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "agent.mcp.resources",
+			"domain": "Extensibility",
+			"label": "MCP resources and server instructions",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"objectType": "blob",
+							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/mcp",
+							"objectType": "tree",
+							"objectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.attachments",
+			"domain": "Context",
+			"label": "Prompt attachments",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/attachments.mdx",
+							"objectType": "blob",
+							"objectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/asset.ts",
+							"objectType": "blob",
+							"objectId": "00a531108a9dd7e6cf1c4c1f579ce3b6942ca525",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/webview-ui/src",
+							"objectType": "tree",
+							"objectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.references",
+			"domain": "Context",
+			"label": "Named local/Git references",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/references.mdx",
+							"objectType": "blob",
+							"objectId": "c37bbe5bb9908ab5f3c3882a7b33a2393d27b2bf",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/reference.ts",
+							"objectType": "blob",
+							"objectId": "e436ddb971a869129c805f986dd647aa92089ef0",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.compaction",
+			"domain": "Context",
+			"label": "Automatic and manual context compaction",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/compaction.mdx",
+							"objectType": "blob",
+							"objectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/compaction.ts",
+							"objectType": "blob",
+							"objectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sdk-compaction.ts",
+							"objectType": "blob",
+							"objectId": "816d96449b338c00535dcace4c5f417efab28862",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.compaction.background",
+			"domain": "Context",
+			"label": "Background compaction",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/compaction.mdx",
+							"objectType": "blob",
+							"objectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/compaction-background.ts",
+							"objectType": "blob",
+							"objectId": "511d58d91809061d15504d519defa547c250cda4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.compaction.objective",
+			"domain": "Context",
+			"label": "Objective/next-move preservation in compaction",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/compaction.mdx",
+							"objectType": "blob",
+							"objectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/compaction.ts",
+							"objectType": "blob",
+							"objectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/agents/src/agent-runtime.ts",
+							"objectType": "blob",
+							"objectId": "634872152c588a79d0102ec1bce587827b069327",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.media",
+			"domain": "Context",
+			"label": "Images and media in model context",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/attachments.mdx",
+							"objectType": "blob",
+							"objectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/media-limit.ts",
+							"objectType": "blob",
+							"objectId": "fa455a980d029e58dde11167d2923efc7596c4b3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/llms/src/providers",
+							"objectType": "tree",
+							"objectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "context.search",
+			"domain": "Context",
+			"label": "Session search and history index",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/search-index.ts",
+							"objectType": "blob",
+							"objectId": "6b2327f4ce80d440ec86a6ee7b9c4b8718815511",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/session/search",
+							"objectType": "tree",
+							"objectId": "e710044a7702996c8e9af8ee58ec3f2184fb245f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.read",
+			"domain": "Tools",
+			"label": "File/directory read",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/read-filesystem.ts",
+							"objectType": "blob",
+							"objectId": "b8e02d2bfbd36d9b85559f75854ef9cb0e55d887",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.glob",
+			"domain": "Tools",
+			"label": "File glob",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/search.ts",
+							"objectType": "blob",
+							"objectId": "f634a19b39c47c75b7fefeb72baef10c18cbcb4f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.grep",
+			"domain": "Tools",
+			"label": "Content search",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/ripgrep.ts",
+							"objectType": "blob",
+							"objectId": "7ccd36b09966660ccd9e16e7ebbb91e6acb02249",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.edit",
+			"domain": "Tools",
+			"label": "File edit",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/file-mutation.ts",
+							"objectType": "blob",
+							"objectId": "ea920cb964140f4725e81aa12afd6984de352053",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.write",
+			"domain": "Tools",
+			"label": "File write",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/file-write.ts",
+							"objectType": "blob",
+							"objectId": "6474d6090ae35c011219b4936651cf9322129696",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.patch",
+			"domain": "Tools",
+			"label": "Patch application",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/patch-grammar.txt",
+							"objectType": "blob",
+							"objectId": "5aa41b0af797a0bde0dc2459c272c9af63e96dc3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.shell",
+			"domain": "Tools",
+			"label": "Shell command execution",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/shell",
+							"objectType": "tree",
+							"objectId": "7469ef23458503e5c9d0e7ae8e610dccf4529933",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.webfetch",
+			"domain": "Tools",
+			"label": "Web fetch",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/http-body.ts",
+							"objectType": "blob",
+							"objectId": "beaad3851d664577d9b19428ec9dbd785e49eec9",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.websearch",
+			"domain": "Tools",
+			"label": "Web search",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/websearch.mdx",
+							"objectType": "blob",
+							"objectId": "9861f8f45bd3fc2c9ca88abf428709a531a74617",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/websearch.ts",
+							"objectType": "blob",
+							"objectId": "dfe051aad2a38233819e3ff21bb43348fd7f4f6f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.browser",
+			"domain": "Tools",
+			"label": "Interactive browser tool",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/plugin-browser",
+							"objectType": "tree",
+							"objectId": "7d87e9843c6b2311dc87775554addc21524312b7",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.question",
+			"domain": "Tools",
+			"label": "User questions",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/modal",
+							"objectType": "tree",
+							"objectId": "6f1f2608dce21dcedbbb540c68ce95fe73623698",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.codemode",
+			"domain": "Tools",
+			"label": "Code-mode execution/catalog",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/codemode",
+							"objectType": "tree",
+							"objectId": "b3199d78cbaf2780d0358f8373bbcd3a6871ee02",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "tool.formatters",
+			"domain": "Tools",
+			"label": "Automatic file formatting",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/formatters.mdx",
+							"objectType": "blob",
+							"objectId": "dc5c532fba7935a3a4832a58c903fb8fc5de4c15",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/formatter.ts",
+							"objectType": "blob",
+							"objectId": "a03ac7c1a9599c2b9fdc630d41ab368552373c9f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "workspace.worktree",
+			"domain": "Workspace",
+			"label": "Git worktree management",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/tools.mdx",
+							"objectType": "blob",
+							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/worktree.ts",
+							"objectType": "blob",
+							"objectId": "6c581384478540703af423e32315a684b80a6e20",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/tools",
+							"objectType": "tree",
+							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "workspace.snapshot",
+			"domain": "Workspace",
+			"label": "Filesystem snapshots / undo and redo",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/snapshots.mdx",
+							"objectType": "blob",
+							"objectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/snapshot.ts",
+							"objectType": "blob",
+							"objectId": "93af4cefe9ca7a3f050bf5b013fdffe72c7c428d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sdk-checkpoints.ts",
+							"objectType": "blob",
+							"objectId": "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "workspace.diff",
+			"domain": "Workspace",
+			"label": "Session change/diff review",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/snapshots.mdx",
+							"objectType": "blob",
+							"objectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/diff.ts",
+							"objectType": "blob",
+							"objectId": "7945023f7cbbd2706b4cc5beea027755b96faacf",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/session/checkpoint-diff.ts",
+							"objectType": "blob",
+							"objectId": "9c2d77ab6b61272fb010cb54985a40483435126b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.persistence",
+			"domain": "Lifecycle",
+			"label": "Persistent sessions",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/store.ts",
+							"objectType": "blob",
+							"objectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/session/stores",
+							"objectType": "tree",
+							"objectId": "70b52fe20876305923ca30a4a9cd9479c8f075d0",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.admission",
+			"domain": "Lifecycle",
+			"label": "Run and prompt admission",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "specs/v2/session.md",
+							"objectType": "blob",
+							"objectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/runtime/turn-queue",
+							"objectType": "tree",
+							"objectId": "2ca87371819e8da2c5c8c2e810f4581582957187",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.lifecycle",
+			"domain": "Lifecycle",
+			"label": "Run coordination and stop handling",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/run-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "f6cc4f0281716b1864786ce7236e314e6edcdc2a",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
+							"objectType": "blob",
+							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.recovery",
+			"domain": "Lifecycle",
+			"label": "Session recovery contract",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "specs/v2/session.md",
+							"objectType": "blob",
+							"objectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/agents/src/agent-runtime.ts",
+							"objectType": "blob",
+							"objectId": "634872152c588a79d0102ec1bce587827b069327",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.background",
+			"domain": "Lifecycle",
+			"label": "Asynchronous jobs and background results",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/background.ts",
+							"objectType": "blob",
+							"objectId": "06aeaba6e16344e3ba8c587a8414e969cb17ef3c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/command-job-manager.ts",
+							"objectType": "blob",
+							"objectId": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.background.result",
+			"domain": "Lifecycle",
+			"label": "Background result delivery",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/background-result.ts",
+							"objectType": "blob",
+							"objectId": "e86b9d93cb4cc1a1350d67e2545c1091543c8c3c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.history",
+			"domain": "Lifecycle",
+			"label": "History/fork/transfer",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/history.ts",
+							"objectType": "blob",
+							"objectId": "d466fefad81aa5168daa259318fc38c04eba498e",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/session/session-versioning-service.ts",
+							"objectType": "blob",
+							"objectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.automation",
+			"domain": "Lifecycle",
+			"label": "Scheduled/workflow automation",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/automation.ts",
+							"objectType": "blob",
+							"objectId": "fe67a4106ef379791fd7f66a9de077104decc7f3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/commands/schedule.ts",
+							"objectType": "blob",
+							"objectId": "643fb7b533ebafae00ab1a178531a24f5c667287",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "session.remote",
+			"domain": "Lifecycle",
+			"label": "Remote server access",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/network.mdx",
+							"objectType": "blob",
+							"objectId": "73c5764592439bd192e11fb2c2c758e7d3c9691a",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/server/src/remote-access.ts",
+							"objectType": "blob",
+							"objectId": "af685fe55ff024497d2ea9c1a754c99f993e97fe",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/remote",
+							"objectType": "tree",
+							"objectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "policy.permissions",
+			"domain": "Authority",
+			"label": "Allow/ask/deny tool permissions",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/permissions.mdx",
+							"objectType": "blob",
+							"objectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/permission.ts",
+							"objectType": "blob",
+							"objectId": "97925518efec398397d221ca31d3616d1620fdc5",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+							"objectType": "blob",
+							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "policy.managed",
+			"domain": "Authority",
+			"label": "Centrally managed configuration/policy",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/policies.mdx",
+							"objectType": "blob",
+							"objectId": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/managed-policy.ts",
+							"objectType": "blob",
+							"objectId": "9a9571d4c5119692be2699184f13923f3b5d742c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/remote-config",
+							"objectType": "tree",
+							"objectId": "a96a5a8d7d1a64f8fb24e22080b8e26e8f15efe2",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "policy.provider",
+			"domain": "Authority",
+			"label": "Provider allow/deny policies",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/policies.mdx",
+							"objectType": "blob",
+							"objectId": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "specs/v2/provider-policy.md",
+							"objectType": "blob",
+							"objectId": "f41119df79726c80ab1997e64174d912748a3785",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/policy-host",
+							"objectType": "tree",
+							"objectId": "2e84379d719c82f1e7524425b1dbf7b59f750166",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "policy.directory",
+			"domain": "Authority",
+			"label": "Directory-scoped access controls",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/permissions.mdx",
+							"objectType": "blob",
+							"objectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/file-access.ts",
+							"objectType": "blob",
+							"objectId": "336871eb98063a7da8f315baeaacbf817a77603b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
+							"objectType": "blob",
+							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "policy.config",
+			"domain": "Authority",
+			"label": "Configuration discovery and precedence",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/config.mdx",
+							"objectType": "blob",
+							"objectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/discovery.ts",
+							"objectType": "blob",
+							"objectId": "302a3a77d5c086e46d1d287199c283e1ab2d5f7c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/settings/settings-service.ts",
+							"objectType": "blob",
+							"objectId": "4fe2fffbeddf2d403807d0805638b49ef98ba4d8",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "policy.enterprise",
+			"domain": "Authority",
+			"label": "Enterprise SSO and gateway configuration",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/enterprise.mdx",
+							"objectType": "blob",
+							"objectId": "de475b44f4b6279f9ee72b6bbe163a7760a7e199",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/identity.ts",
+							"objectType": "blob",
+							"objectId": "d390dda9169dbc2ac8e657639d8ed7b3393b5ac2",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/core/src/auth",
+							"objectType": "tree",
+							"objectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "obs.logs",
+			"domain": "Observability",
+			"label": "Logs and diagnostics export",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/troubleshooting.mdx",
+							"objectType": "blob",
+							"objectId": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/export-logs",
+							"objectType": "tree",
+							"objectId": "0cdc942bae7a15a1674e99eb2e7d988fb61431f1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/automatic-incident-export.ts",
+							"objectType": "blob",
+							"objectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "obs.trace",
+			"domain": "Observability",
+			"label": "Performance traces and profiling",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/troubleshooting.mdx",
+							"objectType": "blob",
+							"objectId": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/diag",
+							"objectType": "tree",
+							"objectId": "5fa98a2c2dbf3b07ecc124836b04837d700e9b74",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/model-behavior-trace-runtime.ts",
+							"objectType": "blob",
+							"objectId": "5f9c684fe87b233b5030dee4fd4cf9471164aff7",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.themes",
+			"domain": "UX",
+			"label": "Themes",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "services/site/src/docs/content/themes.mdx",
+							"objectType": "blob",
+							"objectId": "5c7dbaae75d1d88d85434f9cabfe661f543edf6e",
+							"kind": "DOC_READ_HEADING_INDEX"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/theme",
+							"objectType": "tree",
+							"objectId": "ddc15528673fd328aeec648ca8d6a4a9b11df3e3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/ui",
+							"objectType": "tree",
+							"objectId": "793206530f924ea0bc508bd2e62e8d5823b2bfb4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.notifications",
+			"domain": "UX",
+			"label": "Notifications",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/notifications",
+							"objectType": "tree",
+							"objectId": "49828748fae76f814f152bd7283b9b08a1864b15",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.dictation",
+			"domain": "UX",
+			"label": "Voice dictation",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/dictation",
+							"objectType": "tree",
+							"objectId": "8ab4eea471ea48a6a1995dba7d6ce98dbf9d7e57",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/llms/src/transcription.ts",
+							"objectType": "blob",
+							"objectId": "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.review",
+			"domain": "UX",
+			"label": "Native review and annotations",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/review",
+							"objectType": "tree",
+							"objectId": "8dbb99d0c3077b8d05b1bf7a54f319b773ccfa16",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/webview-ui/src",
+							"objectType": "tree",
+							"objectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.terminal",
+			"domain": "UX",
+			"label": "Integrated terminal surface",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/terminal-surface",
+							"objectType": "tree",
+							"objectId": "29d046977e39508686e3ae639d6062ae1a6f2e7b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/vscode-terminal-execution-mode.ts",
+							"objectType": "blob",
+							"objectId": "9c7cb4c49fbac419ba1ab51983d31493551b085b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.inbox",
+			"domain": "UX",
+			"label": "Inbox for pending interactions",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/inbox",
+							"objectType": "tree",
+							"objectId": "8fb420af1a3c8746875c11138d7ce13e1ba17305",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.workspace.picker",
+			"domain": "UX",
+			"label": "Project and workspace switching",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/projects",
+							"objectType": "tree",
+							"objectId": "971ab2b7cc3811adfd96e3f9448671893e12615a",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode",
+							"objectType": "tree",
+							"objectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "ux.updates",
+			"domain": "UX",
+			"label": "Client auto-update",
+			"origin": "OPENCODE_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/desktop/features/updater",
+							"objectType": "tree",
+							"objectId": "f4a21f54006ae5d84b64498b7dd3a52ff87a967f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/cli/src/commands/update.ts",
+							"objectType": "blob",
+							"objectId": "35aef9da8153fe98ec4a1a63095a9a687331179d",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "opencode-first"
+			}
+		},
+		{
+			"id": "cm.completion.elm",
+			"domain": "Verification",
+			"label": "Mandatory Elm completion decision on selected VS Code path",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts",
+							"objectType": "blob",
+							"objectId": "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.verification.twl",
+			"domain": "Verification",
+			"label": "Task work-ledger with host-owned qualification",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/task-work-ledger",
+							"objectType": "tree",
+							"objectId": "7e34cd157efe944c4800481bf3b21bc3a109d2f3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.verification.formal",
+			"domain": "Verification",
+			"label": "Dafny models and executable correspondence/adversarial packaging gate",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "tools/formal-verification",
+							"objectType": "tree",
+							"objectId": "ecbe73087cbee7d308212614fc54856a0760f7e1",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.approval.revision",
+			"domain": "Authority",
+			"label": "Revision-bound tool approval identity",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/approval-request-identity.ts",
+							"objectType": "blob",
+							"objectId": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.admission.durable",
+			"domain": "Lifecycle",
+			"label": "Durable job lifecycle persistence boundary",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+							"objectType": "blob",
+							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.background.elm",
+			"domain": "Authority",
+			"label": "Elm-backed background notification consumption",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/background-notify-authority-elm.ts",
+							"objectType": "blob",
+							"objectId": "6df6e35ff0844fd252744200d3b9229bcde8e93f",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.continuation.cardinality",
+			"domain": "Lifecycle",
+			"label": "Continuation-cardinality authority",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/continuation-cardinality-authority.ts",
+							"objectType": "blob",
+							"objectId": "5d5e8c5698b15fb9352768884ca76739b49f4027",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.sandbox",
+			"domain": "Authority",
+			"label": "Host sandbox selection and macOS Seatbelt boundary",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/sandbox-policy.ts",
+							"objectType": "blob",
+							"objectId": "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.capture.provider",
+			"domain": "Observability",
+			"label": "Provider-request capture and summary export",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/provider-request-capture-export.ts",
+							"objectType": "blob",
+							"objectId": "cff2a6cdd2353dad650ea32ef18191ec80ffe6c2",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.capture.incident",
+			"domain": "Observability",
+			"label": "Incident capture and export",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/automatic-incident-export.ts",
+							"objectType": "blob",
+							"objectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.qualification.cq",
+			"domain": "Verification",
+			"label": "Continuous qualification substrate",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "factory/scripts",
+							"objectType": "tree",
+							"objectId": "c6cb7ece7ab6454fecc15468c5ffcee1b00b45ef",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.sdk.freshness",
+			"domain": "Verification",
+			"label": "SDK artifact freshness verification",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "factory/scripts/sdk-artifact-freshness.ts",
+							"objectType": "blob",
+							"objectId": "40c2b5f06e7458433808fc3ce0e381e723078f83",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.policy.shadow",
+			"domain": "Context",
+			"label": "HEP compaction policy observation / shadow",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/hep-compaction-shadow.ts",
+							"objectType": "blob",
+							"objectId": "76424291510c30315cde079d824a38118634aeae",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.semantic.navigation",
+			"domain": "Tools",
+			"label": "Editor-backed semantic navigation",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/code-intelligence-tool.ts",
+							"objectType": "blob",
+							"objectId": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.instructions.provenance",
+			"domain": "Authority",
+			"label": "Instruction provenance binding",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/agents/src/agent-runtime.instruction-provenance-request-binding.ag04c1.test.ts",
+							"objectType": "blob",
+							"objectId": "1bd8b33609c6b4aa2a6414fda0dcf26734c2c52a",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.resource.admission",
+			"domain": "Authority",
+			"label": "Resource admission control",
+			"origin": "CLINEMM_FIRST",
+			"contract": null,
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "UNKNOWN",
+					"evidence": null,
+					"anchors": [],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "UNKNOWN",
+					"evidence": "STRUCTURAL",
+					"anchors": [
+						{
+							"snapshot": "clinemm",
+							"path": "sdk/packages/agents/src/resource-admission.ts",
+							"objectType": "blob",
+							"objectId": "b2e14e8d7cb9e71610ded37040f0b23ead2c19c3",
+							"kind": "STRUCTURAL"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": null,
+			"disposition": "UNREVIEWED",
+			"seed_provenance": {
+				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"origin": "clinemm-first"
+			}
+		}
+	]
+}

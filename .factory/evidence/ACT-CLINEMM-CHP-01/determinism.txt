@@ -1,0 +1,12 @@
+--- run 1 sha256 ---
+9de53bf5ec4bbd37557d2d97dfa50ccc7a134c480b5714a30e8c4d8451dae345  factory/inventories/harness-parity/capabilities.json
+e0a63330a55ad89121ae379f316cf24ed6709ab43d331388d05af8ed68725d7a  factory/inventories/harness-parity/source-inventory.json
+f6a4b3c07c0e3cd33ef36102fc251b48d244faaccc620c49bfbce06abd070fd1  docs/upstream-parity/chp-capability-matrix.md
+db4e0f5fdacd9d47f135a59e738c3cc786ff0a8a852df75e9cca9b987cc65d38  docs/upstream-parity/chp-capability-matrix.csv
+235d741cf9432e42e3eddba24c877b934313105e69d8db7318734cbbb580e006  factory/inventories/harness-parity/leaves/clinemm.leaves.tsv
+--- run 2 (after re-render) sha256 ---
+9de53bf5ec4bbd37557d2d97dfa50ccc7a134c480b5714a30e8c4d8451dae345  factory/inventories/harness-parity/capabilities.json
+e0a63330a55ad89121ae379f316cf24ed6709ab43d331388d05af8ed68725d7a  factory/inventories/harness-parity/source-inventory.json
+f6a4b3c07c0e3cd33ef36102fc251b48d244faaccc620c49bfbce06abd070fd1  docs/upstream-parity/chp-capability-matrix.md
+db4e0f5fdacd9d47f135a59e738c3cc786ff0a8a852df75e9cca9b987cc65d38  docs/upstream-parity/chp-capability-matrix.csv
+235d741cf9432e42e3eddba24c877b934313105e69d8db7318734cbbb580e006  factory/inventories/harness-parity/leaves/clinemm.leaves.tsv

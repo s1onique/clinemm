@@ -1,0 +1,1781 @@
+{
+	"schema_version": 1,
+	"drift": [
+		{
+			"capabilityId": "surface.cli",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/index.mdx",
+			"seedObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"currentObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.cli",
+			"side": "opencode",
+			"path": "packages/cli/src",
+			"seedObjectId": "9a22a875a85233b8d45428772934c04b4432adeb",
+			"currentObjectId": "9a22a875a85233b8d45428772934c04b4432adeb",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.cli",
+			"side": "clinemm",
+			"path": "apps/cli/src",
+			"seedObjectId": "5932d88714bbd0e0bd8f4fdb91e00b1c0ddc26d7",
+			"currentObjectId": "5932d88714bbd0e0bd8f4fdb91e00b1c0ddc26d7",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.tui",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/index.mdx",
+			"seedObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"currentObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.tui",
+			"side": "opencode",
+			"path": "packages/tui/src",
+			"seedObjectId": "7b26ab1ff6345be65f09be9e7472649c76e396b1",
+			"currentObjectId": "7b26ab1ff6345be65f09be9e7472649c76e396b1",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.tui",
+			"side": "clinemm",
+			"path": "apps/cli/src/tui",
+			"seedObjectId": "bd4de836ed92153e1b2ae80b4405f0426c57411b",
+			"currentObjectId": "bd4de836ed92153e1b2ae80b4405f0426c57411b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.desktop",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/index.mdx",
+			"seedObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"currentObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.desktop",
+			"side": "opencode",
+			"path": "packages/desktop/apps/desktop",
+			"seedObjectId": "6f0a939fdb5384dd5ed476ad01044545415bbfaa",
+			"currentObjectId": "6f0a939fdb5384dd5ed476ad01044545415bbfaa",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.desktop",
+			"side": "clinemm",
+			"path": "apps/vscode",
+			"seedObjectId": "0afd3025cfe0c24af80127b8044409361c29c787",
+			"currentObjectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
+			"disposition": "OBJECT_ID_CHANGED"
+		},
+		{
+			"capabilityId": "surface.web",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/index.mdx",
+			"seedObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"currentObjectId": "0ce9b279c08bc16369fb417cdf2c1a2400f40b7d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.web",
+			"side": "opencode",
+			"path": "packages/desktop/apps/web",
+			"seedObjectId": "d2973f5c0a11aaf379d70dbd542be6b26a82ceb5",
+			"currentObjectId": "d2973f5c0a11aaf379d70dbd542be6b26a82ceb5",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.web",
+			"side": "clinemm",
+			"path": "apps/cline-hub",
+			"seedObjectId": "d3757844c5d27a829aeb0fd813db2c50bfc54d07",
+			"currentObjectId": "d3757844c5d27a829aeb0fd813db2c50bfc54d07",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.sdk",
+			"side": "opencode",
+			"path": "packages/sdk",
+			"seedObjectId": "ed898b48e8cd304bac0e12403074ee0d76a49892",
+			"currentObjectId": "ed898b48e8cd304bac0e12403074ee0d76a49892",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.sdk",
+			"side": "clinemm",
+			"path": "sdk/packages/sdk",
+			"seedObjectId": "987897fbf27fc63bb057335faca80cae6c1f2147",
+			"currentObjectId": "987897fbf27fc63bb057335faca80cae6c1f2147",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.api",
+			"side": "opencode",
+			"path": "packages/protocol/openapi.json",
+			"seedObjectId": "223e23ae8278d7285503b0d2defcc9ef1c87315c",
+			"currentObjectId": "223e23ae8278d7285503b0d2defcc9ef1c87315c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.api",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/remote",
+			"seedObjectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
+			"currentObjectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.acp",
+			"side": "opencode",
+			"path": "packages/cli/src/acp",
+			"seedObjectId": "de7ae4907e9eef29269c31d70b4c201c3de5845f",
+			"currentObjectId": "de7ae4907e9eef29269c31d70b4c201c3de5845f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.acp",
+			"side": "clinemm",
+			"path": "apps/cli/src/acp",
+			"seedObjectId": "2f51d40b049f13cc40645005c006cb73823cd03d",
+			"currentObjectId": "2f51d40b049f13cc40645005c006cb73823cd03d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.ide",
+			"side": "opencode",
+			"path": "sdks/vscode",
+			"seedObjectId": "f767211ddd980fb1b40e48cfb9dba8401eb3da7e",
+			"currentObjectId": "f767211ddd980fb1b40e48cfb9dba8401eb3da7e",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "surface.ide",
+			"side": "clinemm",
+			"path": "apps/vscode",
+			"seedObjectId": "0afd3025cfe0c24af80127b8044409361c29c787",
+			"currentObjectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
+			"disposition": "OBJECT_ID_CHANGED"
+		},
+		{
+			"capabilityId": "provider.catalog",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/models.mdx",
+			"seedObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"currentObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.catalog",
+			"side": "opencode",
+			"path": "packages/core/src/models-dev.ts",
+			"seedObjectId": "8642915e6775806cbb49d4fa8c32976fd1a5846a",
+			"currentObjectId": "8642915e6775806cbb49d4fa8c32976fd1a5846a",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.catalog",
+			"side": "clinemm",
+			"path": "sdk/packages/llms/src/catalog",
+			"seedObjectId": "fff77b4517b8e86f24cceb21df7c895f20406b2a",
+			"currentObjectId": "fff77b4517b8e86f24cceb21df7c895f20406b2a",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.custom",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/providers.mdx",
+			"seedObjectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+			"currentObjectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.custom",
+			"side": "opencode",
+			"path": "packages/core/src/provider.ts",
+			"seedObjectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+			"currentObjectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.custom",
+			"side": "clinemm",
+			"path": "sdk/packages/llms/src/providers.ts",
+			"seedObjectId": "2b83ef0a3b33d42b583a652d92b9799b7938d631",
+			"currentObjectId": "2b83ef0a3b33d42b583a652d92b9799b7938d631",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.local",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/models.mdx",
+			"seedObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"currentObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.local",
+			"side": "opencode",
+			"path": "packages/core/src/provider.ts",
+			"seedObjectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+			"currentObjectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.local",
+			"side": "clinemm",
+			"path": "sdk/packages/llms/src/providers",
+			"seedObjectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+			"currentObjectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.auth",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/providers.mdx",
+			"seedObjectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+			"currentObjectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.auth",
+			"side": "opencode",
+			"path": "packages/core/src/credential.ts",
+			"seedObjectId": "c790e9a1d3c6683834b647bd5a81848fe2429fcc",
+			"currentObjectId": "c790e9a1d3c6683834b647bd5a81848fe2429fcc",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.auth",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/auth",
+			"seedObjectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+			"currentObjectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.switch",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/models.mdx",
+			"seedObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"currentObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.switch",
+			"side": "opencode",
+			"path": "packages/core/src/model-resolver.ts",
+			"seedObjectId": "5a95ca485dc6542c0af57f447892ff63ba6393e1",
+			"currentObjectId": "5a95ca485dc6542c0af57f447892ff63ba6393e1",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.switch",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
+			"seedObjectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
+			"currentObjectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.reasoning",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/models.mdx",
+			"seedObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"currentObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.reasoning",
+			"side": "opencode",
+			"path": "packages/ai/src/effort-updates.ts",
+			"seedObjectId": "2c722ce18c013b5a226f680a03cfcd6f359e7b45",
+			"currentObjectId": "2c722ce18c013b5a226f680a03cfcd6f359e7b45",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.reasoning",
+			"side": "clinemm",
+			"path": "sdk/packages/llms/src/providers",
+			"seedObjectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+			"currentObjectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.cache",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/models.mdx",
+			"seedObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"currentObjectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.cache",
+			"side": "opencode",
+			"path": "packages/ai/src/cache-policy.ts",
+			"seedObjectId": "8ca0ad0177f08079f827defbac5f32df869c169d",
+			"currentObjectId": "8ca0ad0177f08079f827defbac5f32df869c169d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.cache",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/cache-usage-evidence-source.ts",
+			"seedObjectId": "763fb5b15442eebb25eca4a78814af7981a1b53f",
+			"currentObjectId": "763fb5b15442eebb25eca4a78814af7981a1b53f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.usage",
+			"side": "opencode",
+			"path": "packages/ai/src/cost.ts",
+			"seedObjectId": "8e7d5b7f4916b5b73167043015bd58eeb5e855b1",
+			"currentObjectId": "8e7d5b7f4916b5b73167043015bd58eeb5e855b1",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.usage",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/cache-economics-export.ts",
+			"seedObjectId": "5594dd9641bec63489ebff5eb17ba01071188145",
+			"currentObjectId": "5594dd9641bec63489ebff5eb17ba01071188145",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.warming",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/warming.mdx",
+			"seedObjectId": "a5a7dbd5f0d4ff8dfb92f0b702ba7ef5268c7c6f",
+			"currentObjectId": "a5a7dbd5f0d4ff8dfb92f0b702ba7ef5268c7c6f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "provider.warming",
+			"side": "opencode",
+			"path": "packages/core/src/config.ts",
+			"seedObjectId": "9cab84ec1187ae8789f4c58db2e4c8372e543b65",
+			"currentObjectId": "9cab84ec1187ae8789f4c58db2e4c8372e543b65",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.custom",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/agents.mdx",
+			"seedObjectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+			"currentObjectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.custom",
+			"side": "opencode",
+			"path": "packages/core/src/agent.ts",
+			"seedObjectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
+			"currentObjectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.custom",
+			"side": "clinemm",
+			"path": "sdk/packages/agents",
+			"seedObjectId": "88f647d8d2eb90ec6a56d580a74f9075e7ad59b1",
+			"currentObjectId": "88f647d8d2eb90ec6a56d580a74f9075e7ad59b1",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.plan",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/agents.mdx",
+			"seedObjectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+			"currentObjectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.plan",
+			"side": "opencode",
+			"path": "packages/core/src/agent.ts",
+			"seedObjectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
+			"currentObjectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.plan",
+			"side": "clinemm",
+			"path": "docs/core-workflows/plan-and-act.mdx",
+			"seedObjectId": "b62cf1fb351d4ee7fd633f34a6efcd68d832d519",
+			"currentObjectId": "b62cf1fb351d4ee7fd633f34a6efcd68d832d519",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.subagent",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/agents.mdx",
+			"seedObjectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+			"currentObjectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.subagent",
+			"side": "opencode",
+			"path": "packages/core/src/session/subagent-job.ts",
+			"seedObjectId": "79b78de506293c4018ea247d2c1528e4cdbb8576",
+			"currentObjectId": "79b78de506293c4018ea247d2c1528e4cdbb8576",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.subagent",
+			"side": "clinemm",
+			"path": "docs/features/subagents.mdx",
+			"seedObjectId": "2469b7ef119b916feb2ef8fa998b4702ffccbb5c",
+			"currentObjectId": "2469b7ef119b916feb2ef8fa998b4702ffccbb5c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.subagent.depth",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/config.mdx",
+			"seedObjectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+			"currentObjectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.subagent.depth",
+			"side": "opencode",
+			"path": "packages/core/src/session/subagent-depth.ts",
+			"seedObjectId": "5112dfdbbf6863de99e814053243f883f40808ae",
+			"currentObjectId": "5112dfdbbf6863de99e814053243f883f40808ae",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.parallel.sessions",
+			"side": "opencode",
+			"path": "packages/core/src/session/session.ts",
+			"seedObjectId": "c35e29997b34cbd211c30a778575ea47b64f5ca5",
+			"currentObjectId": "c35e29997b34cbd211c30a778575ea47b64f5ca5",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.parallel.sessions",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/session/team",
+			"seedObjectId": "5920e884db8778b898bda42a2a966a7be0ac13c9",
+			"currentObjectId": "5920e884db8778b898bda42a2a966a7be0ac13c9",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.skills",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/skills.mdx",
+			"seedObjectId": "3829aae0a91dfdef75caa224b150b414e3e6b92f",
+			"currentObjectId": "3829aae0a91dfdef75caa224b150b414e3e6b92f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.skills",
+			"side": "opencode",
+			"path": "packages/core/src/skill.ts",
+			"seedObjectId": "2f7ecf1ee3ab2956ec546cd4e43057310d15a39f",
+			"currentObjectId": "2f7ecf1ee3ab2956ec546cd4e43057310d15a39f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.skills",
+			"side": "clinemm",
+			"path": "apps/cli/src/commands/skill.ts",
+			"seedObjectId": "24a15a616733950d2db7d6f5952e1615181e8739",
+			"currentObjectId": "24a15a616733950d2db7d6f5952e1615181e8739",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.instructions",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/instructions.mdx",
+			"seedObjectId": "a090dc5b70d240b7f98c08a1ed52d0a72abb60f4",
+			"currentObjectId": "a090dc5b70d240b7f98c08a1ed52d0a72abb60f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.instructions",
+			"side": "opencode",
+			"path": "packages/core/src/instruction-discovery.ts",
+			"seedObjectId": "ea384f2000278ad2650affeb152765ea6795e1c6",
+			"currentObjectId": "ea384f2000278ad2650affeb152765ea6795e1c6",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.instructions",
+			"side": "clinemm",
+			"path": "sdk/packages/agents/src/agent-runtime.ts",
+			"seedObjectId": "634872152c588a79d0102ec1bce587827b069327",
+			"currentObjectId": "634872152c588a79d0102ec1bce587827b069327",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.commands",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/commands.mdx",
+			"seedObjectId": "b5f5784e091f45cabd93710662bea4324554df6c",
+			"currentObjectId": "b5f5784e091f45cabd93710662bea4324554df6c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.commands",
+			"side": "opencode",
+			"path": "packages/core/src/command.ts",
+			"seedObjectId": "a959332cf954f670d377ac83d1e21f796ee5b27d",
+			"currentObjectId": "a959332cf954f670d377ac83d1e21f796ee5b27d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.commands",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/builtin-slash-commands.ts",
+			"seedObjectId": "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
+			"currentObjectId": "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.plugin",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/plugins.mdx",
+			"seedObjectId": "6b162130a15b9a81e614560ebeb3d45eb464ff03",
+			"currentObjectId": "6b162130a15b9a81e614560ebeb3d45eb464ff03",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.plugin",
+			"side": "opencode",
+			"path": "packages/core/src/plugin.ts",
+			"seedObjectId": "2cfa79eba3b0ea5f5585b3b7bb3e8f2e1e40df0d",
+			"currentObjectId": "2cfa79eba3b0ea5f5585b3b7bb3e8f2e1e40df0d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.plugin",
+			"side": "clinemm",
+			"path": "apps/cli/src/commands/plugin.ts",
+			"seedObjectId": "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1",
+			"currentObjectId": "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.local",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/mcp-servers.mdx",
+			"seedObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"currentObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.local",
+			"side": "opencode",
+			"path": "packages/core/src/mcp",
+			"seedObjectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+			"currentObjectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.local",
+			"side": "clinemm",
+			"path": "apps/cli/src/commands/mcp.ts",
+			"seedObjectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+			"currentObjectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.remote",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/mcp-servers.mdx",
+			"seedObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"currentObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.remote",
+			"side": "opencode",
+			"path": "packages/core/src/mcp",
+			"seedObjectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+			"currentObjectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.remote",
+			"side": "clinemm",
+			"path": "apps/cli/src/commands/mcp.ts",
+			"seedObjectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+			"currentObjectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.oauth",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/mcp-servers.mdx",
+			"seedObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"currentObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.oauth",
+			"side": "opencode",
+			"path": "packages/core/src/oauth",
+			"seedObjectId": "37c1cd1c8627820286d783f8491d621e8f061ede",
+			"currentObjectId": "37c1cd1c8627820286d783f8491d621e8f061ede",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.oauth",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/auth",
+			"seedObjectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+			"currentObjectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.resources",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/mcp-servers.mdx",
+			"seedObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"currentObjectId": "04645d5db9a76495428499cf22dca288e1a8570f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.resources",
+			"side": "opencode",
+			"path": "packages/core/src/mcp",
+			"seedObjectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+			"currentObjectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "agent.mcp.resources",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.attachments",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/attachments.mdx",
+			"seedObjectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+			"currentObjectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.attachments",
+			"side": "opencode",
+			"path": "packages/core/src/session/asset.ts",
+			"seedObjectId": "00a531108a9dd7e6cf1c4c1f579ce3b6942ca525",
+			"currentObjectId": "00a531108a9dd7e6cf1c4c1f579ce3b6942ca525",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.attachments",
+			"side": "clinemm",
+			"path": "apps/vscode/webview-ui/src",
+			"seedObjectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
+			"currentObjectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.references",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/references.mdx",
+			"seedObjectId": "c37bbe5bb9908ab5f3c3882a7b33a2393d27b2bf",
+			"currentObjectId": "c37bbe5bb9908ab5f3c3882a7b33a2393d27b2bf",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.references",
+			"side": "opencode",
+			"path": "packages/core/src/reference.ts",
+			"seedObjectId": "e436ddb971a869129c805f986dd647aa92089ef0",
+			"currentObjectId": "e436ddb971a869129c805f986dd647aa92089ef0",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/compaction.mdx",
+			"seedObjectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+			"currentObjectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction",
+			"side": "opencode",
+			"path": "packages/core/src/session/compaction.ts",
+			"seedObjectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+			"currentObjectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sdk-compaction.ts",
+			"seedObjectId": "816d96449b338c00535dcace4c5f417efab28862",
+			"currentObjectId": "816d96449b338c00535dcace4c5f417efab28862",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction.background",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/compaction.mdx",
+			"seedObjectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+			"currentObjectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction.background",
+			"side": "opencode",
+			"path": "packages/core/src/session/compaction-background.ts",
+			"seedObjectId": "511d58d91809061d15504d519defa547c250cda4",
+			"currentObjectId": "511d58d91809061d15504d519defa547c250cda4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction.background",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
+			"seedObjectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
+			"currentObjectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction.objective",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/compaction.mdx",
+			"seedObjectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+			"currentObjectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction.objective",
+			"side": "opencode",
+			"path": "packages/core/src/session/compaction.ts",
+			"seedObjectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+			"currentObjectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.compaction.objective",
+			"side": "clinemm",
+			"path": "sdk/packages/agents/src/agent-runtime.ts",
+			"seedObjectId": "634872152c588a79d0102ec1bce587827b069327",
+			"currentObjectId": "634872152c588a79d0102ec1bce587827b069327",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.media",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/attachments.mdx",
+			"seedObjectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+			"currentObjectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.media",
+			"side": "opencode",
+			"path": "packages/core/src/session/media-limit.ts",
+			"seedObjectId": "fa455a980d029e58dde11167d2923efc7596c4b3",
+			"currentObjectId": "fa455a980d029e58dde11167d2923efc7596c4b3",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.media",
+			"side": "clinemm",
+			"path": "sdk/packages/llms/src/providers",
+			"seedObjectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+			"currentObjectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.search",
+			"side": "opencode",
+			"path": "packages/core/src/session/search-index.ts",
+			"seedObjectId": "6b2327f4ce80d440ec86a6ee7b9c4b8718815511",
+			"currentObjectId": "6b2327f4ce80d440ec86a6ee7b9c4b8718815511",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "context.search",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/session/search",
+			"seedObjectId": "e710044a7702996c8e9af8ee58ec3f2184fb245f",
+			"currentObjectId": "e710044a7702996c8e9af8ee58ec3f2184fb245f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.read",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.read",
+			"side": "opencode",
+			"path": "packages/core/src/tool/read-filesystem.ts",
+			"seedObjectId": "b8e02d2bfbd36d9b85559f75854ef9cb0e55d887",
+			"currentObjectId": "b8e02d2bfbd36d9b85559f75854ef9cb0e55d887",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.read",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.glob",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.glob",
+			"side": "opencode",
+			"path": "packages/core/src/tool/search.ts",
+			"seedObjectId": "f634a19b39c47c75b7fefeb72baef10c18cbcb4f",
+			"currentObjectId": "f634a19b39c47c75b7fefeb72baef10c18cbcb4f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.glob",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.grep",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.grep",
+			"side": "opencode",
+			"path": "packages/core/src/ripgrep.ts",
+			"seedObjectId": "7ccd36b09966660ccd9e16e7ebbb91e6acb02249",
+			"currentObjectId": "7ccd36b09966660ccd9e16e7ebbb91e6acb02249",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.grep",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.edit",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.edit",
+			"side": "opencode",
+			"path": "packages/core/src/file-mutation.ts",
+			"seedObjectId": "ea920cb964140f4725e81aa12afd6984de352053",
+			"currentObjectId": "ea920cb964140f4725e81aa12afd6984de352053",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.edit",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.write",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.write",
+			"side": "opencode",
+			"path": "packages/core/src/file-write.ts",
+			"seedObjectId": "6474d6090ae35c011219b4936651cf9322129696",
+			"currentObjectId": "6474d6090ae35c011219b4936651cf9322129696",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.write",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.patch",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.patch",
+			"side": "opencode",
+			"path": "packages/core/src/tool/patch-grammar.txt",
+			"seedObjectId": "5aa41b0af797a0bde0dc2459c272c9af63e96dc3",
+			"currentObjectId": "5aa41b0af797a0bde0dc2459c272c9af63e96dc3",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.patch",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.shell",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.shell",
+			"side": "opencode",
+			"path": "packages/core/src/shell",
+			"seedObjectId": "7469ef23458503e5c9d0e7ae8e610dccf4529933",
+			"currentObjectId": "7469ef23458503e5c9d0e7ae8e610dccf4529933",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.shell",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.webfetch",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.webfetch",
+			"side": "opencode",
+			"path": "packages/core/src/tool/http-body.ts",
+			"seedObjectId": "beaad3851d664577d9b19428ec9dbd785e49eec9",
+			"currentObjectId": "beaad3851d664577d9b19428ec9dbd785e49eec9",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.webfetch",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.websearch",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/websearch.mdx",
+			"seedObjectId": "9861f8f45bd3fc2c9ca88abf428709a531a74617",
+			"currentObjectId": "9861f8f45bd3fc2c9ca88abf428709a531a74617",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.websearch",
+			"side": "opencode",
+			"path": "packages/core/src/websearch.ts",
+			"seedObjectId": "dfe051aad2a38233819e3ff21bb43348fd7f4f6f",
+			"currentObjectId": "dfe051aad2a38233819e3ff21bb43348fd7f4f6f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.websearch",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.browser",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.browser",
+			"side": "opencode",
+			"path": "packages/plugin-browser",
+			"seedObjectId": "7d87e9843c6b2311dc87775554addc21524312b7",
+			"currentObjectId": "7d87e9843c6b2311dc87775554addc21524312b7",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.browser",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.question",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.question",
+			"side": "opencode",
+			"path": "packages/core/src/modal",
+			"seedObjectId": "6f1f2608dce21dcedbbb540c68ce95fe73623698",
+			"currentObjectId": "6f1f2608dce21dcedbbb540c68ce95fe73623698",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.question",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.codemode",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.codemode",
+			"side": "opencode",
+			"path": "packages/codemode",
+			"seedObjectId": "b3199d78cbaf2780d0358f8373bbcd3a6871ee02",
+			"currentObjectId": "b3199d78cbaf2780d0358f8373bbcd3a6871ee02",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.formatters",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/formatters.mdx",
+			"seedObjectId": "dc5c532fba7935a3a4832a58c903fb8fc5de4c15",
+			"currentObjectId": "dc5c532fba7935a3a4832a58c903fb8fc5de4c15",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "tool.formatters",
+			"side": "opencode",
+			"path": "packages/core/src/formatter.ts",
+			"seedObjectId": "a03ac7c1a9599c2b9fdc630d41ab368552373c9f",
+			"currentObjectId": "a03ac7c1a9599c2b9fdc630d41ab368552373c9f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.worktree",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/tools.mdx",
+			"seedObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"currentObjectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.worktree",
+			"side": "opencode",
+			"path": "packages/core/src/worktree.ts",
+			"seedObjectId": "6c581384478540703af423e32315a684b80a6e20",
+			"currentObjectId": "6c581384478540703af423e32315a684b80a6e20",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.worktree",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/tools",
+			"seedObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"currentObjectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.snapshot",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/snapshots.mdx",
+			"seedObjectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+			"currentObjectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.snapshot",
+			"side": "opencode",
+			"path": "packages/core/src/snapshot.ts",
+			"seedObjectId": "93af4cefe9ca7a3f050bf5b013fdffe72c7c428d",
+			"currentObjectId": "93af4cefe9ca7a3f050bf5b013fdffe72c7c428d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.snapshot",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sdk-checkpoints.ts",
+			"seedObjectId": "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
+			"currentObjectId": "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.diff",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/snapshots.mdx",
+			"seedObjectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+			"currentObjectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.diff",
+			"side": "opencode",
+			"path": "packages/core/src/session/diff.ts",
+			"seedObjectId": "7945023f7cbbd2706b4cc5beea027755b96faacf",
+			"currentObjectId": "7945023f7cbbd2706b4cc5beea027755b96faacf",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "workspace.diff",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/session/checkpoint-diff.ts",
+			"seedObjectId": "9c2d77ab6b61272fb010cb54985a40483435126b",
+			"currentObjectId": "9c2d77ab6b61272fb010cb54985a40483435126b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.persistence",
+			"side": "opencode",
+			"path": "packages/core/src/session/store.ts",
+			"seedObjectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
+			"currentObjectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.persistence",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/session/stores",
+			"seedObjectId": "70b52fe20876305923ca30a4a9cd9479c8f075d0",
+			"currentObjectId": "70b52fe20876305923ca30a4a9cd9479c8f075d0",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.admission",
+			"side": "opencode",
+			"path": "specs/v2/session.md",
+			"seedObjectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
+			"currentObjectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.admission",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/runtime/turn-queue",
+			"seedObjectId": "2ca87371819e8da2c5c8c2e810f4581582957187",
+			"currentObjectId": "2ca87371819e8da2c5c8c2e810f4581582957187",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.lifecycle",
+			"side": "opencode",
+			"path": "packages/core/src/session/run-coordinator.ts",
+			"seedObjectId": "f6cc4f0281716b1864786ce7236e314e6edcdc2a",
+			"currentObjectId": "f6cc4f0281716b1864786ce7236e314e6edcdc2a",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.lifecycle",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
+			"seedObjectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+			"currentObjectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.recovery",
+			"side": "opencode",
+			"path": "specs/v2/session.md",
+			"seedObjectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
+			"currentObjectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.recovery",
+			"side": "clinemm",
+			"path": "sdk/packages/agents/src/agent-runtime.ts",
+			"seedObjectId": "634872152c588a79d0102ec1bce587827b069327",
+			"currentObjectId": "634872152c588a79d0102ec1bce587827b069327",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.background",
+			"side": "opencode",
+			"path": "packages/core/src/session/background.ts",
+			"seedObjectId": "06aeaba6e16344e3ba8c587a8414e969cb17ef3c",
+			"currentObjectId": "06aeaba6e16344e3ba8c587a8414e969cb17ef3c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.background",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/command-job-manager.ts",
+			"seedObjectId": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+			"currentObjectId": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.background.result",
+			"side": "opencode",
+			"path": "packages/core/src/session/background-result.ts",
+			"seedObjectId": "e86b9d93cb4cc1a1350d67e2545c1091543c8c3c",
+			"currentObjectId": "e86b9d93cb4cc1a1350d67e2545c1091543c8c3c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.background.result",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+			"seedObjectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+			"currentObjectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.history",
+			"side": "opencode",
+			"path": "packages/core/src/session/history.ts",
+			"seedObjectId": "d466fefad81aa5168daa259318fc38c04eba498e",
+			"currentObjectId": "d466fefad81aa5168daa259318fc38c04eba498e",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.history",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/session/session-versioning-service.ts",
+			"seedObjectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+			"currentObjectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.automation",
+			"side": "opencode",
+			"path": "packages/core/src/automation.ts",
+			"seedObjectId": "fe67a4106ef379791fd7f66a9de077104decc7f3",
+			"currentObjectId": "fe67a4106ef379791fd7f66a9de077104decc7f3",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.automation",
+			"side": "clinemm",
+			"path": "apps/cli/src/commands/schedule.ts",
+			"seedObjectId": "643fb7b533ebafae00ab1a178531a24f5c667287",
+			"currentObjectId": "643fb7b533ebafae00ab1a178531a24f5c667287",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.remote",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/network.mdx",
+			"seedObjectId": "73c5764592439bd192e11fb2c2c758e7d3c9691a",
+			"currentObjectId": "73c5764592439bd192e11fb2c2c758e7d3c9691a",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.remote",
+			"side": "opencode",
+			"path": "packages/server/src/remote-access.ts",
+			"seedObjectId": "af685fe55ff024497d2ea9c1a754c99f993e97fe",
+			"currentObjectId": "af685fe55ff024497d2ea9c1a754c99f993e97fe",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "session.remote",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/remote",
+			"seedObjectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
+			"currentObjectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.permissions",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/permissions.mdx",
+			"seedObjectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
+			"currentObjectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.permissions",
+			"side": "opencode",
+			"path": "packages/core/src/permission.ts",
+			"seedObjectId": "97925518efec398397d221ca31d3616d1620fdc5",
+			"currentObjectId": "97925518efec398397d221ca31d3616d1620fdc5",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.permissions",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+			"seedObjectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+			"currentObjectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.managed",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/policies.mdx",
+			"seedObjectId": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+			"currentObjectId": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.managed",
+			"side": "opencode",
+			"path": "packages/core/src/managed-policy.ts",
+			"seedObjectId": "9a9571d4c5119692be2699184f13923f3b5d742c",
+			"currentObjectId": "9a9571d4c5119692be2699184f13923f3b5d742c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.managed",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/remote-config",
+			"seedObjectId": "a96a5a8d7d1a64f8fb24e22080b8e26e8f15efe2",
+			"currentObjectId": "a96a5a8d7d1a64f8fb24e22080b8e26e8f15efe2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.provider",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/policies.mdx",
+			"seedObjectId": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+			"currentObjectId": "e34e78ed52ca4b781a8d2b6ab977ec20e82b2c36",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.provider",
+			"side": "opencode",
+			"path": "specs/v2/provider-policy.md",
+			"seedObjectId": "f41119df79726c80ab1997e64174d912748a3785",
+			"currentObjectId": "f41119df79726c80ab1997e64174d912748a3785",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.provider",
+			"side": "clinemm",
+			"path": "sdk/packages/policy-host",
+			"seedObjectId": "2e84379d719c82f1e7524425b1dbf7b59f750166",
+			"currentObjectId": "2e84379d719c82f1e7524425b1dbf7b59f750166",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.directory",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/permissions.mdx",
+			"seedObjectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
+			"currentObjectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.directory",
+			"side": "opencode",
+			"path": "packages/core/src/file-access.ts",
+			"seedObjectId": "336871eb98063a7da8f315baeaacbf817a77603b",
+			"currentObjectId": "336871eb98063a7da8f315baeaacbf817a77603b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.directory",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/editor-path-authority.ts",
+			"seedObjectId": "c4655719aa27427850a194b3122c7789100cf1c0",
+			"currentObjectId": "c4655719aa27427850a194b3122c7789100cf1c0",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.config",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/config.mdx",
+			"seedObjectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+			"currentObjectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.config",
+			"side": "opencode",
+			"path": "packages/core/src/config/discovery.ts",
+			"seedObjectId": "302a3a77d5c086e46d1d287199c283e1ab2d5f7c",
+			"currentObjectId": "302a3a77d5c086e46d1d287199c283e1ab2d5f7c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.config",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/settings/settings-service.ts",
+			"seedObjectId": "4fe2fffbeddf2d403807d0805638b49ef98ba4d8",
+			"currentObjectId": "4fe2fffbeddf2d403807d0805638b49ef98ba4d8",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.enterprise",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/enterprise.mdx",
+			"seedObjectId": "de475b44f4b6279f9ee72b6bbe163a7760a7e199",
+			"currentObjectId": "de475b44f4b6279f9ee72b6bbe163a7760a7e199",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.enterprise",
+			"side": "opencode",
+			"path": "packages/core/src/identity.ts",
+			"seedObjectId": "d390dda9169dbc2ac8e657639d8ed7b3393b5ac2",
+			"currentObjectId": "d390dda9169dbc2ac8e657639d8ed7b3393b5ac2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "policy.enterprise",
+			"side": "clinemm",
+			"path": "sdk/packages/core/src/auth",
+			"seedObjectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+			"currentObjectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "obs.logs",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/troubleshooting.mdx",
+			"seedObjectId": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+			"currentObjectId": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "obs.logs",
+			"side": "opencode",
+			"path": "packages/desktop/features/export-logs",
+			"seedObjectId": "0cdc942bae7a15a1674e99eb2e7d988fb61431f1",
+			"currentObjectId": "0cdc942bae7a15a1674e99eb2e7d988fb61431f1",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "obs.logs",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/automatic-incident-export.ts",
+			"seedObjectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+			"currentObjectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "obs.trace",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/troubleshooting.mdx",
+			"seedObjectId": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+			"currentObjectId": "6cb375a3a5b96c59b99fdb43dc9f288572967950",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "obs.trace",
+			"side": "opencode",
+			"path": "packages/desktop/features/diag",
+			"seedObjectId": "5fa98a2c2dbf3b07ecc124836b04837d700e9b74",
+			"currentObjectId": "5fa98a2c2dbf3b07ecc124836b04837d700e9b74",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "obs.trace",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/model-behavior-trace-runtime.ts",
+			"seedObjectId": "5f9c684fe87b233b5030dee4fd4cf9471164aff7",
+			"currentObjectId": "5f9c684fe87b233b5030dee4fd4cf9471164aff7",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.themes",
+			"side": "opencode",
+			"path": "services/site/src/docs/content/themes.mdx",
+			"seedObjectId": "5c7dbaae75d1d88d85434f9cabfe661f543edf6e",
+			"currentObjectId": "5c7dbaae75d1d88d85434f9cabfe661f543edf6e",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.themes",
+			"side": "opencode",
+			"path": "packages/theme",
+			"seedObjectId": "ddc15528673fd328aeec648ca8d6a4a9b11df3e3",
+			"currentObjectId": "ddc15528673fd328aeec648ca8d6a4a9b11df3e3",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.themes",
+			"side": "clinemm",
+			"path": "sdk/packages/ui",
+			"seedObjectId": "793206530f924ea0bc508bd2e62e8d5823b2bfb4",
+			"currentObjectId": "793206530f924ea0bc508bd2e62e8d5823b2bfb4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.notifications",
+			"side": "opencode",
+			"path": "packages/desktop/features/notifications",
+			"seedObjectId": "49828748fae76f814f152bd7283b9b08a1864b15",
+			"currentObjectId": "49828748fae76f814f152bd7283b9b08a1864b15",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.notifications",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+			"seedObjectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+			"currentObjectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.dictation",
+			"side": "opencode",
+			"path": "packages/desktop/features/dictation",
+			"seedObjectId": "8ab4eea471ea48a6a1995dba7d6ce98dbf9d7e57",
+			"currentObjectId": "8ab4eea471ea48a6a1995dba7d6ce98dbf9d7e57",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.dictation",
+			"side": "clinemm",
+			"path": "sdk/packages/llms/src/transcription.ts",
+			"seedObjectId": "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
+			"currentObjectId": "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.review",
+			"side": "opencode",
+			"path": "packages/desktop/features/review",
+			"seedObjectId": "8dbb99d0c3077b8d05b1bf7a54f319b773ccfa16",
+			"currentObjectId": "8dbb99d0c3077b8d05b1bf7a54f319b773ccfa16",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.review",
+			"side": "clinemm",
+			"path": "apps/vscode/webview-ui/src",
+			"seedObjectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
+			"currentObjectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.terminal",
+			"side": "opencode",
+			"path": "packages/desktop/features/terminal-surface",
+			"seedObjectId": "29d046977e39508686e3ae639d6062ae1a6f2e7b",
+			"currentObjectId": "29d046977e39508686e3ae639d6062ae1a6f2e7b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.terminal",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/vscode-terminal-execution-mode.ts",
+			"seedObjectId": "9c7cb4c49fbac419ba1ab51983d31493551b085b",
+			"currentObjectId": "9c7cb4c49fbac419ba1ab51983d31493551b085b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.inbox",
+			"side": "opencode",
+			"path": "packages/desktop/features/inbox",
+			"seedObjectId": "8fb420af1a3c8746875c11138d7ce13e1ba17305",
+			"currentObjectId": "8fb420af1a3c8746875c11138d7ce13e1ba17305",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.workspace.picker",
+			"side": "opencode",
+			"path": "packages/desktop/features/projects",
+			"seedObjectId": "971ab2b7cc3811adfd96e3f9448671893e12615a",
+			"currentObjectId": "971ab2b7cc3811adfd96e3f9448671893e12615a",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.workspace.picker",
+			"side": "clinemm",
+			"path": "apps/vscode",
+			"seedObjectId": "0afd3025cfe0c24af80127b8044409361c29c787",
+			"currentObjectId": "149ba6fea9460920f2c2a72f8f04f034a0761d5f",
+			"disposition": "OBJECT_ID_CHANGED"
+		},
+		{
+			"capabilityId": "ux.updates",
+			"side": "opencode",
+			"path": "packages/desktop/features/updater",
+			"seedObjectId": "f4a21f54006ae5d84b64498b7dd3a52ff87a967f",
+			"currentObjectId": "f4a21f54006ae5d84b64498b7dd3a52ff87a967f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "ux.updates",
+			"side": "clinemm",
+			"path": "apps/cli/src/commands/update.ts",
+			"seedObjectId": "35aef9da8153fe98ec4a1a63095a9a687331179d",
+			"currentObjectId": "35aef9da8153fe98ec4a1a63095a9a687331179d",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.completion.elm",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts",
+			"seedObjectId": "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
+			"currentObjectId": "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.verification.twl",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/task-work-ledger",
+			"seedObjectId": "06084a61393f67624a91e8717cc66174849ac2cb",
+			"currentObjectId": "7e34cd157efe944c4800481bf3b21bc3a109d2f3",
+			"disposition": "OBJECT_ID_CHANGED"
+		},
+		{
+			"capabilityId": "cm.verification.formal",
+			"side": "clinemm",
+			"path": "tools/formal-verification",
+			"seedObjectId": "27ee96d44608eb73c7927486fff41e1df70dc7c8",
+			"currentObjectId": "ecbe73087cbee7d308212614fc54856a0760f7e1",
+			"disposition": "OBJECT_ID_CHANGED"
+		},
+		{
+			"capabilityId": "cm.approval.revision",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/approval-request-identity.ts",
+			"seedObjectId": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+			"currentObjectId": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.admission.durable",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+			"seedObjectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+			"currentObjectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.background.elm",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/background-notify-authority-elm.ts",
+			"seedObjectId": "6df6e35ff0844fd252744200d3b9229bcde8e93f",
+			"currentObjectId": "6df6e35ff0844fd252744200d3b9229bcde8e93f",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.continuation.cardinality",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/continuation-cardinality-authority.ts",
+			"seedObjectId": "5d5e8c5698b15fb9352768884ca76739b49f4027",
+			"currentObjectId": "5d5e8c5698b15fb9352768884ca76739b49f4027",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.sandbox",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/sandbox-policy.ts",
+			"seedObjectId": "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
+			"currentObjectId": "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.capture.provider",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/provider-request-capture-export.ts",
+			"seedObjectId": "cff2a6cdd2353dad650ea32ef18191ec80ffe6c2",
+			"currentObjectId": "cff2a6cdd2353dad650ea32ef18191ec80ffe6c2",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.capture.incident",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/automatic-incident-export.ts",
+			"seedObjectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+			"currentObjectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.qualification.cq",
+			"side": "clinemm",
+			"path": "factory/scripts",
+			"seedObjectId": "c6cb7ece7ab6454fecc15468c5ffcee1b00b45ef",
+			"currentObjectId": "c6cb7ece7ab6454fecc15468c5ffcee1b00b45ef",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.sdk.freshness",
+			"side": "clinemm",
+			"path": "factory/scripts/sdk-artifact-freshness.ts",
+			"seedObjectId": "40c2b5f06e7458433808fc3ce0e381e723078f83",
+			"currentObjectId": "40c2b5f06e7458433808fc3ce0e381e723078f83",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.policy.shadow",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/hep-compaction-shadow.ts",
+			"seedObjectId": "76424291510c30315cde079d824a38118634aeae",
+			"currentObjectId": "76424291510c30315cde079d824a38118634aeae",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.semantic.navigation",
+			"side": "clinemm",
+			"path": "apps/vscode/src/sdk/code-intelligence-tool.ts",
+			"seedObjectId": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+			"currentObjectId": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.instructions.provenance",
+			"side": "clinemm",
+			"path": "sdk/packages/agents/src/agent-runtime.instruction-provenance-request-binding.ag04c1.test.ts",
+			"seedObjectId": "1bd8b33609c6b4aa2a6414fda0dcf26734c2c52a",
+			"currentObjectId": "1bd8b33609c6b4aa2a6414fda0dcf26734c2c52a",
+			"disposition": "IDENTITY_UNCHANGED"
+		},
+		{
+			"capabilityId": "cm.resource.admission",
+			"side": "clinemm",
+			"path": "sdk/packages/agents/src/resource-admission.ts",
+			"seedObjectId": "b2e14e8d7cb9e71610ded37040f0b23ead2c19c3",
+			"currentObjectId": "b2e14e8d7cb9e71610ded37040f0b23ead2c19c3",
+			"disposition": "IDENTITY_UNCHANGED"
+		}
+	]
+}

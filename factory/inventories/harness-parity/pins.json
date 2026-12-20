@@ -1,0 +1,59 @@
+{
+	"schema_version": 1,
+	"document": "CHP-01 source custody pins",
+	"act_id": "ACT-CLINEMM-CHP-01",
+	"observed_date": "2026-12-20",
+	"note": "Committed Git tree identities only. The collector asserts every declared tree OID against `git rev-parse <commit>^{tree}` and refuses to write an inventory when one does not match.",
+	"repositories": {
+		"clinemm": {
+			"repository": "s1onique/clinemm",
+			"remote_url": "git@github.com:s1onique/clinemm.git",
+			"ref": "main",
+			"ref_kind": "BRANCH",
+			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
+			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"accounting": "REQUIRED_COMPLETE"
+		},
+		"opencode": {
+			"repository": "anomalyco/opencode",
+			"remote_url": "https://github.com/anomalyco/opencode.git",
+			"ref": "v2.6.6",
+			"ref_kind": "TAG",
+			"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+			"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+			"accounting": "REQUIRED_COMPLETE"
+		}
+	},
+	"observed_unpinned": {
+		"opencode_dev": {
+			"repository": "anomalyco/opencode",
+			"ref": "dev",
+			"ref_kind": "BRANCH",
+			"commit": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+			"tree": "1e736a218845be0a2055469d2a782be3919485fb",
+			"accounting": "OBSERVED_SEPARATE_NOT_PINNED",
+			"note": "Observed from the operator's local checkout of the same remote on branch dev. Recorded separately from the stable release; the two are never mixed. Not fetched to a pin."
+		}
+	},
+	"seed": {
+		"source": "CHP-discovery-seed-2026-12-20.zip",
+		"seed_opencode_stable": {
+			"ref": "v2.6.6",
+			"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+			"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+			"reconciliation": "IDENTITY_MATCH"
+		},
+		"seed_opencode_dev": {
+			"ref": "dev",
+			"commit": "b31fddf907b2580efa5ad8c6026b1119d94ccb74",
+			"tree": "8defd8818a43feb19012d7c6dad577e7f9a6e668",
+			"reconciliation": "ABSENT_FROM_LOCAL_CUSTODY"
+		},
+		"seed_clinemm": {
+			"ref": "main",
+			"commit": "455fb95cc3813430fecfe50dea4879d2a79eb3e4",
+			"tree": "c1828b0a5e88ebca0cfc0ed68295e40d53d80e26",
+			"reconciliation": "ANCESTOR_OF_ENTRY_HEAD"
+		}
+	}
+}
