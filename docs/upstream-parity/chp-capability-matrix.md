@@ -28,7 +28,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `surface.ide` | Surface | IDE integration | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `provider.catalog` | Model | Model and provider catalogue | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.custom` | Model | Custom gateway/endpoint | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
-| `provider.local` | Model | Local model deployment support | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.local` | Model | Local model deployment support | REACHABLE_GATED / STATIC_PRODUCTION_PATH (10 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.auth` | Model | Provider authentication | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.switch` | Model | Model selection and switching | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.reasoning` | Model | Reasoning effort/configuration | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
@@ -41,33 +41,33 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `agent.subagent.depth` | Agent | Subagent depth limits | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
 | `agent.parallel.sessions` | Agent | Multiple concurrent sessions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `agent.skills` | Extensibility | Skill discovery and loading | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.instructions` | Context | Instruction discovery and precedence | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.instructions` | Context | Instruction discovery and precedence | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `agent.commands` | Extensibility | Custom commands and arguments | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.plugin` | Extensibility | Plugin lifecycle and extension hooks | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.mcp.local` | Extensibility | Local MCP servers | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.mcp.remote` | Extensibility | Remote MCP servers | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.mcp.oauth` | Extensibility | MCP OAuth | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.mcp.resources` | Extensibility | MCP resources and server instructions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `context.attachments` | Context | Prompt attachments | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `context.references` | Context | Named local/Git references | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
-| `context.compaction` | Context | Automatic and manual context compaction | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `context.compaction.background` | Context | Background compaction | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.attachments` | Context | Prompt attachments | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `context.references` | Context | Named local/Git references | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `context.compaction` | Context | Automatic and manual context compaction | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `context.compaction.background` | Context | Background compaction | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADAPT |
 | `context.compaction.objective` | Context | Objective/next-move preservation in compaction | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
-| `context.media` | Context | Images and media in model context | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `context.search` | Context | Session search and history index | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.read` | Tools | File/directory read | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.glob` | Tools | File glob | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.grep` | Tools | Content search | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `context.media` | Context | Images and media in model context | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `context.search` | Context | Session search and history index | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.read` | Tools | File/directory read | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.glob` | Tools | File glob | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
+| `tool.grep` | Tools | Content search | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `tool.edit` | Tools | File edit | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
-| `tool.write` | Tools | File write | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.patch` | Tools | Patch application | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.shell` | Tools | Shell command execution | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.webfetch` | Tools | Web fetch | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.websearch` | Tools | Web search | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.browser` | Tools | Interactive browser tool | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.question` | Tools | User questions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `tool.codemode` | Tools | Code-mode execution/catalog | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
-| `tool.formatters` | Tools | Automatic file formatting | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `tool.write` | Tools | File write | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.patch` | Tools | Patch application | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.shell` | Tools | Shell command execution | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.webfetch` | Tools | Web fetch | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.websearch` | Tools | Web search | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.browser` | Tools | Interactive browser tool | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADAPT |
+| `tool.question` | Tools | User questions | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `tool.codemode` | Tools | Code-mode execution/catalog | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADAPT |
+| `tool.formatters` | Tools | Automatic file formatting | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADAPT |
 | `workspace.worktree` | Workspace | Git worktree management | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `workspace.snapshot` | Workspace | Filesystem snapshots / undo and redo | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `workspace.diff` | Workspace | Session change/diff review | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
@@ -108,8 +108,8 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `cm.capture.incident` | Observability | Incident capture and export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.qualification.cq` | Verification | Continuous qualification substrate | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.sdk.freshness` | Verification | SDK artifact freshness verification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
-| `cm.policy.shadow` | Context | HEP compaction policy observation / shadow | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `cm.semantic.navigation` | Tools | Editor-backed semantic navigation | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.policy.shadow` | Context | HEP compaction policy observation / shadow | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | CLINEMM_ONLY | KEEP |
+| `cm.semantic.navigation` | Tools | Editor-backed semantic navigation | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.instructions.provenance` | Authority | Instruction provenance binding | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.resource.admission` | Authority | Resource admission control | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.verification.baseline` | Verification | Baseline-relative qualification decision relation (pure) and typed relative receipt representation | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | CODE_PRESENT_UNREACHABLE / STATIC_PRODUCTION_PATH (5 anchors) | UNQUALIFIED | KEEP |
@@ -190,10 +190,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `provider.local`
 
-- OpenCode: opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, ENTRYPOINT); opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, CONSUMER); opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, EFFECT)
+- OpenCode: opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, ENTRYPOINT); opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, CONSUMER); opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider/local.ts (blob 066fcdb9aa59, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider/ollama.ts (blob 815edcecd7da, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider/lmstudio.ts (blob e65943ee4bbd, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider/vllm.ts (blob 75a5ccfd941c, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider.ts (blob 8c064c67f09b, REGISTRATION); opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION)
 - ClineMM: clinemm-current:sdk/packages/llms/src/providers/builtins.ts (blob bc2dc4b332e1, CONFIG_DEFAULT); clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts (blob 402c3d39c8a4, EFFECT); clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts (blob d020fdf943d2, STATE_PERSISTENCE)
 - Contract normalized: YES
-- Disposition: CHP02C4_INSPECTED_LOCAL_ENDPOINT_ROUTE_AND_MODEL_SOURCE
+- Disposition: CHP02C5_CORRECTED_NATIVE_LOCAL_PROVIDER_MODULES_REGISTERED_IN_OPENCODE
 
 ### `provider.auth`
 
@@ -281,10 +281,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `agent.instructions`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/instructions.mdx (blob a090dc5b70d2, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/instruction-discovery.ts (blob ea384f200027, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/instruction-discovery.ts (blob ea384f200027, EFFECT); opencode-v2.6.6:packages/core/src/session/instructions.ts (blob 8d4293779a01, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts (blob d581bfdc5b98, REGISTRATION); clinemm-current:apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts (blob 4be888687d6c, EFFECT); clinemm-current:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C5_INSTRUCTIONS_DISCOVERY_AND_PROVENANCE_COMPARED
 
 ### `agent.commands`
 
@@ -330,31 +330,31 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `context.attachments`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/attachments.mdx (blob 2dd52976f68e, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/asset.ts (blob 00a531108a9d, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/webview-ui/src (tree bffc46532fa7, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/session/asset.ts (blob 00a531108a9d, EFFECT); opencode-v2.6.6:packages/core/src/session/media-limit.ts (blob fa455a980d02, POLICY_DECISION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/context/basic-compaction.ts (blob 31050c3c59db, EFFECT); clinemm-current:sdk/packages/core/src/extensions/context/compaction-shared.ts (blob b27fbbe6e3a0, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts (blob 1808ae712f92, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_ATTACHMENT_BLOCKS_COMPARED_COMPACTION_RETENTION_DIFFERS
 
 ### `context.references`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/references.mdx (blob c37bbe5bb990, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/reference.ts (blob e436ddb971a8, STRUCTURAL)
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/config/plugin/reference.ts (blob 4c8c35032fb3, REGISTRATION); opencode-v2.6.6:packages/core/src/reference.ts (blob e436ddb971a8, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, CONSUMER); clinemm-current:apps/vscode/src/core/mentions/index.ts (blob c5b29dc2e977, ENTRYPOINT); clinemm-current:sdk/packages/core/src/services/workspace/mention-enricher.ts (blob 9172c8ab7211, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_NAMED_REFERENCE_RESOLUTION_COMPARED_OPENCODE_REFERENCE_VS_CLINEMM_MENTION
 
 ### `context.compaction`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/compaction.mdx (blob afaf458f67ff, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/sdk-compaction.ts (blob 816d96449b33, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, EFFECT); opencode-v2.6.6:packages/core/src/session/context.ts (blob 97e16f908155, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/index.ts (blob 43da2a2ad548, ENTRYPOINT); clinemm-current:sdk/packages/core/src/extensions/context/compaction.ts (blob e89bd07681df, EFFECT); clinemm-current:sdk/packages/core/src/extensions/context/basic-compaction.ts (blob 31050c3c59db, EFFECT); clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts (blob 816d96449b33, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C5_COMPACTION_TRIGGERS_AND_DERIVED_CONTEXT_COMPARED_HISTORY_ROLLBACK_SEPARATE
 
 ### `context.compaction.background`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/compaction.mdx (blob afaf458f67ff, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/compaction-background.ts (blob 511d58d91809, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/sdk-compaction-coordinator.ts (blob ea2c7bcf1b60, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, EFFECT); opencode-v2.6.6:packages/core/src/session/compaction-background.ts (blob 511d58d91809, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts (blob ea2c7bcf1b60, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C5_OPENCODE_BACKGROUND_SUMMARY_ARM_AND_PROMOTE_NO_CLINEMM_EQUIVALENT
 
 ### `context.compaction.objective`
 
@@ -365,38 +365,38 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `context.media`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/attachments.mdx (blob 2dd52976f68e, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/media-limit.ts (blob fa455a980d02, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/llms/src/providers (tree 72225ed3f1b4, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/session/media-limit.ts (blob fa455a980d02, POLICY_DECISION); opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts (blob b8e02d2bfbd3, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts (blob 1808ae712f92, EFFECT); clinemm-current:sdk/packages/core/src/extensions/context/compaction-shared.ts (blob b27fbbe6e3a0, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_MEDIA_LIMITS_COMPARED_OPENCODE_BOUNDS_VS_CLINEMM_BLOCK_TYPING
 
 ### `context.search`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/search-index.ts (blob 6b2327f4ce80, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/session/search (tree e710044a7702, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/session/search-index.ts (blob 6b2327f4ce80, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/hub/server/handlers/context.ts (blob c8783d2b9fc4, CONSUMER); clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts (blob 500d9a68e845, ENTRYPOINT); clinemm-current:sdk/packages/core/src/session/search/session-history-search.ts (blob a2096a8491b1, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_SESSION_FULL_TEXT_INDEX_CONTRACTS_COMPARED_NO_QUALITY_CLAIM
 
 ### `tool.read`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts (blob b8e02d2bfbd3, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/read.ts (blob 9c8d8e8c7546, EFFECT); opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts (blob b8e02d2bfbd3, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts (blob 1808ae712f92, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/executors/output-limits.ts (blob 2168661b005a, CONFIG_DEFAULT)
+- Contract normalized: YES
+- Disposition: CHP02C5_STATIC_READ_PAGING_COMPARED_OPENCODE_CURSOR_VS_CLINEMM_RANGE
 
 ### `tool.glob`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/search.ts (blob f634a19b39c4, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/glob.ts (blob 55e4ba1e71f8, EFFECT); opencode-v2.6.6:packages/core/src/tool/search.ts (blob f634a19b39c4, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C5_OPENCODE_FIRST_CLASS_GLOB_NO_CLINEMM_COUNTERPART_DECLARED_SCOPE
 
 ### `tool.grep`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/ripgrep.ts (blob 7ccd36b09966, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/grep.ts (blob e6339f49783b, EFFECT); opencode-v2.6.6:packages/core/src/ripgrep.ts (blob 7ccd36b09966, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/search.ts (blob 475b5f4b0cc2, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_STATIC_GREP_CONTRACT_COMPARED_MULTI_QUERY_VS_PATTERN_INCLUDE
 
 ### `tool.edit`
 
@@ -407,66 +407,66 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `tool.write`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/file-write.ts (blob 6474d6090ae3, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/write.ts (blob 09c3c474feb6, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts (blob 53f60ff57342, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts (blob 98019985d29d, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C5_WRITE_VS_EDITOR_CREATE_OPERATION_COMPARED_NO_UNIVERSAL_REVISION_CLAIM
 
 ### `tool.patch`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/patch-grammar.txt (blob 5aa41b0af797, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts (blob 963b691b2d50, EFFECT); opencode-v2.6.6:packages/core/src/tool/patch-grammar.txt (blob 5aa41b0af797, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/apply-patch.ts (blob feacaae4ec3b, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts (blob e81ac4d7e096, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_PATCH_GRAMMAR_VS_APPLY_PATCH_SINGLE_FILE_EDITOR_SEPARATED
 
 ### `tool.shell`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/shell (tree 7469ef234585, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/shell.ts (blob 73d251978ec4, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/bash.ts (blob 03a531dd091f, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts (blob 7e0adee51f13, EFFECT); clinemm-current:sdk/packages/core/src/runtime/tools/tool-approval.ts (blob 1867dd0126de, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C5_SHELL_TIMEOUT_BACKGROUND_MOVE_COMPARED_NO_NEW_SAFETY_CLAIM
 
 ### `tool.webfetch`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/tool/http-body.ts (blob beaad3851d66, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/webfetch.ts (blob 74faaab1a91d, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/executors/web-fetch.ts (blob f75e0b21c68d, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_WEBFETCH_BOUNDS_COMPARED_STATIC_SCOPE_ONLY
 
 ### `tool.websearch`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/websearch.mdx (blob 9861f8f45bd3, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/websearch.ts (blob dfe051aad2a3, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/websearch.ts (blob 76ba937c1778, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/builtins.ts (blob bc2dc4b332e1, CONFIG_DEFAULT); clinemm-current:apps/vscode/src/sdk/message-translator.ts (blob b8ae42f227a0, CONSUMER); clinemm-current:apps/vscode/src/sdk/sdk-tool-policies.ts (blob 9f7da73b04d5, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C5_HOST_SEARCH_TOOL_VS_CLINEMM_PROVIDER_NATIVE_WEB_SEARCH_ROUTE
 
 ### `tool.browser`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/plugin-browser (tree 7d87e9843c6b, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/plugin-browser/src/index.ts (blob 3ef7c6b8779e, REGISTRATION); opencode-v2.6.6:packages/plugin-browser/src/tools.ts (blob d9de4d740ad3, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C5_OPENCODE_BROWSER_PLUGIN_TOOLS_NO_CLINEMM_MODEL_FACING_EQUIVALENT
 
 ### `tool.question`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/modal (tree 6f1f2608dce2, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/question.ts (blob fc8491a7a0fa, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, CONSUMER); clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/schemas.ts (blob 6b6f4270eb18, CONTRACT)
+- Contract normalized: YES
+- Disposition: CHP02C5_QUESTION_BOUNDARY_COMPARED_CLINEMM_ADDS_EXPLICIT_SUBMIT_TOOL
 
 ### `tool.codemode`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/codemode (tree b3199d78cbaf, STRUCTURAL)
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/runtime.ts (blob 7e3920a80639, EFFECT); opencode-v2.6.6:packages/codemode/src/codemode/tool.ts (blob 0e1b596eb10c, EFFECT); opencode-v2.6.6:packages/core/src/tool/plugin/codemode-agents.ts (blob 9ba52e6cddf5, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C5_OPENCODE_CODEMODE_TYPED_TOOL_INTERFACE_NO_CLINEMM_EQUIVALENT
 
 ### `tool.formatters`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/formatters.mdx (blob dc5c532fba79, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/formatter.ts (blob a03ac7c1a959, STRUCTURAL)
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/config/plugin/formatter.ts (blob 95abb16709f2, REGISTRATION); opencode-v2.6.6:packages/core/src/formatter.ts (blob a03ac7c1a959, EFFECT); opencode-v2.6.6:packages/core/src/formatter/builtins.ts (blob c74c5434bb5c, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:apps/vscode/src/core/prompts/responses.ts (blob fe0857ca8115, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C5_OPENCODE_CONFIGURED_FORMATTER_REGISTRY_NO_CLINEMM_EQUIVALENT
 
 ### `workspace.worktree`
 
@@ -750,17 +750,17 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `cm.policy.shadow`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:apps/vscode/src/sdk/hep-compaction-shadow.ts (blob 76424291510c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/compaction.ts (blob d9f068fc122b, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts (blob 76424291510c, EFFECT); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, CONFIG_DEFAULT); clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts (blob 2f9ce83ac57d, ACTIVATION)
+- Contract normalized: YES
+- Disposition: CHP02C5_CLINEMM_DEFAULT_OFF_COMPACTION_SHADOW_OBSERVER_NO_OPENCODE_EQUIVALENT
 
 ### `cm.semantic.navigation`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:apps/vscode/src/sdk/code-intelligence-tool.ts (blob 4c5b2ea074ad, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/tool/runtime.ts (blob 7e3920a80639, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/vscode-runtime-builder.ts (blob 43381b55bc2a, REGISTRATION); clinemm-current:apps/vscode/src/sdk/code-intelligence-tool.ts (blob 4c5b2ea074ad, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C5_CLINEMM_HOST_SEMANTIC_NAVIGATION_TOOL_NO_OPENCODE_LSP_TOOL_IN_PERIMETER
 
 ### `cm.instructions.provenance`
 
@@ -795,5 +795,5 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 - OpenCode: opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider/litellm.ts (blob e23dfe58e275, EFFECT)
 - ClineMM: clinemm-current:sdk/packages/llms/src/providers/builtins.ts (blob bc2dc4b332e1, CONFIG_DEFAULT); clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts (blob 402c3d39c8a4, EFFECT); clinemm-current:sdk/packages/core/src/services/providers/local-provider-service.ts (blob d4fbc63ae83b, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/model-catalog/shape-adapter.ts (blob dd48f29cd4ab, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C4_NEW_IN_DOMAIN_DISCOVERED_ENDPOINT_MODEL_DISCOVERY
+- Disposition: CHP02C5_CORRECTED_DISCOVERY_DEFAULTS_NOT_PRESERVED_UNKNOWN
 

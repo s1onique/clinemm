@@ -706,8 +706,9 @@
 					"both connect to an already-running server and do not provision or supervise the model engine"
 				],
 				"differingDimensions": [
-					"ClineMM: ships builtin local-server entries - ollama (id \"ollama\", family \"ollama\", routed to the native Ollama API vendor, OLLAMA_DEFAULT_CONTEXT_WINDOW 32768) and lmstudio (modelsSourceUrl http://localhost:1234/v1/models) - and a live model-source fetch path in provider-defaults (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info)",
-					"OpenCode: a local server is reached as a configured provider with settings.baseURL plus either model discovery (format openai|openrouter|litellm) or a hand-declared model list; this pass did not locate a dedicated native local-engine vendor module in packages/ai/src/providers, and the bundled models.dev snapshot is not a provider integration (UNKNOWN, not claimed absent)"
+					"ClineMM: ships builtin local-server entries - ollama (id \"ollama\", family \"ollama\", routed to the native Ollama API vendor, OLLAMA_DEFAULT_CONTEXT_WINDOW 32768, modelsSourceUrl http://localhost:11434/api/tags) and lmstudio (modelsSourceUrl http://localhost:1234/v1/models) - plus a live model-source fetch path in provider-defaults (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info); local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl",
+					"OpenCode: ships first-class native local-provider modules created by createLocalProviderPlugin in packages/core/src/plugin/provider/local.ts and registered through ProviderPlugins in plugin/provider.ts into plugin/internal.ts - ollama (origin http://127.0.0.1:11434, /api/tags plus a per-model /api/show call with a digest-keyed show cache), lmstudio (origin http://127.0.0.1:1234, /api/v1/models with capabilities.trained_for_tool_use, capabilities.vision/has_vision_adapter and a context from loaded_instances or max_context_length) and vllm (origin http://127.0.0.1:8000, /health then /v1/models filtered to owned_by === vllm, tools deliberately left unreported because tool calling depends on server flags discovery cannot see); discovery polls every 30 seconds per configured endpoint behind a per-endpoint Semaphore lock with a 15-second per-request timeout, caches the inventory per endpoint root+apiKey, keeps the last successful inventory through a transient outage, reloads on config.updated and on a model switch, and writes the discovered models into the provider with package @opencode/ai/providers/openai-compatible and a baseURL from the provider's config settings; a discovered model maps tools = reported ?? false and input = [text, ...(vision ? image : [])]",
+					"Both sides' local integration stops at connecting to and enumerating an already-running inference server: neither pinned tree provisions, launches or supervises the engine, and no endpoint request was made in this comparison"
 				]
 			},
 			"surfaces": [],
@@ -745,6 +746,48 @@
 							"objectType": "blob",
 							"objectId": "bd74338bf2a2098ca01c3256f7dd837e5bda956b",
 							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/local.ts",
+							"objectType": "blob",
+							"objectId": "066fcdb9aa598515d8940d6b32bc5ade7745dcdc",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/ollama.ts",
+							"objectType": "blob",
+							"objectId": "815edcecd7da47253bca7627bd341954cb75b496",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/lmstudio.ts",
+							"objectType": "blob",
+							"objectId": "e65943ee4bbd285d8720b947f809989ecefb56bd",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/vllm.ts",
+							"objectType": "blob",
+							"objectId": "75a5ccfd941c4383ef86e72bc99966fa492876c1",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider.ts",
+							"objectType": "blob",
+							"objectId": "8c064c67f09b686dde951419bc7f220b258357c0",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/internal.ts",
+							"objectType": "blob",
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
@@ -784,7 +827,7 @@
 			"predecessor": null,
 			"successor": null,
 			"reviewedAt": "2026-12-20",
-			"disposition": "CHP02C4_INSPECTED_LOCAL_ENDPOINT_ROUTE_AND_MODEL_SOURCE",
+			"disposition": "CHP02C5_CORRECTED_NATIVE_LOCAL_PROVIDER_MODULES_REGISTERED_IN_OPENCODE",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -1281,7 +1324,7 @@
 				"actor": "an operator enabling keep-alive requests so a paused session's provider prompt cache does not expire",
 				"precondition": "a session on a model whose prompt cache has a TTL (or a fallback interval), with warming enabled by configuration",
 				"action": "the harness schedules periodic keep-alive requests before the cache expires, until an active window ends, and stops when a request shows the ping rebuilt the cache",
-				"observableResult": "warming requests fire at the configured or auto interval within the duration window; a cache miss stops warming; nothing is warmed while the setting is off",
+				"observableResult": "a config-gated retention attempt: while warming is enabled, keep-alive requests fire at the configured or auto interval within the duration window; a cache miss stops warming; nothing is warmed while the setting is off. Warming requests are themselves model requests and may consume resources; no avoided cold-cache charge was measured in this comparison",
 				"failureAuthority": "the harness warming service plus operator setting; warming is off by default and an invalid interval disables warming rather than sending unbounded requests",
 				"differingDimensions": [
 					"OpenCode: WarmingPlugin (id opencode.warming, registered in plugin/internal.ts) hooks the session context/compaction/generate events; decide() returns Warm | Off | CacheOutlivesWindow | InvalidInterval; interval auto = 90% of the model cache.ttl else 4 minutes; duration default 30 minutes; a provider/model settings.cache.warming overrides the top-level warming; a ping whose cache read < write stops warming; child sessions (parentID) are skipped; an in-flight model request defers the ping; the keep-alive prompt defaults to a no-work reply-OK instruction",
@@ -1811,56 +1854,92 @@
 			"domain": "Context",
 			"label": "Instruction discovery and precedence",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness assembling the model's instruction context from discovered instruction files",
+				"precondition": "instruction files present in the workspace or configured locations",
+				"action": "the harness discovers instruction files, composes them with a defined precedence/position, and injects them into the model-facing context",
+				"observableResult": "the model's context carries the composed instructions; CLAUDE.md stands in for a missing AGENTS.md; provenance of the composition is recorded",
+				"failureAuthority": "the discovery/composition layer; instructions declared in config are distinguishable from instructions actually injected into context",
+				"commonDimensions": [
+					"both discover instruction files from the workspace and inject them into the model-facing context",
+					"both support a directory/ancestor discovery shape rather than a single hard-coded file"
+				],
+				"differingDimensions": [
+					"OpenCode: InstructionDiscovery.Service (packages/core/src/instruction-discovery.ts) exposes layer()/configured()/render(files) and Options, with CLAUDE.md standing in for AGENTS.md where none exists and ~/.claude/CLAUDE.md when the global AGENTS.md is missing; session/instructions.ts consumes the discovery for the session; the read tool resolves instructions through the same service",
+					"ClineMM: .clinerules/user-instruction discovery lives in apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts with rule-helpers.ts; the agent runtime carries instruction-composition PROVENANCE (sdk/packages/agents/src/agent-runtime.ts INSTRUCTION_PROVENANCE_METADATA_KEY, isCorrectiveInstructionAvailable) so the instruction documents behind a request are recorded separately from other request metadata",
+					"Configuration versus real prompt injection: both sides' discovery is scored by its downstream injection into the model context, not by the presence of a config field"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/instructions.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "a090dc5b70d240b7f98c08a1ed52d0a72abb60f4",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/instruction-discovery.ts",
 							"objectType": "blob",
 							"objectId": "ea384f2000278ad2650affeb152765ea6795e1c6",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/instructions.ts",
+							"objectType": "blob",
+							"objectId": "8d4293779a0171333caea17e113115810dbe5305",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/config/user-instruction-plugin.ts",
+							"objectType": "blob",
+							"objectId": "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts",
+							"objectType": "blob",
+							"objectId": "4be888687d6cfd3bae609c47d044495e66c322c1",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "sdk/packages/agents/src/agent-runtime.ts",
 							"objectType": "blob",
 							"objectId": "634872152c588a79d0102ec1bce587827b069327",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_INSTRUCTIONS_DISCOVERY_AND_PROVENANCE_COMPARED",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a missing AGENTS.md with a present CLAUDE.md must still inject the CLAUDE.md content; provenance must name the instruction documents.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2217,56 +2296,99 @@
 			"domain": "Context",
 			"label": "Prompt attachments",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model or operator attaching media/content to a turn",
+				"precondition": "a supported attachment source and a model route that accepts it",
+				"action": "the harness ingests the attachment, represents it as a content block and dispatches it through the provider request",
+				"observableResult": "the attachment reaches the model request as a typed content block; its representation survives compaction only where the harness keeps it",
+				"failureAuthority": "the attachment ingress and the provider route; acceptance at ingress does not prove every provider consumes the media",
+				"commonDimensions": [
+					"both represent attachments as typed content blocks in the model request rather than as inline text",
+					"both constrain which attachments survive a compaction"
+				],
+				"differingDimensions": [
+					"OpenCode: session/asset.ts stores session assets; the read tool attaches media bytes BESIDE the reference (a `Media` type carrying bytes so the tool can attach them without storing them in its output) and media-limit.ts bounds how much media a resolved model window accepts",
+					"ClineMM: attachments are typed prompt content blocks that compaction treats explicitly — basic-compaction.ts keeps attachments only on the latest typed prompt (`keepAttachments`, with the note that they survive only on the latest prompt) and compaction-shared.ts renders an image block as `[image:<mediaType>]` / `[User image]: <mediaType>`; file-read.ts produces an image block from IMAGE_MEDIA_TYPES",
+					"UNRESOLVED: the operator-facing attachment ingress surface and per-provider dispatch differences were not fully traced on either side in this pass"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/attachments.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/asset.ts",
 							"objectType": "blob",
 							"objectId": "00a531108a9dd7e6cf1c4c1f579ce3b6942ca525",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/media-limit.ts",
+							"objectType": "blob",
+							"objectId": "fa455a980d029e58dde11167d2923efc7596c4b3",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode/webview-ui/src",
-							"objectType": "tree",
-							"objectId": "bffc46532fa700f2c889d4071ef5b8d8656a3ca3",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/context/basic-compaction.ts",
+							"objectType": "blob",
+							"objectId": "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/context/compaction-shared.ts",
+							"objectType": "blob",
+							"objectId": "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+							"objectType": "blob",
+							"objectId": "1808ae712f924babc740531c54006db6812d7577",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_ATTACHMENT_BLOCKS_COMPARED_COMPACTION_RETENTION_DIFFERS",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an attachment on an older message must not silently survive compaction when only the latest prompt keeps attachments.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2275,48 +2397,85 @@
 			"domain": "Context",
 			"label": "Named local/Git references",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model or operator naming a local/URL reference in a prompt",
+				"precondition": "a named reference token the harness recognises (e.g. @/path) and a resolvable target",
+				"action": "the harness resolves the named reference and inlines or enriches the referenced content into the model context",
+				"observableResult": "the referenced content reaches the model context; the reference has an identity and a lifecycle rather than being a visible UI link only",
+				"failureAuthority": "the reference resolver; an unresolvable reference must not be silently treated as literal text that the model believes it has read",
+				"commonDimensions": [
+					"both resolve named references in the operator prompt into real content included in the model context",
+					"both are distinct from ordinary file reading: the reference is a named selection with its own resolution"
+				],
+				"differingDimensions": [
+					"OpenCode: reference.ts plus config/plugin/reference.ts resolve named references for the session (the plugin registers reference config); see also packages/core/src/reference/instructions.ts",
+					"ClineMM: apps/vscode/src/core/mentions/index.ts `parseMentions` inlines file content (`@/path`) and URL content, invoked from apps/vscode/src/sdk/SdkController.ts (line ~5245) before the prompt is sent; the SDK also has sdk/packages/core/src/services/workspace/mention-enricher.ts with extractMentionTokens over the input string",
+					"UNRESOLVED: whether either side's resolved reference contributes an explicit provenance marker into the model context beyond the inlined content is not established here"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/references.mdx",
+							"path": "packages/core/src/config/plugin/reference.ts",
 							"objectType": "blob",
-							"objectId": "c37bbe5bb9908ab5f3c3882a7b33a2393d27b2bf",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "4c8c35032fb3011fb450e9e9eb7b0da14af4c074",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/reference.ts",
 							"objectType": "blob",
 							"objectId": "e436ddb971a869129c805f986dd647aa92089ef0",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/core/mentions/index.ts",
+							"objectType": "blob",
+							"objectId": "c5b29dc2e97781525747e2e147752472d4d80372",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/workspace/mention-enricher.ts",
+							"objectType": "blob",
+							"objectId": "9172c8ab7211ed1fc12b9f3476ea93a07099641c",
+							"kind": "EFFECT"
+						}
+					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_NAMED_REFERENCE_RESOLUTION_COMPARED_OPENCODE_REFERENCE_VS_CLINEMM_MENTION",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an unresolvable @-reference must not be sent as if the model had read the file.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2325,56 +2484,100 @@
 			"domain": "Context",
 			"label": "Automatic and manual context compaction",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness compacting the working context",
+				"precondition": "a transcript whose estimated size approaches the configured budget, or an operator-initiated compaction",
+				"action": "the harness replaces part of the transcript with a derived summary while keeping a recent tail verbatim, producing a compacted working context distinct from the canonical transcript",
+				"observableResult": "the next model request is built from the compacted working context; the canonical transcript is retained separately so the summary is a derived view, not a rewrite of history",
+				"failureAuthority": "the compaction budget/strategy; a summary that fails does not rewrite the canonical transcript, and history rollback is a different mechanism",
+				"commonDimensions": [
+					"both treat the compacted context as a derived working view distinct from the canonical transcript",
+					"both keep a recent tail verbatim beside the summary",
+					"both expose a manual and an automatic trigger path"
+				],
+				"differingDimensions": [
+					"OpenCode: SessionCompaction (packages/core/src/session/compaction.ts) — Settings{auto, keep, background}; Trigger is one of manual, or {reason: 'auto' | 'overflow', context, estimate}; Outcome distinguishes 'only auto skips'; a summary fills `text` and references the messages it keeps verbatim via metadata.keepID; RESERVE_MIN is the least of the window kept free for the last reply and the summary, and a margin above it absorbs a large step past the trigger so the whole conversation still goes out unchanged and reuses the cache",
+					"ClineMM: compaction is strategy-driven at the prepare-turn seam (sdk/packages/core/src/extensions/context/compaction.ts ContextPipelinePrepareTurn with manualTargetRatio and a strategy that can decline, reporting task.compaction_skipped); apps/vscode/src/sdk/sdk-compaction.ts runs manual compaction for the VS Code adapter over the same seam and returns the post-compaction working-context estimate; basic-compaction.ts is the deterministic basic strategy",
+					"UNRESOLVED: summarizer-model selection on the ClineMM side was only partially traced (compactSessionMessages builds a compaction model info); no claim is made beyond what the prepare-turn seam shows"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/compaction.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/compaction.ts",
 							"objectType": "blob",
 							"objectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/context.ts",
+							"objectType": "blob",
+							"objectId": "97e16f9081556f4746991329f7fd296315884a0a",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/index.ts",
+							"objectType": "blob",
+							"objectId": "43da2a2ad548cc15a532e7d4e8b0321420bba719",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/context/compaction.ts",
+							"objectType": "blob",
+							"objectId": "e89bd07681df550886a5bbadb3fd702ebac6a20a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/context/basic-compaction.ts",
+							"objectType": "blob",
+							"objectId": "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/sdk-compaction.ts",
 							"objectType": "blob",
 							"objectId": "816d96449b338c00535dcace4c5f417efab28862",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_COMPACTION_TRIGGERS_AND_DERIVED_CONTEXT_COMPARED_HISTORY_ROLLBACK_SEPARATE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an overflowing context must compact rather than fail; the canonical transcript must remain intact after compaction.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2383,56 +2586,77 @@
 			"domain": "Context",
 			"label": "Background compaction",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness preparing a summary off the critical path so automatic compaction can swap it in",
+				"precondition": "background summaries enabled and the context nearing the threshold",
+				"action": "a scheduler runs the summary in the background, holds it until automatic compaction is due, and only then promotes it; the model's turn is not blocked",
+				"observableResult": "a prepared summary is held with the identity of the messages it replaces, promoted only when the compaction trigger fires; a stale or mismatched summary is not promoted",
+				"failureAuthority": "the scheduling/validity boundary; a failed background summary is counted and the turn continues, it does not corrupt the working context",
+				"commonDimensions": [
+					"OpenCode prepares compaction summaries off the critical path; no equivalent schedulable background-summary mechanism was located on the ClineMM side"
+				],
+				"differingDimensions": [
+					"OpenCode: SessionCompaction's `background` setting arms a summary 'as the context nears the threshold, so automatic compaction can swap it in'; the arm path never waits — it loads `context` only when background summaries are on, and only the final response of a turn can arm the idle timer; a held background summary is 'everything before keepID', carries 'the longest tail since keepID that compaction still accepts beside this summary', and counts 'background summaries that failed since the last compaction, this one included once it has'; session/compaction-background.ts bounds it (MAX 20 command chars context objects, MAX_COMMAND_CHARS 200)",
+					"ClineMM: no schedulable/held background-compaction-summary mechanism located in the declared perimeter (sdk/packages/core/src/extensions/context, sdk/packages/agents/src, apps/vscode/src/sdk at clinemm-current 20a7e051, exit 1). ClineMM's compaction surface is the prepare-turn seam plus a manual VS Code-path compaction; apps/vscode/src/sdk/sdk-compaction-coordinator.ts serializes compaction per task with a mutex and cancels when the target changed, which is concurrency control around compaction, not a background summary arm/promote cycle",
+					"Distinction: coordination/cancellation around an in-flight compaction is not the same contract as arming a background summary and holding it until due"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/compaction.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/compaction.ts",
+							"objectType": "blob",
+							"objectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/compaction-background.ts",
 							"objectType": "blob",
 							"objectId": "511d58d91809061d15504d519defa547c250cda4",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
-							"kind": "STRUCTURAL"
+							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": null
+					"negativeSearchScope": "sdk/packages/core/src/extensions/context, sdk/packages/agents/src and apps/vscode/src/sdk at clinemm-current 20a7e051 searched for a scheduled/held background compaction summary: git grep -nEi 'backgroundCompaction|background.compaction|summarizeInBackground|compactionBackground' over those roots exits 1 (no matches). The ClineMM compaction surface is the prepare-turn seam (extensions/context/compaction.ts) and manual compaction (apps/vscode/src/sdk/sdk-compaction.ts); sdk-compaction-coordinator.ts serializes compaction with a mutex and cancels on a changed target (a concurrency guard, different contract). Source-qualified absence in the declared perimeter."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADAPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_OPENCODE_BACKGROUND_SUMMARY_ARM_AND_PROMOTE_NO_CLINEMM_EQUIVALENT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a held background summary must not be promoted after the messages it summarises change; a failed background summary must leave the turn usable.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2551,56 +2775,92 @@
 			"domain": "Context",
 			"label": "Images and media in model context",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness accepting text/image/PDF media into the model context",
+				"precondition": "a media source and a resolved model window whose limits bound the accepted kinds/counts",
+				"action": "the harness normalizes the media and enforces per-window size/resolution/count limits before dispatch",
+				"observableResult": "the media reaches the request only within the model's accepted bounds; an over-limit ingest is refused rather than silently truncated",
+				"failureAuthority": "the media limit layer and the provider protocol; acceptance at ingress does not prove every provider consumes the media",
+				"commonDimensions": [
+					"both normalize media and bound what a resolved model window will accept",
+					"both refuse over-limit media rather than silently truncating it"
+				],
+				"differingDimensions": [
+					"OpenCode: session/media-limit.ts — KINDS image/pdf/video/audio, a per-session/per-resolved-model Bounds, and parseMediaCountLimit which extracts the media kind(s) and numeric cap from a provider media-limit error; tool/read-filesystem.ts MEDIA_MIMES {image/png, image/jpeg, image/gif, image/webp, application/pdf} with MAX_MEDIA_INGEST_BYTES 20MB (raising ReadTool.MediaIngestLimitError)",
+					"ClineMM: media enters as typed content blocks — executors/file-read.ts maps an image extension through IMAGE_MEDIA_TYPES to a media block; compaction-shared.ts renders media blocks as `[image:<mediaType>]` / `[Bot generated <modality>]: <mediaType>`",
+					"UNRESOLVED: ClineMM's exact numeric media size/resolution/count bounds were not located in the pinned perimeter; the C4 provider/model compatibility row remains the canonical place for per-provider modality support and is not duplicated here"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/attachments.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "2dd52976f68ea2da6bf0156a570fccb5fd427fe6",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/media-limit.ts",
 							"objectType": "blob",
 							"objectId": "fa455a980d029e58dde11167d2923efc7596c4b3",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/read-filesystem.ts",
+							"objectType": "blob",
+							"objectId": "b8e02d2bfbd36d9b85559f75854ef9cb0e55d887",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/llms/src/providers",
-							"objectType": "tree",
-							"objectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+							"objectType": "blob",
+							"objectId": "1808ae712f924babc740531c54006db6812d7577",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/context/compaction-shared.ts",
+							"objectType": "blob",
+							"objectId": "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_MEDIA_LIMITS_COMPARED_OPENCODE_BOUNDS_VS_CLINEMM_BLOCK_TYPING",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: media over the ingest bound must fail with an explicit limit error; per-provider support stays in the C4 row.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2609,49 +2869,85 @@
 			"domain": "Context",
 			"label": "Session search and history index",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or the harness searching persisted session/history text",
+				"precondition": "a persisted session store with a maintained full-text index",
+				"action": "the harness queries the full-text index and returns bounded hits",
+				"observableResult": "a bounded list of session/message hits with the indexed scope reported; the index is derived from the canonical store and refreshed as that store changes",
+				"failureAuthority": "the index build/refresh boundary and the query layer; a failed index build must not be reported as 'no history exists'",
+				"commonDimensions": [
+					"both maintain a derived full-text index over persisted session text rather than scanning the canonical store per query",
+					"both bound the query result set and truncate the indexed text per record"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/session/search-index.ts — a SQLite-maintained full-text index over session titles and message text, with triggers on the source tables reindexing changed rows from the session_search_source view so extraction rules live in one place; Version 1 with a layout of 'compact' or 'text' (older SQLite needs the text layout); MaxText 64KiB per column; MaxChunkBytes 1MiB and ChunkLimit 50 per build chunk; an index from a newer version is left alone",
+					"ClineMM: sdk/packages/core/src/session/search/session-history-search.ts — MAX_INDEXED_TEXT_LENGTH 128KiB, MAX_SESSIONS 100 000, MAX_SEARCH_CANDIDATES 2 000, an FTS query builder (ftsQuery), an indexed_sessions table with an index_version column and a title column added by an in-place ALTER when absent; the query limit is clamped to 50 by default and 200 at most",
+					"No retrieval-quality claim is made: neither index was executed, and relevance was not measured"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/internal.ts",
+							"objectType": "blob",
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/search-index.ts",
 							"objectType": "blob",
 							"objectId": "6b2327f4ce80d440ec86a6ee7b9c4b8718815511",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/session/search",
-							"objectType": "tree",
-							"objectId": "e710044a7702996c8e9af8ee58ec3f2184fb245f",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/handlers/context.ts",
+							"objectType": "blob",
+							"objectId": "c8783d2b9fc47f0c2e1c4eeb225c3ec22b84e6b7",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/hub-server-transport.ts",
+							"objectType": "blob",
+							"objectId": "500d9a68e8453bd5709134308dc88db0f6f74836",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/search/session-history-search.ts",
+							"objectType": "blob",
+							"objectId": "a2096a8491b1d1c57623925aed6daf50cce8bc0f",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_SESSION_FULL_TEXT_INDEX_CONTRACTS_COMPARED_NO_QUALITY_CLAIM",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a session updated after indexing must be findable; an over-limit query must truncate rather than error.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2660,56 +2956,93 @@
 			"domain": "Tools",
 			"label": "File/directory read",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model calling the harness's registered file-read tool",
+				"precondition": "a readable file path (or, in OpenCode, directory) the harness is allowed to read",
+				"action": "the harness reads the requested content and returns a bounded page of it",
+				"observableResult": "line-numbered or range-scoped text; media returned as an attachment reference rather than inlined text; a page boundary or truncation is reported",
+				"failureAuthority": "the read tool's own bounds (line/byte caps) and the file system; an oversized or binary request fails the call rather than returning a partial claim of completeness",
+				"commonDimensions": [
+					"both expose a model-facing read tool that returns bounded text rather than an unbounded file dump",
+					"both separate ordinary text reading from media attachment handling",
+					"both report a failure the model can act on when the request exceeds the tool's own limit"
+				],
+				"differingDimensions": [
+					"OpenCode: one path per call (file or directory); offset/limit page input with an explicit `next` continuation cursor; MAX_READ_LINES 2000 and MAX_READ_BYTES 50KB per page; text lines prefixed `<line>: <content>`; a directory returns entries one per line with a `next` entry cursor; binary files fail with ReadTool.BinaryFileError; media mimes png/jpeg/gif/webp/pdf under a 20MB MAX_MEDIA_INGEST_BYTES ingest cap; a skill:// virtual URI resolves through the skill store",
+					"ClineMM: one `read_files` call takes an ARRAY of per-file requests (path plus optional inclusive one-based start_line/end_line on the same object) with a tolerant alias union accepting file_path/filePath/file_paths/paths and bare strings; caps come from executors/output-limits (MAX_READ_LINES, MAX_LINE_CHARS, MAX_READ_OUTPUT_CHARS) with MAX_UNRANGED_LINE_SCAN 50 000, a 10MB default maxFileSizeBytes and a 100MB MAX_TEXT_STREAM_BYTES streaming guard; an image extension maps through IMAGE_MEDIA_TYPES to a media block; long lines are clipped with an explicit `[line truncated]` marker",
+					"UNRESOLVED: whether ClineMM read_files accepts a directory path is not established by this pass (its schema describes a file request)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/read.ts",
+							"objectType": "blob",
+							"objectId": "9c8d8e8c75464812b10ae5917e8fb657823112b2",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/tool/read-filesystem.ts",
 							"objectType": "blob",
 							"objectId": "b8e02d2bfbd36d9b85559f75854ef9cb0e55d887",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+							"objectType": "blob",
+							"objectId": "1808ae712f924babc740531c54006db6812d7577",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/output-limits.ts",
+							"objectType": "blob",
+							"objectId": "2168661b005a963bd5862309a2fe7e005768f04a",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_STATIC_READ_PAGING_COMPARED_OPENCODE_CURSOR_VS_CLINEMM_RANGE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a read past the page cap must report the truncation/page cursor rather than silently returning a short file.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2718,56 +3051,77 @@
 			"domain": "Tools",
 			"label": "File glob",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model looking for files by path pattern",
+				"precondition": "a directory path inside the workspace",
+				"action": "the harness enumerates paths matching the given glob pattern",
+				"observableResult": "a bounded, ordered list of matching paths plus an explicit truncation signal when the limit was hit",
+				"failureAuthority": "the glob tool's own limit and the search path; a non-directory search path or an invalid pattern fails the call",
+				"commonDimensions": [
+					"OpenCode ships a first-class model-facing glob tool; no equivalent first-class tool was located on the ClineMM side"
+				],
+				"differingDimensions": [
+					"OpenCode: ToolGlob (packages/core/src/tool/plugin/glob.ts) wraps the bounded search helper (tool/search.ts `bounded`, which fetches limit+1 so truncation is reported without a second search); the search path must be a directory; an invalid glob fails as `Invalid glob in pattern <message>`; the default limit comes from FileSystem.DEFAULT_SEARCH_LIMIT and the model may pass `limit`",
+					"ClineMM: no first-class glob/path-pattern enumeration tool exists in the declared perimeter (sdk/packages/core/src/extensions/tools and sdk/packages/core/src/runtime/tools at clinemm-current 20a7e051, exit 1). ClineMM's file discovery tool is content search (`search_codebase`), a different contract",
+					"Reopen boundary: a shell capability could list files, which is not a first-class glob tool and is not claimed here"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/glob.ts",
+							"objectType": "blob",
+							"objectId": "55e4ba1e71f8a123bce35332d4480ce9338ec500",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/tool/search.ts",
 							"objectType": "blob",
 							"objectId": "f634a19b39c47c75b7fefeb72baef10c18cbcb4f",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": null
+					"negativeSearchScope": "sdk/packages/core/src/extensions/tools and sdk/packages/core/src/runtime/tools at clinemm-current 20a7e051, searched for a model-facing path-pattern enumeration tool: git grep -nEi '\\\"glob\\\"|glob_pattern|globPattern|list_files|find_files' over both roots exits 1 (no matches); a second pass git grep -nEi 'glob' over both roots also exits 1. The registered default tools at this pin are read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit (definitions.ts). Source-qualified absence in the declared perimeter, not an inference from a missing name, and not a claim that a shell command could not list files."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADOPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_OPENCODE_FIRST_CLASS_GLOB_NO_CLINEMM_COUNTERPART_DECLARED_SCOPE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a glob past its limit must report truncation rather than a silently short list; compare with a ClineMM content search.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2776,56 +3130,86 @@
 			"domain": "Tools",
 			"label": "Content search",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model searching file contents",
+				"precondition": "a workspace directory to search and a pattern",
+				"action": "the harness runs a content search and returns matched locations",
+				"observableResult": "matched path/line/result entries bounded by an explicit limit, with a truncation notice",
+				"failureAuthority": "the search backend's pattern validity and the tool's output bound; an invalid regex or glob fails the call rather than returning an empty result",
+				"commonDimensions": [
+					"both expose a model-facing content-search tool that runs a real search backend over the workspace",
+					"both bound the result count and report truncation rather than silently returning a short list",
+					"both reject an invalid pattern as a distinguishable tool failure"
+				],
+				"differingDimensions": [
+					"OpenCode: ToolGrep (tool/plugin/grep.ts) exposes pattern + include-glob + limit over the Ripgrep backend (ripgrep.ts, MAX_LINE_CHARS 2000, MAX_SUBMATCHES 100); a long line is previewed as a window around its first match with a `(n matches, showing the first)` note; rendering truncates to ToolOutput.MAX_BYTES with room reserved for the notice; the backend is a resolved ripgrep binary",
+					"ClineMM: `search_codebase` (definitions.ts; executors/search.ts) advertises a `queries` ARRAY of regex search strings (SearchCodebaseInputSchema) with a tolerant union accepting a bare string or array; the result bound does not come from the OpenCode ToolOutput/MAX_BYTES pair",
+					"Search backend versus model-visible contract: this pass compared the model-facing contract only; neither backend was executed"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/grep.ts",
+							"objectType": "blob",
+							"objectId": "e6339f49783b0ae2e95bba18f503b6538a10f804",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/ripgrep.ts",
 							"objectType": "blob",
 							"objectId": "7ccd36b09966660ccd9e16e7ebbb91e6acb02249",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/search.ts",
+							"objectType": "blob",
+							"objectId": "475b5f4b0cc2e84254d9092bde1b5c7a77ef2521",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_STATIC_GREP_CONTRACT_COMPARED_MULTI_QUERY_VS_PATTERN_INCLUDE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an invalid regex must surface as an explicit failure, and a result over the cap must report truncation.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2959,56 +3343,84 @@
 			"domain": "Tools",
 			"label": "File write",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model creating or replacing a file's contents",
+				"precondition": "a target file path the harness is permitted to write",
+				"action": "the harness creates or replaces the file content",
+				"observableResult": "the target file carries the requested content and the model receives the mutation outcome",
+				"failureAuthority": "the write tool and the file system; a failed write surfaces as a tool failure rather than a silent success",
+				"commonDimensions": [
+					"both expose a model-facing whole-file mutation path with a distinguishable failure result"
+				],
+				"differingDimensions": [
+					"OpenCode: a dedicated `write` tool (tool/plugin/write.ts) whose failure message is `Unable to write <path>`; sibling mutation tools `edit` and `patch` are separate contracts",
+					"ClineMM: whole-file creation/replacement is expressed through the `editor` tool's create/insert operations (definitions.ts registers `editor`; executors/editor.ts implements create/insert/replace with an OPTIONAL expected_revision guard — an explicitly requested revision on an insert/create is refused with revision_unsupported_scope rather than silently dropped) plus `apply_patch` for patch-shaped changes; there is no separate `write` tool name",
+					"CLAIM BOUNDARY: no universal revision protection is claimed for ClineMM writes — expected_revision is optional and applies only to an ordinary replacement edit; this row does not make a race-safety or atomicity claim"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/file-write.ts",
+							"path": "packages/core/src/tool/plugin/write.ts",
 							"objectType": "blob",
-							"objectId": "6474d6090ae35c011219b4936651cf9322129696",
-							"kind": "STRUCTURAL"
+							"objectId": "09c3c474feb6df56fb751eb6353ada97ac3816e8",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+							"objectType": "blob",
+							"objectId": "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+							"objectType": "blob",
+							"objectId": "98019985d29d07f2cbfb82bedbea30335149c391",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_WRITE_VS_EDITOR_CREATE_OPERATION_COMPARED_NO_UNIVERSAL_REVISION_CLAIM",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a write to an unreadable target must fail visibly; keep the optional-revision boundary explicit.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3017,56 +3429,92 @@
 			"domain": "Tools",
 			"label": "Patch application",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model applying a patch-shaped change",
+				"precondition": "a parseable patch payload and target files the harness may modify",
+				"action": "the harness parses the patch and applies it to the target file(s)",
+				"observableResult": "the target file(s) carry the patched content and the model receives an apply outcome",
+				"failureAuthority": "the patch parser/verifier and the file system; an empty, unparseable or non-applicable patch fails the call",
+				"commonDimensions": [
+					"both parse a patch-shaped payload and apply it to at least one target file",
+					"both refuse a patch that cannot be parsed or applied rather than silently succeeding"
+				],
+				"differingDimensions": [
+					"OpenCode: `patch` tool (tool/plugin/patch.ts) driven by a documented patch grammar (tool/patch-grammar.txt 5aa41b0a); patchText is required, an empty patch is rejected (`patch rejected: empty patch`) and verification failure surfaces as `patch verification failed: <message>`",
+					"ClineMM: `apply_patch` (definitions.ts; executors/apply-patch.ts with executors/apply-patch-parser.ts) is the patch-shaped mutation owner; the sibling single-file `editor` tool (exact-match replacement with an optional revision guard) is a different contract and is not merged into this row",
+					"UNRESOLVED: multi-file atomicity/all-or-nothing semantics are not established by this pass for either side"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/patch.ts",
+							"objectType": "blob",
+							"objectId": "963b691b2d50a015cb358878678695e7d2e6117e",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/tool/patch-grammar.txt",
 							"objectType": "blob",
 							"objectId": "5aa41b0af797a0bde0dc2459c272c9af63e96dc3",
-							"kind": "STRUCTURAL"
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/apply-patch.ts",
+							"objectType": "blob",
+							"objectId": "feacaae4ec3bcfbdce90519b9c2413d202373fbc",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts",
+							"objectType": "blob",
+							"objectId": "e81ac4d7e096edeb8b796ac8be9aa9ac2cb80cf0",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_PATCH_GRAMMAR_VS_APPLY_PATCH_SINGLE_FILE_EDITOR_SEPARATED",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an empty or unparseable patch must fail the call; multi-file atomicity stays unresolved.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3075,56 +3523,92 @@
 			"domain": "Tools",
 			"label": "Shell command execution",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model running an operator-approved command",
+				"precondition": "a command the host's approval/guard path permits, in a working directory",
+				"action": "the harness executes the command and returns its output and exit status",
+				"observableResult": "command output plus a status; a long-running command moves to the background with a notification rather than being killed",
+				"failureAuthority": "the host's approval/guard boundary and the process itself; the tool does not grant authority the operator has not approved",
+				"commonDimensions": [
+					"both expose a model-facing command-execution tool with bounded timeouts and output handling",
+					"both route execution through a host approval/guard boundary; this row adds no new safety guarantee"
+				],
+				"differingDimensions": [
+					"OpenCode: `shell` tool (tool/plugin/shell.ts) with MAX_TIMEOUT_MS 10 minutes for the foreground wait — after that the command moves to the background and the model is notified — `background: true` for an explicit background start, and CODEMODE_MAX_TIMEOUT_MS 2 hours inside Code Mode; an explicit timeout stops the command; a persistent shell cannot be started inside an automation; user interruption before start is reported as `Command interrupted by the user before it started`",
+					"ClineMM: `run_commands` (definitions.ts; executors/bash.ts plus run-command-execution-controller.ts, tool-approval.ts in runtime/tools) — structured and string command inputs with an INPUT_ARG_CHAR_LIMIT-derived length bound in the schema; approval authority lives in the host tool-approval path",
+					"This row links the existing authority rows and makes no new safety or sandbox guarantee"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/shell",
-							"objectType": "tree",
-							"objectId": "7469ef23458503e5c9d0e7ae8e610dccf4529933",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/tool/plugin/shell.ts",
+							"objectType": "blob",
+							"objectId": "73d251978ec4668ae7e075c0ad2feae20c71271b",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/bash.ts",
+							"objectType": "blob",
+							"objectId": "03a531dd091f9cb1e8e59fdf54892157020171ea",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts",
+							"objectType": "blob",
+							"objectId": "7e0adee51f13db7187e82a9e2983719380c0f45e",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/tools/tool-approval.ts",
+							"objectType": "blob",
+							"objectId": "1867dd0126de7dddb297bc7cc86553451a458d56",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_SHELL_TIMEOUT_BACKGROUND_MOVE_COMPARED_NO_NEW_SAFETY_CLAIM",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a command past the foreground timeout must move to the background and notify, not be silently killed.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3133,56 +3617,78 @@
 			"domain": "Tools",
 			"label": "Web fetch",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model retrieving a web resource by URL",
+				"precondition": "a reachable URL and a host implementation permitted to fetch it",
+				"action": "the harness fetches the URL and returns a representation of the body",
+				"observableResult": "a size-bounded, timeout-bounded representation of the response (OpenCode converts HTML to markdown) with a classified failure when it cannot be retrieved",
+				"failureAuthority": "the fetch tool's own size/redirect/timeout bounds and the remote server; an oversized or redirect-looping response fails the call",
+				"commonDimensions": [
+					"both expose a model-facing URL fetch tool distinct from a search tool",
+					"both bound response size, timeout and redirects rather than returning an unbounded body"
+				],
+				"differingDimensions": [
+					"OpenCode: `webfetch` tool (tool/plugin/webfetch.ts) — MAX_TIMEOUT_SECONDS 120, MAX_REDIRECTS 10 (`Too many redirects (more than 10)`), MAX_RESPONSE_BYTES tied to MAX_MARKDOWN_BYTES, HTML converted through html-markdown.ts, failure surfaces as `Unable to fetch <url>`; tool/http-body.ts carries the shared body handling",
+					"ClineMM: `fetch_web_content` (definitions.ts; executors/web-fetch.ts) is the host fetch implementation; the fetch is host-side in both cases rather than provider-native",
+					"STATIC SCOPE ONLY: no URL was fetched and no live availability or content claim is made"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/tool/http-body.ts",
+							"path": "packages/core/src/tool/plugin/webfetch.ts",
 							"objectType": "blob",
-							"objectId": "beaad3851d664577d9b19428ec9dbd785e49eec9",
-							"kind": "STRUCTURAL"
+							"objectId": "74faaab1a91d20b1ea7e839ff416ddc4fe4993dd",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/executors/web-fetch.ts",
+							"objectType": "blob",
+							"objectId": "f75e0b21c68d9884cd9ba59f9ce884a70b78f095",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_WEBFETCH_BOUNDS_COMPARED_STATIC_SCOPE_ONLY",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a redirect loop and an over-size body must each fail with a classified error, not hang or truncate silently.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3191,56 +3697,84 @@
 			"domain": "Tools",
 			"label": "Web search",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model searching the web",
+				"precondition": "a search route available to the harness (host search tool or provider-native capability)",
+				"action": "the harness issues the search through its selected route and returns the model-visible results",
+				"observableResult": "a result list the model receives, with a classified failure for a rate-limited or unavailable search",
+				"failureAuthority": "the search provider/adapter and the harness's route selection; a rate-limited response is classified rather than reported as an empty result",
+				"commonDimensions": [
+					"both make a web search route reachable to the model"
+				],
+				"differingDimensions": [
+					"OpenCode: a first-class host `websearch` tool (tool/plugin/websearch.ts, registered in plugin/internal.ts) with its own provider adapter, HTTP-status classification (e.g. 429 mapped to `Web search rate limited (HTTP 429)`) and a ToolFailure fallback",
+					"ClineMM: web_search is a PROVIDER-NATIVE model-tool capability, not a host-registered search tool — sdk/packages/llms/src/providers/builtins.ts declares NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES = [{ name: \"web_search\" }] and attaches it to specific gateway provider specs; the tool name is then translated for presentation (apps/vscode/src/sdk/message-translator.ts: case \"web_search\" -> tool webSearch) and listed in a policy set (apps/vscode/src/sdk/sdk-tool-policies.ts). No host-registered websearch tool implementation was located in the declared perimeter",
+					"UNRESOLVED: whether the ClineMM provider-native route exposes citation metadata to the model is not established by this pass; no live service or quality claim is made"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/websearch.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "9861f8f45bd3fc2c9ca88abf428709a531a74617",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/websearch.ts",
+							"path": "packages/core/src/tool/plugin/websearch.ts",
 							"objectType": "blob",
-							"objectId": "dfe051aad2a38233819e3ff21bb43348fd7f4f6f",
-							"kind": "STRUCTURAL"
+							"objectId": "76ba937c177846ff7ca1d8d9b5df2189ad833a23",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/builtins.ts",
+							"objectType": "blob",
+							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/message-translator.ts",
+							"objectType": "blob",
+							"objectId": "b8ae42f227a02143b470c528d07f1782a9ac6e2a",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+							"objectType": "blob",
+							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_HOST_SEARCH_TOOL_VS_CLINEMM_PROVIDER_NATIVE_WEB_SEARCH_ROUTE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a rate-limited search must be classified, not reported as zero results; keep provider-native vs host route distinct.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3249,56 +3783,70 @@
 			"domain": "Tools",
 			"label": "Interactive browser tool",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model driving a browser session owned by the harness",
+				"precondition": "an attached browser engine/session for this session id and a policy that permits the operation",
+				"action": "the harness issues a session-scoped browser action (tabs, ref/selector targeting, wait, show file) through its own browser plugin",
+				"observableResult": "a session-scoped browser result; a policy-denied or out-of-workspace request is refused before reading tabs or server files",
+				"failureAuthority": "the browser plugin's authorization check, its session-scoped connection and the desktop browser engine; this is a browser plugin, not a generic MCP transport",
+				"commonDimensions": [
+					"OpenCode ships a browser plugin that registers session-scoped browser tools; no model-facing browser tool was located on the ClineMM side"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/plugin-browser is a plugin (id opencode.browser, packages/plugin-browser/src/index.ts) that registers tools through ctx.tool (src/tools.ts `BrowserTools.register`, editor.namespace); actions are addressed per session (`connection.target(tool.sessionID, action)`), an element is named by ref or selector, `tabs.list` returns a remote server's file as workspace://<session>/<path>, and a path outside this session's workspace is refused with `outside_workspace`; authorization is checked before reading the session's tabs or the server's files; an experimental browser tunnel gateway (packages/core/src/experimental/browser-tunnel.ts, DEFAULT_TTL 30s, MAX_PENDING_TICKETS 2048) exists alongside it",
+					"ClineMM: no model-facing browser interaction tool located in the declared perimeter; the only browser automation found is the developer debug harness (apps/vscode/src/dev/debug-harness, Playwright UI automation used for testing the extension), which is development tooling, not a model-facing tool",
+					"Host prerequisites and user authorization: OpenCode's browser tools require an attached browser engine; no live browser action was taken in this comparison"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/plugin-browser/src/index.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "3ef7c6b8779e3361094bad7173bab61a2b1b14c1",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/plugin-browser",
-							"objectType": "tree",
-							"objectId": "7d87e9843c6b2311dc87775554addc21524312b7",
-							"kind": "STRUCTURAL"
+							"path": "packages/plugin-browser/src/tools.ts",
+							"objectType": "blob",
+							"objectId": "d9de4d740ad304be9621304d61a637502c3b46c9",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": null
+					"negativeSearchScope": "sdk/packages and apps/vscode/src at clinemm-current 20a7e051 searched for a model-facing browser interaction tool: git grep -nEi 'browser_(tool|click|navigate)|computer_use|playwright|puppeteer' over those roots (tests excluded) returns only the developer debug harness (apps/vscode/src/dev/debug-harness README and server.ts, Playwright UI automation for testing the extension) and incidental 'browser' mentions in auth-service/cloud/controller plumbing. No plugin-browser or model-facing browser tool located. Source-qualified absence in the declared perimeter."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADAPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_OPENCODE_BROWSER_PLUGIN_TOOLS_NO_CLINEMM_MODEL_FACING_EQUIVALENT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an out-of-workspace preview path must be refused before reading server files; ClineMM's only Playwright surface is the dev debug harness.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3307,56 +3855,85 @@
 			"domain": "Tools",
 			"label": "User questions",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model asking the operator a question",
+				"precondition": "an interactive host surface able to present the question and the permission to ask it",
+				"action": "the harness presents the question (with structured options where offered) and a distinct tool stands for the end of the model's turn",
+				"observableResult": "the operator's answer is correlated back to the asking call; a denied or cancelled question is reported as such",
+				"failureAuthority": "the host interaction surface and the question permission; a denied question fails as `Permission denied: question` rather than as an empty answer",
+				"commonDimensions": [
+					"both expose a model-facing user-question boundary distinct from ordinary text output",
+					"both gate the question behind a host permission/consent check"
+				],
+				"differingDimensions": [
+					"OpenCode: `question` tool (tool/plugin/question.ts) with schema'd structured input, a permission assertion whose failure surfaces as `Permission denied: question`, and a ToolFailure carrying a state message; the question plugin is registered in plugin/internal.ts",
+					"ClineMM: `ask_question` and a separate `submit_and_exit` tool are both defined in definitions.ts (AskQuestionInputSchema, SubmitInputSchema in schemas.ts) — the structured question and the explicit turn-ending submission are two distinct model-facing tools",
+					"UNRESOLVED: exact cancellation/timeout and response-correlation semantics on both sides were not traced to a resumed consumer in this pass"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/modal",
-							"objectType": "tree",
-							"objectId": "6f1f2608dce21dcedbbb540c68ce95fe73623698",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/tool/plugin/question.ts",
+							"objectType": "blob",
+							"objectId": "fc8491a7a0fa816dd0fe5e9de3c9544dac625afc",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/schemas.ts",
+							"objectType": "blob",
+							"objectId": "6b6f4270eb185cd5e1bcc07cce457734c8691d99",
+							"kind": "CONTRACT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_QUESTION_BOUNDARY_COMPARED_CLINEMM_ADDS_EXPLICIT_SUBMIT_TOOL",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a denied question must fail explicitly, and a cancelled question must not correlate to an empty answer.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3365,48 +3942,84 @@
 			"domain": "Tools",
 			"label": "Code-mode execution/catalog",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model composing typed tool calls inside a program rather than one call at a time",
+				"precondition": "the Code Mode feature flag is enabled and the tool exposes a Code Mode descriptor",
+				"action": "the harness advertises a typed/composable interface for the tools and executes the model's program; permission authority stays on the underlying tools",
+				"observableResult": "the program's result is checked against the tool's Code Mode output schema; an undeclared output or a schema mismatch is a tool error",
+				"failureAuthority": "the Code Mode runtime plus each underlying tool's own permission check; Code Mode does not itself grant authority to an operation",
+				"commonDimensions": [
+					"OpenCode ships a source-defined typed/composable tool interface (Code Mode); no Code Mode equivalent was located on the ClineMM side"
+				],
+				"differingDimensions": [
+					"OpenCode: tool/runtime.ts derives a Code Mode descriptor per tool (`codemodeOverrides` -> description/input/output), and `definition`/`decode`/`settle` take a `codemode` flag so the same tool has a direct and a Code Mode contract; packages/codemode/src/codemode/tool.ts defines the Tool type (execute / idempotent / durable, with `durable` re-run-on-resume and `idempotent` interrupt-on-suspend); codemode-agents.ts registers an output-return tool for agent() children, seen only by those children, and fails an answer that did not call it; the read tool pins `codemode: { pinned: true, idempotent: true }` when flags.current().full_codemode.enabled",
+					"ClineMM: no Code Mode facility located in the declared perimeter (sdk/packages at clinemm-current 20a7e051, exit 1); the model calls each registered tool directly (definitions.ts)",
+					"Comparison is of the interface and semantics only; no multi-tool automation or external-target workflow was run"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/codemode",
-							"objectType": "tree",
-							"objectId": "b3199d78cbaf2780d0358f8373bbcd3a6871ee02",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/tool/runtime.ts",
+							"objectType": "blob",
+							"objectId": "7e3920a80639a43715b84e3cab9e8601437e720c",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/codemode/src/codemode/tool.ts",
+							"objectType": "blob",
+							"objectId": "0e1b596eb10c391ce993202eb3313e1889812efe",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/codemode-agents.ts",
+							"objectType": "blob",
+							"objectId": "9ba52e6cddf5d4df5c564ca3534eae793adb4554",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "sdk/packages at clinemm-current 20a7e051 searched for a Code Mode / composable typed tool interface: git grep -nEi 'codemode|code_mode|CodeMode' over sdk/packages exits 1 (no matches); the only hits for a similar substring anywhere in the product tree are unrelated (normalizeVscodeMode in apps/vscode/src/shared/act-only-mode.ts and its callers, and a codec encode helper in task-work-ledger). The model-facing tools at this pin are called directly (definitions.ts). Source-qualified absence in the declared perimeter."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADAPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_OPENCODE_CODEMODE_TYPED_TOOL_INTERFACE_NO_CLINEMM_EQUIVALENT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a Code Mode call whose output does not match the declared output schema must error; permission must still be checked on the underlying tool.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3415,48 +4028,77 @@
 			"domain": "Tools",
 			"label": "Automatic file formatting",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness applying a formatter to a file after the model mutated it",
+				"precondition": "configured and/or builtin formatter entries whose extension list matches the mutated file",
+				"action": "the harness resolves matching formatters, runs each as its own child process with the file path substituted, and logs the outcome",
+				"observableResult": "the file on disk carries the formatter's output; the model's edit result is not replaced and a failing formatter is logged rather than failing the write",
+				"failureAuthority": "the formatter registry plus each formatter process; a disabled or non-zero-exit formatter is skipped/logged and does not roll back the model's write",
+				"commonDimensions": [
+					"OpenCode runs configured/builtin formatters as a post-write step over an extension-matched file; no harness-invoked formatter of this shape was located on the ClineMM side"
+				],
+				"differingDimensions": [
+					"OpenCode: Formatter.Service (packages/core/src/formatter.ts) drives a registered set; config/plugin/formatter.ts resolves config `formatter` entries and installs builtin formatters (formatter/builtins.ts); per-file selection is `formatter.extensions.includes(extension)`; the command replaces `$FILE` with the file path; the formatter runs as the server's own child process; a non-zero exit is logged (`formatter exited unsuccessfully`) and failures do not fail the mutation; enablement is cached per formatter",
+					"ClineMM: no harness-invoked post-write formatter registry/service was located in the declared perimeter (sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051, exit 1). Adjacent but DIFFERENT: the VS Code editor's own auto-formatting is reported into the tool response (apps/vscode/src/core/prompts/responses.ts passes autoFormattingEdits and tells the model to treat the final content as authoritative) — host-editor formatting, not a harness-owned configured formatter registry",
+					"Presence of a formatter as a development dependency is not auto-format functionality and is deliberately not counted"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/formatters.mdx",
+							"path": "packages/core/src/config/plugin/formatter.ts",
 							"objectType": "blob",
-							"objectId": "dc5c532fba7935a3a4832a58c903fb8fc5de4c15",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "95abb16709f2a0425f74c332485470820f17b174",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/formatter.ts",
 							"objectType": "blob",
 							"objectId": "a03ac7c1a9599c2b9fdc630d41ab368552373c9f",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/formatter/builtins.ts",
+							"objectType": "blob",
+							"objectId": "c74c5434bb5ccd12d0ad6224d38688733f54a56d",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/core/prompts/responses.ts",
+							"objectType": "blob",
+							"objectId": "fe0857ca8115167531bd759c53c3d09090ac8ac8",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051 searched for a harness-owned configured/builtin post-write formatter: git grep -nEi 'spawn.*prettier|runFormatter|formatFile|postWriteFormat|autoFormat' over that root exits 1. git grep -l -i 'formatter|prettier|biome' over sdk/packages/core/src and apps/vscode/src/sdk returns only test files plus SdkController.ts, whose formatter occurrences are prompt-text formatting helpers (formatTerminalWakePrompt), not a file formatter. The only auto-formatting surface is the host editor's auto-format reported into the tool response (responses.ts autoFormattingEdits), a different mechanism. Development-tooling formatters are excluded by construction."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADAPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_OPENCODE_CONFIGURED_FORMATTER_REGISTRY_NO_CLINEMM_EQUIVALENT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a formatter that exits non-zero must not fail the model's write; ClineMM's only formatter surface is the host editor's auto-format report.",
 				"origin": "opencode-first"
 			}
 		},
@@ -6777,41 +7419,77 @@
 			"domain": "Context",
 			"label": "HEP compaction policy observation / shadow",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the ClineMM host observing its compaction-policy decisions without enforcing them",
+				"precondition": "the shadow feature is ARMED explicitly (DEFAULT OFF at this pin) and compaction decisions are being made",
+				"action": "the shadow runtime observes the compaction decision seam, evaluates the observation under bounded concurrency/queue limits, and records a disposition with an identity-bound receipt",
+				"observableResult": "observations and receipts are produced; the host observe entry point never adopts the shadow's decision, so the shadow never decides anything in production",
+				"failureAuthority": "the shadow runtime's own bounds; DEFAULT OFF means an unarmed host constructs no runtime, does no registry read and enqueues no shadow work",
+				"commonDimensions": [
+					"ClineMM ships a DEFAULT-OFF observational compaction-policy shadow that never decides; no equivalent observational shadow of compaction policy was located on the OpenCode side"
+				],
+				"differingDimensions": [
+					"ClineMM: apps/vscode/src/sdk/hep-compaction-shadow.ts (ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01) — 'observes the decision seam and NEVER decides anything'; DEFAULT OFF: the runtime is only constructed when the operator armed it, via HEP_COMPACTION_SHADOW_ENV_VAR = CLINEMM_EXPERIMENTAL_HEP_SHADOW which must be exactly '1' (resolveHepCompactionShadowMode); bounded concurrency and queue capacity (DEFAULT_HEP_COMPACTION_SHADOW_LIMITS); a disposition vocabulary and an observation identity bound to a receipt and never re-read at publication time; the feature is registered in the dogfood registry (dogfood-feature-profile.ts id 'hep-compaction-shadow', dogfood-feature-activation.ts HEP_COMPACTION_SHADOW_FEATURE_ID) and is DEFAULT-OFF there",
+					"OpenCode: no observational compaction-policy shadow / observe-only enforcement boundary located in the declared perimeter (packages/core/src/session/compaction.ts and compaction-background.ts at v2.6.6, exit 1)",
+					"CLAIM BOUNDARY (carried from C2): this is observational/shadow versus enforcement separation. The availability of REQUIRED FACTS at a downstream consumer is UNKNOWN and is not promoted by the existence of a formal model; no enforcement claim is made"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
-				},
-				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/compaction.ts",
+							"objectType": "blob",
+							"objectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "opencode v2.6.6 bd15a6c2, packages/core/src/session/compaction.ts and packages/core/src/session/compaction-background.ts searched for an observational, non-enforcing compaction-policy shadow: git grep -nEi 'shadow|observeOnly|observe_only' over both files exits 1 (no matches). No shadow/observe-only compaction-policy mechanism located in the declared perimeter."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/hep-compaction-shadow.ts",
 							"objectType": "blob",
 							"objectId": "76424291510c30315cde079d824a38118634aeae",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+							"objectType": "blob",
+							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/dogfood-feature-activation.ts",
+							"objectType": "blob",
+							"objectId": "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
+							"kind": "ACTIVATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_CLINEMM_DEFAULT_OFF_COMPACTION_SHADOW_OBSERVER_NO_OPENCODE_EQUIVALENT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an UNARMED host must construct no shadow runtime and enqueue no work; an armed shadow must never alter the production compaction decision.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -6820,41 +7498,70 @@
 			"domain": "Tools",
 			"label": "Editor-backed semantic navigation",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model navigating code by symbol rather than by text",
+				"precondition": "the host editor's language providers are available for the file",
+				"action": "the harness asks the editor for semantic declaration/reference locations and returns them to the model",
+				"observableResult": "a bounded, deadline-limited list of semantic locations; a denied/unavailable provider lane is a distinct status, not an empty result",
+				"failureAuthority": "the host language provider, the containment/permission lane and the tool deadline; the tool never fabricates a location",
+				"commonDimensions": [
+					"ClineMM exposes an editor/LSP-backed semantic navigation tool; no LSP/semantic-navigation tool was located on the OpenCode side"
+				],
+				"differingDimensions": [
+					"ClineMM: `code_intelligence` (apps/vscode/src/sdk/code-intelligence-tool.ts) runs definition/references/hover through VS Code provider commands (vscode.executeDefinitionProvider / executeReferenceProvider) under CODE_INTELLIGENCE_DEADLINE_MS 5 000, CODE_INTELLIGENCE_MAX_LOCATIONS 50, CODE_INTELLIGENCE_MAX_OUTPUT_BYTES 8 KiB and CODE_INTELLIGENCE_MAX_HOVER_CHARS 2 048; the read decision is allowed/denied/unavailable with a containment branch; it is registered into the runtime by apps/vscode/src/sdk/vscode-runtime-builder.ts (createCodeIntelligenceTool), so it is a HOST tool rather than an SDK-default tool",
+					"OpenCode: no LSP client or semantic symbol/definition tool located in the declared perimeter. OpenCode carries an LSP CONFIG schema (packages/schema/src/config/lsp.ts consumed from packages/core/src/config/normalize.ts) and an lsp-event schema, but no model-facing semantic-navigation tool was located in packages/core/src, and no packages/lsp package exists at v2.6.6",
+					"Scope honesty: source-qualified absence in the declared perimeter (the packages/core/src tool + config surface); uninspected LSP wiring elsewhere is not claimed absent"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
-				},
-				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/runtime.ts",
+							"objectType": "blob",
+							"objectId": "7e3920a80639a43715b84e3cab9e8601437e720c",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "opencode v2.6.6 bd15a6c2, packages/core/src searched for a model-facing semantic navigation / LSP symbol tool: git grep -nEi 'lsp|LanguageServer|textDocument/definition|executeDefinitionProvider' over packages/core/src returns only config normalization (packages/core/src/config/normalize.ts: ConfigLSP import and the 'lsp' registry entry) plus an unrelated prompt-text mention; a 'semantic.?(symbol|navigat)' pass over the same root returns no hit; git ls-tree --name-only packages/ lists no lsp package at this pin. An LSP CONFIG schema exists, but no LSP-backed model-facing semantic-navigation tool is located in perimeter."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/vscode-runtime-builder.ts",
+							"objectType": "blob",
+							"objectId": "43381b55bc2a82b6bef277e17577d3ef50de0c21",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/code-intelligence-tool.ts",
 							"objectType": "blob",
 							"objectId": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C5_CLINEMM_HOST_SEMANTIC_NAVIGATION_TOOL_NO_OPENCODE_LSP_TOOL_IN_PERIMETER",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a denied/unavailable provider lane must report its status rather than an empty location list.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -7216,17 +7923,17 @@
 			"contract": {
 				"actor": "an operator whose custom gateway or local server publishes its own model list",
 				"precondition": "a configured provider endpoint that exposes a model-list or model-info endpoint",
-				"action": "the harness reads the endpoint's published model list and turns it into selectable models with whatever limits, modalities and capabilities the endpoint reports (unset means unknown, not false)",
-				"observableResult": "the configured provider gains models that were not in the shipped catalogue, with reported metadata; entries the endpoint does not describe stay unknown",
-				"failureAuthority": "the endpoint's payload and the harness normalization; an unreachable or malformed list must not invent models or capabilities",
+				"action": "the harness reads the endpoint's published model list and turns it into selectable models; reported limits, modalities, tools, reasoning and pricing are taken from the payload where the endpoint sends them, and the fields it omits are filled from catalogue data or an explicit fallback default rather than kept unknown",
+				"observableResult": "the configured provider gains selectable models that were not in the shipped catalogue; an omitted capability or limit field is not carried through as unknown - it becomes an inferred default (or a catalogue value) that the model-selection and request path then reads, so an omitted field is a default assumption rather than a detected capability",
+				"failureAuthority": "the endpoint's payload and the harness normalization/defaulting layer; an unreachable or malformed list must not invent models, and a defaulted field is an assumption attributable to the harness, not a claim reported by the endpoint",
 				"commonDimensions": [
 					"both let a configured provider publish its model list from the endpoint instead of relying only on a shipped catalogue",
-					"both normalize an endpoint payload into model entries and keep unreported fields unknown",
+					"both keep three layers distinct: the raw endpoint payload (genuinely unreported where the endpoint omits a field), a catalogue/normalization layer that infers or defaults capability fields, and the effective model-selection/request behaviour that reads the defaulted value",
 					"both must have at least one model (manual or discovered) before the provider is usable"
 				],
 				"differingDimensions": [
-					"OpenCode: a configured provider declares discovery (format openai|openrouter|litellm and an optional path under the host of settings.baseURL); plugin/provider/discovery.ts pages the list (maxPages 50) and maps gateway-reported limits, modalities, tools, reasoning, efforts and cost; plugins/provider/litellm.ts owns LiteLLM's /v1/model/info shape; owned gateways (bifrost, kong, litellm, portkey) discover in their own plugins",
-					"ClineMM: a provider collection carries modelsSourceUrl; provider-defaults fetches it live (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info) and apps/vscode/src/sdk/model-catalog/shape-adapter.ts normalizes the LiteLLM /model/info shape; local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl"
+					"OpenCode: a configured provider declares discovery (format openai|openrouter|litellm and an optional path under the host of settings.baseURL); plugin/provider/discovery.ts pages the list (maxPages 50) and maps gateway-reported limits, modalities, tools, reasoning, efforts and cost; the effective model editor then applies fallbacks per field - capabilities.tools = item.tools ?? known catalogue value ?? true, applied input modalities = [text, ...reported non-text] else (known catalogue inputs for an openai-compatible package, else [text]), limit/time/status seeded from the known catalogue entry (models.dev) and overridden only by reported context/input/output, reasoning/variants resolved from item.reasoning ?? item.efforts ?? known variants; provider and config overrides can change the outcome, so the effective entry is a composed default rather than a strict reflection of what the endpoint reported; plugins/provider/litellm.ts owns LiteLLM's /v1/model/info shape; owned gateways (bifrost, kong, litellm, portkey) discover in their own plugins",
+					"ClineMM: a provider collection carries modelsSourceUrl; provider-defaults fetches it live (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info) and buildModelFromPrivateSource constructs each private-source model with capabilities streaming+tools unconditionally included and images/prompt-cache/reasoning included only when the corresponding source boolean is true (an explicit boolean capability projection, not an unreported-equals-unknown pass); apps/vscode/src/sdk/model-catalog/shape-adapter.ts normalizes the LiteLLM /model/info shape and falls back to openAiModelInfoSafeDefaults (contextWindow 128000, maxTokens -1, supportsImages true, supportsPromptCache false, inputPrice 0, outputPrice 0) for missing prices/limits/support fields and capability/modality projections, so a zero price or a defaulted limit is a placeholder and not a measured or detected fact; local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl"
 				]
 			},
 			"surfaces": [],
@@ -7303,7 +8010,7 @@
 			"predecessor": null,
 			"successor": null,
 			"reviewedAt": "2026-12-20",
-			"disposition": "CHP02C4_NEW_IN_DOMAIN_DISCOVERED_ENDPOINT_MODEL_DISCOVERY",
+			"disposition": "CHP02C5_CORRECTED_DISCOVERY_DEFAULTS_NOT_PRESERVED_UNKNOWN",
 			"seed_provenance": {
 				"next_action": "CHP-03 witness: a gateway listing a model with unset capability fields must leave them unknown, not false; pagination must stop at the page cap.",
 				"origin": "opencode-first",

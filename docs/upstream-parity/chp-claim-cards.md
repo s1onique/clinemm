@@ -36,9 +36,9 @@ witnesses for consequential claims are CHP-03 work.
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
 - Operator value: requests reach the local endpoint with a model identity and limits, without a mandatory hosted credential; server unavailability fails the request rather than starting an engine
 - Common contract dimensions: both address a local/self-hosted endpoint over a compatible HTTP protocol with a user-supplied base URL and no mandatory hosted credential; both accept a model identity and context/limit metadata supplied or discovered for the local server; both connect to an already-running server and do not provision or supervise the model engine
-- Differing contract dimensions: ClineMM: ships builtin local-server entries - ollama (id "ollama", family "ollama", routed to the native Ollama API vendor, OLLAMA_DEFAULT_CONTEXT_WINDOW 32768) and lmstudio (modelsSourceUrl http://localhost:1234/v1/models) - and a live model-source fetch path in provider-defaults (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info); OpenCode: a local server is reached as a configured provider with settings.baseURL plus either model discovery (format openai|openrouter|litellm) or a hand-declared model list; this pass did not locate a dedicated native local-engine vendor module in packages/ai/src/providers, and the bundled models.dev snapshot is not a provider integration (UNKNOWN, not claimed absent)
+- Differing contract dimensions: ClineMM: ships builtin local-server entries - ollama (id "ollama", family "ollama", routed to the native Ollama API vendor, OLLAMA_DEFAULT_CONTEXT_WINDOW 32768, modelsSourceUrl http://localhost:11434/api/tags) and lmstudio (modelsSourceUrl http://localhost:1234/v1/models) - plus a live model-source fetch path in provider-defaults (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info); local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl; OpenCode: ships first-class native local-provider modules created by createLocalProviderPlugin in packages/core/src/plugin/provider/local.ts and registered through ProviderPlugins in plugin/provider.ts into plugin/internal.ts - ollama (origin http://127.0.0.1:11434, /api/tags plus a per-model /api/show call with a digest-keyed show cache), lmstudio (origin http://127.0.0.1:1234, /api/v1/models with capabilities.trained_for_tool_use, capabilities.vision/has_vision_adapter and a context from loaded_instances or max_context_length) and vllm (origin http://127.0.0.1:8000, /health then /v1/models filtered to owned_by === vllm, tools deliberately left unreported because tool calling depends on server flags discovery cannot see); discovery polls every 30 seconds per configured endpoint behind a per-endpoint Semaphore lock with a 15-second per-request timeout, caches the inventory per endpoint root+apiKey, keeps the last successful inventory through a transient outage, reloads on config.updated and on a model switch, and writes the discovered models into the provider with package @opencode/ai/providers/openai-compatible and a baseURL from the provider's config settings; a discovered model maps tools = reported ?? false and input = [text, ...(vision ? image : [])]; Both sides' local integration stops at connecting to and enumerating an already-running inference server: neither pinned tree provisions, launches or supervises the engine, and no endpoint request was made in this comparison
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/core/src/model-resolver.ts` (CONSUMER, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2)
+  - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/core/src/model-resolver.ts` (CONSUMER, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2); `opencode-v2.6.6:packages/core/src/plugin/provider/local.ts` (EFFECT, 066fcdb9aa59); `opencode-v2.6.6:packages/core/src/plugin/provider/ollama.ts` (EFFECT, 815edcecd7da); `opencode-v2.6.6:packages/core/src/plugin/provider/lmstudio.ts` (EFFECT, e65943ee4bbd); `opencode-v2.6.6:packages/core/src/plugin/provider/vllm.ts` (EFFECT, 75a5ccfd941c); `opencode-v2.6.6:packages/core/src/plugin/provider.ts` (REGISTRATION, 8c064c67f09b); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
@@ -106,7 +106,7 @@ witnesses for consequential claims are CHP-03 work.
 ## `provider.warming` — Model cache warming
 
 - Comparison: **OPENCODE_ONLY** · Intent: **ADOPT**
-- Operator value: warming requests fire at the configured or auto interval within the duration window; a cache miss stops warming; nothing is warmed while the setting is off
+- Operator value: a config-gated retention attempt: while warming is enabled, keep-alive requests fire at the configured or auto interval within the duration window; a cache miss stops warming; nothing is warmed while the setting is off. Warming requests are themselves model requests and may consume resources; no avoided cold-cache charge was measured in this comparison
 - Differing contract dimensions: OpenCode: WarmingPlugin (id opencode.warming, registered in plugin/internal.ts) hooks the session context/compaction/generate events; decide() returns Warm | Off | CacheOutlivesWindow | InvalidInterval; interval auto = 90% of the model cache.ttl else 4 minutes; duration default 30 minutes; a provider/model settings.cache.warming overrides the top-level warming; a ping whose cache read < write stops warming; child sessions (parentID) are skipped; an in-flight model request defers the ping; the keep-alive prompt defaults to a no-work reply-OK instruction; ClineMM: no warming service was located within the declared pinned scope (git grep -nEi 'warming|warmup|warm_up|keep-?alive' over sdk/packages, apps/vscode/src and apps/cli/src at clinemm-current 20a7e051 exits 0 with only unrelated matches: a test-server Connection keep-alive header, HTTP keep-alive socket tests in auth/server.test.ts and shared/src/vcr.ts, test-only warmup helpers in two agent-runtime tests, and daemon-prewarm test names). This is a source-qualified absence in the declared scope, not an inference from a missing provider name
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/warming.ts` (EFFECT, 25098c26c839); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
@@ -149,6 +149,66 @@ witnesses for consequential claims are CHP-03 work.
   - ClineMM anchors: `clinemm-current:sdk/packages/core/src/runtime/host/runtime-host.ts` (POLICY_DECISION, a58ccbf4edf9); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (EFFECT, 6e384ec40c06); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
+## `agent.instructions` — Instruction discovery and precedence
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the model's context carries the composed instructions; CLAUDE.md stands in for a missing AGENTS.md; provenance of the composition is recorded
+- Common contract dimensions: both discover instruction files from the workspace and inject them into the model-facing context; both support a directory/ancestor discovery shape rather than a single hard-coded file
+- Differing contract dimensions: OpenCode: InstructionDiscovery.Service (packages/core/src/instruction-discovery.ts) exposes layer()/configured()/render(files) and Options, with CLAUDE.md standing in for AGENTS.md where none exists and ~/.claude/CLAUDE.md when the global AGENTS.md is missing; session/instructions.ts consumes the discovery for the session; the read tool resolves instructions through the same service; ClineMM: .clinerules/user-instruction discovery lives in apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts with rule-helpers.ts; the agent runtime carries instruction-composition PROVENANCE (sdk/packages/agents/src/agent-runtime.ts INSTRUCTION_PROVENANCE_METADATA_KEY, isCorrectiveInstructionAvailable) so the instruction documents behind a request are recorded separately from other request metadata; Configuration versus real prompt injection: both sides' discovery is scored by its downstream injection into the model context, not by the presence of a config field
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/instruction-discovery.ts` (EFFECT, ea384f200027); `opencode-v2.6.6:packages/core/src/session/instructions.ts` (CONSUMER, 8d4293779a01)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts` (REGISTRATION, d581bfdc5b98); `clinemm-current:apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts` (EFFECT, 4be888687d6c); `clinemm-current:sdk/packages/agents/src/agent-runtime.ts` (CONSUMER, 634872152c58)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `context.attachments` — Prompt attachments
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the attachment reaches the model request as a typed content block; its representation survives compaction only where the harness keeps it
+- Common contract dimensions: both represent attachments as typed content blocks in the model request rather than as inline text; both constrain which attachments survive a compaction
+- Differing contract dimensions: OpenCode: session/asset.ts stores session assets; the read tool attaches media bytes BESIDE the reference (a `Media` type carrying bytes so the tool can attach them without storing them in its output) and media-limit.ts bounds how much media a resolved model window accepts; ClineMM: attachments are typed prompt content blocks that compaction treats explicitly — basic-compaction.ts keeps attachments only on the latest typed prompt (`keepAttachments`, with the note that they survive only on the latest prompt) and compaction-shared.ts renders an image block as `[image:<mediaType>]` / `[User image]: <mediaType>`; file-read.ts produces an image block from IMAGE_MEDIA_TYPES; UNRESOLVED: the operator-facing attachment ingress surface and per-provider dispatch differences were not fully traced on either side in this pass
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/asset.ts` (EFFECT, 00a531108a9d); `opencode-v2.6.6:packages/core/src/session/media-limit.ts` (POLICY_DECISION, fa455a980d02)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/context/basic-compaction.ts` (EFFECT, 31050c3c59db); `clinemm-current:sdk/packages/core/src/extensions/context/compaction-shared.ts` (EFFECT, b27fbbe6e3a0); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `context.references` — Named local/Git references
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the referenced content reaches the model context; the reference has an identity and a lifecycle rather than being a visible UI link only
+- Common contract dimensions: both resolve named references in the operator prompt into real content included in the model context; both are distinct from ordinary file reading: the reference is a named selection with its own resolution
+- Differing contract dimensions: OpenCode: reference.ts plus config/plugin/reference.ts resolve named references for the session (the plugin registers reference config); see also packages/core/src/reference/instructions.ts; ClineMM: apps/vscode/src/core/mentions/index.ts `parseMentions` inlines file content (`@/path`) and URL content, invoked from apps/vscode/src/sdk/SdkController.ts (line ~5245) before the prompt is sent; the SDK also has sdk/packages/core/src/services/workspace/mention-enricher.ts with extractMentionTokens over the input string; UNRESOLVED: whether either side's resolved reference contributes an explicit provenance marker into the model context beyond the inlined content is not established here
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/plugin/reference.ts` (REGISTRATION, 4c8c35032fb3); `opencode-v2.6.6:packages/core/src/reference.ts` (EFFECT, e436ddb971a8)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040); `clinemm-current:apps/vscode/src/core/mentions/index.ts` (ENTRYPOINT, c5b29dc2e977); `clinemm-current:sdk/packages/core/src/services/workspace/mention-enricher.ts` (EFFECT, 9172c8ab7211)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `context.compaction` — Automatic and manual context compaction
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the next model request is built from the compacted working context; the canonical transcript is retained separately so the summary is a derived view, not a rewrite of history
+- Common contract dimensions: both treat the compacted context as a derived working view distinct from the canonical transcript; both keep a recent tail verbatim beside the summary; both expose a manual and an automatic trigger path
+- Differing contract dimensions: OpenCode: SessionCompaction (packages/core/src/session/compaction.ts) — Settings{auto, keep, background}; Trigger is one of manual, or {reason: 'auto' | 'overflow', context, estimate}; Outcome distinguishes 'only auto skips'; a summary fills `text` and references the messages it keeps verbatim via metadata.keepID; RESERVE_MIN is the least of the window kept free for the last reply and the summary, and a margin above it absorbs a large step past the trigger so the whole conversation still goes out unchanged and reuses the cache; ClineMM: compaction is strategy-driven at the prepare-turn seam (sdk/packages/core/src/extensions/context/compaction.ts ContextPipelinePrepareTurn with manualTargetRatio and a strategy that can decline, reporting task.compaction_skipped); apps/vscode/src/sdk/sdk-compaction.ts runs manual compaction for the VS Code adapter over the same seam and returns the post-compaction working-context estimate; basic-compaction.ts is the deterministic basic strategy; UNRESOLVED: summarizer-model selection on the ClineMM side was only partially traced (compactSessionMessages builds a compaction model info); no claim is made beyond what the prepare-turn seam shows
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/compaction.ts` (EFFECT, d9f068fc122b); `opencode-v2.6.6:packages/core/src/session/context.ts` (CONSUMER, 97e16f908155)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/index.ts` (ENTRYPOINT, 43da2a2ad548); `clinemm-current:sdk/packages/core/src/extensions/context/compaction.ts` (EFFECT, e89bd07681df); `clinemm-current:sdk/packages/core/src/extensions/context/basic-compaction.ts` (EFFECT, 31050c3c59db); `clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts` (CONSUMER, 816d96449b33)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `context.compaction.background` — Background compaction
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADAPT**
+- Operator value: a prepared summary is held with the identity of the messages it replaces, promoted only when the compaction trigger fires; a stale or mismatched summary is not promoted
+- Common contract dimensions: OpenCode prepares compaction summaries off the critical path; no equivalent schedulable background-summary mechanism was located on the ClineMM side
+- Differing contract dimensions: OpenCode: SessionCompaction's `background` setting arms a summary 'as the context nears the threshold, so automatic compaction can swap it in'; the arm path never waits — it loads `context` only when background summaries are on, and only the final response of a turn can arm the idle timer; a held background summary is 'everything before keepID', carries 'the longest tail since keepID that compaction still accepts beside this summary', and counts 'background summaries that failed since the last compaction, this one included once it has'; session/compaction-background.ts bounds it (MAX 20 command chars context objects, MAX_COMMAND_CHARS 200); ClineMM: no schedulable/held background-compaction-summary mechanism located in the declared perimeter (sdk/packages/core/src/extensions/context, sdk/packages/agents/src, apps/vscode/src/sdk at clinemm-current 20a7e051, exit 1). ClineMM's compaction surface is the prepare-turn seam plus a manual VS Code-path compaction; apps/vscode/src/sdk/sdk-compaction-coordinator.ts serializes compaction per task with a mutex and cancels when the target changed, which is concurrency control around compaction, not a background summary arm/promote cycle; Distinction: coordination/cancellation around an in-flight compaction is not the same contract as arming a background summary and holding it until due
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/compaction.ts` (EFFECT, d9f068fc122b); `opencode-v2.6.6:packages/core/src/session/compaction-background.ts` (EFFECT, 511d58d91809)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts` (NEGATIVE_SEARCH, ea2c7bcf1b60)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
 ## `context.compaction.objective` — Objective/next-move preservation in compaction
 
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
@@ -161,6 +221,66 @@ witnesses for consequential claims are CHP-03 work.
   - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts` (ACTIVATION, ea2c7bcf1b60); `clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts` (CONSUMER, 816d96449b33); `clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts` (STRUCTURAL, 76424291510c); `clinemm-current:tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy` (FORMAL_MODEL, b647e1d5a60b)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
+## `context.media` — Images and media in model context
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the media reaches the request only within the model's accepted bounds; an over-limit ingest is refused rather than silently truncated
+- Common contract dimensions: both normalize media and bound what a resolved model window will accept; both refuse over-limit media rather than silently truncating it
+- Differing contract dimensions: OpenCode: session/media-limit.ts — KINDS image/pdf/video/audio, a per-session/per-resolved-model Bounds, and parseMediaCountLimit which extracts the media kind(s) and numeric cap from a provider media-limit error; tool/read-filesystem.ts MEDIA_MIMES {image/png, image/jpeg, image/gif, image/webp, application/pdf} with MAX_MEDIA_INGEST_BYTES 20MB (raising ReadTool.MediaIngestLimitError); ClineMM: media enters as typed content blocks — executors/file-read.ts maps an image extension through IMAGE_MEDIA_TYPES to a media block; compaction-shared.ts renders media blocks as `[image:<mediaType>]` / `[Bot generated <modality>]: <mediaType>`; UNRESOLVED: ClineMM's exact numeric media size/resolution/count bounds were not located in the pinned perimeter; the C4 provider/model compatibility row remains the canonical place for per-provider modality support and is not duplicated here
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/media-limit.ts` (POLICY_DECISION, fa455a980d02); `opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts` (EFFECT, b8e02d2bfbd3)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92); `clinemm-current:sdk/packages/core/src/extensions/context/compaction-shared.ts` (EFFECT, b27fbbe6e3a0)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `context.search` — Session search and history index
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a bounded list of session/message hits with the indexed scope reported; the index is derived from the canonical store and refreshed as that store changes
+- Common contract dimensions: both maintain a derived full-text index over persisted session text rather than scanning the canonical store per query; both bound the query result set and truncate the indexed text per record
+- Differing contract dimensions: OpenCode: packages/core/src/session/search-index.ts — a SQLite-maintained full-text index over session titles and message text, with triggers on the source tables reindexing changed rows from the session_search_source view so extraction rules live in one place; Version 1 with a layout of 'compact' or 'text' (older SQLite needs the text layout); MaxText 64KiB per column; MaxChunkBytes 1MiB and ChunkLimit 50 per build chunk; an index from a newer version is left alone; ClineMM: sdk/packages/core/src/session/search/session-history-search.ts — MAX_INDEXED_TEXT_LENGTH 128KiB, MAX_SESSIONS 100 000, MAX_SEARCH_CANDIDATES 2 000, an FTS query builder (ftsQuery), an indexed_sessions table with an index_version column and a title column added by an in-place ALTER when absent; the query limit is clamped to 50 by default and 200 at most; No retrieval-quality claim is made: neither index was executed, and relevance was not measured
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/search-index.ts` (EFFECT, 6b2327f4ce80)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/hub/server/handlers/context.ts` (CONSUMER, c8783d2b9fc4); `clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts` (ENTRYPOINT, 500d9a68e845); `clinemm-current:sdk/packages/core/src/session/search/session-history-search.ts` (EFFECT, a2096a8491b1)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.read` — File/directory read
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: line-numbered or range-scoped text; media returned as an attachment reference rather than inlined text; a page boundary or truncation is reported
+- Common contract dimensions: both expose a model-facing read tool that returns bounded text rather than an unbounded file dump; both separate ordinary text reading from media attachment handling; both report a failure the model can act on when the request exceeds the tool's own limit
+- Differing contract dimensions: OpenCode: one path per call (file or directory); offset/limit page input with an explicit `next` continuation cursor; MAX_READ_LINES 2000 and MAX_READ_BYTES 50KB per page; text lines prefixed `<line>: <content>`; a directory returns entries one per line with a `next` entry cursor; binary files fail with ReadTool.BinaryFileError; media mimes png/jpeg/gif/webp/pdf under a 20MB MAX_MEDIA_INGEST_BYTES ingest cap; a skill:// virtual URI resolves through the skill store; ClineMM: one `read_files` call takes an ARRAY of per-file requests (path plus optional inclusive one-based start_line/end_line on the same object) with a tolerant alias union accepting file_path/filePath/file_paths/paths and bare strings; caps come from executors/output-limits (MAX_READ_LINES, MAX_LINE_CHARS, MAX_READ_OUTPUT_CHARS) with MAX_UNRANGED_LINE_SCAN 50 000, a 10MB default maxFileSizeBytes and a 100MB MAX_TEXT_STREAM_BYTES streaming guard; an image extension maps through IMAGE_MEDIA_TYPES to a media block; long lines are clipped with an explicit `[line truncated]` marker; UNRESOLVED: whether ClineMM read_files accepts a directory path is not established by this pass (its schema describes a file request)
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/read.ts` (EFFECT, 9c8d8e8c7546); `opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts` (EFFECT, b8e02d2bfbd3)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/output-limits.ts` (CONFIG_DEFAULT, 2168661b005a)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.glob` — File glob
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADOPT**
+- Operator value: a bounded, ordered list of matching paths plus an explicit truncation signal when the limit was hit
+- Common contract dimensions: OpenCode ships a first-class model-facing glob tool; no equivalent first-class tool was located on the ClineMM side
+- Differing contract dimensions: OpenCode: ToolGlob (packages/core/src/tool/plugin/glob.ts) wraps the bounded search helper (tool/search.ts `bounded`, which fetches limit+1 so truncation is reported without a second search); the search path must be a directory; an invalid glob fails as `Invalid glob in pattern <message>`; the default limit comes from FileSystem.DEFAULT_SEARCH_LIMIT and the model may pass `limit`; ClineMM: no first-class glob/path-pattern enumeration tool exists in the declared perimeter (sdk/packages/core/src/extensions/tools and sdk/packages/core/src/runtime/tools at clinemm-current 20a7e051, exit 1). ClineMM's file discovery tool is content search (`search_codebase`), a different contract; Reopen boundary: a shell capability could list files, which is not a first-class glob tool and is not claimed here
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/glob.ts` (EFFECT, 55e4ba1e71f8); `opencode-v2.6.6:packages/core/src/tool/search.ts` (EFFECT, f634a19b39c4)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.grep` — Content search
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: matched path/line/result entries bounded by an explicit limit, with a truncation notice
+- Common contract dimensions: both expose a model-facing content-search tool that runs a real search backend over the workspace; both bound the result count and report truncation rather than silently returning a short list; both reject an invalid pattern as a distinguishable tool failure
+- Differing contract dimensions: OpenCode: ToolGrep (tool/plugin/grep.ts) exposes pattern + include-glob + limit over the Ripgrep backend (ripgrep.ts, MAX_LINE_CHARS 2000, MAX_SUBMATCHES 100); a long line is previewed as a window around its first match with a `(n matches, showing the first)` note; rendering truncates to ToolOutput.MAX_BYTES with room reserved for the notice; the backend is a resolved ripgrep binary; ClineMM: `search_codebase` (definitions.ts; executors/search.ts) advertises a `queries` ARRAY of regex search strings (SearchCodebaseInputSchema) with a tolerant union accepting a bare string or array; the result bound does not come from the OpenCode ToolOutput/MAX_BYTES pair; Search backend versus model-visible contract: this pass compared the model-facing contract only; neither backend was executed
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/grep.ts` (EFFECT, e6339f49783b); `opencode-v2.6.6:packages/core/src/ripgrep.ts` (EFFECT, 7ccd36b09966)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/search.ts` (EFFECT, 475b5f4b0cc2)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
 ## `tool.edit` — File edit
 
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
@@ -171,6 +291,114 @@ witnesses for consequential claims are CHP-03 work.
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (ACTIVATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/edit.ts` (CONSUMER, 390acaeef506); `opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts` (CONSUMER, 963b691b2d50)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (ACTIVATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts` (CONSUMER, 53f60ff57342); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d); `clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts` (CONSUMER, fe8b9a58dcd7)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.write` — File write
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the target file carries the requested content and the model receives the mutation outcome
+- Common contract dimensions: both expose a model-facing whole-file mutation path with a distinguishable failure result
+- Differing contract dimensions: OpenCode: a dedicated `write` tool (tool/plugin/write.ts) whose failure message is `Unable to write <path>`; sibling mutation tools `edit` and `patch` are separate contracts; ClineMM: whole-file creation/replacement is expressed through the `editor` tool's create/insert operations (definitions.ts registers `editor`; executors/editor.ts implements create/insert/replace with an OPTIONAL expected_revision guard — an explicitly requested revision on an insert/create is refused with revision_unsupported_scope rather than silently dropped) plus `apply_patch` for patch-shaped changes; there is no separate `write` tool name; CLAIM BOUNDARY: no universal revision protection is claimed for ClineMM writes — expected_revision is optional and applies only to an ordinary replacement edit; this row does not make a race-safety or atomicity claim
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/write.ts` (EFFECT, 09c3c474feb6)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts` (EFFECT, 53f60ff57342); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.patch` — Patch application
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the target file(s) carry the patched content and the model receives an apply outcome
+- Common contract dimensions: both parse a patch-shaped payload and apply it to at least one target file; both refuse a patch that cannot be parsed or applied rather than silently succeeding
+- Differing contract dimensions: OpenCode: `patch` tool (tool/plugin/patch.ts) driven by a documented patch grammar (tool/patch-grammar.txt 5aa41b0a); patchText is required, an empty patch is rejected (`patch rejected: empty patch`) and verification failure surfaces as `patch verification failed: <message>`; ClineMM: `apply_patch` (definitions.ts; executors/apply-patch.ts with executors/apply-patch-parser.ts) is the patch-shaped mutation owner; the sibling single-file `editor` tool (exact-match replacement with an optional revision guard) is a different contract and is not merged into this row; UNRESOLVED: multi-file atomicity/all-or-nothing semantics are not established by this pass for either side
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts` (EFFECT, 963b691b2d50); `opencode-v2.6.6:packages/core/src/tool/patch-grammar.txt` (CONFIG_DEFAULT, 5aa41b0af797)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/apply-patch.ts` (EFFECT, feacaae4ec3b); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts` (EFFECT, e81ac4d7e096)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.shell` — Shell command execution
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: command output plus a status; a long-running command moves to the background with a notification rather than being killed
+- Common contract dimensions: both expose a model-facing command-execution tool with bounded timeouts and output handling; both route execution through a host approval/guard boundary; this row adds no new safety guarantee
+- Differing contract dimensions: OpenCode: `shell` tool (tool/plugin/shell.ts) with MAX_TIMEOUT_MS 10 minutes for the foreground wait — after that the command moves to the background and the model is notified — `background: true` for an explicit background start, and CODEMODE_MAX_TIMEOUT_MS 2 hours inside Code Mode; an explicit timeout stops the command; a persistent shell cannot be started inside an automation; user interruption before start is reported as `Command interrupted by the user before it started`; ClineMM: `run_commands` (definitions.ts; executors/bash.ts plus run-command-execution-controller.ts, tool-approval.ts in runtime/tools) — structured and string command inputs with an INPUT_ARG_CHAR_LIMIT-derived length bound in the schema; approval authority lives in the host tool-approval path; This row links the existing authority rows and makes no new safety or sandbox guarantee
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/shell.ts` (EFFECT, 73d251978ec4)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/bash.ts` (EFFECT, 03a531dd091f); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts` (EFFECT, 7e0adee51f13); `clinemm-current:sdk/packages/core/src/runtime/tools/tool-approval.ts` (POLICY_DECISION, 1867dd0126de)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.webfetch` — Web fetch
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a size-bounded, timeout-bounded representation of the response (OpenCode converts HTML to markdown) with a classified failure when it cannot be retrieved
+- Common contract dimensions: both expose a model-facing URL fetch tool distinct from a search tool; both bound response size, timeout and redirects rather than returning an unbounded body
+- Differing contract dimensions: OpenCode: `webfetch` tool (tool/plugin/webfetch.ts) — MAX_TIMEOUT_SECONDS 120, MAX_REDIRECTS 10 (`Too many redirects (more than 10)`), MAX_RESPONSE_BYTES tied to MAX_MARKDOWN_BYTES, HTML converted through html-markdown.ts, failure surfaces as `Unable to fetch <url>`; tool/http-body.ts carries the shared body handling; ClineMM: `fetch_web_content` (definitions.ts; executors/web-fetch.ts) is the host fetch implementation; the fetch is host-side in both cases rather than provider-native; STATIC SCOPE ONLY: no URL was fetched and no live availability or content claim is made
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/webfetch.ts` (EFFECT, 74faaab1a91d)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/web-fetch.ts` (EFFECT, f75e0b21c68d)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.websearch` — Web search
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a result list the model receives, with a classified failure for a rate-limited or unavailable search
+- Common contract dimensions: both make a web search route reachable to the model
+- Differing contract dimensions: OpenCode: a first-class host `websearch` tool (tool/plugin/websearch.ts, registered in plugin/internal.ts) with its own provider adapter, HTTP-status classification (e.g. 429 mapped to `Web search rate limited (HTTP 429)`) and a ToolFailure fallback; ClineMM: web_search is a PROVIDER-NATIVE model-tool capability, not a host-registered search tool — sdk/packages/llms/src/providers/builtins.ts declares NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES = [{ name: "web_search" }] and attaches it to specific gateway provider specs; the tool name is then translated for presentation (apps/vscode/src/sdk/message-translator.ts: case "web_search" -> tool webSearch) and listed in a policy set (apps/vscode/src/sdk/sdk-tool-policies.ts). No host-registered websearch tool implementation was located in the declared perimeter; UNRESOLVED: whether the ClineMM provider-native route exposes citation metadata to the model is not established by this pass; no live service or quality claim is made
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/websearch.ts` (EFFECT, 76ba937c1778)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:apps/vscode/src/sdk/message-translator.ts` (CONSUMER, b8ae42f227a0); `clinemm-current:apps/vscode/src/sdk/sdk-tool-policies.ts` (POLICY_DECISION, 9f7da73b04d5)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.browser` — Interactive browser tool
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADAPT**
+- Operator value: a session-scoped browser result; a policy-denied or out-of-workspace request is refused before reading tabs or server files
+- Common contract dimensions: OpenCode ships a browser plugin that registers session-scoped browser tools; no model-facing browser tool was located on the ClineMM side
+- Differing contract dimensions: OpenCode: packages/plugin-browser is a plugin (id opencode.browser, packages/plugin-browser/src/index.ts) that registers tools through ctx.tool (src/tools.ts `BrowserTools.register`, editor.namespace); actions are addressed per session (`connection.target(tool.sessionID, action)`), an element is named by ref or selector, `tabs.list` returns a remote server's file as workspace://<session>/<path>, and a path outside this session's workspace is refused with `outside_workspace`; authorization is checked before reading the session's tabs or the server's files; an experimental browser tunnel gateway (packages/core/src/experimental/browser-tunnel.ts, DEFAULT_TTL 30s, MAX_PENDING_TICKETS 2048) exists alongside it; ClineMM: no model-facing browser interaction tool located in the declared perimeter; the only browser automation found is the developer debug harness (apps/vscode/src/dev/debug-harness, Playwright UI automation used for testing the extension), which is development tooling, not a model-facing tool; Host prerequisites and user authorization: OpenCode's browser tools require an attached browser engine; no live browser action was taken in this comparison
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/plugin-browser/src/index.ts` (REGISTRATION, 3ef7c6b8779e); `opencode-v2.6.6:packages/plugin-browser/src/tools.ts` (EFFECT, d9de4d740ad3)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.question` — User questions
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the operator's answer is correlated back to the asking call; a denied or cancelled question is reported as such
+- Common contract dimensions: both expose a model-facing user-question boundary distinct from ordinary text output; both gate the question behind a host permission/consent check
+- Differing contract dimensions: OpenCode: `question` tool (tool/plugin/question.ts) with schema'd structured input, a permission assertion whose failure surfaces as `Permission denied: question`, and a ToolFailure carrying a state message; the question plugin is registered in plugin/internal.ts; ClineMM: `ask_question` and a separate `submit_and_exit` tool are both defined in definitions.ts (AskQuestionInputSchema, SubmitInputSchema in schemas.ts) — the structured question and the explicit turn-ending submission are two distinct model-facing tools; UNRESOLVED: exact cancellation/timeout and response-correlation semantics on both sides were not traced to a resumed consumer in this pass
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/question.ts` (EFFECT, fc8491a7a0fa)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040); `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/schemas.ts` (CONTRACT, 6b6f4270eb18)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.codemode` — Code-mode execution/catalog
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADAPT**
+- Operator value: the program's result is checked against the tool's Code Mode output schema; an undeclared output or a schema mismatch is a tool error
+- Common contract dimensions: OpenCode ships a source-defined typed/composable tool interface (Code Mode); no Code Mode equivalent was located on the ClineMM side
+- Differing contract dimensions: OpenCode: tool/runtime.ts derives a Code Mode descriptor per tool (`codemodeOverrides` -> description/input/output), and `definition`/`decode`/`settle` take a `codemode` flag so the same tool has a direct and a Code Mode contract; packages/codemode/src/codemode/tool.ts defines the Tool type (execute / idempotent / durable, with `durable` re-run-on-resume and `idempotent` interrupt-on-suspend); codemode-agents.ts registers an output-return tool for agent() children, seen only by those children, and fails an answer that did not call it; the read tool pins `codemode: { pinned: true, idempotent: true }` when flags.current().full_codemode.enabled; ClineMM: no Code Mode facility located in the declared perimeter (sdk/packages at clinemm-current 20a7e051, exit 1); the model calls each registered tool directly (definitions.ts); Comparison is of the interface and semantics only; no multi-tool automation or external-target workflow was run
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/runtime.ts` (EFFECT, 7e3920a80639); `opencode-v2.6.6:packages/codemode/src/codemode/tool.ts` (EFFECT, 0e1b596eb10c); `opencode-v2.6.6:packages/core/src/tool/plugin/codemode-agents.ts` (EFFECT, 9ba52e6cddf5)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `tool.formatters` — Automatic file formatting
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADAPT**
+- Operator value: the file on disk carries the formatter's output; the model's edit result is not replaced and a failing formatter is logged rather than failing the write
+- Common contract dimensions: OpenCode runs configured/builtin formatters as a post-write step over an extension-matched file; no harness-invoked formatter of this shape was located on the ClineMM side
+- Differing contract dimensions: OpenCode: Formatter.Service (packages/core/src/formatter.ts) drives a registered set; config/plugin/formatter.ts resolves config `formatter` entries and installs builtin formatters (formatter/builtins.ts); per-file selection is `formatter.extensions.includes(extension)`; the command replaces `$FILE` with the file path; the formatter runs as the server's own child process; a non-zero exit is logged (`formatter exited unsuccessfully`) and failures do not fail the mutation; enablement is cached per formatter; ClineMM: no harness-invoked post-write formatter registry/service was located in the declared perimeter (sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051, exit 1). Adjacent but DIFFERENT: the VS Code editor's own auto-formatting is reported into the tool response (apps/vscode/src/core/prompts/responses.ts passes autoFormattingEdits and tells the model to treat the final content as authoritative) — host-editor formatting, not a harness-owned configured formatter registry; Presence of a formatter as a development dependency is not auto-format functionality and is deliberately not counted
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/plugin/formatter.ts` (REGISTRATION, 95abb16709f2); `opencode-v2.6.6:packages/core/src/formatter.ts` (EFFECT, a03ac7c1a959); `opencode-v2.6.6:packages/core/src/formatter/builtins.ts` (CONFIG_DEFAULT, c74c5434bb5c)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/core/prompts/responses.ts` (NEGATIVE_SEARCH, fe0857ca8115)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `workspace.worktree` — Git worktree management
@@ -434,6 +662,30 @@ witnesses for consequential claims are CHP-03 work.
   - ClineMM anchors: `clinemm-current:factory/scripts/sdk-artifact-freshness.ts` (POLICY_DECISION, 40c2b5f06e74); `clinemm-current:factory/scripts/run-sdk-qualified-witness.ts` (ENTRYPOINT, a9807a795dbe)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
+## `cm.policy.shadow` — HEP compaction policy observation / shadow
+
+- Comparison: **CLINEMM_ONLY** · Intent: **KEEP**
+- Operator value: observations and receipts are produced; the host observe entry point never adopts the shadow's decision, so the shadow never decides anything in production
+- Common contract dimensions: ClineMM ships a DEFAULT-OFF observational compaction-policy shadow that never decides; no equivalent observational shadow of compaction policy was located on the OpenCode side
+- Differing contract dimensions: ClineMM: apps/vscode/src/sdk/hep-compaction-shadow.ts (ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01) — 'observes the decision seam and NEVER decides anything'; DEFAULT OFF: the runtime is only constructed when the operator armed it, via HEP_COMPACTION_SHADOW_ENV_VAR = CLINEMM_EXPERIMENTAL_HEP_SHADOW which must be exactly '1' (resolveHepCompactionShadowMode); bounded concurrency and queue capacity (DEFAULT_HEP_COMPACTION_SHADOW_LIMITS); a disposition vocabulary and an observation identity bound to a receipt and never re-read at publication time; the feature is registered in the dogfood registry (dogfood-feature-profile.ts id 'hep-compaction-shadow', dogfood-feature-activation.ts HEP_COMPACTION_SHADOW_FEATURE_ID) and is DEFAULT-OFF there; OpenCode: no observational compaction-policy shadow / observe-only enforcement boundary located in the declared perimeter (packages/core/src/session/compaction.ts and compaction-background.ts at v2.6.6, exit 1); CLAIM BOUNDARY (carried from C2): this is observational/shadow versus enforcement separation. The availability of REQUIRED FACTS at a downstream consumer is UNKNOWN and is not promoted by the existence of a formal model; no enforcement claim is made
+- OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/compaction.ts` (NEGATIVE_SEARCH, d9f068fc122b)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts` (EFFECT, 76424291510c); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, fb952694d3ad); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `cm.semantic.navigation` — Editor-backed semantic navigation
+
+- Comparison: **CLINEMM_ONLY** · Intent: **KEEP**
+- Operator value: a bounded, deadline-limited list of semantic locations; a denied/unavailable provider lane is a distinct status, not an empty result
+- Common contract dimensions: ClineMM exposes an editor/LSP-backed semantic navigation tool; no LSP/semantic-navigation tool was located on the OpenCode side
+- Differing contract dimensions: ClineMM: `code_intelligence` (apps/vscode/src/sdk/code-intelligence-tool.ts) runs definition/references/hover through VS Code provider commands (vscode.executeDefinitionProvider / executeReferenceProvider) under CODE_INTELLIGENCE_DEADLINE_MS 5 000, CODE_INTELLIGENCE_MAX_LOCATIONS 50, CODE_INTELLIGENCE_MAX_OUTPUT_BYTES 8 KiB and CODE_INTELLIGENCE_MAX_HOVER_CHARS 2 048; the read decision is allowed/denied/unavailable with a containment branch; it is registered into the runtime by apps/vscode/src/sdk/vscode-runtime-builder.ts (createCodeIntelligenceTool), so it is a HOST tool rather than an SDK-default tool; OpenCode: no LSP client or semantic symbol/definition tool located in the declared perimeter. OpenCode carries an LSP CONFIG schema (packages/schema/src/config/lsp.ts consumed from packages/core/src/config/normalize.ts) and an lsp-event schema, but no model-facing semantic-navigation tool was located in packages/core/src, and no packages/lsp package exists at v2.6.6; Scope honesty: source-qualified absence in the declared perimeter (the packages/core/src tool + config surface); uninspected LSP wiring elsewhere is not claimed absent
+- OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/tool/runtime.ts` (NEGATIVE_SEARCH, 7e3920a80639)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/vscode-runtime-builder.ts` (REGISTRATION, 43381b55bc2a); `clinemm-current:apps/vscode/src/sdk/code-intelligence-tool.ts` (EFFECT, 4c5b2ea074ad)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
 ## `cm.resource.admission` — Resource admission control
 
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
@@ -460,9 +712,9 @@ witnesses for consequential claims are CHP-03 work.
 ## `provider.discovery` — Endpoint model-list discovery
 
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
-- Operator value: the configured provider gains models that were not in the shipped catalogue, with reported metadata; entries the endpoint does not describe stay unknown
-- Common contract dimensions: both let a configured provider publish its model list from the endpoint instead of relying only on a shipped catalogue; both normalize an endpoint payload into model entries and keep unreported fields unknown; both must have at least one model (manual or discovered) before the provider is usable
-- Differing contract dimensions: OpenCode: a configured provider declares discovery (format openai|openrouter|litellm and an optional path under the host of settings.baseURL); plugin/provider/discovery.ts pages the list (maxPages 50) and maps gateway-reported limits, modalities, tools, reasoning, efforts and cost; plugins/provider/litellm.ts owns LiteLLM's /v1/model/info shape; owned gateways (bifrost, kong, litellm, portkey) discover in their own plugins; ClineMM: a provider collection carries modelsSourceUrl; provider-defaults fetches it live (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info) and apps/vscode/src/sdk/model-catalog/shape-adapter.ts normalizes the LiteLLM /model/info shape; local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl
+- Operator value: the configured provider gains selectable models that were not in the shipped catalogue; an omitted capability or limit field is not carried through as unknown - it becomes an inferred default (or a catalogue value) that the model-selection and request path then reads, so an omitted field is a default assumption rather than a detected capability
+- Common contract dimensions: both let a configured provider publish its model list from the endpoint instead of relying only on a shipped catalogue; both keep three layers distinct: the raw endpoint payload (genuinely unreported where the endpoint omits a field), a catalogue/normalization layer that infers or defaults capability fields, and the effective model-selection/request behaviour that reads the defaulted value; both must have at least one model (manual or discovered) before the provider is usable
+- Differing contract dimensions: OpenCode: a configured provider declares discovery (format openai|openrouter|litellm and an optional path under the host of settings.baseURL); plugin/provider/discovery.ts pages the list (maxPages 50) and maps gateway-reported limits, modalities, tools, reasoning, efforts and cost; the effective model editor then applies fallbacks per field - capabilities.tools = item.tools ?? known catalogue value ?? true, applied input modalities = [text, ...reported non-text] else (known catalogue inputs for an openai-compatible package, else [text]), limit/time/status seeded from the known catalogue entry (models.dev) and overridden only by reported context/input/output, reasoning/variants resolved from item.reasoning ?? item.efforts ?? known variants; provider and config overrides can change the outcome, so the effective entry is a composed default rather than a strict reflection of what the endpoint reported; plugins/provider/litellm.ts owns LiteLLM's /v1/model/info shape; owned gateways (bifrost, kong, litellm, portkey) discover in their own plugins; ClineMM: a provider collection carries modelsSourceUrl; provider-defaults fetches it live (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info) and buildModelFromPrivateSource constructs each private-source model with capabilities streaming+tools unconditionally included and images/prompt-cache/reasoning included only when the corresponding source boolean is true (an explicit boolean capability projection, not an unreported-equals-unknown pass); apps/vscode/src/sdk/model-catalog/shape-adapter.ts normalizes the LiteLLM /model/info shape and falls back to openAiModelInfoSafeDefaults (contextWindow 128000, maxTokens -1, supportsImages true, supportsPromptCache false, inputPrice 0, outputPrice 0) for missing prices/limits/support fields and capability/modality projections, so a zero price or a defaulted limit is a placeholder and not a measured or detected fact; local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2); `opencode-v2.6.6:packages/core/src/plugin/provider/litellm.ts` (EFFECT, e23dfe58e275)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
