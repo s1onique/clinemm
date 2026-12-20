@@ -1,0 +1,178 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+validate.chp02.test.ts:
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m GREEN: the baseline unresolved fixture validates[0m [0m[2m[0.48ms[0m[2m][0m
+[0m[1m129 |[0m 		(record [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { contract: [0m[34munknown[0m }).contract = { ...CONTRACT }[0m[2m;[0m
+[0m[1m130 |[0m 		(record [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { comparison: [0m[34mstring[0m }).comparison = [0m[32m"CLINEMM_ONLY"[0m[0m[2m;[0m
+[0m[1m131 |[0m 		(record.harness.opencode [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { evidence: [0m[34mstring[0m }).evidence = [0m[32m"STATIC_PRODUCTION_PATH"[0m[0m[2m;[0m
+[0m[1m132 |[0m 		(record.harness.clinemm [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { evidence: [0m[34mstring[0m }).evidence = [0m[32m"STATIC_PRODUCTION_PATH"[0m[0m[2m;[0m
+[0m[1m133 |[0m 		[0m[35mconst[0m found = codes(input)[0m[2m;[0m
+[0m[1m134 |[0m 		expect(found)[0m[3m[1m.toContain[0m([0m[32m"COMPARISON_TRANSITION"[0m)[0m[2m;[0m
+                      [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"COMPARISON_TRANSITION"[0m
+Received: [31m[][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m134[0m[2m:[33m17[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV1 RED: CLINEMM_ONLY with UNKNOWN sides, structural labels and no negative-search scope is refused[0m [0m[2m[0.17ms[0m[2m][0m
+[0m[1m137 |[0m 
+[0m[1m138 |[0m 	test([0m[32m"PV2 RED: OpenCode side anchor pointing at the ClineMM snapshot is refused"[0m, () => {
+[0m[1m139 |[0m 		[0m[35mconst[0m input = baseInput()[0m[2m;[0m
+[0m[1m140 |[0m 		[0m[35mconst[0m anchor = cap(input).harness.opencode.anchors[[0m[33m0[0m]! [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { snapshot: [0m[34mstring[0m }[0m[2m;[0m
+[0m[1m141 |[0m 		anchor.snapshot = [0m[32m"clinemm"[0m[0m[2m;[0m
+[0m[1m142 |[0m 		expect(codes(input))[0m[3m[1m.toContain[0m([0m[32m"SIDE_IDENTITY"[0m)[0m[2m;[0m
+                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"SIDE_IDENTITY"[0m
+Received: [31m[ "ANCHOR_EXISTS" ][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m142[0m[2m:[33m24[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV2 RED: OpenCode side anchor pointing at the ClineMM snapshot is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[1m144 |[0m 
+[0m[1m145 |[0m 	test([0m[32m"PV2 RED: ClineMM side anchor pointing at the OpenCode snapshot is refused"[0m, () => {
+[0m[1m146 |[0m 		[0m[35mconst[0m input = baseInput()[0m[2m;[0m
+[0m[1m147 |[0m 		[0m[35mconst[0m anchor = cap(input).harness.clinemm.anchors[[0m[33m0[0m]! [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { snapshot: [0m[34mstring[0m }[0m[2m;[0m
+[0m[1m148 |[0m 		anchor.snapshot = [0m[32m"opencode"[0m[0m[2m;[0m
+[0m[1m149 |[0m 		expect(codes(input))[0m[3m[1m.toContain[0m([0m[32m"SIDE_IDENTITY"[0m)[0m[2m;[0m
+                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"SIDE_IDENTITY"[0m
+Received: [31m[ "ANCHOR_EXISTS" ][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m149[0m[2m:[33m24[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV2 RED: ClineMM side anchor pointing at the OpenCode snapshot is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[1m152 |[0m 	test([0m[32m"PV3 RED: a declared gate default with no source-bound observation is refused"[0m, () => {
+[0m[1m153 |[0m 		[0m[35mconst[0m input = baseInput()[0m[2m;[0m
+[0m[1m154 |[0m 		[0m[35mconst[0m record = cap(input) [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { gate: [0m[34munknown[0m }[0m[2m;[0m
+[0m[1m155 |[0m 		record.gate = { flag: [0m[32m"CLINEMM_FEATURE_X"[0m, defaultAtPin: [0m[32m"ON"[0m, side: [0m[32m"clinemm"[0m, profile: [0m[32m"dogfood"[0m, pin: COMMIT }[0m[2m;[0m
+[0m[1m156 |[0m 		(input [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { gateObservations?: [0m[34munknown[0m }).gateObservations = [0m[33mundefined[0m[0m[2m;[0m
+[0m[1m157 |[0m 		expect(codes(input))[0m[3m[1m.toContain[0m([0m[32m"GATE_DEFAULT"[0m)[0m[2m;[0m
+                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"GATE_DEFAULT"[0m
+Received: [31m[][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m157[0m[2m:[33m24[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV3 RED: a declared gate default with no source-bound observation is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[1m159 |[0m 
+[0m[1m160 |[0m 	test([0m[32m"PV4 RED: catalogue omitting a required repository identity fails closed"[0m, () => {
+[0m[1m161 |[0m 		[0m[35mconst[0m input = baseInput()[0m[2m;[0m
+[0m[1m162 |[0m 		[0m[35mconst[0m repos = input.catalogue.repositories [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m Record[0m<[0m[0m[34mstring[0m, [0m[34munknown[0m>[0m[2m;[0m
+[0m[1m163 |[0m 		[0m[31mdelete[0m repos.opencode[0m[2m;[0m
+[0m[1m164 |[0m 		expect(codes(input))[0m[3m[1m.toContain[0m([0m[32m"IDENTITY"[0m)[0m[2m;[0m
+                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"IDENTITY"[0m
+Received: [31m[][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m164[0m[2m:[33m24[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV4 RED: catalogue omitting a required repository identity fails closed[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[1m178 |[0m 		(record.harness.clinemm [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { evidence: [0m[34mstring[0m }).evidence = [0m[32m"STATIC_PRODUCTION_PATH"[0m[0m[2m;[0m
+[0m[1m179 |[0m 		(record.harness.clinemm [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { anchors: [0m[34munknown[0m[] }).anchors = [
+[0m[1m180 |[0m 			{ snapshot: [0m[32m"clinemm"[0m, path: [0m[32m"apps/cli/src/index.ts"[0m, objectType: [0m[32m"blob"[0m, objectId: OID_B, kind: [0m[32m"REGISTRATION"[0m },
+[0m[1m181 |[0m 		][0m[2m;[0m
+[0m[1m182 |[0m 		[0m[35mconst[0m result = validate(input)[0m[2m;[0m
+[0m[1m183 |[0m 		expect(result.failures)[0m[3m[1m.toEqual[0m([])[0m[2m;[0m
+                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoEqual[2m([0m[32mexpected[0m[2m)[0m
+
+[32m- [0m[32m[][0m
+[31m+ [0m[31m[[0m
+[31m+ [0m[31m  {[0m
+[31m+ [0m[31m    "code": "NO_UNQUALIFIED_ABSENCE",[0m
+[31m+ [0m[31m    "message": "surface.cli/opencode: REACHABLE_DEFAULT without negativeSearchScope",[0m
+[31m+ [0m[31m  },[0m
+[31m+ [0m[31m  {[0m
+[31m+ [0m[31m    "code": "NO_UNQUALIFIED_ABSENCE",[0m
+[31m+ [0m[31m    "message": "surface.cli/clinemm: REACHABLE_DEFAULT without negativeSearchScope",[0m
+[31m+ [0m[31m  },[0m
+[31m+ [0m[31m][0m
+
+[32m- Expected  - 1[0m
+[31m+ Received  + 10[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m183[0m[2m:[33m27[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m POS1 GREEN: a legitimate two-sided EQUIVALENT comparison is accepted[0m [0m[2m[0.18ms[0m[2m][0m
+[0m[1m200 |[0m 			[0m[32m"searched packages/, sdks/, services/, specs/ at the pinned release tree for the mechanism and its aliases; none present"[0m[0m[2m;[0m
+[0m[1m201 |[0m 		(record.harness.opencode [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { anchors: [0m[34munknown[0m[] }).anchors = [
+[0m[1m202 |[0m 			{ snapshot: [0m[32m"opencode"[0m, path: [0m[32m"packages/cli/src/index.ts"[0m, objectType: [0m[32m"blob"[0m, objectId: OID_A, kind: [0m[32m"NEGATIVE_SEARCH"[0m },
+[0m[1m203 |[0m 		][0m[2m;[0m
+[0m[1m204 |[0m 		[0m[35mconst[0m result = validate(input)[0m[2m;[0m
+[0m[1m205 |[0m 		expect(result.failures)[0m[3m[1m.toEqual[0m([])[0m[2m;[0m
+                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoEqual[2m([0m[32mexpected[0m[2m)[0m
+
+[32m- [0m[32m[][0m
+[31m+ [0m[31m[[0m
+[31m+ [0m[31m  {[0m
+[31m+ [0m[31m    "code": "NO_UNQUALIFIED_ABSENCE",[0m
+[31m+ [0m[31m    "message": "surface.cli/clinemm: REACHABLE_DEFAULT without negativeSearchScope",[0m
+[31m+ [0m[31m  },[0m
+[31m+ [0m[31m][0m
+
+[32m- Expected  - 1[0m
+[31m+ Received  + 6[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m205[0m[2m:[33m27[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m POS2 GREEN: known presence one side + bounded negative search other is accepted[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[1m219 |[0m 		}[0m[2m;[0m
+[0m[1m220 |[0m 		(input [0m[34mas[0m [0m[34munknown[0m [0m[34mas[0m { gateObservations?: [0m[34munknown[0m }).gateObservations = {
+[0m[1m221 |[0m 			CLINEMM_FEATURE_X: { [0m[35mdefault[0m: [0m[32m"ON"[0m, side: [0m[32m"clinemm"[0m, profile: [0m[32m"dogfood"[0m, pin: COMMIT },
+[0m[1m222 |[0m 		}[0m[2m;[0m
+[0m[1m223 |[0m 		[0m[35mconst[0m result = validate(input)[0m[2m;[0m
+[0m[1m224 |[0m 		expect(result.failures)[0m[3m[1m.toEqual[0m([])[0m[2m;[0m
+                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoEqual[2m([0m[32mexpected[0m[2m)[0m
+
+[32m- [0m[32m[][0m
+[31m+ [0m[31m[[0m
+[31m+ [0m[31m  {[0m
+[31m+ [0m[31m    "code": "GATE_DEFAULT",[0m
+[31m+ [0m[31m    "message": "surface.cli: gate CLINEMM_FEATURE_X declared ON but observed [object Object]",[0m
+[31m+ [0m[31m  },[0m
+[31m+ [0m[31m][0m
+
+[32m- Expected  - 1[0m
+[31m+ Received  + 6[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m224[0m[2m:[33m27[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m POS3 GREEN: a declared gate with a matching side/profile/pin-bound observation is accepted[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m POS4 GREEN: an honest unresolved candidate with an unmapped side is accepted[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[1m239 |[0m 	test([0m[32m"JSON path: loadRepositoryDocuments surfaces a missing repository identity"[0m, () => {
+[0m[1m240 |[0m 		[0m[35mconst[0m root = mkdtempSync(join(tmpdir(), [0m[32m"chp02-json-"[0m))[0m[2m;[0m
+[0m[1m241 |[0m 		[0m[35mtry[0m {
+[0m[1m242 |[0m 			writeJsonFixture(root, { omitRepo: [0m[32m"opencode"[0m })[0m[2m;[0m
+[0m[1m243 |[0m 			[0m[35mconst[0m input = loadRepositoryDocuments(root)[0m[2m;[0m
+[0m[1m244 |[0m 			expect(validate(input).failures[0m[3m[1m.map[0m((f) => f.code))[0m[3m[1m.toContain[0m([0m[32m"IDENTITY"[0m)[0m[2m;[0m
+                                                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"IDENTITY"[0m
+Received: [31m[][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m244[0m[2m:[33m56[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces a missing repository identity[0m [0m[2m[4.84ms[0m[2m][0m
+[0m[1m250 |[0m 	test([0m[32m"JSON path: loadRepositoryDocuments surfaces an unobserved declared gate"[0m, () => {
+[0m[1m251 |[0m 		[0m[35mconst[0m root = mkdtempSync(join(tmpdir(), [0m[32m"chp02-json-"[0m))[0m[2m;[0m
+[0m[1m252 |[0m 		[0m[35mtry[0m {
+[0m[1m253 |[0m 			writeJsonFixture(root, { gate: [0m[33mtrue[0m })[0m[2m;[0m
+[0m[1m254 |[0m 			[0m[35mconst[0m input = loadRepositoryDocuments(root)[0m[2m;[0m
+[0m[1m255 |[0m 			expect(validate(input).failures[0m[3m[1m.map[0m((f) => f.code))[0m[3m[1m.toContain[0m([0m[32m"GATE_DEFAULT"[0m)[0m[2m;[0m
+                                                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoContain[2m([0m[32mexpected[0m[2m)[0m
+
+Expected to contain: [32m"GATE_DEFAULT"[0m
+Received: [31m[][0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp02-red/[0m[36mvalidate.chp02.test.ts[0m[2m:[0m[33m255[0m[2m:[33m56[0m[2m)[0m
+[0m[31m✗[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces an unobserved declared gate[0m [0m[2m[3.10ms[0m[2m][0m
+
+[0m[32m 2 pass[0m
+[0m[31m 10 fail[0m
+ 14 expect() calls
+Ran 12 tests across 1 file. [0m[2m[[1m80.00ms[0m[2m][0m

@@ -3492,57 +3492,86 @@
 			"domain": "Authority",
 			"label": "Allow/ask/deny tool permissions",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an agent tool invocation (or the operator who approves it)",
+				"precondition": "an agent attempts a governed tool invocation under a host permission policy",
+				"action": "the host evaluates the invocation against permission rules and returns allow, ask or deny",
+				"observableResult": "the governed tool call proceeds, prompts the operator for approval, or is refused",
+				"failureAuthority": "the host permission policy: deny is authoritative; ask requires an operator reply or an unattended ruleset; model hints never downgrade host authority",
+				"commonDimensions": [
+					"host-owned permission decision gates a tool invocation before it executes",
+					"allow/ask/deny outcome classes with deny authoritative",
+					"rules are evaluated server-side by the harness, not by the model"
+				],
+				"differingDimensions": [
+					"OpenCode: declarative composable Ruleset of {action, resource, effect} with wildcard matching, a managed-policy overlay and a separate Unattended ruleset for work nobody is present to answer",
+					"ClineMM: an adapter (AutoApprovalSettings -> CommandHostAuthorization) forcing governed tools to requestToolApproval and routing command tools through the host evaluateCommandPolicy; the model requires_approval hint is advisory and may only escalate"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/permissions.mdx",
+							"path": "packages/core/src/v1/config/permission.ts",
 							"objectType": "blob",
-							"objectId": "69f652cfa30761a5dee64441248d70b855ea49d9",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "fe761a54b0401b4eba77db0ed8fec4dfae17269c",
+							"kind": "CONFIG_DEFAULT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/permission.ts",
 							"objectType": "blob",
 							"objectId": "97925518efec398397d221ca31d3616d1620fdc5",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/permission/policy.ts",
+							"objectType": "blob",
+							"objectId": "5f837d2bcf22815061cb85b21c4f5d24f7b9e1f4",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "clinemm",
 							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
 							"objectType": "blob",
 							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
-							"kind": "STRUCTURAL"
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm",
+							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
+							"objectType": "blob",
+							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02_REVIEWED_PARTIAL_OVERLAP",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
-				"origin": "opencode-first"
+				"origin": "opencode-first",
+				"next_action": "CHP-03: executable witness for rule-evaluation parity/divergence (unattended ruleset, managed-policy overlay, requires_approval escalation)."
 			}
 		},
 		{

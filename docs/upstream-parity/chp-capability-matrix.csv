@@ -61,7 +61,7 @@ id,domain,label,origin,comparison,intent,opencode_availability,opencode_evidence
 "session.history","Lifecycle","History/fork/transfer","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","1","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"
 "session.automation","Lifecycle","Scheduled/workflow automation","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","1","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"
 "session.remote","Lifecycle","Remote server access","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","2","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"
-"policy.permissions","Authority","Allow/ask/deny tool permissions","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","2","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"
+"policy.permissions","Authority","Allow/ask/deny tool permissions","OPENCODE_FIRST","PARTIAL_OVERLAP","KEEP","REACHABLE_DEFAULT","STATIC_PRODUCTION_PATH","3","REACHABLE_DEFAULT","STATIC_PRODUCTION_PATH","2","YES","","CHP02_REVIEWED_PARTIAL_OVERLAP"
 "policy.managed","Authority","Centrally managed configuration/policy","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","2","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"
 "policy.provider","Authority","Provider allow/deny policies","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","2","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"
 "policy.directory","Authority","Directory-scoped access controls","OPENCODE_FIRST","UNQUALIFIED","UNREVIEWED","UNKNOWN","STRUCTURAL","2","UNKNOWN","STRUCTURAL","1","NO","","UNREVIEWED"

@@ -81,16 +81,62 @@ const QUALIFYING_EVIDENCE = new Set<string>([
 	"FORMAL_CORRESPONDENCE",
 ]);
 
-/** States that assert absence and therefore need a declared search scope. */
-const ABSENCE_STATES = new Set<string>([
+/**
+ * States that assert non-presence / unreachability and therefore need a
+ * declared bounded search scope and evidence. Presence states (REACHABLE_*)
+ * are deliberately NOT here: they need positive activation evidence instead.
+ */
+const NEGATIVE_SEARCH_REQUIRED_STATES = new Set<string>([
 	"ABSENT_WITHIN_DECLARED_SCOPE",
 	"CODE_PRESENT_UNREACHABLE",
 	"REMOVED",
-	"REACHABLE_GATED",
-	"REACHABLE_DEFAULT",
 ]);
 
+/** States that assert positive presence and need activation evidence. */
+const POSITIVE_PRESENCE_STATES = new Set<string>(["REACHABLE_GATED", "REACHABLE_DEFAULT"]);
+
+/** Source-anchor roles that evidence a real production implementation seam. */
+const IMPLEMENTATION_ROLES = new Set<string>([
+	"REGISTRATION",
+	"CONSUMER",
+	"POLICY_DECISION",
+	"EFFECT",
+	"STATE_PERSISTENCE",
+	"CONFIG_DEFAULT",
+	"ACTIVATION",
+	"ENTRYPOINT",
+]);
+
+/** Source-anchor roles that evidence positive activation/presence. */
+const ACTIVATION_ROLES = new Set<string>(["REGISTRATION", "CONFIG_DEFAULT", "ACTIVATION", "ENTRYPOINT"]);
+
 const OID = /^[0-9a-f]{40}$/;
+
+const isImplementationAnchor = (a: Anchor): boolean => a.objectType === "blob" && IMPLEMENTATION_ROLES.has(a.kind);
+const isActivationAnchor = (a: Anchor): boolean => a.objectType === "blob" && ACTIVATION_ROLES.has(a.kind);
+
+function repoShortKeyForFullName(full: string, repos: InventoryDocument["repositories"]): string | null {
+	for (const [short, info] of Object.entries(repos)) {
+		if (info.repository && info.repository === full) return short;
+		if (full === short || full.endsWith("/" + short)) return short;
+	}
+	return null;
+}
+
+/** Resolve which repository a snapshot key belongs to. */
+function snapshotRepository(
+	snapshot: { key: string; repository?: string },
+	repos: InventoryDocument["repositories"],
+): string | null {
+	if (snapshot.repository) {
+		const k = repoShortKeyForFullName(snapshot.repository, repos);
+		if (k) return k;
+	}
+	for (const short of Object.keys(repos)) {
+		if (snapshot.key === short || snapshot.key.startsWith(short + "-")) return short;
+	}
+	return null;
+}
 
 export interface ValidationFailure {
 	readonly code: string;
@@ -140,10 +186,19 @@ export interface CapabilityRecord {
 		readonly action: string;
 		readonly observableResult: string;
 		readonly failureAuthority: string;
+		readonly commonDimensions?: readonly string[];
+		readonly differingDimensions?: readonly string[];
+		readonly notComparableReason?: string;
 	};
 	readonly surfaces: readonly string[];
 	readonly legacyStatus: string;
-	readonly gate: null | { readonly flag: string; readonly defaultAtPin: string };
+	readonly gate: null | {
+		readonly flag: string;
+		readonly defaultAtPin: string;
+		readonly side?: string;
+		readonly profile?: string;
+		readonly pin?: string;
+	};
 	readonly harness: { readonly opencode: HarnessState; readonly clinemm: HarnessState };
 	readonly comparison: string;
 	readonly intent: string;
@@ -162,9 +217,10 @@ export interface CatalogueDocument {
 
 export interface InventoryDocument {
 	readonly schema_version: number;
-	readonly repositories: Record<string, { commit: string; tree: string; accounting: string }>;
+	readonly repositories: Record<string, { commit: string; tree: string; accounting: string; repository?: string }>;
 	readonly snapshots: ReadonlyArray<{
 		readonly key: string;
+		readonly repository?: string;
 		readonly commit: string;
 		readonly tree: string;
 		readonly leafCount: number;
@@ -187,14 +243,22 @@ export interface CoverageDocument {
 	readonly rows: readonly CoverageRow[];
 }
 
+export interface GateObservation {
+	readonly default: string;
+	readonly side?: string;
+	readonly profile?: string;
+	readonly pin?: string;
+	readonly source?: string;
+}
+
 export interface ValidationInput {
 	readonly inventory: InventoryDocument;
 	readonly catalogue: CatalogueDocument;
 	readonly coverage: CoverageDocument;
 	/** snapshot key -> classified leaves, in pinned-tree order. */
 	readonly leaves: Record<string, readonly LeafIndexEntry[]>;
-	/** flag name -> observed default at the pinned tree. */
-	readonly gateObservations?: Record<string, string>;
+	/** flag name -> observed default, optionally bound to side/profile/pin. */
+	readonly gateObservations?: Record<string, string | GateObservation>;
 	/** snapshot key -> path -> blob text, only where locally resolvable. */
 	readonly blobText?: Record<string, Record<string, string>>;
 	/** snapshot key -> directory entries (tree anchors resolve here). */
@@ -212,12 +276,19 @@ export function validate(input: ValidationInput): ValidationResult {
 	for (const [repo, snap] of Object.entries(inventory.repositories)) {
 		if (!OID.test(snap.commit) || !OID.test(snap.tree)) fail("IDENTITY", `bad object id for repository ${repo}`);
 		const other = catalogue.repositories[repo];
-		if (other && (other.commit !== snap.commit || other.tree !== snap.tree)) {
+		if (!other) {
+			fail("IDENTITY", `catalogue omits required repository identity ${repo}`);
+			continue;
+		}
+		if (other.commit !== snap.commit || other.tree !== snap.tree) {
 			fail("IDENTITY", `catalogue/inventory identity mismatch for ${repo}`);
 		}
 	}
 	for (const snapshot of inventory.snapshots) {
 		if (!OID.test(snapshot.commit) || !OID.test(snapshot.tree)) fail("IDENTITY", `bad snapshot id ${snapshot.key}`);
+		if (snapshotRepository(snapshot, inventory.repositories) === null) {
+			fail("IDENTITY", `snapshot ${snapshot.key} does not reconcile to a declared repository`);
+		}
 	}
 
 	// --- leaf accounting ------------------------------------------------
@@ -277,8 +348,17 @@ export function validate(input: ValidationInput): ValidationResult {
 		if (!(INTENT_STATES as readonly string[]).includes(cap.intent)) {
 			fail("STATE_ENUM", `${cap.id}: bad intent ${cap.intent}`);
 		}
-		const sides = [cap.harness.opencode, cap.harness.clinemm];
-		for (const state of sides) {
+		const namedSides = [
+			["opencode", cap.harness.opencode],
+			["clinemm", cap.harness.clinemm],
+		] as const;
+		const decisive =
+			cap.comparison !== "UNQUALIFIED" ||
+			POSITIVE_PRESENCE_STATES.has(cap.harness.opencode.availability) ||
+			POSITIVE_PRESENCE_STATES.has(cap.harness.clinemm.availability) ||
+			NEGATIVE_SEARCH_REQUIRED_STATES.has(cap.harness.opencode.availability) ||
+			NEGATIVE_SEARCH_REQUIRED_STATES.has(cap.harness.clinemm.availability);
+		for (const [sideName, state] of namedSides) {
 			if (!(AVAILABILITY_STATES as readonly string[]).includes(state.availability)) {
 				fail("STATE_ENUM", `${cap.id}: bad availability ${state.availability}`);
 			}
@@ -291,6 +371,23 @@ export function validate(input: ValidationInput): ValidationResult {
 				fail("STATE_ENUM", `${cap.id}: null evidence with ${state.anchors.length} anchors`);
 			}
 			for (const anchor of state.anchors) {
+				const snapMeta = inventory.snapshots.find((s) => s.key === anchor.snapshot);
+				if (!snapMeta) {
+					fail("ANCHOR_EXISTS", `${cap.id}: unknown snapshot ${anchor.snapshot}`);
+					continue;
+				}
+				const snapRepo = snapshotRepository(snapMeta, inventory.repositories);
+				if (snapRepo !== sideName) {
+					fail("SIDE_IDENTITY", `${cap.id}: ${sideName} anchor ${anchor.path} refers to snapshot ${anchor.snapshot} (repository ${snapRepo ?? "UNKNOWN"})`);
+				}
+				if (decisive) {
+					const pinned = catalogue.repositories[sideName];
+					if (!pinned) {
+						fail("SIDE_IDENTITY", `${cap.id}: no pinned identity for side ${sideName}`);
+					} else if (snapMeta.commit !== pinned.commit || snapMeta.tree !== pinned.tree) {
+						fail("SIDE_IDENTITY", `${cap.id}: ${sideName} anchor snapshot ${anchor.snapshot} is not the pinned identity (stable/dev misattribution)`);
+					}
+				}
 				const rows = leaves[anchor.snapshot];
 				if (!rows) {
 					fail("ANCHOR_EXISTS", `${cap.id}: unknown snapshot ${anchor.snapshot}`);
@@ -347,17 +444,45 @@ export function validate(input: ValidationInput): ValidationResult {
 			}
 		}
 
-		// Absence assertions require a declared search scope and real evidence.
-		for (const [sideName, state] of [
-			["opencode", cap.harness.opencode],
-			["clinemm", cap.harness.clinemm],
-		] as const) {
-			if (ABSENCE_STATES.has(state.availability)) {
+		// Availability semantics: absence/unreachability needs a bounded search;
+		// presence needs positive activation evidence (not a negative-search
+		// scope); a qualifying evidence label must rest on a real anchor role.
+		for (const [sideName, state] of namedSides) {
+			if (NEGATIVE_SEARCH_REQUIRED_STATES.has(state.availability)) {
 				if (!state.negativeSearchScope || state.negativeSearchScope.trim().length === 0) {
 					fail("NO_UNQUALIFIED_ABSENCE", `${cap.id}/${sideName}: ${state.availability} without negativeSearchScope`);
 				}
 				if (!QUALIFYING_EVIDENCE.has(state.evidence)) {
 					fail("NO_UNQUALIFIED_ABSENCE", `${cap.id}/${sideName}: ${state.availability} on ${state.evidence}`);
+				}
+			}
+			if (POSITIVE_PRESENCE_STATES.has(state.availability)) {
+				if (!state.anchors.some(isActivationAnchor)) {
+					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: ${state.availability} without a positive activation anchor`);
+				}
+				if (!["STATIC_PRODUCTION_PATH", "TEST_EXECUTED", "REAL_PRODUCTION_SEAM", "LIVE"].includes(state.evidence ?? "")) {
+					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: ${state.availability} on evidence ${state.evidence}`);
+				}
+			}
+			const absenceLike = NEGATIVE_SEARCH_REQUIRED_STATES.has(state.availability);
+			if (state.evidence === "STATIC_PRODUCTION_PATH" && !absenceLike) {
+				if (!state.anchors.some(isImplementationAnchor)) {
+					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: STATIC_PRODUCTION_PATH without an implementation anchor`);
+				}
+			}
+			if (
+				state.evidence === "TEST_EXECUTED" ||
+				state.evidence === "REAL_PRODUCTION_SEAM" ||
+				state.evidence === "LIVE" ||
+				state.evidence === "FORMAL_CORRESPONDENCE"
+			) {
+				if (!state.anchors.some((a) => a.kind === "RECEIPT")) {
+					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: ${state.evidence} without a RECEIPT anchor`);
+				}
+			}
+			if (state.evidence === "FORMAL_MODEL") {
+				if (!state.anchors.some((a) => a.kind === "FORMAL_MODEL")) {
+					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: FORMAL_MODEL without a formal-model anchor`);
 				}
 			}
 		}
@@ -381,13 +506,80 @@ export function validate(input: ValidationInput): ValidationResult {
 			if ((cap.comparison === "CLINEMM_ONLY" || cap.comparison === "OPENCODE_ONLY") && !cap.contract) {
 				fail("PROMOTION_GUARD", `${cap.id}: ${cap.comparison} needs a declared negative-search scope`);
 			}
+
+			const oc = cap.harness.opencode;
+			const cl = cap.harness.clinemm;
+			const bothImpl = oc.anchors.some(isImplementationAnchor) && cl.anchors.some(isImplementationAnchor);
+			if (["EQUIVALENT", "CLINEMM_STRONGER", "OPENCODE_STRONGER"].includes(cap.comparison)) {
+				if (!POSITIVE_PRESENCE_STATES.has(oc.availability) || !POSITIVE_PRESENCE_STATES.has(cl.availability)) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires compatible positive availability on both sides`);
+				}
+				if (!bothImpl) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires bilateral implementation anchors`);
+				}
+				if (!cap.contract || !cap.contract.action?.trim() || !cap.contract.observableResult?.trim()) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires a shared testable contract`);
+				}
+			}
+			if (["PARTIAL_OVERLAP", "DIFFERENT_SEMANTICS"].includes(cap.comparison)) {
+				const c = cap.contract;
+				const hasCommon = !!c && Array.isArray(c.commonDimensions) && c.commonDimensions.length > 0;
+				const hasDiffering = !!c && Array.isArray(c.differingDimensions) && c.differingDimensions.length > 0;
+				if (!hasCommon || !hasDiffering) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires explicit common and differing contract dimensions`);
+				}
+				if (!bothImpl) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires bilateral implementation anchors`);
+				}
+				if (oc.availability === "UNKNOWN" || cl.availability === "UNKNOWN") {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} cannot rest on an UNKNOWN side`);
+				}
+			}
+			if (cap.comparison === "CLINEMM_ONLY" || cap.comparison === "OPENCODE_ONLY") {
+				const named = cap.comparison === "CLINEMM_ONLY" ? cl : oc;
+				const other = cap.comparison === "CLINEMM_ONLY" ? oc : cl;
+				const otherName = cap.comparison === "CLINEMM_ONLY" ? "opencode" : "clinemm";
+				if (!POSITIVE_PRESENCE_STATES.has(named.availability)) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires positive presence evidence on the named side`);
+				}
+				if (!named.anchors.some(isImplementationAnchor)) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires an implementation anchor on the named side`);
+				}
+				if (other.availability !== "ABSENT_WITHIN_DECLARED_SCOPE") {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires ABSENT_WITHIN_DECLARED_SCOPE on ${otherName} (UNKNOWN is never ABSENT)`);
+				}
+				if (!other.negativeSearchScope || other.negativeSearchScope.trim().length === 0) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: ${cap.comparison} requires a bound negative-search witness on ${otherName}`);
+				}
+			}
+			if (cap.comparison === "NOT_COMPARABLE") {
+				if (!cap.contract || !cap.contract.notComparableReason?.trim()) {
+					fail("COMPARISON_TRANSITION", `${cap.id}: NOT_COMPARABLE requires a defined reason/subject boundary`);
+				}
+			}
 		}
 
-		// A declared feature-gate default must match the observation at the pin.
-		if (cap.gate && gateObservations) {
-			const observed = gateObservations[cap.gate.flag];
-			if (observed !== undefined && observed !== cap.gate.defaultAtPin) {
-				fail("GATE_DEFAULT", `${cap.id}: gate ${cap.gate.flag} declared ${cap.gate.defaultAtPin} but observed ${observed}`);
+		// A declared feature-gate default is side-, profile- and pin-specific and
+		// fails closed without a matching, source-bound observation (PV3).
+		if (cap.gate) {
+			const g = cap.gate;
+			if (!g.side || !g.profile || !g.pin) {
+				fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} must bind side, profile and pin`);
+			}
+			const raw = gateObservations?.[g.flag];
+			if (raw === undefined) {
+				fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} declared ${g.defaultAtPin} but no source-bound observation exists`);
+			} else if (typeof raw === "string") {
+				if (raw !== g.defaultAtPin) {
+					fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} declared ${g.defaultAtPin} but observed ${raw}`);
+				}
+			} else {
+				if (raw.default !== g.defaultAtPin) {
+					fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} declared ${g.defaultAtPin} but observed ${raw.default}`);
+				}
+				if (raw.side && g.side && raw.side !== g.side) fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} observation side ${raw.side} != ${g.side}`);
+				if (raw.profile && g.profile && raw.profile !== g.profile) fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} observation profile ${raw.profile} != ${g.profile}`);
+				if (raw.pin && g.pin && raw.pin !== g.pin) fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} observation pin ${raw.pin} != ${g.pin}`);
 			}
 		}
 	}

@@ -116,7 +116,21 @@
 								"precondition": { "type": "string" },
 								"action": { "type": "string" },
 								"observableResult": { "type": "string" },
-								"failureAuthority": { "type": "string" }
+								"failureAuthority": { "type": "string" },
+								"commonDimensions": {
+									"type": "array",
+									"items": { "type": "string" },
+									"description": "CHP-02: explicit shared contract dimensions for PARTIAL_OVERLAP / DIFFERENT_SEMANTICS."
+								},
+								"differingDimensions": {
+									"type": "array",
+									"items": { "type": "string" },
+									"description": "CHP-02: explicit differing contract dimensions for PARTIAL_OVERLAP / DIFFERENT_SEMANTICS."
+								},
+								"notComparableReason": {
+									"type": "string",
+									"description": "CHP-02: defined reason/subject boundary for NOT_COMPARABLE."
+								}
 							}
 						}
 					]
@@ -129,10 +143,13 @@
 						{
 							"type": "object",
 							"additionalProperties": false,
-							"required": ["flag", "defaultAtPin"],
+							"required": ["flag", "defaultAtPin", "side", "profile", "pin"],
 							"properties": {
 								"flag": { "type": "string" },
-								"defaultAtPin": { "enum": ["ON", "OFF", "UNKNOWN"] }
+								"defaultAtPin": { "enum": ["ON", "OFF", "UNKNOWN"] },
+								"side": { "enum": ["opencode", "clinemm"] },
+								"profile": { "type": "string" },
+								"pin": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
 							}
 						}
 					]

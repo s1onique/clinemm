@@ -80,7 +80,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `session.history` | Lifecycle | History/fork/transfer | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `session.automation` | Lifecycle | Scheduled/workflow automation | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `session.remote` | Lifecycle | Remote server access | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `policy.permissions` | Authority | Allow/ask/deny tool permissions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.permissions` | Authority | Allow/ask/deny tool permissions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `policy.managed` | Authority | Centrally managed configuration/policy | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `policy.provider` | Authority | Provider allow/deny policies | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `policy.directory` | Authority | Directory-scoped access controls | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
@@ -551,10 +551,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `policy.permissions`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/permissions.mdx (blob 69f652cfa307, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/permission.ts (blob 97925518efec, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/sdk-tool-policies.ts (blob 9f7da73b04d5, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/v1/config/permission.ts (blob fe761a54b040, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/permission.ts (blob 97925518efec, POLICY_DECISION); opencode-v2.6.6:packages/core/src/permission/policy.ts (blob 5f837d2bcf22, POLICY_DECISION)
+- ClineMM: clinemm:apps/vscode/src/sdk/sdk-tool-policies.ts (blob 9f7da73b04d5, REGISTRATION); clinemm:apps/vscode/src/sdk/editor-path-authority.ts (blob c4655719aa27, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02_REVIEWED_PARTIAL_OVERLAP
 
 ### `policy.managed`
 
