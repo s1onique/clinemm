@@ -25,9 +25,10 @@
  * An absent origin stays absent: the classification is `unknown`.
  */
 import { classifyRetainedAbortOriginForSession, getSdkAbortCauseSnapshots, type TurnAbortOriginClass } from "@cline/core"
-import type { AppliedStopEvidence, PauseCauseResolution, PauseReasonDetail } from "@shared/pause-reason"
+import type { AppliedTerminalOutcomeEvidence, PauseCauseResolution, PauseReasonDetail } from "@shared/pause-reason"
 import {
-	classifyPauseCauseFromAppliedStop,
+	APPLIED_STOP_TERMINAL_OUTCOME,
+	classifyPauseCauseFromAppliedTerminalOutcome,
 	classifyPauseCauseFromWriter,
 	RUNTIME_INTERRUPTION_WRITER,
 } from "@shared/pause-reason"
@@ -84,71 +85,114 @@ type RetainedSnapshot = ReturnType<typeof getSdkAbortCauseSnapshots>[number]
  * A pure READ. It selects by the snapshot's OWN `identity.sessionId`, so a
  * foreign session's snapshot is never consulted, and it never fabricates.
  */
-function latestSnapshotForSession(sessionId: string): RetainedSnapshot | undefined {
-	const snapshots = getSdkAbortCauseSnapshots()
-	for (let index = snapshots.length - 1; index >= 0; index--) {
-		if (snapshots[index]?.identity.sessionId === sessionId) {
-			return snapshots[index]
+function uniqueSnapshotForOccurrence(
+	sessionId: string | undefined,
+	expectedOccurrence: string | undefined,
+): RetainedSnapshot | undefined {
+	// ACT-CLINEMM-OPD-01-C2 — NO LATEST-FOR-SESSION LOOKUP.
+	//
+	// A session is not an execution occurrence. The expected interruption
+	// occurrence is supplied INDEPENDENTLY by the accepted transition, and the
+	// retained evidence is admitted ONLY when exactly ONE snapshot carries
+	// that session AND that occurrence as its OWN identity. Zero matches and
+	// ambiguous matches both fail closed.
+	if (sessionId === undefined || expectedOccurrence === undefined || expectedOccurrence.length === 0) {
+		return undefined
+	}
+	let match: RetainedSnapshot | undefined
+	for (const snapshot of getSdkAbortCauseSnapshots()) {
+		if (snapshot.identity.sessionId !== sessionId) {
+			continue
+		}
+		if (snapshot.identity.runId !== expectedOccurrence) {
+			continue
+		}
+		if (match !== undefined) {
+			// Two retained candidates claim the SAME occurrence: the
+			// application is ambiguous and therefore establishes nothing.
+			return undefined
+		}
+		match = snapshot
+	}
+	return match
+}
+
+/**
+ * ACT-CLINEMM-OPD-01-C2 — read the APPLIED TERMINAL OUTCOME of ONE retained
+ * interruption.
+ *
+ * THE AUTHORITY IS THE TERMINAL APPLICATION, NOT THE REQUEST.
+ *
+ * The `run_terminated` record is the boundary at which the runtime COMMITS the
+ * disposition. It carries the application fact itself
+ * (`stagnationTerminalOutcome`: `requested` | `applied` | `not_applied`) and
+ * the stop reason the terminal boundary recorded. A `run_abort_requested`
+ * record is a REQUEST: it establishes nothing about application, so it is
+ * NEVER the source of the cause.
+ *
+ * A generic abnormal termination (`status: "failed"`) is NOT the application
+ * of a stop.
+ *
+ * The bounded accounting scalars are read from the SINGLE most-recent request
+ * record ONLY when the terminal record itself establishes the application and
+ * carries the runtime's evaluation join identity — the runtime's own unique
+ * request-to-application relation.
+ */
+function readAppliedTerminalOutcome(snapshot: RetainedSnapshot): AppliedTerminalOutcomeEvidence | undefined {
+	let terminal: Record<string, unknown> | undefined
+	for (let index = snapshot.events.length - 1; index >= 0; index--) {
+		const event = snapshot.events[index]
+		if (event?.event === "run_terminated") {
+			terminal = event.payload as Record<string, unknown>
+			break
+		}
+	}
+	if (terminal === undefined) {
+		return undefined
+	}
+	const terminalStatus = typeof terminal.status === "string" ? terminal.status : undefined
+	const stagnationTerminalOutcome =
+		typeof terminal.stagnationTerminalOutcome === "string" ? terminal.stagnationTerminalOutcome : undefined
+	const stopReason = typeof terminal.stopReason === "string" ? terminal.stopReason : undefined
+	const joinedEvaluation = terminal.stagnationTerminalEvaluationSeq
+	const detail = buildAppliedStopDetail(
+		stopReason,
+		stagnationTerminalOutcome === APPLIED_STOP_TERMINAL_OUTCOME && typeof joinedEvaluation === "number"
+			? lastRequestPayload(snapshot)
+			: undefined,
+	)
+	const runId = snapshot.identity.runId
+	const occurrence = typeof runId === "string" && runId.length > 0 ? runId : undefined
+	return {
+		...(terminalStatus !== undefined ? { terminalStatus } : {}),
+		...(stagnationTerminalOutcome !== undefined ? { stagnationTerminalOutcome } : {}),
+		...(stopReason !== undefined ? { stopReason } : {}),
+		...(detail !== undefined ? { detail } : {}),
+		...(occurrence !== undefined ? { occurrence } : {}),
+	}
+}
+
+/** The payload of the snapshot's single most-recent request record, if any. */
+function lastRequestPayload(snapshot: RetainedSnapshot): Record<string, unknown> | undefined {
+	for (let index = snapshot.events.length - 1; index >= 0; index--) {
+		const event = snapshot.events[index]
+		if (event?.event === "run_abort_requested") {
+			return event.payload as Record<string, unknown>
 		}
 	}
 	return undefined
 }
 
-/**
- * ACT-CLINEMM-OPD-01-C1 (F3) — read the applied-stop evidence from ONE
- * coherent applied interruption.
- *
- * COHERENCE: every field is read from the SINGLE most-recent
- * `run_abort_requested` record of the snapshot. Fields are NEVER accumulated
- * across two unrelated requests: an individually incomplete request (say, an
- * `abortOrigin` in one record and a `stopReason` in another) can no longer
- * borrow a field from a different request to manufacture an authoritative
- * tuple that no single request ever carried.
- *
- * The snapshot only exists when the run reached an ABNORMAL terminal status
- * (`aborted` | `failed`), so the snapshot's existence is the APPLICATION of
- * the stop; the single request record supplies the declared stop facts.
- *
- * Returns the source occurrence identity (the snapshot's OWN run) alongside
- * the evidence, when the snapshot carried one.
- */
-function readCoherentAppliedStop(snapshot: RetainedSnapshot): { evidence: AppliedStopEvidence; occurrence?: string } | undefined {
-	let payload: Record<string, unknown> | undefined
-	for (let index = snapshot.events.length - 1; index >= 0; index--) {
-		const event = snapshot.events[index]
-		if (event?.event === "run_abort_requested") {
-			payload = event.payload as Record<string, unknown>
-			break
-		}
-	}
-	if (payload === undefined) {
-		return undefined
-	}
-	const abortOrigin = typeof payload.abortOrigin === "string" ? payload.abortOrigin : undefined
-	const stopAuthority = typeof payload.stopAuthority === "string" ? payload.stopAuthority : undefined
-	const stopReason = typeof payload.stopReason === "string" ? payload.stopReason : undefined
-	if (abortOrigin === undefined && stopReason === undefined) {
-		return undefined
-	}
-	const detail = buildAppliedStopDetail(stopReason, payload)
-	const evidence: AppliedStopEvidence = {
-		...(abortOrigin !== undefined ? { abortOrigin } : {}),
-		...(stopAuthority !== undefined ? { stopAuthority } : {}),
-		...(stopReason !== undefined ? { stopReason } : {}),
-		...(detail !== undefined ? { detail } : {}),
-	}
-	const runId = snapshot.identity.runId
-	const occurrence = typeof runId === "string" && runId.length > 0 ? runId : undefined
-	return occurrence !== undefined ? { evidence, occurrence } : { evidence }
-}
-
-export function getRetainedAppliedStopEvidence(sessionId: string): AppliedStopEvidence | undefined {
+export function getRetainedAppliedStopEvidence(
+	sessionId: string,
+	expectedOccurrence?: string,
+): AppliedTerminalOutcomeEvidence | undefined {
 	try {
-		const snapshot = latestSnapshotForSession(sessionId)
+		const snapshot = uniqueSnapshotForOccurrence(sessionId, expectedOccurrence)
 		if (snapshot === undefined) {
 			return undefined
 		}
-		return readCoherentAppliedStop(snapshot)?.evidence
+		return readAppliedTerminalOutcome(snapshot)
 	} catch {
 		// Failure isolation: a diagnostic read must never affect the runtime.
 		return undefined
@@ -190,47 +234,57 @@ function buildAppliedStopDetail(
 }
 
 /**
- * ACT-CLINEMM-OPD-01 — resolve the pause cause for ONE committed `resumable`
- * transition, from the authoritative evidence the host actually holds.
+ * ACT-CLINEMM-OPD-01-C2 — resolve the pause cause for ONE accepted `resumable`
+ * transition, from the authoritative terminal evidence and the INDEPENDENTLY
+ * established expected interruption occurrence.
  *
  * The order is fixed and fail-closed:
- *   1. the committed WRITER IDENTITY (an operator interruption is conclusive
- *      on its own);
- *   2. for a RUNTIME interruption, the APPLIED stop evidence retained for
- *      the session the transition belongs to;
- *   3. otherwise `undefined` — the tracker degrades explicitly to
- *      `unavailable`.
+ *   1. the committed WRITER IDENTITY (an accepted operator interruption is
+ *      conclusive on its own);
+ *   2. for a RUNTIME interruption, the APPLIED TERMINAL OUTCOME of the EXACT
+ *      expected interruption occurrence, when that occurrence is uniquely
+ *      bound in the retained evidence AND the terminal record establishes the
+ *      application;
+ *   3. otherwise `unavailable` — never a historical snapshot selected by
+ *      session, by recency or by "not yet consumed".
  *
- * The `sessionId` is read by the caller from the ACTIVE session at the
- * moment of the committed write, so a late or foreign transition cannot be
- * attributed to another session's retained stop.
+ * `expectedOccurrence` MUST come from the accepted interruption path itself
+ * (the independently established execution occurrence of the transition being
+ * committed). When the accepted transition supplies none, the cause is
+ * `unavailable`: a session is not an execution occurrence, and chronology is
+ * not identity.
  */
-export function resolvePauseCauseForWriter(writerId: string, sessionId: string | undefined): PauseCauseResolution | undefined {
+export function resolvePauseCauseForWriter(
+	writerId: string,
+	sessionId: string | undefined,
+	expectedOccurrence?: string,
+): PauseCauseResolution | undefined {
 	const fromWriter = classifyPauseCauseFromWriter(writerId)
 	if (fromWriter !== undefined) {
 		return { cause: fromWriter }
 	}
-	if (writerId !== RUNTIME_INTERRUPTION_WRITER || sessionId === undefined) {
+	if (writerId !== RUNTIME_INTERRUPTION_WRITER) {
 		return undefined
 	}
+	if (sessionId === undefined || expectedOccurrence === undefined || expectedOccurrence.length === 0) {
+		// NO independent expected occurrence: the transition can only be
+		// explained as `unavailable`. Retained history is NOT consulted.
+		return { cause: "unavailable" }
+	}
 	try {
-		const snapshot = latestSnapshotForSession(sessionId)
+		const snapshot = uniqueSnapshotForOccurrence(sessionId, expectedOccurrence)
 		if (snapshot === undefined) {
 			return { cause: "unavailable" }
 		}
-		const coherent = readCoherentAppliedStop(snapshot)
-		if (coherent === undefined) {
+		const applied = readAppliedTerminalOutcome(snapshot)
+		const cause = classifyPauseCauseFromAppliedTerminalOutcome(applied)
+		if (cause === "unavailable") {
 			return { cause: "unavailable" }
 		}
-		const cause = classifyPauseCauseFromAppliedStop(coherent.evidence)
 		return {
 			cause,
-			...(coherent.evidence.detail !== undefined ? { detail: coherent.evidence.detail } : {}),
-			// ACT-CLINEMM-OPD-01-C1 — carry the SOURCE occurrence identity so
-			// the tracker can refuse evidence whose occurrence was already
-			// bound to a PRIOR committed pause. A cause that is `unavailable`
-			// has no occurrence attribution.
-			...(cause !== "unavailable" && coherent.occurrence !== undefined ? { sourceOccurrence: coherent.occurrence } : {}),
+			...(applied?.detail !== undefined ? { detail: applied.detail } : {}),
+			...(applied?.occurrence !== undefined ? { sourceOccurrence: applied.occurrence } : {}),
 		}
 	} catch {
 		// Failure isolation: a diagnostic read must never affect the runtime.

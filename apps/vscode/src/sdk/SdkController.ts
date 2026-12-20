@@ -2505,8 +2505,8 @@ export class Controller {
 		// operator interruption short-circuits; every other `resumable`
 		// transition either resolves an APPLIED stagnation stop or degrades
 		// explicitly to `unavailable`.
-		this.turnStateTracker = new TurnStateTracker(this.messageTranslatorState.getMinter(), (writerId) =>
-			resolvePauseCauseForWriter(writerId, this.sessions.getActiveSession()?.sessionId),
+		this.turnStateTracker = new TurnStateTracker(this.messageTranslatorState.getMinter(), (writerId, expectedOccurrence) =>
+			resolvePauseCauseForWriter(writerId, this.sessions.getActiveSession()?.sessionId, expectedOccurrence),
 		)
 		// ACT-CLINEMM-TASK-HEADER-TELEMETRY01-A-CORRECTION01:
 		// Canonical terminal-phase observer: every transition the

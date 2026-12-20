@@ -90,8 +90,20 @@ function retainStagnationStop(sessionId: string = SESSION_ID): void {
 		stagnationRunInstructionsInjected: 3,
 		stagnationMaxTotalRecoveryInstructions: 4,
 	})
-	observe("run_terminated")({ status: "aborted", terminalPath: "controlled_stop" })
+	// ACT-CLINEMM-OPD-01-C2: the runtime's terminal record carries the
+	// APPLICATION fact (`stagnationTerminalOutcome: "applied"`) and the
+	// evaluation join identity — the request alone establishes nothing.
+	observe("run_terminated")({
+		status: "aborted",
+		terminalPath: "controlled_stop",
+		stopReason: "execution_stagnation_recovery_exhausted",
+		stagnationTerminalOutcome: "applied",
+		stagnationTerminalEvaluationSeq: 1,
+	})
 }
+
+/** The run identity the fixtures above retain. */
+const RETAINED_RUN_ID = "run_CYPRp0H9"
 
 /**
  * An abort REQUEST that was NEVER APPLIED: the request is recorded, the run
@@ -117,15 +129,23 @@ function retainUnappliedAbortRequest(sessionId: string = SESSION_ID): void {
 
 /** The REAL production tracker wired to the REAL host pause-cause resolver. */
 function makeTracker(sessionId: string | undefined = SESSION_ID): TurnStateTracker {
-	return new TurnStateTracker(new MessageIdMinter(), (writerId) => resolvePauseCauseForWriter(writerId, sessionId))
+	return new TurnStateTracker(new MessageIdMinter(), (writerId, expectedOccurrence) =>
+		resolvePauseCauseForWriter(writerId, sessionId, expectedOccurrence),
+	)
 }
 
-/** Commit one `resumable` transition through the REAL mutation seam. */
-function commitResumable(tracker: TurnStateTracker, writerId: string): TurnState {
+/**
+ * Commit one `resumable` transition through the REAL mutation seam.
+ *
+ * ACT-CLINEMM-OPD-01-C2: the expected interruption occurrence is supplied by
+ * the ACCEPTED transition.
+ */
+function commitResumable(tracker: TurnStateTracker, writerId: string, interruptionOccurrence?: string): TurnState {
 	tracker.setWithWriter("resumable", undefined, {
 		writerId: writerId as never,
 		taskId: TASK_ID,
 		epoch: EPOCH,
+		...(interruptionOccurrence !== undefined ? { interruptionOccurrence } : {}),
 	})
 	return tracker.get()
 }
@@ -143,7 +163,7 @@ describe("ACT-CLINEMM-OPD-01 — authoritative pause reason projection", () => {
 			taskId: TASK_ID,
 			epoch: EPOCH,
 		})
-		const turnState = commitResumable(tracker, INTERRUPTED_WRITER)
+		const turnState = commitResumable(tracker, INTERRUPTED_WRITER, RETAINED_RUN_ID)
 
 		// THE CAUSE reached the committed wire state, stamped with the SAME
 		// committed transition identity.
@@ -217,7 +237,7 @@ describe("ACT-CLINEMM-OPD-01 — authoritative pause reason projection", () => {
 	it("R5: resume then a new stop — the old pause never leaks and the new cause wins", () => {
 		retainStagnationStop()
 		const tracker = makeTracker()
-		const first = commitResumable(tracker, INTERRUPTED_WRITER)
+		const first = commitResumable(tracker, INTERRUPTED_WRITER, RETAINED_RUN_ID)
 		expect(first.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 
 		// RESUME: any later phase transition clears the pause explanation.
@@ -266,8 +286,8 @@ describe("ACT-CLINEMM-OPD-01 — authoritative pause reason projection", () => {
 	it("R6: a late duplicate resumable write is idempotent and a stale projection cannot overwrite a newer phase", () => {
 		retainStagnationStop()
 		const tracker = makeTracker()
-		const first = commitResumable(tracker, INTERRUPTED_WRITER)
-		const duplicate = commitResumable(tracker, INTERRUPTED_WRITER)
+		const first = commitResumable(tracker, INTERRUPTED_WRITER, RETAINED_RUN_ID)
+		const duplicate = commitResumable(tracker, INTERRUPTED_WRITER, RETAINED_RUN_ID)
 
 		expect(duplicate.pauseReason?.cause).toBe(first.pauseReason?.cause)
 		expect(duplicate.seq).toBeGreaterThan(first.seq)

@@ -281,12 +281,71 @@ export interface PauseCauseResolution {
 }
 
 /**
+ * ACT-CLINEMM-OPD-01-C2 — THE APPLIED TERMINAL OUTCOME.
+ *
+ * The runtime's terminal APPLICATION record (`run_terminated`) is the ONLY
+ * authority for "a stop was applied". A `run_abort_requested` record is a
+ * REQUEST: it establishes nothing about application.
+ *
+ *  - `terminalStatus` is the observed terminal status (`aborted` | `failed`).
+ *    A generic abnormal termination is NOT the application of a stop.
+ *  - `stagnationTerminalOutcome` is the runtime's own terminal-outcome token
+ *    (`requested` | `applied` | `not_applied`). ONLY `applied` is an
+ *    application.
+ *  - `stopReason` is the stop reason the terminal boundary recorded.
+ *  - `occurrence` is the application's OWN execution-occurrence identity (the
+ *    terminal record's run identity), kept separate from any publication id.
+ */
+export interface AppliedTerminalOutcomeEvidence {
+	readonly terminalStatus?: string
+	readonly stagnationTerminalOutcome?: string
+	readonly stopReason?: string
+	readonly detail?: PauseReasonDetail
+	readonly occurrence?: string
+}
+
+/** The runtime's terminal-outcome token for a stop that WAS applied. */
+export const APPLIED_STOP_TERMINAL_OUTCOME = "applied"
+
+/** The only terminal status that can be the application of an interruption. */
+export const APPLIED_STOP_TERMINAL_STATUS = "aborted"
+
+/**
+ * Classify the pause cause from the APPLIED TERMINAL OUTCOME.
+ *
+ * Fail-closed: a request-only record, a `requested`/`not_applied` outcome, a
+ * generic abnormal termination (`failed`) or an absent reason are all
+ * `unavailable`. There is no inference from the existence of an abnormal
+ * terminal record.
+ */
+export function classifyPauseCauseFromAppliedTerminalOutcome(
+	evidence: AppliedTerminalOutcomeEvidence | undefined,
+): PauseCauseCode {
+	if (evidence === undefined) {
+		return "unavailable"
+	}
+	if (evidence.terminalStatus !== APPLIED_STOP_TERMINAL_STATUS) {
+		return "unavailable"
+	}
+	if (
+		evidence.stagnationTerminalOutcome === APPLIED_STOP_TERMINAL_OUTCOME &&
+		evidence.stopReason === PAUSE_STAGNATION_STOP_REASON
+	) {
+		return "execution_stagnation_exhausted"
+	}
+	return "unavailable"
+}
+
+/**
  * The HOST-side resolved applied-stop evidence reader signature.
  *
- * Returns `undefined` when no applied evidence exists for that session; the
- * caller then degrades explicitly to `unavailable`.
+ * The resolver is given the EXPECTED interruption occurrence established
+ * independently by the accepted transition (never a candidate selected from
+ * retained history) and returns `undefined` when no applied outcome for that
+ * exact occurrence exists; the caller then degrades explicitly to
+ * `unavailable`.
  */
-export type PauseCauseResolver = (writerId: string) => PauseCauseResolution | undefined
+export type PauseCauseResolver = (writerId: string, expectedOccurrence?: string) => PauseCauseResolution | undefined
 
 /**
  * THE OPERATOR PRESENTATION of a pause cause: the label both surfaces render

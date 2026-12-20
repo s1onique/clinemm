@@ -196,6 +196,21 @@ export interface TurnStateWriterIdentity {
 	readonly writerId: TurnStateWriterId
 	readonly taskId?: string
 	readonly epoch?: number
+	/**
+	 * ACT-CLINEMM-OPD-01-C2 — THE EXPECTED INTERRUPTION OCCURRENCE of THIS
+	 * accepted transition.
+	 *
+	 * An execution occurrence identity established INDEPENDENTLY by the
+	 * accepted interruption path (never selected from the retained diagnostic
+	 * history being checked). It is the ONLY thing that can bind a committed
+	 * `resumable` transition to an applied terminal outcome: a session, a
+	 * timestamp or a phase value is not an execution occurrence.
+	 *
+	 * Absent when the accepted transition supplies none — the tracker then
+	 * degrades the runtime cause to `unavailable` rather than guessing from
+	 * retained history.
+	 */
+	readonly interruptionOccurrence?: string
 }
 
 /**

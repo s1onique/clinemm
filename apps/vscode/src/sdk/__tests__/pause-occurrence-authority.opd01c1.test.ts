@@ -96,17 +96,39 @@ function retainRunAStagnationStop(identity: Record<string, unknown>): void {
 		},
 		identity,
 	)
-	observe("run_terminated", { status: "aborted", terminalPath: "controlled_stop" }, identity)
+	// ACT-CLINEMM-OPD-01-C2: the terminal record carries the APPLICATION fact.
+	observe(
+		"run_terminated",
+		{
+			status: "aborted",
+			terminalPath: "controlled_stop",
+			stopReason: "execution_stagnation_recovery_exhausted",
+			stagnationTerminalOutcome: "applied",
+			stagnationTerminalEvaluationSeq: 1,
+		},
+		identity,
+	)
 }
 
 /** The REAL production tracker wired to the REAL host pause-cause resolver. */
 function makeTracker(sessionId: string | undefined = SESSION_ID): TurnStateTracker {
-	return new TurnStateTracker(new MessageIdMinter(), (writerId) => resolvePauseCauseForWriter(writerId, sessionId))
+	return new TurnStateTracker(new MessageIdMinter(), (writerId, expectedOccurrence) =>
+		resolvePauseCauseForWriter(writerId, sessionId, expectedOccurrence),
+	)
 }
 
 /** Commit one `resumable` transition through the REAL mutation seam. */
-function commitResumable(tracker: TurnStateTracker, writerId: string, epoch = EPOCH) {
-	tracker.setWithWriter("resumable", undefined, { writerId: writerId as never, taskId: TASK_ID, epoch })
+function commitResumable(tracker: TurnStateTracker, writerId: string, epoch = EPOCH, interruptionOccurrence?: string) {
+	tracker.setWithWriter("resumable", undefined, {
+		writerId: writerId as never,
+		taskId: TASK_ID,
+		epoch,
+		// ACT-CLINEMM-OPD-01-C2: the expected interruption occurrence is supplied
+		// by the ACCEPTED transition. The C1 witnesses below that assert a KNOWN
+		// runtime cause now supply it explicitly — attributing by session alone
+		// is exactly the C2 defect.
+		...(interruptionOccurrence !== undefined ? { interruptionOccurrence } : {}),
+	})
 	return tracker.get()
 }
 
@@ -120,7 +142,7 @@ describe("ACT-CLINEMM-OPD-01-C1 — pause occurrence authority (RED)", () => {
 		retainRunAStagnationStop({ runId: "run_A" })
 		const tracker = makeTracker()
 
-		const first = commitResumable(tracker, INTERRUPTED_WRITER)
+		const first = commitResumable(tracker, INTERRUPTED_WRITER, EPOCH, "run_A")
 		expect(first.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 
 		// RESUME — a new execution occurrence begins in the SAME session.
@@ -178,7 +200,18 @@ function retainStagnationStopFor(runId: string, counts: Record<string, number>):
 		},
 		{ runId },
 	)
-	observe("run_terminated", { status: "aborted", terminalPath: "controlled_stop" }, { runId })
+	// ACT-CLINEMM-OPD-01-C2: the terminal record carries the APPLICATION fact.
+	observe(
+		"run_terminated",
+		{
+			status: "aborted",
+			terminalPath: "controlled_stop",
+			stopReason: "execution_stagnation_recovery_exhausted",
+			stagnationTerminalOutcome: "applied",
+			stagnationTerminalEvaluationSeq: 1,
+		},
+		{ runId },
+	)
 }
 
 function resumeToStreaming(tracker: TurnStateTracker): void {
@@ -196,7 +229,7 @@ describe("ACT-CLINEMM-OPD-01-C1 — regression witnesses (GREEN)", () => {
 			stagnationUnproductiveRoundThreshold: 5,
 		})
 		const tracker = makeTracker()
-		const first = commitResumable(tracker, INTERRUPTED_WRITER)
+		const first = commitResumable(tracker, INTERRUPTED_WRITER, EPOCH, "run_A")
 		expect(first.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 		expect(first.pauseReason?.sourceOccurrence).toBe("run_A")
 
@@ -207,7 +240,7 @@ describe("ACT-CLINEMM-OPD-01-C1 — regression witnesses (GREEN)", () => {
 			stagnationUnproductiveRounds: 4,
 			stagnationUnproductiveRoundThreshold: 4,
 		})
-		const second = commitResumable(tracker, INTERRUPTED_WRITER)
+		const second = commitResumable(tracker, INTERRUPTED_WRITER, EPOCH, "run_B")
 		expect(second.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 		expect(second.pauseReason?.sourceOccurrence).toBe("run_B")
 		expect(second.pauseReason?.detail?.finalUnproductiveRounds).toBe(4)
@@ -234,11 +267,11 @@ describe("ACT-CLINEMM-OPD-01-C1 — regression witnesses (GREEN)", () => {
 			stagnationUnproductiveRoundThreshold: 5,
 		})
 		const tracker = makeTracker()
-		const first = commitResumable(tracker, INTERRUPTED_WRITER)
+		const first = commitResumable(tracker, INTERRUPTED_WRITER, EPOCH, "run_A")
 		expect(first.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 
 		// Duplicate write while already committed `resumable` — same occurrence.
-		const duplicate = commitResumable(tracker, INTERRUPTED_WRITER)
+		const duplicate = commitResumable(tracker, INTERRUPTED_WRITER, EPOCH, "run_A")
 		expect(duplicate.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 		expect(duplicate.pauseReason?.sourceOccurrence).toBe("run_A")
 	})
@@ -249,7 +282,7 @@ describe("ACT-CLINEMM-OPD-01-C1 — regression witnesses (GREEN)", () => {
 			stagnationUnproductiveRoundThreshold: -1,
 		})
 		const tracker = makeTracker()
-		const state = commitResumable(tracker, INTERRUPTED_WRITER)
+		const state = commitResumable(tracker, INTERRUPTED_WRITER, EPOCH, "run_A")
 		expect(state.pauseReason?.cause).toBe("execution_stagnation_exhausted")
 		expect(state.pauseReason?.detail?.finalUnproductiveRounds).toBeUndefined()
 		expect(state.pauseReason?.detail?.unproductiveRoundThreshold).toBeUndefined()
