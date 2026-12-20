@@ -1,0 +1,538 @@
+(node:11498) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui
+
+(node:11542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11554) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11539) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11543) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11553) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11549) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11550) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/__tests__/chat-row.rejected-command.rejected-truth.rcp.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+stdout | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+ ✓ src/components/chat/__tests__/chat-row.rejected-command.rejected-truth.rcp.test.tsx (8 tests) 42ms
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-RED-01 RED: historical backgrounded + live terminal projection → row must no longer be Backgrounded
+Warning: React does not recognize the `forceWrap` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `forcewrap` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at div
+    at S (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/.bun/styled-components@6.5.2+6dbf9a050bc9aadb/node_modules/styled-components/dist/styled-components.cjs.js:1:27854)
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-RED-01 RED: historical backgrounded + live terminal projection → row must no longer be Backgrounded
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-01 running projection → Backgrounded + Cancel (conservation)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-02 natural exit projection → terminal (no Backgrounded, no Cancel)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-03 cancelled projection → terminal (no Backgrounded, no Cancel)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-04 deadline_exceeded projection → terminal (no Backgrounded, no Cancel)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-05 absent projection (different job terminalized) → row stays Backgrounded
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-06 multi-job: row A terminal + row B running → independent presentation
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+(node:12124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-07 historical tool result stays immutable across live terminal projection
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-08 duplicate terminal projection → idempotent terminal
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-09 Cancel dispatch carries exact jobId while running
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-10 cancelled projection surfaces 'Cancelled' pill (not 'Completed')
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-11 deadline_exceeded projection surfaces 'Deadline exceeded' pill
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-12 exited projection surfaces the unavailable-exit-code label
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+ ✓ src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx (13 tests) 231ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  03:33:46
+   Duration  7.81s (transform 3.38s, setup 180ms, collect 13.03s, tests 273ms, environment 514ms, prepare 219ms)
+
+(node:12141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

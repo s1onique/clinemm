@@ -1,0 +1,116 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-05-C1",
+  "title": "Presentation transport and attribution conservation",
+  "epic": "HAA-02",
+  "parent": "ACT-CLINEMM-HAA-02-05",
+  "disposition": "D1 HAA02_05_C1_PRESENTATION_TRANSPORT_ATTRIBUTION_CLOSED",
+  "classification": "BOUNDED_QUALIFICATION_INTEGRITY_CLOSURE_WITH_ONE_P1_CORRECTION",
+  "evidence_root": ".factory/evidence/ACT-CLINEMM-HAA-02-05-C1-PRESENTATION-TRANSPORT-AND-ATTRIBUTION-CONSERVATION/",
+  "repository": {
+    "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "origin_sanitized": "s1onique/clinemm",
+    "branch": "main",
+    "entry_head": "38fca8520fbf2db42420b7cc17969d9d706bdd49",
+    "entry_tree": "51c7dc2d5dd2ff747a5ab65756dfcf51f66e167a",
+    "subject_head": "fb73e8682d6d79865716c5d21647fbff4a550a10",
+    "subject_tree": "cabfed833339fe9aeaffd287dedc0e67443e42b4",
+    "tracked_dirt_at_entry": "NONE",
+    "active_git_operation": "NONE",
+    "protected_stash": "NONE (git stash list = 0)",
+    "worktrees": "1 (this checkout)"
+  },
+  "predecessor_custody": {
+    "parent_root_present": true,
+    "parent_sha256sums_verified": "15/15 OK after this ACT's work",
+    "mutation": "NONE",
+    "ancestry_note": "parent-reported anchors are comparison-only; this checkout entry 38fca852 contains parent seal 657ba0214 and parent delta 3ca8d27b1; no fetch/recreate/backfill"
+  },
+  "production_delta": {
+    "files": ["apps/vscode/src/sdk/message-translator.ts"],
+    "scope": "bounded read-only attribution correction: recordedResultIds pre-scan of the projection's display corpus by tool_result.tool_use_id; resultNotRecorded stamped only when the available transcript has no attributable result for that occurrence",
+    "new_public_field": false,
+    "new_dependency": false,
+    "new_authority": false
+  },
+  "tests_added": [
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-05-c1.attribution-window.test.ts",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-05-c1.transport.test.ts",
+    "apps/vscode/webview-ui/src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx"
+  ],
+  "artifact_freshness": {
+    "host_witness_route": {
+      "gate": "factory/scripts/run-sdk-qualified-witness.ts (SDK-AFV-01)",
+      "command": "HAA0205C1_TRANSPORT_ARTIFACT_PATH=/tmp/haa0205c1-artifact-subject.json bun factory/scripts/run-sdk-qualified-witness.ts --test src/sdk/__tests__/act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts --test src/sdk/__tests__/act-clinemm-haa-02-05-c1.attribution-window.test.ts --test src/sdk/__tests__/act-clinemm-haa-02-05-c1.transport.test.ts --expect-passed 19",
+      "working_directory": "repo root",
+      "exit": 0,
+      "qualified": true,
+      "outcome": "FRESH_AFTER_REBUILD",
+      "receipt_digest": "b485453473f5ee402d4e75e951c494c3a77f69cbdcd306cf0639f403d066ef39",
+      "post_run_receipt_digest": "b485453473f5ee402d4e75e951c494c3a77f69cbdcd306cf0639f403d066ef39",
+      "post_run_reverification_mismatch": null,
+      "subject_head": "fb73e8682d6d79865716c5d21647fbff4a550a10",
+      "subject_tree": "cabfed833339fe9aeaffd287dedc0e67443e42b4",
+      "witnesses": "parent host 8/8, C1 attribution 5/5, C1 transport 6/6 (total 19)",
+      "receipt": "raw/01-host-qualified-witness.json"
+    },
+    "webview_witness_route": {
+      "command": "cd apps/vscode/webview-ui && HAA0205C1_TRANSPORT_ARTIFACT_PATH=/tmp/haa0205c1-artifact-subject.json bunx vitest run src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx --reporter=verbose",
+      "exit": 0,
+      "tests": "11 passed (11) = parent renderer 7/7 + C1 ingress 4/4",
+      "artifact_binding": "consumer test reads ONLY the env-named artifact written by the host half at the committed subject; skipped (visibly) when the route is not selected",
+      "receipt": "raw/02-webview-witnesses.txt"
+    }
+  },
+  "executed_evidence": {
+    "attribution_baseline_red": {
+      "command": "cd apps/vscode && bun x vitest run src/sdk/__tests__/act-clinemm-haa-02-05-c1.attribution-window.test.ts",
+      "at": "ENTRY_HEAD content of message-translator.ts (pre-correction)",
+      "exit": 1,
+      "tests": "1 failed | 4 passed (5)",
+      "failing": "Y3",
+      "receipt": "raw/06-attribution-baseline-red.txt"
+    },
+    "incumbent_regression": {
+      "host_suite": "src/sdk/message-translator.test.ts 189 passed (exit 0)",
+      "webview_suites": "CommandOutputRow.test.tsx + chat-row.rejected-command.rejected-truth.rcp.test.tsx + background-command-terminal-card-projection.bctcp01.test.tsx 21 passed (exit 0)",
+      "receipts": ["raw/03a-incumbent-translator.txt", "raw/03b-incumbent-ui.txt"]
+    }
+  },
+  "gates": {
+    "repository_hygiene": {
+      "command": "bun factory/scripts/check-repository-hygiene.ts",
+      "working_directory": "repo root",
+      "exit": 0,
+      "result": "repository-root hygiene gate PASS: 21806 tracked paths, 0 ephemeral root fixtures",
+      "receipt": "raw/04-repository-hygiene.txt",
+      "verification_status": "executable_verification; host verification requested"
+    },
+    "extension_typecheck": {
+      "command": "cd apps/vscode && bun run check-types",
+      "working_directory": "apps/vscode",
+      "exit": 0,
+      "result": "PASS (protos + tsc --noEmit + compat + webview tsc)",
+      "receipt": "raw/05-extension-typecheck.txt",
+      "verification_status": "executable_verification; host verification requested"
+    }
+  },
+  "non_claims": {
+    "haa01_i3": "PARTIAL",
+    "durable_admission": "NOT_ESTABLISHED",
+    "external_effect_status": "NOT_ESTABLISHED",
+    "retry_authority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+    "recovery_implementation": "NONE",
+    "restart_or_crash_durability": "NOT_QUALIFIED",
+    "formal_verification_execution": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED"
+  },
+  "residual_review": {
+    "p0": "none",
+    "p1": "none (P1-T closed; P1-A reproduced, corrected, requalified)",
+    "p2": [
+      "accessibility observation is DOM text only (no screen-reader/visual audit)",
+      "buttonConfig / session-status-read consumers remain source-read (inherited parent scope)"
+    ]
+  },
+  "push": "NOT_PERFORMED"
+}

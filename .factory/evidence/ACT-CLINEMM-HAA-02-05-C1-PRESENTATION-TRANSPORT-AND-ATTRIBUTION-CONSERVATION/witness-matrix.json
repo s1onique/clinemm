@@ -1,0 +1,133 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-05-C1",
+  "subject_head": "fb73e8682d6d79865716c5d21647fbff4a550a10",
+  "subject_tree": "cabfed833339fe9aeaffd287dedc0e67443e42b4",
+  "entry_head": "38fca8520fbf2db42420b7cc17969d9d706bdd49",
+  "entry_tree": "51c7dc2d5dd2ff747a5ab65756dfcf51f66e167a",
+  "evidence_classes": {
+    "executed": "REAL_PRODUCTION_SEAM with SYNTHETIC_REAL inert fixtures",
+    "source": "REAL_SOURCE / STRUCTURAL",
+    "not_executed": "NOT_EXECUTED / NOT_ESTABLISHED"
+  },
+  "host_test": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-05-c1.transport.test.ts",
+  "webview_test": "apps/vscode/webview-ui/src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx",
+  "attribution_test": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-05-c1.attribution-window.test.ts",
+  "X": [
+    {
+      "id": "X1",
+      "requirement": "unmatched persisted occurrence yields the marker at projection and it survives host publication, the selected codec and UI ingress on the SAME row",
+      "host_case": "X1 (transport.test.ts) PASS",
+      "webview_case": "X1 (transport-ingress.test.tsx) PASS",
+      "observed": {
+        "projected_row_resultNotRecorded": true,
+        "wire_transport": "sendStateUpdate JSON.stringify -> State.encode/decode -> JSON.parse",
+        "ingested_command_rows": 1,
+        "ingested_row_ts_matches_projected": true,
+        "ingested_row_text": "echo x1",
+        "ingested_row_resultNotRecorded": true,
+        "webview_status_text_observed": "No recorded result - outcome unknown (exactly 1 occurrence in DOM text)",
+        "copyable_command_text_unchanged": true
+      },
+      "class": "executed"
+    },
+    {
+      "id": "X2",
+      "requirement": "ordinary matched result does not gain a missing-result marker through transport",
+      "host_case": "X2 (transport.test.ts) PASS",
+      "webview_case": "X2 (transport-ingress.test.tsx) PASS",
+      "observed": {
+        "ingested_text": "echo x2\\nOutput:\\nX2-OBSERVED",
+        "commandCompleted": true,
+        "resultNotRecorded": false,
+        "rendered_completed_pills": 1
+      },
+      "class": "executed"
+    },
+    {
+      "id": "X3",
+      "requirement": "missing optional field is handled conservatively as unclassified, not as evidence of a known result or external effect, incumbent presentation preserved",
+      "host_case": "X3 (transport.test.ts) PASS",
+      "webview_case": "X3 (transport-ingress.test.tsx) PASS",
+      "observed": {
+        "Object_hasOwn_resultNotRecorded": false,
+        "consumer_predicate": "message.resultNotRecorded === true -> false",
+        "rendered_status": "Completed",
+        "no_unknown_outcome_claim": true
+      },
+      "class": "executed"
+    },
+    {
+      "id": "X4",
+      "requirement": "row content, status inputs, identity/order, completion_result and action/control inputs conserved; label presentation-only",
+      "host_case": "X4 + X4b (transport.test.ts) PASS",
+      "webview_case": "X4 (transport-ingress.test.tsx) PASS",
+      "observed": {
+        "row_kinds_and_order_identical": true,
+        "row_texts_identical": true,
+        "row_ts_identical": true,
+        "annotated_rows": 1,
+        "annotated_row_keys_equal_projected_row_keys": true,
+        "forbidden_control_fields_absent": ["retry", "replay", "resume", "recover", "approval", "effectVerdict"],
+        "completion_result_ask_rows": 1,
+        "completion_result_ask_marked": false,
+        "rendered_retry_replay_resume_recover_start_new_task_buttons": 0,
+        "rendered_cancel_stop_buttons": 0,
+        "proto_ui_ClineMessage_has_field": false,
+        "proto_state_has_field": false,
+        "proto_converter_has_field": false
+      },
+      "class": "executed"
+    }
+  ],
+  "Y": [
+    {
+      "id": "Y1",
+      "fixture": "adjacent matched result",
+      "observed": { "text": "echo y1\\nOutput:\\nY1-OBSERVED", "resultNotRecorded": false },
+      "class": "executed"
+    },
+    {
+      "id": "Y2",
+      "fixture": "valid unmatched occurrence, no matching result in available history",
+      "observed": { "text": "echo y2", "resultNotRecorded": true, "no_invented_output_section": true },
+      "class": "executed"
+    },
+    {
+      "id": "Y3",
+      "fixture": "assistant(tool_use call-y3) -> assistant(text) -> user(tool_result call-y3, Y3-OBSERVED)",
+      "baseline_at_entry_head": "RED: resultNotRecorded=true on that occurrence although the persisted available transcript recorded the attributable result (raw/06-attribution-baseline-red.txt)",
+      "after_bounded_correction": {
+        "persisted_transcript_contains_result": true,
+        "persisted_tool_use_id": "call-y3",
+        "projected_resultNotRecorded": false
+      },
+      "interpretation": "the correction suppresses the absence assertion only; the late result is NOT attached to the row and row order is unchanged",
+      "class": "executed"
+    },
+    {
+      "id": "Y4",
+      "fixture": "two distinct occurrence identities, identical command text, one result observed and one absent",
+      "observed": {
+        "row0_text": "echo shared\\nOutput:\\nY4-FIRST-OBSERVED",
+        "row0_resultNotRecorded": false,
+        "row1_text": "echo shared",
+        "row1_resultNotRecorded": true
+      },
+      "class": "executed"
+    },
+    {
+      "id": "Y5",
+      "fixture": "observed EMPTY result and reported ERROR (is_error=true)",
+      "observed": { "empty_result_resultNotRecorded": false, "error_result_resultNotRecorded": false },
+      "class": "executed"
+    }
+  ],
+  "exclusions": [
+    "say:'tool' (non-command), MCP, subagent and completion-tool rows: not stamped and not exercised (parent exclusion conserved; out of this ACT's scope)",
+    "live streaming rows: the marker is never stamped on the live path (ALTERNATE transport, source-read)",
+    "live producer reachability of an assistant message between a tool_use and its result: NOT_ESTABLISHED (writer acceptance established)",
+    "live extension host / VS Code webview panel / live turn / real tool effect: NOT_EXECUTED",
+    "Start New Task / buttonConfig / session-status read consumers: NOT_EXECUTED here (inherited parent source-read scope)",
+    "accessibility: DOM-text observation only (no screen-reader or visual audit)"
+  ]
+}

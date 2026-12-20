@@ -1,0 +1,88 @@
+{
+  "stage": "qualification",
+  "qualified": true,
+  "profile": "vscode-vitest-base-sdk-route",
+  "outcome": "FRESH_AFTER_REBUILD",
+  "receiptDigest": "b485453473f5ee402d4e75e951c494c3a77f69cbdcd306cf0639f403d066ef39",
+  "postRunReceiptDigest": "b485453473f5ee402d4e75e951c494c3a77f69cbdcd306cf0639f403d066ef39",
+  "expectedPassed": 19,
+  "expectedFiles": {},
+  "subjectHead": "fb73e8682d6d79865716c5d21647fbff4a550a10",
+  "subjectTree": "cabfed833339fe9aeaffd287dedc0e67443e42b4",
+  "runnerIdentity": {
+    "vitest": "4.1.10",
+    "vite": "8.2.1"
+  },
+  "witnesses": [
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "exitCode": null,
+      "expectedPassed": null
+    },
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-02-05-c1.attribution-window.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": null,
+      "expectedPassed": null
+    },
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-02-05-c1.transport.test.ts",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": null,
+      "expectedPassed": null
+    }
+  ],
+  "moduleConsumption": {
+    "ok": true,
+    "requiredIdentities": [
+      {
+        "label": "@cline/shared",
+        "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/shared/dist/index.js",
+        "consumed": true,
+        "kinds": [
+          "LOADED",
+          "TRANSFORMED"
+        ]
+      },
+      {
+        "label": "@cline/llms",
+        "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/llms/dist/index.js",
+        "consumed": true,
+        "kinds": [
+          "LOADED",
+          "TRANSFORMED"
+        ]
+      },
+      {
+        "label": "@cline/agents",
+        "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/agents/dist/index.js",
+        "consumed": true,
+        "kinds": [
+          "LOADED",
+          "TRANSFORMED"
+        ]
+      },
+      {
+        "label": "@cline/core",
+        "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/test/cline-core-vitest-stub.ts",
+        "consumed": true,
+        "kinds": [
+          "LOADED",
+          "RESOLVED",
+          "TRANSFORMED"
+        ]
+      }
+    ],
+    "observedIds": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/test/cline-core-vitest-stub.ts",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/agents/dist/index.js",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/llms/dist/index.js",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/shared/dist/index.js"
+    ],
+    "problems": []
+  }
+}

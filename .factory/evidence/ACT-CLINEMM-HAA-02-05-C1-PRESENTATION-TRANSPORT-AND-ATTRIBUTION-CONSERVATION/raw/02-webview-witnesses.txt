@@ -1,0 +1,122 @@
+(node:10619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui
+
+(node:10651) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10665) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10657) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10661) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10662) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10653) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10663) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X1: the host-published marker reaches the committed state and the rendered status of the same row
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X1: the host-published marker reaches the committed state and the rendered status of the same row
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X1: the host-published marker reaches the committed state and the rendered status of the same row
+[DEBUG] ended "got subscribed state"
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X2: the ordinary matched row keeps its incumbent status and gains no unknown-outcome text
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X2: the ordinary matched row keeps its incumbent status and gains no unknown-outcome text
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T1: matched historical result renders its ordinary result and no unknown-outcome status 25ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T2: unmatched historical occurrence renders an explicit fact-limited status and no fabricated output 3ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T3: attributable EMPTY result renders as an observed result, not as missing 3ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T4: attributable reported error keeps its error text and is not labelled outcome unknown 2ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T5: a valid active/pending streaming row keeps pending presentation and gains no unknown-outcome status 2ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T7: two rows (one known result, one absent) carry per-occurrence status only on the absent one 3ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T8: no new action affordance is added and existing command text/actions are conserved 2ms
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X2: the ordinary matched row keeps its incumbent status and gains no unknown-outcome text
+[DEBUG] ended "got subscribed state"
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X3: an absent optional field is unclassified at the consumer (incumbent presentation, no unknown-outcome claim)
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X3: an absent optional field is unclassified at the consumer (incumbent presentation, no unknown-outcome claim)
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X3: an absent optional field is unclassified at the consumer (incumbent presentation, no unknown-outcome claim)
+[DEBUG] ended "got subscribed state"
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X4: no new action affordance is introduced and existing row content/status are conserved
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X4: no new action affordance is introduced and existing row content/status are conserved
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X4: no new action affordance is introduced and existing row content/status are conserved
+[DEBUG] ended "got subscribed state"
+
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X1: the host-published marker reaches the committed state and the rendered status of the same row 37ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X2: the ordinary matched row keeps its incumbent status and gains no unknown-outcome text 10ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X3: an absent optional field is unclassified at the consumer (incumbent presentation, no unknown-outcome claim) 7ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05-c1.transport-ingress.test.tsx > ACT-CLINEMM-HAA-02-05-C1 transport ingress + renderer > X4: no new action affordance is introduced and existing row content/status are conserved 7ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  03:33:35
+   Duration  6.80s (transform 3.34s, setup 153ms, collect 12.13s, tests 103ms, environment 540ms, prepare 177ms)
+
+(node:11179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11181) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

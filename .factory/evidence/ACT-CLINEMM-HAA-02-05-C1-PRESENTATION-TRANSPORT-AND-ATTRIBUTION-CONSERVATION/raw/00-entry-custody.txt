@@ -1,0 +1,18 @@
+# entry custody (sanitized)
+git_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin=sanitized s1onique/clinemm (git remote url redacted; host github.com)
+branch=main
+ENTRY_HEAD=38fca8520fbf2db42420b7cc17969d9d706bdd49
+ENTRY_TREE=51c7dc2d5dd2ff747a5ab65756dfcf51f66e167a
+SUBJECT_HEAD=fb73e8682d6d79865716c5d21647fbff4a550a10
+SUBJECT_TREE=cabfed833339fe9aeaffd287dedc0e67443e42b4
+tracked_dirt_at_entry=NONE (git status --short empty before any edit)
+active_git_operation=NONE
+worktrees=1
+stash_count=0
+.git/ORIG_HEAD
+parent_evidence_roots:
+.factory/evidence/ACT-CLINEMM-HAA-02-05-C1-PRESENTATION-TRANSPORT-AND-ATTRIBUTION-CONSERVATION
+.factory/evidence/ACT-CLINEMM-HAA-02-05-EXPLICIT-INDETERMINATE-OUTCOME-PRESENTATION
+parent_sha256sums_check:
+15

@@ -1,0 +1,14 @@
+# ACT-CLINEMM-HAA-02-05-C1 — attribution baseline counterexample (pre-correction)
+# Executed in this ACT session at ENTRY_HEAD 38fca8520fbf2db42420b7cc17969d9d706bdd49
+# (working copy had ONLY the new test files; message-translator.ts was still the
+# ENTRY_HEAD content). Output transcribed verbatim from the observed run.
+command: cd apps/vscode && bun x vitest run src/sdk/__tests__/act-clinemm-haa-02-05-c1.attribution-window.test.ts
+exit_code: 1
+summary: Test Files 1 failed (1) | Tests 1 failed | 4 passed (5)
+failing_test: Y3: a non-adjacent matching result after an earlier flush boundary is never asserted globally absent
+assertion: expect(resultNotRecorded(commands[0])).toBe(false)  -> received true
+other_tests: Y1 passed, Y2 passed, Y4 passed, Y5 passed
+note: the persisted transcript (messages.json on disk) DID contain the attributable
+      tool_result (tool_use_id=call-y3, content Y3-OBSERVED); the selected projection
+      had dropped it at the flushed pending window, yet still stamped the
+      "no recorded result" annotation on that occurrence's row.
