@@ -4,9 +4,10 @@ ACT_ID=ACT-CLINEMM-CHP-02-C2
 TERMINAL_DISPOSITION=D1 CHP02_C2_ARCHITECTURAL_COHORT_SOURCE_CLOSED (bounded to this cohort at these pins; not comprehensive parity, not live qualification)
 ENTRY_HEAD=6f99a1431e72851076b008f8ab82333c95efab42
 ENTRY_TREE=f017bdbfefc050df89cf786d4ee5476886bfaa61
-SUBJECT_HEAD=dd868c3438a84223ddd5fc8c367d454347b40764
-SUBJECT_TREE=991a5327b4e2b90a80013392f1b20596ac10941b
-FINAL_HEAD=see the evidence-only successor commit that adds this directory (not predicted); source subject is SUBJECT_HEAD above
+SUBJECT_HEAD=9c5b17fa858e3f7c82b8951390ab835eb0c9c295
+SUBJECT_TREE=eb0923f943c871232513e4e366b110008a3b5d0c
+FINAL_HEAD=e1284f0702ccbe6a7f85f55acae9a465c3554072 (evidence-only successor for this directory) plus a later evidence-only addendum recording the post-rebase identities and refreshed gate logs
+REBASE_NOTE=The two C2 commits were originally made as dd868c3438a84223ddd5fc8c367d454347b40764 (substrate) and 611612c85da0d3d7af80cc9b470b6c59d45e261f (evidence); an external `pull --rebase` inserted ACT-CLINEMM-LQA-01 df80a0049785ef2fb5c5d4d72922489242b5e181 and replayed both commits with identical trees (capabilities.json 996fbdcc…, matrix CSV 7b5436ef…) to the SHAs above. Gate logs refreshed after the rebase; both exits 0.
 PRODUCTION_DELTA=none (Factory comparison catalogue + generated projections + ACT evidence only; no product source, no dependency, no upstream execution)
 NO_PUSH_NO_RELEASE_NO_VSIX=true
 
