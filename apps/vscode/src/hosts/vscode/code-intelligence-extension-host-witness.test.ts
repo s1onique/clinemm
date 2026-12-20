@@ -172,7 +172,9 @@ describe("ACT-CLINEMM-LQA-01-C1 — real extension-host code_intelligence defini
 	before(async function () {
 		// The built-in provider may take a moment to warm an inferred project.
 		this.timeout(60_000)
-		expect(FIXTURE_SHA256, "frozen fixture digest").to.equal("f0b9fffd283f1669f5f51c5eb807bd6152daf1704dc5ddf66247dd61a125c7dd")
+		expect(FIXTURE_SHA256, "frozen fixture digest").to.equal(
+			"f0b9fffd283f1669f5f51c5eb807bd6152daf1704dc5ddf66247dd61a125c7dd",
+		)
 		const derived = deriveOracleFromFixture()
 		expect(derived.requestLine).to.equal(REQUEST.line)
 		expect(derived.requestColumn).to.equal(REQUEST.column)
@@ -246,7 +248,9 @@ describe("ACT-CLINEMM-LQA-01-C1 — real extension-host code_intelligence defini
 				provider: typescriptExtension
 					? {
 							id: typescriptExtension.id,
-							version: String((typescriptExtension.packageJSON as { version?: unknown } | undefined)?.version ?? "unknown"),
+							version: String(
+								(typescriptExtension.packageJSON as { version?: unknown } | undefined)?.version ?? "unknown",
+							),
 							isActive: typescriptExtension.isActive,
 						}
 					: undefined,
@@ -284,5 +288,3 @@ describe("ACT-CLINEMM-LQA-01-C1 — real extension-host code_intelligence defini
 		])
 	})
 })
-
-
