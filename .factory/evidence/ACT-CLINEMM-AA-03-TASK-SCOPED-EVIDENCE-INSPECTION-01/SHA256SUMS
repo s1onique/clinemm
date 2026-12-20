@@ -1,0 +1,12 @@
+87b4464f4ed6517b5b580a9e3723e67d81f633cd50018d1076c8306f0f02f3db  ./formal/aa03-correspondence-receipt.txt
+3ebe71137dfcb858f75d2737f4d4d62d7b09149705327cdd45e0da3fb8072235  ./formal/model-oracle-rows.txt
+9d73d28e234d4d740de2134b47ae3056f9e46abad97e0380c43295c9455443b6  ./formal/raw/01-dafny-verify.log
+f25992f0d48cfe0a0fc8354564c44ac05848b347273f64b75f0fbb9b0aecee7f  ./formal/raw/02-harness-translate-run.log
+0cbe1f3e5dbbaaf55faec4213d24a9a506572df3eaa9a65c78fc294ab9ecc385  ./formal/raw/03-correspondence-vitest.json
+154db98aea507b050b37d5c7964080ec6e081493cdf5629a28ce85307d02a9fe  ./formal/raw/03-correspondence-vitest.log
+6cb745a398b55a3e9264506e303cf5851ec64169f0a87ea72712868ef8199b2d  ./raw/04-w3-qualification-vitest.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/05-extension-typecheck.log
+1b5df95660fd4d0a1fd1a2a66533823a0b5124e25abf854713d8da62d0c1db24  ./raw/06-dogfood-feature-conservation.log
+dd36f1d60cc87067985b3a6c8684279d008c1b19575f3c3e78cf40b01fb644a0  ./raw/07-conservation-aa02-haa-shell.log
+037f60e9ba00b836eff5a8d980fecb02ca48b1118d5914a5e48027e949a93b83  ./raw/08-hygiene.log
+0e34a941cc973443a4e8fb474c140947379cbe36a8ad8889a6c26ec92fbd0781  ./terminal-report.md

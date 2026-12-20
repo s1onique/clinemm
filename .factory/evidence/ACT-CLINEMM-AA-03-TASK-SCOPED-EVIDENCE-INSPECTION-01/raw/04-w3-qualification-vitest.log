@@ -1,0 +1,62 @@
+(node:84047) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:84102) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.1 — authorized positive control (real registration + real grant) > a valid operator-granted current-task view returns allowlisted facts with the correct revision and status
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.1 — authorized positive control (real registration + real grant) > obligation_summaries and qualification_status are admitted for their own granted view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.1 — authorized positive control (real registration + real grant) > W3.8 operational usefulness: the view conveys obligation/qualification facts without shell access
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.4 — read-only conservation > an admitted inspection mutates no ledger revision, no obligation outcome and no grant state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > a disabled capability discloses nothing, even with a valid grant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > enabling the flag alone (no grant) discloses nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > a revoked grant, an expired grant and a task-mismatched grant each refuse without data
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > a grant scoped to one view cannot authorize a different view or an unadmitted category
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > an invalid host task identity refuses before any grant decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.3 — isolation by construction > the input schema admits only the closed view category — no path, id, URL or filter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.3 — isolation by construction > fabricated sentinel free-form bodies never appear in the projection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.5 — evidence truthfulness and bounds > absent qualification facts stay null (unknown) and are never promoted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.6 — real integration witness: registration, trusted ingress, disclosure boundary > the tool is registered through createVscodeExtraTools only when the capability bit is ON
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.6 — real integration witness: registration, trusted ingress, disclosure boundary > the trusted operator ingress records a grant only on a deliberate confirmation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.6 — real integration witness: registration, trusted ingress, disclosure boundary > a disposed binding's grant cannot authorize a subsequent view (lifecycle at the disclosure boundary)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts (20 tests) 72ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  21:32:02
+   Duration  10.71s (transform 6.66s, setup 5.97s, import 4.47s, tests 72ms, environment 0ms)
+

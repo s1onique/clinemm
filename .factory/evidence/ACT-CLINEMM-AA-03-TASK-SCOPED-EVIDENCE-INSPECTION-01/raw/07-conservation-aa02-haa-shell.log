@@ -1,0 +1,22 @@
+(node:84048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/editor-auto-approval-policy.r2-lattice.test.ts (8 tests) 8ms
+ ✓ src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts (10 tests) 23ms
+ ✓ src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts (3 tests) 35ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c1.authorization-representation-invariance.test.ts (7 tests) 22ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02.passive-evidence-approval-recon.test.ts (6 tests) 21ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c2.authority-conservation.test.ts (6 tests) 24ms
+ ✓ src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts (16 tests) 363ms
+     ✓ C9 — fixtures are isolated; the reader has one operator consumer and stays passive  323ms
+
+ Test Files  7 passed (7)
+      Tests  56 passed (56)
+   Start at  21:32:02
+   Duration  7.77s (transform 25.52s, setup 41.18s, import 2.14s, tests 496ms, environment 2ms)
+
