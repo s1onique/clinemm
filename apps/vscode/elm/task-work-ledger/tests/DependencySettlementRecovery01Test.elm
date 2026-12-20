@@ -52,6 +52,7 @@ itemSpec itemId dependencies =
     , verificationCondition = Just ("exists:evidence/" ++ itemId ++ ".md")
     , nextAction = Nothing
     , assuranceRequirement = RequireHostVerification
+    , criterion = AbsoluteCriterion
     }
 
 
@@ -64,6 +65,7 @@ childSpec itemId parentItemId =
     , verificationCondition = Just ("exists:evidence/" ++ itemId ++ ".md")
     , nextAction = Nothing
     , assuranceRequirement = RequireHostVerification
+    , criterion = AbsoluteCriterion
     }
 
 
@@ -132,6 +134,10 @@ verifyStep itemId source verdict receiptId model =
                 , verdict = verdict
                 , conditionId = Tuple.first bound
                 , requestRevision = Tuple.second bound
+                
+                    , criterion = AbsoluteCriterion
+                    , relativeResult = Nothing
+                    , relativeBinding = Nothing
                 }
         )
         model

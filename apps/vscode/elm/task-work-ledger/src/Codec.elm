@@ -67,6 +67,36 @@ encodeSource source =
     Encode.string (verificationSourceName source)
 
 
+-- ACT-CLINEMM-VE-BRQ-04-B: the verification CRITERION and the typed relative
+-- result/binding. A legacy receipt/obligation carries `absolute` with no
+-- relative result/binding; these encoders are additive and never default an
+-- absent relative value to success.
+encodeCriterion : VerificationCriterion -> Value
+encodeCriterion criterion =
+    Encode.string (criterionName criterion)
+
+
+encodeRelativeResult : RelativeVerificationResult -> Value
+encodeRelativeResult result =
+    Encode.string (relativeResultName result)
+
+
+encodeRelativeBinding : RelativeVerificationBinding -> Value
+encodeRelativeBinding binding =
+    Encode.object
+        [ ( "taskId", Encode.string binding.taskId )
+        , ( "sessionId", Encode.string binding.sessionId )
+        , ( "itemId", Encode.string binding.itemId )
+        , ( "conditionId", Encode.string binding.conditionId )
+        , ( "requestRevision", Encode.int binding.requestRevision )
+        , ( "candidateIdentity", Encode.string binding.candidateIdentity )
+        , ( "baselineIdentity", Encode.string binding.baselineIdentity )
+        , ( "comparisonEpoch", Encode.int binding.comparisonEpoch )
+        , ( "policyRevision", Encode.string binding.policyRevision )
+        , ( "assuranceClass", Encode.string binding.assuranceClass )
+        ]
+
+
 encodeAssurance : AssuranceRequirement -> Value
 encodeAssurance requirement =
     Encode.string (assuranceRequirementName requirement)
@@ -145,6 +175,12 @@ encodeReceipt receipt =
         , ( "revision", Encode.int receipt.revision )
         , ( "conditionId", Encode.string receipt.conditionId )
         , ( "requestRevision", Encode.int receipt.requestRevision )
+        -- ACT-CLINEMM-VE-BRQ-04-B: the criterion and the relative
+        -- result/binding travel with the receipt. Emitted unconditionally (as
+        -- `null` when absent) so the host-facing snapshot IS the audit record.
+        , ( "criterion", encodeCriterion receipt.criterion )
+        , ( "relativeResult", encodeMaybe encodeRelativeResult receipt.relativeResult )
+        , ( "relativeBinding", encodeMaybe encodeRelativeBinding receipt.relativeBinding )
         ]
 
 
@@ -198,6 +234,10 @@ encodeWorkItem item =
         , ( "pendingRequestRevision", encodeMaybe Encode.int item.pendingRequestRevision )
         , ( "receipts", Encode.list encodeReceipt item.receipts )
         , ( "assuranceRequirement", encodeAssurance item.assuranceRequirement )
+        -- ACT-CLINEMM-VE-BRQ-04-B: the item's verification criterion (what must
+        -- be established). Emitted unconditionally; a legacy snapshot that
+        -- omits it decodes as `absolute`.
+        , ( "criterion", encodeCriterion item.criterion )
         , ( "attestations", Encode.list encodeAttestation item.attestations )
         , ( "childItemIds", encodeStringList item.childItemIds )
         , ( "withdrawalReason", encodeMaybe Encode.string item.withdrawalReason )
@@ -517,6 +557,18 @@ violationLabel violation =
 
         AssuranceRequirementNotAdmissible itemId ->
             "assurance_requirement_not_admissible:" ++ itemId
+
+        VerificationCriterionMismatch itemId ->
+            "verification_criterion_mismatch:" ++ itemId
+
+        RelativeReceiptIneligible itemId ->
+            "relative_receipt_ineligible:" ++ itemId
+
+        RelativeBindingInvalid itemId ->
+            "relative_binding_invalid:" ++ itemId
+
+        RelativeCriterionNotAdmitted itemId ->
+            "relative_criterion_not_admitted:" ++ itemId
 
         TerminalLedgerFrozen disposition ->
             "terminal_ledger_frozen:" ++ disposition
@@ -1168,16 +1220,179 @@ decodeCheckpoint =
         (Decode.field "revision" Decode.int)
 
 
+andMap : Decoder a -> Decoder (a -> b) -> Decoder b
+andMap valueDecoder funcDecoder =
+    Decode.map2 (\value func -> func value) valueDecoder funcDecoder
+
+
+decodeCriterion : Decoder VerificationCriterion
+decodeCriterion =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "absolute" ->
+                        Decode.succeed AbsoluteCriterion
+
+                    "baseline_relative" ->
+                        Decode.succeed BaselineRelativeCriterion
+
+                    other ->
+                        Decode.fail ("unknown verification criterion: " ++ other)
+            )
+
+
+-- Snapshot/optional criterion: ABSENT is the incumbent `AbsoluteCriterion` so a
+-- missing field can never widen an obligation into a relative criterion.
+decodeOptionalCriterion : Decoder VerificationCriterion
+decodeOptionalCriterion =
+    decodeOptionalField "criterion" decodeCriterion
+        |> Decode.map (Maybe.withDefault AbsoluteCriterion)
+
+
+-- Production initialization ingress boundary: the relative variant is refused
+-- here so no model-facing initialize/breakdown route can self-authorize it.
+decodeAdmittedCriterion : Decoder VerificationCriterion
+decodeAdmittedCriterion =
+    decodeOptionalField "criterion" decodeCriterion
+        |> Decode.andThen
+            (\maybe ->
+                case maybe of
+                    Just BaselineRelativeCriterion ->
+                        Decode.fail "a baseline-relative criterion is not admitted through the production initialization path"
+
+                    Just AbsoluteCriterion ->
+                        Decode.succeed AbsoluteCriterion
+
+                    Nothing ->
+                        Decode.succeed AbsoluteCriterion
+            )
+
+
+decodeRelativeResult : Decoder RelativeVerificationResult
+decodeRelativeResult =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "pass" ->
+                        Decode.succeed RelativePass
+
+                    "baseline_preserved" ->
+                        Decode.succeed RelativeBaselinePreserved
+
+                    "regression" ->
+                        Decode.succeed RelativeRegression
+
+                    "indeterminate" ->
+                        Decode.succeed RelativeIndeterminate
+
+                    other ->
+                        Decode.fail ("unknown relative verification result: " ++ other)
+            )
+
+
+decodeRelativeBinding : Decoder RelativeVerificationBinding
+decodeRelativeBinding =
+    Decode.map RelativeVerificationBinding
+        (Decode.field "taskId" Decode.string)
+        |> andMap (Decode.field "sessionId" Decode.string)
+        |> andMap (Decode.field "itemId" Decode.string)
+        |> andMap (Decode.field "conditionId" Decode.string)
+        |> andMap (Decode.field "requestRevision" Decode.int)
+        |> andMap (Decode.field "candidateIdentity" Decode.string)
+        |> andMap (Decode.field "baselineIdentity" Decode.string)
+        |> andMap (Decode.field "comparisonEpoch" Decode.int)
+        |> andMap (Decode.field "policyRevision" Decode.string)
+        |> andMap (Decode.field "assuranceClass" Decode.string)
+
+
 decodeReceipt : Decoder Receipt
 decodeReceipt =
-    Decode.map7 Receipt
+    Decode.map Receipt
         (Decode.field "receiptId" Decode.string)
-        (Decode.field "itemId" Decode.string)
-        (Decode.field "source" decodeSource)
-        (Decode.field "verdict" decodeVerdict)
-        (Decode.field "revision" Decode.int)
-        (Decode.field "conditionId" Decode.string)
-        (Decode.field "requestRevision" Decode.int)
+        |> andMap (Decode.field "itemId" Decode.string)
+        |> andMap (Decode.field "source" decodeSource)
+        |> andMap (Decode.field "verdict" decodeVerdict)
+        |> andMap (Decode.field "revision" Decode.int)
+        |> andMap (Decode.field "conditionId" Decode.string)
+        |> andMap (Decode.field "requestRevision" Decode.int)
+        |> andMap decodeOptionalCriterion
+        |> andMap decodeNullableRelativeResult
+        |> andMap decodeNullableRelativeBinding
+        |> Decode.andThen validateReceipt
+
+
+-- STRICT NULLABLE RELATIVE DECODERS: JSON `null` is an explicit ABSENCE; a
+-- present malformed/unknown value fails closed (no silent fallback).
+decodeNullableRelativeResult : Decoder (Maybe RelativeVerificationResult)
+decodeNullableRelativeResult =
+    Decode.keyValuePairs Decode.value
+        |> Decode.andThen
+            (\fields ->
+                case List.filter (\( key, _ ) -> key == "relativeResult") fields of
+                    [] ->
+                        Decode.succeed Nothing
+
+                    [ ( _, raw ) ] ->
+                        case Decode.decodeValue (Decode.nullable decodeRelativeResult) raw of
+                            Ok value ->
+                                Decode.succeed value
+
+                            Err decodeError ->
+                                Decode.fail (Decode.errorToString decodeError)
+
+                    _ ->
+                        Decode.fail "duplicate relativeResult field"
+            )
+
+
+decodeNullableRelativeBinding : Decoder (Maybe RelativeVerificationBinding)
+decodeNullableRelativeBinding =
+    Decode.keyValuePairs Decode.value
+        |> Decode.andThen
+            (\fields ->
+                case List.filter (\( key, _ ) -> key == "relativeBinding") fields of
+                    [] ->
+                        Decode.succeed Nothing
+
+                    [ ( _, raw ) ] ->
+                        case Decode.decodeValue (Decode.nullable decodeRelativeBinding) raw of
+                            Ok value ->
+                                Decode.succeed value
+
+                            Err decodeError ->
+                                Decode.fail (Decode.errorToString decodeError)
+
+                    _ ->
+                        Decode.fail "duplicate relativeBinding field"
+            )
+
+
+-- RECEIPT CONSISTENCY AT DECODE TIME: an absolute receipt carries no relative
+-- result/binding; a relative receipt carries an eligible, well-formed pair. An
+-- invalid new record is refused instead of passing through a legacy fallback.
+validateReceipt : Receipt -> Decoder Receipt
+validateReceipt receipt =
+    case receipt.criterion of
+        AbsoluteCriterion ->
+            if receipt.relativeResult == Nothing && receipt.relativeBinding == Nothing then
+                Decode.succeed receipt
+
+            else
+                Decode.fail ("a receipt with the absolute criterion must not carry a relative result or binding: " ++ receipt.receiptId)
+
+        BaselineRelativeCriterion ->
+            case ( receipt.relativeResult, receipt.relativeBinding ) of
+                ( Just result, Just binding ) ->
+                    if relativeResultEligible result && relativeBindingWellFormed binding then
+                        Decode.succeed receipt
+
+                    else
+                        Decode.fail ("a baseline-relative receipt must carry an eligible, well-formed result: " ++ receipt.receiptId)
+
+                _ ->
+                    Decode.fail ("a baseline-relative receipt requires both a result and a binding: " ++ receipt.receiptId)
 
 
 type alias ItemHead =
@@ -1389,8 +1604,8 @@ decodeItemTail tracking =
         (decodeItemAllocation tracking)
 
 
-assembleItem : ItemHead -> ItemBody -> ItemTail -> EvidenceApplicability -> WorkItem
-assembleItem head body tail applicability =
+assembleItem : ItemHead -> ItemBody -> ItemTail -> EvidenceApplicability -> VerificationCriterion -> WorkItem
+assembleItem head body tail applicability criterion =
     { itemId = head.itemId
     , parentItemId = head.parentItemId
     , title = head.title
@@ -1405,6 +1620,7 @@ assembleItem head body tail applicability =
     , pendingRequestRevision = body.pendingRequestRevision
     , receipts = tail.receipts
     , assuranceRequirement = body.assuranceRequirement
+    , criterion = criterion
     , attestations = body.attestations
     , childItemIds = tail.childItemIds
     , withdrawalReason = tail.withdrawalReason
@@ -1421,7 +1637,7 @@ assembleItem head body tail applicability =
 
 decodeItem : Bool -> Bool -> Decoder WorkItem
 decodeItem tracking itemAuthoritiesRequired =
-    Decode.map4 assembleItem
+    Decode.map5 assembleItem
         decodeItemHead
         (decodeItemBody itemAuthoritiesRequired)
         (decodeItemTail tracking)
@@ -1434,6 +1650,10 @@ decodeItem tracking itemAuthoritiesRequired =
          else
             decodeApplicability
         )
+        -- ACT-CLINEMM-VE-BRQ-04-B: the criterion is ADDITIVE and, when absent in
+        -- a legacy snapshot, decodes as the incumbent `absolute` — never widening
+        -- an obligation into a relative criterion by omission.
+        decodeOptionalCriterion
 
 
 decodeParent : Decoder ParentAuthority
@@ -2058,7 +2278,7 @@ assembleModel head body tail evidence authority =
 
 decodeItemSpec : Decoder ItemSpec
 decodeItemSpec =
-    Decode.map7 ItemSpec
+    Decode.map8 ItemSpec
         (Decode.field "itemId" Decode.string)
         (Decode.maybe (Decode.field "parentItemId" Decode.string))
         (Decode.field "title" Decode.string)
@@ -2070,6 +2290,10 @@ decodeItemSpec =
         (Decode.maybe (Decode.field "verificationCondition" Decode.string))
         (Decode.maybe (Decode.field "nextAction" Decode.string))
         decodeOptionalAssurance
+        -- ACT-CLINEMM-VE-BRQ-04-B: the production initialization path admits
+        -- ONLY the incumbent absolute criterion; a baseline-relative criterion
+        -- fails closed here so no model-facing route can self-authorize it.
+        decodeAdmittedCriterion
 
 
 decodeItemSpecs : Decoder (List ItemSpec)
@@ -2282,14 +2506,17 @@ decoder =
                             |> Decode.map InvalidateQualificationEvidence
 
                     "consume_verification" ->
-                        Decode.map7 ConsumeVerificationPayload
+                        Decode.map ConsumeVerificationPayload
                             (Decode.field "expectRevision" Decode.int)
-                            (Decode.field "itemId" Decode.string)
-                            (Decode.field "receiptId" Decode.string)
-                            (Decode.field "source" decodeSource)
-                            (Decode.field "verdict" decodeVerdict)
-                            (Decode.field "conditionId" Decode.string)
-                            (Decode.field "requestRevision" Decode.int)
+                            |> andMap (Decode.field "itemId" Decode.string)
+                            |> andMap (Decode.field "receiptId" Decode.string)
+                            |> andMap (Decode.field "source" decodeSource)
+                            |> andMap (Decode.field "verdict" decodeVerdict)
+                            |> andMap (Decode.field "conditionId" Decode.string)
+                            |> andMap (Decode.field "requestRevision" Decode.int)
+                            |> andMap decodeOptionalCriterion
+                            |> andMap decodeNullableRelativeResult
+                            |> andMap decodeNullableRelativeBinding
                             |> Decode.map ConsumeVerification
 
                     "attest_semantic_completion" ->

@@ -47,4 +47,4 @@ fi
 export PATH="$(dirname "${ELM}"):${PATH}"
 
 cd "${HERE}"
-exec "${ELM_TEST}" tests/TaskWorkLedgerTest.elm
+exec "${ELM_TEST}" tests/TaskWorkLedgerTest.elm tests/Brq04bRelativeCriterionTest.elm

@@ -39,6 +39,7 @@ itemSpec itemId dependencies =
     -- keeps the STRICT default (`RequireHostVerification`) so no pre-existing
     -- witness is silently widened to semantic attestation.
     , assuranceRequirement = RequireHostVerification
+    , criterion = AbsoluteCriterion
     }
 
 
@@ -171,6 +172,10 @@ verifyStep itemId source verdict receiptId model =
                 , verdict = verdict
                 , conditionId = Tuple.first bound
                 , requestRevision = Tuple.second bound
+                
+                    , criterion = AbsoluteCriterion
+                    , relativeResult = Nothing
+                    , relativeBinding = Nothing
                 }
         )
         model
@@ -236,6 +241,7 @@ childSpec itemId parentItemId =
     , nextAction = Nothing
     -- Same strict default as `itemSpec` (schema v3 assurance requirement).
     , assuranceRequirement = RequireHostVerification
+    , criterion = AbsoluteCriterion
     }
 
 
@@ -776,6 +782,10 @@ t13_verificationAuthorityNotWeakened =
                             , verdict = VerdictVerified
                             , conditionId = "cond:condition for i1"
                             , requestRevision = awaiting.revision
+                            
+                                , criterion = AbsoluteCriterion
+                                , relativeResult = Nothing
+                                , relativeBinding = Nothing
                             }
                         )
                         awaiting
@@ -881,6 +891,10 @@ t18_modelAssertionCannotManufactureReceipt =
                             , verdict = VerdictVerified
                             , conditionId = "cond:condition for i1"
                             , requestRevision = awaiting.revision
+                            
+                                , criterion = AbsoluteCriterion
+                                , relativeResult = Nothing
+                                , relativeBinding = Nothing
                             }
                         )
                         awaiting
@@ -895,6 +909,10 @@ t18_modelAssertionCannotManufactureReceipt =
                             , verdict = VerdictVerified
                             , conditionId = "cond:condition for i1"
                             , requestRevision = awaiting.revision
+                            
+                                , criterion = AbsoluteCriterion
+                                , relativeResult = Nothing
+                                , relativeBinding = Nothing
                             }
                         )
                         awaiting
@@ -1131,6 +1149,10 @@ t25_receiptMustAnswerTheAuthorizedCondition =
                             , verdict = VerdictVerified
                             , conditionId = "cond:some other condition"
                             , requestRevision = awaiting.revision
+                            
+                                , criterion = AbsoluteCriterion
+                                , relativeResult = Nothing
+                                , relativeBinding = Nothing
                             }
                         )
                         awaiting
@@ -1145,6 +1167,10 @@ t25_receiptMustAnswerTheAuthorizedCondition =
                             , verdict = VerdictVerified
                             , conditionId = "cond:condition for i1"
                             , requestRevision = awaiting.revision + 5
+                            
+                                , criterion = AbsoluteCriterion
+                                , relativeResult = Nothing
+                                , relativeBinding = Nothing
                             }
                         )
                         awaiting

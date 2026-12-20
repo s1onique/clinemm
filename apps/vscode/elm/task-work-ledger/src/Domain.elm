@@ -15,6 +15,12 @@ module Domain exposing
     , Verdict(..)
     , VerificationSource(..)
     , AssuranceRequirement(..)
+    -- ACT-CLINEMM-VE-BRQ-04-B: THE VERIFICATION CRITERION — WHAT must be
+    -- established — is a SEPARATE dimension from the ASSURANCE REQUIREMENT,
+    -- which says WHICH evidence authority may establish it.
+    , VerificationCriterion(..)
+    , RelativeVerificationResult(..)
+    , RelativeVerificationBinding
     , CompletionPolicy(..)
     , QualificationRequirement(..)
     , QualificationStatus(..)
@@ -54,6 +60,10 @@ module Domain exposing
     , workStateName
     , verdictName
     , verificationSourceName
+    , criterionName
+    , relativeResultName
+    , relativeResultEligible
+    , relativeBindingWellFormed
     , assuranceRequirementName
     , completionPolicyName
     , qualificationRequirementName
@@ -275,6 +285,145 @@ verificationSourceName source =
 
         InferredFromStructure ->
             "structure"
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-B — THE VERIFICATION CRITERION: WHAT must be
+established for an obligation.
+
+This is a DIFFERENT dimension from `AssuranceRequirement`:
+
+  - the CRITERION says WHICH proposition must be established:
+      * `AbsoluteCriterion` — the incumbent obligation: its authorized
+        condition must be established outright (the meaning every legacy item
+        already has);
+      * `BaselineRelativeCriterion` — a separately authorized NON-REGRESSION
+        obligation: the subject must be shown not to regress against an
+        authorized baseline, which is NOT the same as an absolute all-tests-pass
+        verdict;
+  - the ASSURANCE REQUIREMENT says WHICH evidence authority may establish it.
+
+A non-regression obligation is therefore NEVER encoded by inventing a new
+assurance level. Criterion and assurance are conserved independently, and the
+incumbent assurance gates are unchanged.
+-}
+type VerificationCriterion
+    = AbsoluteCriterion
+    | BaselineRelativeCriterion
+
+
+criterionName : VerificationCriterion -> String
+criterionName criterion =
+    case criterion of
+        AbsoluteCriterion ->
+            "absolute"
+
+        BaselineRelativeCriterion ->
+            "baseline_relative"
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-B — THE TYPED BASELINE-RELATIVE COMPARISON RESULT.
+
+The incumbent `Verdict` says whether a condition was verified/unverified/
+unavailable. A relative comparison has its OWN result vocabulary, and only the
+two non-regression results are CREDITABLE:
+
+  - `RelativePass`              — clean comparison, eligible for credit;
+  - `RelativeBaselinePreserved` — a preserved (pre-existing) failure set,
+                                  eligible for credit;
+  - `RelativeRegression`        — a new failure, NON-creditable;
+  - `RelativeIndeterminate`     — the comparison could not be decided (unknown
+                                  signature, missing premise, incomparable),
+                                  NON-creditable.
+
+`RelativeRegression` / `RelativeIndeterminate` exist so a diagnostic record can
+name them truthfully, but `relativeResultEligible` is `False` for both and the
+kernel NEVER accepts them as an eligible verified receipt.
+-}
+type RelativeVerificationResult
+    = RelativePass
+    | RelativeBaselinePreserved
+    | RelativeRegression
+    | RelativeIndeterminate
+
+
+relativeResultName : RelativeVerificationResult -> String
+relativeResultName result =
+    case result of
+        RelativePass ->
+            "pass"
+
+        RelativeBaselinePreserved ->
+            "baseline_preserved"
+
+        RelativeRegression ->
+            "regression"
+
+        RelativeIndeterminate ->
+            "indeterminate"
+
+
+relativeResultEligible : RelativeVerificationResult -> Bool
+relativeResultEligible result =
+    case result of
+        RelativePass ->
+            True
+
+        RelativeBaselinePreserved ->
+            True
+
+        RelativeRegression ->
+            False
+
+        RelativeIndeterminate ->
+            False
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-B — THE MINIMUM AUDITABLE RELATIVE BINDING.
+
+This freezes, for the later BRQ-04-C host authority work, the exact identity a
+creditable baseline-relative result must carry: the obligation identity
+(task/session/item/condition/request revision), the criterion, the candidate and
+baseline identities, the comparison epoch and the bounded policy/assurance
+identity. The kernel CROSS-CHECKS the duplicated identity fields against the
+committed state (model task/session, item condition, request revision) so an
+inconsistent binding can never be smuggled in.
+
+A persisted binding is HISTORICAL DATA, never a recoverable live authorization:
+the acceptance of a relative receipt is a conditional structural event that the
+host must admit; nothing here mints credit on a mere decode, migration or
+recovery.
+-}
+type alias RelativeVerificationBinding =
+    { taskId : String
+    , sessionId : String
+    , itemId : String
+    , conditionId : String
+    , requestRevision : Int
+    , candidateIdentity : String
+    , baselineIdentity : String
+    , comparisonEpoch : Int
+    , policyRevision : String
+    , assuranceClass : String
+    }
+
+
+{-| Structural well-formedness of a relative binding: every identity is
+non-empty, the request revision is a positive integer and the comparison epoch
+is non-negative. This is a SHAPE check only; the semantic identity cross-check
+against committed state happens in the kernel transition.
+-}
+relativeBindingWellFormed : RelativeVerificationBinding -> Bool
+relativeBindingWellFormed binding =
+    String.length (String.trim binding.taskId) > 0
+        && String.length (String.trim binding.sessionId) > 0
+        && String.length (String.trim binding.itemId) > 0
+        && String.length (String.trim binding.conditionId) > 0
+        && binding.requestRevision >= 1
+        && String.length (String.trim binding.candidateIdentity) > 0
+        && String.length (String.trim binding.baselineIdentity) > 0
+        && binding.comparisonEpoch >= 0
+        && String.length (String.trim binding.policyRevision) > 0
+        && String.length (String.trim binding.assuranceClass) > 0
 
 
 {-| How an item's completion is ALLOWED to be established.
@@ -523,6 +672,15 @@ type alias Receipt =
     , revision : Int
     , conditionId : String
     , requestRevision : Int
+    -- ACT-CLINEMM-VE-BRQ-04-B: WHICH criterion this receipt answers. A legacy
+    -- receipt decodes as `AbsoluteCriterion` with no relative result/binding, so
+    -- its meaning is byte-for-byte the incumbent one. A `BaselineRelativeCriterion`
+    -- receipt MUST carry a `relativeResult` (and a `relativeBinding` when it is an
+    -- eligible credit result); the kernel refuses the inconsistent combinations
+    -- rather than defaulting an absent value to success.
+    , criterion : VerificationCriterion
+    , relativeResult : Maybe RelativeVerificationResult
+    , relativeBinding : Maybe RelativeVerificationBinding
     }
 
 
@@ -565,6 +723,10 @@ type alias WorkItem =
     , pendingRequestRevision : Maybe Int
     , receipts : List Receipt
     , assuranceRequirement : AssuranceRequirement
+    -- ACT-CLINEMM-VE-BRQ-04-B: the criterion THIS obligation must satisfy. A
+    -- snapshot written before this ACT does not carry it and decodes as
+    -- `AbsoluteCriterion`, which preserves every incumbent item's exact meaning.
+    , criterion : VerificationCriterion
     , attestations : List Attestation
     , childItemIds : List String
     , withdrawalReason : Maybe String
@@ -601,6 +763,11 @@ type alias ItemSpec =
     , verificationCondition : Maybe String
     , nextAction : Maybe String
     , assuranceRequirement : AssuranceRequirement
+    -- ACT-CLINEMM-VE-BRQ-04-B: the obligation's verification criterion. The
+    -- incumbent (and default) criterion is `AbsoluteCriterion`; a relative
+    -- criterion is a SEPARATE structural admission and is not reachable through
+    -- the ordinary production initialization decoder during this ACT.
+    , criterion : VerificationCriterion
     }
 
 
@@ -774,6 +941,13 @@ type alias ConsumeVerificationPayload =
     , verdict : Verdict
     , conditionId : String
     , requestRevision : Int
+    -- ACT-CLINEMM-VE-BRQ-04-B: the criterion this receipt answers and — when it
+    -- is a baseline-relative receipt — the typed comparison result and binding.
+    -- A legacy caller omits these; they decode to `AbsoluteCriterion` with no
+    -- relative result/binding, which is the exact incumbent behaviour.
+    , criterion : VerificationCriterion
+    , relativeResult : Maybe RelativeVerificationResult
+    , relativeBinding : Maybe RelativeVerificationBinding
     }
 
 
@@ -918,6 +1092,19 @@ type Violation
     | AttestationEvidenceUnresolved String
     | DuplicateAttestation String
     | AssuranceRequirementNotAdmissible String
+    -- ACT-CLINEMM-VE-BRQ-04-B: the receipt's criterion does not match the
+    -- item's criterion (cross-kind receipts refuse in BOTH directions).
+    | VerificationCriterionMismatch String
+    -- A relative receipt carried a result that is NOT creditable
+    -- (`regression` / `indeterminate`) or a malformed combination of
+    -- criterion/result/binding.
+    | RelativeReceiptIneligible String
+    -- A relative receipt's binding was missing, malformed or inconsistent with
+    -- the committed task/session/item/condition/request identity.
+    | RelativeBindingInvalid String
+    -- A baseline-relative criterion was proposed under a task that has not been
+    -- structurally authorized for it.
+    | RelativeCriterionNotAdmitted String
 
 
 

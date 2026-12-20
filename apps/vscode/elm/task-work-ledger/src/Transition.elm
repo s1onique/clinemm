@@ -483,6 +483,9 @@ rootItem parent revision assurance =
     , pendingRequestRevision = Nothing
     , receipts = []
     , assuranceRequirement = assurance
+    -- ACT-CLINEMM-VE-BRQ-04-B: the root obligation keeps the incumbent
+    -- absolute criterion; a relative criterion is never the default.
+    , criterion = AbsoluteCriterion
     , attestations = []
     , childItemIds = []
     , withdrawalReason = Nothing
@@ -515,6 +518,9 @@ buildItem revision spec =
     , pendingRequestRevision = Nothing
     , receipts = []
     , assuranceRequirement = spec.assuranceRequirement
+    -- ACT-CLINEMM-VE-BRQ-04-B: the item's criterion is fixed at admission from
+    -- its spec; production initialization only ever produces `AbsoluteCriterion`.
+    , criterion = spec.criterion
     , attestations = []
     , childItemIds = []
     , withdrawalReason = Nothing
@@ -1709,6 +1715,80 @@ verificationSourceAdmissible item source =
             source == VerifiedByHostObservation
 
 
+{-| ACT-CLINEMM-VE-BRQ-04-B — THE CRITERION / CROSS-KIND / RELATIVE-ADMISSION
+GUARD.
+
+A LEGACY receipt carries `AbsoluteCriterion` with no relative result or binding,
+so this guard is a NO-OP for it: the incumbent executed-check / host-observation
+/ semantic transitions are byte-for-byte unchanged.
+
+For a `BaselineRelativeCriterion` obligation the receipt MUST carry:
+
+  - an ELIGIBLE typed result (`pass` or `baseline_preserved`); `regression` and
+    `indeterminate` are NON-creditable and refuse structurally;
+  - a `verified` verdict (a relative credit is only ever a satisfied result);
+  - a WELL-FORMED binding whose task/session/item/condition/request identity
+    matches the COMMITTED obligation — a duplicated identity cannot disagree.
+
+CRITERION IS ENFORCED INDEPENDENTLY OF ASSURANCE: the incumbent
+`verificationSourceAdmissible` gate still runs afterwards and is never weakened
+by a criterion change. Cross-kind receipts refuse in BOTH directions: a relative
+result can never satisfy an absolute obligation, and a legacy absolute receipt
+can never satisfy a relative obligation.
+-}
+criterionGuard : Model -> WorkItem -> ConsumeVerificationPayload -> Maybe Violation
+criterionGuard m item payload =
+    if payload.criterion /= item.criterion then
+        Just (VerificationCriterionMismatch item.itemId)
+
+    else
+        case payload.criterion of
+            AbsoluteCriterion ->
+                if payload.relativeResult /= Nothing || payload.relativeBinding /= Nothing then
+                    Just (RelativeReceiptIneligible item.itemId)
+
+                else
+                    Nothing
+
+            BaselineRelativeCriterion ->
+                case payload.relativeResult of
+                    Nothing ->
+                        Just (RelativeReceiptIneligible item.itemId)
+
+                    Just result ->
+                        if not (relativeResultEligible result) then
+                            Just (RelativeReceiptIneligible item.itemId)
+
+                        else if payload.verdict /= VerdictVerified then
+                            Just (RelativeReceiptIneligible item.itemId)
+
+                        else
+                            case payload.relativeBinding of
+                                Nothing ->
+                                    Just (RelativeBindingInvalid item.itemId)
+
+                                Just binding ->
+                                    if not (relativeBindingWellFormed binding) then
+                                        Just (RelativeBindingInvalid item.itemId)
+
+                                    else if
+                                        binding.taskId
+                                            /= m.taskId
+                                            || binding.sessionId
+                                            /= m.sessionId
+                                            || binding.itemId
+                                            /= item.itemId
+                                            || binding.conditionId
+                                            /= item.conditionId
+                                            || binding.requestRevision
+                                            /= payload.requestRevision
+                                    then
+                                        Just (RelativeBindingInvalid item.itemId)
+
+                                    else
+                                        Nothing
+
+
 consumeVerification : ConsumeVerificationPayload -> Model -> Result Violation ( Model, Effect )
 consumeVerification payload model =
     requireActive model
@@ -1720,7 +1800,10 @@ consumeVerification payload model =
                         Err (UnknownItem payload.itemId)
 
                     Just item ->
-                        if not (verificationSourceAdmissible item payload.source) then
+                        if criterionGuard m item payload /= Nothing then
+                            Err (Maybe.withDefault (RelativeReceiptIneligible payload.itemId) (criterionGuard m item payload))
+
+                        else if not (verificationSourceAdmissible item payload.source) then
                             Err (VerificationNotFromHost (verificationSourceName payload.source))
 
                         else if item.state /= AwaitingVerification then
@@ -1758,6 +1841,9 @@ consumeVerification payload model =
                                                 , revision = m.revision + 1
                                                 , conditionId = payload.conditionId
                                                 , requestRevision = payload.requestRevision
+                                                , criterion = payload.criterion
+                                                , relativeResult = payload.relativeResult
+                                                , relativeBinding = payload.relativeBinding
                                                 }
 
                                             nextState =
@@ -2203,6 +2289,18 @@ violationName violation =
 
         AssuranceRequirementNotAdmissible _ ->
             "assurance_requirement_not_admissible"
+
+        VerificationCriterionMismatch _ ->
+            "verification_criterion_mismatch"
+
+        RelativeReceiptIneligible _ ->
+            "relative_receipt_ineligible"
+
+        RelativeBindingInvalid _ ->
+            "relative_binding_invalid"
+
+        RelativeCriterionNotAdmitted _ ->
+            "relative_criterion_not_admitted"
 
 
 holdReasonName : HoldReason -> String
