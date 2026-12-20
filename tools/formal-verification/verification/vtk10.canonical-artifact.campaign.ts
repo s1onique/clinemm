@@ -331,7 +331,16 @@ const l2ObservedPath = join(scratch, "l2-observed.log");
 const l2 = run("bun", [`${VERIF}/vtk10.elm-eligibility.l2-witness.ts`], {
 	env: { ...process.env, ELM_HOME: writableElmHomeSource(), NODE_BIN: "/opt/homebrew/bin/node" },
 });
-writeFileSync(l2ObservedPath, `${l2.stdout}\n${l2.stderr}`, "utf8");
+const l2ObservedLines = `${l2.stdout}\n${l2.stderr}`
+	.split("\n")
+	.filter((line) => {
+		const t = line.trim();
+		if (t.startsWith("L2_TOTAL=") || t.startsWith("CENSUS_")) return true;
+		// Only census rows: exactly 5 '|'-separated fields and NO leading whitespace
+		// (the witness also prints indented Elm source lines that contain '|').
+		return line.length > 0 && !/^\s/.test(line) && line.split("|").length === 5;
+	});
+writeFileSync(l2ObservedPath, `${l2ObservedLines.join("\n")}\n`, "utf8");
 requireTrue(l2.exit === 0, `L2 witness failed: ${l2.stderr}`);
 const l2Check = run("bun", [
 	`${VERIF}/vtk10.elm-obligation-eligibility.census-check.ts`,
@@ -361,7 +370,7 @@ const l3 = run(
 	],
 	{ cwd: ROOT },
 );
-const l3Text = `${l3.stdout}\n${l3.stderr}`;
+const l3Text = `${l3.stdout}\n${l3.stderr}`.replace(/\u001b\[[0-9;]*m/g, "");
 const l3Passed = toInt(/Tests\s+(\d+) passed/i, l3Text, -1);
 const l3Failed = toInt(/Tests\s+.*?(\d+) failed/i, l3Text, 0);
 const l3Pass = l3.exit === 0 && l3Passed > 0 && l3Failed === 0;
