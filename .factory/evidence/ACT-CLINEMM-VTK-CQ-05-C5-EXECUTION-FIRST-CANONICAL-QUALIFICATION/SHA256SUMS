@@ -3,4 +3,6 @@ a17a59aff1180c731b6beca1a8b10a1532bb8d206841584ec2c37daad9949b68  ./w1-probe/bui
 b4c6b72c13e716b4e39506b0e0748b8a3fcee925740e1ca4b581097bb8c9698a  ./w1-probe/build-2.metadata.json
 09babb409b20918ce6e14c51522f724c01581d689e4546633aa99b310abdc880  ./w1-probe/loader-correspondence.json
 adc597d2c932815fcbec757360cd8912506cbbb16817aebf00250bb2d84892cf  ./w1-probe/probe.log
-61728f9f9cbeb0118e7991f98aab4d2d52f302d6aec7b0027f943e61aca02faa  ./w4/terminal-report.md
+8043d801f47e16b485c9f964633bb5fb04cd228c1ed811ea7f37fcbcdeafafe9  ./w4/gate-extension-typecheck.log
+c6932cfbc8d456b2d1bf2be23ce6fec8876550a997b557af2f418abb8786bce4  ./w4/gate-repository-hygiene.log
+fbf66b558aa8d16b159a7f41efa5ecf65cfd5e40345b2a226d9e2678f4dba197  ./w4/terminal-report.md

@@ -27,7 +27,7 @@ FULL_INVENTORY_CURRENT/STALE/UNKNOWN/NOT_QUALIFIED=NOT_RECOMPUTED (only exact ca
 LOCAL_INSTALLED_EXECUTING_ARTIFACT_IDENTITY=NOT_OBSERVED (no claim)
 PRODUCTION/DEFAULT_GATE/CI_POLICY_DELTA=0/0/0
 HISTORICAL_EVIDENCE_MUTATIONS=0
-GATES_AND_HOST_RECEIPTS=repository-hygiene and extension-typecheck executed on the committed final subject (see w4 gate logs).
+GATES_AND_HOST_RECEIPTS=repository-hygiene PASS (HYGIENE_EXIT=0; 22435 tracked paths, 0 ephemeral root fixtures) and extension-typecheck PASS (TYPECHECK_EXIT=0; protos + tsc --noEmit + compat + webview) executed on the committed subject 0e08a9fe958613602e26af4b2b43015153b000fe; see w4/gate-repository-hygiene.log and w4/gate-extension-typecheck.log.
 EVIDENCE_ROOT=.factory/evidence/ACT-CLINEMM-VTK-CQ-05-C5-EXECUTION-FIRST-CANONICAL-QUALIFICATION
 WORK_LEDGER_OUTSTANDING=root blocked on the stale-formal-pin correctness blocker; children repository-hygiene + extension-typecheck.
 CQ06_ADMISSION=NOT_OPENED (CQ-05 engineering not closed; unattended CI activation blocked)
