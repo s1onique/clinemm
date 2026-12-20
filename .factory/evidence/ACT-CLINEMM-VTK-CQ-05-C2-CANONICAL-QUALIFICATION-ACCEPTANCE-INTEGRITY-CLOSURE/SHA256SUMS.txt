@@ -1,0 +1,5 @@
+5e3b0ba115d63caf8c262f5b3bd9d3611f12600d10866a9d76367c153e8f0ef5  w0/w0-custody.md
+c2136ea80e79cbf18b840fa01aef76c50bdbd250ba8e5861d81c715143bbc15b  w1/w1-p0a-repair.md
+dcf3bc5a82e05256cc4b0be2321071eec86923f743fa72e7d6e70340274eb5a5  w4/terminal-report.md
+83a5654b8f44ec29f49162bd0a0539cb974ea383eff3229346febd81501f54a2  w4/gate-repository-hygiene.log
+2d8fbc2dc4d21146d96cc412b3b2a566cd3e444f7931e87cc31a7b97af777951  w4/gate-extension-typecheck.log
