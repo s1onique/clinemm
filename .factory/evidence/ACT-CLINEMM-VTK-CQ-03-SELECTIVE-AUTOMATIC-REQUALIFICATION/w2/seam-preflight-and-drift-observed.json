@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-12-20T06:18:29.774Z",
+  "head": "4ac1e19be7dc21bf18860984ab1ec78e3dedc0ff",
+  "tree": "418ee478be861b8e0eb632bc1f030fcd9c97ff81",
+  "drift": {
+    "ok": true,
+    "reasons": []
+  },
+  "environment": {
+    "ok": true,
+    "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+    "reasons": []
+  }
+}

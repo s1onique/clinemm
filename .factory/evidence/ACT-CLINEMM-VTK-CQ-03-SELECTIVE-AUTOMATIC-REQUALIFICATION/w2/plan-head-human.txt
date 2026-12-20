@@ -1,0 +1,123 @@
+selective-requalification plan (cq03-selective-requalification-v1)
+  commit/candidate: 4ac1e19be7dc21bf18860984ab1ec78e3dedc0ff
+  execute: false   limit: 1   selected: []
+  environment: NOT-READY (unset)
+
+vtk-kernel.renewal-budget  UNKNOWN  action=DIAGNOSE  supported=true  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-kernel.renewal-budget
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-kernel.renewal-classification  UNKNOWN  action=DIAGNOSE  supported=true  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-kernel.renewal-classification
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-kernel.renewal-decision  UNKNOWN  action=DIAGNOSE  supported=true  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-kernel.renewal-decision
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-kernel.editor-auto-approval  CURRENT  action=REUSE  supported=true  ready=REGISTERED
+    - SELECTION_REUSE_CURRENT: vtk-kernel.editor-auto-approval
+vtk-kernel.multi-target-aggregation  UNKNOWN  action=DIAGNOSE  supported=true  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-kernel.multi-target-aggregation
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-kernel.local-receipt-gate  UNKNOWN  action=DIAGNOSE  supported=true  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-kernel.local-receipt-gate
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-kernel.local-observed-subject  UNKNOWN  action=DIAGNOSE  supported=true  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-kernel.local-observed-subject
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-target.vtk-rid-recovery-attribution  STALE  action=RUN_CANDIDATE  supported=false  ready=REGISTERED
+    - SELECTION_STALE_CANDIDATE: vtk-target.vtk-rid-recovery-attribution
+    - UNSUPPORTED_GATE_TARGET_ROUTE: vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-target.vtk-toca-terminal-authority  STALE  action=RUN_CANDIDATE  supported=false  ready=REGISTERED
+    - SELECTION_STALE_CANDIDATE: vtk-target.vtk-toca-terminal-authority
+    - UNSUPPORTED_GATE_TARGET_ROUTE: vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-target.toca.committed-handoff-settlement  STALE  action=RUN_CANDIDATE  supported=false  ready=REGISTERED
+    - SELECTION_STALE_CANDIDATE: vtk-target.toca.committed-handoff-settlement
+    - UNSUPPORTED_GATE_TARGET_ROUTE: vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-target.vtk-08-completion-admission  STALE  action=RUN_CANDIDATE  supported=false  ready=REGISTERED
+    - SELECTION_STALE_CANDIDATE: vtk-target.vtk-08-completion-admission
+    - UNSUPPORTED_GATE_TARGET_ROUTE: vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-target.vtk-09-publication-fencing  STALE  action=RUN_CANDIDATE  supported=false  ready=REGISTERED
+    - SELECTION_STALE_CANDIDATE: vtk-target.vtk-09-publication-fencing
+    - UNSUPPORTED_GATE_TARGET_ROUTE: vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-target.vtk-aa-01-auto-approval-authority  STALE  action=RUN_CANDIDATE  supported=false  ready=REGISTERED
+    - SELECTION_STALE_CANDIDATE: vtk-target.vtk-aa-01-auto-approval-authority
+    - UNSUPPORTED_GATE_TARGET_ROUTE: vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk10.elm-obligation-eligibility  UNKNOWN  action=DIAGNOSE  supported=false  ready=REGISTERED
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk10.elm-obligation-eligibility
+    - UNSUPPORTED_ACT_LOCAL_COMPILED_ARTIFACT: vtk10.elm-obligation-eligibility: ACT-local manifest binding with an uncommitted compiled consumer artifact that is not commit-bound; route is a bespoke adapter, not a gate-kernel receipt route
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk05.background-delivery-authority  NOT_QUALIFIED  action=REPORT  supported=false  ready=UNKNOWN
+    - SELECTION_REPORT_NOT_QUALIFIED: vtk05.background-delivery-authority
+vtk01.feasibility-closure  UNKNOWN  action=DIAGNOSE  supported=false  ready=UNKNOWN
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk01.feasibility-closure
+    - UNSUPPORTED_NON_GATE_SUBJECT: vtk01.feasibility-closure: no freshness binding and no registered requalification route
+    - BLOCKED_ROUTE_NOT_READY: UNKNOWN
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-family.cfp  UNKNOWN  action=DIAGNOSE  supported=false  ready=UNKNOWN
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-family.cfp
+    - UNSUPPORTED_NON_GATE_SUBJECT: vtk-family.cfp: no freshness binding and no registered requalification route
+    - BLOCKED_ROUTE_NOT_READY: UNKNOWN
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-family.ca-token-accounting  UNKNOWN  action=DIAGNOSE  supported=false  ready=UNKNOWN
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-family.ca-token-accounting
+    - UNSUPPORTED_NON_GATE_SUBJECT: vtk-family.ca-token-accounting: no freshness binding and no registered requalification route
+    - BLOCKED_ROUTE_NOT_READY: UNKNOWN
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-family.bwa-structured-join  UNKNOWN  action=DIAGNOSE  supported=false  ready=UNKNOWN
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-family.bwa-structured-join
+    - UNSUPPORTED_NON_GATE_SUBJECT: vtk-family.bwa-structured-join: no freshness binding and no registered requalification route
+    - BLOCKED_ROUTE_NOT_READY: UNKNOWN
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-family.vcc04a-reclamation-kernel  UNKNOWN  action=DIAGNOSE  supported=false  ready=UNKNOWN
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-family.vcc04a-reclamation-kernel
+    - UNSUPPORTED_NON_GATE_SUBJECT: vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route
+    - BLOCKED_ROUTE_NOT_READY: UNKNOWN
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN
+vtk-family.vcc04b-completion-intent-lifecycle  UNKNOWN  action=DIAGNOSE  supported=false  ready=UNKNOWN
+    - SELECTION_DIAGNOSE_UNKNOWN: vtk-family.vcc04b-completion-intent-lifecycle
+    - UNSUPPORTED_NON_GATE_SUBJECT: vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route
+    - BLOCKED_ROUTE_NOT_READY: UNKNOWN
+    - BLOCKED_NOT_EXPLICITLY_SELECTED
+    - BLOCKED_DRY_RUN_ONLY
+    - ENVIRONMENT_PREFLIGHT_NOT_RUN

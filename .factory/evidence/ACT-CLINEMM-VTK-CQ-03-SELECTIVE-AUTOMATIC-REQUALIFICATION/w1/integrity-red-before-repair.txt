@@ -1,0 +1,57 @@
+# RED: CQ03 W1 controls against the PRE-REPAIR authority (ENTRY_HEAD 76cf71f7 blob of freshness-status.ts, temporarily restored in place)
+# HEAD (repaired) : 4ac1e19be7dc21bf18860984ab1ec78e3dedc0ff
+# pre-repair blob : 6d2ecad3c8a4790fb0d782da1d6f0c2913b913f9
+# date            : 2026-12-20T06:18:48Z
+# command: bun test tools/formal-verification/status/freshness-status.test.ts -t CQ03-C0
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+tools/formal-verification/status/freshness-status.test.ts:
+[0m[1m1225 |[0m 	expect(okSubject.applicability.status)[0m[3m[1m.toBe[0m([0m[32m"CURRENT"[0m)[0m[2m;[0m
+[0m[1m1226 |[0m 
+[0m[1m1227 |[0m 	[0m[2m// Missing mandatory scope: index narrows policy -> refused, never CURRENT.[0m
+[0m[1m1228 |[0m 	[0m[35mconst[0m missing = cq03ScopedAcceptedKernel({ indexRequiredScopes: [[0m[32m"BASE_PROOF_QUALIFICATION"[0m] })[0m[2m;[0m
+[0m[1m1229 |[0m 	[0m[35mconst[0m missingSubject = cq03Status(missing)[0m[2m;[0m
+[0m[1m1230 |[0m 	expect(missingSubject.baseline.selection.source)[0m[3m[1m.toBe[0m([0m[32m"REFUSED"[0m)[0m[2m;[0m
+                                                         [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"REFUSED"[0m
+Received: [0m[31m"ACCEPTED_INDEX_ENTRY"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m1230[0m[2m:[33m51[0m[2m)[0m
+[0m[31m✗[0m[0m[1m CQ03-C01 exact registration-required scope set (W1.1) — RED before repair[0m [0m[2m[1.50ms[0m[2m][0m
+[0m[1m1269 |[0m 	expect(okSubject.applicability.status)[0m[3m[1m.toBe[0m([0m[32m"CURRENT"[0m)[0m[2m;[0m
+[0m[1m1270 |[0m 
+[0m[1m1271 |[0m 	[0m[2m// Tree disagrees with the commit's resolved tree -> refused.[0m
+[0m[1m1272 |[0m 	[0m[35mconst[0m treeMismatch = cq03ScopedAcceptedKernel({ treeInIndex: [0m[32m"e"[0m[0m[3m[1m.repeat[0m([0m[33m40[0m) })[0m[2m;[0m
+[0m[1m1273 |[0m 	[0m[35mconst[0m treeSubject = cq03Status(treeMismatch)[0m[2m;[0m
+[0m[1m1274 |[0m 	expect(treeSubject.baseline.selection.source)[0m[3m[1m.toBe[0m([0m[32m"REFUSED"[0m)[0m[2m;[0m
+                                                      [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"REFUSED"[0m
+Received: [0m[31m"ACCEPTED_INDEX_ENTRY"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m1274[0m[2m:[33m48[0m[2m)[0m
+[0m[31m✗[0m[0m[1m CQ03-C02 execution-subject provenance (W1.3) — resolved commit/tree + input binding[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[1m1303 |[0m 	[0m[2m// requestedScope must agree with the registration's declared scope.[0m
+[0m[1m1304 |[0m 	[0m[35mconst[0m mismatch = cq03ScopedAcceptedKernel({
+[0m[1m1305 |[0m 		indexOverrides: { requestedScope: [0m[32m"some.other.scope"[0m },
+[0m[1m1306 |[0m 	})[0m[2m;[0m
+[0m[1m1307 |[0m 	[0m[35mconst[0m mismatchSubject = cq03Status(mismatch)[0m[2m;[0m
+[0m[1m1308 |[0m 	expect(mismatchSubject.baseline.selection.source)[0m[3m[1m.toBe[0m([0m[32m"REFUSED"[0m)[0m[2m;[0m
+                                                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"REFUSED"[0m
+Received: [0m[31m"ACCEPTED_INDEX_ENTRY"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m1308[0m[2m:[33m52[0m[2m)[0m
+[0m[31m✗[0m[0m[1m CQ03-C03 requested/declared scope correspondence (W1.2) — scoped exclusion does not enlarge claims[0m [0m[2m[0.19ms[0m[2m][0m
+
+ 0 pass[0m
+ [0m[2m37 filtered out[0m
+[0m[31m 3 fail[0m
+ 8 expect() calls
+Ran 3 tests across 1 file. [0m[2m[[1m1.77s[0m[2m][0m
+# EXIT=1
