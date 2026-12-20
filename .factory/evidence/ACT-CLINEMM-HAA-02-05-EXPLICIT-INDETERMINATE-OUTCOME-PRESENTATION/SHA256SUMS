@@ -1,0 +1,15 @@
+ccd8b6a254e66662a353ec6665a039de15e9bcf8bf5217adda2b33464bff6200  ./admission.md
+e5e9ccfd70a17867cc57e760d29e77e6506284d4c0aaec5292da3bcdfa2cab52  ./baseline.md
+3044973f0ff5be2a8c955a21421820fec98dfac80f12cd9610cf1d1c14f2539a  ./conclusion.md
+8cb17ea28f689f5191c620b4d479736050e6cd2194c68fbe76234a200858b35d  ./implementation.md
+a9289517e3fd7baef5529ff28e5135637b334162eeffa073d77ad97248ef957b  ./qualification.json
+4141e7f5b3fc6cb79871682331e8de11f6513bff8d154eea239cc59990362ea3  ./raw/00-entry-custody.txt
+3150295fdad930b5c2ce57894c329bbd8aabf37d2f5484fd2ad8048447e2dcef  ./raw/01-host-projection-witness.json
+a722e30090f3587922060371089bc973eb6ff7e85cfc580caed2aa1c5a2ba0dd  ./raw/02-parent-haa0202-witness.json
+2f8e1629843a35c40ec3d32e3e32d8d5a710fc50397c2b855ea54290cca3282b  ./raw/03-repository-hygiene.txt
+f3b545ae4e78de4104594a4f40034bcf7b0de1708ff65be56a176f66b3e4aca3  ./raw/04-extension-typecheck.txt
+ce4e2a2a2b0625ee806b5d72df782de8dde540c5433f2ceaac8885d6d706997e  ./raw/05-baseline-red-webview-at-entry-head.txt
+915770e97e6813277270152a591166a81b1533f59f6c454ad975fccfc49796b8  ./raw/06-webview-green-at-subject.txt
+5e052ea3a4ab5fcf382f743b856fc08d639fcb7da26a091c2440448258e6feb9  ./raw/07-incumbent-regression.txt
+45b4a9f05476c2c1da554ecbce40abb657f189ae06ab274a8d0462dacb8aa10f  ./seam-map.md
+b9c619f885fba0959ef49b342a945f4a6cb090704ec3140a12cd0808aef9f26a  ./witness-matrix.json

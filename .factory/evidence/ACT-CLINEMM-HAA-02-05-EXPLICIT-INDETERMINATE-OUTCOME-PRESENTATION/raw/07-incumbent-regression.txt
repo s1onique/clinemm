@@ -1,0 +1,749 @@
+(node:51495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:51527) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > generates unique timestamps 2ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > tracks streaming text timestamps 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > clears streaming text and returns the ts 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > clearStreamingText without prior get returns a new ts 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > tracks streaming reasoning timestamps 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > tracks streaming tool timestamps 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > reset clears all streaming state 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > reset clears stale approved tool prompt rows 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > reset() (per-iteration) does NOT clear attemptCompletionSeen — it is turn-scoped 0ms
+ ✓ src/sdk/message-translator.test.ts > MessageTranslatorState > clearTurnOutcome() clears attemptCompletionSeen for a genuinely new turn/task 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — chunk events > ignores agent stream chunks (raw model output not displayed) 1ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — chunk events > ignores stdout/stderr chunks 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — pending prompts > renders a submitted queued prompt as user feedback 1ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — pending prompts > strips runtime-generated mode notices from the queued prompt echo 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — pending prompts > does not echo a synthetic resumption prompt that was auto-queued behind a settling abort 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — pending prompts > still renders attachments carried by a synthetic resumption prompt, without the synthetic text 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > reuses the approved tool prompt row for the matching tool lifecycle 1ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > reuses the approved command prompt row for the matching command lifecycle 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > reuses the approved MCP prompt row for the matching MCP tool lifecycle 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > consumes an approved prompt row only once 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > translates text content_start to partial text message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > translates reasoning content_start to partial reasoning message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_start > translates tool content_start to partial tool message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > translates text content_end to complete text message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > translates generated media content_end to the shared media payload 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > translates tool content_end with error 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > translates tool content_end with output 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end preserves tool input from content_start (S6-24 fix) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end for newFileCreated preserves content from content_start (S6-24) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end for read_files preserves path from content_start (S6-24) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end for read_files emits one tool message per file when multiple files are read 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end for read_files carries the requested line range into the readFile payload 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end for read_files treats a start_line-only read as open-ended and defaults a missing start_line to 1 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_end > content_end without prior content_start still works (graceful fallback) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event done > translates done event to ask completion_result with empty text (no green rectangle) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event done > done emits no synthetic ask even when attempt_completion was seen (green box from content_end) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event done > recognizes the SDK completion tool submit_and_exit (summary field) → completion_result + completed phase 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > does NOT retag the turn-final text to plan_completion_result when no completion tool was observed (plan mode) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > does not retag when the turn ends on a tool call after the text 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > does not retag an aborted or errored turn 1ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > does NOT retag the last finalized text of the turn (text → tool → text, no completion tool) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > does not retag when the completion tool already rendered the green box 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > clearTurnOutcome drops a stale candidate from the previous turn 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > CRA02: text → tool → done (no completion tool) does NOT synthesize a terminal response 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > CRA02-plan: text → tool → done in plan mode (no completion tool) does NOT synthesize a plan_completion_result 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > CRA02b: reasoning followed by a tool + done does NOT synthesize a completion_result 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > CRA03: attempt_completion content_end missing → done must NOT mark a successful terminal response 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > CRA02-empty: a turn with no assistant content at all does not commit a fake terminal response 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > CRA02-streaming-only: done with an open partial text stream does NOT synthesize a completion_result 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > clearTurnOutcome() clears the per-turn terminal-response authority for the next turn 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — inferred turn-final completion > reset() (per-iteration) does NOT clear the terminal-response authority — it is turn-scoped 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > translates error event to api_req_started + api_req_failed messages 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > appends region-switch guidance when Vertex rejects a model on the global endpoint 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > appends the same guidance for Google's Publisher Model not-found body on the global location 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > leaves region errors from other providers untouched 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > leaves unrelated Vertex errors untouched 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > treats recoverable errors as in-run notices: no messages, no turn end, no error phase 1ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > does NOT retag the plan completion when a recoverable mistake happened mid-turn 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > records the error outcome when the turn terminates with done(reason:'error') 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > renders a failure carried only by done(reason:'error') once, as a credit error when it is one 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > does not record an error outcome for a successful done event 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > reshapes insufficient_credits error into ClineError-compatible format 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > preserves the active provider when reshaping insufficient_credits errors 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > reshapes SPEND_LIMIT_EXCEEDED error into ClineError-compatible format 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > reshapes plain-text insufficient credits error into ClineError-compatible format 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > reshapes plain-text 'Not enough credits' error into ClineError-compatible format 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > reshapes plain-text spend limit error into ClineError-compatible format 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > preserves ClinePass period limit errors for specialized webview rendering 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > rewrites Anthropic bare 'model: <id>' 404 into an actionable message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > rewrites a 'model not found' message into an actionable message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > does not rewrite an unrelated error that merely mentions a model 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event error > leaves an auth error mentioning a model untouched 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — ended event > marks session as ended and turn as complete 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — hook events > translates tool_call hook to hook_status message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — hook events > translates tool_result hook to hook_status message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — status event > produces no messages for status events 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — full streaming flow > handles a complete text streaming flow 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — full streaming flow > handles text → tool → text flow 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event notice > translates notice event to info message 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event notice > translates compaction status notices into a divider row updated in place 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event notice > suppresses known-internal status notices instead of rendering raw slugs 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event notice > renders an unrecognized status notice as an info row rather than dropping it 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event notice > finalizes a dangling compaction divider as failed when the turn errors 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event notice > finalizes a dangling compaction divider as cancelled when the turn ends 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > streams run_commands stdout and stderr into the existing row 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > streams execute_command stdout and stderr into the existing row 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > uses the active command name when completion omits it 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > clears accumulated command output after completion 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > clears accumulated command output after reset 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores output from an interleaved same-named tool call 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores a stale run_commands completion while the active command is run_commands (error: undefined) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores a stale run_commands completion while the active command is run_commands (error: The user denied this operation.) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores a stale execute_command completion while the active command is execute_command (error: undefined) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores a stale execute_command completion while the active command is execute_command (error: The user denied this operation.) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores a stale run_commands completion while the active command is execute_command (error: undefined) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores a stale read_files completion while the active command is run_commands (error: undefined) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > bounds accumulated output while preserving its head and latest tail 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores malformed, empty, metadata-only, and unrelated tool updates 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event content_update > ignores unstructured command progress 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event usage > splits SDK inclusive input tokens into classic disjoint usage buckets 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event usage > keeps OpenAI-compatible cached input inclusive without double counting 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — agent_event usage > includes Anthropic uncached, cache-read, and cache-write buckets once 0ms
+ ✓ src/sdk/message-translator.test.ts > historyItemToSessionFields > maps HistoryItem to session fields 0ms
+ ✓ src/sdk/message-translator.test.ts > historyItemToSessionFields > handles missing optional fields 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > uses accumulated text for smooth streaming instead of delta 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > accumulates text chunks that carry no running total, as a cloud session sends them 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > accumulates reasoning deltas into text for webview rendering 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > falls back to text when accumulated is not provided 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > all streaming chunks share the same timestamp for in-place updates 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > returns empty string for null/undefined 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > returns string output as-is 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > returns empty string for empty string 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > extracts result text from ToolOperationResult array (single command) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > extracts result text from ToolOperationResult array (multiple commands) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > extracts error text from failed ToolOperationResult 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > extracts mixed success and error results 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > handles array of plain strings 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > falls back to JSON.stringify for unknown structured output 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > falls back to JSON.stringify for empty array 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > skips ToolOperationResult entries with empty result and no error 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > returns empty string for a silent command instead of the JSON envelope 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > extractToolOutputText > preserves an untyped result object with an empty result 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > translateSessionEvent — command content_end output formatting > formats ToolOperationResult[] as raw text, not JSON 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > translateSessionEvent — command content_end output formatting > formats string output directly 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — accumulated text streaming (S6-21 fix) > translateSessionEvent — command content_end output formatting > formats error output 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > content_start with bare array input shows command text 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > content_start with multi-element bare array joins with && 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > content_start with bare string input shows command text 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > content_end preserves bare array input from content_start 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > content_end with bare string input from content_start preserves command 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > wrapped object input { commands: [...] } still works (regression) 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > structured command array input renders command and args, not [object Object] 0ms
+ ✓ src/sdk/message-translator.test.ts > translateSessionEvent — run_commands bare array/string input (ENG-1867) > direct structured command input renders command and args, not [object Object] 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-39: fetch_web_content extracts URL from SDK requests array 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-39: content_end preserves URL from content_start 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-39: classic web_fetch with flat url field still works 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-39: multiple requests extracts first URL 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-40: skills tool extracts name from SDK 'skill' field 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-40: skills content_end preserves skill name from content_start 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — fetch_web_content and skills (S6-39, S6-40) > S6-40: classic use_skill with skill_name field still works 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: search_codebase with { queries: ['TODO', 'FIXME'] } extracts regex 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: search_codebase with stringified JSON input extracts regex 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: search_codebase with bare array input extracts regex 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: search_codebase with bare string input extracts regex 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: search_codebase with { queries: 'single' } (string, not array) extracts regex 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: content_end preserves search queries from content_start 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: content_end preserves bare array input from content_start 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — search_codebase (S6-47) > S6-47: search_codebase path is undefined when SDK has no path param 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > S6-48: editor with old_text and new_text builds search/replace diff in content 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > S6-48: editor with only new_text keeps raw new_text in content 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > editor with insert_line is an edit of an existing file, not a new-file creation 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > S6-48: editor with old_str/new_str also builds search/replace diff 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > S6-48: multiline old_text/new_text preserved in search/replace diff 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > sdkToolToClineSayTool — apply_patch content (S6-48) > S6-48: apply_patch with SDK { input: '...' } populates both content and diff 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > sdkToolToClineSayTool — apply_patch content (S6-48) > S6-48: apply_patch with classic { patch: '...' } populates both content and diff 0ms
+ ✓ src/sdk/message-translator.test.ts > sdkToolToClineSayTool — editor diff rendering (S6-48) > sdkToolToClineSayTool — apply_patch content (S6-48) > S6-48: apply_patch prefers 'patch' field over 'input' field 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > content_start streams a single whole-patch preview row for a multi-file patch 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > content_end finalizes one per-file message for a multi-file patch 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > reconciles start→end by ts: N rows, none left partial (cline#9904 orphan guard) 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > reconciles start→end by ts for a bare-string multi-file patch (no { input } wrapper) 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > each per-file sub-patch keeps the Begin/End Patch wrapper 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > maps delete and update actions to fileDeleted and editedExistingFile 0ms
+ ✓ src/sdk/message-translator.test.ts > apply_patch multi-file split (cline#9904) > leaves a single-file patch as one message at content_end (S6-48 unchanged) 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > content_start for MCP tool emits say='use_mcp_server' with ClineAskUseMcpServer payload 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > content_end for MCP tool emits finalized use_mcp_server + mcp_server_response 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > content_end for MCP tool preserves an untyped object with an empty result 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > content_end for MCP tool with error shows error in response 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > MCP tool with empty input omits arguments 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > non-MCP tool (no __ separator) still emits say='tool' 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > tool starting with __ (empty server) is not MCP 0ms
+ ✓ src/sdk/message-translator.test.ts > MCP tool rendering (serverName__toolName convention) > content_end with no output omits mcp_server_response 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > renders a readFile path inside the cwd as relative, keeping the absolute click-to-open target 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > keeps paths outside the cwd absolute 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > treats an in-cwd entry named with a '..' prefix as inside the cwd 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > keeps paths absolute when the cwd is the no-workspace Desktop fallback 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > relativizes '*** Move to:' destinations in apply_patch payloads 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > renders the cwd itself as its basename 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > relativizes editor and delete_file paths 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > rewrites apply_patch file markers so the diff view shows relative paths 2ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > splits multi-file apply_patch into rows with relativized paths and markers 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > relativizes each row of a multi-file read_files finalize 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > does not touch web url / search query / skill-name pseudo-paths 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > leaves paths untouched when no cwd source is configured 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > relativizes the path in tool-approval ask messages 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > reconstructs hook status chips from injected hook context and keeps the completion retag 1ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > relativizes persisted-history tool paths via options.cwd 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > rehydrates generated images from persisted SDK history 0ms
+ ✓ src/sdk/message-translator.test.ts > tool display paths are relativized to the cwd > renders provider model activities through the persisted local-tool path 0ms
+ ✓ src/sdk/message-translator.test.ts > persisted display-only errors > restores a failed task with error recovery UI, not completion UI 0ms
+
+ Test Files  1 passed (1)
+      Tests  189 passed (189)
+   Start at  02:59:13
+   Duration  5.19s (transform 3.23s, setup 4.52s, import 402ms, tests 36ms, environment 0ms)
+
+(node:51923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+(node:51944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51947) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51949) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51942) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51945) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51946) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51950) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51954) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51951) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/CommandOutputRow.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+ ✓ src/components/chat/CommandOutputRow.test.tsx (5 tests) 49ms
+(node:52133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/__tests__/chat-row.rejected-command.rejected-truth.rcp.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+stdout | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+ ✓ src/components/chat/__tests__/chat-row.rejected-command.rejected-truth.rcp.test.tsx (8 tests) 23ms
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-RED-01 RED: historical backgrounded + live terminal projection → row must no longer be Backgrounded
+Warning: React does not recognize the `forceWrap` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `forcewrap` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at div
+    at S (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/node_modules/.bun/styled-components@6.5.2+6dbf9a050bc9aadb/node_modules/styled-components/dist/styled-components.cjs.js:1:27854)
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-RED-01 RED: historical backgrounded + live terminal projection → row must no longer be Backgrounded
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-01 running projection → Backgrounded + Cancel (conservation)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-02 natural exit projection → terminal (no Backgrounded, no Cancel)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-03 cancelled projection → terminal (no Backgrounded, no Cancel)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-04 deadline_exceeded projection → terminal (no Backgrounded, no Cancel)
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-05 absent projection (different job terminalized) → row stays Backgrounded
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-06 multi-job: row A terminal + row B running → independent presentation
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-07 historical tool result stays immutable across live terminal projection
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+(node:52674) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-08 duplicate terminal projection → idempotent terminal
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-09 Cancel dispatch carries exact jobId while running
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-10 cancelled projection surfaces 'Cancelled' pill (not 'Completed')
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-11 deadline_exceeded projection surfaces 'Deadline exceeded' pill
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+stderr | src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx > ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREEN > BCTCP-12 exited projection surfaces the unavailable-exit-code label
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+Warning: An update to null inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx:104:67
+    at div
+    at div
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:21:78
+    at div
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx:176:74
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx:189:72
+
+ ✓ src/components/chat/__tests__/background-command-terminal-card-projection.bctcp01.test.tsx (13 tests) 155ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  02:59:18
+   Duration  6.67s (transform 3.26s, setup 381ms, collect 11.64s, tests 227ms, environment 1.21s, prepare 366ms)
+
+(node:52680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

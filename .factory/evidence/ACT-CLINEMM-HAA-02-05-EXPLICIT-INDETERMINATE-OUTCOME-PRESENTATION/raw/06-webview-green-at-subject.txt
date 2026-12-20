@@ -1,0 +1,54 @@
+(node:50849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+(node:50921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50927) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50917) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50919) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50925) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50922) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50926) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50929) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx
+[PLATFORM_CONFIG] Build platform: vscode
+
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T1: matched historical result renders its ordinary result and no unknown-outcome status 23ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T2: unmatched historical occurrence renders an explicit fact-limited status and no fabricated output 3ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T3: attributable EMPTY result renders as an observed result, not as missing 2ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T4: attributable reported error keeps its error text and is not labelled outcome unknown 2ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T5: a valid active/pending streaming row keeps pending presentation and gains no unknown-outcome status 1ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T7: two rows (one known result, one absent) carry per-occurrence status only on the absent one 3ms
+ ✓ src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx > ACT-CLINEMM-HAA-02-05 missing historical result row (real renderer) > T8: no new action affordance is added and existing command text/actions are conserved 2ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:59:05
+   Duration  7.10s (transform 3.16s, setup 69ms, collect 6.09s, tests 37ms, environment 252ms, prepare 126ms)
+
+(node:51478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

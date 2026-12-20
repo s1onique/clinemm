@@ -1,0 +1,14 @@
+git_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+entry_head=5dbde20dba1745bf0143f5eebff046fa8d57ec82
+entry_tree=5820f0f3914a5a094e09e1bca5b6a21e0ad61959
+subject_head=6e3c341b0f0f1eb3b3ac69c18e02bf6f7c3e123b
+subject_tree=6adb61618fbd04437b7f4c2b3a75135fff2c5315
+stash=2419b000f533af247bce3457bbfa29118e96eb35 stash@{0} On main: SEP01-baseline-vscode
+worktrees=
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 6e3c341b0 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
+tracked_dirt_at_subject:
+?? .factory/evidence/ACT-CLINEMM-HAA-02-05-EXPLICIT-INDETERMINATE-OUTCOME-PRESENTATION/

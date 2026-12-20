@@ -1,0 +1,130 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-05",
+  "title": "Explicit indeterminate outcome presentation",
+  "epic": "HAA-02",
+  "parent": "ACT-CLINEMM-HAA-02-04",
+  "disposition": "D1 HAA02_05_EXPLICIT_INDETERMINATE_OUTCOME_PRESENTATION_SOURCE_QUALIFIED",
+  "classification": "NEW_CORRECTNESS_CAPABILITY",
+  "evidence_root": ".factory/evidence/ACT-CLINEMM-HAA-02-05-EXPLICIT-INDETERMINATE-OUTCOME-PRESENTATION/",
+  "repository": {
+    "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+    "origin_sanitized": "s1onique/clinemm",
+    "branch": "main",
+    "entry_head": "5dbde20dba1745bf0143f5eebff046fa8d57ec82",
+    "entry_tree": "5820f0f3914a5a094e09e1bca5b6a21e0ad61959",
+    "subject_head": "6e3c341b0f0f1eb3b3ac69c18e02bf6f7c3e123b",
+    "subject_tree": "6adb61618fbd04437b7f4c2b3a75135fff2c5315",
+    "tracked_dirt_at_entry": "NONE",
+    "active_git_operation": "NONE",
+    "protected_stash": "2419b000f533af247bce3457bbfa29118e96eb35 stash@{0} On main: SEP01-baseline-vscode",
+    "foreign_worktrees": "prunable entries only (/private/tmp/acos-base-0f9, /private/tmp/wt-bjcc04c1), paths absent, untouched"
+  },
+  "predecessor_custody": {
+    "haa_02_01_root": "present, untouched",
+    "haa_02_02_root": "present, untouched",
+    "haa_02_03_root": "present, untouched",
+    "haa_02_04_root": "present, untouched",
+    "mutation": "NONE",
+    "ancestry_limitation": "HAA-02-04 reported FINAL_HEAD 9e007e1581496dd15aab2daa3f9ecb9a572debfa is not present in this object store (bad object); HAA-02-04 evidence and commit d187174d4 are present; selected blobs identical to HAA-02-04 anchors (message-translator.ts 3ebe2162427248a8558a5e87ba05f11b2650f6c3, sdk-task-history.ts c897d540460ee55f90d671c88bd7c9541e861bce). No fetch/recreate/backfill."
+  },
+  "production_delta": {
+    "files": [
+      "apps/vscode/src/shared/ExtensionMessage.ts",
+      "apps/vscode/src/sdk/message-translator.ts",
+      "apps/vscode/webview-ui/src/components/chat/ChatRow.tsx",
+      "apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx"
+    ],
+    "tests_added": [
+      "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts",
+      "apps/vscode/webview-ui/src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx"
+    ],
+    "scope": "read-only presentation only: one PRESENTATION-ONLY optional ClineMessage flag stamped at the persisted-history unmatched-occurrence flush plus one status text in the existing command status slot",
+    "operator_visible_text": "No recorded result — outcome unknown"
+  },
+  "artifact_freshness": {
+    "host_witness_route": {
+      "gate": "factory/scripts/run-sdk-qualified-witness.ts (SDK-AFV-01)",
+      "command": "bun factory/scripts/run-sdk-qualified-witness.ts --test src/sdk/__tests__/act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts --expect-passed 8",
+      "working_directory": "repo root",
+      "exit": 0,
+      "outcome": "FRESH_AFTER_REBUILD",
+      "observed_passed": 8,
+      "receipt_digest": "3aa6782b5d98ac3210f0025eed1d4b6e2bd5ea71490ac6cd85fa35bc71678347",
+      "post_run_reverification_mismatch": null,
+      "subject_head": "6e3c341b0f0f1eb3b3ac69c18e02bf6f7c3e123b",
+      "subject_tree": "6adb61618fbd04437b7f4c2b3a75135fff2c5315",
+      "receipt": "raw/01-host-projection-witness.json"
+    },
+    "parent_haa0202_witness_route": {
+      "command": "bun factory/scripts/run-sdk-qualified-witness.ts --test src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts --expect-passed 9",
+      "working_directory": "repo root",
+      "exit": 0,
+      "outcome": "FRESH_AFTER_REBUILD",
+      "observed_passed": 9,
+      "receipt_digest": "1a12b49f312837be36070ac0b65598d294c7498ade13b1f243fdef13d6b53139",
+      "post_run_reverification_mismatch": null,
+      "receipt": "raw/02-parent-haa0202-witness.json"
+    },
+    "webview_witness_route": "source-direct incumbent Vitest + jsdom harness (no compiled SDK dist consumed)"
+  },
+  "executed_evidence": {
+    "baseline_red_renderer": {
+      "command": "cd apps/vscode/webview-ui && bun x vitest run src/components/chat/__tests__/act-clinemm-haa-02-05.missing-historical-result-row.test.tsx --reporter=verbose",
+      "baseline_source": "ENTRY_HEAD 5dbde20dba1745bf0143f5eebff046fa8d57ec82 (ChatRow.tsx, CommandOutputRow.tsx temporarily restored, then restored back to subject)",
+      "exit": 1,
+      "tests": "2 failed | 5 passed (7)",
+      "observed_text": "Cline wants to execute this command:Completed```shell\\necho delta\\n```",
+      "receipt": "raw/05-baseline-red-webview-at-entry-head.txt"
+    },
+    "renderer_witness_at_subject": {
+      "exit": 0,
+      "tests": "7 passed (7)",
+      "receipt": "raw/06-webview-green-at-subject.txt"
+    },
+    "incumbent_regression": {
+      "exit": 0,
+      "host_suite": "src/sdk/message-translator.test.ts 189 passed",
+      "webview_suites": "CommandOutputRow.test.tsx + chat-row.rejected-command.rejected-truth.rcp.test.tsx + background-command-terminal-card-projection.bctcp01.test.tsx 26 passed",
+      "receipt": "raw/07-incumbent-regression.txt"
+    }
+  },
+  "gates": {
+    "repository_hygiene": {
+      "command": "bun run verify:repository-hygiene",
+      "working_directory": "repo root",
+      "exit": 0,
+      "result": "repository-root hygiene gate PASS: 21733 tracked paths, 0 ephemeral root fixtures",
+      "receipt": "raw/03-repository-hygiene.txt",
+      "verification_status": "executable_verification; host verification requested"
+    },
+    "extension_typecheck": {
+      "command": "cd apps/vscode && bun run check-types",
+      "working_directory": "apps/vscode",
+      "exit": 0,
+      "result": "PASS (protos + tsc --noEmit + compat + webview tsc)",
+      "receipt": "raw/04-extension-typecheck.txt",
+      "verification_status": "executable_verification; host verification requested"
+    }
+  },
+  "non_claims": {
+    "durable_admission": "NOT_ESTABLISHED",
+    "external_effect_status": "NOT_ESTABLISHED",
+    "retry_authority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+    "recovery_implementation": "NONE",
+    "restart_or_crash_durability": "NOT_QUALIFIED",
+    "formal_verification_execution": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED"
+  },
+  "haa01_i3": "PARTIAL",
+  "haa02_a1_a2_a3": "unchanged, not upgraded",
+  "haa02_a4": "inherited qualified readback scope plus this ACT's presentation qualification",
+  "residual_review": {
+    "p0": "none",
+    "p1": "none",
+    "p2": [
+      "finalTurnCompleted / buttonConfig / filterVisibleMessages consumers were source-read, not executed",
+      "renderer accessibility observation is DOM text only (no screen-reader/visual audit)"
+    ]
+  },
+  "push": "NOT_PERFORMED"
+}

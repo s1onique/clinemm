@@ -1,0 +1,117 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-02-05",
+  "subject_head": "6e3c341b0f0f1eb3b3ac69c18e02bf6f7c3e123b",
+  "subject_tree": "6adb61618fbd04437b7f4c2b3a75135fff2c5315",
+  "evidence_classes": {
+    "projection": "REAL_PRODUCTION_SEAM with SYNTHETIC_REAL isolated fixture storage (FileSessionService writer -> messages.json -> LocalRuntimeHost.readSessionMessages -> SdkTaskHistory.getClineMessages -> sdkMessagesToClineMessages)",
+    "renderer": "REAL_PRODUCTION_SEAM with SYNTHETIC_REAL projected row fixtures rendered by the real ChatRowContent + real CommandOutputRow in the incumbent Vitest/jsdom harness",
+    "scope_limit": "renderer observations are rendered DOM text only; NOT a visual or screen-reader accessibility audit"
+  },
+  "witnesses": [
+    {
+      "id": "T1",
+      "control": "historical matched result, distinguishable input/output",
+      "expected": "ordinary result preserved; no missing-result annotation",
+      "observed_projection": "row text 'echo alpha\\nOutput:\\nALPHA-OBSERVED', commandCompleted=true, resultNotRecorded absent; rows = task, command, completion_result",
+      "observed_renderer": "DOM contains 'ALPHA-OBSERVED' and status 'Completed'; no unknown-outcome text; code block source '```shell\\necho alpha\\n```'",
+      "status": "PASS",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T1",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T1"
+      ]
+    },
+    {
+      "id": "T2",
+      "control": "same status and occurrence representation, no matching recorded result",
+      "expected": "explicit fact-limited missing-result / unknown-outcome annotation; no invented output or error",
+      "observed_before": "renderer DOM text: 'Cline wants to execute this command:Completed```shell\\necho delta\\n```' (no distinction; claimed Completed)",
+      "observed_after_projection": "row text 'echo delta' unchanged, commandCompleted=true, resultNotRecorded=true, no error row, rows = task, completion_result, command; persisted bytes contain neither the marker nor the wording",
+      "observed_after_renderer": "DOM contains 'No recorded result — outcome unknown'; 'Completed' absent; exactly one code block '```shell\\necho delta\\n```'; no output section",
+      "status": "PASS (after bounded delta; baseline RED recorded)",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T2",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T2"
+      ]
+    },
+    {
+      "id": "T3",
+      "control": "attributable empty result",
+      "expected": "treated as an observed result, not missing solely because output is empty",
+      "observed_projection": "matched branch reached with content ''; row text 'echo empty'; resultNotRecorded absent (distinct from T2 whose text is identical)",
+      "observed_renderer": "no unknown-outcome text; status 'Completed'",
+      "status": "PASS",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T3",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T3"
+      ]
+    },
+    {
+      "id": "T4",
+      "control": "attributable reported error",
+      "expected": "original error presentation survives; not labelled missing / not proof of no effect",
+      "observed_projection": "is_error=true matched branch: row text 'echo boom\\nOutput:\\nError: BOOM-FAILED'; resultNotRecorded absent",
+      "observed_renderer": "DOM contains 'Error: BOOM-FAILED'; no unknown-outcome text",
+      "status": "PASS",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T4",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T4"
+      ]
+    },
+    {
+      "id": "T5",
+      "control": "valid active/pending fixture",
+      "expected": "existing pending presentation conserved; no terminal-failure assertion or misleading unknown-final-outcome label",
+      "observed_projection": "persisted status 'running' with unmatched occurrence yields the same fact-limited marker as 'completed' (history cannot confirm live work per sdk-task-history terminal-status invariant)",
+      "observed_renderer": "live streaming shape (text 'sleep 600\\n<<<COMMAND OUTPUT>>>', partial=true, isLast=true) renders status 'Pending' and no unknown-outcome text",
+      "status": "PASS",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T5",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T5"
+      ]
+    },
+    {
+      "id": "T6",
+      "control": "missing/unavailable record or attribution",
+      "expected": "no invented occurrence-specific annotation; existing unavailable/empty presentation preserved",
+      "observed_projection": "unknown session: status undefined, no command/tool rows, zero marked rows, rows = ['completion_result:']",
+      "status": "PASS (projection seam); renderer: no row exists to render, and a broad unavailable banner was deliberately NOT added",
+      "tests": ["act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T6"]
+    },
+    {
+      "id": "T7",
+      "control": "two distinct represented occurrences: one known result and one absent result",
+      "expected": "correct per-occurrence annotation; known result preserved; no blanket session status inference",
+      "observed_projection": "two command rows; alpha row (matched, output ALPHA-OBSERVED) unmarked; delta row (unmatched) marked; exactly one marked occurrence",
+      "observed_renderer": "two rows rendered together: one 'No recorded result — outcome unknown', one 'Completed', ALPHA-OBSERVED preserved",
+      "status": "PASS",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T7",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T7"
+      ]
+    },
+    {
+      "id": "T8",
+      "control": "existing affordances, status, command text and side-effect separation",
+      "expected": "control projections/handlers unchanged; no new action; command copy/source text intact; persisted and authority data unaffected",
+      "observed_projection": "status via getSessionStatus unchanged; completion_result ask row present in both matched and unmatched transcripts; command row text unchanged; no new row kinds/error rows; persisted bytes carry no annotation",
+      "observed_renderer": "no retry/replay/resume/recover/start-new-task button created; cancel affordance unchanged (terminal mode renders none); code block source '```shell\\necho delta\\n```' unchanged; no 'Output:' text",
+      "status": "PASS",
+      "tests": [
+        "act-clinemm-haa-02-05.missing-historical-result-presentation.test.ts#T8",
+        "act-clinemm-haa-02-05.missing-historical-result-row.test.tsx#T8"
+      ]
+    }
+  ],
+  "conservation": {
+    "control_config_source_unmodified": "webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts (BUTTON_CONFIGS.completion_result -> Start New Task) untouched; source-read only",
+    "visibility_filter_source_unmodified": "webview-ui/src/components/chat/chat-view/utils/messageUtils.ts untouched; source-read only",
+    "incumbent_regression": "message-translator.test.ts 189 passed; CommandOutputRow.test.tsx + chat-row.rejected-command.rejected-truth.rcp.test.tsx + background-command-terminal-card-projection.bctcp01.test.tsx 26 passed",
+    "parent_haa0202_nine_witness_rerun": "9 passed under SDK-AFV FRESH_AFTER_REBUILD on the committed subject"
+  },
+  "exclusions": [
+    "say:\"tool\" rows: matched and unmatched project identically (input JSON only, no result surface) — no observable distinction to annotate",
+    "MCP/completion/subagent rows: different representation/lifecycle, outside the selected command-row route",
+    "webview control consumer of completion_result: source-read only, not executed",
+    "accessibility: rendered DOM text only, no screen-reader or visual audit"
+  ]
+}
