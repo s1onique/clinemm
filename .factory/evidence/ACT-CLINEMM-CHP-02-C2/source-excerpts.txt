@@ -1,0 +1,230 @@
+# CHP-02-C2 source excerpts (path, blob, span)
+CLINEMM_PIN=20a7e05108e92839a271618815cb31de9ea8c14a TREE=05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9
+
+### apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts [blob c58eb6a6b7a35f9ebbdcfa18aedb3c8b14a1426f] lines 1-30
+     1	/**
+     2	 * ACT-CLINEMM-VE-BRQ-04-A — BASELINE-RELATIVE QUALIFICATION: PURE PRODUCTION
+     3	 * DECISION RELATION.
+     4	 *
+     5	 * WHAT THIS IS
+     6	 * ------------
+     7	 * The production-source counterpart of the already-qualified pure Dafny model
+     8	 * (`tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy`,
+     9	 * SHA-256 7ae0539e…a98a1c8). It implements, as PURE, TOTAL, DETERMINISTIC functions
+    10	 * over closed typed input domains:
+    11	 *
+    12	 *   R1  classifyBroPair      — what two normalized observations can legitimately
+    13	 *                              establish (PASS / BASELINE_PRESERVED / REGRESSION /
+    14	 *                              INDETERMINATE);
+    15	 *   R3  stepBroBaselineState — whether an authorized lifecycle operation establishes,
+    16	 *                              replaces or authorizes a baseline epoch;
+    17	 *   R2  admitBroCredit       — whether a paired comparison can satisfy a specifically
+    18	 *                              authorized obligation (absolute vs committed
+    19	 *                              non-regression), with ordered typed refusal causes.
+    20	 *
+    21	 * WHAT THIS IS NOT
+    22	 * ----------------
+    23	 *   - NOT a verdict, NOT a host-issued capability, NOT an authenticated receipt and
+    24	 *     NOT permission to settle anything. A result corresponding to
+    25	 *     `non_regression_credit` or `absolute_pass` denotes CONDITIONAL SEMANTIC
+    26	 *     ELIGIBILITY GIVEN ALL MODELED PREMISES. It is ordinary data, not proof that
+    27	 *     the premises hold in the host.
+    28	 *   - NOT a host-authoritative runtime fact source. Host-owned facts (observation
+    29	 *     identity, current authorization, obligation binding, assurance, current
+    30	 *     epoch) are EXPLICIT PURE INPUT VALUES. This module never infers, synthesizes
+
+### apps/vscode/src/sdk/hep-compaction-shadow.ts [blob 76424291510c30315cde079d824a38118634aeae] lines 1-12
+     1	/**
+     2	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3) — the DEFAULT-OFF compaction
+     3	 * SHADOW runtime.
+     4	 *
+     5	 * It attaches the trusted policy host to the REAL production compaction
+     6	 * decision seam and observes it. It NEVER decides anything.
+     7	 *
+     8	 * The execution relationship is exactly:
+     9	 *
+    10	 *     incumbent = existingProductionDecision(authoritativeInput)
+    11	 *
+    12	 *     effective = incumbent
+
+### apps/vscode/src/extension.ts [blob 6c64d429c6ae39f5ee75889350d4cf54dd83f4e6] lines 855-856
+   855		const elmAuthorityKernelPath = path.join(context.extensionUri.fsPath, "runtime-assets", "completion-authority.js")
+   856		const elmAuthorityActivation = initializeElmAuthorityRuntime(elmAuthorityKernelPath)
+
+### apps/vscode/src/extension.ts [blob 6c64d429c6ae39f5ee75889350d4cf54dd83f4e6] lines 887-890
+   887		setCompletionContinuationControlElmProductionKernelPath(
+   888			path.join(context.extensionUri.fsPath, "runtime-assets", "completion-continuation-control.js"),
+   889		)
+   890	
+
+### apps/vscode/src/sdk/sdk-session-event-coordinator.ts [blob ccd43a58a91c100965b1d2a459538d316f52cc0e] lines 2747-2748
+  2747		private async checkElmCompletionAuthority(writerId: TurnStateWriterId): Promise<boolean> {
+  2748			const activeSession = this.options.sessions.getActiveSession()
+
+### apps/vscode/src/sdk/SdkController.ts [blob 2ad389887040fdec5b498224e36b6a36d686bbbf] lines 156-156
+   156	import * as ElmAuthorityModule from "./completion-authority-elm-authority-runtime"
+
+### apps/vscode/src/sdk/background-notify-coordinator.ts [blob 6a1e69468b9d83a92f977b79cfdff4038964fc1b] lines 4753-4760
+  4753		private settleDurableReceipt(jobId: string, options?: { releaseAuthority?: boolean }): void {
+  4754			const store = this.options.durableJobLifecycle
+  4755			if (!store) {
+  4756				return
+  4757			}
+  4758			// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the durable
+  4759			// acknowledgement must be bound to the incumbent persistence
+  4760			// mechanism's ACTUAL successful completion boundary.
+
+
+## A6 Factory freshness route
+### factory/scripts/sdk-artifact-freshness.ts [blob 40c2b5f06e7458433808fc3ce0e381e723078f83] lines 1-26
+     1	#!/usr/bin/env bun
+     2	/**
+     3	 * ACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite (Route A).
+     4	 *
+     5	 * A production-seam qualification witness that consumes COMPILED workspace SDK
+     6	 * packages (e.g. `@cline/agents` resolves to `sdk/packages/agents/dist/index.js`)
+     7	 * must not silently qualify a STALE or UNBOUND artifact. This module is the
+     8	 * single narrow prerequisite:
+     9	 *
+    10	 *   resolve the actual route artifacts
+    11	 *     -> discover the compiled build closure + dependency order
+    12	 *     -> verified rebuild of that closure (fresh-only, no cache reuse)
+    13	 *     -> verify produced output bytes exist
+    14	 *     -> bind source-input identity + output identity into a receipt
+    15	 *     -> the canonical launcher re-verifies the receipt AFTER the witness runs
+    16	 *
+    17	 * Route A ("verified prerequisite rebuild") is used because the closure is small
+    18	 * and the real builders are cheap (shared ~1.6s, llms ~2s, agents ~1s) and the
+    19	 * dependency order is straight-line (shared -> llms -> agents).
+    20	 */
+    21	import { spawnSync } from "node:child_process";
+    22	import { createHash } from "node:crypto";
+    23	import {
+    24		existsSync,
+    25		lstatSync,
+    26		readdirSync,
+
+### factory/scripts/run-sdk-qualified-witness.ts [blob a9807a795dbeeab4695a04bb63e5d09540078740] lines 1-22
+     1	#!/usr/bin/env bun
+     2	/**
+     3	 * ACT-CLINEMM-SDK-AFV-01 / -C1 — canonical SDK-qualified witness launcher.
+     4	 *
+     5	 * Proof gate for production-seam witnesses that consume COMPILED workspace SDK
+     6	 * packages on the ONE gate-owned supported route (SUPPORTED_ROUTE_PROFILE).
+     7	 *
+     8	 * The route profile — config, base dir and required specifier coverage — is
+     9	 * owned by `sdk-artifact-freshness.ts`, not by caller arguments. A raw
+    10	 * `bun x vitest run` remains ordinary developer execution and is NOT a
+    11	 * qualified result; this launcher is the only thing that can report
+    12	 * `qualified: true` for the supported route.
+    13	 *
+    14	 * Usage (from repo root):
+    15	 *   bun factory/scripts/run-sdk-qualified-witness.ts --test <rel-to-apps/vscode> [--expect-passed N]
+    16	 *   bun factory/scripts/run-sdk-qualified-witness.ts --diagnostic-only
+    17	 *
+    18	 * Options:
+    19	 *   --profile <name>      must equal the gate-owned profile (default: it)
+    20	 *   --test <path>         witness test path relative to the base dir (repeatable)
+    21	 *   --expect-passed <n>   require at least n passing tests (finite, positive)
+    22	 *   --out <path>          write the qualification JSON here
+
+
+## A10 editor revision guard
+143:function countOccurrences(content: string, needle: string): number {
+162:	if (input.expected_revision === undefined) {
+165:	const parsed = parseSourceRevision(input.expected_revision);
+190:		`No edit performed: \`expected_revision\` is only supported for an ordinary replacement edit (\`old_text\` → \`new_text\`) on an existing regular file, and cannot be honoured for a${
+193:		"revision_unsupported_scope",
+219:			"revision_mismatch",
+225:			"revision_mismatch",
+396:				`No edit performed: \`expected_revision\` supports only lossless UTF-8 source text, and this editor is configured with the unsupported encoding ${encoding}. The revision obligation cannot be established for that configuration.`,
+397:				"revision_unsupported_scope",
+405:				`No edit performed: \`expected_revision\` requires an existing regular file, and ${filePath} is not one. Re-observe the source; the revision obligation is not resolved by discarding it.`,
+413:				"revision_unsupported_scope",
+424:	const occurrences = countOccurrences(content, normalizedOldStr);
+429:			"text_not_found",
+436:			"multiple_matches",
+642:					: category === "text_not_found" ||
+643:							category === "multiple_matches" ||
+
+     1	/**
+     2	 * ACT-CLINEMM-HAA-03-03 — SCOPED SOURCE-REVISION PRECONDITION.
+     3	 *
+     4	 * THE ASSERTION
+     5	 * -------------
+     6	 * A source revision is an OPAQUE, VERSIONED assertion produced ONLY from a
+     7	 * complete, ordinary observation of one regular text file. It binds:
+     8	 *
+     9	 *   - the intended SOURCE SUBJECT — the resolved path the observation (and the
+    10	 *     guarded edit) addresses, as a SHA-256 digest so no private absolute path
+    11	 *     is ever exposed; and
+    12	 *   - the EXACT RAW BYTES the returned text was decoded from — as a plain
+    13	 *     SHA-256 digest of the file's raw bytes, NOT of the decoded, normalized or
+    14	 *     line-numbered text the model saw.
+    15	 *
+    16	 * WHAT IT IS NOT
+    17	 * --------------
+    18	 *   - It is NOT a credential, an approval, a proof of model attention, or a
+    19	 *     proof that any content was read into a model's context.
+    20	 *   - It is NOT a persistent anchor, token service or registry: nothing is
+    21	 *     retained beyond the string itself.
+    22	 *   - It is NOT a concurrency guarantee. It qualifies a bounded source check
+    23	 *     performed by the selected writer; the selected writer is an ordinary
+    24	 *     asynchronous filesystem write and establishes no atomic
+
+## OpenCode pinned anchors
+OPENCODE_PIN=bd15a6c20e7fc1af357e209f5627f184e644c40c TREE=2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+
+### turbo.json [blob ba7104156bb168bd471ac4377e0fefdcf6cb3be4] transit/globalDependencies lines
+3:  "globalDependencies": [
+14:    // `transit` folds every workspace dependency into the hash, so a change in a dependency re-checks its dependents
+18:      "dependsOn": ["transit"]
+22:    // `transit`.
+24:      "dependsOn": ["transit"]
+27:      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+30:      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+33:      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
+
+### .github/workflows/check-test.yml [blob f714eb076fefbcd4552e49bcc5dd25d69cd2af98] SCM/compiled
+4:# compiled builds on both OSes — runs on pushes to dev and on nightly and manual runs. A stable release also
+16:        description: Space-separated workspace packages to unit-test on Linux only (skips Windows and builds)
+40:  AFFECTED: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+42:  TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
+43:  TURBO_SCM_HEAD: ${{ github.sha }}
+116:          if [ "$AFFECTED" = "true" ]; then
+129:          if [ "$AFFECTED" = "true" ]; then
+144:          if [ "$AFFECTED" = "true" ]; then
+165:  build-web:
+166:    name: build web
+208:          key: ghostty-vt-wasm32-${{ hashFiles('packages/desktop/crates/terminal/build.rs', 'packages/desktop/crates/terminal/build_support.rs') }}
+220:  build:
+
+### packages/core/src/tool/plugin/edit.ts [blob 390acaeef506e9bdb76ae36665ee25aac3a5387c] key lines
+25:  oldString: Schema.String.annotate({ description: "Exact text to find and replace" }),
+26:  newString: Schema.String.annotate({ description: "Text to replace oldString with (must differ from oldString)" }),
+27:  replaceAll: Schema.optionalKey(Schema.Boolean).annotate({
+29:      "Whether to replace every occurrence of oldString. When false, oldString must match exactly once. Defaults to false.",
+43:const normalizeForMatch = (value: string) =>
+64:  const lines = [...content.matchAll(/[^\n]*(?:\n|$)/g)]
+65:    .filter((match) => match[0] !== "")
+66:    .map((match) => {
+67:      const newline = match[0].endsWith("\n")
+68:      const text = newline ? match[0].slice(0, -1) : match[0]
+70:        start: match.index,
+71:        end: match.index + match[0].length,
+73:        contentEnd: match.index + text.length - (text.endsWith("\r") ? 1 : 0),
+83:          normalizeForMatch(item.text.trimEnd()) === normalizeForMatch(expected[lineIndex].trimEnd()),
+92:    if (result.some((match) => match.end > candidate.start && match.start < candidate.end)) return result
+115: * Joins the replacement's lines with line endings taken from the matched source region. A replacement line that
+118: * `fallback`. Unchanged context inside a match therefore keeps its bytes even in a mixed-ending file.
+122:  if (!region.includes("\n")) return fallback === "\n" ? replacement : replacement.replaceAll("\n", fallback)
+124:  if (fallback === crlf && !hasBareLf(region)) return replacement.replaceAll("\n", crlf)
+126:  const endings = [...region.matchAll(/\r?\n/g)].map((match) => match[0])
+128:  const key = (line: string) => normalizeForMatch(line.trimEnd())
+174: * endings neither block matches nor leak into untouched regions.
+176:const matchView = (source: string, oldString: string, newString: string) => {
+178:  const view = hasCr ? source.replaceAll(crlf, "\n") : source
+
+### packages/core/src/plugin/internal.ts [blob e044377565d1567e2a556a14c0d693607c24be1a] registration
+82:import { EditTool } from "../tool/plugin/edit.js"
+248:  EditTool.Plugin,
