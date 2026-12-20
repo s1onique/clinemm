@@ -1,0 +1,13 @@
+ACT-CLINEMM-HAA-02-P2-C1 presentation observations
+--- readout header lines (generated-copy clarification) ---
+		"reading: this is a GENERATED text copy; inspecting it does not modify the selected source artifact, and this copy is not an immutable document",
+		"scope: observes the composed host POLICY decision at the approval-request boundary; it is NOT a runtime admission decision",
+--- consumer terminology (D1) ---
+684: * is shown in a GENERATED untitled text document.
+701:		title: "Select a local v2-capture diagnostic artifact to inspect (passive; the selected artifact is not modified)",
+--- cap disclosure helper (D2) ---
+665:function haa02p2ScopePlaceholder(totalIdentityCount: number): string {
+668:	return `${base} — listing the first ${HAA02P2_MAX_LISTED_IDENTITIES} of ${totalIdentityCount} request-scope identities (list truncated)`
+732:		{ placeHolder: haa02p2ScopePlaceholder(identities.length) },
+--- no immutable-editor / read-only-document claim remains in the consumer ---
+NO_READ_ONLY_DOCUMENT_CLAIM

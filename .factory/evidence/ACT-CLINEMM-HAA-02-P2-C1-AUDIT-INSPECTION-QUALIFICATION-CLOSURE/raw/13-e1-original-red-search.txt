@@ -1,0 +1,20 @@
+E1 — search for a RETAINED pre-repair RED receipt (P2 + P1 evidence roots)
+--- P2: word-boundary RED / pre-fix / pre-p2 / baseline ---
+NO_RED_RECEIPT_IN_P2_EVIDENCE
+--- P1: word-boundary RED / pre-fix / baseline ---
+.factory/evidence/ACT-CLINEMM-HAA-02-P1-HISTORICAL-ADMISSION-AUDIT-EVIDENCE/witness-matrix.json:27:			"test": "Q0 baseline conservation: the audit module is passive and has no operational coupling",
+--- P2 raw receipt inventory (only green transcripts present) ---
+00-entry-custody.txt
+01-witness-vitest.txt
+02-incumbent-regression.txt
+03-observations.jsonl
+04-predecessor-custody.log
+05-repository-hygiene.txt
+06-extension-typecheck.txt
+07-sdk-artifact-freshness.txt
+08-subject-custody.txt
+09-production-diff-review.txt
+10-tool-identities.txt
+11-dogfood-conservation.txt
+--- verdict ---
+E1_ORIGINAL_RED_RECEIPT=UNAVAILABLE (no retained pre-repair RED transcript exists in the predecessor evidence roots)

@@ -1,0 +1,16 @@
+ACT-CLINEMM-HAA-02-P2-C1 SDK artifact freshness
+classification: SOURCE_DIRECT / SDK-AFV N/A
+justification: across the whole C1 qualification route no compiled @cline/* SDK artifact is loaded — the reader imports only node:fs; the witness suite imports the local TS sources (../historical-admission-audit, ../v2-capture) and the diagnostics consumer through the @ -> src alias; under vitest @cline/core resolves to src/test/cline-core-vitest-stub.ts (a stub).
+--- reader import lines ---
+54:import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from "node:fs"
+--- consumer import lines (historical admission audit reader) ---
+56:} from "@/sdk/historical-admission-audit"
+--- witness suite imports (local sources) ---
+50:import { openDiagnosticsQuickPick } from "@/hosts/vscode/diagnostics-quick-pick"
+60:} from "../historical-admission-audit"
+61:import { __resetV2CaptureForTests, emitV2Capture } from "../v2-capture"
+62:import { __testQuickPick } from "@/test/vscode-vitest-stub"
+63:import { clearAutomaticIncidents } from "@/sdk/automatic-incident-capture"
+64:import { clearManualIncidents } from "@/sdk/manual-incident-capture"
+--- cline-core alias under vitest ---
+790:			{ find: "@cline/core", replacement: path.resolve(__dirname, "src/test/cline-core-vitest-stub.ts") },

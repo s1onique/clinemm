@@ -1,0 +1,8 @@
+ACT-CLINEMM-HAA-02-P2-C1 tool and runtime identities
+date_utc=2026-12-20T09:20:02Z
+uname=Darwin arm64
+node=v26.0.0
+bun=1.3.14
+vitest=vitest/4.1.10 darwin-arm64 node-v26.0.0
+shasum_tool=/usr/bin/shasum
+git=git version 2.54.0

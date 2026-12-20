@@ -1,0 +1,65 @@
+/**
+ * ACT-CLINEMM-HAA-02-P2-C1 (E1) — RETROSPECTIVE, ISOLATED, TEST-ONLY comparison.
+ *
+ * This file is EPHEMERAL: it is executed once and removed; it is not retained in
+ * the repository tree. It is NOT an original chronological RED receipt — it was
+ * executed during this ACT against an authentic pre-P2 copy of the module taken
+ * from git object `0ef33cc98` (tree `661ecfb1bae74ad68074001a6e9218be2d2507de`),
+ * which is the commit immediately preceding the P2 source commit `954946b25`.
+ */
+import { describe, expect, it } from "vitest"
+import * as preP2 from "./pre-p2"
+import * as corrected from "../../historical-admission-audit"
+
+const CORR = "SYNTHCORR01"
+const DIGEST = "a1b2c3d4e5f6"
+
+const chain = [
+	JSON.stringify({
+		codePoint: "approval.entry.v2",
+		correlationId: CORR,
+		commandDigest: DIGEST,
+		scope: "request",
+		data: { toolName: "synthetic_probe", isCommand: true },
+	}),
+	JSON.stringify({
+		codePoint: "hostDecision.compose.v2",
+		correlationId: CORR,
+		commandDigest: DIGEST,
+		scope: "request",
+		data: { finalDecision: "allow", finalSource: "host_mode_all" },
+	}),
+	JSON.stringify({
+		codePoint: "approval.terminal.v2",
+		correlationId: CORR,
+		commandDigest: DIGEST,
+		scope: "request",
+		data: {},
+	}),
+].join("\n")
+
+describe("ACT-CLINEMM-HAA-02-P2-C1 E1 retrospective pre-P2 comparison", () => {
+	it("pre-P2 readback admits a semantically incoherent observation; the corrected reader rejects it", () => {
+		const preObservation = preP2.observeHaa02p1HistoricalAudit(preP2.readHaa02p1AuditArchiveFromText(chain), {
+			correlationId: CORR,
+		})
+		const doc = JSON.parse(preP2.serializeHaa02p1Observation(preObservation)) as Record<string, any>
+		// harmless synthetic semantic incoherence: evidence reported as ABSENT
+		// while it still carries non-zero readable record counts.
+		doc.evidence.availability = "AbsentEvidence"
+		const mutated = JSON.stringify(doc)
+
+		const preResult = preP2.readHaa02p1ObservationFromText(mutated)
+		const correctedResult = corrected.readHaa02p1ObservationFromText(mutated)
+		// eslint-disable-next-line no-console
+		console.log(`E1_PRE_P2_STATUS=${preResult.status}`)
+		// eslint-disable-next-line no-console
+		console.log(
+			`E1_CORRECTED_STATUS=${correctedResult.status}${
+				correctedResult.status === "incompatible" ? ` reason=${correctedResult.reason}` : ""
+			}`,
+		)
+		expect(preResult.status).toBe("readable")
+		expect(correctedResult.status).toBe("incompatible")
+	})
+})

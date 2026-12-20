@@ -1,0 +1,29 @@
+ACT-CLINEMM-HAA-02-P2-C1 subject custody
+--- SUBJECT_HEAD ---
+9fea2ebb5dfda0104654403e7b9d1fbc577dd4f2
+--- SUBJECT_TREE ---
+a5315024624a8309fe5dc6aa0764746b438cc419
+--- subject commit message ---
+ACT-CLINEMM-HAA-02-P2-C1: descriptor-bound passive audit read (I1), generated-copy terminology (D1), identity-cap disclosure (D2) and K1-K7 closure controls
+--- tracked/staged state (evidence root untracked only) ---
+?? .factory/evidence/ACT-CLINEMM-HAA-02-P2-C1-AUDIT-INSPECTION-QUALIFICATION-CLOSURE/
+--- production diff review (ENTRY_HEAD..SUBJECT_HEAD) ---
+M	apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts
+M	apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts
+M	apps/vscode/src/sdk/historical-admission-audit.ts
+M	apps/vscode/src/test/vscode-vitest-stub.ts
+--- diffstat ---
+ .../src/hosts/vscode/diagnostics-quick-pick.ts     |  31 ++-
+ ...mm-haa-02-p2.audit-inspection-integrity.test.ts | 220 +++++++++++++++++++++
+ apps/vscode/src/sdk/historical-admission-audit.ts  | 149 ++++++++++++--
+ apps/vscode/src/test/vscode-vitest-stub.ts         |  13 +-
+ 4 files changed, 389 insertions(+), 24 deletions(-)
+--- authority-surface scan of the subject diff (expect no matches) ---
+94:+		writeFileSync(archivePath, normalChain(), "utf8")
+119:+		writeFileSync(oversizePath, "x".repeat(HAA02P2_INSPECTION_LIMITS.maxArchiveBytes + 1), "utf8")
+159:+		writeFileSync(archivePath, normalChain(), "utf8")
+223:+		writeFileSync(
+245:+		writeFileSync(unreadablePath, normalChain(), "utf8")
+273:+		writeFileSync(
+295:+		writeFileSync(smallPath, normalChain(), "utf8")
+--- declared path list (outside files expected: none) ---

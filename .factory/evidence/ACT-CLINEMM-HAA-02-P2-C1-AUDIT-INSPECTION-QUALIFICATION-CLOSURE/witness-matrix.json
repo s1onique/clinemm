@@ -1,0 +1,88 @@
+{
+  "act": "ACT-CLINEMM-HAA-02-P2-C1",
+  "subjectHead": "9fea2ebb5dfda0104654403e7b9d1fbc577dd4f2",
+  "subjectTree": "a5315024624a8309fe5dc6aa0764746b438cc419",
+  "entryHead": "58098c5bddb439710b5c147158e5630e276dd449",
+  "entryTree": "8b284342a2f74fcf5fd9b9abbda64450b82a9c4",
+  "rows": [
+    {
+      "id": "K0",
+      "witness": "E1 evidence adjudication",
+      "evidenceClass": "EVIDENCE_ADJUDICATION + RETROSPECTIVE_COMPARISON_EXECUTION",
+      "test": "raw/13-e1-original-red-search.txt (word-boundary search of both predecessor evidence roots); raw/11-e1-retrospective-comparison.txt (ephemeral vitest comparison against authentic pre-P2 source object 0ef33cc98)",
+      "result": "PASS (adjudicated). Original chronological RED receipt UNAVAILABLE — named, not reconstructed. Retrospective comparison EXECUTED and separately labelled: pre-P2 readback = readable, corrected readback = incompatible (reason 'unavailable evidence must report zero counts').",
+      "nonClaims": [
+        "the retrospective execution is NOT an original chronological RED receipt",
+        "historical commits were not edited and the original chronology was not reproduced",
+        "absence from the retained evidence does not prove the pre-repair run never happened"
+      ]
+    },
+    {
+      "id": "K1",
+      "witness": "Ordinary local archive",
+      "evidenceClass": "REAL_PRODUCTION_SEAM (reader) + SYNTHETIC_INERT fixture",
+      "test": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts > K1",
+      "result": "PASS — real passive reader returns the expected minimized request observation (ReadableEvidence, ComposedHostPolicyDecisionObservation, decision allow/host_mode_all, admissionFact NotEstablished, matched=3, authenticity NotAuthenticated); input bytes, size, mtime and directory listing unchanged.",
+      "nonClaims": ["no live provider/tool/network/session", "no historical admission fact"]
+    },
+    {
+      "id": "K2",
+      "witness": "Resource bound",
+      "evidenceClass": "REAL_PRODUCTION_SEAM + inert test-owned size/text/record controls",
+      "test": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts > K2",
+      "result": "PASS — a 4 MiB+1 file and a multibyte string under the character count but over the UTF-8 byte ceiling are refused 'incompatible' (size limit); 5001 records refused (record limit); an 8192+1 character line refused (line limit); no 'records' field is offered, so no partial trusted archive; the oversize file is IncompatibleEvidence through the reader+observer route.",
+      "nonClaims": ["the observation readback 256 KiB ceiling is exercised by the incumbent C4 row", "no measurement of wall-clock or memory cost"]
+    },
+    {
+      "id": "K3",
+      "witness": "Source correspondence and reader lifecycle",
+      "evidenceClass": "SOURCE_READING + REAL_PRODUCTION_SEAM (filesystem) + OBSERVABLE_SCOPE_ONLY",
+      "test": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts > K3",
+      "result": "PASS — source reading confirms the read path uses openSync(O_RDONLY|O_NOFOLLOW), fstatSync(descriptor), readSync on that descriptor and closeSync(descriptor) in finally, with no readFileSync call and no readFileSync import; a final symlink to a valid artifact is refused ('audit archive is not a regular file'); 25 repeated reads accumulate at most 1 descriptor in /dev/fd; the artifact bytes are unchanged.",
+      "nonClaims": [
+        "descriptor accounting bounds ACCUMULATION only (unrelated runner descriptors may move the absolute count)",
+        "no simulation of a hostile filesystem; no universal claim across filesystems or concurrent environments",
+        "the O_NOFOLLOW-absent fallback branch was not executed on this host (darwin exposes O_NOFOLLOW); it is qualified by source correspondence only"
+      ]
+    },
+    {
+      "id": "K4",
+      "witness": "Missing/unavailable/invalid evidence",
+      "evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_INERT",
+      "test": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts > K4",
+      "result": "PASS — missing path -> absent/AbsentEvidence/EvidenceUnavailable/Unavailable policy decision/Unavailable attribution with DurabilityNotEstablished; directory -> unreadable not-a-regular-file; a record with an unexpected data field -> IncompatibleEvidence with the sentinel absent from both the serialized observation and the human readout; an unreadable test-owned file (non-root) -> unreadable 'audit archive could not be read'.",
+      "nonClaims": ["no raw payload echo", "no invented policy/admission/effect fact", "the chmod-based branch is skipped on a root host"]
+    },
+    {
+      "id": "K5",
+      "witness": "P1/P2 integrity conservation",
+      "evidenceClass": "REAL_PRODUCTION_SEAM",
+      "test": "focused suite raw/01-witness-vitest.txt — P1 10 tests + P2 C0-C9 (11 incumbent) + K1-K4/K7 all green; 26/26 exit 0",
+      "result": "PASS — semantic-coherence rejections, duplicate/ambiguous attribution conservation, privacy/minimization, non-claim constants and the restrictive readback checks are unchanged and green.",
+      "nonClaims": ["no change to the P1/P2 admissibility ceilings", "no new operational consumer"]
+    },
+    {
+      "id": "K6",
+      "witness": "Real diagnostic consumer",
+      "evidenceClass": "REAL_PRODUCTION_SEAM with UI_TRANSPORT_SUBSTITUTED",
+      "test": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts > C5, C6, C8, K7 (openDiagnosticsQuickPick + vitest stub dialog/quick pick)",
+      "result": "PASS — the existing command handler and reader remain connected for the same operator-selected scope/readout; explicit unknowns and non-claims are present; cancellation produces no inspection; no command is executed (executedCommands empty).",
+      "nonClaims": ["the live installed extension UI was not executed", "the vscode UI transport is the existing stub; dialog and quick pick answers are injected"]
+    },
+    {
+      "id": "K7",
+      "witness": "Presentation scope",
+      "evidenceClass": "REAL_PRODUCTION_SEAM (readout formatter + consumer) with UI_TRANSPORT_SUBSTITUTED",
+      "test": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts > K7",
+      "result": "PASS — the readout states it is a GENERATED text copy that does not modify the selected source artifact and is not an immutable document, and no longer claims a read-only text document; with 51 identities the offered list is capped at 50 and the existing Quick Pick placeholder discloses 'first 50 of 51 ... list truncated'; below the cap the placeholder carries no truncation notice.",
+      "nonClaims": ["the readout copy is editable by design; no virtual-document subsystem was introduced", "no pagination or search infrastructure"]
+    }
+  ],
+  "notExecuted": [
+    { "item": "live installed extension UI", "status": "NOT_EXECUTED", "reason": "operator-only VSIX packaging/installation; out of scope" },
+    { "item": "O_NOFOLLOW-absent identity fallback branch", "status": "NOT_EXECUTED", "reason": "the host platform (darwin) exposes O_NOFOLLOW; the branch is qualified by source correspondence" },
+    { "item": "concurrent truncation short-read branch", "status": "NOT_EXECUTED", "reason": "requires a live race; the branch returns 'unreadable' conservatively and is qualified by source correspondence" },
+    { "item": "formal verification", "status": "NOT_EXECUTED", "reason": "not required for this bounded passive component" },
+    { "item": "live qualification / host admission fact / durability / retry", "status": "NOT_EXECUTED", "reason": "not observable from the selected source; constant non-claims" }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "act": "ACT-CLINEMM-HAA-02-P2-C1",
+  "disposition": "D1 HAA02_P2_C1_PASSIVE_AUDIT_INSPECTION_SOURCE_CLOSED",
+  "entryHead": "58098c5bddb439710b5c147158e5630e276dd449",
+  "entryTree": "8b284342a2f74fcf5fd9b9abbda64450b82a9c4",
+  "subjectHead": "9fea2ebb5dfda0104654403e7b9d1fbc577dd4f2",
+  "subjectTree": "a5315024624a8309fe5dc6aa0764746b438cc419",
+  "e1": {
+    "originalRedReceipt": "UNAVAILABLE",
+    "originalRedSearch": "raw/13-e1-original-red-search.txt",
+    "retrospectiveComparison": "EXECUTED",
+    "retrospectiveRaw": "raw/11-e1-retrospective-comparison.txt",
+    "baselineSourceObject": "0ef33cc984f6e1d7b9ec3cf78d9a61d5ec92d58d",
+    "baselineTreeObject": "661ecfb1bae74ad68074001a6e9218be2d2507de",
+    "baselineModuleSha256": "e47b251d1ec1fba386295c12c321a7ba7c534ffa1c1390577dd44defbc90dc1e",
+    "preP2Result": "readable",
+    "correctedResult": "incompatible",
+    "correctedReason": "unavailable evidence must report zero counts",
+    "classification": "RETROSPECTIVE_ISOLATED_TEST_ONLY_COMPARISON_NOT_CHRONOLOGICAL_RED"
+  },
+  "selectedOperatorConsumer": "apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts (ClineMM: Open Diagnostics -> action 'audit' -> inspectHistoricalAdmissionAudit)",
+  "actualPassiveFileReadBoundary": {
+    "function": "apps/vscode/src/sdk/historical-admission-audit.ts#readHaa02p1AuditArchiveFromFile",
+    "reusedIncumbentPattern": "apps/vscode/src/sdk/provider-request-capture-export.ts#readCaptureCandidate (PRX-01-C1)",
+    "mechanics": ["openSync O_RDONLY|O_NOFOLLOW", "fstatSync descriptor isFile + size ceiling", "descriptor (dev,ino) identity fallback when O_NOFOLLOW absent", "readSync bounded over the opened descriptor", "accepted length must equal opened size", "closeSync in finally"],
+    "byteCeiling": "maxArchiveBytes enforced as UTF-8 bytes (character pre-check + Buffer.byteLength)",
+    "scope": "bounded local read of one operator-selected ordinary file on conventional POSIX filesystems; not a universal filesystem or concurrency guarantee"
+  },
+  "gates": {
+    "focusedSuites": { "files": 2, "tests": 26, "failed": 0, "exitCode": 0, "raw": "raw/01-witness-vitest.txt" },
+    "incumbentRegression": { "files": 3, "tests": 35, "failed": 0, "exitCode": 0, "raw": "raw/02-incumbent-regression.txt", "note": "same selector as P2: v2-capture 16 + w5-ux 8 + w6-green 11" },
+    "repositoryHygiene": { "result": "PASS", "trackedPaths": 22184, "ephemeralRootFixtures": 0, "exitCode": 0, "raw": "raw/05-repository-hygiene.txt" },
+    "extensionTypecheck": { "result": "TSC_EXIT=0", "raw": "raw/06-extension-typecheck.txt" },
+    "dogfoodFeatureConservation": { "result": "OK", "switches": 9, "exitCode": 0, "raw": "raw/03-dogfood-conservation.txt" },
+    "sdkArtifactFreshness": { "classification": "SOURCE_DIRECT / SDK-AFV N/A", "raw": "raw/07-sdk-artifact-freshness.txt" },
+    "predecessorCustody": { "p1Files": 17, "p2Files": 18, "result": "OK", "raw": "raw/04-predecessor-custody.txt" },
+    "productionDiffReview": { "files": 4, "insertions": 389, "deletions": 24, "raw": "raw/09-production-diff-review.txt" }
+  },
+  "productionDelta": [
+    "M apps/vscode/src/sdk/historical-admission-audit.ts",
+    "M apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts",
+    "M apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts",
+    "M apps/vscode/src/test/vscode-vitest-stub.ts"
+  ],
+  "operationalDelta": "NONE",
+  "nonClaims": {
+    "historicalAdmissionFact": "NOT_ESTABLISHED",
+    "durableAdmission": "NOT_ESTABLISHED",
+    "externalEffectStatus": "NOT_ESTABLISHED",
+    "currentExecutionAuthority": "NOT_CONFERRED",
+    "retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+    "recoveryImplementation": "NONE",
+    "restartOrCrashDurability": "NOT_QUALIFIED",
+    "formalVerificationExecution": "NOT_EXECUTED",
+    "liveQualification": "NOT_EXECUTED",
+    "push": "NOT_PERFORMED"
+  }
+}

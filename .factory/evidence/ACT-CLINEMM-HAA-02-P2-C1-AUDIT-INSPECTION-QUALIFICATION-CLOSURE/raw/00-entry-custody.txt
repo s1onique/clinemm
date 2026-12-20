@@ -1,0 +1,22 @@
+ACT-CLINEMM-HAA-02-P2-C1 entry custody (discovered, not predicted)
+--- repository ---
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+--- origin ---
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+--- branch ---
+main
+--- ENTRY_HEAD ---
+58098c5bddb439710b5c147158e5630e276dd449
+--- ENTRY_TREE ---
+8b284342a2f74fcf5fd9b9abbda64450b822a9c4
+--- tracked/staged state at entry (expected clean) ---
+--- active git operation markers ---
+no active merge/rebase/cherry-pick/bisect/revert
+--- stashes ---
+0
+--- reported P2 comparison hints present as objects ---
+b7835e891663cffb0aad4fed0b5b4e58f8551e5e commit
+31bb1706d8e8bad75da93e779199dc3584acd773 tree
+02f36aeb558c3dfc9f4bf8e9c67a1ec671154b2e commit
+a4f2b070ae3e3021c307d713b79bf889af2d2323 tree

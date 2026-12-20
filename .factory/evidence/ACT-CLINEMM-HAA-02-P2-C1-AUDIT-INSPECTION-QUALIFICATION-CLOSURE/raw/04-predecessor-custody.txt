@@ -1,0 +1,42 @@
+predecessor evidence custody verification
+--- P1 evidence root ---
+admission.md: OK
+conclusion.md: OK
+contract.md: OK
+qualification.json: OK
+raw/00-entry-custody.txt: OK
+raw/01-witness-vitest.txt: OK
+raw/02-incumbent-regression.txt: OK
+raw/03-observations.jsonl: OK
+raw/04-predecessor-custody.log: OK
+raw/05-repository-hygiene.txt: OK
+raw/06-extension-typecheck.txt: OK
+raw/07-sdk-artifact-freshness.txt: OK
+raw/08-subject-custody.txt: OK
+raw/09-production-diff-review.txt: OK
+raw/10-tool-identities.txt: OK
+seam-map.md: OK
+witness-matrix.json: OK
+PRE_P1_MANIFEST_OK
+--- P2 evidence root ---
+admission.md: OK
+conclusion.md: OK
+contract.md: OK
+qualification.json: OK
+raw/00-entry-custody.txt: OK
+raw/01-witness-vitest.txt: OK
+raw/02-incumbent-regression.txt: OK
+raw/03-observations.jsonl: OK
+raw/04-predecessor-custody.log: OK
+raw/05-repository-hygiene.txt: OK
+raw/06-extension-typecheck.txt: OK
+raw/07-sdk-artifact-freshness.txt: OK
+raw/08-subject-custody.txt: OK
+raw/09-production-diff-review.txt: OK
+raw/10-tool-identities.txt: OK
+raw/11-dogfood-conservation.txt: OK
+seam-map.md: OK
+witness-matrix.json: OK
+PRE_P2_MANIFEST_OK
+--- predecessor evidence paths untouched vs ENTRY_HEAD ---
+PRED_DIFF_EMPTY_IF_NOTHING_ABOVE
