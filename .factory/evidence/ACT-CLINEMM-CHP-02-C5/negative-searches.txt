@@ -1,0 +1,76 @@
+=== tool.read | disposition=CHP02C5_STATIC_READ_PAGING_COMPARED_OPENCODE_CURSOR_VS_CLINEMM_RANGE | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.glob | disposition=CHP02C5_OPENCODE_FIRST_CLASS_GLOB_NO_CLINEMM_COUNTERPART_DECLARED_SCOPE | intent="ADOPT"
+comparison: OPENCODE_ONLY
+  clinemm availability=ABSENT_WITHIN_DECLARED_SCOPE
+  clinemm NEGATIVE_SEARCH_SCOPE: sdk/packages/core/src/extensions/tools and sdk/packages/core/src/runtime/tools at clinemm-current 20a7e051, searched for a model-facing path-pattern enumeration tool: git grep -nEi '\"glob\"|glob_pattern|globPattern|list_files|find_files' over both roots exits 1 (no matches); a second pass git grep -nEi 'glob' over both roots also exits 1. The registered default tools at this pin are read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit (definitions.ts). Source-qualified absence in the declared perimeter, not an inference from a missing name, and not a claim that a shell command could not list files.
+
+=== tool.grep | disposition=CHP02C5_STATIC_GREP_CONTRACT_COMPARED_MULTI_QUERY_VS_PATTERN_INCLUDE | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.write | disposition=CHP02C5_WRITE_VS_EDITOR_CREATE_OPERATION_COMPARED_NO_UNIVERSAL_REVISION_CLAIM | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.patch | disposition=CHP02C5_PATCH_GRAMMAR_VS_APPLY_PATCH_SINGLE_FILE_EDITOR_SEPARATED | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.formatters | disposition=CHP02C5_OPENCODE_CONFIGURED_FORMATTER_REGISTRY_NO_CLINEMM_EQUIVALENT | intent="ADAPT"
+comparison: OPENCODE_ONLY
+  clinemm availability=ABSENT_WITHIN_DECLARED_SCOPE
+  clinemm NEGATIVE_SEARCH_SCOPE: sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051 searched for a harness-owned configured/builtin post-write formatter: git grep -nEi 'spawn.*prettier|runFormatter|formatFile|postWriteFormat|autoFormat' over that root exits 1. git grep -l -i 'formatter|prettier|biome' over sdk/packages/core/src and apps/vscode/src/sdk returns only test files plus SdkController.ts, whose formatter occurrences are prompt-text formatting helpers (formatTerminalWakePrompt), not a file formatter. The only auto-formatting surface is the host editor's auto-format reported into the tool response (responses.ts autoFormattingEdits), a different mechanism. Development-tooling formatters are excluded by construction.
+
+=== cm.semantic.navigation | disposition=CHP02C5_CLINEMM_HOST_SEMANTIC_NAVIGATION_TOOL_NO_OPENCODE_LSP_TOOL_IN_PERIMETER | intent="KEEP"
+comparison: CLINEMM_ONLY
+  opencode availability=ABSENT_WITHIN_DECLARED_SCOPE
+  opencode NEGATIVE_SEARCH_SCOPE: opencode v2.6.6 bd15a6c2, packages/core/src searched for a model-facing semantic navigation / LSP symbol tool: git grep -nEi 'lsp|LanguageServer|textDocument/definition|executeDefinitionProvider' over packages/core/src returns only config normalization (packages/core/src/config/normalize.ts: ConfigLSP import and the 'lsp' registry entry) plus an unrelated prompt-text mention; a 'semantic.?(symbol|navigat)' pass over the same root returns no hit; git ls-tree --name-only packages/ lists no lsp package at this pin. An LSP CONFIG schema exists, but no LSP-backed model-facing semantic-navigation tool is located in perimeter.
+
+=== tool.shell | disposition=CHP02C5_SHELL_TIMEOUT_BACKGROUND_MOVE_COMPARED_NO_NEW_SAFETY_CLAIM | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.webfetch | disposition=CHP02C5_WEBFETCH_BOUNDS_COMPARED_STATIC_SCOPE_ONLY | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.websearch | disposition=CHP02C5_HOST_SEARCH_TOOL_VS_CLINEMM_PROVIDER_NATIVE_WEB_SEARCH_ROUTE | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.browser | disposition=CHP02C5_OPENCODE_BROWSER_PLUGIN_TOOLS_NO_CLINEMM_MODEL_FACING_EQUIVALENT | intent="ADAPT"
+comparison: OPENCODE_ONLY
+  clinemm availability=ABSENT_WITHIN_DECLARED_SCOPE
+  clinemm NEGATIVE_SEARCH_SCOPE: sdk/packages and apps/vscode/src at clinemm-current 20a7e051 searched for a model-facing browser interaction tool: git grep -nEi 'browser_(tool|click|navigate)|computer_use|playwright|puppeteer' over those roots (tests excluded) returns only the developer debug harness (apps/vscode/src/dev/debug-harness README and server.ts, Playwright UI automation for testing the extension) and incidental 'browser' mentions in auth-service/cloud/controller plumbing. No plugin-browser or model-facing browser tool located. Source-qualified absence in the declared perimeter.
+
+=== tool.question | disposition=CHP02C5_QUESTION_BOUNDARY_COMPARED_CLINEMM_ADDS_EXPLICIT_SUBMIT_TOOL | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== tool.codemode | disposition=CHP02C5_OPENCODE_CODEMODE_TYPED_TOOL_INTERFACE_NO_CLINEMM_EQUIVALENT | intent="ADAPT"
+comparison: OPENCODE_ONLY
+  clinemm availability=ABSENT_WITHIN_DECLARED_SCOPE
+  clinemm NEGATIVE_SEARCH_SCOPE: sdk/packages at clinemm-current 20a7e051 searched for a Code Mode / composable typed tool interface: git grep -nEi 'codemode|code_mode|CodeMode' over sdk/packages exits 1 (no matches); the only hits for a similar substring anywhere in the product tree are unrelated (normalizeVscodeMode in apps/vscode/src/shared/act-only-mode.ts and its callers, and a codec encode helper in task-work-ledger). The model-facing tools at this pin are called directly (definitions.ts). Source-qualified absence in the declared perimeter.
+
+=== agent.instructions | disposition=CHP02C5_INSTRUCTIONS_DISCOVERY_AND_PROVENANCE_COMPARED | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== context.attachments | disposition=CHP02C5_ATTACHMENT_BLOCKS_COMPARED_COMPACTION_RETENTION_DIFFERS | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== context.references | disposition=CHP02C5_NAMED_REFERENCE_RESOLUTION_COMPARED_OPENCODE_REFERENCE_VS_CLINEMM_MENTION | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== context.compaction | disposition=CHP02C5_COMPACTION_TRIGGERS_AND_DERIVED_CONTEXT_COMPARED_HISTORY_ROLLBACK_SEPARATE | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== context.compaction.background | disposition=CHP02C5_OPENCODE_BACKGROUND_SUMMARY_ARM_AND_PROMOTE_NO_CLINEMM_EQUIVALENT | intent="ADAPT"
+comparison: OPENCODE_ONLY
+  clinemm availability=ABSENT_WITHIN_DECLARED_SCOPE
+  clinemm NEGATIVE_SEARCH_SCOPE: sdk/packages/core/src/extensions/context, sdk/packages/agents/src and apps/vscode/src/sdk at clinemm-current 20a7e051 searched for a scheduled/held background compaction summary: git grep -nEi 'backgroundCompaction|background.compaction|summarizeInBackground|compactionBackground' over those roots exits 1 (no matches). The ClineMM compaction surface is the prepare-turn seam (extensions/context/compaction.ts) and manual compaction (apps/vscode/src/sdk/sdk-compaction.ts); sdk-compaction-coordinator.ts serializes compaction with a mutex and cancels on a changed target (a concurrency guard, different contract). Source-qualified absence in the declared perimeter.
+
+=== context.media | disposition=CHP02C5_MEDIA_LIMITS_COMPARED_OPENCODE_BOUNDS_VS_CLINEMM_BLOCK_TYPING | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== context.search | disposition=CHP02C5_SESSION_FULL_TEXT_INDEX_CONTRACTS_COMPARED_NO_QUALITY_CLAIM | intent="KEEP"
+comparison: PARTIAL_OVERLAP
+
+=== cm.policy.shadow | disposition=CHP02C5_CLINEMM_DEFAULT_OFF_COMPACTION_SHADOW_OBSERVER_NO_OPENCODE_EQUIVALENT | intent="KEEP"
+comparison: CLINEMM_ONLY
+  opencode availability=ABSENT_WITHIN_DECLARED_SCOPE
+  opencode NEGATIVE_SEARCH_SCOPE: opencode v2.6.6 bd15a6c2, packages/core/src/session/compaction.ts and packages/core/src/session/compaction-background.ts searched for an observational, non-enforcing compaction-policy shadow: git grep -nEi 'shadow|observeOnly|observe_only' over both files exits 1 (no matches). No shadow/observe-only compaction-policy mechanism located in the declared perimeter.

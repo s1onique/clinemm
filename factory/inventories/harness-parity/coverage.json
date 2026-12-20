@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"document": "CHP-01 coverage rows",
-	"act_id": "ACT-CLINEMM-CHP-02-C4",
+	"act_id": "ACT-CLINEMM-CHP-02-C5",
 	"observed_date": "2026-12-20",
 	"note": "One row per CHP-01 coverage domain per repository. status is EXAMINED (leaves accounted for by explicit rules AND the domain's candidate anchors recorded), PARTIAL (accounted, named sub-surface deferred to CHP-02), or PENDING (explicitly not examined, reason in note). Leaf accounting completeness is recorded separately per snapshot in source-inventory.json and never implies content-level or contract-level examination.",
 	"rows": [
@@ -52,14 +52,14 @@
 			"domain": "built-in agent/tool and extension registration, command/skill/MCP/plugin catalogs",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": ".agents/skills, .claude/skills, .cline/skills, .clinerules, .codex, .kanban leaf-accounted as AGENT_INSTRUCTION_SURFACE. Tool/command registry extraction is CHP-02 work. || CHP-02: deferred. Deferred: agent/tool registry, skill/MCP/plugin catalogs."
+			"note": ".agents/skills, .claude/skills, .cline/skills, .clinerules, .codex, .kanban leaf-accounted as AGENT_INSTRUCTION_SURFACE. Tool/command registry extraction is CHP-02 work. || CHP-02: deferred. Deferred: agent/tool registry, skill/MCP/plugin catalogs. || CHP-02-C5: examined SDK tool registration (sdk/packages/core/src/extensions/tools/definitions.ts + runtime.ts BASE_TOOL_CATALOG) and host registration (apps/vscode/src/sdk/vscode-runtime-builder.ts code_intelligence); read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit. Inventory leaf accounting is distinct from this content coverage; row stays PARTIAL."
 		},
 		{
 			"id": "registration.opencode",
 			"domain": "built-in agent/tool and extension registration, command/skill/MCP/plugin catalogs",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": ".opencode (skills, command, themes, glossary) plus packages/plugin, plugin-browser, plugins and codemode leaf-accounted. || CHP-02: deferred. Deferred: .opencode skills/command, plugin/codemode loaders."
+			"note": ".opencode (skills, command, themes, glossary) plus packages/plugin, plugin-browser, plugins and codemode leaf-accounted. || CHP-02: deferred. Deferred: .opencode skills/command, plugin/codemode loaders. || CHP-02-C5: examined tool/plugin/internal.ts registration of read, write, edit, patch, glob, grep, shell, webfetch, websearch, question, session-search and codemode-agents plugins; plus packages/plugin-browser and the configured formatter registry (formatter.ts + config/plugin/formatter.ts + formatter/builtins.ts). Row stays PARTIAL."
 		},
 		{
 			"id": "lifecycle.clinemm",
@@ -80,14 +80,14 @@
 			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted. || CHP-02: deferred. Deferred: compaction preservation, instruction provenance, token/cache accounting. || CHP-02-C1: examined operator-resource-limits.ts (operator-environment-only envelope, DEFAULT ON logical-request dimension via dogfood profile/activation). Cost/usage export paths remain unexamined. || CHP-02-C4: examined provider usage/cache accounting seams (ai-sdk.ts usage normalization, usage-observability-capture.ts DEFAULT-OFF numeric capture, billing.ts usage-cost display, cache-usage-evidence-source.ts retention, cache-economics-export.ts availability classes). No observed economic result; CHP-03 remains the measurement venue."
+			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted. || CHP-02: deferred. Deferred: compaction preservation, instruction provenance, token/cache accounting. || CHP-02-C1: examined operator-resource-limits.ts (operator-environment-only envelope, DEFAULT ON logical-request dimension via dogfood profile/activation). Cost/usage export paths remain unexamined. || CHP-02-C4: examined provider usage/cache accounting seams (ai-sdk.ts usage normalization, usage-observability-capture.ts DEFAULT-OFF numeric capture, billing.ts usage-cost display, cache-usage-evidence-source.ts retention, cache-economics-export.ts availability classes). No observed economic result; CHP-03 remains the measurement venue. || CHP-02-C5: examined context lifecycle surfaces — instruction provenance (cline-rules.ts, user-instruction-plugin.ts, agent-runtime.ts), attachment blocks (compaction-shared.ts, basic-compaction.ts), mention references (mentions/index.ts, mention-enricher.ts), compaction triggers (extensions/context/compaction.ts, sdk-compaction.ts, sdk-compaction-coordinator.ts), session full-text search (session-history-search.ts), and the DEFAULT-OFF HEP compaction-policy shadow observer. Row stays PARTIAL."
 		},
 		{
 			"id": "economics.opencode",
 			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted. || CHP-02: deferred. Deferred: compaction, instruction discovery, token/cache accounting. || CHP-02-C1: cited packages/ai cost.ts and cache-policy.ts plus UsageLimits.node for the accounting dimension only; no economic measurement performed (reserved for CHP-03). || CHP-02-C4: examined packages/ai/src/schema/events.ts Usage invariants and cost.ts estimateCost (models.dev v2 prices, overrides, multipliers, modalities, web search) plus cache-policy breakpoint/TTL selection; no observed economic result."
+			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted. || CHP-02: deferred. Deferred: compaction, instruction discovery, token/cache accounting. || CHP-02-C1: cited packages/ai cost.ts and cache-policy.ts plus UsageLimits.node for the accounting dimension only; no economic measurement performed (reserved for CHP-03). || CHP-02-C4: examined packages/ai/src/schema/events.ts Usage invariants and cost.ts estimateCost (models.dev v2 prices, overrides, multipliers, modalities, web search) plus cache-policy breakpoint/TTL selection; no observed economic result. || CHP-02-C5: examined session/compaction.ts + session/context.ts triggers, session/compaction-background.ts background summary, instruction-discovery.ts, session/asset.ts, reference.ts, session/media-limit.ts and session/search-index.ts (SQLite FTS). Row stays PARTIAL."
 		},
 		{
 			"id": "authority.clinemm",
@@ -108,14 +108,14 @@
 			"domain": "workspace/storage/editing/versioning, snapshots/worktrees/checkpoints, file/diff/search",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "tools/ and sdk/packages leaf-accounted. Worktree and checkpoint semantics are CHP-02 work. || CHP-02: deferred. Deferred: editing/revision safety, worktrees, checkpoints/undo, search. || CHP-02-C1: located editor-path-authority.ts / editor-auto-approval-policy.ts as edit-path authority owners; revision-safe editing preimage semantics NOT established (tool.edit left UNQUALIFIED). || CHP-02-C3: examined workspace.worktree (editor-host controller handlers createWorktree/deleteWorktree/listWorktrees over git-worktree utils; command guard blocks git worktree add from the model shell), workspace.snapshot (checkpoint-restore beginWorktreeRestoreTransaction private ref + applyCheckpointToWorktree HEAD-divergence refusal), workspace.diff (checkpoint-diff keyed per checkpoint run; sdk-checkpoints.ts selects the boundary message only). Row stays PARTIAL."
+			"note": "tools/ and sdk/packages leaf-accounted. Worktree and checkpoint semantics are CHP-02 work. || CHP-02: deferred. Deferred: editing/revision safety, worktrees, checkpoints/undo, search. || CHP-02-C1: located editor-path-authority.ts / editor-auto-approval-policy.ts as edit-path authority owners; revision-safe editing preimage semantics NOT established (tool.edit left UNQUALIFIED). || CHP-02-C3: examined workspace.worktree (editor-host controller handlers createWorktree/deleteWorktree/listWorktrees over git-worktree utils; command guard blocks git worktree add from the model shell), workspace.snapshot (checkpoint-restore beginWorktreeRestoreTransaction private ref + applyCheckpointToWorktree HEAD-divergence refusal), workspace.diff (checkpoint-diff keyed per checkpoint run; sdk-checkpoints.ts selects the boundary message only). Row stays PARTIAL. || CHP-02-C5: examined executors/file-read.ts, editor.ts (+ source-revision.ts optional expected_revision), apply-patch.ts (+ parser), search.ts, bash.ts and the code_intelligence host tool. Row stays PARTIAL."
 		},
 		{
 			"id": "workspace.opencode",
 			"domain": "workspace/storage/editing/versioning, snapshots/worktrees/checkpoints, file/diff/search",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/core snapshot/session/diff/search modules and packages/data leaf-accounted. || CHP-02: deferred. Deferred: snapshots/session/diff/search, file-mutation semantics. || CHP-02-C1: located tool/plugin/edit.ts and tool/plugin/patch.ts as mutation owners; staleness/preimage and patch-match semantics NOT established (tool.edit left UNQUALIFIED). || CHP-02-C3: examined workspace.worktree (core Worktree service with WorktreeTable + pluggable strategies + project association), workspace.snapshot (Snapshot capture/files/diff/restore over a private git snapshot repository, best-effort capture), workspace.diff (session-keyed Session.diff + Snapshot.diff FileDiff.Info[] with explicit from/to snapshot IDs). Row stays PARTIAL."
+			"note": "packages/core snapshot/session/diff/search modules and packages/data leaf-accounted. || CHP-02: deferred. Deferred: snapshots/session/diff/search, file-mutation semantics. || CHP-02-C1: located tool/plugin/edit.ts and tool/plugin/patch.ts as mutation owners; staleness/preimage and patch-match semantics NOT established (tool.edit left UNQUALIFIED). || CHP-02-C3: examined workspace.worktree (core Worktree service with WorktreeTable + pluggable strategies + project association), workspace.snapshot (Snapshot capture/files/diff/restore over a private git snapshot repository, best-effort capture), workspace.diff (session-keyed Session.diff + Snapshot.diff FileDiff.Info[] with explicit from/to snapshot IDs). Row stays PARTIAL. || CHP-02-C5: examined tool/plugin/{read,write,edit,patch,glob,grep,shell}.ts and tool/{read-filesystem,search,ripgrep}.ts. Row stays PARTIAL."
 		},
 		{
 			"id": "observability.clinemm",

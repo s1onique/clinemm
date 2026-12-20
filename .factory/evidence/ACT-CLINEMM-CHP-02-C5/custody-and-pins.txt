@@ -1,0 +1,45 @@
+ACT-CLINEMM-CHP-02-C5 — W0 custody, pins and predecessor manifests (actual observed values)
+
+=== canonical checkout ===
+toplevell: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin:    git@github.com:s1onique/clinemm.git (fetch) / (push)
+branch:    ## main...origin/main
+staged:    0 entries (git status --porcelain=v1 | wc -l == 0)
+worktree:  clean at ENTRY
+stashes:   none (git stash list empty)
+active git operation: none. .git/AUTO_MERGE exists and contains 1fea1b0cfcbd196aa6a58f717734fabd6cf25bde (merge-ort residue recording the entry tree); no MERGE_HEAD, no rebase/cherry-pick/revert in progress.
+
+=== ENTRY ===
+ENTRY_HEAD = eac40b8206f4328baa06b8cdcda55d2f2c7cbbf8
+ENTRY_TREE = 1fea1b0cfcbd196aa6a58f717734fabd6cf25bde
+
+C4 reported SUBJECT_HEAD 6346b551ab6a77bc7bcda1b57bec7b6e71b9ca28 / tree 3a9205b952ced7ce5cc3198d533d7009926ebc93 and FINAL_HEAD ff8e88ad1adf335b63ef0200f5d8131748ed28f1 / tree e4aa93ac1a082ffe2960463bbc26ad5bfb72d167. Neither is the C5 entry: history was replayed between C4 and C5. Custody therefore binds (a) the verified evidence bytes of the predecessor manifests and (b) the C5 ENTRY/SUBJECT/FINAL identities, NOT the obsolete C4 SHA as an ancestry floor. No pull, rebase, stash pop or worktree pruning was performed.
+
+=== predecessor evidence manifests (shasum -a 256 -c SHA256SUMS) ===
+ACT-CLINEMM-CHP-01     12 entries — all OK
+ACT-CLINEMM-CHP-02      6 entries — all OK
+ACT-CLINEMM-CHP-02-C1  16 entries — 3 reported FAILED open or read:
+      factory/inventories/harness-parity/capabilities.json
+      factory/inventories/harness-parity/coverage.json
+      factory/inventories/harness-parity/pins.json
+   These are the INTENTIONALLY SUPERSEDED canonical substrate references recorded by C1 (its manifest bound the then-current bytes of the shared catalogue/coverage/pins). Every other C1 entry verifies OK. Treated as the documented exception, not as lost evidence.
+ACT-CLINEMM-CHP-02-C2  11 entries — all OK
+ACT-CLINEMM-CHP-02-C3  13 entries — all OK
+ACT-CLINEMM-CHP-02-C4  14 entries — all OK
+
+Predecessor reports and receipts are preserved byte-identical; the C4 correction in this ACT is recorded as a SUCCESSOR CORRECTION in this evidence tree, never as a reconstruction of C4's own evidence.
+
+=== comparison pins (verified from committed objects only) ===
+clinemm-current  commit 20a7e05108e92839a271618815cb31de9ea8c14a  tree 05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9  (git cat-file -t => commit; rev-parse <commit>^{tree} => declared tree)
+clinemm          commit b78983823caa3f4e56b88c8546b12292c261c82c  tree a6d30518e78cae3373389773d48508249c3bcab6  (historical; unchanged)
+opencode-v2.6.6  commit bd15a6c20e7fc1af357e209f5627f184e644c40c  tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+opencode-dev     commit 285ae0a4e7d11efa8591fed211fa4183957a5802  OBSERVED ONLY, not used for any claim.
+
+OpenCode bare snapshot at /private/tmp/chp-opencode-stable: bare, shallow. refs/tags/v2.6.6 -> bd15a6c20e7fc1af357e209f5627f184e644c40c; rev-parse bd15a6c2^{tree} = 2ecf21f6f88ff20ee383e342f582af77cd90c9a2 — exact commit/tree MATCH with the declared pin. HEAD of the bare snapshot is unresolvable (the shallow clone carries only the tag), so every OpenCode read used the pinned commit object (git cat-file / git grep <commit>) and never a branch. No upstream script, hook, install, build or plugin was run.
+
+No comparison-pin advance was made. The historical clinemm pin and the C4 correction records stay conserved.
+
+=== C5 subject binding ===
+SUBJECT_HEAD (substrate commit) = 48fae4204857d909a608d79ce0b0305587035854
+SUBJECT_TREE                     = 1f2ffd8e7c30d6188cb2cf810ce1fb786d6aa00f
+Committed paths (ACT-only substrate): factory/inventories/harness-parity/capabilities.json and the four generated projections under docs/upstream-parity/. No production source changed (PRODUCTION_DELTA=NONE).
