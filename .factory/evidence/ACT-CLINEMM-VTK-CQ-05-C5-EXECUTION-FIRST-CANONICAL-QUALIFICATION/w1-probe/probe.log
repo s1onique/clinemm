@@ -1,0 +1,14 @@
+[0m[1m153 |[0m 	[0m[35mconst[0m m = re[0m[3m[1m.exec[0m(text)[0m[2m;[0m
+[0m[1m154 |[0m 	[0m[35mreturn[0m m === [0m[33mnull[0m ? fallback : Number(m[[0m[33m1[0m])[0m[2m;[0m
+[0m[1m155 |[0m }
+[0m[1m156 |[0m 
+[0m[1m157 |[0m [0m[35mfunction[0m requireTrue(cond: [0m[34mboolean[0m, message: [0m[34mstring[0m): [0m[35mvoid[0m {
+[0m[1m158 |[0m 	[0m[35mif[0m (!cond) [0m[35mthrow[0m [0m[35mnew[0m [0m[1mError[0m([0m[32m`CQ05C1_CAMPAIGN_HALT: [0m${message}[0m[32m`[0m)[0m[2m;[0m
+                            [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1mCQ05C1_CAMPAIGN_HALT: adapter --check failed: [0m[31mSOURCE_PIN_MISMATCH: Transition.elm: pinned bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1 but the file is 80a210b754aba037640f3fe07e2cf821847d9c1a4cf04ac85be5c0b600194bdf; the frozen subject changed[0m
+[0m
+[0m      [2mat [0m[0m[1m[3mrequireTrue[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts[0m[2m:[0m[33m158[0m[2m:[33m23[0m[2m)[0m
+[0m      [2mat [0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts[0m[2m:[0m[33m697[0m[2m:[33m1[0m
+[0m
+[2mBun v1.4.4 (macOS arm64)[0m
+EXIT=1

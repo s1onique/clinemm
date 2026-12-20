@@ -1,0 +1,3 @@
+exit=1
+
+[0m[31mSOURCE_PIN_MISMATCH: Transition.elm: pinned bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1 but the file is 80a210b754aba037640f3fe07e2cf821847d9c1a4cf04ac85be5c0b600194bdf; the frozen subject changed[0m
