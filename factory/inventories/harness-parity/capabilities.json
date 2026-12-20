@@ -1395,56 +1395,92 @@
 			"domain": "Agent",
 			"label": "Custom agents",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or the model selecting a named agent identity for a session or turn",
+				"precondition": "the harness loads named agent definitions from configuration and/or built-in definitions",
+				"action": "a named agent is defined with prompt/model/permissions/tool selection; the harness resolves the selected agent identity and dispatches the turn with that agent configuration",
+				"observableResult": "the resolved agent identity and its prompt/model/permission/tool configuration reach session dispatch; an unknown agent id resolves to the default or an explicit failure, never an arbitrary prompt",
+				"failureAuthority": "the agent registry / config loader; an unresolvable agent is reported, not silently substituted",
+				"commonDimensions": [
+					"both load named agent definitions from markdown frontmatter carrying a name, a system prompt and model/tool selection, and resolve the selected agent for dispatch",
+					"both ship built-in agent identities alongside operator-defined ones"
+				],
+				"differingDimensions": [
+					"OpenCode: agents are first-class service state (packages/core/src/agent.ts Agent.Service: get/resolve/select/list; `selectable` excludes mode===\"subagent\" and hidden agents; default defaultID \"build\"); config plugin `opencode.config.agent` (packages/core/src/config/plugin/agent.ts) loads `{agent,agents}/**/*.md` (primary:false) and legacy `{mode,modes}/*.md` (primary:true), decodes ConfigAgent.Info, expands permissions and applies `default_agent`, with an Editor list/get/default/update/remove and ctx.agent.reload() on watched change; the built-in plan agent is registered with ctx.agent.transform in plugin/plan.ts",
+					"ClineMM: configured agent definitions are markdown frontmatter loaded by extensions/tools/team/configured-agent-config.ts (name, description, tools, skills, providerId, modelId, maxIterations + systemPrompt body) from resolveAgentConfigSearchPaths; each configured agent becomes a `subagent_<name>` delegated-agent tool (configured-agent-tool.ts, createDelegatedAgent, CONFIGURED_AGENT_TOOL_NAME_PREFIX) wired by runtime-builder.ts — i.e. operator-defined agents surface as member subagents of the team tool rather than as selectable primary agents",
+					"Scope honesty: no primary/subagent mode field or permissions block was located in the ClineMM configured-agent frontmatter schema in the declared perimeter (extensions/tools/team, extensions/plugin, apps/vscode/src/sdk); a selectable primary custom-agent identity is not claimed on the ClineMM side"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/agents.mdx",
+							"path": "packages/core/src/config/plugin/agent.ts",
 							"objectType": "blob",
-							"objectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "b20be6755654e7f37e953dd2218195822c6ced44",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/agent.ts",
 							"objectType": "blob",
 							"objectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/plan.ts",
+							"objectType": "blob",
+							"objectId": "da0559ee853314d8a9e1b24e90600e29e29694e8",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/agents",
-							"objectType": "tree",
-							"objectId": "88f647d8d2eb90ec6a56d580a74f9075e7ad59b1",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts",
+							"objectType": "blob",
+							"objectId": "8984dc595ecbff077e8bce8a7f94b11cf74cde67",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts",
+							"objectType": "blob",
+							"objectId": "1138343dadc52f31388ed8ff83a9ba4e67e00e03",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts",
+							"objectType": "blob",
+							"objectId": "8249120909a592620481814bef3bc67ef5203719",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_CUSTOM_AGENTS_DEFINED_VIA_CONFIG_MARKDOWN_BOTH_SIDES",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an operator-defined agent must resolve to the defined prompt/model/permission set at dispatch, and an unknown agent id must not silently fall back to an arbitrary prompt.",
 				"origin": "opencode-first"
 			}
 		},
@@ -1453,56 +1489,99 @@
 			"domain": "Agent",
 			"label": "Plan/build modes",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator switching the harness between a restricted plan mode and an execution (act/build) mode",
+				"precondition": "the harness exposes distinct plan and act/build modes for a session",
+				"action": "the operator switches modes; the harness applies the mode instruction set and its tool/permission restrictions and carries the active mode forward",
+				"observableResult": "in plan mode file-mutating tools/commands are refused or absent while read/exploration remains; switching mode changes tool availability and prompt",
+				"failureAuthority": "the mode/session policy; a blocked mutation is an explicit denial, not a silent no-op",
+				"commonDimensions": [
+					"both expose a plan mode distinct from an execution (act/build) mode with an enforced mutation restriction and a mode instruction set",
+					"both keep the conversation context across a mode switch"
+				],
+				"differingDimensions": [
+					"OpenCode: plan is a built-in AGENT identity (plugin/plan.ts, Agent.ID \"plan\", mode primary) whose restriction is expressed as permission rules — edit deny \"*\" with allow for the `<home>/.opencode/plan/*` directory and question allow — plus mode instructions via instructions.selected/unselected and a tool execute.after hook that rewrites a Permission.BlockedError on edit/write/patch into a Plan-directory message; the default agent stays \"build\" (agent.ts defaultID)",
+					"ClineMM: plan/act is a session MODE (`config.mode === \"plan\"` in runtime-builder.ts L421/L604-612) that arms the plan-mode command guard extension (extensions/tools/command-guard-extension.ts beforeTool hook rejecting file-editing shell commands in run_commands with skip:true so the run continues); apps/cli/src/runtime/interactive/mode.ts exposes a switch_to_act_mode tool with a pending-mode-change source (\"tool\" vs \"ui\") and a separate ACT_MODE_CONTINUATION_PROMPT; the VS Code path toggles via SdkController.togglePlanActMode; plan and act carry separate provider/model settings (planModeApiProvider / actModeApiProvider)",
+					"Distinction: OpenCode enforces the plan restriction at agent-permission level on edit tools; ClineMM enforces it as a session mode plus a command-guard beforeTool hook on run_commands — different enforcement seams, both real"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/agents.mdx",
+							"path": "packages/core/src/plugin/plan.ts",
 							"objectType": "blob",
-							"objectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "da0559ee853314d8a9e1b24e90600e29e29694e8",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/agent.ts",
 							"objectType": "blob",
 							"objectId": "5100b353e11096cb84126f5b48c73c359d09cd5f",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/plugin/agent.ts",
+							"objectType": "blob",
+							"objectId": "b20be6755654e7f37e953dd2218195822c6ced44",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "docs/core-workflows/plan-and-act.mdx",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts",
 							"objectType": "blob",
-							"objectId": "b62cf1fb351d4ee7fd633f34a6efcd68d832d519",
-							"kind": "STRUCTURAL"
+							"objectId": "8249120909a592620481814bef3bc67ef5203719",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/command-guard-extension.ts",
+							"objectType": "blob",
+							"objectId": "ace0b0b39ac06ea8ec4977caf08e30985df3d886",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/runtime/interactive/mode.ts",
+							"objectType": "blob",
+							"objectId": "2e1b79a0ffa7535705ce2b5970a509e8b0eb1449",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_PLAN_MODE_OPENCODE_AGENT_PERMISSION_VS_CLINEMM_SESSION_MODE_COMMAND_GUARD",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a file-mutating action attempted in plan mode must be refused with an explicit denial while read/exploration remains available, and switching to act must restore mutation.",
 				"origin": "opencode-first"
 			}
 		},
@@ -1796,56 +1875,99 @@
 			"domain": "Extensibility",
 			"label": "Skill discovery and loading",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model (or operator) loading a reusable skill's instructions into the context",
+				"precondition": "skill manifests exist in the configured/discovered roots",
+				"action": "the harness discovers skill manifests, lists them, and on selection loads the skill's instructions/resources into the conversation",
+				"observableResult": "the selected skill's instructions reach the model context; malformed, duplicate or unknown skills are reported, not silently injected",
+				"failureAuthority": "the skill discovery/load boundary; a load failure is an explicit typed error",
+				"commonDimensions": [
+					"both discover SKILL.md-format skill manifests, list them, and load a selected skill's instructions on demand through a model-facing skill tool",
+					"both support skill frontmatter metadata and explicit selection by the model against a matching description"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/skill.ts Skill.Service with manifest `SKILL.md`, source variants DirectorySource | UrlSource | EmbeddedSource, SkillDiscovery (skill/discovery.ts), permission-gated `available(skills, policy)`, Skill.prepare + toModelOutput; config plugin packages/core/src/config/plugin/skill.ts watches skill sources with a coalescing serialized rescan (Watcher, SkillScan.ignore, SkillFile) and supports URL/embedded sources; the model-facing `skill` tool (packages/core/src/tool/plugin/skill.ts, name \"skill\") resolves an id, asserts permission, and returns directory + content",
+					"ClineMM: extensions/agent-plugin/agent-skill.ts parses SKILL.md frontmatter via parseAgentSkillMarkdown (fields name/description/license/compatibility/metadata/allowed-tools; name validated lowercase/hyphenated, max 64 chars; description max 1024); extensions/agent-plugin/loader.ts loads skill directories from Agent Plugin packages and configured skills roots (SKILLS_CONFIG_DIRECTORY_NAME \"skills\"; resolveAgentPluginSearchPaths; sdk/packages/shared/src/storage/paths.ts); a `skills` default tool is registered in the tool catalog (extensions/tools/constants.ts DefaultToolNames.SKILLS=\"skills\" + ALL_DEFAULT_TOOL_NAMES; extensions/tools/runtime.ts) — skills are instructions loaded through that tool, distinct from executable plugins",
+					"Scope honesty: ClineMM's `skills` tool execute body was not traced to a single source line in this pass (registration + parser + loader + tests located); ClineMM also accepts skills delivered inside Agent Plugin packages, which OpenCode does not locate in the same form"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/skills.mdx",
-							"objectType": "blob",
-							"objectId": "3829aae0a91dfdef75caa224b150b414e3e6b92f",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/skill.ts",
 							"objectType": "blob",
 							"objectId": "2f7ecf1ee3ab2956ec546cd4e43057310d15a39f",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/plugin/skill.ts",
+							"objectType": "blob",
+							"objectId": "4af2ad957a815668fc1d9302421fec44b50e90a2",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/skill.ts",
+							"objectType": "blob",
+							"objectId": "9a772c6649cb7a0a95ff21a51ecef4b7f4270e57",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/cli/src/commands/skill.ts",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts",
 							"objectType": "blob",
-							"objectId": "24a15a616733950d2db7d6f5952e1615181e8739",
-							"kind": "STRUCTURAL"
+							"objectId": "e28a0efc46c32c02c9cf1d728f339274bfaedfdf",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/agent-plugin/loader.ts",
+							"objectType": "blob",
+							"objectId": "d1261981692f3a0bec91524c54999d47292d410b",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+							"objectType": "blob",
+							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/shared/src/storage/paths.ts",
+							"objectType": "blob",
+							"objectId": "70be088998495128df2d3d0b5ab0e91fdc588dff",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_SKILL_DISCOVERY_AND_MODEL_FACING_SKILL_TOOL_BOTH_SIDES",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a selected skill must load its instructions into context while a malformed/unknown skill is reported rather than silently injected.",
 				"origin": "opencode-first"
 			}
 		},
@@ -1948,56 +2070,92 @@
 			"domain": "Extensibility",
 			"label": "Custom commands and arguments",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or model invoking a named command that expands into a prompt or action",
+				"precondition": "command definitions exist (config/discovered/built-in)",
+				"action": "the harness resolves the invoked command token to its definition, applies arguments/template, and dispatches the resulting prompt (optionally with an agent/model override)",
+				"observableResult": "the command's template text reaches the dispatched prompt with arguments substituted; an unknown or invalid command is left unexpanded or reported",
+				"failureAuthority": "the command registry / expansion boundary",
+				"commonDimensions": [
+					"both support named commands that expand into model prompts on invocation and both ship built-in commands",
+					"both discover user-defined command definitions from disk and resolve an invoked token against them"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/command.ts Command service; config plugin `opencode.config.command` (packages/core/src/config/plugin/command.ts) reads commands from config documents/directories, builds editor.add({name, description, execute}), and supports per-command `agent` (resolved via Agent.ID.make), `model` {model, providerID, variant}, `subagent`/`subtask`, `evaluateTemplate(command.template, input.prompt.text)` and shell execution",
+					"ClineMM: apps/vscode/src/sdk/builtin-slash-commands.ts BUILTIN_SLASH_COMMANDS (e.g. builtin:deep-planning) declared kind \"skill\"; apps/vscode/src/sdk/slash-command-expansion.ts expandSlashCommands expands the first matching command with a case-insensitive fallback and buildDisabledWorkflowNames for workflow enable/disable; extensions/config/runtime-commands.ts lists runtime commands kind \"skill\" | \"workflow\" and resolves tokens; extensions/config/user-instruction-service.ts discovers workflow/skill commands on disk. ClineMM CLI subcommands (apps/cli/src/commands) are a separate surface from model-facing slash commands",
+					"Distinction: OpenCode commands can carry an explicit agent/model/subagent override; no command-level agent/model override was located in the ClineMM command-expansion path in the declared perimeter"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/commands.mdx",
+							"path": "packages/core/src/config/plugin/command.ts",
 							"objectType": "blob",
-							"objectId": "b5f5784e091f45cabd93710662bea4324554df6c",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "04014515ee1da8aab48ee04848d90bd2f7cd7c5c",
+							"kind": "REGISTRATION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/command.ts",
 							"objectType": "blob",
 							"objectId": "a959332cf954f670d377ac83d1e21f796ee5b27d",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/builtin-slash-commands.ts",
 							"objectType": "blob",
 							"objectId": "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
-							"kind": "STRUCTURAL"
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/slash-command-expansion.ts",
+							"objectType": "blob",
+							"objectId": "9e8ec058f401eb8626ea6ab9f2e70ce81a47653a",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/config/runtime-commands.ts",
+							"objectType": "blob",
+							"objectId": "7419d50ec0549bfc4abc9ed9b0db0ae3ca8b6ce5",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/config/user-instruction-service.ts",
+							"objectType": "blob",
+							"objectId": "ad6ff4e923eda96e89cc4f6866a5e83c6c7bad7b",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_NAMED_COMMAND_EXPANSION_BOTH_SIDES_OPENCODE_HAS_PER_COMMAND_AGENT_MODEL_OVERRIDE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an invoked named command must expand its template with arguments into the dispatched prompt while an unknown/invalid command is left unexpanded or reported.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2006,56 +2164,92 @@
 			"domain": "Extensibility",
 			"label": "Plugin lifecycle and extension hooks",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator providing trusted extension code (or a declarative plugin package) to add tools/hooks/behaviour",
+				"precondition": "a plugin is configured or discovered in a supported location",
+				"action": "the harness discovers/loads the plugin, activates it, registers its contributions (tools/hooks/observers), and applies version/compatibility and failure boundaries",
+				"observableResult": "the plugin's registered tools/hooks run in the host; a failed or disabled plugin is reported and does not break the session",
+				"failureAuthority": "the plugin loader/registry; a load failure is an explicit diagnostic, not a silent partial activation",
+				"commonDimensions": [
+					"both support executable extension plugins that register tools and hooks into the harness and both bound a load failure with an explicit diagnostic",
+					"both distinguish trusted in-process extension code from declarative skills or separate MCP servers"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/plugin.ts Plugin.Service (list/gui/load; activation with a fork'd Scope; a transform failure disables the plugin — \"Plugin disabled after ... transform failed\"); plugin/internal.ts registers internal plugins; config plugins (e.g. config/plugin/agent.ts) are themselves plugins contributing config transforms, tool hooks, commands and providers through ctx.* transform APIs",
+					"ClineMM: extensions/plugin/plugin-loader.ts loadAgentPluginFromPath imports a module (plugin-module-import.ts); plugin-config-loader.ts resolves plugin paths and selects CLINE_PLUGIN_MODE (\"worker\" default vs \"sandbox\"); plugin-contributions.ts collectPluginContributions gathers AgentExtension + tools + registerTool; extensions/agent-plugin/loader.ts separately loads DECLARATIVE Agent Plugins v1 packages (plugin.json manifest with skills + MCP servers, schema https://agent-plugins.org/schemas/1.0.0/plugin.schema.json); apps/cli/src/commands/plugin.ts installs/uninstalls plugin packages and prompts to authorize plugin MCP servers",
+					"Distinction: OpenCode plugins are in-process Effect plugin modules contributing transforms; ClineMM splits executable AgentExtension plugins (worker/sandbox execution) from declarative plugin packages (plugin.json -> skills + MCP servers) and adds a CLI package lifecycle. Trust boundaries differ in shape (in-process vs worker/sandbox), which is a scope difference, not a security-effectiveness claim"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/plugins.mdx",
-							"objectType": "blob",
-							"objectId": "6b162130a15b9a81e614560ebeb3d45eb464ff03",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/plugin.ts",
 							"objectType": "blob",
 							"objectId": "2cfa79eba3b0ea5f5585b3b7bb3e8f2e1e40df0d",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/internal.ts",
+							"objectType": "blob",
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/plugin/plugin-loader.ts",
+							"objectType": "blob",
+							"objectId": "35a4a34a3bbcd0a24e8de730bd251d2a6ff6a8e8",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts",
+							"objectType": "blob",
+							"objectId": "d86e3186c7165d4377f3bde555f3e7d2bb1716a6",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/plugin/plugin-contributions.ts",
+							"objectType": "blob",
+							"objectId": "e54ccd2f27c65860726828be9187da6c4e6ff132",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/cli/src/commands/plugin.ts",
 							"objectType": "blob",
 							"objectId": "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1",
-							"kind": "STRUCTURAL"
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_EXECUTABLE_PLUGIN_REGISTRIES_BOTH_SIDES_CLINEMM_SPLITS_EXECUTABLE_VS_DECLARATIVE_PACKAGES",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a failing or disabled plugin must be reported and must not break the session, and its registered tools/hooks must run only when activated.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2064,56 +2258,106 @@
 			"domain": "Extensibility",
 			"label": "Local MCP servers",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator configuring a locally-run MCP server (stdio child process) and the model using its tools",
+				"precondition": "a local MCP server entry is configured",
+				"action": "the harness starts/connects the local server, lists its tools/capabilities, registers them as model-facing tools, and routes call/result/cancellation",
+				"observableResult": "discovered tools are available to the model and calls return results/errors; a server failure is surfaced and isolated from other servers",
+				"failureAuthority": "the MCP client/connection lifecycle; one wedged server must not stop the others",
+				"commonDimensions": [
+					"both support locally-run (stdio) MCP servers with configured registration, tool discovery, model-facing tool registration and call routing",
+					"both isolate one failing server from the rest of the MCP tool set"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/mcp/index.ts Mcp.Service, mcp/stdio.ts transport, mcp/client.ts, mcp/pool.ts (shared connection pool), mcp/lifecycle.ts, mcp/resilience.ts, config plugin config/plugin/mcp.ts registers configured servers with merged timeout defaults and reload on config.updated, tool/mcp.ts registers discovered tools as model-facing tools",
+					"ClineMM: extensions/mcp/config-loader.ts transport schema (stdio | sse | streamableHttp; legacy http -> streamableHttp), extensions/mcp/manager.ts InMemoryMcpManager (tools cache TTL, listTools, callTool, readResource; comment: one wedged server must not stop the others), extensions/mcp/tools.ts createMcpTools maps descriptors to agent tools, extensions/mcp/client.ts, apps/cli/src/commands/mcp.ts, apps/vscode/src/sdk/sdk-mcp-coordinator.ts",
+					"Distinction: OpenCode keeps a shared connection pool (mcp/pool.ts) and a resilience layer; ClineMM keeps an in-memory manager with a tool-cache TTL and a per-call readResource capability check — both implement local tool registration with different lifecycle seams"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"path": "packages/core/src/mcp/index.ts",
 							"objectType": "blob",
-							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "f2f24b33b8177880527c361cfdc638204e005d09",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/mcp",
-							"objectType": "tree",
-							"objectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/mcp/stdio.ts",
+							"objectType": "blob",
+							"objectId": "11e1717f78f25d0181ab7ff87495e2fa613930af",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/plugin/mcp.ts",
+							"objectType": "blob",
+							"objectId": "8806276f3527ba23970938caffea4586a6e3266b",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/mcp.ts",
+							"objectType": "blob",
+							"objectId": "afe3e3373e188b355ff6850b04edfa9a4683d5fd",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+							"objectType": "blob",
+							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/manager.ts",
+							"objectType": "blob",
+							"objectId": "8aff8f1a93c33527fe9761d0769226c4796c8384",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/tools.ts",
+							"objectType": "blob",
+							"objectId": "5ae487280b5e1177eb65303a2be9e36752c7d2d9",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/cli/src/commands/mcp.ts",
 							"objectType": "blob",
 							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
-							"kind": "STRUCTURAL"
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_LOCAL_STDIO_MCP_CLIENT_TOOL_REGISTRATION_BOTH_SIDES",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a wedged local MCP server must not block other servers, and its discovered tools must map to model-facing tools with explicit call/error results.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2122,56 +2366,99 @@
 			"domain": "Extensibility",
 			"label": "Remote MCP servers",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator configuring a remote MCP server endpoint and the model using its tools",
+				"precondition": "a remote MCP server URL/transport is configured",
+				"action": "the harness connects over the supported remote transport, lists the server's tools, registers them as model-facing tools, and routes calls with reconnect/error handling",
+				"observableResult": "remote-discovered tools reach the model and calls return results/errors; a disconnected or failing server is surfaced and retried per the harness policy",
+				"failureAuthority": "the remote MCP client/connection lifecycle",
+				"commonDimensions": [
+					"both support remote MCP servers over HTTP/SSE-style transports with endpoint configuration, connection lifecycle and tool registration",
+					"both surface connection/error state rather than silently dropping remote tools"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/mcp/client.ts, mcp/socket-client.ts, mcp/event-stream.ts, mcp/pool.ts (connection pooling across locations), mcp/resilience.ts (reconnect), mcp/target.ts, and config plugin config/plugin/mcp.ts with per-server and merged global timeout",
+					"ClineMM: extensions/mcp/config-loader.ts (sse / streamableHttp url transports; resolveNativeMcpTransport via remote-proxy), extensions/mcp/remote-proxy.ts, extensions/mcp/client.ts, extensions/mcp/session-apps.ts, apps/vscode/src/sdk/sdk-mcp-coordinator.ts, apps/cli/src/commands/mcp.ts",
+					"Scope honesty: no network probe, no real service availability claim, no upstream execution in this ACT; transport support is source-qualified only"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"path": "packages/core/src/mcp/pool.ts",
 							"objectType": "blob",
-							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "b348b5b2b0de961a5d0570e50326c668bc7fdd98",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/mcp",
-							"objectType": "tree",
-							"objectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/mcp/client.ts",
+							"objectType": "blob",
+							"objectId": "b947e023595f4c93319d314c1f49e94951908fef",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/plugin/mcp.ts",
+							"objectType": "blob",
+							"objectId": "8806276f3527ba23970938caffea4586a6e3266b",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/cli/src/commands/mcp.ts",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
 							"objectType": "blob",
-							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
-							"kind": "STRUCTURAL"
+							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/client.ts",
+							"objectType": "blob",
+							"objectId": "76f82111bb5f8356dabda10a07d2fd8970f7454c",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/manager.ts",
+							"objectType": "blob",
+							"objectId": "8aff8f1a93c33527fe9761d0769226c4796c8384",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-mcp-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "40fe87ab691dbc3ef82afb7b24f2bf0b1371b9ab",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_REMOTE_MCP_TRANSPORT_HTTP_SSE_BOTH_SIDES",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a configured remote endpoint must connect, register tools, and surface reconnect/error states without a network claim in this ACT.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2180,56 +2467,92 @@
 			"domain": "Extensibility",
 			"label": "MCP OAuth",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator authorizing a remote MCP server through an OAuth client flow",
+				"precondition": "an OAuth-protected remote MCP server is configured",
+				"action": "the harness runs the MCP OAuth client flow (discovery/registration/redirect), stores the resulting token/session bound to that server, and refreshes/revokes per the implemented lifecycle",
+				"observableResult": "the authorized server connection uses the stored token; unauthorized (401) responses are classified and the interactive sign-in entrypoint is offered",
+				"failureAuthority": "the MCP OAuth provider/transport boundary; a 401 is an explicit unauthorized classification",
+				"commonDimensions": [
+					"both implement an MCP-specific OAuth client flow distinct from generic model-provider OAuth, bound to a particular remote MCP server",
+					"both classify an unauthorized (401) connection as an explicit error and route it to an interactive sign-in path"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/mcp/oauth.ts plus packages/core/src/oauth/{dpop,loopback,page,redirect}.ts (loopback redirect, DPOP, OAuth callback page) integrated at the MCP connection layer",
+					"ClineMM: extensions/mcp/oauth.ts createMcpOAuthProviderContext, createOriginBoundMcpHeadersFetch, createMcpSdkTransport (stdio refused for OAuth; SSE/StreamableHTTP with oauthProvider), isMcpUnauthorizedError (401 classification), discovery-state persistence (saveDiscoveryState), assertOAuthClientUnchanged; CLI sign-in entrypoint in apps/cli/src/commands/mcp.ts; config-loader exposes getMcpServerOAuthState/updateMcpServerOAuthState",
+					"Distinction: ClineMM persists MCP OAuth client/discovery state through settings with an unchanged-client guard and an origin-bound header fetch; OpenCode carries a broader oauth/ helper set (dpop/loopback/redirect) wired at the connection layer"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"path": "packages/core/src/mcp/oauth.ts",
 							"objectType": "blob",
-							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "55142c4cb4ddb011c4bd33cdc038f419564bd6a8",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/oauth",
-							"objectType": "tree",
-							"objectId": "37c1cd1c8627820286d783f8491d621e8f061ede",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/oauth/loopback.ts",
+							"objectType": "blob",
+							"objectId": "074ba0138ca4ab7044d7c0847eb0d069a315edd6",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/mcp/index.ts",
+							"objectType": "blob",
+							"objectId": "f2f24b33b8177880527c361cfdc638204e005d09",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/auth",
-							"objectType": "tree",
-							"objectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/oauth.ts",
+							"objectType": "blob",
+							"objectId": "f78c92b44283ce17419f566c93e8d3308b4e5ea5",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+							"objectType": "blob",
+							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/commands/mcp.ts",
+							"objectType": "blob",
+							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_MCP_OAUTH_CLIENT_FLOW_BOTH_SIDES_DISTINCT_FROM_GENERIC_PROVIDER_OAUTH",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an unauthorized (401) remote MCP call must trigger the MCP OAuth flow, persist/refresh state, and classify the error without leaking credentials.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2238,56 +2561,92 @@
 			"domain": "Extensibility",
 			"label": "MCP resources and server instructions",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a model or operator reading MCP server resources/prompts/instructions",
+				"precondition": "a connected MCP server exposes resources, resource templates, prompts or server instructions",
+				"action": "the harness lists/reads the server's resources (and prompts/instructions where implemented) and exposes them to the model/context",
+				"observableResult": "listed resources can be read and their contents reach the model/context; servers lacking the primitive are surfaced explicitly; capability-change notifications are honoured where implemented",
+				"failureAuthority": "the MCP client primitive boundary; an unsupported primitive is an explicit error, not a silent empty list",
+				"commonDimensions": [
+					"both connect MCP servers that expose resources and both can read a resource's contents through the MCP client layer",
+					"both treat MCP tool support as distinct from the resource primitive"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/core/src/mcp/index.ts exposes resources(), resourceCatalog(), readResource(), prompts(), prompt(), instructions(), and capability-change events (Mcp.PromptsChanged \"mcp.prompts.changed\", Mcp.SkillsChanged \"mcp.skills.changed\", McpEvent.ResourcesChanged); tool/plugin/mcp-resource.ts registers model-facing tools list_mcp_resources and read_mcp_resource; skills can originate from an MCP server (Origin type \"mcp\")",
+					"ClineMM: extensions/mcp/manager.ts supports readResource and returns an explicit error when a client does not support reading resources (\"MCP server ... client does not support reading resources\"); extensions/mcp/session-apps.ts uses listTools|callTool|readResource; extensions/mcp/apps.ts carries MCP Apps tool-visibility filtering (isMcpToolVisibleToModel); no dedicated model-facing MCP resource-list/read tool, prompt primitive or server-instructions consumer was located in the declared perimeter (extensions/mcp)",
+					"Scope honesty: ClineMM resources surface through readResource / MCP apps; a model-facing resource list/read tool, MCP prompt retrieval or server-instructions exposure is not claimed — preserved as an explicit capability distinction, not an absence proof"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/mcp-servers.mdx",
+							"path": "packages/core/src/mcp/index.ts",
 							"objectType": "blob",
-							"objectId": "04645d5db9a76495428499cf22dca288e1a8570f",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "f2f24b33b8177880527c361cfdc638204e005d09",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/mcp",
-							"objectType": "tree",
-							"objectId": "a9fe66f06c1d0a2f594b9ef554e869854cd7a4a2",
-							"kind": "STRUCTURAL"
+							"path": "packages/core/src/tool/plugin/mcp-resource.ts",
+							"objectType": "blob",
+							"objectId": "ef28a6c9e4215ca96371e112445bcccbbbdab417",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+							"objectType": "blob",
+							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/manager.ts",
+							"objectType": "blob",
+							"objectId": "8aff8f1a93c33527fe9761d0769226c4796c8384",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/client.ts",
+							"objectType": "blob",
+							"objectId": "76f82111bb5f8356dabda10a07d2fd8970f7454c",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/mcp/apps.ts",
+							"objectType": "blob",
+							"objectId": "72935387d2f291d99500efd1af0ba2fd4f32c42e",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "ADAPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C6_MCP_RESOURCES_BOTH_SIDES_OPENCODE_HAS_PROMPTS_INSTRUCTIONS_AND_MODEL_FACING_RESOURCE_TOOLS",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an MCP resource listed by a server must be readable and its contents reach the model; a capability change must be surfaced rather than silently stale.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2589,14 +2948,14 @@
 			"contract": {
 				"actor": "the harness preparing a summary off the critical path so automatic compaction can swap it in",
 				"precondition": "background summaries enabled and the context nearing the threshold",
-				"action": "a scheduler runs the summary in the background, holds it until automatic compaction is due, and only then promotes it; the model's turn is not blocked",
+				"action": "the harness arms and starts a summary in the background (the arm/start path does not wait), holds it until automatic compaction is due, and promotes it at compaction; promotion may wait for an unfinished summary fiber, so background precomputation reduces potential blocking but does not guarantee compaction never pauses",
 				"observableResult": "a prepared summary is held with the identity of the messages it replaces, promoted only when the compaction trigger fires; a stale or mismatched summary is not promoted",
 				"failureAuthority": "the scheduling/validity boundary; a failed background summary is counted and the turn continues, it does not corrupt the working context",
 				"commonDimensions": [
-					"OpenCode prepares compaction summaries off the critical path; no equivalent schedulable background-summary mechanism was located on the ClineMM side"
+					"OpenCode arms a compaction summary off the critical path (with a possibly-waiting promotion); no equivalent schedulable background-summary mechanism was located on the ClineMM side"
 				],
 				"differingDimensions": [
-					"OpenCode: SessionCompaction's `background` setting arms a summary 'as the context nears the threshold, so automatic compaction can swap it in'; the arm path never waits — it loads `context` only when background summaries are on, and only the final response of a turn can arm the idle timer; a held background summary is 'everything before keepID', carries 'the longest tail since keepID that compaction still accepts beside this summary', and counts 'background summaries that failed since the last compaction, this one included once it has'; session/compaction-background.ts bounds it (MAX 20 command chars context objects, MAX_COMMAND_CHARS 200)",
+					"OpenCode: SessionCompaction's `background` setting arms a summary 'as the context nears the threshold, so automatic compaction can swap it in'. ARM/START is non-waiting: the summary work is forked into the session scope (Effect.forkIn(scope), L545), `context` is loaded only when background summaries are on (L340, L440), and only the final response of a turn can arm the idle timer. PROMOTION can wait: usePrecomputed (L564-593) validates the held summary (discard when native compaction, history changed, or the tail since keepID is too long), then awaits the summary fiber (Fiber.await, L584) and records compaction.background.pending / compaction.background.wait_ms (L582-588) — a still-running summary therefore blocks the compaction that promotes it. A held background summary is 'everything before keepID', carries 'the longest tail since keepID that compaction still accepts beside this summary', and counts background summaries that failed since the last compaction. session/compaction-background.ts (blob 511d58d91809061d15504d519defa547c250cda4) is NOT the summary scheduler: it is background-job checkpoint metadata that collects this session's running background jobs into the compaction event's <background-work> block (MAX 20 items, MAX_COMMAND_CHARS 200)",
 					"ClineMM: no schedulable/held background-compaction-summary mechanism located in the declared perimeter (sdk/packages/core/src/extensions/context, sdk/packages/agents/src, apps/vscode/src/sdk at clinemm-current 20a7e051, exit 1). ClineMM's compaction surface is the prepare-turn seam plus a manual VS Code-path compaction; apps/vscode/src/sdk/sdk-compaction-coordinator.ts serializes compaction per task with a mutex and cancels when the target changed, which is concurrency control around compaction, not a background summary arm/promote cycle",
 					"Distinction: coordination/cancellation around an in-flight compaction is not the same contract as arming a background summary and holding it until due"
 				]
@@ -7505,10 +7864,10 @@
 				"observableResult": "a bounded, deadline-limited list of semantic locations; a denied/unavailable provider lane is a distinct status, not an empty result",
 				"failureAuthority": "the host language provider, the containment/permission lane and the tool deadline; the tool never fabricates a location",
 				"commonDimensions": [
-					"ClineMM exposes an editor/LSP-backed semantic navigation tool; no LSP/semantic-navigation tool was located on the OpenCode side"
+					"ClineMM exposes an editor-backed (host VS Code language-provider command) semantic definition/reference navigation tool — hover is a deliberately refused operation and no dedicated LSP client/daemon is claimed; no semantic-navigation/LSP tool was located on the OpenCode side in the declared perimeter"
 				],
 				"differingDimensions": [
-					"ClineMM: `code_intelligence` (apps/vscode/src/sdk/code-intelligence-tool.ts) runs definition/references/hover through VS Code provider commands (vscode.executeDefinitionProvider / executeReferenceProvider) under CODE_INTELLIGENCE_DEADLINE_MS 5 000, CODE_INTELLIGENCE_MAX_LOCATIONS 50, CODE_INTELLIGENCE_MAX_OUTPUT_BYTES 8 KiB and CODE_INTELLIGENCE_MAX_HOVER_CHARS 2 048; the read decision is allowed/denied/unavailable with a containment branch; it is registered into the runtime by apps/vscode/src/sdk/vscode-runtime-builder.ts (createCodeIntelligenceTool), so it is a HOST tool rather than an SDK-default tool",
+					"ClineMM: `code_intelligence` (apps/vscode/src/sdk/code-intelligence-tool.ts, blob 4c5b2ea074ad899507567c13ebcb7e4b4bc93033) accepts a closed operation union of definition/references/hover, but only definition and references execute: they dispatch the fixed host commands vscode.executeDefinitionProvider / vscode.executeReferenceProvider under CODE_INTELLIGENCE_DEADLINE_MS 5 000, CODE_INTELLIGENCE_MAX_LOCATIONS 50 and CODE_INTELLIGENCE_MAX_OUTPUT_BYTES 8 KiB. hover is deliberately refused before any authority/document/provider work — the tool description (L207-213) states hover is 'intentionally unavailable' and the request path returns {status:'unavailable', reason:'hover_not_authorized'} (L325-331) with zero provider dispatch; CODE_INTELLIGENCE_MAX_HOVER_CHARS 2 048 remains only as a normalizer bound (not an available feature). The mechanism is EDITOR-BACKED: it calls the host editor's language-provider commands and creates no LSP client, daemon, index or language client (module header L1-12); that the host provider implementation is itself LSP-backed is NOT established from this source. Registration is gated: apps/vscode/src/sdk/vscode-runtime-builder.ts (blob 43381b55bc2a82b6bef277e17577d3ef50de0c21) adds the tool via createCodeIntelligenceTool only when resolveCodeIntelligenceEnabled() is true (L466-479), so it is a gated HOST tool rather than an SDK-default tool; the read decision is allowed/denied/unavailable with a containment branch",
 					"OpenCode: no LSP client or semantic symbol/definition tool located in the declared perimeter. OpenCode carries an LSP CONFIG schema (packages/schema/src/config/lsp.ts consumed from packages/core/src/config/normalize.ts) and an lsp-event schema, but no model-facing semantic-navigation tool was located in packages/core/src, and no packages/lsp package exists at v2.6.6",
 					"Scope honesty: source-qualified absence in the declared perimeter (the packages/core/src tool + config surface); uninspected LSP wiring elsewhere is not claimed absent"
 				]

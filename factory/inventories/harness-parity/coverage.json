@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"document": "CHP-01 coverage rows",
-	"act_id": "ACT-CLINEMM-CHP-02-C5",
+	"act_id": "ACT-CLINEMM-CHP-02-C6",
 	"observed_date": "2026-12-20",
 	"note": "One row per CHP-01 coverage domain per repository. status is EXAMINED (leaves accounted for by explicit rules AND the domain's candidate anchors recorded), PARTIAL (accounted, named sub-surface deferred to CHP-02), or PENDING (explicitly not examined, reason in note). Leaf accounting completeness is recorded separately per snapshot in source-inventory.json and never implies content-level or contract-level examination.",
 	"rows": [
@@ -52,14 +52,14 @@
 			"domain": "built-in agent/tool and extension registration, command/skill/MCP/plugin catalogs",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": ".agents/skills, .claude/skills, .cline/skills, .clinerules, .codex, .kanban leaf-accounted as AGENT_INSTRUCTION_SURFACE. Tool/command registry extraction is CHP-02 work. || CHP-02: deferred. Deferred: agent/tool registry, skill/MCP/plugin catalogs. || CHP-02-C5: examined SDK tool registration (sdk/packages/core/src/extensions/tools/definitions.ts + runtime.ts BASE_TOOL_CATALOG) and host registration (apps/vscode/src/sdk/vscode-runtime-builder.ts code_intelligence); read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit. Inventory leaf accounting is distinct from this content coverage; row stays PARTIAL."
+			"note": ".agents/skills, .claude/skills, .cline/skills, .clinerules, .codex, .kanban leaf-accounted as AGENT_INSTRUCTION_SURFACE. Tool/command registry extraction is CHP-02 work. || CHP-02: deferred. Deferred: agent/tool registry, skill/MCP/plugin catalogs. || CHP-02-C5: examined SDK tool registration (sdk/packages/core/src/extensions/tools/definitions.ts + runtime.ts BASE_TOOL_CATALOG) and host registration (apps/vscode/src/sdk/vscode-runtime-builder.ts code_intelligence); read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit. Inventory leaf accounting is distinct from this content coverage; row stays PARTIAL. || CHP-02-C6: examined extensibility surfaces — custom agents (tools/team/configured-agent-config + configured-agent-tool), plan/act session mode + plan-mode command guard (runtime-builder + command-guard-extension + cli mode.ts), skills (agent-plugin/agent-skill + loader + skills default tool), slash/command expansion (builtin-slash-commands + slash-command-expansion + runtime-commands + user-instruction-service), executable AgentExtension plugins vs declarative Agent Plugins packages (extensions/plugin/* + plugin CLI), MCP client (config-loader + manager + tools + oauth + apps). Row stays PARTIAL."
 		},
 		{
 			"id": "registration.opencode",
 			"domain": "built-in agent/tool and extension registration, command/skill/MCP/plugin catalogs",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": ".opencode (skills, command, themes, glossary) plus packages/plugin, plugin-browser, plugins and codemode leaf-accounted. || CHP-02: deferred. Deferred: .opencode skills/command, plugin/codemode loaders. || CHP-02-C5: examined tool/plugin/internal.ts registration of read, write, edit, patch, glob, grep, shell, webfetch, websearch, question, session-search and codemode-agents plugins; plus packages/plugin-browser and the configured formatter registry (formatter.ts + config/plugin/formatter.ts + formatter/builtins.ts). Row stays PARTIAL."
+			"note": ".opencode (skills, command, themes, glossary) plus packages/plugin, plugin-browser, plugins and codemode leaf-accounted. || CHP-02: deferred. Deferred: .opencode skills/command, plugin/codemode loaders. || CHP-02-C5: examined tool/plugin/internal.ts registration of read, write, edit, patch, glob, grep, shell, webfetch, websearch, question, session-search and codemode-agents plugins; plus packages/plugin-browser and the configured formatter registry (formatter.ts + config/plugin/formatter.ts + formatter/builtins.ts). Row stays PARTIAL. || CHP-02-C6: examined extensibility surfaces — agent registry + config plugin (agent.ts + config/plugin/agent.ts), plan agent (plugin/plan.ts), skills (skill.ts + skill/discovery + config/plugin/skill + tool/plugin/skill), commands (command.ts + config/plugin/command), plugin registry (plugin.ts + plugin/internal.ts), MCP client (mcp/index + client + pool + stdio + oauth + tool/mcp + tool/plugin/mcp-resource + config/plugin/mcp). Row stays PARTIAL."
 		},
 		{
 			"id": "lifecycle.clinemm",

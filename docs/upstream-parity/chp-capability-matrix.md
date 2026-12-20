@@ -35,19 +35,19 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `provider.cache` | Model | Prompt caching and cache options | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.usage` | Model | Usage and cost accounting | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `provider.warming` | Model | Model cache warming | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
-| `agent.custom` | Agent | Custom agents | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.plan` | Agent | Plan/build modes | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.custom` | Agent | Custom agents | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.plan` | Agent | Plan/build modes | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `agent.subagent` | Agent | Subagent lifecycle | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `agent.subagent.depth` | Agent | Subagent depth limits | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
 | `agent.parallel.sessions` | Agent | Multiple concurrent sessions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
-| `agent.skills` | Extensibility | Skill discovery and loading | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.skills` | Extensibility | Skill discovery and loading | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `agent.instructions` | Context | Instruction discovery and precedence | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
-| `agent.commands` | Extensibility | Custom commands and arguments | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.plugin` | Extensibility | Plugin lifecycle and extension hooks | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.mcp.local` | Extensibility | Local MCP servers | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.mcp.remote` | Extensibility | Remote MCP servers | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.mcp.oauth` | Extensibility | MCP OAuth | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.mcp.resources` | Extensibility | MCP resources and server instructions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.commands` | Extensibility | Custom commands and arguments | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.plugin` | Extensibility | Plugin lifecycle and extension hooks | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.mcp.local` | Extensibility | Local MCP servers | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.mcp.remote` | Extensibility | Remote MCP servers | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.mcp.oauth` | Extensibility | MCP OAuth | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.mcp.resources` | Extensibility | MCP resources and server instructions | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | ADAPT |
 | `context.attachments` | Context | Prompt attachments | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `context.references` | Context | Named local/Git references | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `context.compaction` | Context | Automatic and manual context compaction | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
@@ -239,17 +239,17 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `agent.custom`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/agents.mdx (blob 538cbdb3b7b7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/agent.ts (blob 5100b353e110, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/agents (tree 88f647d8d2eb, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/config/plugin/agent.ts (blob b20be6755654, REGISTRATION); opencode-v2.6.6:packages/core/src/agent.ts (blob 5100b353e110, CONSUMER); opencode-v2.6.6:packages/core/src/plugin/plan.ts (blob da0559ee8533, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts (blob 8984dc595ecb, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts (blob 1138343dadc5, REGISTRATION); clinemm-current:sdk/packages/core/src/runtime/orchestration/runtime-builder.ts (blob 8249120909a5, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C6_CUSTOM_AGENTS_DEFINED_VIA_CONFIG_MARKDOWN_BOTH_SIDES
 
 ### `agent.plan`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/agents.mdx (blob 538cbdb3b7b7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/agent.ts (blob 5100b353e110, STRUCTURAL)
-- ClineMM: clinemm:docs/core-workflows/plan-and-act.mdx (blob b62cf1fb351d, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/plan.ts (blob da0559ee8533, EFFECT); opencode-v2.6.6:packages/core/src/agent.ts (blob 5100b353e110, CONSUMER); opencode-v2.6.6:packages/core/src/config/plugin/agent.ts (blob b20be6755654, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/runtime/orchestration/runtime-builder.ts (blob 8249120909a5, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/tools/command-guard-extension.ts (blob ace0b0b39ac0, POLICY_DECISION); clinemm-current:apps/cli/src/runtime/interactive/mode.ts (blob 2e1b79a0ffa7, EFFECT); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C6_PLAN_MODE_OPENCODE_AGENT_PERMISSION_VS_CLINEMM_SESSION_MODE_COMMAND_GUARD
 
 ### `agent.subagent`
 
@@ -274,10 +274,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `agent.skills`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/skills.mdx (blob 3829aae0a91d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/skill.ts (blob 2f7ecf1ee3ab, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/commands/skill.ts (blob 24a15a616733, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/skill.ts (blob 2f7ecf1ee3ab, EFFECT); opencode-v2.6.6:packages/core/src/config/plugin/skill.ts (blob 4af2ad957a81, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/plugin/skill.ts (blob 9a772c6649cb, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts (blob e28a0efc46c3, EFFECT); clinemm-current:sdk/packages/core/src/extensions/agent-plugin/loader.ts (blob d1261981692f, EFFECT); clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606c, REGISTRATION); clinemm-current:sdk/packages/shared/src/storage/paths.ts (blob 70be08899849, CONFIG_DEFAULT)
+- Contract normalized: YES
+- Disposition: CHP02C6_SKILL_DISCOVERY_AND_MODEL_FACING_SKILL_TOOL_BOTH_SIDES
 
 ### `agent.instructions`
 
@@ -288,45 +288,45 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `agent.commands`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/commands.mdx (blob b5f5784e091f, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/command.ts (blob a959332cf954, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/builtin-slash-commands.ts (blob 95cc3dda2f7d, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/config/plugin/command.ts (blob 04014515ee1d, REGISTRATION); opencode-v2.6.6:packages/core/src/command.ts (blob a959332cf954, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/builtin-slash-commands.ts (blob 95cc3dda2f7d, REGISTRATION); clinemm-current:apps/vscode/src/sdk/slash-command-expansion.ts (blob 9e8ec058f401, EFFECT); clinemm-current:sdk/packages/core/src/extensions/config/runtime-commands.ts (blob 7419d50ec054, CONSUMER); clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-service.ts (blob ad6ff4e923ed, REGISTRATION)
+- Contract normalized: YES
+- Disposition: CHP02C6_NAMED_COMMAND_EXPANSION_BOTH_SIDES_OPENCODE_HAS_PER_COMMAND_AGENT_MODEL_OVERRIDE
 
 ### `agent.plugin`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/plugins.mdx (blob 6b162130a15b, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/plugin.ts (blob 2cfa79eba3b0, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/commands/plugin.ts (blob 1fc74cb0ceda, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin.ts (blob 2cfa79eba3b0, EFFECT); opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/plugin/plugin-loader.ts (blob 35a4a34a3bbc, EFFECT); clinemm-current:sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts (blob d86e3186c716, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/plugin/plugin-contributions.ts (blob e54ccd2f27c6, EFFECT); clinemm-current:apps/cli/src/commands/plugin.ts (blob 1fc74cb0ceda, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C6_EXECUTABLE_PLUGIN_REGISTRIES_BOTH_SIDES_CLINEMM_SPLITS_EXECUTABLE_VS_DECLARATIVE_PACKAGES
 
 ### `agent.mcp.local`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/mcp (tree a9fe66f06c1d, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/commands/mcp.ts (blob 4f16d2a7e101, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/mcp/index.ts (blob f2f24b33b817, EFFECT); opencode-v2.6.6:packages/core/src/mcp/stdio.ts (blob 11e1717f78f2, EFFECT); opencode-v2.6.6:packages/core/src/config/plugin/mcp.ts (blob 8806276f3527, REGISTRATION); opencode-v2.6.6:packages/core/src/tool/mcp.ts (blob afe3e3373e18, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts (blob f90c526869af, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/mcp/manager.ts (blob 8aff8f1a93c3, EFFECT); clinemm-current:sdk/packages/core/src/extensions/mcp/tools.ts (blob 5ae487280b5e, CONSUMER); clinemm-current:apps/cli/src/commands/mcp.ts (blob 4f16d2a7e101, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C6_LOCAL_STDIO_MCP_CLIENT_TOOL_REGISTRATION_BOTH_SIDES
 
 ### `agent.mcp.remote`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/mcp (tree a9fe66f06c1d, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/commands/mcp.ts (blob 4f16d2a7e101, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/mcp/pool.ts (blob b348b5b2b0de, EFFECT); opencode-v2.6.6:packages/core/src/mcp/client.ts (blob b947e023595f, EFFECT); opencode-v2.6.6:packages/core/src/config/plugin/mcp.ts (blob 8806276f3527, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts (blob f90c526869af, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/mcp/client.ts (blob 76f82111bb5f, EFFECT); clinemm-current:sdk/packages/core/src/extensions/mcp/manager.ts (blob 8aff8f1a93c3, EFFECT); clinemm-current:apps/vscode/src/sdk/sdk-mcp-coordinator.ts (blob 40fe87ab691d, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C6_REMOTE_MCP_TRANSPORT_HTTP_SSE_BOTH_SIDES
 
 ### `agent.mcp.oauth`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/oauth (tree 37c1cd1c8627, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/auth (tree 81853f0d0a08, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/mcp/oauth.ts (blob 55142c4cb4dd, EFFECT); opencode-v2.6.6:packages/core/src/oauth/loopback.ts (blob 074ba0138ca4, EFFECT); opencode-v2.6.6:packages/core/src/mcp/index.ts (blob f2f24b33b817, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/mcp/oauth.ts (blob f78c92b44283, EFFECT); clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts (blob f90c526869af, EFFECT); clinemm-current:apps/cli/src/commands/mcp.ts (blob 4f16d2a7e101, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C6_MCP_OAUTH_CLIENT_FLOW_BOTH_SIDES_DISTINCT_FROM_GENERIC_PROVIDER_OAUTH
 
 ### `agent.mcp.resources`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/mcp-servers.mdx (blob 04645d5db9a7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/mcp (tree a9fe66f06c1d, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/mcp/index.ts (blob f2f24b33b817, EFFECT); opencode-v2.6.6:packages/core/src/tool/plugin/mcp-resource.ts (blob ef28a6c9e421, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts (blob f90c526869af, REGISTRATION); clinemm-current:sdk/packages/core/src/extensions/mcp/manager.ts (blob 8aff8f1a93c3, EFFECT); clinemm-current:sdk/packages/core/src/extensions/mcp/client.ts (blob 76f82111bb5f, EFFECT); clinemm-current:sdk/packages/core/src/extensions/mcp/apps.ts (blob 72935387d2f2, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C6_MCP_RESOURCES_BOTH_SIDES_OPENCODE_HAS_PROMPTS_INSTRUCTIONS_AND_MODEL_FACING_RESOURCE_TOOLS
 
 ### `context.attachments`
 
