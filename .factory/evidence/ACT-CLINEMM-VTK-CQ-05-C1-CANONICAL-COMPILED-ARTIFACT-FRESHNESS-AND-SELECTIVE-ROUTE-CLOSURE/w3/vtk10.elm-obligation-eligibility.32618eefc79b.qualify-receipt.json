@@ -1,0 +1,144 @@
+{
+  "schema": "cq05c1-canonical-compiled-artifact-descriptor-v1",
+  "subjectId": "vtk10.elm-obligation-eligibility",
+  "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+  "qualifiedSubjectCommit": "029a0a5a6ac991ffa1669e044d6fe0b2552937d4",
+  "qualifiedSubjectTree": "8974a3f2811769859de24e4b8993d6ead0d77d74",
+  "artifactPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "artifactSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+  "artifactSizeBytes": 230399,
+  "buildInputDigest": "sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+  "compilerIdentity": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+  "buildArguments": "elm make src/Main.elm --output=vendor/task-work-ledger.js",
+  "buildClosureFingerprint": "sha256:b1b82e2f279e2a7df3324c46d6c8d7a071e09eaecd4cf34488d36bc2cdf050e7",
+  "proofConsumerClosureFingerprint": "sha256:997376c269e1f0a9be5f971485f3ea7a532830c1f62dd26eda5fd38576a4b6f2",
+  "environment": {
+    "elm": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "dafny": "4.11.0",
+    "solverKind": "z3",
+    "solverVersion": "4.16.0",
+    "solverPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+    "node": "v26.0.0",
+    "bun": "1.4.4",
+    "platform": "darwin-arm64",
+    "boundary": "single-host",
+    "dafnyPath": "/nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0/bin/Dafny",
+    "solverResolvedOnInjectedPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+    "solverAbsentDiscriminatorExit": 131
+  },
+  "recordedInputs": {
+    "apps/vscode/elm/task-work-ledger/elm.json": "f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072",
+    "apps/vscode/elm/task-work-ledger/kernel-protocol.txt": "529e5cd660248bef55d71c413b002e9b81e1d1b6febb1681c55b86c2dfa6f3f6",
+    "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh": "73c7bc29ac2200a75b18cd6538bd94aef8cd7998f9ea90e890687df317029940",
+    "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs": "372809e6302b7588b35e92c463d1ed2088e628e79c12d74fedc5b85ffdad6900",
+    "scripts/elm_toolchain.sh": "d102ab5862ac5535152f04db77d44cd872dff4f9036fff3868d5c88b323c04ae",
+    "apps/vscode/elm/task-work-ledger/src/Codec.elm": "c2da29dbd910eff51d35d94be300f4f03424bc59c0ce025205ed2ba50e405ed5",
+    "apps/vscode/elm/task-work-ledger/src/Domain.elm": "d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c",
+    "apps/vscode/elm/task-work-ledger/src/Main.elm": "4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e",
+    "apps/vscode/elm/task-work-ledger/src/Transition.elm": "bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1",
+    "apps/vscode/elm/task-work-ledger/vendor/elm.version": "9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4",
+    "apps/vscode/elm/completion-authority/vendor/elm.version": "9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4",
+    "apps/vscode/elm/completion-authority/vendor/elm.sha256": "cedf136217c6b2bac3f1bd32c5e16461bcec090cd0904fe31ff066dd8915ca6e",
+    "apps/vscode/elm/completion-authority/vendor/elm": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts": "0ee86b7aaebcad6fee220a98700ce480cd47a994fde8f4e3e3598f7fc257be4b",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy": "ca213b9d21f80963caab1f8baf4f6577bd4b6c5d700fa307aa028b5adab8a693",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy": "21c8b8dfbf7f39dd8ee6c869dbd84592f53762736791719dda093607171edfd5",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy": "37719cd296c34d87dfbd8fb432d2b681dc64f4f1de5a403330757924832138eb",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv": "57ae2c24b6cca80d30f2f40b77a543dec260d0e0a67c4cb91c1505eb7e6ecb97",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts": "47859f535fac4b64138bb642c5180d340865050072b14c7b3bbfc00f80e20076",
+    "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts": "3aff3100bfa9e5e3b0f970fed0811b63bfd49a05d2262dd78fa94882d2a50e76",
+    "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm": "18aeb98b13bf3d7ed880f3414ccad7e941a08bb1c82c0f6d7f0e79d7782fb57c",
+    "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts": "35269f642749170ce1c737d9a9348f788344372aff03112d15db2f5acb4f8089",
+    "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts": "9d876adbac9e3be206b34121e62ae5f6d28b70e38b8b5eae9436b92a15cf6f64",
+    "tools/formal-verification/package.json": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6",
+    "tools/formal-verification/package-lock.json": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts": "8fa769d65010c655e7fffaca3e3e549cd47809a052f6dce1b787e506ea912bfe",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts": "de2047a2a69fcdb611ddf8ca8e5d4aa03e1098dca7242969c1af138cb6fb90f6",
+    "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts": "2e71902de058dcaacbf1dca5e895b38f3685a0e42172d808621263bd4cfb8ec4",
+    "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts": "0dd7ca2ade778d89139708b9381349a45c81f538d682ca81e5d52931cbc7d69f",
+    "apps/vscode/src/sdk/task-work-ledger/kernel-path.ts": "66868474a3ae7c5b792652c12027444c0ac8c284c4888c0559a1a3e9ba62cb07",
+    "apps/vscode/src/sdk/task-work-ledger/coordinator.ts": "0bd98c69ab1bd8bab13d7fa3b32f321e9b454e20b6ead677f1848bc9feb85fd2",
+    ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt": "bc2fb6ab955ad6761c8a4463545dd75e2856a03f15246f41578ac843599679d4",
+    ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/terminal-report.md": "7203c88141fd81dcbeeef366eb24574bf1e491e326f7d31977b892072a6d849f",
+    ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w2/verification.log": "e53ad9ee3324f6d29993f6eaf93cd177a9c5684b82c7d3aa1d4fe213a1a3c96b"
+  },
+  "evidence": {
+    "twoIndependentBuilds": {
+      "build1Exit": 0,
+      "build2Exit": 0,
+      "build1SizeBytes": 230399,
+      "build2SizeBytes": 230399,
+      "build1Sha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+      "build2Sha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+      "build1InputDigest": "sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+      "build2InputDigest": "sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+      "byteEqual": true,
+      "metadataEqual": true
+    },
+    "adapter": {
+      "exit": 0,
+      "byteIdentical": true
+    },
+    "theorems": {
+      "expected": 10,
+      "verified": 10,
+      "failed": 0,
+      "notExecuted": 0,
+      "verifiedDeclarations": 61,
+      "perTarget": [
+        {
+          "file": "model.dfy",
+          "verified": 3,
+          "errors": 0
+        },
+        {
+          "file": "spec.dfy",
+          "verified": 53,
+          "errors": 0
+        },
+        {
+          "file": "census.dfy",
+          "verified": 5,
+          "errors": 0
+        }
+      ]
+    },
+    "l1": {
+      "expected": 70,
+      "observed": 70,
+      "problems": 0,
+      "mismatches": 0,
+      "pass": true
+    },
+    "l2": {
+      "expected": 70,
+      "observed": 70,
+      "problems": 0,
+      "pass": true
+    },
+    "l3": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pass": true,
+      "exactArtifactSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+      "exactArtifactPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"
+    },
+    "adverse": {
+      "expected": 12,
+      "executed": 12,
+      "semanticKilled": 12,
+      "survived": 0,
+      "invalid": 0,
+      "pass": true
+    },
+    "sourceBinding": {
+      "expected": 5,
+      "executed": 5,
+      "rejected": 5,
+      "notRejected": 0,
+      "invalid": 0,
+      "pass": true
+    }
+  }
+}

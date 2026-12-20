@@ -37,6 +37,25 @@
       "qualifiedSubjectCommit": "b0108faa9bb9615b846db095f4d13f70e23db74e",
       "qualifiedSubjectTree": "4388c5a50d54e464a9cd28f6a796d29199cb7b0a",
       "supersedesAcceptanceId": null
+    },
+    {
+      "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-32618eefc79b",
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "requestedScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE/w3/vtk10.elm-obligation-eligibility.32618eefc79b.qualify-receipt.json",
+      "receiptSha256": "1ef6fbc1df512fe6b271ec98ecdcd7dd2dc0ac5c127a0764258cab03f2efb23d",
+      "requiredScopes": [
+        "BUILD_REPRODUCIBILITY",
+        "PROOF_CONSUMER_CORRESPONDENCE",
+        "EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE"
+      ],
+      "inputFingerprint": "efd788ab02bec0be119ace72692adc7ee02994feb5f33edc3c9d49df4ca8f9d7",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "029a0a5a6ac991ffa1669e044d6fe0b2552937d4",
+      "qualifiedSubjectTree": "8974a3f2811769859de24e4b8993d6ead0d77d74",
+      "supersedesAcceptanceId": null
     }
   ]
 }

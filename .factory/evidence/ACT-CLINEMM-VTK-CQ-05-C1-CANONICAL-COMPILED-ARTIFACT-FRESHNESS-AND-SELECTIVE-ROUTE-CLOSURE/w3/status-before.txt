@@ -1,0 +1,13 @@
+CQ-02 qualification freshness status (cq02c1-freshness-status-v2) policy=cq02c1-status-policy-v1
+evaluated commit=029a0a5a6ac991ffa1669e044d6fe0b2552937d4 tree=8974a3f2811769859de24e4b8993d6ead0d77d74
+
+SUBJECT | historical | freshness/completeness | readiness | applicability | action
+vtk10.elm-obligation-eligibility | QUALIFIED | INCOMPLETE/NONE | REGISTERED | UNKNOWN | ACQUIRE_EVIDENCE
+
+subjects=1 inspectedInputs=0 elapsedMs=2053
+historical Q/P/NQ/U=1/0/0/0
+freshness M/C/I=0/0/1
+readiness REG/BLK/UNK=1/0/0
+applicability C/S/U/NQ=0/0/1/0
+binding complete/legacy/none=0/0/1
+reconciliation census=21 current=21 added=0 removed=0
