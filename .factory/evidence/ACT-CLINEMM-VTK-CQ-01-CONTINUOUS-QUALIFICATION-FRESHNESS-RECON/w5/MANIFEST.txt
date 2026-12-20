@@ -1,0 +1,36 @@
+# MANIFEST — ACT-CLINEMM-VTK-CQ-01 evidence package
+# Evidence file hashes (relative to this evidence root, excluding MANIFEST.txt itself):
+8b0eb4ce7495c90065dbb2d839590718c43450e623b7d50302093dcd0c0d196b  ./w0/custody.txt
+424ee01fc19bcfbd2feab57630400e364c5fa730b3c518f55ea8791b4396a265  ./w1/census-map.md
+af09f43c18f340fcc3a89ad3b3c34de09bf8ca14506599699b5e206257c061c8  ./w1/qualification-subjects.census.json
+bf7ee4d1600cf7a04b0a51ac93cdb7b78277f6eb9de7bdc3a470cfe3702781ad  ./w1/reuse-matrix.md
+ee37a9b5aae89ba5742826a0b70d913ed870a3240345c8c26b483c616c5b7559  ./w2/freshness-contract.md
+159b38554d3f4a77926dfe0eb3c44c5a9ff71a62a3fd6f5e23e2f0594fcff79f  ./w3/case-receipts.json
+62ffbb8e710076a8ca202d0ae8ba9cce89b701c2db7bbca15861c7e639f48755  ./w3/case-receipts/Q01.json
+7d46187feb40af450fe149cb4f1b0958bcb8f77acbb2c4d89528aec1b85d953f  ./w3/case-receipts/Q02.json
+64d5000d98e47532d9221b28e7c4ae35780b629b17c5da02e5bd8d6d347651c1  ./w3/case-receipts/Q03.json
+b1cf246e5e87966b379714257156bc0f3a731e4ca6077070d3c60da1c0882df1  ./w3/case-receipts/Q04.json
+f79b30c1987c7c1b9f5e2942ea46e224037e02552db0c0c26706f816a36669ca  ./w3/case-receipts/Q05.json
+8c090568155c4467af263fce95069882aee61163a4e53ed83d244272a5deb83d  ./w3/case-receipts/Q06.json
+4202b0c9c8aadf326d09b6dd6b6db3160b88f2f94029df5ef2d518c35bfe75d0  ./w3/case-receipts/Q07.json
+6c0eb738979bbf3cd8fb37783897efb0b1a94d98368e930f3f6f9c414f11b5ca  ./w3/case-receipts/Q08.json
+0b4e39aeefa8b0aac9d620dd9d94b704b5472f3b88feac4c1427941c45f4d1c3  ./w3/case-receipts/Q09.json
+2bdcb67ef83c761f575d4ddc3340aef3b6601704f2929d5a9226f78aa738447d  ./w3/case-receipts/Q10.json
+356e0a1dca9e69c4e8af8caa6ce70ddb55a143d98c8638a6e440b4efea6da940  ./w3/cases.roster.json
+0c7cebfaedb2c3ef797e12fe548964bc83c7103dee104812f0395198e0a0b63b  ./w3/fixtures/Q01.json
+4b4f12a7864122419fc0b2b17880a296f72dd4f0acdedbc83c3ffaf0b463f4d9  ./w3/fixtures/Q02.json
+0c47125d94db913664eb5ada32c536d1a6bf4d5c4f378cb3b4b9dbd85745defa  ./w3/fixtures/Q03.json
+b9458c75c964738dc2f419ead9aa9ecb6aeac8ec4d9f62362a2df6d512312843  ./w3/fixtures/Q04.json
+9f0e3b3ba3304f80883c1388d6a9d2aae6fb8250cda5c1b591c7e0643efc2da2  ./w3/fixtures/Q05.json
+ea46a1d29dde2c425b1a3bf73fd80566f70afec1f1d6a6b3bda630f414b4b170  ./w3/fixtures/Q06.json
+62cecac06a66c4aa746d62d1e9f8ebf6e0be88132088955ce758d363288100f0  ./w3/fixtures/Q07.json
+3a5e720e71a2a86faac5949f75e97baafa1519853ad73d01e756595d4e21cd2a  ./w3/fixtures/Q08.json
+1157bec4491f4221dbc500cdd0c1ec600f94183ef53a6bf6548a3e16d7446d8a  ./w3/fixtures/Q09.json
+7c42815c34d9c991dcafb9c9d8a5871233277fc2287e7c79ee0b94daf76ed416  ./w3/fixtures/Q10.json
+e9d6c9e1d88372cc987c45d576b253ddbc96c1056efcb2132ee0f7206149d93e  ./w3/freshness-probe.ts
+d6a5cac2c830394903100f3da8c05534d8e0b1b3364243b0161cb5a4039c035a  ./w3/inventory.json
+a83c5aec81b99d0569dcfb07e336c0f49295e9bef8cd66d1ad4315acbd6e9e45  ./w3/run.log
+91bc0b7acb40174f75c422f5bbe9a0b8eb9861b85ac3df03d2d3670d54ce562c  ./w4/next-seam.md
+2b6c646827ea6a1346efaa5d010fc5eeb7ad89a73ae1803bec8ad6d2a435cebe  ./w5/gate-extension-typecheck.log
+fa6c2725e2bb656405ae9f7e685840bd2f8e473a78f1e2b321f7cc62c4617f96  ./w5/gate-repository-hygiene.log
+a34c8779b9227863d8e15477367e16e2d84dca063ff0a825567bf34c0c75fc2d  ./w5/terminal-report.md

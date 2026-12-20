@@ -1,0 +1,54 @@
+ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON — W0 admission and custody
+=========================================================================================
+
+REPOSITORY IDENTITY
+  repository                 s1onique/clinemm (working copy /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth)
+  branch                     main
+  ENTRY_HEAD                 657ba02142db4ea1ce2e661227f1cc86a2a92f6f
+  ENTRY_TREE                 b671753c8ce8a673ca8e8d2819629b19ec789a07
+  ENTRY_HEAD subject         ACT-CLINEMM-HAA-02-05: seal indeterminate outcome presentation qualification
+  git status --porcelain=v1  (at entry) 0 lines — tracked and staged trees CLEAN
+  active git operation       NONE (no MERGE_HEAD / REBASE_HEAD / CHERRY_PICK_HEAD / BISECT_* / REVERT_HEAD;
+                             a benign AUTO_MERGE artifact file exists from a completed merge-ort)
+  protected stash            stash@{0}: On main: SEP01-baseline-vscode  — PRESERVED, never read or applied
+  foreign worktrees          /private/tmp/acos-base-0f9 (0f9ef44c7, detached, prunable)
+                             /private/tmp/wt-bjcc04c1 (1381f4118, detached, prunable)
+                             left untouched; never pruned, never checked out, never modified
+
+LOCAL INSTRUCTIONS AND CONVENTIONS LOCATED
+  AGENTS.md, .clinerules/ (L0 protected invariants + L1 Factory-Lean engineering contract)
+  Factory gates: factory/scripts/check-repository-hygiene.ts (bun run verify:repository-hygiene),
+                 factory/scripts/sdk-artifact-freshness.ts, factory/scripts/subject-tree.ts
+  VTK qualification: tools/formal-verification/README.md, tools/formal-verification/qualify.sh,
+                     tools/formal-verification/gate/{vtk-qualify.ts,kernels.ts,declarations.ts,outcome.ts,caseKeys.ts},
+                     tools/formal-verification/verification/ (114 files)
+  Toolchain pins: tool-versions (bun 1.4.2, node 22), tools/formal-verification/flake.nix + flake.lock
+                  (nixpkgs 8c91a71d13451abc40eb9dae8910f972f979852f; dafny 4.11.0, nodejs_22, z3),
+                  tools/formal-verification/package.json (lemmascript 0.6.21, bignumber.js 9.3.1) +
+                  package-lock.json (isolated; NOT part of the ClineMM runtime dependency graph)
+
+VTK-10-01 / VTK-10-02 EVIDENCE CUSTODY (verified present, untouched)
+  .factory/evidence/ACT-CLINEMM-VTK-10-01-OBLIGATION-AUTHORITY-PRODUCTION-RECON
+  .factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION
+    w0/admission-and-custody.txt  w1/closure-and-spec-freeze.md  w2/formal-qualification.md
+    w2/verification.log (dafny 4.11.0: 3 + 53 + 5 verified, exit 0)
+    w3/…  w4/…  w5/MANIFEST.txt  w5/terminal-report.md
+  The historical qualification is PRESERVED AS-IS. This ACT adds no mutation to any historical record.
+
+PROHIBITIONS OBSERVED BY THIS ACT
+  no VSIX build / install / UI launch; no paid model or provider call; no live campaign;
+  no external publication; no push; no production source change; no runtime authority;
+  no default gate change; no CI change; no proof framework; no source repin.
+
+CUSTODY INCIDENT DISCLOSED (non-repository path, self-inflicted, contained)
+  During authoring, one editor call and one `rm -rf` were issued against the WRONG absolute path
+  /Volumes/UserData/Projects/SPbNIX/clinemm-fourth (note: no `Users/chistyakov` segment).
+  Verified afterwards: that path is NOT a symbolic link and NOT a git repository
+  (`git status` there reports "not a git repository"); it was a residue directory holding 5 files
+  (tools/formal-verification/gate/vtk-qualify.ts, tools/formal-verification/verification/vtk08c7.model-mutants.ts,
+  apps/vscode/src/sdk/structured-command-join-policy.ts,
+  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts,
+  and the mis-placed w3/freshness-probe.ts). The delete was refused by the sandbox for those files
+  ("Operation not permitted"); 5 files remain. The CANONICAL checkout was NOT affected:
+  HEAD unchanged, tracked working tree clean (0 lines), stash preserved, all referenced files present.
+  No artifact of this incident is part of this ACT's evidence.

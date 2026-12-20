@@ -1,0 +1,11 @@
+{
+  "fixtureId": "Q10",
+  "observedTools": {
+    "dafny": "4.11.0",
+    "z3_path": "/run/current-system/sw/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21"
+  },
+  "subjectRef": "HEAD~2"
+}

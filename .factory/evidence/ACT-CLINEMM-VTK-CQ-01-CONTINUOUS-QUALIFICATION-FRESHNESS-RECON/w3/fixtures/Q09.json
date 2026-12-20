@@ -1,0 +1,14 @@
+{
+  "fixtureId": "Q09",
+  "observedTools": {
+    "dafny": "4.11.0",
+    "z3_path": "/run/current-system/sw/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21"
+  },
+  "closureOverrides": {
+    "vtk10.elm-obligation-eligibility": "UNKNOWN",
+    "vtk-kernel.editor-auto-approval": "PARTIAL"
+  }
+}

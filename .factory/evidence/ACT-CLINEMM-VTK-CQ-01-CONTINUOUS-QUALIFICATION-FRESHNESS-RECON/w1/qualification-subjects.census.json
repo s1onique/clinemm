@@ -1,0 +1,444 @@
+{
+  "schema": "cq01-qualification-subject-census-v1",
+  "act_id": "ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON",
+  "repository": "s1onique/clinemm",
+  "evaluated_entry_head": "657ba02142db4ea1ce2e661227f1cc86a2a92f6f",
+  "evaluated_entry_tree": "b671753c8ce8a673ca8e8d2819629b19ec789a07",
+  "registration_sources": {
+    "gate_kernel_roster": "tools/formal-verification/gate/kernels.ts#KERNELS",
+    "gate_overlay_roster": "tools/formal-verification/gate/kernels.ts#OVERLAYS",
+    "gate_target_roster": "tools/formal-verification/gate/kernels.ts#VTK_RID_TARGET | #VTK_TOCA_TARGET | #TOCA_COMMITTED_HANDOFF_TARGET | #VTK_08_COMPLETION_ADMISSION_TARGET | #VTK_09_PUBLICATION_FENCING_TARGET | #VTK_AA_01_TARGET",
+    "gate_entrypoint": "tools/formal-verification/qualify.sh",
+    "gate_selector_surface": "tools/formal-verification/gate/vtk-qualify.ts (--kernel <kernelId> | --target <targetId> | --adversarial)"
+  },
+  "census_notes": [
+    "historicalDisposition is a HISTORICAL fact about the act/evidence that produced it; it is never the freshness claim of this ACT.",
+    "freshnessBinding is the per-subject registration record required to evaluate freshness. null = this ACT did not establish the binding; the probe reports UNKNOWN (never CURRENT) for those subjects.",
+    "dependencyClosure COMPLETE_WHOLE_FILE = the exact input set is mechanically obtained from a committed receipt/manifest (whole-file equality, conservative)."
+  ],
+  "subjects": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "family": "VTK-02",
+      "kind": "GATE_KERNEL",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "kernelSymbol": "renewalBudget",
+      "proofLemma": "renewalBudget_ensures",
+      "gateRegistration": "KERNELS[kernelId=renewal-budget] / OVERLAYS[id=vtk02.renewal-budget]",
+      "productionSource": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof of an lsc-generated model + 504-case differential + adversarial mutants (finite witness, not a universal theorem)",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk02.renewal-budget",
+        "overlayPath": "tools/formal-verification/verification/vtk02.renewal-budget.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+        "productionSourcePaths": ["apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel renewal-budget"
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "family": "VTK-03",
+      "kind": "GATE_KERNEL",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "kernelSymbol": "classifyRenewalProgressCore",
+      "proofLemma": "classifyRenewalProgressCore_ensures",
+      "gateRegistration": "KERNELS[kernelId=renewal-classification] / OVERLAYS[id=vtk03.renewal-decision-core]",
+      "productionSource": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof over an lsc-generated model + finite differential populations + adversarial mutants",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk03.renewal-decision-core",
+        "overlayPath": "tools/formal-verification/verification/vtk03.renewal-decision-core.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+        "productionSourcePaths": ["apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel renewal-classification"
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "family": "VTK-03",
+      "kind": "GATE_KERNEL",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "kernelSymbol": "decideRenewalCore",
+      "proofLemma": "decideRenewalCore_ensures",
+      "gateRegistration": "KERNELS[kernelId=renewal-decision] / OVERLAYS[id=vtk03.renewal-decision-core]",
+      "productionSource": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof over an lsc-generated model + finite differential populations (32/40/256 cases) + adversarial mutants",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk03.renewal-decision-core",
+        "overlayPath": "tools/formal-verification/verification/vtk03.renewal-decision-core.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+        "productionSourcePaths": ["apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel renewal-decision"
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "family": "VTK-04",
+      "kind": "GATE_KERNEL",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "kernelSymbol": "evaluateEditAutoApproval",
+      "proofLemma": "evaluateEditAutoApproval_ensures",
+      "gateRegistration": "KERNELS[kernelId=editor-auto-approval] / OVERLAYS[id=vtk04.editor-auto-approval]",
+      "productionSource": "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+      "productionAdapter": "apps/vscode/src/sdk/editor-path-authority.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalDispositionNotes": "ACT-CLINEMM-VTK-04 itself closed D2_VTK04_HOST_POLICY_CORE_V3_COMPOSITION_PARTIAL; the kernel was qualified by the later canonical unscoped gate run recorded in VTK-07-C3. The kernel is counted ONCE here.",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof over an lsc-generated model + 12-case differential + adversarial mutants + executable correspondence",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk04.editor-auto-approval",
+        "overlayPath": "tools/formal-verification/verification/vtk04.editor-auto-approval.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+        "productionSourcePaths": [
+          "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+          "apps/vscode/src/sdk/editor-path-authority.ts"
+        ],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel editor-auto-approval"
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "family": "VTK-07",
+      "kind": "GATE_KERNEL",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "kernelSymbol": "aggregateClassifications",
+      "proofLemma": "aggregateClassifications_ensures",
+      "gateRegistration": "KERNELS[kernelId=multi-target-aggregation] / OVERLAYS[id=vtk07.multi-target-authorization]",
+      "productionSource": "apps/vscode/src/sdk/editor-path-authority.ts",
+      "productionDeclarationSource": "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-07-MULTI-TARGET-AUTHORIZATION-COMPOSITION-01",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof for arbitrary finite sequences + 36/9841/54-case populations + composition lemmas T05-T12",
+      "dependencyEdgeEvidence": "kernels.ts#COMPOSITION.members = [vtk04.editor-auto-approval, vtk07.multi-target-authorization]; requiredDeclarations include BOTH evaluateEditAutoApproval and aggregateClassifications; receipt scope FINAL_COMPOSED_QUALIFICATION composes them. The edge propagates only 'not CURRENT' (no proof composition is inferred).",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk07.multi-target-authorization",
+        "overlayPath": "tools/formal-verification/verification/vtk07.multi-target-authorization.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
+        "productionSourcePaths": [
+          "apps/vscode/src/sdk/editor-path-authority.ts",
+          "apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+        ],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": ["vtk-kernel.editor-auto-approval"],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel multi-target-aggregation"
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "family": "VTK-06",
+      "kind": "GATE_KERNEL",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "kernelSymbol": "classifyLocalReceiptGate",
+      "proofLemma": "classifyLocalReceiptGate_ensures",
+      "gateRegistration": "KERNELS[kernelId=local-receipt-gate] / OVERLAYS[id=vtk06.local-receipt-consumption]",
+      "productionSource": "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-06-EVIDENCE-LIFECYCLE-FORMAL-QUALIFICATION-01",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof over an lsc-generated model + 16384-case receipt-gate population + adversarial mutants",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk06.local-receipt-consumption",
+        "overlayPath": "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+        "productionSourcePaths": [
+          "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts"
+        ],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel local-receipt-gate"
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "family": "VTK-06",
+      "kind": "GATE_KERNEL",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "kernelSymbol": "classifyObservedLocalSubject",
+      "proofLemma": "classifyObservedLocalSubject_ensures",
+      "gateRegistration": "KERNELS[kernelId=local-observed-subject] / OVERLAYS[id=vtk06.local-receipt-consumption]",
+      "productionSource": "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-06-EVIDENCE-LIFECYCLE-FORMAL-QUALIFICATION-01",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+      "assurance": "Dafny proof over an lsc-generated model + 64-case observed-subject population + adversarial mutants",
+      "freshnessBinding": {
+        "receiptKind": "gate-canonical-receipt-json",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "requiredScope": "BASE_PROOF_QUALIFICATION",
+        "requiredAdditionalScopes": ["EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+        "overlayId": "vtk06.local-receipt-consumption",
+        "overlayPath": "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts",
+        "frozenContractPath": "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+        "productionSourcePaths": [
+          "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts"
+        ],
+        "lockfilePath": "tools/formal-verification/package-lock.json",
+        "toolIdentities": ["dafny", "z3_path", "node", "bun", "lemmascript"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "tools/formal-verification/qualify.sh --kernel local-observed-subject"
+      }
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "family": "VTK-10",
+      "kind": "ACT_LOCAL_DEVELOPMENT_ONLY_QUALIFICATION",
+      "scope": "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+      "gateRegistration": null,
+      "gateRegistrationNote": "NOT registered in the gate KERNELS/OVERLAYS/targets roster. Its qualification is ACT-local (adapter + independent Dafny spec + census + proof receipts + production-seam witnesses).",
+      "productionSource": "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+      "productionSourceSecondary": "apps/vscode/elm/task-work-ledger/src/Domain.elm",
+      "compiledKernelArtifact": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt",
+      "assurance": "Dafny 4.11.0 verification of the GENERATED Elm->Dafny representation model (3 verified) + independent specification (53 verified) + census (5 verified); bounded whole-file/declaration-span source binding; NOT a semantic-equivalence proof.",
+      "recordedToolIdentitySource": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w2/verification.log ('dafny --version' -> 4.11.0) + w2/formal-qualification.md",
+      "freshnessBinding": {
+        "receiptKind": "sha256-manifest",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt",
+        "requiredScope": "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+        "receiptSubjectToken": "ACT-CLINEMM-VTK-10-02",
+        "manifestSectionBases": {
+          "# Evidence file hashes": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION",
+          "# Production subject blob hashes": "apps/vscode/elm/task-work-ledger",
+          "# ACT-local development-only artifacts": "",
+          "# ACT-local production-seam test": ""
+        },
+        "manifestExcludeSections": ["# Evidence file hashes"],
+        "recordedToolsFixed": { "dafny": "4.11.0" },
+        "uncommittedArtifactPaths": ["apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"],
+        "uncommittedArtifactNote": "The ACT-CLINEMM-VTK-10-02 manifest binds the COMPILED ELM KERNEL (vendor/task-work-ledger.js, sha256 3df8edf8...). The repository does NOT commit it: apps/vscode/elm/task-work-ledger/.gitignore:13 'vendor/*.js'; `git cat-file -e HEAD:apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js` FAILS. Its identity is therefore observable only from the mutable working tree, so it can never establish an immutable committed-subject receipt.",
+        "toolIdentities": ["dafny"],
+        "dependencyClosure": "COMPLETE_WHOLE_FILE",
+        "dependencies": [],
+        "requalificationEntry": "bun tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts --check && dafny verify tools/formal-verification/verification/vtk10.elm-obligation-eligibility.{model,spec,census}.dfy"
+      }
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "family": "VTK-05",
+      "kind": "UNREGISTERED_FORMAL_ARTIFACT",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "gateRegistration": null,
+      "artifactsPresent": [
+        "tools/formal-verification/verification/vtk05.background-delivery-authority.dfy",
+        "tools/formal-verification/verification/harness_vtk05_correspondence.dfy"
+      ],
+      "historicalDisposition": "NOT_QUALIFIED",
+      "historicalDispositionNote": "No .factory/evidence/ACT-CLINEMM-VTK-05* evidence root exists and no KERNELS/OVERLAYS/target roster entry names it. The Dafny artifacts exist in verification/ but artifacts are not qualifications.",
+      "assurance": null,
+      "freshnessBinding": {
+        "receiptKind": "none",
+        "dependencyClosure": "UNKNOWN",
+        "dependencies": []
+      }
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "family": "VTK-RID",
+      "kind": "GATE_TARGET",
+      "gateRegistration": "kernels.ts#VTK_RID_TARGET (targetId vtk-rid-recovery-attribution)",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-RID-C3",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-RID-C3/runs/green-unscoped-positive-receipts/receipts.json",
+      "assurance": "hand-written Dafny model (230 verified) + 3 external gates each with its own receipt",
+      "freshnessBinding": null,
+      "freshnessBindingNote": "OUT_OF_PROBE_COVERAGE: the receipt is a gate-run bundle whose per-input digest surface was not extracted in this ACT."
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "family": "VTK-TOCA",
+      "kind": "GATE_TARGET",
+      "gateRegistration": "kernels.ts#VTK_TOCA_TARGET (targetId vtk-toca-terminal-authority)",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01/formal-verify-receipt.txt",
+      "assurance": "hand-written Dafny terminal-authority model + correspondence roster + mutants",
+      "freshnessBinding": null,
+      "freshnessBindingNote": "OUT_OF_PROBE_COVERAGE (not extracted in this ACT)."
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "family": "VTK-TOCA-C5",
+      "kind": "GATE_TARGET",
+      "gateRegistration": "kernels.ts#TOCA_COMMITTED_HANDOFF_TARGET (targetId toca.committed-handoff-settlement)",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5",
+      "assurance": "Dafny committed-handoff settlement model + required rows/declarations + mutants + correspondence + typecheck",
+      "freshnessBinding": null,
+      "freshnessBindingNote": "OUT_OF_PROBE_COVERAGE (not extracted in this ACT)."
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "family": "VTK-08",
+      "kind": "GATE_TARGET",
+      "gateRegistration": "kernels.ts#VTK_08_COMPLETION_ADMISSION_TARGET (targetId vtk-08-completion-admission)",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-08-C8-PRODUCTION-MUTATION-PRODUCER-AND-FINAL-CANONICAL-CLOSURE",
+      "assurance": "layered Dafny formal qualification (C1..C8) with production mutation oracle",
+      "freshnessBinding": null,
+      "freshnessBindingNote": "OUT_OF_PROBE_COVERAGE (not extracted in this ACT)."
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "family": "VTK-09",
+      "kind": "GATE_TARGET",
+      "gateRegistration": "kernels.ts#VTK_09_PUBLICATION_FENCING_TARGET (targetId vtk-09-publication-fencing)",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01/w5/canonical-qualification-receipt.txt",
+      "assurance": "Dafny publication-fence model (59 verified) + 3 external gates (correspondence, model-mutation, production-mutation); the receipt ALSO records explicit VTK09_BIND <path>=<sha256> for 11 files",
+      "freshnessBinding": null,
+      "freshnessBindingNote": "OUT_OF_PROBE_COVERAGE: its VTK09_BIND surface is the best existing per-file digest binding in the repository and is the recommended CQ-02 extraction source."
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "family": "VTK-AA",
+      "kind": "GATE_TARGET",
+      "gateRegistration": "kernels.ts#VTK_AA_01_TARGET (targetId vtk-aa-01-auto-approval-authority)",
+      "historicalDisposition": "QUALIFIED",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C1",
+      "historicalReceipt": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C1/aa01-formal-verify-receipt.json",
+      "assurance": "Dafny model + roster rows + production mutants + causal reversion receipt",
+      "freshnessBinding": null,
+      "freshnessBindingNote": "OUT_OF_PROBE_COVERAGE (not extracted in this ACT)."
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "family": "VTK-01",
+      "kind": "RESEARCH_ONLY",
+      "historicalDisposition": "PARTIAL",
+      "historicalDispositionNote": "VTK-01 was a FEASIBILITY act (closure + toolchain feasibility). Its evidence is a closure investigation, not a registered qualified kernel; it must not be counted as a qualified subject.",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
+      "freshnessBinding": null
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "family": "VTK-CFP",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "artifactsPresent": [
+        "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
+        "tools/formal-verification/verification/cfp02.execution-harness.dfy",
+        "tools/formal-verification/verification/cfp04.replay-harness.dfy",
+        "tools/formal-verification/verification/cfp05.selection-harness.dfy"
+      ],
+      "gateRegistration": null,
+      "historicalDisposition": "UNKNOWN",
+      "historicalDispositionNote": "No .factory/evidence/ACT-CLINEMM-VTK-CFP-* evidence root and no gate roster entry. ACT documents under .factory/acts/ACT-CLINEMM-VTK-CFP-01..05 are documents, not qualification receipts.",
+      "freshnessBinding": null
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "family": "VTK-CA",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "artifactsPresent": ["tools/formal-verification/verification/vtk_ca.token-accounting.dfy"],
+      "gateRegistration": null,
+      "historicalDisposition": "UNKNOWN",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-CA-01",
+      "historicalDispositionNote": "Evidence roots ACT-CLINEMM-VTK-CA-01 and -C1 exist; no gate roster entry and no machine-readable per-input binding was extracted. Treated as UNKNOWN; not promoted to a qualified kernel by this ACT.",
+      "freshnessBinding": null
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "family": "VTK-BWA",
+      "kind": "GATE_REFERENCED_FAMILY_ARTIFACTS",
+      "artifactsPresent": [
+        "tools/formal-verification/verification/bwa02.structured-join-authority.dfy",
+        "tools/formal-verification/verification/harness_bwa02_correspondence.dfy",
+        "tools/formal-verification/verification/run_bwa_correspondence_focus.ts"
+      ],
+      "gateRegistration": "tools/formal-verification/gate/vtk-qualify.ts:10591 executables['bwa_correspondence'] = checkFormalCorrespondence(work, BWA_CORRESPONDENCE) — gate-REFERENCED, NOT a KERNELS/OVERLAYS/target roster entry",
+      "historicalDisposition": "PARTIAL",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-BWA-02",
+      "freshnessBinding": null
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "family": "VCC-04A",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "artifactsPresent": [
+        "tools/formal-verification/verification/vcc04a.reclamation-kernel.dfy",
+        "tools/formal-verification/verification/harness_vcc04a_correspondence.dfy"
+      ],
+      "gateRegistration": null,
+      "historicalDisposition": "UNKNOWN",
+      "freshnessBinding": null
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "family": "VCC-04B",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "artifactsPresent": [
+        "tools/formal-verification/verification/vcc04b.completion-intent-lifecycle.dfy",
+        "tools/formal-verification/verification/harness_vcc04b_correspondence.dfy"
+      ],
+      "gateRegistration": null,
+      "historicalDisposition": "UNKNOWN",
+      "historicalEvidenceRoot": ".factory/evidence/ACT-CLINEMM-VCC-04B-COMPLETION-INTENT-LIFECYCLE-FORMAL-QUALIFICATION-01.md",
+      "freshnessBinding": null
+    }
+  ]
+}

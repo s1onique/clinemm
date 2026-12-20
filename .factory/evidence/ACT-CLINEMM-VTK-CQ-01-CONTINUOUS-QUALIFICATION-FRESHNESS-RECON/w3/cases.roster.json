@@ -1,0 +1,146 @@
+{
+  "roster": "cq01-probe-case-roster-v1",
+  "act_id": "ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON",
+  "frozen_before_execution": true,
+  "expected_case_count": 10,
+  "probe": ".factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts",
+  "census": ".factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json",
+  "recorded_ts_tools": {
+    "dafny": "4.11.0",
+    "z3_path": "/run/current-system/sw/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21"
+  },
+  "note": "observedTools pins the TOOL-OBSERVATION input to the receipt-recorded values so the receipt/input dimension is isolated. Evidence class per case is recorded in case-receipts; the unmodified live observation is the separate w3/inventory.json run.",
+  "cases": [
+    {
+      "id": "Q01",
+      "control": "Unchanged complete manifest and applicable receipt",
+      "fixture": "w3/fixtures/Q01.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "CURRENT",
+        "vtk-kernel.multi-target-aggregation": "CURRENT",
+        "vtk05.background-delivery-authority": "NOT_QUALIFIED"
+      }
+    },
+    {
+      "id": "Q02",
+      "control": "Unrelated source change (README.md appended)",
+      "fixture": "w3/fixtures/Q02.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "CURRENT",
+        "vtk-kernel.multi-target-aggregation": "CURRENT"
+      }
+    },
+    {
+      "id": "Q03",
+      "control": "Bound production source change (Transition.elm + editor-auto-approval-policy.ts)",
+      "fixture": "w3/fixtures/Q03.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "STALE",
+        "vtk-kernel.multi-target-aggregation": "STALE"
+      },
+      "expectedExpectedChangedInputs": {
+        "vtk10.elm-obligation-eligibility": [
+          "apps/vscode/elm/task-work-ledger/src/Transition.elm"
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "control": "Bound proof/specification or adapter/runner change (vtk10 adapter + spec, vtk07 frozen contract)",
+      "fixture": "w3/fixtures/Q04.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.multi-target-aggregation": "STALE",
+        "vtk-kernel.editor-auto-approval": "CURRENT"
+      },
+      "expectedExpectedChangedInputs": {
+        "vtk10.elm-obligation-eligibility": [
+          "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy"
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "control": "Load-bearing toolchain identity change (dafny 4.12.0, node v26.0.0)",
+      "fixture": "w3/fixtures/Q05.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "STALE",
+        "vtk-kernel.multi-target-aggregation": "STALE"
+      }
+    },
+    {
+      "id": "Q06",
+      "control": "Required input missing (Domain.elm deleted) and renamed (vtk07 frozen contract)",
+      "fixture": "w3/fixtures/Q06.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.multi-target-aggregation": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "CURRENT"
+      },
+      "expectedExpectedMissingInputs": {
+        "vtk10.elm-obligation-eligibility": [
+          "apps/vscode/elm/task-work-ledger/src/Domain.elm"
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "control": "Receipt absent (vtk10) / invalid verdict (vtk04) / wrong scope (vtk07)",
+      "fixture": "w3/fixtures/Q07.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "UNKNOWN",
+        "vtk-kernel.multi-target-aggregation": "UNKNOWN"
+      }
+    },
+    {
+      "id": "Q08",
+      "control": "Dependency invalidated (vtk04 overlay changed) — dependent vtk07 not CURRENT, unrelated vtk10 preserved",
+      "fixture": "w3/fixtures/Q08.json",
+      "expected": {
+        "vtk-kernel.editor-auto-approval": "STALE",
+        "vtk-kernel.multi-target-aggregation": "STALE",
+        "vtk10.elm-obligation-eligibility": "UNKNOWN"
+      }
+    },
+    {
+      "id": "Q09",
+      "control": "Unknown/incomplete dependency closure",
+      "fixture": "w3/fixtures/Q09.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "UNKNOWN",
+        "vtk-kernel.multi-target-aggregation": "UNKNOWN"
+      }
+    },
+    {
+      "id": "Q10",
+      "control": "Same content inputs under a different unrelated Git commit (HEAD~2)",
+      "fixture": "w3/fixtures/Q10.json",
+      "expected": {
+        "vtk10.elm-obligation-eligibility": "UNKNOWN",
+        "vtk-kernel.editor-auto-approval": "CURRENT",
+        "vtk-kernel.multi-target-aggregation": "CURRENT"
+      }
+    }
+  ],
+  "corrected_before_case_execution": true,
+  "corrections": [
+    {
+      "subject": "vtk10.elm-obligation-eligibility",
+      "from": "CURRENT-or-STALE",
+      "to": "UNKNOWN",
+      "reason": "VTK-10-02 MANIFEST binds the gitignored compiled kernel apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js which is absent from every commit (git check-ignore: apps/vscode/elm/task-work-ledger/.gitignore:13; git cat-file -e HEAD:... FAILS). Observed in the live w3/inventory.json run BEFORE case execution. The probe still compares the working-tree artifact digest and reports changed/missing inputs, but a non-commit-bound input can never yield CURRENT.",
+      "evidence": "command-job:cmd_mxv3bhsejmka8m1i",
+      "scope": "ALL cases that previously expected CURRENT or STALE for the Elm subject (Q01,Q02,Q03,Q04,Q05,Q08,Q10)"
+    }
+  ]
+}

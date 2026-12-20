@@ -1,0 +1,30 @@
+=== CASE Q01 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q01.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q01.json
+EXIT=0
+=== CASE Q02 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q02.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q02.json
+EXIT=0
+=== CASE Q03 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q03.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q03.json
+EXIT=0
+=== CASE Q04 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q04.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q04.json
+EXIT=0
+=== CASE Q05 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q05.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q05.json
+EXIT=0
+=== CASE Q06 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q06.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q06.json
+EXIT=0
+=== CASE Q07 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q07.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q07.json
+EXIT=0
+=== CASE Q08 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q08.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q08.json
+EXIT=0
+=== CASE Q09 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q09.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q09.json
+EXIT=0
+=== CASE Q10 ===
+CMD bun .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/freshness-probe.ts --repo-root . --census .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w1/qualification-subjects.census.json --fixture .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/fixtures/Q10.json --out .factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON/w3/case-receipts/Q10.json
+EXIT=0

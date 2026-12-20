@@ -1,0 +1,20 @@
+{
+  "fixtureId": "Q03",
+  "observedTools": {
+    "dafny": "4.11.0",
+    "z3_path": "/run/current-system/sw/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21"
+  },
+  "overrides": {
+    "apps/vscode/elm/task-work-ledger/src/Transition.elm": {
+      "op": "append",
+      "text": "\n-- cq01 Q03 bound production source change\n"
+    },
+    "apps/vscode/src/sdk/editor-auto-approval-policy.ts": {
+      "op": "append",
+      "text": "\n// cq01 Q03 bound production source change\n"
+    }
+  }
+}

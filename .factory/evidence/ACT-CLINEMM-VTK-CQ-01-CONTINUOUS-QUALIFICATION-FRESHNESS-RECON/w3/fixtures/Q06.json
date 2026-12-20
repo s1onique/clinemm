@@ -1,0 +1,19 @@
+{
+  "fixtureId": "Q06",
+  "observedTools": {
+    "dafny": "4.11.0",
+    "z3_path": "/run/current-system/sw/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21"
+  },
+  "overrides": {
+    "apps/vscode/elm/task-work-ledger/src/Domain.elm": {
+      "op": "delete"
+    },
+    "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt": {
+      "op": "rename",
+      "to": "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt.moved"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "fixtureId": "Q04",
+  "observedTools": {
+    "dafny": "4.11.0",
+    "z3_path": "/run/current-system/sw/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21"
+  },
+  "overrides": {
+    "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts": {
+      "op": "append",
+      "text": "\n// cq01 Q04 adapter change\n"
+    },
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy": {
+      "op": "append",
+      "text": "\n// cq01 Q04 specification change\n"
+    },
+    "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt": {
+      "op": "append",
+      "text": "\n// cq01 Q04 frozen contract change\n"
+    }
+  }
+}

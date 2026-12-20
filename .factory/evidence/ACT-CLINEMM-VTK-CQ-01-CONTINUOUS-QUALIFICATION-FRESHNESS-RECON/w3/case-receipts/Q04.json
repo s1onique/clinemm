@@ -1,0 +1,613 @@
+{
+  "probe": "cq01-freshness-probe-v1",
+  "schema": "cq01-freshness-observation-v1",
+  "fixtureId": "Q04",
+  "evaluatedRef": "HEAD",
+  "evaluatedHead": "657ba02142db4ea1ce2e661227f1cc86a2a92f6f",
+  "evaluatedTree": "b671753c8ce8a673ca8e8d2819629b19ec789a07",
+  "trackedWorktreeClean": true,
+  "elapsedMs": 285,
+  "trackedSubjects": 21,
+  "inspectedInputs": 81,
+  "summary": {
+    "current": 6,
+    "stale": 1,
+    "unknown": 13,
+    "notQualified": 1,
+    "outOfProbeCoverage": 12
+  },
+  "results": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "status": "CURRENT",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 9,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "REUSE_NO_PROOF_RUN"
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "status": "CURRENT",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 9,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "REUSE_NO_PROOF_RUN"
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "status": "CURRENT",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 9,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "REUSE_NO_PROOF_RUN"
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "status": "CURRENT",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 10,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "REUSE_NO_PROOF_RUN"
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "status": "STALE",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [
+        {
+          "code": "INPUT_CHANGED",
+          "detail": "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt"
+        }
+      ],
+      "changedInputs": [
+        "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt"
+      ],
+      "missingInputs": [],
+      "inspectedInputs": 10,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [
+        "vtk-kernel.editor-auto-approval"
+      ],
+      "action": "QUEUE_REGISTERED_REQUALIFICATION_CANDIDATE"
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "status": "CURRENT",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 9,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "REUSE_NO_PROOF_RUN"
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "status": "CURRENT",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 9,
+      "observedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0",
+        "z3_path": "/run/current-system/sw/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.4",
+        "lemmascript": "0.6.21"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "kind": "gate-canonical-receipt-json",
+        "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "verdict": "PASS",
+        "scope": "BASE_PROOF_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "REUSE_NO_PROOF_RUN"
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "status": "UNKNOWN",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [
+        {
+          "code": "INPUT_NOT_COMMIT_BOUND",
+          "detail": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"
+        },
+        {
+          "code": "INPUT_CHANGED",
+          "detail": "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts"
+        },
+        {
+          "code": "INPUT_CHANGED",
+          "detail": "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy"
+        }
+      ],
+      "changedInputs": [
+        "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
+        "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy"
+      ],
+      "missingInputs": [],
+      "inspectedInputs": 16,
+      "observedTools": {
+        "dafny": "4.11.0"
+      },
+      "recordedTools": {
+        "dafny": "4.11.0"
+      },
+      "receipt": {
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt",
+        "kind": "sha256-manifest",
+        "sha256": "bc2fb6ab955ad6761c8a4463545dd75e2856a03f15246f41578ac843599679d4",
+        "verdict": "PASS",
+        "scope": "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION"
+      },
+      "dependencyClosure": "COMPLETE_WHOLE_FILE",
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "status": "NOT_QUALIFIED",
+      "coverage": "PROBE_COVERED",
+      "typedReasons": [
+        {
+          "code": "NO_ACCEPTED_QUALIFICATION_DECLARED"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": "none",
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": "UNKNOWN",
+      "dependencies": [],
+      "action": "REPORT_ACCURATELY_NO_AUTOMATIC_PROOF_CAMPAIGN"
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-target.vtk-rid-recovery-attribution"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-target.vtk-toca-terminal-authority"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-target.toca.committed-handoff-settlement"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-target.vtk-08-completion-admission"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-target.vtk-09-publication-fencing"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk01.feasibility-closure"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-family.cfp"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-family.ca-token-accounting"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-family.bwa-structured-join"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-family.vcc04a-reclamation-kernel"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "status": "UNKNOWN",
+      "coverage": "OUT_OF_PROBE_COVERAGE",
+      "typedReasons": [
+        {
+          "code": "FRESHNESS_BINDING_NOT_ESTABLISHED_IN_THIS_ACT",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle"
+        }
+      ],
+      "changedInputs": [],
+      "missingInputs": [],
+      "inspectedInputs": 0,
+      "receipt": {
+        "path": null,
+        "kind": null,
+        "sha256": null,
+        "verdict": null,
+        "scope": null
+      },
+      "dependencyClosure": null,
+      "dependencies": [],
+      "action": "ACQUIRE_MISSING_EVIDENCE_OR_RECON"
+    }
+  ]
+}
