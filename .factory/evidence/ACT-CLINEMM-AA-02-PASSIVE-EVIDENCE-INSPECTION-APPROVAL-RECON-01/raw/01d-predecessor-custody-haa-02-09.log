@@ -1,0 +1,15 @@
+admission.md: OK
+conclusion.md: OK
+qualification.json: OK
+raw/00-entry-custody.txt: OK
+raw/01-witness-vitest.txt: OK
+raw/03-observations.jsonl: OK
+raw/04-incumbent-regression-0202.txt: OK
+raw/05-incumbent-regression-0205.txt: OK
+raw/06-repository-hygiene.txt: OK
+raw/07-extension-typecheck.txt: OK
+raw/08-predecessor-custody.log: OK
+raw/09-formal-verification.txt: OK
+representation-contract.md: OK
+seam-map.md: OK
+witness-matrix.json: OK

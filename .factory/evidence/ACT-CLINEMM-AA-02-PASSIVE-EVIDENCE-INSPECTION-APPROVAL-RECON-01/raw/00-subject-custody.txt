@@ -1,0 +1,12 @@
+d0f4a3bdfb6049146d9a09bdc76266af43147cca
+87494118fa51f93dab13864b7050ec635513e77f
+ M apps/vscode/src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts
+ M apps/vscode/src/sdk/task-work-ledger/committed-decomposition.test.ts
+ M apps/vscode/src/sdk/task-work-ledger/committed-decomposition.ts
+ M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+?? .factory/evidence/ACT-CLINEMM-AA-02-PASSIVE-EVIDENCE-INSPECTION-APPROVAL-RECON-01/
+?? apps/vscode/src/sdk/task-work-ledger/committed-decomposition.tdp01-c1.test.ts
+stash@{0}: On main: SEP01-baseline-vscode
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth d0f4a3bdf [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable

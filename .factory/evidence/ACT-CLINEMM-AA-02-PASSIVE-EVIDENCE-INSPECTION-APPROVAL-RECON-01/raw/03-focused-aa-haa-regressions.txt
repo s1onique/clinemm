@@ -1,0 +1,27 @@
+(node:42952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:42973) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/act-clinemm-aa-02.passive-evidence-approval-recon.test.ts (6 tests) 12ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01.auto-approval-authority.test.ts (7 tests) 13ms
+stderr | src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts > ACT-CLINEMM-HAA-01-C1 W1 — R05 occurrence-bound approval and stale-response discrimination > C1-R05a: genuine pending ASK -> 0 effects until own YES -> exactly one dispatch/result; genuine NO -> 0 effects, honest denial
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts (7 tests) 74ms
+
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+   Start at  18:52:44
+   Duration  5.86s (transform 7.61s, setup 7.72s, import 3.24s, tests 99ms, environment 0ms)
+
+FOCUSED_EXIT=0

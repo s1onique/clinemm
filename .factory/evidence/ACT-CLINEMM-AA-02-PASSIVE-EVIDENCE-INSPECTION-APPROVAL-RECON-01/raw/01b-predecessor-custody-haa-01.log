@@ -1,0 +1,12 @@
+./admission.md: OK
+./conclusion.md: OK
+./qualification.json: OK
+./raw/01-witness-vitest.txt: OK
+./raw/02-repository-hygiene.txt: OK
+./raw/03-vscode-tsc.txt: OK
+./raw/04-vscode-lint.txt: OK
+./raw/05-vscode-check-types.txt: OK
+./raw/06-source-baseline.txt: OK
+./raw/07-initial-authoring-observation.txt: OK
+./seam-map.md: OK
+./witness-matrix.json: OK

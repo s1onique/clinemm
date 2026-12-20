@@ -1,0 +1,12 @@
+commit d0f4a3bdfb6049146d9a09bdc76266af43147cca
+Author: Alex Chistyakov <alexclear@gmail.com>
+Date:   Sun Dec 20 18:53:48 2026 +0300
+
+    ACT-CLINEMM-AA-02-PASSIVE-EVIDENCE-INSPECTION-APPROVAL-RECON-01: W1 decision-seam witness (task ALL vs out-of-workspace passive read)
+
+ ...m-aa-02.passive-evidence-approval-recon.test.ts | 243 +++++++++++++++++++++
+ 1 file changed, 243 insertions(+)
+d0f4a3bdfb6049146d9a09bdc76266af43147cca 87494118fa51f93dab13864b7050ec635513e77f
+
+ ...m-aa-02.passive-evidence-approval-recon.test.ts | 243 +++++++++++++++++++++
+ 1 file changed, 243 insertions(+)

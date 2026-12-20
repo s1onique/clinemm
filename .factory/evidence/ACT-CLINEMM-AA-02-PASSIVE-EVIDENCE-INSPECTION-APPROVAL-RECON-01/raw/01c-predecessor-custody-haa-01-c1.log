@@ -1,0 +1,17 @@
+./admission.md: OK
+./conclusion.md: OK
+./qualification.json: OK
+./raw/01-parent-haa01-vitest.txt: OK
+./raw/02-c1-witness-vitest.txt: OK
+./raw/03-vtk-aa-c3-c3-c3-vitest.txt: OK
+./raw/04-vtk-aa-c3-c3-c2-response-ownership-vitest.txt: OK
+./raw/05-vtk-aa-c3-c3-c2-c2-approval-lifecycle-vitest.txt: OK
+./raw/06-vtk-aa-c3-c3-c5-vitest.txt: OK
+./raw/07-identity-policy-fixtures-vitest.txt: OK
+./raw/08-repository-hygiene.txt: OK
+./raw/09-vscode-tsc.txt: OK
+./raw/10-vscode-lint.txt: OK
+./raw/11-vscode-check-types.txt: OK
+./raw/12-source-baseline.txt: OK
+./seam-map.md: OK
+./witness-matrix.json: OK
