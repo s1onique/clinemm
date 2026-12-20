@@ -1,0 +1,25 @@
+env: node: No such file or directory
+[0m[1m92 |[0m [0m[35mconst[0m baseTestConfig = JSON5[0m[3m[1m.parse[0m(fs[0m[3m[1m.readFileSync[0m(path[0m[3m[1m.join[0m(projectRoot, [0m[32m"tsconfig.test.json"[0m), [0m[32m"utf-8"[0m))
+[0m[1m93 |[0m baseTestConfig.exclude = [...(baseTestConfig.exclude ?? []), ...nonMochaOwnedTests]
+[0m[1m94 |[0m [0m[35mconst[0m generatedConfigPath = path[0m[3m[1m.join[0m(projectRoot, [0m[32m"tsconfig.test.generated.json"[0m)
+[0m[1m95 |[0m fs[0m[3m[1m.writeFileSync[0m(generatedConfigPath, JSON[0m[3m[1m.stringify[0m(baseTestConfig, [0m[33mnull[0m, [0m[32m"\t"[0m))
+[0m[1m96 |[0m 
+[0m[1m97 |[0m execSync([0m[32m`tsc -p [0m${JSON[0m[3m[1m.stringify[0m(generatedConfigPath)}[0m[32m --outDir out`[0m, { encoding: [0m[32m"utf-8"[0m })
+     [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1mCommand failed: tsc -p "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/tsconfig.test.generated.json" --outDir out
+env: node: No such file or directory
+[0m
+ signal[0m[2m:[0m [0m[33mnull[0m[0m[2m,[0m
+ status[0m[2m:[0m [0m[33m127[0m[0m[2m,[0m
+ output[0m[2m:[0m [ [0m[33mnull[0m[0m[2m,[0m ""[0m[0m[2m,[0m [0m[32m"env: node: No such file or directory\n"[0m[0m ][0m[2m,[0m
+    pid[0m[2m:[0m [0m[33m99489[0m[0m[2m,[0m
+ stdout[0m[2m:[0m ""[0m[2m,[0m
+ stderr[0m[2m:[0m [0m[32m"env: node: No such file or directory\n"[0m[0m[2m,[0m
+
+[0m      [2mat [0m[0m[1m[3mgenericNodeError[0m[2m ([0m[0m[36mnode:child_process[0m[2m:[0m[33m1097[0m[2m:[33m13[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mcheckExecSyncError[0m[2m ([0m[0m[36mnode:child_process[0m[2m:[0m[33m504[0m[2m:[33m27[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mexecSync[0m[2m ([0m[0m[36mnode:child_process[0m[2m:[0m[33m310[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/[0m[36mscripts/build-tests.js[0m[2m:[0m[33m97[0m[2m:[33m1[0m[2m)[0m
+[0m
+[2mBun v1.4.4 (macOS arm64)[0m
+EXIT=1

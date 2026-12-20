@@ -1,0 +1,76 @@
+{
+  "contract": "lqa01c1.evidence-contract.v1",
+  "act_id": "ACT-CLINEMM-LQA-01-C1",
+  "purpose": "Machine-readable shape of the witness observation and of the local test-only assessment input/output.",
+  "observation_schema": "lqa01c1.witness-observation.v1",
+  "frozen": {
+    "scenario_id": "LQA01-C1-SC01",
+    "scenario_version": "v1",
+    "fixture_filename": "definition-witness.ts",
+    "fixture_sha256": "f0b9fffd283f1669f5f51c5eb807bd6152daf1704dc5ddf66247dd61a125c7dd",
+    "request": { "operation": "definition", "path": "definition-witness.ts", "line": 7, "column": 9 },
+    "expected_location": {
+      "path": "definition-witness.ts",
+      "range": { "startLine": 2, "startColumn": 17, "endLine": 2, "endColumn": 30 }
+    },
+    "provider_id": "vscode.typescript-language-features"
+  },
+  "observation_record_fields": {
+    "schema": "lqa01c1.witness-observation.v1",
+    "scenario": { "id": "string", "version": "string", "fixtureFilename": "string", "fixtureSha256": "64-hex", "fixtureBytes": "number" },
+    "request": { "operation": "definition", "path": "string", "line": "number", "column": "number" },
+    "expected": { "path": "string", "range": { "startLine": "number", "startColumn": "number", "endLine": "number", "endColumn": "number" } },
+    "observed": "CodeIntelligenceResult returned by the production tool (status, operation, documentVersion, locations, locationCount, ...)",
+    "oracleMatch": "boolean (independent comparison computed by the witness)",
+    "environment": {
+      "editorVersion": "string (vscode.version)",
+      "appName": "string",
+      "appHost": "string",
+      "platform": "string",
+      "arch": "string",
+      "workspaceTrusted": "boolean (vscode.workspace.isTrusted)",
+      "provider": { "id": "string", "version": "string", "isActive": "boolean" },
+      "extensionUnderDevelopment": { "id": "string", "extensionPath": "string", "isActive": "boolean" }
+    },
+    "artifacts": {
+      "testModule": { "file": "string", "bytes": "number", "sha256": "64-hex" },
+      "loadedModules": [{ "specifier": "string", "file": "string", "bytes": "number", "sha256": "64-hex" }]
+    },
+    "execution": { "pid": "number", "startedAt": "ISO string", "finishedAt": "ISO string", "durationMs": "number", "runId": "string" },
+    "subject": { "head": "40-hex or UNSET", "tree": "40-hex or UNSET" }
+  },
+  "assessment_input_additions": {
+    "terminal": {
+      "outcome": "passed | failed | timed_out | cancelled | environment_unavailable | not_executed | unknown",
+      "exitCode": "number | null",
+      "note": "supplied by the operator from the actual runner result; never fabricated by the witness"
+    },
+    "subject": "the witness record's subject fields must equal the binding supplied to the assessment"
+  },
+  "assessment_output": {
+    "classification": "PREPARED | PASS | FAIL | ENVIRONMENT_UNAVAILABLE | TIMED_OUT | CANCELLED | INDETERMINATE | UNQUALIFIED",
+    "reasons": "array of machine-readable reason tokens",
+    "claimCeiling": "string"
+  },
+  "pass_requires_all": [
+    "schema, scenario id/version/fixture digest match the frozen facts",
+    "request and expected oracle match the frozen facts",
+    "observed.status === ok, observed.operation === definition, locations exactly equal the frozen expected location",
+    "oracleMatch === true",
+    "environment.editorVersion present and environment.provider.id === vscode.typescript-language-features",
+    "artifacts.testModule.sha256 (64-hex) and non-empty artifacts.loadedModules with 64-hex sha256 each",
+    "execution.startedAt/finishedAt/durationMs present",
+    "subject head/tree equal the supplied 40-hex binding",
+    "terminal.outcome === passed and terminal.exitCode === 0"
+  ],
+  "first_real_observation_needed_for_LQA02": {
+    "source": "one operator-run execution of LQA01-C1-SC01 on SUBJECT_HEAD 8025b537f9894139fbb629769b083ae982331048",
+    "artifacts": [
+      "observation JSON (schema lqa01c1.witness-observation.v1) with observed tool result, oracleMatch=true, environment (editorVersion + provider id/version/isActive), artifacts digests, execution identity",
+      "runner log with terminal outcome and exit code",
+      "subject binding (SUBJECT_HEAD/SUBJECT_TREE) recorded in execution"
+    ],
+    "note": "This local assessment does not mint a verified receipt; LQA-02 adjudication and receipt-admission correspondence remain separate."
+  },
+  "claim_ceiling": "Local test-only assessment of one readiness scenario. Not production LQA authority, not a host-verified receipt, not a general qualification service."
+}

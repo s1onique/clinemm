@@ -1,0 +1,88 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01-C1",
+  "classification": "TEST_ONLY_QUALIFICATION_WITNESS",
+  "subject": {
+    "head": "8025b537f9894139fbb629769b083ae982331048",
+    "tree": "cfd32853c0ddc5ea1193084748ccec0f6de51c24"
+  },
+  "scenario": {
+    "id": "LQA01-C1-SC01",
+    "version": "v1",
+    "operation": "definition",
+    "fixture": {
+      "filename": "definition-witness.ts",
+      "delivery": "written into a disposable owned temp workspace by the witness test (fs.mkdtempSync(os.tmpdir()))",
+      "bytes": 221,
+      "sha256": "f0b9fffd283f1669f5f51c5eb807bd6152daf1704dc5ddf66247dd61a125c7dd",
+      "encoding": "ASCII only, LF line endings, one trailing newline",
+      "lines": [
+        "// LQA01-C1-SC01 v1 deterministic definition witness fixture (ASCII only).",
+        "export function witnessTarget(value: number): number {",
+        "\treturn value + 1",
+        "}",
+        "",
+        "export function witnessCaller(): number {",
+        "\treturn witnessTarget(41)",
+        "}"
+      ]
+    },
+    "request": {
+      "operation": "definition",
+      "path": "definition-witness.ts",
+      "line": 7,
+      "column": 9,
+      "coordinate_convention": "1-based line, 1-based UTF-16 code-unit column at the tool interface (converted once to 0-based vscode.Position by the production tool)"
+    },
+    "expected_oracle": {
+      "path": "definition-witness.ts",
+      "range": {
+        "startLine": 2,
+        "startColumn": 17,
+        "endLine": 2,
+        "endColumn": 30
+      },
+      "meaning": "declared-name span of `witnessTarget` in the declaration on line 2 (1-based, end-exclusive)",
+      "derived_independently_from": [
+        "checked-in fixture text (indexOf(witnessTarget)+1 on line 2 and line 7; asserted by the witness test before dispatch)",
+        "attempted shipped provider source: /Applications/Visual Studio Code.app version 1.117.0, extensions/typescript-language-features 10.0.0 provideDefinition returns targetSelectionRange when contextStart/contextEnd exist; tsserver createDefinitionInfoFromName sets textSpan to the declared-name span",
+        "production normalizer: readProviderLocation uses targetSelectionRange ?? targetRange; readProviderRange converts 0-based to 1-based"
+      ],
+      "not_derived_from": "any provider response"
+    },
+    "assertions": [
+      "result.status === 'ok'",
+      "result.operation === 'definition'",
+      "result.locations deep-equals exactly [{ path: 'definition-witness.ts', range: { startLine: 2, startColumn: 17, endLine: 2, endColumn: 30 } }]"
+    ],
+    "witness_test": {
+      "path": "apps/vscode/src/hosts/vscode/code-intelligence-extension-host-witness.test.ts",
+      "sha256": "ac348ebf3b260111c458e2936f0cf3839fb4fc999a3e7ff78ce72a4af4f16088",
+      "runner_owner": "mocha (@vscode/test-cli Extension Development Host only; never bun:test/vitest)"
+    },
+    "assessment": {
+      "module": {
+        "path": "apps/vscode/src/test/lqa01c1/witness-evidence-assessment.ts",
+        "sha256": "eec80ca63306da445dc06e6343fc03835f54063e566d638cd61d81878a5134e9"
+      },
+      "synthetic_controls_test": {
+        "path": "apps/vscode/src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts",
+        "sha256": "a206719b54833f0b05e37922ef321c9eac7f9d46b4066d23a2ac1f3b6115264b",
+        "runner": "bun test",
+        "result": "11 pass / 0 fail (SYNTHETIC or STRUCTURAL only)"
+      }
+    },
+    "observation_schema": "lqa01c1.witness-observation.v1",
+    "observation_outputs": [
+      "stdout line prefixed '[LQA01-C1-OBSERVATION] ' with the JSON observation record",
+      "JSON file at $LQA01C1_OBSERVATION_FILE when set, else <os.tmpdir()>/lqa01c1-observation.json",
+      "relevant environment inputs: LQA01C1_SUBJECT_HEAD, LQA01C1_SUBJECT_TREE, LQA01C1_RUN_ID"
+    ]
+  },
+  "scope_limits": [
+    "Single in-file ASCII definition witness only",
+    "No Unicode/source-binding coverage (HAA-03-05 SB02-SB03)",
+    "No hover/references/denied-path/alias controls in this scenario",
+    "Synthetic assessment controls do NOT satisfy EW03/EW04",
+    "No production behaviour, authority, service or permission change"
+  ]
+}

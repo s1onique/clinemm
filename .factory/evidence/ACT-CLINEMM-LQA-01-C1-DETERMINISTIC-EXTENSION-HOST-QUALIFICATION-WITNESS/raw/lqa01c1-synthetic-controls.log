@@ -1,0 +1,20 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts:
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m accepts a complete matching synthetic record (PASS control)[0m [0m[2m[0.41ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m classifies a prepared-but-not-executed record as PREPARED, never PASS[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS when the real provider result is missing (successful exit is not enough)[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS when the returned range mismatches the independent oracle[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS when the provider returned a non-ok status[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS when the frozen request or oracle declaration disagrees[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m classifies an executed failed terminal result as FAIL, but a failed terminal without an observation as UNQUALIFIED[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS for a non-success or missing terminal result[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m propagates the corresponding runner states[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS when binding, provider identity, artifact digests or scenario identity are missing or mismatched[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mLQA01-C1-SC01 witness evidence assessment — SYNTHETIC controls[2m >[0m[1m refuses PASS for a record with the wrong schema or no record at all[0m [0m[2m[0.02ms[0m[2m][0m
+
+[0m[32m 11 pass[0m
+[0m[2m 0 fail[0m
+ 40 expect() calls
+Ran 11 tests across 1 file. [0m[2m[[1m493.00ms[0m[2m][0m
+EXIT=0

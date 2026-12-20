@@ -1,0 +1,75 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01-C1",
+  "subject_head": "8025b537f9894139fbb629769b083ae982331048",
+  "subject_tree": "cfd32853c0ddc5ea1193084748ccec0f6de51c24",
+  "disposition": "D2 LQA01_C1_WITNESS_PACKAGE_PREPARED_REAL_EXECUTION_OPEN",
+  "rows": [
+    {
+      "id": "EW01",
+      "control": "Package/fixture/oracle integrity",
+      "classification": "ESTABLISHED (preparation)",
+      "evidence_paths": [
+        "scenario-oracle-manifest.json",
+        "source-seam-map.md",
+        "raw/lqa01c1-synthetic-controls.log"
+      ],
+      "finding": "Fixed scenario LQA01-C1-SC01 v1 frozen in the committed mocha witness (fixture 221 bytes, sha256 f0b9fffd…, asserted in-test). Expected location independently derived from the checked-in fixture text at test start and cross-frozen in the assessment module. Provider range granularity reconciled against shipped provider source (VS Code 1.117.0 typescript-language-features 10.0.0 + tsserver createDefinitionInfoFromName) and production normalizer. Oracle not derived from any provider response."
+    },
+    {
+      "id": "EW02",
+      "control": "Artifact and runner correspondence",
+      "classification": "OPEN (loaded correspondence not observed)",
+      "evidence_paths": [
+        "source-seam-map.md",
+        "raw/extension-test-compile.log",
+        "raw/extension-test-mocha-typecheck.log"
+      ],
+      "finding": "Actual runner/resolution route mapped from current files (@vscode/test-cli mocha glob out/src/hosts/**/*.test.js; build-tests.js compile; tsconfig.test.json commonjs). The witness emits runtime sha256 of its own loaded test module and of the four production modules resolved at runtime (require.resolve through test-setup tsconfig-paths), so loaded-artifact identity is captured on execution. Loaded correspondence is unobserved because the real test did not run. Local mocha compile not executable in the agent shell (no node on PATH → raw/extension-test-compile.log follows); a targeted commonjs tsc probe reported only pre-existing transitive import-graph errors (none in the new witness file → raw/extension-test-mocha-typecheck.log); the extension typecheck (main tsconfig) passed."
+    },
+    {
+      "id": "EW03",
+      "control": "Real ClineMM provider witness",
+      "classification": "NOT_EXECUTED",
+      "evidence_paths": [
+        "admission.md",
+        "operator-run-sheet.md"
+      ],
+      "finding": "No operator-authorized isolated Extension Development Host was available to this agent session; the agent environment cannot launch Electron (historical SIGSEGV class, not re-probed per ACT). Genuine tool → adapter → editor-host boundary → built-in provider result NOT_EXECUTED. No substitution, no canned result, no provider-only claim."
+    },
+    {
+      "id": "EW04",
+      "control": "Independent oracle and runner result",
+      "classification": "NOT_EXECUTED",
+      "evidence_paths": [
+        "scenario-oracle-manifest.json",
+        "operator-run-sheet.md"
+      ],
+      "finding": "No observed subject/range comparison and no runner terminal result/correlation exist yet because EW03 was not executed. Fixed test asserts the oracle itself (no manual screen interpretation)."
+    },
+    {
+      "id": "EW05",
+      "control": "Evidence assessment/non-vacuity",
+      "classification": "ESTABLISHED (SYNTHETIC/STRUCTURAL controls only)",
+      "evidence_paths": [
+        "raw/lqa01c1-synthetic-controls.log",
+        "evidence-contract.json",
+        "apps/vscode/src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts"
+      ],
+      "finding": "11 bun:test controls pass (EXIT=0): complete matching synthetic record → PASS; not_executed → PREPARED (never PASS); missing real result, range mismatch, non-ok status, request/oracle mismatch, missing/non-matching binding, missing provider identity, missing loaded-artifact digest, scenario mismatch, wrong schema, missing/non-success terminal → never PASS; executed failed terminal → FAIL; timed_out/cancelled/environment_unavailable propagated. Explicitly SYNTHETIC; does not satisfy EW03/EW04."
+    },
+    {
+      "id": "EW06",
+      "control": "Operator usability and custody",
+      "classification": "ESTABLISHED (preparation)",
+      "evidence_paths": [
+        "operator-run-sheet.md",
+        "admission.md",
+        "gate-receipts.md",
+        "SHA-256SUMS"
+      ],
+      "finding": "Reviewable fixed package with exact subject/artifacts, exact commands, fixed oracle, outputs, stop/reopen conditions and evidence handoff. Evidence sealed by sorted self-excluded SHA-256SUMS; test-only delta committed separately as SUBJECT_HEAD; evidence committed separately."
+    }
+  ],
+  "real_provider_execution": "NOT_EXECUTED",
+  "first_unestablished_obligation": "One operator-authorized isolated Extension Development Host execution of LQA01-C1-SC01 on SUBJECT_HEAD 8025b537f9894139fbb629769b083ae982331048 producing the observation record and terminal runner result (EW03/EW04)."
+}

@@ -1,0 +1,27 @@
+ACT_ID=ACT-CLINEMM-LQA-01-C1
+CLASSIFICATION=TEST_ONLY_QUALIFICATION_WITNESS
+REPOSITORY=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+ORIGIN=git@github.com:s1onique/clinemm.git (sanitized)
+BRANCH=main
+ENTRY_HEAD=041fe86065f612fb22ab9065831e9894cf4cd7c2
+ENTRY_TREE=95c2ff5ab6897fa5810019df06539cbcaac1fa0d
+SUBJECT_HEAD=8025b537f9894139fbb629769b083ae982331048
+SUBJECT_TREE=cfd32853c0ddc5ea1193084748ccec0f6de51c24
+SUBJECT_COMMIT_SUBJECT=ACT-CLINEMM-LQA-01-C1: deterministic extension-host code_intelligence definition witness test + test-only evidence assessment (synthetic controls)
+ENTRY_TRACKED_STATE=CLEAN (git status --short empty at admission)
+STASHES=NONE
+WORKTREES=ONE (single canonical checkout)
+PRODUCTION_DELTA=NONE
+TEST_ONLY_DELTA=3 new files:
+  apps/vscode/src/hosts/vscode/code-intelligence-extension-host-witness.test.ts sha256=ac348ebf3b260111c458e2936f0cf3839fb4fc999a3e7ff78ce72a4af4f16088
+  apps/vscode/src/test/lqa01c1/witness-evidence-assessment.ts sha256=eec80ca63306da445dc06e6343fc03835f54063e566d638cd61d81878a5134e9
+  apps/vscode/src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts sha256=a206719b54833f0b05e37922ef321c9eac7f9d46b4066d23a2ac1f3b6115264b
+RELEVANT_PRODUCTION_BLOB_SHA256 (at SUBJECT_HEAD):
+  76108ea91a2d3ccadfba5cc30b8057f5397f182f887b13c4e4a32f078b496a48  apps/vscode/src/sdk/code-intelligence-tool.ts
+  b4703925c6287efe8dc4608adac0828a64cb9607cdea9c5898bae7ab78a20b1f  apps/vscode/src/sdk/code-intelligence-vscode-host.ts
+  263e8dc7af7939f2c6c21a2188475a31312d38f21caae21ea1e5a1c0ed0569b3  apps/vscode/src/hosts/vscode/code-intelligence-editor-host.ts
+  a0d6b9fac45c6ecd68aaadca8cf9f3a2aa151d17b19522753991de7b676f84e9  apps/vscode/src/sdk/code-intelligence-session-authority.ts
+  93b77a9f425acfaa012348d631ebf53718635d3760dd88fe3ff16545d46a3075  apps/vscode/.vscode-test.mjs
+  b7dcf6dc434d3360a1bbaffda844490bf5638b0aa1482440d2f7ad3f9736c21d  apps/vscode/scripts/build-tests.js
+  ffeba244707da6f12bf78dfd74765ca18a430ac4af3eb70b87fe2968f595d30d  apps/vscode/src/sdk/vscode-runtime-builder.ts
+  aabee5dd5da1c135d67a9d6b8db66a4deff717d777fa045779f8f790f041fe8e  apps/vscode/src/sdk/vscode-session-host.ts
