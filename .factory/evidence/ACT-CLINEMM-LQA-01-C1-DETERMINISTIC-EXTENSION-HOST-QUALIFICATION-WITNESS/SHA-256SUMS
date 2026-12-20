@@ -7,6 +7,7 @@ a25160f7e542e473ce56f26f46f550af8ed6625c23c8b5a7611c2343ddc87436  ./raw/extensio
 b440088faef2d8475b153724ac6cdde14091716f980e038e419f64ccf349b6fa  ./raw/extension-test-mocha-typecheck.log
 418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  ./raw/extension-typecheck.log
 3d9ddcac82cbef02f6e15956c62dead8fca4024a4094cd800015e4b51afebf75  ./raw/lqa01c1-synthetic-controls.log
+0cf56bc6ad1e162e3a442d71380d896dbe49d66170773e6db843c044ceb4387e  ./raw/repository-hygiene-final.log
 8466ba509d869df44e0f7eecb6d950273b4b8526dbcdd088021b0421057fb872  ./raw/repository-hygiene.log
 5198325ddc6bdf7be1cf1367aaa5b1dc92524137b8b67aa156dd218199655844  ./scenario-oracle-manifest.json
 cd796f4311084ac2efde92b457ab036ca93fbfb2316cee6bec8c805815c2bc53  ./source-seam-map.md
