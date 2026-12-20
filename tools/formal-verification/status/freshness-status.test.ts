@@ -52,8 +52,11 @@ import {
 	GATE_PACKAGE_JSON_PATH,
 	GATE_RUNNER_PATHS,
 	STATUS_POLICY_SOURCE_PATHS,
+	VTK10_EVIDENCE_ROOT,
+	VTK10_MANIFEST_PATH,
 	VTK10_TERMINAL_REPORT_PATH,
 	VTK10_UNCOMMITTED_ARTIFACT,
+	VTK10_VERIFICATION_LOG_PATH,
 	type GateKernelBinding,
 	type Registration,
 } from "./registrations.ts";
@@ -335,6 +338,83 @@ const AA01 = "vtk-target.vtk-aa-01-auto-approval-authority";
 const KERNEL = "vtk-kernel.renewal-budget";
 const VTK09 = "vtk-target.vtk-09-publication-fencing";
 const VTK10 = "vtk10.elm-obligation-eligibility";
+
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — the LEGACY `sha256-manifest` + uncommitted compiled
+ * consumer artifact registration class is PRESERVED as an explicit fixture. The
+ * live VTK-10 subject now carries the narrower typed `canonical-compiled-artifact`
+ * binding; the legacy class (an uncommitted gitignored artifact that is not
+ * commit-bound → `unobservable` → never compiled-CURRENT) must keep working for
+ * any registration that still declares it.
+ */
+const VTK10_LEGACY_SUBJECT = "legacy.vtk10-manifest";
+function legacyVtk10ManifestRegistration(): Registration {
+	return {
+		subjectId: VTK10_LEGACY_SUBJECT,
+		family: "VTK-10-LEGACY",
+		kind: "ACT_LOCAL_QUALIFICATION",
+		declaredScope: "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+		historical: {
+			disposition: "QUALIFIED",
+			earnedLevel: "V3",
+			scope: "VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED",
+			evidenceRoot: VTK10_EVIDENCE_ROOT,
+		},
+		binding: {
+			kind: "sha256-manifest",
+			receiptPath: VTK10_MANIFEST_PATH,
+			manifestSectionBases: {
+				"# Production subject blob hashes (Elm closure + compiled kernel):": "apps/vscode/elm/task-work-ledger",
+				"# ACT-local development-only artifacts:": "",
+				"# ACT-local production-seam test:": "",
+			},
+			manifestExcludeSections: ["# Evidence file hashes (this directory, excluding MANIFEST.txt):"],
+			uncommittedArtifacts: [VTK10_UNCOMMITTED_ARTIFACT],
+			recordedToolsFixed: { dafny: "4.11.0", solver_version: "4.16.0" },
+			evidenceSectionHeader: "# Evidence file hashes (this directory, excluding MANIFEST.txt):",
+			evidenceSectionBase: VTK10_EVIDENCE_ROOT,
+			acceptance: {
+				reportPath: VTK10_TERMINAL_REPORT_PATH,
+				dispositionKey: "TERMINAL_DISPOSITION",
+				requiredDispositionPrefix: "D1 ",
+				requiredScopeLabel: "VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED",
+				verificationLogPath: VTK10_VERIFICATION_LOG_PATH,
+				expectedVerify: [
+					{ file: "vtk10.elm-obligation-eligibility.model.dfy", verified: 3, errors: 0 },
+					{ file: "vtk10.elm-obligation-eligibility.spec.dfy", verified: 53, errors: 0 },
+					{ file: "vtk10.elm-obligation-eligibility.census.dfy", verified: 5, errors: 0 },
+				],
+			},
+		},
+		dependencies: [],
+		requalificationEntry:
+			"bun tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts --check",
+		requiredDafnyVersion: "4.11.0",
+		requireSolverIdentity: true,
+		selectedEnvironment: null,
+		readinessPrerequisites: [
+			"tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
+			"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy",
+			"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy",
+			"tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy",
+		],
+	};
+}
+
+/** Evaluate the SAME live committed snapshot with the legacy registration added. */
+function legacyReport(
+	overrides: Record<string, SnapshotOverride>,
+	options: {
+		readonly observer?: HostToolObservation;
+		readonly observeUncommittedArtifact?: (p: string) => string | null;
+	} = {},
+): StatusReport {
+	return runOver(overrides, {
+		observer: options.observer,
+		observeUncommittedArtifact: options.observeUncommittedArtifact,
+		registrations: [...buildRegistrations(), legacyVtk10ManifestRegistration()],
+	});
+}
 const aa01Matched = subject(baseReport, AA01).sourceFreshness.matched;
 const proofPath =
 	aa01Matched.find((p) => p.endsWith(".dfy")) ??
@@ -509,35 +589,35 @@ test("C03 a bound toolchain input change is surfaced despite unavailable executa
 	expect(s.applicability.status).toBe("STALE");
 });
 
-test("C04 manifest hashes match but acceptance evidence missing / wrong scope is not CURRENT", () => {
-	const missing = runOver({ [VTK10_TERMINAL_REPORT_PATH]: { delete: true } });
-	const s1 = subject(missing, VTK10);
+test("C04 legacy manifest: hashes match but acceptance evidence missing / wrong scope is not CURRENT", () => {
+	const missing = legacyReport({ [VTK10_TERMINAL_REPORT_PATH]: { delete: true } });
+	const s1 = subject(missing, VTK10_LEGACY_SUBJECT);
 	expect(s1.historicalAssurance.disposition).toBe("QUALIFIED");
 	expect(s1.baseline.valid).toBe(false);
 	expect(reasonCodes(s1)).toContain("ACCEPTANCE_REPORT_MISSING");
 	expect(s1.applicability.status).toBe("UNKNOWN");
 
-	const wrong = runOver({
+	const wrong = legacyReport({
 		[VTK10_TERMINAL_REPORT_PATH]: {
 			transformText: (t) => t.replace("TERMINAL_DISPOSITION=D1 ", "TERMINAL_DISPOSITION=D2 "),
 		},
 	});
-	const s2 = subject(wrong, VTK10);
+	const s2 = subject(wrong, VTK10_LEGACY_SUBJECT);
 	expect(s2.baseline.valid).toBe(false);
 	expect(reasonCodes(s2)).toContain("ACCEPTANCE_DISPOSITION_MISMATCH");
 	expect(s2.applicability.status).toBe("UNKNOWN");
 });
 
-test("C05 VTK-10 source matches but compiled artifact not commit-bound -> no compiled CURRENT", () => {
-	const recordedSha = subject(baseReport, VTK10).artifactBinding[0]?.recordedSha256 ?? null;
+test("C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT", () => {
+	const recordedSha = subject(legacyReport({}), VTK10_LEGACY_SUBJECT).artifactBinding[0]?.recordedSha256 ?? null;
 	expect(recordedSha).not.toBeNull();
-	const report = runOver(
+	const report = legacyReport(
 		{},
 		{
 			observeUncommittedArtifact: (p) => (p === VTK10_UNCOMMITTED_ARTIFACT ? recordedSha : null),
 		},
 	);
-	const s = subject(report, VTK10);
+	const s = subject(report, VTK10_LEGACY_SUBJECT);
 	expect(s.sourceFreshness.status).toBe("INCOMPLETE");
 	expect(s.sourceFreshness.unobservable).toContain(VTK10_UNCOMMITTED_ARTIFACT);
 	expect(s.artifactBinding[0]?.commitBound).toBe(false);
@@ -686,8 +766,8 @@ test("IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrec
 	expect(s.action.class).toBe("REGISTERED_REQUALIFICATION_CANDIDATE");
 });
 
-test("IT3 real VTK-10-02 manifest + accepted qualification evidence", () => {
-	const s = subject(baseReport, VTK10);
+test("IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence", () => {
+	const s = subject(legacyReport({}), VTK10_LEGACY_SUBJECT);
 	expect(s.historicalAssurance.disposition).toBe("QUALIFIED");
 	expect(s.baseline.valid).toBe(true);
 	expect(s.sourceFreshness.status).toBe("INCOMPLETE");
@@ -966,11 +1046,11 @@ test("C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is nev
 	expect(b.baseline.reasons.map((r) => r.code)).toContain("RECEIPT_SCOPE_MISSING");
 	expect(b.applicability.status).toBe("UNKNOWN");
 
-	// (c) the accepted qualification evidence is no longer integrity-bound to the manifest.
-	const tampered = runOver({
+	// (c) the legacy acceptance evidence is no longer integrity-bound to the manifest.
+	const tampered = legacyReport({
 		[VTK10_TERMINAL_REPORT_PATH]: { transformText: (t) => `${t}\nAPPENDED-AFTER-HASHING\n` },
 	});
-	const c = subject(tampered, VTK10);
+	const c = subject(tampered, VTK10_LEGACY_SUBJECT);
 	expect(c.baseline.valid).toBe(false);
 	expect(c.baseline.reasons.map((r) => r.code)).toContain("ACCEPTANCE_EVIDENCE_INTEGRITY_MISMATCH");
 	expect(c.applicability.status).toBe("UNKNOWN");
