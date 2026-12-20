@@ -1,0 +1,17 @@
+# MANIFEST — ACT-CLINEMM-VTK-CQ-05 evidence package
+# Evidence file hashes (this directory, excluding MANIFEST.txt):
+5fb8b3622edf4af9e8d8d96b52e752f25904b19743511a713db229a0280d22e8  ./w0/custody-and-build-seam.md
+b5841a9c3d96ade5f1a8a2b709083e8adf1883f9ce8791bff78e3dbd6374dab6  ./w0/status-before-vtk10.json
+15dbcb95afe2c731b80dddaf4aa78e546686530df00f2a7cd857bd0e853db9db  ./w1/build-reproducibility.md
+0a44fddc7f6319f513007fe1f8187f2acb1facaec0a63114754d60f00ead1deb  ./w2/adverse.log
+fb99691b753bc75e2ae0faf2bc9b6bb507c8959a9f2d6642d44a365e5d58e50f  ./w2/campaign.md
+ca95c68d6dad37cd18f9504255f5ecd85734f72651dfb3f00ffa0fa0f2f927a6  ./w2/l1-census-check.log
+339eec4869911d833c8164a1d44656d57139eb88fc9c019e85bb519f039ffda6  ./w2/l1-census-observed.log
+ca95c68d6dad37cd18f9504255f5ecd85734f72651dfb3f00ffa0fa0f2f927a6  ./w2/l2-elm-check.log
+0d9af072a4e9e2ca06e0fd5ce9e091353ff116da00cc68a548e691ddc99d8d27  ./w2/l2-elm-observed.log
+102123dcf33dcca071375557d8f05ea303dc581e9c9bb2071ca3e0e12d58d820  ./w2/l2-runner.log
+4d718530cfdf98782cfadcf546791be5755cee54de8cbb24f5a9d67508c2fdd6  ./w2/l3-production-seam.log
+a0540263fc9cc82cad91ac6cd45ed3057770aa7b8745f3cc31222caf8bbf8dda  ./w3/route-design-and-gap.md
+27e67ef0f7ce82ec63318f98af18f31632b70d257c8541a111c3d9920c9ccb60  ./w5/gate-extension-typecheck.log
+610e6a75ac20d959aebbf2bf84bb94ae4eb55474138ec77dcdf58411c39a64ad  ./w5/gate-repository-hygiene.log
+b5a0f6fb2fac9ded8b49747800ab6197d4604b1689ac9972adaabd470a1395a3  ./w5/terminal-report.md
