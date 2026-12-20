@@ -1,0 +1,52 @@
+ACT-CLINEMM-CHP-02-C8 — applicable negative-search receipts (actual commands, exit codes, reviewed matches)
+
+Scope rule: absence is claimed only within the declared bounded perimeter and only for the named mechanism.
+Missing terms or a narrow path search never imply repository-wide absence; UNKNOWN is never absence.
+No forced negative proof was recorded for positive overlap (PARTIAL_OVERLAP/CLINEMM_ONLY rows carry only the
+perimeter actually run where an absence is asserted).
+
+=== 1. ClineMM provider availability policy (policy.provider -> OPENCODE_ONLY)
+repo: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm pin: 20a7e05108e92839a271618815cb31de9ea8c14a
+cmd A: git grep -nIiE 'provider\.use|disabled_providers|enabled_providers|providerPolicy|provider policy|blockedProvider|denyProvider|disableProvider' <pin> -- apps/vscode/src apps/cli/src apps/cline-hub/src apps/examples/desktop-app sdk/packages/llms/src sdk/packages/core/src
+  exit 0; 2 hits, both reviewed and excluded as non-authority:
+   - sdk/packages/core/src/extensions/context/summary-acceptance.ts:93 ("No new provider policy registry is introduced" - design comment)
+   - sdk/packages/llms/src/providers/routing/provider-options.ts:65 ("Provider metadata records stable provider policy, such as prompt caching" - metadata comment)
+cmd B: git grep -nIiE 'provider\.use|disabled_providers|enabled_providers|providerPolicy|blockedProvider|denyProvider|disableProvider|providerRestriction|allowedProviders' <pin> -- apps sdk packages services
+  exit 1 (zero matches)
+Consumer check: credential requirement (sdk/packages/core/src/auth/provider-auth-registry.ts) and model-catalog
+filtering are prerequisites, not provider operation authority. Absence scoped to provider operation authority.
+
+=== 2. OpenCode OS-backed execution sandbox (cm.sandbox -> CLINEMM_ONLY)
+repo: /private/tmp/chp-opencode-stable pin: bd15a6c20e7fc1af357e209f5627f184e644c40c
+cmd A: git grep -nIiE 'seatbelt|bubblewrap|sandbox-exec|AppSandbox|landlock|capability.*sandbox' <pin> -- packages/core packages/cli packages/desktop/apps
+  exit 0; 3 lines reviewed: two lines are one test-fixture recording
+  (packages/core/test/plugin/provider/claude-agent/fixtures/recordings/websearch.jsonl) and one is
+  packages/desktop/apps/browser-engine/src/bin/opencode_browser_engine_helper.rs:27 (macOS Seatbelt V2 for the
+  CEF browser-engine helper, not agent command execution). None is an agent execution sandbox selector.
+cmd B: git grep -nIiE '\bsandbox\b' <pin> -- packages/core/src packages/cli/src packages/cli-rs/crates
+  exit 1 (zero matches)
+Excluded: permission prompts/tool policy (packages/core/src/permission/policy.ts) are not OS isolation.
+No active sandbox or escape test was run.
+
+=== 3. OpenCode production provider request capture (cm.capture.provider -> CLINEMM_ONLY)
+repo/pin as above.
+cmd: git grep -nIiE 'providerRequestCapture|requestCapture|captureProviderRequest|promptCapture|provider-request-capture' <pin> -- packages
+  exit 1 (zero matches)
+Reviewed contrary class: packages/http-recorder/src/http/recorder.ts is a test-traffic HTTP recorder used by
+simulation/tests; packages/core/src/event-logger.ts records structured events, not request/response payload capture.
+Absence scoped to production provider request payload capture. No real provider data collected.
+
+=== 4. OpenCode instruction provenance carrier (cm.instructions.provenance differing dimension)
+repo/pin as above.
+cmd: git grep -nIiE 'provenance|instruction.*receipt|composition.*digest|sourceIdentity' <pin> -- packages/core/src/session packages/core/src/instructions packages/core/src/instruction-discovery.ts
+  exit 1 (zero matches)
+Composition exists (instruction-discovery.ts, session/instructions.ts); request-bound provenance emission not located.
+
+=== 5. Retained narrower ClineMM negative scope on the three corrected UX rows
+C7's bounded searches over the PRIMARY surfaces (apps/vscode/src, apps/cli/src, apps/cline-hub/src; and
+apps/vscode/webview-ui/src, apps/cli/src/tui) are retained as narrowed statements only. They are no longer used to
+claim global absence: the beta desktop host (`apps/examples/desktop-app/`) now carries positive anchors. The obsolete
+"excluded the example app" negative-search evidence was replaced on those canonical rows.
+
+=== 6. Not claimed
+No repository-wide absence is claimed for any mechanism. Bounded searches ran only over the paths named above.
