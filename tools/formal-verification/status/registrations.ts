@@ -90,11 +90,52 @@ export interface ManifestBinding {
 	readonly evidenceSectionBase: string;
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — typed CANONICAL COMPILED ARTIFACT binding.
+ *
+ * A canonical compiled artifact is a DETERMINISTIC DERIVATION from the committed
+ * execution subject. It is deliberately DISTINCT from:
+ *
+ *  - an actual local / installed / executing artifact (a gitignored `vendor/*.js`
+ *    bundle on some host, which is NEVER commit-bound evidence), and
+ *  - the historical pure-source V3 assurance (`VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED`),
+ *    which covers the pure eligibility/refusal decision over D-KERNEL and does NOT
+ *    claim compiler correctness or a compiler-to-JS refinement.
+ *
+ * The binding points at a committed ACT-owned DESCRIPTOR produced by the qualified
+ * build + proof + consumer campaign. The descriptor binds the exact execution
+ * subject, the complete committed build + proof + consumer whole-file input closure,
+ * the exact artifact digest + byte size, the material build-input fingerprint
+ * (`twl-kernel-build-inputs/v1`), the pinned compiler identity and the effective
+ * environment identity. A descriptor/hash alone is NEVER proof: the accepted index
+ * entry and the incumbent status authority must both correspond.
+ */
+export interface CanonicalCompiledArtifactBinding {
+	readonly kind: "canonical-compiled-artifact";
+	/** Committed ACT-owned descriptor (receipt) path. */
+	readonly receiptPath: string;
+	/** The narrower canonical scope this binding qualifies (distinct from V3). */
+	readonly qualificationScope: string;
+	/** Required scope set the accepted index entry must conserve EXACTLY. */
+	readonly requiredScopes: readonly string[];
+	/** Complete committed whole-file closure (build + proof + consumer inputs). */
+	readonly requiredInputs: readonly RequiredInput[];
+	/** The canonical artifact (compiled bundle) relative path — NOT a committed input. */
+	readonly artifactPath: string;
+	/** Descriptor schema identity the authority understands. */
+	readonly descriptorSchema: string;
+}
+
 export interface NoneBinding {
 	readonly kind: "none";
 }
 
-export type Binding = GateKernelBinding | GateTargetBinding | ManifestBinding | NoneBinding;
+export type Binding =
+	| GateKernelBinding
+	| GateTargetBinding
+	| ManifestBinding
+	| CanonicalCompiledArtifactBinding
+	| NoneBinding;
 
 export interface HistoricalAssuranceRegistration {
 	readonly disposition: HistoricalDisposition;
@@ -491,13 +532,110 @@ export const VTK10_TERMINAL_REPORT_PATH = `${VTK10_EVIDENCE_ROOT}/w5/terminal-re
 export const VTK10_VERIFICATION_LOG_PATH = `${VTK10_EVIDENCE_ROOT}/w2/verification.log`;
 export const VTK10_UNCOMMITTED_ARTIFACT = "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js";
 
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — the NARROWER canonical compiled artifact scope.
+ *
+ * It is deliberately NOT the historical V3 scope
+ * (`VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED`, conserved verbatim in
+ * `historical.scope`) and NOT the legacy ACT-local manifest scope. It covers ONLY
+ * the exact-digest canonical derivation correspondence: the committed
+ * build/proof/consumer closure and the deterministic compiled artifact derived
+ * from it. It does NOT widen V3 and does NOT claim compiler correctness.
+ */
+export const VTK10_CANONICAL_SCOPE = "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION";
+export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA = "cq05c1-canonical-compiled-artifact-descriptor-v1";
+export const VTK10_CANONICAL_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE";
+export const VTK10_CANONICAL_DESCRIPTOR_PATH = `${VTK10_CANONICAL_EVIDENCE_ROOT}/w3/canonical-compiled-artifact.descriptor.json`;
+export const VTK10_CANONICAL_REQUIRED_SCOPES = [
+	"BUILD_REPRODUCIBILITY",
+	"PROOF_CONSUMER_CORRESPONDENCE",
+	"EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE",
+] as const;
+
+export const VTK10_CANONICAL_REPOSITORY_ENTRYPOINT =
+	"tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts";
+
+/**
+ * The complete COMMITTED load-bearing closure of the canonical compiled artifact.
+ * Every entry is a Git-tracked whole-file input; the gitignored compiled bundle
+ * itself is NOT a committed input and is deliberately excluded.
+ *
+ * External Elm package content identities are NOT committed files — they are
+ * recorded in the descriptor and their canonical content digests are recomputed
+ * by the qualified campaign at build time (see the campaign entrypoint).
+ */
+export const VTK10_CANONICAL_BUILD_INPUTS: readonly RequiredInput[] = [
+	{ path: "apps/vscode/elm/task-work-ledger/elm.json", role: "build-declaration" },
+	{ path: "apps/vscode/elm/task-work-ledger/kernel-protocol.txt", role: "build-declaration" },
+	{ path: "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh", role: "build-contract" },
+	{ path: "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs", role: "build-contract" },
+	{ path: "scripts/elm_toolchain.sh", role: "toolchain-resolver" },
+	{ path: "apps/vscode/elm/task-work-ledger/src/Codec.elm", role: "elm-source" },
+	{ path: "apps/vscode/elm/task-work-ledger/src/Domain.elm", role: "elm-source" },
+	{ path: "apps/vscode/elm/task-work-ledger/src/Main.elm", role: "elm-source" },
+	{ path: "apps/vscode/elm/task-work-ledger/src/Transition.elm", role: "elm-source" },
+	{ path: "apps/vscode/elm/task-work-ledger/vendor/elm.version", role: "compiler-pin" },
+	{ path: "apps/vscode/elm/completion-authority/vendor/elm.version", role: "compiler-pin" },
+	{ path: "apps/vscode/elm/completion-authority/vendor/elm.sha256", role: "compiler-pin" },
+	{ path: "apps/vscode/elm/completion-authority/vendor/elm", role: "compiler-binary" },
+];
+
+/**
+ * The proof + consumer closure: the source-bound VTK-10 adapter, model/spec/census,
+ * expected table, census-check/L2 witness/adverse scripts, the incumbent
+ * integrity/loader/coordinator closure and the production-seam tests.
+ */
+export const VTK10_CANONICAL_PROOF_CONSUMER_INPUTS: readonly RequiredInput[] = [
+	{ path: "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts", role: "proof-adapter" },
+	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy", role: "proof-model" },
+	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy", role: "proof-spec" },
+	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy", role: "proof-census" },
+	{
+		path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv",
+		role: "proof-expected",
+	},
+	{ path: "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts", role: "proof-check" },
+	{ path: "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts", role: "proof-witness" },
+	{ path: "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm", role: "proof-witness" },
+	{ path: "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts", role: "proof-adverse" },
+	{ path: "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts", role: "proof-runner" },
+	{ path: "tools/formal-verification/package.json", role: "proof-dependency" },
+	{ path: "tools/formal-verification/package-lock.json", role: "proof-dependency" },
+	{
+		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts",
+		role: "consumer-test",
+	},
+	{
+		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
+		role: "consumer-test",
+	},
+	{ path: "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts", role: "consumer-integrity" },
+	{ path: "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts", role: "consumer-loader" },
+	{ path: "apps/vscode/src/sdk/task-work-ledger/kernel-path.ts", role: "consumer-path" },
+	{ path: "apps/vscode/src/sdk/task-work-ledger/coordinator.ts", role: "consumer-coordinator" },
+];
+
+/** Historical V3 acceptance evidence — conserved, byte-checked, never mutated. */
+export const VTK10_CANONICAL_HISTORICAL_EVIDENCE_INPUTS: readonly RequiredInput[] = [
+	{ path: VTK10_MANIFEST_PATH, role: "historical-evidence" },
+	{ path: VTK10_TERMINAL_REPORT_PATH, role: "historical-evidence" },
+	{ path: VTK10_VERIFICATION_LOG_PATH, role: "historical-evidence" },
+];
+
+export const VTK10_CANONICAL_REQUIRED_INPUTS: readonly RequiredInput[] = [
+	...VTK10_CANONICAL_BUILD_INPUTS,
+	...VTK10_CANONICAL_PROOF_CONSUMER_INPUTS,
+	...VTK10_CANONICAL_HISTORICAL_EVIDENCE_INPUTS,
+];
+
 function buildActLocalRegistrations(): Registration[] {
 	return [
 		{
 			subjectId: "vtk10.elm-obligation-eligibility",
 			family: "VTK-10",
 			kind: "ACT_LOCAL_QUALIFICATION",
-			declaredScope: "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+			declaredScope: VTK10_CANONICAL_SCOPE,
 			historical: {
 				disposition: "QUALIFIED",
 				earnedLevel: "V3",
@@ -505,35 +643,16 @@ function buildActLocalRegistrations(): Registration[] {
 				evidenceRoot: VTK10_EVIDENCE_ROOT,
 			},
 			binding: {
-				kind: "sha256-manifest",
-				receiptPath: VTK10_MANIFEST_PATH,
-				manifestSectionBases: {
-					"# Production subject blob hashes (Elm closure + compiled kernel):":
-						"apps/vscode/elm/task-work-ledger",
-					"# ACT-local development-only artifacts:": "",
-					"# ACT-local production-seam test:": "",
-				},
-				manifestExcludeSections: ["# Evidence file hashes (this directory, excluding MANIFEST.txt):"],
-				uncommittedArtifacts: [VTK10_UNCOMMITTED_ARTIFACT],
-				recordedToolsFixed: { dafny: "4.11.0", solver_version: "4.16.0" },
-				evidenceSectionHeader: "# Evidence file hashes (this directory, excluding MANIFEST.txt):",
-				evidenceSectionBase: VTK10_EVIDENCE_ROOT,
-				acceptance: {
-					reportPath: VTK10_TERMINAL_REPORT_PATH,
-					dispositionKey: "TERMINAL_DISPOSITION",
-					requiredDispositionPrefix: "D1 ",
-					requiredScopeLabel: "VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED",
-					verificationLogPath: VTK10_VERIFICATION_LOG_PATH,
-					expectedVerify: [
-						{ file: "vtk10.elm-obligation-eligibility.model.dfy", verified: 3, errors: 0 },
-						{ file: "vtk10.elm-obligation-eligibility.spec.dfy", verified: 53, errors: 0 },
-						{ file: "vtk10.elm-obligation-eligibility.census.dfy", verified: 5, errors: 0 },
-					],
-				},
+				kind: "canonical-compiled-artifact",
+				receiptPath: VTK10_CANONICAL_DESCRIPTOR_PATH,
+				qualificationScope: VTK10_CANONICAL_SCOPE,
+				requiredScopes: VTK10_CANONICAL_REQUIRED_SCOPES,
+				requiredInputs: VTK10_CANONICAL_REQUIRED_INPUTS,
+				artifactPath: VTK10_UNCOMMITTED_ARTIFACT,
+				descriptorSchema: VTK10_CANONICAL_DESCRIPTOR_SCHEMA,
 			},
 			dependencies: [],
-			requalificationEntry:
-				"bun tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts --check && dafny verify tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy",
+			requalificationEntry: `bun ${VTK10_CANONICAL_REPOSITORY_ENTRYPOINT}`,
 			requiredDafnyVersion: "4.11.0",
 			requireSolverIdentity: true,
 			selectedEnvironment: null,

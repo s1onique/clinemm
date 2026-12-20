@@ -52,6 +52,7 @@ import {
 	GATE_PINNED_SOLVER_VERSION,
 	STATUS_POLICY_SOURCE_PATHS,
 	UNESTABLISHED_TOOL_VALUES,
+	type CanonicalCompiledArtifactBinding,
 	type GateKernelBinding,
 	type GateTargetBinding,
 	type HistoricalDisposition,
@@ -1001,6 +1002,230 @@ export function parseManifestReceipt(
 	};
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — parse the committed CANONICAL COMPILED ARTIFACT
+ * descriptor. A descriptor/hash alone is NEVER proof: this validates the EXACT
+ * canonical scope + subject, the execution subject identity, the artifact digest
+ * and byte size, the material build-input fingerprint, the pinned compiler
+ * identity, the effective environment identity, the COMPLETE committed input
+ * closure and the required successful results. Any missing/ambiguous/inconsistent
+ * binding is a typed acceptance refusal (never a silent CURRENT).
+ */
+export function parseCanonicalArtifactReceipt(
+	descriptorText: string,
+	binding: CanonicalCompiledArtifactBinding,
+	subjectId: string,
+): ParsedBaseline {
+	let json: unknown;
+	try {
+		json = JSON.parse(descriptorText);
+	} catch {
+		return failedBaseline("DESCRIPTOR_PARSE_ERROR", binding.receiptPath);
+	}
+	const obj = asObj(json);
+	if (obj === null) return failedBaseline("DESCRIPTOR_NOT_OBJECT", binding.receiptPath);
+	const reasons: TypedReason[] = [];
+	const schema = str(obj.schema);
+	if (schema !== binding.descriptorSchema) {
+		reasons.push({ code: "DESCRIPTOR_SCHEMA_MISMATCH", detail: String(schema) });
+	}
+	if (str(obj.subjectId) !== subjectId) {
+		reasons.push({ code: "DESCRIPTOR_SUBJECT_MISMATCH", detail: String(obj.subjectId) });
+	}
+	if (str(obj.qualificationScope) !== binding.qualificationScope) {
+		reasons.push({ code: "DESCRIPTOR_SCOPE_MISMATCH", detail: String(obj.qualificationScope) });
+	}
+	if (str(obj.artifactPath) !== binding.artifactPath) {
+		reasons.push({ code: "DESCRIPTOR_ARTIFACT_PATH_MISMATCH", detail: String(obj.artifactPath) });
+	}
+	if (!isWholeFileSha256(obj.artifactSha256)) {
+		reasons.push({ code: "DESCRIPTOR_ARTIFACT_DIGEST_INVALID" });
+	}
+	const artifactSize = num(obj.artifactSizeBytes);
+	if (artifactSize === null || artifactSize <= 0 || !Number.isInteger(artifactSize)) {
+		reasons.push({ code: "DESCRIPTOR_ARTIFACT_SIZE_INVALID" });
+	}
+	if (typeof obj.buildInputDigest !== "string" || !/^sha256:[0-9a-f]{64}$/.test(obj.buildInputDigest)) {
+		reasons.push({ code: "DESCRIPTOR_BUILD_INPUT_DIGEST_INVALID" });
+	}
+	if (
+		typeof obj.compilerIdentity !== "string" ||
+		!/^elm 0\.19\.2 sha256:[0-9a-f]{64}$/.test(obj.compilerIdentity)
+	) {
+		reasons.push({ code: "DESCRIPTOR_COMPILER_IDENTITY_INVALID", detail: String(obj.compilerIdentity) });
+	}
+	const rawInputs = asObj(obj.recordedInputs);
+	const recordedInputs: Record<string, string> = {};
+	if (rawInputs === null) {
+		reasons.push({ code: "DESCRIPTOR_INPUT_CLOSURE_MISSING" });
+	} else {
+		for (const [p, v] of Object.entries(rawInputs)) {
+			if (!isWholeFileSha256(v)) {
+				reasons.push({ code: "DESCRIPTOR_INPUT_DIGEST_INVALID", detail: p });
+				continue;
+			}
+			recordedInputs[p] = v;
+		}
+	}
+	for (const req of binding.requiredInputs) {
+		if (!(req.path in recordedInputs)) {
+			reasons.push({ code: "DESCRIPTOR_REQUIRED_INPUT_UNRECORDED", detail: req.path });
+		}
+	}
+	const env = asObj(obj.environment);
+	const recordedTools: Record<string, string> = {};
+	const recordedPinnedEnv: Record<string, string> = {};
+	if (env === null) {
+		reasons.push({ code: "DESCRIPTOR_ENVIRONMENT_MISSING" });
+	} else {
+		const dafny = establishedToolValue(env.dafny);
+		const solverVersion = normalizeSolverVersion(env.solverVersion ?? env.z3Version ?? null);
+		const solverKind = establishedToolValue(env.solverKind);
+		const elm = establishedToolValue(env.elm);
+		const node = establishedToolValue(env.node);
+		const bun = establishedToolValue(env.bun);
+		if (dafny === null) reasons.push({ code: "DESCRIPTOR_DAFNY_IDENTITY_MISSING" });
+		else recordedTools.dafny = dafny;
+		if (solverVersion === null) reasons.push({ code: "DESCRIPTOR_SOLVER_IDENTITY_MISSING" });
+		else recordedTools.solver_version = solverVersion;
+		if (solverKind === null) reasons.push({ code: "DESCRIPTOR_SOLVER_KIND_MISSING" });
+		else recordedTools.solver_kind = solverKind;
+		const solverPath = establishedToolValue(env.solverPath);
+		if (solverPath === null) reasons.push({ code: "DESCRIPTOR_SOLVER_PATH_MISSING" });
+		else recordedPinnedEnv.solver_path = solverPath;
+		if (elm === null) reasons.push({ code: "DESCRIPTOR_ELM_IDENTITY_MISSING" });
+		else recordedPinnedEnv.elm = elm;
+		if (node === null) reasons.push({ code: "DESCRIPTOR_NODE_IDENTITY_MISSING" });
+		else recordedPinnedEnv.node = node;
+		if (bun === null) reasons.push({ code: "DESCRIPTOR_BUN_IDENTITY_MISSING" });
+		else recordedPinnedEnv.bun = bun;
+		const platform = establishedToolValue(env.platform);
+		if (platform === null) reasons.push({ code: "DESCRIPTOR_PLATFORM_MISSING" });
+		else recordedPinnedEnv.platform = platform;
+		const boundary = establishedToolValue(env.boundary);
+		if (boundary === null) reasons.push({ code: "DESCRIPTOR_ENV_BOUNDARY_MISSING" });
+		else recordedPinnedEnv.boundary = boundary;
+	}
+	if (typeof obj.artifactSha256 === "string") recordedPinnedEnv.artifact_sha256 = obj.artifactSha256;
+	if (artifactSize !== null) recordedPinnedEnv.artifact_size_bytes = String(artifactSize);
+	validateCanonicalResults(obj, reasons);
+	return {
+		parseError: null,
+		acceptanceValid: reasons.length === 0,
+		acceptanceReasons: reasons,
+		recordedInputs,
+		recordedTools,
+		recordedPinnedEnv,
+		recordedSchemaVersion: schema,
+		recordedToolPath: recordedPinnedEnv.solver_path ?? null,
+		scopeExclusions: [],
+	};
+}
+
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — the descriptor's required successful results must all
+ * be present and genuinely successful. A missing phase, a failed count or a
+ * surviving adverse mutant is a typed refusal: the required phase set is NEVER
+ * inferred from a self-declared PASS.
+ */
+function validateCanonicalResults(obj: Json, reasons: TypedReason[]): void {
+	const ev = asObj(obj.evidence);
+	if (ev === null) {
+		reasons.push({ code: "DESCRIPTOR_EVIDENCE_MISSING" });
+		return;
+	}
+	const builds = asObj(ev.twoIndependentBuilds);
+	if (builds === null) {
+		reasons.push({ code: "DESCRIPTOR_BUILD_WITNESS_MISSING" });
+	} else {
+		const b1 = num(builds.build1Exit);
+		const b2 = num(builds.build2Exit);
+		const s1 = num(builds.build1SizeBytes);
+		const s2 = num(builds.build2SizeBytes);
+		const d1 = isWholeFileSha256(builds.build1Sha256);
+		const d2 = isWholeFileSha256(builds.build2Sha256);
+		if (b1 !== 0 || b2 !== 0) reasons.push({ code: "DESCRIPTOR_BUILD_EXIT_NONZERO" });
+		if (!d1 || !d2) reasons.push({ code: "DESCRIPTOR_BUILD_DIGEST_INVALID" });
+		if (s1 === null || s2 === null || s1 <= 0 || s1 !== s2) {
+			reasons.push({ code: "DESCRIPTOR_BUILD_SIZE_MISMATCH" });
+		}
+		if (builds.build1Sha256 !== builds.build2Sha256) {
+			reasons.push({ code: "DESCRIPTOR_BUILD_DIGEST_MISMATCH" });
+		}
+		if (builds.byteEqual !== true) reasons.push({ code: "DESCRIPTOR_BUILD_BYTES_NOT_EQUAL" });
+		if (builds.build1Sha256 !== obj.artifactSha256) {
+			reasons.push({ code: "DESCRIPTOR_ARTIFACT_DIGEST_NOT_BUILT" });
+		}
+		if (s1 !== null && obj.artifactSizeBytes !== s1) {
+			reasons.push({ code: "DESCRIPTOR_ARTIFACT_SIZE_NOT_BUILT" });
+		}
+		if (builds.build1InputDigest !== obj.buildInputDigest || builds.build2InputDigest !== obj.buildInputDigest) {
+			reasons.push({ code: "DESCRIPTOR_BUILD_INPUT_FINGERPRINT_MISMATCH" });
+		}
+	}
+	const theorems = asObj(ev.theorems);
+	if (theorems === null) {
+		reasons.push({ code: "DESCRIPTOR_THEOREM_PHASE_MISSING" });
+	} else if (
+		num(theorems.expected) === null ||
+		num(theorems.verified) === null ||
+		num(theorems.failed) !== 0 ||
+		num(theorems.notExecuted) !== 0 ||
+		(num(theorems.verified) as number) < (num(theorems.expected) as number)
+	) {
+		reasons.push({ code: "DESCRIPTOR_THEOREM_PHASE_FAILED" });
+	}
+	const l1 = asObj(ev.l1);
+	if (
+		l1 === null ||
+		num(l1.expected) === null ||
+		num(l1.observed) !== num(l1.expected) ||
+		num(l1.problems) !== 0 ||
+		l1.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_L1_PHASE_FAILED" });
+	}
+	const l2 = asObj(ev.l2);
+	if (
+		l2 === null ||
+		num(l2.expected) === null ||
+		num(l2.observed) !== num(l2.expected) ||
+		num(l2.problems) !== 0 ||
+		l2.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_L2_PHASE_FAILED" });
+	}
+	const l3 = asObj(ev.l3);
+	if (l3 === null || num(l3.tests) === null || num(l3.passed) !== num(l3.tests) || l3.pass !== true) {
+		reasons.push({ code: "DESCRIPTOR_L3_PHASE_FAILED" });
+	} else if (l3.exactArtifactSha256 !== obj.artifactSha256) {
+		reasons.push({ code: "DESCRIPTOR_L3_ARTIFACT_NOT_EXACT" });
+	}
+	const adverse = asObj(ev.adverse);
+	if (
+		adverse === null ||
+		num(adverse.executed) === null ||
+		num(adverse.semanticKilled) !== num(adverse.executed) ||
+		num(adverse.survived) !== 0 ||
+		num(adverse.invalid) !== 0 ||
+		adverse.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_ADVERSE_PHASE_FAILED" });
+	}
+	const sb = asObj(ev.sourceBinding);
+	if (
+		sb === null ||
+		num(sb.expected) === null ||
+		num(sb.executed) !== num(sb.expected) ||
+		num(sb.rejected) !== num(sb.expected) ||
+		num(sb.notRejected) !== 0 ||
+		num(sb.invalid) !== 0 ||
+		sb.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_SOURCE_BINDING_PHASE_FAILED" });
+	}
+}
+
 export interface ToolchainComponent {
 	readonly name: string;
 	readonly recorded: string | null;
@@ -1022,7 +1247,7 @@ export interface ArtifactObservation {
 	readonly recordedSha256: string | null;
 	readonly commitBound: boolean;
 	readonly workingTreeObservation: "not-observed" | "matches-recorded" | "differs-from-recorded" | "absent";
-	readonly scope: "COMPILED_CONSUMER_ARTIFACT";
+	readonly scope: "COMPILED_CONSUMER_ARTIFACT" | "CANONICAL_COMPILED_ARTIFACT_DERIVATION";
 	readonly note: string;
 }
 
@@ -1332,7 +1557,10 @@ function emptyBaseline(reason: TypedReason): ParsedBaseline {
 
 const HISTORICAL_SELECTION = (reg: Registration): ReceiptSelection => {
 	const b = reg.binding;
-	const scopes = b !== null && b.kind === "gate-canonical-receipt-json" ? b.requiredScopes : null;
+	const scopes =
+		b !== null && (b.kind === "gate-canonical-receipt-json" || b.kind === "canonical-compiled-artifact")
+			? b.requiredScopes
+			: null;
 	return {
 		source: "HISTORICAL_REGISTERED_BINDING",
 		acceptanceId: null,
@@ -1387,7 +1615,10 @@ function selectAcceptedReceipt(
 	const candidates = index.entries.filter((e) => e.subjectId === reg.subjectId);
 	if (candidates.length === 0) return HISTORICAL_SELECTION(reg);
 	const binding = reg.binding;
-	if (binding === null || binding.kind !== "gate-canonical-receipt-json") {
+	if (
+		binding === null ||
+		(binding.kind !== "gate-canonical-receipt-json" && binding.kind !== "canonical-compiled-artifact")
+	) {
 		return refuse([{ code: "ACCEPTED_RECEIPT_SUBJECT_NOT_BINDABLE", detail: reg.subjectId }]);
 	}
 	const accepted = candidates.filter((e) => e.acceptanceState === "ACCEPTED");
@@ -1512,14 +1743,31 @@ function parseBindingReceipt(
 		};
 	}
 	const selected = selection.source === "ACCEPTED_INDEX_ENTRY" && selection.receiptPath !== null;
-	const effective =
-		selected && binding.kind === "gate-canonical-receipt-json"
-			? {
-					...binding,
-					receiptPath: selection.receiptPath as string,
-					requiredScopes: selection.requiredScopes ?? binding.requiredScopes,
-				}
-			: binding;
+	let effective: typeof binding = binding;
+	if (selected && binding.kind === "gate-canonical-receipt-json") {
+		effective = {
+			...binding,
+			receiptPath: selection.receiptPath as string,
+			requiredScopes: selection.requiredScopes ?? binding.requiredScopes,
+		};
+	} else if (selected && binding.kind === "canonical-compiled-artifact") {
+		effective = { ...binding, receiptPath: selection.receiptPath as string };
+	}
+	if (effective.kind === "canonical-compiled-artifact") {
+		const cEntry = snapshot.read(effective.receiptPath);
+		const cReceiptIdentity = cEntry.objectType === "blob" ? cEntry.sha256 : null;
+		const cText = snapshot.readText(effective.receiptPath);
+		if (cText === null) {
+			return {
+				parsed: failedBaseline("RECEIPT_MISSING", effective.receiptPath),
+				receiptIdentity: cReceiptIdentity,
+			};
+		}
+		return {
+			parsed: parseCanonicalArtifactReceipt(cText, effective, reg.subjectId),
+			receiptIdentity: cReceiptIdentity,
+		};
+	}
 	if (effective.kind === "gate-canonical-receipt-json" || effective.kind === "gate-target-receipt-text") {
 		const entry = snapshot.read(effective.receiptPath);
 		const receiptIdentity = entry.objectType === "blob" ? entry.sha256 : null;
@@ -1623,6 +1871,28 @@ function evaluateInputs(
 		}
 		if (entry.sha256 === recordedSha) matched.push(path);
 		else changed.push(path);
+	}
+	if (reg.binding?.kind === "canonical-compiled-artifact") {
+		// A canonical compiled artifact is a deterministic DERIVATION from the
+		// committed closure — it is NOT a committed input and NOT a local/installed/
+		// executing artifact. It is reported as a scoped observation only; the
+		// canonical claim never asserts a local or installed artifact identity.
+		const recordedSha = parsed.recordedPinnedEnv.artifact_sha256 ?? null;
+		let canonicalWt: ArtifactObservation["workingTreeObservation"] = "not-observed";
+		if (options.observeUncommittedArtifact !== undefined) {
+			const observed = options.observeUncommittedArtifact(reg.binding.artifactPath);
+			if (observed !== null) {
+				canonicalWt = observed === recordedSha ? "matches-recorded" : "differs-from-recorded";
+			}
+		}
+		artifacts.push({
+			path: reg.binding.artifactPath,
+			recordedSha256: recordedSha,
+			commitBound: false,
+			workingTreeObservation: canonicalWt,
+			scope: "CANONICAL_COMPILED_ARTIFACT_DERIVATION",
+			note: "canonical compiled artifact is bound as a committed DERIVATION (descriptor + reproducible build); it does NOT claim a local, installed or executing artifact identity (NOT_OBSERVED unless separately observed)",
+		});
 	}
 	let requiredPaths: string[];
 	if (reg.binding?.kind === "sha256-manifest") {
@@ -2032,7 +2302,11 @@ function evaluateOwn(
 	const { parsed, receiptIdentity } = parseBindingReceipt(snapshot, reg, initialSelection);
 	// F5: the selected acceptance must bind the EXACT input closure it qualified.
 	let selection = initialSelection;
-	if (selection.source === "ACCEPTED_INDEX_ENTRY" && reg.binding?.kind === "gate-canonical-receipt-json") {
+	const isCanonicalBinding = reg.binding?.kind === "canonical-compiled-artifact";
+	if (
+		selection.source === "ACCEPTED_INDEX_ENTRY" &&
+		(reg.binding?.kind === "gate-canonical-receipt-json" || isCanonicalBinding)
+	) {
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
 		const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
 		const refuseSelection = (reason: TypedReason): void => {
@@ -2085,6 +2359,21 @@ function evaluateOwn(
 				}
 			}
 		}
+	}
+	// ACT-CLINEMM-VTK-CQ-05-C1 — a canonical compiled artifact CURRENT requires the
+	// ACCEPTED INDEX entry, not merely a present descriptor: the acceptance must
+	// correspond for the exact canonical scope. A descriptor alone is never proof.
+	if (isCanonicalBinding && selection.source !== "ACCEPTED_INDEX_ENTRY") {
+		selection = {
+			source: "REFUSED",
+			acceptanceId: selection.acceptanceId,
+			receiptPath: selection.receiptPath,
+			requiredScopes: selection.requiredScopes,
+			qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
+			qualifiedSubjectTree: selection.qualifiedSubjectTree,
+			inputFingerprint: selection.inputFingerprint,
+			reasons: [{ code: "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId }],
+		};
 	}
 	const inputs = evaluateInputs(snapshot, reg, parsed, options);
 	const toolchain = evaluateToolchain(snapshot, reg, parsed, observer);

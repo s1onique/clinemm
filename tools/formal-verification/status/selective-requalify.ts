@@ -26,6 +26,7 @@ import {
 	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
+	parseCanonicalArtifactReceipt,
 	parseGateKernelReceipt,
 	sha256Hex,
 	inputClosureFingerprint,
@@ -45,7 +46,10 @@ import {
 	GATE_PINNED_NODE_MAJOR,
 	GATE_PINNED_SOLVER_VERSION,
 	GATE_QUALIFY_ENTRY,
+	VTK10_CANONICAL_EVIDENCE_ROOT,
+	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
 	buildRegistrations,
+	type CanonicalCompiledArtifactBinding,
 	type GateKernelBinding,
 	type Registration,
 } from "./registrations.ts";
@@ -60,6 +64,17 @@ export const SELECTIVE_ACCEPTED_BY_ACT = "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMA
  */
 export const SELECTIVE_ACT_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-VTK-CQ-03-C1-SELECTIVE-REQUALIFICATION-PUBLICATION-INTEGRITY";
+
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — successor receipts may also be confined to the
+ * canonical-artifact ACT evidence root. Both roots are ACT-owned and sealed
+ * historical roots are never written; the canonical route writes only under the
+ * CQ-05-C1 root.
+ */
+export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
+	SELECTIVE_ACT_EVIDENCE_ROOT,
+	VTK10_CANONICAL_EVIDENCE_ROOT,
+] as const;
 
 /**
  * F3 — documented, machine-readable CLI exit codes.
@@ -93,7 +108,7 @@ export type SelectionAction = "REUSE" | "RUN_CANDIDATE" | "DIAGNOSE" | "REPORT";
 /** A fixed, repository-owned, allowlisted selector-to-entrypoint mapping. */
 export interface SupportedRoute {
 	readonly subjectId: string;
-	readonly selectorKind: "kernel";
+	readonly selectorKind: "kernel" | "canonical-artifact";
 	readonly selectorValue: string;
 	readonly entrypoint: string;
 	readonly argv: readonly string[];
@@ -124,6 +139,24 @@ export function supportedRouteRoster(
 			selectorValue: kernelId,
 			entrypoint: GATE_QUALIFY_ENTRY,
 			argv: ["--kernel", kernelId],
+		});
+	}
+	// ACT-CLINEMM-VTK-CQ-05-C1 — ONE allowlisted canonical compiled-artifact route:
+	// the VTK-10 subject with a complete typed canonical binding. The argv/entrypoint
+	// are repository-owned constants, never derived from receipt/status content.
+	const VTK10_SUBJECT_ID = "vtk10.elm-obligation-eligibility";
+	for (const reg of registrations) {
+		if (reg.subjectId !== VTK10_SUBJECT_ID) continue;
+		const binding = reg.binding;
+		if (binding === null || binding.kind !== "canonical-compiled-artifact") continue;
+		if (binding.requiredInputs.length === 0) continue;
+		if (binding.qualificationScope !== reg.declaredScope) continue;
+		out.push({
+			subjectId: reg.subjectId,
+			selectorKind: "canonical-artifact",
+			selectorValue: reg.subjectId,
+			entrypoint: VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
+			argv: ["--emit-descriptor"],
 		});
 	}
 	return out;
@@ -164,9 +197,16 @@ export function unsupportedClassReason(reg: Registration): TypedReason | null {
 		};
 	}
 	if (reg.kind === "ACT_LOCAL_QUALIFICATION") {
+		const b = reg.binding;
+		if (b !== null && b.kind === "canonical-compiled-artifact") {
+			if (b.requiredInputs.length === 0 || b.qualificationScope !== reg.declaredScope) {
+				return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
+			}
+			return null;
+		}
 		return {
 			code: "UNSUPPORTED_ACT_LOCAL_COMPILED_ARTIFACT",
-			detail: `${reg.subjectId}: ACT-local manifest binding with an uncommitted compiled consumer artifact that is not commit-bound; route is a bespoke adapter, not a gate-kernel receipt route`,
+			detail: `${reg.subjectId}: legacy ACT-local manifest binding with an uncommitted compiled consumer artifact that is not commit-bound; route is a bespoke adapter, not a gate-kernel receipt route`,
 		};
 	}
 	return {
@@ -231,9 +271,29 @@ const UNDERSTOOD_UNKNOWN_CODES = new Set([
 	"TOOLCHAIN_IDENTITY_INCOMPLETE",
 ]);
 
-function diagnosisUnderstood(observation: SubjectObservation): boolean {
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — extra UNKNOWN reason codes that are UNDERSTOOD for a
+ * canonical compiled-artifact binding only: the missing baseline IS the canonical
+ * artifact descriptor that the supported route is about to acquire. This never
+ * widens the understood set for any other registration class.
+ */
+const CANONICAL_UNDERSTOOD_UNKNOWN_CODES = new Set([
+	"CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"RECEIPT_MISSING",
+	"ACCEPTED_RECEIPT_MISSING",
+	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+]);
+
+function diagnosisUnderstood(observation: SubjectObservation, reg: Registration | null): boolean {
 	const reasons = observation.applicability.reasons;
-	return reasons.length > 0 && reasons.every((r) => UNDERSTOOD_UNKNOWN_CODES.has(r.code));
+	if (reasons.length === 0) return false;
+	const allowed = new Set(UNDERSTOOD_UNKNOWN_CODES);
+	if (reg?.binding?.kind === "canonical-compiled-artifact") {
+		for (const c of CANONICAL_UNDERSTOOD_UNKNOWN_CODES) allowed.add(c);
+	}
+	return reasons.every((r) => allowed.has(r.code));
 }
 
 function explainBlock(input: {
@@ -339,7 +399,7 @@ export function buildSelectivePlan(
 						environment,
 					}),
 				);
-			} else if (!diagnosisUnderstood(observation)) {
+			} else if (!diagnosisUnderstood(observation, reg)) {
 				reasons.push({ code: "SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD", detail: subjectId });
 			} else if (budget > 0) {
 				action = "RUN_CANDIDATE";
@@ -610,7 +670,7 @@ interface CandidateInput {
 	readonly receiptPath: string;
 	/** F2 — evidence identity derived from the actual receipt/subject pairing. */
 	readonly evidenceToken: string;
-	readonly binding: GateKernelBinding;
+	readonly binding: GateKernelBinding | CanonicalCompiledArtifactBinding;
 	readonly registration: Registration;
 	readonly snapshot: Snapshot;
 	readonly registrations: readonly Registration[];
@@ -636,8 +696,18 @@ interface CandidateResult {
 function validateCandidate(input: CandidateInput): CandidateResult {
 	const reasons: TypedReason[] = [];
 	const sha = sha256Hex(input.receiptText);
-	const binding: GateKernelBinding = { ...input.binding, receiptPath: input.receiptPath };
-	const parsed = parseGateKernelReceipt(input.receiptText, binding);
+	const binding: GateKernelBinding | CanonicalCompiledArtifactBinding = {
+		...input.binding,
+		receiptPath: input.receiptPath,
+	};
+	const parsed =
+		input.binding.kind === "canonical-compiled-artifact"
+			? parseCanonicalArtifactReceipt(
+					input.receiptText,
+					binding as CanonicalCompiledArtifactBinding,
+					input.subjectId,
+				)
+			: parseGateKernelReceipt(input.receiptText, binding as GateKernelBinding);
 	if (!parsed.acceptanceValid) {
 		return { validated: false, reasons: parsed.acceptanceReasons, successor: null, indexText: null };
 	}
@@ -933,7 +1003,10 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			continue;
 		}
 
-		if (reg.binding.kind !== "gate-canonical-receipt-json") {
+		if (
+			reg.binding.kind !== "gate-canonical-receipt-json" &&
+			reg.binding.kind !== "canonical-compiled-artifact"
+		) {
 			outcomes.push(
 				refusedOutcome({
 					subjectId: entry.subjectId,
@@ -967,17 +1040,22 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 						tree,
 						receiptSha256,
 					});
-		const bindingWithPath: GateKernelBinding = {
-			...reg.binding,
-			receiptPath:
-				evidenceToken === null
-					? reg.binding.receiptPath
-					: deps.receiptPathFor(entry.subjectId, evidenceToken),
-		};
-		const probeReceipt = parseGateKernelReceipt(run.receiptText, bindingWithPath);
+		const probeReceiptPath =
+			evidenceToken === null ? reg.binding.receiptPath : deps.receiptPathFor(entry.subjectId, evidenceToken);
+		const probeRecordedInputs: Readonly<Record<string, string>> =
+			reg.binding.kind === "gate-canonical-receipt-json"
+				? parseGateKernelReceipt(run.receiptText, {
+						...(reg.binding as GateKernelBinding),
+						receiptPath: probeReceiptPath,
+					}).recordedInputs
+				: parseCanonicalArtifactReceipt(
+						run.receiptText,
+						{ ...(reg.binding as CanonicalCompiledArtifactBinding), receiptPath: probeReceiptPath },
+						entry.subjectId,
+					).recordedInputs;
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
 		const postRun = (deps.postRunContextProbe ?? (() => OK_DRIFT))(
-			probeReceipt.recordedInputs,
+			probeRecordedInputs,
 			requiredPaths,
 		);
 		if (!postRun.ok || evidenceToken === null || commit === null || tree === null) {
@@ -1334,7 +1412,20 @@ export function evidenceDirectoryReason(repoRoot: string, receiptDir: string): T
 	if (rel.length === 0) {
 		return { code: "PUBLICATION_DESTINATION_INVALID", detail: receiptDir };
 	}
+	for (const root of SELECTIVE_ALLOWED_EVIDENCE_ROOTS) {
+		if (receiptDestinationReason(`${rel}/receipt.json`, root) === null) return null;
+	}
 	return receiptDestinationReason(`${rel}/receipt.json`, SELECTIVE_ACT_EVIDENCE_ROOT);
+}
+
+/** The ACT-owned evidence root that confines a receipt directory, if any. */
+export function evidenceRootForDirectory(repoRoot: string, receiptDir: string): string | null {
+	const rel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");
+	if (rel.length === 0) return null;
+	for (const root of SELECTIVE_ALLOWED_EVIDENCE_ROOTS) {
+		if (receiptDestinationReason(`${rel}/receipt.json`, root) === null) return root;
+	}
+	return null;
 }
 
 export interface SpawnRunnerOptions {
@@ -1343,8 +1434,14 @@ export interface SpawnRunnerOptions {
 	readonly env?: Readonly<Record<string, string>>;
 }
 
-/** Reject anything that is not an allowlisted kernel invocation. */
+/** Reject anything that is not an allowlisted kernel/canonical invocation. */
 function assertAllowlistedInvocation(invocation: QualificationInvocation): void {
+	if (invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT) {
+		if (invocation.argv.length !== 1 || invocation.argv[0] !== "--emit-descriptor") {
+			throw new Error(`unlisted argv: ${JSON.stringify(invocation.argv)}`);
+		}
+		return;
+	}
 	if (invocation.entrypoint !== GATE_QUALIFY_ENTRY) {
 		throw new Error(`unlisted entrypoint: ${invocation.entrypoint}`);
 	}
@@ -1367,25 +1464,35 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 	return (invocation: QualificationInvocation): QualificationRunResult => {
 		assertAllowlistedInvocation(invocation);
 		const receiptPath = join(tmpdir(), `cq03-qualify-${process.pid}-${Date.now()}.receipt.json`);
-		const r = spawnSync(
-			"nix",
-			[
-				"develop",
-				"--offline",
-				"path:./tools/formal-verification",
-				"--command",
-				"bash",
-				invocation.entrypoint,
-				...invocation.argv,
-			],
-			{
-				cwd: options.repoRoot,
-				env: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath },
-				encoding: "utf8",
-				timeout: timeoutMs,
-				maxBuffer: 128 * 1024 * 1024,
-			},
-		);
+		const childEnv = { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
+		const canonical = invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
+		const r = canonical
+			? spawnSync("bun", [invocation.entrypoint, ...invocation.argv], {
+					cwd: options.repoRoot,
+					env: childEnv,
+					encoding: "utf8",
+					timeout: timeoutMs,
+					maxBuffer: 128 * 1024 * 1024,
+				})
+			: spawnSync(
+					"nix",
+					[
+						"develop",
+						"--offline",
+						"path:./tools/formal-verification",
+						"--command",
+						"bash",
+						invocation.entrypoint,
+						...invocation.argv,
+					],
+					{
+						cwd: options.repoRoot,
+						env: childEnv,
+						encoding: "utf8",
+						timeout: timeoutMs,
+						maxBuffer: 128 * 1024 * 1024,
+					},
+				);
 		let receiptText: string | null = null;
 		try {
 			if (existsSync(receiptPath)) receiptText = readFileSync(receiptPath, "utf8");
@@ -1544,6 +1651,7 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		emit("INVALID_ARGUMENTS", { reason: dirReason, receiptDir, evidenceRoot: SELECTIVE_ACT_EVIDENCE_ROOT });
 		return SELECTIVE_EXIT_INVALID_ARGUMENTS;
 	}
+	const evidenceRoot = evidenceRootForDirectory(repoRoot, receiptDir) ?? SELECTIVE_ACT_EVIDENCE_ROOT;
 	const selectedId = parsed.selected[0] as string;
 	const selectedEntry = plan.entries.find((e) => e.subjectId === selectedId) ?? null;
 
@@ -1606,7 +1714,7 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		registrations,
 		runner,
 		clock: io.clock ?? (() => new Date().toISOString()),
-		evidenceRoot: SELECTIVE_ACT_EVIDENCE_ROOT,
+		evidenceRoot,
 		receiptPathFor,
 		driftProbe,
 		postRunContextProbe,
