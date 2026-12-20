@@ -1,0 +1,15 @@
+{
+  "reader": "/tmp/brq04bc1/old/task-work-ledger.js",
+  "snapshotSchemaVersion": 3,
+  "outcome": "ACCEPTED",
+  "readbackItemCriterion": "<ABSENT>",
+  "readbackReceipt": {
+    "receiptId": "r-rel",
+    "source": "host_observation",
+    "verdict": "verified",
+    "criterion": "<ABSENT>",
+    "relativeResult": "<ABSENT>",
+    "relativeBinding": "<ABSENT>"
+  },
+  "modelItemCount": 2
+}

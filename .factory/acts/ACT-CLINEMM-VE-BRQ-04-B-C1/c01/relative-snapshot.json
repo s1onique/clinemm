@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 3,
+  "sessionId": "session-1",
+  "taskId": "task-1",
+  "revision": 4,
+  "status": {
+    "kind": "initialized"
+  },
+  "parent": {
+    "objective": "brq04b-c1 c01 discriminator",
+    "completionCondition": "condition for root"
+  },
+  "items": [
+    {
+      "itemId": "root",
+      "parentItemId": null,
+      "title": "brq04b-c1 c01 discriminator",
+      "state": "in_progress",
+      "dependencies": [],
+      "blockers": [],
+      "evidenceRefs": [],
+      "checkpoint": null,
+      "nextAction": null,
+      "verificationCondition": "condition for root",
+      "conditionId": "cond:condition for root",
+      "pendingRequestRevision": null,
+      "receipts": [],
+      "assuranceRequirement": "host_verification",
+      "criterion": "absolute",
+      "attestations": [],
+      "childItemIds": [],
+      "withdrawalReason": null,
+      "yieldCount": 0,
+      "chargedRoundIds": [],
+      "createdRevision": 1,
+      "updatedRevision": 1,
+      "expiryCount": 0,
+      "renewalCount": 0,
+      "renewalPending": false,
+      "qualificationApplicability": "applicable"
+    },
+    {
+      "itemId": "i1",
+      "parentItemId": null,
+      "title": "work i1",
+      "state": "verified",
+      "dependencies": [],
+      "blockers": [],
+      "evidenceRefs": [],
+      "checkpoint": null,
+      "nextAction": null,
+      "verificationCondition": "condition for i1",
+      "conditionId": "cond:condition for i1",
+      "pendingRequestRevision": null,
+      "receipts": [
+        {
+          "receiptId": "r-rel",
+          "itemId": "i1",
+          "source": "host_observation",
+          "verdict": "verified",
+          "revision": 4,
+          "conditionId": "cond:condition for i1",
+          "requestRevision": 3,
+          "criterion": "baseline_relative",
+          "relativeResult": "pass",
+          "relativeBinding": {
+            "taskId": "task-1",
+            "sessionId": "session-1",
+            "itemId": "i1",
+            "conditionId": "cond:condition for i1",
+            "requestRevision": 3,
+            "candidateIdentity": "candidate:sha256:aaaa",
+            "baselineIdentity": "baseline:sha256:bbbb",
+            "comparisonEpoch": 1,
+            "policyRevision": "policy:1",
+            "assuranceClass": "host_verification"
+          }
+        }
+      ],
+      "assuranceRequirement": "host_verification",
+      "criterion": "baseline_relative",
+      "attestations": [],
+      "childItemIds": [],
+      "withdrawalReason": null,
+      "yieldCount": 0,
+      "chargedRoundIds": [],
+      "createdRevision": 1,
+      "updatedRevision": 4,
+      "expiryCount": 0,
+      "renewalCount": 0,
+      "renewalPending": false,
+      "qualificationApplicability": "applicable"
+    }
+  ],
+  "activeItemId": null,
+  "quantum": {
+    "roundsUsed": 0,
+    "roundLimit": 8
+  },
+  "suspended": false,
+  "lastTransitionId": "session-1:4:consume_verification",
+  "terminalReason": null,
+  "completionPolicy": "host_verification_only",
+  "qualificationRequirement": "none",
+  "qualificationEvidence": null,
+  "qualificationAuthority": null,
+  "qualificationCoverage": true,
+  "itemAuthorityCoverage": true,
+  "allocationTracking": true,
+  "allocationHistoryComplete": true
+}

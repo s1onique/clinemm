@@ -1,0 +1,26 @@
+{
+  "reader": "/tmp/brq04bc1/new/task-work-ledger.js",
+  "snapshotSchemaVersion": 4,
+  "outcome": "ACCEPTED",
+  "readbackItemCriterion": "baseline_relative",
+  "readbackReceipt": {
+    "receiptId": "r-rel",
+    "source": "host_observation",
+    "verdict": "verified",
+    "criterion": "baseline_relative",
+    "relativeResult": "pass",
+    "relativeBinding": {
+      "taskId": "task-1",
+      "sessionId": "session-1",
+      "itemId": "i1",
+      "conditionId": "cond:condition for i1",
+      "requestRevision": 3,
+      "candidateIdentity": "candidate:sha256:aaaa",
+      "baselineIdentity": "baseline:sha256:bbbb",
+      "comparisonEpoch": 1,
+      "policyRevision": "policy:1",
+      "assuranceClass": "host_verification"
+    }
+  },
+  "modelItemCount": 2
+}

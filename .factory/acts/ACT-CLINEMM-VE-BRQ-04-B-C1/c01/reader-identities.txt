@@ -1,0 +1,3 @@
+3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c  /tmp/brq04bc1/old/task-work-ledger.js
+ad0c6a3217bda7b3ab79336cc0e5c6473c6c190a6f0ee5f73540deaa704d3231  /tmp/brq04bc1/new/task-work-ledger.js
+ad15e26d1c9b6271bb37ae1eb2f8d4f5a9b1d8e68a35e9c1dda68a7513a12497  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js

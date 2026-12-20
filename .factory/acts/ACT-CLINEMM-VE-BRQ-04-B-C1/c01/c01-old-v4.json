@@ -1,0 +1,7 @@
+{
+  "reader": "/tmp/brq04bc1/old/task-work-ledger.js",
+  "snapshotSchemaVersion": 4,
+  "outcome": "REFUSED",
+  "refused": "snapshot_schema_unsupported:4",
+  "modelItemCount": 0
+}
