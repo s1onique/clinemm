@@ -79,6 +79,15 @@ export interface ManifestBinding {
 	readonly uncommittedArtifacts: readonly string[];
 	readonly recordedToolsFixed: Readonly<Record<string, string>>;
 	readonly acceptance: ManifestAcceptance;
+	/**
+	 * ACT-CLINEMM-VTK-CQ-02-C1 (F2) — the manifest's own EVIDENCE-FILE-HASH
+	 * section is the integrity surface that binds the companion acceptance
+	 * evidence (terminal report + verification log) to the manifest. A manifest
+	 * alone is never a verdict: the accepted evidence bytes must equal their
+	 * manifest-recorded digests.
+	 */
+	readonly evidenceSectionHeader: string;
+	readonly evidenceSectionBase: string;
 }
 
 export interface NoneBinding {
@@ -123,6 +132,68 @@ export const GATE_RUNNER_PATHS = [
 	"tools/formal-verification/gate/kernels.ts",
 ] as const;
 export const GATE_PINNED_DAFNY_VERSION = "4.11.0";
+
+/**
+ * ACT-CLINEMM-VTK-CQ-02-C1 (F1) — the selected qualification environment and
+ * its load-bearing identity requirements, declared ONCE here from
+ * repository-pinned policy. These are DECLARED PINS, never observations: the
+ * status authority compares a receipt's OBSERVED effective identity against
+ * them, and a missing/unestablished required identity is INCOMPLETE (never
+ * NOT_APPLICABLE, never MATCHED).
+ *
+ * - Dafny: pinned by the gate itself (GATE_PINNED_DAFNY_VERSION, carried by the
+ *   pinned devShell `pkgs.dafny`); independently recorded by the accepted
+ *   VTK-10 verification log (`dafny --version` = 4.11.0).
+ * - Solver: the pinned devShell provides `pkgs.z3` from the flake.lock nixpkgs
+ *   rev 8c91a71d13451abc40eb9dae8910f972f979852f. The accepted VTK-10 manifest
+ *   records `solver_version 4.16.0` for that pinned shell, and the CQ-02
+ *   provider probe observed `Z3 version 4.16.0 - 64 bit`.
+ * - Node: the pinned devShell package is `pkgs.nodejs_22` -> major 22.
+ * - Lemmascript: pinned by the committed `package.json` dependency pin (read
+ *   from the evaluated snapshot, not duplicated here).
+ */
+export const GATE_PINNED_SOLVER_KIND = "z3";
+export const GATE_PINNED_SOLVER_VERSION = "4.16.0";
+export const GATE_PINNED_NODE_MAJOR = "22";
+
+/** Selected qualification environment descriptor (declared metadata only). */
+export const GATE_SELECTED_ENVIRONMENT_ID = `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`;
+
+/** Values a receipt may carry when an observation FAILED or was never made. */
+export const UNESTABLISHED_TOOL_VALUES: readonly string[] = [
+	"",
+	"unavailable",
+	"unrecorded",
+	"unresolved",
+	"unknown",
+	"none",
+	"n/a",
+];
+
+/**
+ * ACT-CLINEMM-VTK-CQ-02-C1 (F3) — the policy/roster sources whose identity MUST
+ * correspond to the evaluated snapshot before any CURRENT/STALE claim is made.
+ * A historical `--ref` whose roster/registration/policy sources differ from the
+ * code that enumerated them is declined (conservative refusal; no historical
+ * source is interpreted or executed).
+ */
+export const STATUS_POLICY_SOURCE_PATHS = [
+	"tools/formal-verification/status/freshness-status.ts",
+	"tools/formal-verification/status/registrations.ts",
+	"tools/formal-verification/gate/kernels.ts",
+] as const;
+
+/**
+ * ACT-CLINEMM-VTK-CQ-02-C1 (F5) — the repository-owned deterministic
+ * acceptance-receipt selection index. It is read from the EVALUATED SNAPSHOT
+ * (immutable at the evaluated commit) and never from a mutable filesystem
+ * scan. Selection binds exact subject, required scopes, receipt identity,
+ * input fingerprint and acceptance state; there is no timestamp, no
+ * lexicographic newest-file rule and no generic PASS-based selection.
+ */
+export const ACCEPTED_RECEIPT_INDEX_PATH =
+	"tools/formal-verification/status/accepted-receipts.index.json";
+export const ACCEPTED_RECEIPT_INDEX_SCHEMA = "cq02c1-accepted-receipts-index-v1";
 
 export const GATE_KERNEL_RECEIPT =
 	".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json";
@@ -445,6 +516,8 @@ function buildActLocalRegistrations(): Registration[] {
 				manifestExcludeSections: ["# Evidence file hashes (this directory, excluding MANIFEST.txt):"],
 				uncommittedArtifacts: [VTK10_UNCOMMITTED_ARTIFACT],
 				recordedToolsFixed: { dafny: "4.11.0", solver_version: "4.16.0" },
+				evidenceSectionHeader: "# Evidence file hashes (this directory, excluding MANIFEST.txt):",
+				evidenceSectionBase: VTK10_EVIDENCE_ROOT,
 				acceptance: {
 					reportPath: VTK10_TERMINAL_REPORT_PATH,
 					dispositionKey: "TERMINAL_DISPOSITION",

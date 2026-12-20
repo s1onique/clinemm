@@ -1,10 +1,32 @@
-# Qualification freshness status authority (ACT-CLINEMM-VTK-CQ-02)
+# Qualification freshness status authority (ACT-CLINEMM-VTK-CQ-02 / CQ-02-C1)
 
 DEVELOPMENT-ONLY, READ-ONLY. Deterministic qualification applicability/status
 computation over the incumbent roster (`gate/kernels.ts`), the committed
 acceptance receipts and evidence. It never awards a new assurance level, never
 executes a receipt-supplied command, never schedules or retries requalification
 and never activates CI or a default gate.
+
+CQ-02-C1 closes five integrity boundaries without adding a second framework:
+
+- **F1** toolchain/environment identity is observed per declared pin and per
+  observed execution (dafny, z3 solver kind+version vs `GATE_PINNED_SOLVER_VERSION`,
+  pinned environment rev, `flake.lock` whole-file digest, node major,
+  lemmascript pin). An unavailable, unrecorded or invalid value is `INCOMPLETE`,
+  never `NOT_APPLICABLE` by accident.
+- **F2** receipt acceptance is strict: exact subject/scope, schema/fingerprint
+  allow-list, duplicate/conflicting key rejection, malformed-digest rejection,
+  per-scope required results (BWA correspondence for v2), and manifest evidence
+  integrity binding of the acceptance report and verification log.
+- **F3** the registration/policy sources are compared to the evaluated snapshot;
+  a mismatch (e.g. a historical `--ref` evaluated with today's roster) DECLINES
+  any applicability claim (`REGISTRATION_POLICY_SNAPSHOT_MISMATCH`).
+- **F4** readiness is `REGISTERED` / `BLOCKED` / `UNKNOWN` over committed
+  prerequisites only; `executionReadiness` is always `NOT_ESTABLISHED` from a
+  read-only observation.
+- **F5** a new accepted qualification receipt is selected deterministically via
+  `status/accepted-receipts.index.json` bound to exact subject, scope, receipt
+  sha256, input-closure fingerprint and acceptance state. No timestamp/lexicographic
+  newest-file or generic PASS selection.
 
 ## Invocation
 
@@ -36,12 +58,17 @@ invocation remains a successful observation regardless of non-CURRENT subjects.
   A proven change (digest mismatch, missing/type-changed input, or a bound
   toolchain input/version/pin change) is `CHANGED` even if other inputs are
   unknown — it is never hidden by an unknown.
-- **requalification readiness** — `READY` / `BLOCKED` / `UNKNOWN`, judged by the
-  registered requalification entry and its committed prerequisites for the
-  *selected* qualification environment. The observer's PATH or unrelated Node
-  installation is informational only.
+- **requalification readiness** — `REGISTERED` / `BLOCKED` / `UNKNOWN`, judged by
+  the registered requalification entry and its committed prerequisites for the
+  *selected* qualification environment. This is a REGISTRATION-readiness
+  observation only: `executionReadiness` is always `NOT_ESTABLISHED` (F4; a
+  read-only check cannot establish that the pinned environment resolves or
+  executes). The observer's PATH or unrelated Node installation is informational
+  only.
 - **overall applicability** — `CURRENT` / `STALE` / `UNKNOWN` / `NOT_QUALIFIED`
-  with `policyVersion` (`cq02-status-policy-v1`), scope and typed reasons.
+  with `policyVersion` (`cq02c1-status-policy-v1`), scope and typed reasons.
+  When the registration/policy snapshot correspondence is not established the
+  claim is declined to `UNKNOWN` (F3).
 - **action** — `REUSE`, `REGISTERED_REQUALIFICATION_CANDIDATE`,
   `ACQUIRE_EVIDENCE`, `RECON_OR_CONTRACT_REVIEW`, `REPORT_ONLY`. Never executed.
 

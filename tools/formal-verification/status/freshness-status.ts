@@ -35,14 +35,23 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
+	ACCEPTED_RECEIPT_INDEX_PATH,
+	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	buildRegistrations,
 	CQ01_CENSUS_PATH,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_KERNEL_RECEIPT,
 	GATE_LOCKFILE_PATH,
 	GATE_PACKAGE_JSON_PATH,
+	GATE_PINNED_NODE_MAJOR,
+	GATE_PINNED_SOLVER_KIND,
+	GATE_PINNED_SOLVER_VERSION,
+	STATUS_POLICY_SOURCE_PATHS,
+	UNESTABLISHED_TOOL_VALUES,
 	type GateKernelBinding,
 	type GateTargetBinding,
 	type HistoricalDisposition,
@@ -51,11 +60,18 @@ import {
 	type SubjectKind,
 } from "./registrations.ts";
 
-export const CQ02_STATUS_SCHEMA = "cq02-freshness-status-v1";
-export const CQ02_STATUS_POLICY_VERSION = "cq02-status-policy-v1";
+export const CQ02_STATUS_SCHEMA = "cq02c1-freshness-status-v2";
+export const CQ02_STATUS_POLICY_VERSION = "cq02c1-status-policy-v1";
 
 export type FreshnessStatus = "MATCHED" | "CHANGED" | "INCOMPLETE";
-export type ReadinessStatus = "READY" | "BLOCKED" | "UNKNOWN";
+/**
+ * ACT-CLINEMM-VTK-CQ-02-C1 (F4). `REGISTERED` means the registered
+ * requalification entry and its committed prerequisite files are present in the
+ * evaluated snapshot. It is REGISTRATION readiness only: a read-only check can
+ * never establish that the selected qualification environment resolves or
+ * executes (`executionReadiness` is always NOT_ESTABLISHED here).
+ */
+export type ReadinessStatus = "REGISTERED" | "BLOCKED" | "UNKNOWN";
 export type ApplicabilityStatus = "CURRENT" | "STALE" | "UNKNOWN" | "NOT_QUALIFIED";
 export type BindingCompleteness = "COMPLETE_WHOLE_FILE" | "LEGACY_PARTIAL" | "NONE";
 export type ToolchainIdentityStatus = "MATCHED" | "CHANGED" | "INCOMPLETE";
@@ -357,6 +373,148 @@ function num(v: unknown): number | null {
 	return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-02-C1 (F1). An OBSERVED tool identity is only an identity
+ * when the value is a real observed value — not a placeholder the producer
+ * writes when the observation itself failed (`unavailable`, `unrecorded`,
+ * `unresolved`). A placeholder never establishes completeness.
+ */
+const UNESTABLISHED_VALUES = new Set(UNESTABLISHED_TOOL_VALUES.map((v) => v.toLowerCase()));
+export function establishedToolValue(v: unknown): string | null {
+	if (typeof v !== "string") return null;
+	const t = v.trim();
+	if (t.length === 0) return null;
+	if (UNESTABLISHED_VALUES.has(t.toLowerCase())) return null;
+	return t;
+}
+
+/** Extract an exact semantic version (`4.16.0`) from an observed solver banner. */
+export function normalizeSolverVersion(raw: unknown): string | null {
+	const t = establishedToolValue(raw);
+	if (t === null) return null;
+	const m = /(\d+\.\d+\.\d+)/.exec(t);
+	return m !== null ? (m[1] as string) : null;
+}
+
+/** Extract the major version from an observed node/npm-style version string. */
+export function versionMajor(raw: unknown): string | null {
+	const t = establishedToolValue(raw);
+	if (t === null) return null;
+	const m = /(\d+)\./.exec(t.replace(/^v/i, ""));
+	return m !== null ? (m[1] as string) : null;
+}
+
+const SHA256_RE = /^[0-9a-f]{64}$/;
+export function isWholeFileSha256(v: unknown): boolean {
+	return typeof v === "string" && SHA256_RE.test(v);
+}
+
+/** Receipt schema generations this authority understands (strict allow-list). */
+export const SUPPORTED_RECEIPT_SCHEMAS: readonly string[] = ["vtk-gate-receipt-v2"];
+export const SUPPORTED_FINGERPRINT_ALGORITHMS: readonly string[] = ["sha256-whole-file-v1"];
+
+/**
+ * Exact subject-token correspondence (F2): the receipt's `act_id` is a
+ * `+`-joined set of ACT ids. A coarse substring match is NOT subject binding —
+ * the required subject marker must be an EXACT element of that set.
+ */
+export function actIdTokens(actId: unknown): string[] {
+	const v = establishedToolValue(actId);
+	if (v === null) return [];
+	return v
+		.split("+")
+		.map((t) => t.trim())
+		.filter((t) => t.length > 0);
+}
+
+function recordDigest(
+	map: Record<string, string>,
+	path: string,
+	raw: unknown,
+	reasons: TypedReason[],
+): void {
+	if (raw === undefined || raw === null) return;
+	if (!isWholeFileSha256(raw)) {
+		reasons.push({ code: "RECEIPT_INPUT_DIGEST_MALFORMED", detail: `${path}=${String(raw)}` });
+		return;
+	}
+	map[path] = raw as string;
+}
+
+/**
+ * Validate the EXACT required results of one qualification scope for ONE kernel
+ * overlay (F2). `generation` is the receipt schema generation: a legacy receipt
+ * carries the results its own contract required; a v2 receipt additionally
+ * carries the BWA correspondence the incumbent contract requires.
+ */
+function validateKernelScopeResults(
+	entry: Json,
+	binding: GateKernelBinding,
+	scope: string,
+	generation: "LEGACY" | "V2",
+	reasons: TypedReason[],
+): void {
+	if (scope === "EXECUTABLE_QUALIFICATION") {
+		const ex = asObj(entry.executables);
+		if (ex === null) {
+			reasons.push({ code: "EXECUTABLE_RESULTS_MISSING", detail: scope });
+			return;
+		}
+		const requiredKeys = [
+			`differential:${binding.overlayId}`,
+			"domain_rejections",
+			"conservation",
+			"normalization_campaign",
+			"correspondence",
+			...(generation === "V2" ? ["bwa_correspondence"] : []),
+		];
+		for (const key of requiredKeys) {
+			const v = ex[key];
+			if (v === undefined || v === null) {
+				reasons.push({ code: "EXECUTABLE_REQUIRED_RESULT_MISSING", detail: key });
+				continue;
+			}
+			const obj = asObj(v);
+			if (obj !== null && obj.skipped === true) {
+				reasons.push({ code: "EXECUTABLE_REQUIRED_RESULT_SKIPPED", detail: key });
+			}
+			if (obj !== null && obj.qualified === false) {
+				reasons.push({ code: "EXECUTABLE_REQUIRED_RESULT_NOT_QUALIFIED", detail: key });
+			}
+		}
+		const conservation = ex["conservation"];
+		if (typeof conservation === "string" && !conservation.includes("mismatches=0")) {
+			reasons.push({ code: "EXECUTABLE_CONSERVATION_MISMATCH", detail: conservation.slice(0, 80) });
+		}
+		const normalization = ex["normalization_campaign"];
+		if (typeof normalization === "string" && !normalization.includes("not_rejected=0")) {
+			reasons.push({ code: "EXECUTABLE_NORMALIZATION_NOT_SETTLED", detail: normalization.slice(0, 80) });
+		}
+		const domain = ex["domain_rejections"];
+		if (typeof domain === "number" && !(domain > 0)) {
+			reasons.push({ code: "EXECUTABLE_DOMAIN_REJECTIONS_EMPTY", detail: String(domain) });
+		}
+		return;
+	}
+	if (scope === "FINAL_COMPOSED_QUALIFICATION") {
+		// A composed claim is only accepted when composition ACTUALLY settled.
+		const ex = asObj(entry.executables);
+		if (ex === null) {
+			reasons.push({ code: "COMPOSED_RESULTS_MISSING", detail: scope });
+			return;
+		}
+		const composition = asObj(ex["composition"]);
+		if (composition === null) {
+			reasons.push({ code: "COMPOSITION_RESULT_MISSING", detail: scope });
+		} else if (composition.skipped === true || composition.qualified === false) {
+			reasons.push({
+				code: "COMPOSITION_NOT_QUALIFIED",
+				detail: String(composition.reason ?? "skipped"),
+			});
+		}
+	}
+}
+
 export function parseGateKernelReceipt(text: string, binding: GateKernelBinding): ParsedBaseline {
 	let json: unknown;
 	try {
@@ -368,10 +526,20 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 	if (!Array.isArray(entries)) return failedBaseline("RECEIPT_PARSE_ERROR", "no-entry-array");
 	const reasons: TypedReason[] = [];
 	const byScope = new Map<string, Json>();
+	const scopeCounts = new Map<string, number>();
 	for (const raw of entries) {
 		const e = asObj(raw);
-		const scope = e !== null ? str(e.scope) : null;
-		if (e !== null && scope !== null) byScope.set(scope, e);
+		const scope = e !== null ? establishedToolValue(e.scope) : null;
+		if (e === null || scope === null) {
+			reasons.push({ code: "RECEIPT_ENTRY_MALFORMED", detail: "entry without a scope" });
+			continue;
+		}
+		scopeCounts.set(scope, (scopeCounts.get(scope) ?? 0) + 1);
+		byScope.set(scope, e);
+	}
+	for (const [scope, n] of [...scopeCounts.entries()].sort()) {
+		// Ambiguous duplicated scope identity is rejected, never silently resolved.
+		if (n > 1) reasons.push({ code: "RECEIPT_DUPLICATE_SCOPE", detail: `${scope}x${n}` });
 	}
 	for (const scope of binding.requiredScopes) {
 		const e = byScope.get(scope);
@@ -382,9 +550,27 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 		if (str(e.verdict) !== "PASS") {
 			reasons.push({ code: "RECEIPT_VERDICT_NOT_PASS", detail: `${scope}=${String(e.verdict)}` });
 		}
-		const actId = str(e.act_id);
-		if (actId === null || !actId.includes(binding.receiptSubjectMarker)) {
-			reasons.push({ code: "RECEIPT_SUBJECT_MARKER_MISMATCH", detail: scope });
+		const actId = establishedToolValue(e.act_id);
+		if (actId === null || !actIdTokens(actId).includes(binding.receiptSubjectMarker)) {
+			reasons.push({
+				code: "RECEIPT_SUBJECT_MARKER_MISMATCH",
+				detail: `${scope}:${actId ?? "missing"}`,
+			});
+		}
+		if (e.schema_version !== undefined) {
+			const schema = e.schema_version;
+			if (typeof schema !== "string" || !SUPPORTED_RECEIPT_SCHEMAS.includes(schema)) {
+				reasons.push({ code: "RECEIPT_SCHEMA_UNSUPPORTED", detail: `${scope}:${String(schema)}` });
+			}
+		}
+		if (e.fingerprint_algorithm !== undefined) {
+			const alg = e.fingerprint_algorithm;
+			if (typeof alg !== "string" || !SUPPORTED_FINGERPRINT_ALGORITHMS.includes(alg)) {
+				reasons.push({
+					code: "RECEIPT_FINGERPRINT_ALGORITHM_UNSUPPORTED",
+					detail: `${scope}:${String(alg)}`,
+				});
+			}
 		}
 	}
 	const recordedInputs: Record<string, string> = {};
@@ -421,31 +607,49 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 			const runners = asObj(primary.runner_identities);
 			const declClosure = asObj(primary.declaration_closure_identities);
 			for (const req of binding.requiredInputs) {
-				let sha: string | null = null;
-				if (req.role === "overlay") sha = str(kernel.overlay_sha256);
-				else if (req.role === "frozen-contract") sha = str(kernel.frozen_contract_sha256);
+				let raw: unknown = null;
+				if (req.role === "overlay") raw = kernel.overlay_sha256;
+				else if (req.role === "frozen-contract") raw = kernel.frozen_contract_sha256;
 				else if (req.role === "production-source" || req.role === "declaration-source") {
-					sha = str(ps?.[req.path]) ?? str(declClosure?.[req.path]);
-				} else if (req.role === "lockfile") sha = str(primary.lockfile_sha256);
-				else if (req.role === "runner") sha = str(runners?.[req.path]);
-				if (sha !== null) recordedInputs[req.path] = sha;
+					raw = ps?.[req.path] ?? declClosure?.[req.path] ?? null;
+				} else if (req.role === "lockfile") raw = primary.lockfile_sha256;
+				else if (req.role === "runner") raw = runners?.[req.path] ?? null;
+				recordDigest(recordedInputs, req.path, raw, reasons);
 			}
 		}
 		const eff = asObj(primary.effective_tool_identities);
 		const solver = asObj(eff?.solver);
 		const env = asObj(eff?.environment);
 		for (const key of ["dafny", "node", "bun", "lemmascript"] as const) {
-			const v = str(primary[key]);
+			const v = establishedToolValue(primary[key]);
 			if (v !== null) recordedTools[key] = v;
 		}
-		const z3Path = str(primary.z3_path);
+		const solverKind = establishedToolValue(solver?.kind);
+		if (solverKind !== null) recordedTools.solver_kind = solverKind;
+		const z3Path = establishedToolValue(primary.z3_path);
 		if (z3Path !== null) recordedTools.z3_path = z3Path;
-		const z3Version = str(eff?.z3_version) ?? str(solver?.version) ?? str(primary.z3_version);
-		if (z3Version !== null) recordedTools.z3_version = z3Version;
-		const pinnedRev = str(env?.nixpkgs_rev) ?? str(primary.pinned_nixpkgs_rev);
+		const solverRaw = [solver?.version, eff?.z3_version, primary.z3_version].find(
+			(v) => normalizeSolverVersion(v) !== null,
+		);
+		const solverVersion = normalizeSolverVersion(solverRaw);
+		if (solverVersion !== null) recordedTools.solver_version = solverVersion;
+		const pinnedRev =
+			establishedToolValue(env?.nixpkgs_rev) ?? establishedToolValue(primary.pinned_nixpkgs_rev);
 		if (pinnedRev !== null) recordedPinnedEnv.nixpkgs_rev = pinnedRev;
-		const flakeSha = str(env?.flake_lock_sha256);
-		if (flakeSha !== null) recordedPinnedEnv.flake_lock_sha256 = flakeSha;
+		const flakeSha = establishedToolValue(env?.flake_lock_sha256);
+		if (flakeSha !== null && isWholeFileSha256(flakeSha)) recordedPinnedEnv.flake_lock_sha256 = flakeSha;
+	}
+	for (const scope of binding.requiredScopes) {
+		if (scope === binding.primaryScope) continue;
+		const e = byScope.get(scope);
+		if (e === undefined) continue;
+		validateKernelScopeResults(
+			e,
+			binding,
+			scope,
+			recordedSchemaVersion === "vtk-gate-receipt-v2" ? "V2" : "LEGACY",
+			reasons,
+		);
 	}
 	return {
 		parseError: null,
@@ -455,26 +659,55 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 		recordedTools,
 		recordedPinnedEnv,
 		recordedSchemaVersion,
-		recordedToolPath: str(recordedTools.z3_path),
+		recordedToolPath: recordedTools.z3_path ?? null,
 	};
 }
 
 export function parseGateTargetReceipt(text: string, binding: GateTargetBinding): ParsedBaseline {
 	const kv: Record<string, string> = {};
 	const recordedInputs: Record<string, string> = {};
+	const reasons: TypedReason[] = [];
+	const seenKeys = new Map<string, string>();
+	const seenBindings = new Map<string, string>();
 	for (const raw of text.split(/\r?\n/)) {
 		const line = raw.trim();
 		if (line.length === 0) continue;
 		if (line.startsWith(binding.bindPrefix)) {
 			const rest = line.slice(binding.bindPrefix.length).trim();
 			const eq = rest.lastIndexOf("=");
-			if (eq > 0) recordedInputs[rest.slice(0, eq).trim()] = rest.slice(eq + 1).trim();
+			if (eq > 0) {
+				const key = rest.slice(0, eq).trim();
+				const value = rest.slice(eq + 1).trim();
+				if (seenBindings.has(key)) {
+					// Ambiguous duplicated or conflicting binding identity is rejected.
+					const prev = seenBindings.get(key) as string;
+					reasons.push({
+						code: prev === value ? "RECEIPT_DUPLICATE_BINDING" : "RECEIPT_CONFLICTING_BINDING",
+						detail: key,
+					});
+					if (prev !== value) continue;
+				}
+				seenBindings.set(key, value);
+				recordDigest(recordedInputs, key, value, reasons);
+			}
 			continue;
 		}
 		const eq = line.indexOf("=");
-		if (eq > 0) kv[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
+		if (eq > 0) {
+			const key = line.slice(0, eq).trim();
+			const value = line.slice(eq + 1).trim();
+			if (seenKeys.has(key)) {
+				const prev = seenKeys.get(key) as string;
+				reasons.push({
+					code: prev === value ? "RECEIPT_DUPLICATE_KEY" : "RECEIPT_CONFLICTING_KEY",
+					detail: key,
+				});
+				if (prev !== value) continue;
+			}
+			seenKeys.set(key, value);
+			kv[key] = value;
+		}
 	}
-	const reasons: TypedReason[] = [];
 	const passVal = kv[binding.passKey];
 	if (passVal !== "PASS") {
 		reasons.push({ code: "RECEIPT_VERDICT_NOT_PASS", detail: `${binding.passKey}=${passVal ?? "missing"}` });
@@ -517,19 +750,28 @@ export function parseGateTargetReceipt(text: string, binding: GateTargetBinding)
 
 /**
  * A SHA-256 manifest is an integrity/binding surface, NOT a proof verdict. This
- * parser only extracts recorded input digests; acceptance is bound separately to
- * the terminal disposition + verification log of the accepted qualification.
+ * parser extracts recorded input digests AND binds the companion acceptance
+ * evidence (terminal report + verification log) to the manifest's own
+ * EVIDENCE-FILE-HASHES section, so the accepted qualification evidence and the
+ * manifest cannot drift apart silently.
  */
+export interface ManifestEvidenceIntegrity {
+	readonly reportSha256: string | null;
+	readonly verificationLogSha256: string | null;
+}
+
 export function parseManifestReceipt(
 	manifestText: string,
 	reportText: string | null,
 	verificationText: string | null,
 	binding: ManifestBinding,
+	evidenceIntegrity: ManifestEvidenceIntegrity = { reportSha256: null, verificationLogSha256: null },
 ): ParsedBaseline {
 	const reasons: TypedReason[] = [];
 	const recordedInputs: Record<string, string> = {};
 	const bases = binding.manifestSectionBases;
 	const exclude = new Set(binding.manifestExcludeSections);
+	const evidenceHashes: Record<string, string> = {};
 	let currentSection: string | null = null;
 	for (const raw of manifestText.split(/\r?\n/)) {
 		const line = raw.trimEnd();
@@ -537,14 +779,67 @@ export function parseManifestReceipt(
 			currentSection = line;
 			continue;
 		}
-		if (currentSection === null || exclude.has(currentSection)) continue;
-		if (!(currentSection in bases)) continue;
+		if (currentSection === null) continue;
 		const m = /^([0-9a-f]{64})\s+(.+)$/.exec(line.trim());
 		if (m === null) continue;
+		const sha = m[1] as string;
 		const rel = m[2].trim();
+		if (currentSection === binding.evidenceSectionHeader) {
+			const normalized = rel.replace(/^\.\//, "");
+			const full = `${binding.evidenceSectionBase}/${normalized}`;
+			if (full in evidenceHashes && evidenceHashes[full] !== sha) {
+				reasons.push({ code: "MANIFEST_CONFLICTING_EVIDENCE_HASH", detail: full });
+				continue;
+			}
+			evidenceHashes[full] = sha;
+			continue;
+		}
+		if (exclude.has(currentSection)) continue;
+		if (!(currentSection in bases)) continue;
 		const base = bases[currentSection];
 		const fullPath = base.length > 0 ? `${base}/${rel}` : rel;
-		recordedInputs[fullPath] = m[1];
+		if (fullPath in recordedInputs && recordedInputs[fullPath] !== sha) {
+			reasons.push({ code: "MANIFEST_CONFLICTING_INPUT_HASH", detail: fullPath });
+			continue;
+		}
+		recordedInputs[fullPath] = sha;
+	}
+
+	// F2: the companion acceptance evidence must be integrity-bound by the manifest.
+	const bindEvidence = (
+		path: string,
+		observedSha256: string | null,
+		missingCode: string,
+		absentBoundCode: string,
+	): void => {
+		const recorded = evidenceHashes[path];
+		if (recorded === undefined) {
+			reasons.push({ code: "ACCEPTANCE_EVIDENCE_NOT_MANIFEST_BOUND", detail: `${path}:${absentBoundCode}` });
+			return;
+		}
+		if (observedSha256 === null) {
+			reasons.push({ code: missingCode, detail: path });
+			return;
+		}
+		if (observedSha256 !== recorded) {
+			reasons.push({ code: "ACCEPTANCE_EVIDENCE_INTEGRITY_MISMATCH", detail: path });
+		}
+	};
+	if (reportText !== null) {
+		bindEvidence(
+			binding.acceptance.reportPath,
+			evidenceIntegrity.reportSha256,
+			"ACCEPTANCE_REPORT_NOT_IN_SNAPSHOT",
+			"report",
+		);
+	}
+	if (verificationText !== null) {
+		bindEvidence(
+			binding.acceptance.verificationLogPath,
+			evidenceIntegrity.verificationLogSha256,
+			"VERIFICATION_LOG_NOT_IN_SNAPSHOT",
+			"verification-log",
+		);
 	}
 
 	// Bind the integrity surface to the accepted qualification verdict.
@@ -630,8 +925,11 @@ export interface ArtifactObservation {
 export interface BaselineObservation {
 	readonly valid: boolean;
 	readonly receiptPath: string | null;
+	/** Receipt actually selected as the applicability basis by the acceptance index. */
+	readonly selectedReceiptPath: string | null;
 	readonly receiptIdentity: string | null;
 	readonly recordedSchemaVersion: string | null;
+	readonly selection: ReceiptSelection;
 	readonly reasons: readonly TypedReason[];
 }
 
@@ -651,6 +949,10 @@ export interface SourceFreshnessObservation {
 
 export interface ReadinessObservation {
 	readonly status: ReadinessStatus;
+	/** What this read-only observation is allowed to establish. */
+	readonly basis: "COMMITTED_REGISTRATION_PREREQUISITES";
+	/** Never CONFIRMED by a read-only observation (F4). */
+	readonly executionReadiness: "NOT_ESTABLISHED" | "UNKNOWN";
 	readonly selectedEnvironment: string | null;
 	readonly registeredEntry: string | null;
 	readonly missingPrerequisites: readonly string[];
@@ -714,6 +1016,7 @@ export interface StatusReport {
 	readonly policyVersion: string;
 	readonly evaluatedCommit: string | null;
 	readonly evaluatedTree: string | null;
+	readonly registrationPolicy: RegistrationPolicyCorrespondence;
 	readonly summary: StatusSummary;
 	readonly baselineReconciliation: BaselineReconciliation | null;
 	readonly subjects: readonly SubjectObservation[];
@@ -748,6 +1051,148 @@ function readPackageLemmascriptPin(snapshot: Snapshot): string | null {
 	}
 }
 
+/**
+ * F5 — explicit acceptance of a NEW qualification receipt.
+ *
+ * The index is repository-owned committed data read from the EVALUATED
+ * SNAPSHOT. Selection binds exact subject, exact declared scope, exact required
+ * scopes, exact receipt identity (whole-file sha256), exact input-closure
+ * fingerprint and the acceptance state. There is no timestamp ordering, no
+ * lexicographic newest-file rule and no generic PASS-based selection.
+ */
+export interface AcceptedReceiptEntry {
+	readonly acceptanceId: string;
+	readonly subjectId: string;
+	readonly qualificationScope: string;
+	readonly requestedScope: string;
+	readonly receiptPath: string;
+	readonly receiptSha256: string;
+	readonly requiredScopes: readonly string[];
+	readonly inputFingerprint: string;
+	readonly acceptanceState: "ACCEPTED" | "REJECTED" | "INCOMPLETE";
+	readonly acceptedByAct: string;
+	readonly qualifiedSubjectCommit: string;
+	readonly qualifiedSubjectTree: string;
+}
+
+export interface AcceptedReceiptIndex {
+	readonly present: boolean;
+	readonly schema: string | null;
+	readonly entries: readonly AcceptedReceiptEntry[];
+	readonly reasons: readonly TypedReason[];
+}
+
+/** Exact input-closure fingerprint: sorted `path:sha256` lines over required inputs. */
+export function inputClosureFingerprint(
+	recordedInputs: Readonly<Record<string, string>>,
+	paths: readonly string[],
+): string | null {
+	const lines: string[] = [];
+	for (const p of [...paths].sort()) {
+		const sha = recordedInputs[p];
+		if (sha === undefined) return null;
+		lines.push(`${p}:${sha}`);
+	}
+	return sha256Hex(lines.join("\n"));
+}
+
+export function loadAcceptedReceiptIndex(snapshot: Snapshot): AcceptedReceiptIndex {
+	const text = snapshot.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	if (text === null) return { present: false, schema: null, entries: [], reasons: [] };
+	const reasons: TypedReason[] = [];
+	let json: unknown;
+	try {
+		json = JSON.parse(text);
+	} catch {
+		return {
+			present: true,
+			schema: null,
+			entries: [],
+			reasons: [{ code: "ACCEPTED_RECEIPT_INDEX_MALFORMED", detail: ACCEPTED_RECEIPT_INDEX_PATH }],
+		};
+	}
+	const obj = asObj(json);
+	const schema = obj !== null ? str(obj.schema) : null;
+	if (schema !== ACCEPTED_RECEIPT_INDEX_SCHEMA) {
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_INDEX_SCHEMA_UNSUPPORTED",
+			detail: String(schema),
+		});
+		return { present: true, schema, entries: [], reasons };
+	}
+	const rawEntries = obj?.entries;
+	if (!Array.isArray(rawEntries)) {
+		reasons.push({ code: "ACCEPTED_RECEIPT_INDEX_MALFORMED", detail: "entries-not-array" });
+		return { present: true, schema, entries: [], reasons };
+	}
+	const entries: AcceptedReceiptEntry[] = [];
+	for (const raw of rawEntries) {
+		const e = asObj(raw);
+		if (e === null) {
+			reasons.push({ code: "ACCEPTED_RECEIPT_ENTRY_MALFORMED", detail: "non-object" });
+			continue;
+		}
+		const acceptanceId = establishedToolValue(e.acceptanceId);
+		const subjectId = establishedToolValue(e.subjectId);
+		const qualificationScope = establishedToolValue(e.qualificationScope);
+		const requestedScope = establishedToolValue(e.requestedScope);
+		const receiptPath = establishedToolValue(e.receiptPath);
+		const acceptedByAct = establishedToolValue(e.acceptedByAct);
+		const qualifiedSubjectCommit = establishedToolValue(e.qualifiedSubjectCommit);
+		const qualifiedSubjectTree = establishedToolValue(e.qualifiedSubjectTree);
+		const requiredScopes = Array.isArray(e.requiredScopes)
+			? e.requiredScopes.filter((s): s is string => typeof s === "string" && s.length > 0)
+			: [];
+		const stateRaw = str(e.acceptanceState);
+		if (
+			acceptanceId === null ||
+			subjectId === null ||
+			qualificationScope === null ||
+			requestedScope === null ||
+			receiptPath === null ||
+			acceptedByAct === null ||
+			qualifiedSubjectCommit === null ||
+			qualifiedSubjectTree === null ||
+			!isWholeFileSha256(e.receiptSha256) ||
+			!isWholeFileSha256(e.inputFingerprint) ||
+			requiredScopes.length === 0 ||
+			(stateRaw !== "ACCEPTED" && stateRaw !== "REJECTED" && stateRaw !== "INCOMPLETE")
+		) {
+			reasons.push({
+				code: "ACCEPTED_RECEIPT_ENTRY_MALFORMED",
+				detail: acceptanceId ?? "unknown-entry",
+			});
+			continue;
+		}
+		entries.push({
+			acceptanceId,
+			subjectId,
+			qualificationScope,
+			requestedScope,
+			receiptPath,
+			receiptSha256: e.receiptSha256 as string,
+			requiredScopes,
+			inputFingerprint: e.inputFingerprint as string,
+			acceptanceState: stateRaw,
+			acceptedByAct,
+			qualifiedSubjectCommit,
+			qualifiedSubjectTree,
+		});
+	}
+	return { present: true, schema, entries, reasons };
+}
+
+export interface ReceiptSelection {
+	/** Where the applicability basis came from. */
+	readonly source: "HISTORICAL_REGISTERED_BINDING" | "ACCEPTED_INDEX_ENTRY" | "REFUSED";
+	/** Selection outcome for this subject (deterministic, read-only). */
+	readonly acceptanceId: string | null;
+	readonly receiptPath: string | null;
+	readonly requiredScopes: readonly string[] | null;
+	readonly inputFingerprint: string | null;
+	readonly reasons: readonly TypedReason[];
+}
+
 interface BindingParseResult {
 	readonly parsed: ParsedBaseline;
 	readonly receiptIdentity: string | null;
@@ -766,7 +1211,101 @@ function emptyBaseline(reason: TypedReason): ParsedBaseline {
 	};
 }
 
-function parseBindingReceipt(snapshot: Snapshot, reg: Registration): BindingParseResult {
+const HISTORICAL_SELECTION = (reg: Registration): ReceiptSelection => {
+	const b = reg.binding;
+	const scopes = b !== null && b.kind === "gate-canonical-receipt-json" ? b.requiredScopes : null;
+	return {
+		source: "HISTORICAL_REGISTERED_BINDING",
+		acceptanceId: null,
+		receiptPath: b !== null && b.kind !== "none" ? b.receiptPath : null,
+		requiredScopes: scopes,
+		inputFingerprint: null,
+		reasons: [],
+	};
+};
+
+/**
+ * F5 — deterministic, read-only accepted-receipt selection for ONE subject.
+ * A successor entry that is absent, rejected, ambiguous, identity-mismatched or
+ * not declared by the registration is REFUSED: it never produces a new CURRENT
+ * claim, and the refusal reason is conserved.
+ */
+function selectAcceptedReceipt(
+	snapshot: Snapshot,
+	reg: Registration,
+	index: AcceptedReceiptIndex,
+): ReceiptSelection {
+	if (!index.present) return HISTORICAL_SELECTION(reg);
+	const refuse = (reasons: TypedReason[]): ReceiptSelection => ({
+		source: "REFUSED",
+		acceptanceId: null,
+		receiptPath: null,
+		requiredScopes: null,
+		inputFingerprint: null,
+		reasons,
+	});
+	if (index.reasons.length > 0) return refuse([...index.reasons]);
+	const candidates = index.entries.filter((e) => e.subjectId === reg.subjectId);
+	if (candidates.length === 0) return HISTORICAL_SELECTION(reg);
+	const binding = reg.binding;
+	if (binding === null || binding.kind !== "gate-canonical-receipt-json") {
+		return refuse([{ code: "ACCEPTED_RECEIPT_SUBJECT_NOT_BINDABLE", detail: reg.subjectId }]);
+	}
+	const accepted = candidates.filter((e) => e.acceptanceState === "ACCEPTED");
+	const notAccepted = candidates.filter((e) => e.acceptanceState !== "ACCEPTED");
+	if (notAccepted.length > 0) {
+		return refuse(
+			notAccepted.map((e) => ({
+				code: "ACCEPTED_RECEIPT_NOT_ACCEPTED",
+				detail: `${e.acceptanceId}:${e.acceptanceState}`,
+			})),
+		);
+	}
+	if (accepted.length > 1) {
+		return refuse([
+			{
+				code: "AMBIGUOUS_ACCEPTED_RECEIPT_SELECTION",
+				detail: accepted
+					.map((e) => e.acceptanceId)
+					.sort()
+					.join(","),
+			},
+		]);
+	}
+	const entry = accepted[0] as AcceptedReceiptEntry;
+	const reasons: TypedReason[] = [];
+	if (entry.qualificationScope !== reg.declaredScope) {
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_SCOPE_NOT_DECLARED",
+			detail: `${entry.qualificationScope}!=${String(reg.declaredScope)}`,
+		});
+	}
+	const undeclared = entry.requiredScopes.filter((s) => !binding.requiredScopes.includes(s));
+	if (undeclared.length > 0) {
+		reasons.push({ code: "ACCEPTED_RECEIPT_REQUIRED_SCOPE_NOT_DECLARED", detail: undeclared.join(",") });
+	}
+	const blob = snapshot.read(entry.receiptPath);
+	if (blob.objectType !== "blob" || blob.sha256 === null) {
+		reasons.push({ code: "ACCEPTED_RECEIPT_MISSING", detail: entry.receiptPath });
+	} else if (blob.sha256 !== entry.receiptSha256) {
+		reasons.push({ code: "ACCEPTED_RECEIPT_IDENTITY_MISMATCH", detail: entry.receiptPath });
+	}
+	if (reasons.length > 0) return refuse(reasons);
+	return {
+		source: "ACCEPTED_INDEX_ENTRY",
+		acceptanceId: entry.acceptanceId,
+		receiptPath: entry.receiptPath,
+		requiredScopes: entry.requiredScopes,
+		inputFingerprint: entry.inputFingerprint,
+		reasons: [],
+	};
+}
+
+function parseBindingReceipt(
+	snapshot: Snapshot,
+	reg: Registration,
+	selection: ReceiptSelection,
+): BindingParseResult {
 	const binding = reg.binding;
 	if (binding === null || binding.kind === "none") {
 		return {
@@ -774,30 +1313,44 @@ function parseBindingReceipt(snapshot: Snapshot, reg: Registration): BindingPars
 			receiptIdentity: null,
 		};
 	}
-	if (binding.kind === "gate-canonical-receipt-json" || binding.kind === "gate-target-receipt-text") {
-		const entry = snapshot.read(binding.receiptPath);
+	const selected = selection.source === "ACCEPTED_INDEX_ENTRY" && selection.receiptPath !== null;
+	const effective =
+		selected && binding.kind === "gate-canonical-receipt-json"
+			? {
+					...binding,
+					receiptPath: selection.receiptPath as string,
+					requiredScopes: selection.requiredScopes ?? binding.requiredScopes,
+				}
+			: binding;
+	if (effective.kind === "gate-canonical-receipt-json" || effective.kind === "gate-target-receipt-text") {
+		const entry = snapshot.read(effective.receiptPath);
 		const receiptIdentity = entry.objectType === "blob" ? entry.sha256 : null;
-		const text = snapshot.readText(binding.receiptPath);
+		const text = snapshot.readText(effective.receiptPath);
 		if (text === null) {
-			return { parsed: failedBaseline("RECEIPT_MISSING", binding.receiptPath), receiptIdentity };
+			return { parsed: failedBaseline("RECEIPT_MISSING", effective.receiptPath), receiptIdentity };
 		}
 		const parsed =
-			binding.kind === "gate-canonical-receipt-json"
-				? parseGateKernelReceipt(text, binding)
-				: parseGateTargetReceipt(text, binding);
+			effective.kind === "gate-canonical-receipt-json"
+				? parseGateKernelReceipt(text, effective)
+				: parseGateTargetReceipt(text, effective);
 		return { parsed, receiptIdentity };
 	}
 	// sha256-manifest
-	const mEntry = snapshot.read(binding.receiptPath);
+	const mEntry = snapshot.read(effective.receiptPath);
 	const receiptIdentity = mEntry.objectType === "blob" ? mEntry.sha256 : null;
-	const manifestText = snapshot.readText(binding.receiptPath);
+	const manifestText = snapshot.readText(effective.receiptPath);
 	if (manifestText === null) {
-		return { parsed: failedBaseline("RECEIPT_MISSING", binding.receiptPath), receiptIdentity };
+		return { parsed: failedBaseline("RECEIPT_MISSING", effective.receiptPath), receiptIdentity };
 	}
-	const reportText = snapshot.readText(binding.acceptance.reportPath);
-	const verificationText = snapshot.readText(binding.acceptance.verificationLogPath);
+	const reportText = snapshot.readText(effective.acceptance.reportPath);
+	const verificationText = snapshot.readText(effective.acceptance.verificationLogPath);
+	const reportEntry = snapshot.read(effective.acceptance.reportPath);
+	const verificationEntry = snapshot.read(effective.acceptance.verificationLogPath);
 	return {
-		parsed: parseManifestReceipt(manifestText, reportText, verificationText, binding),
+		parsed: parseManifestReceipt(manifestText, reportText, verificationText, effective, {
+			reportSha256: reportEntry.objectType === "blob" ? reportEntry.sha256 : null,
+			verificationLogSha256: verificationEntry.objectType === "blob" ? verificationEntry.sha256 : null,
+		}),
 		receiptIdentity,
 	};
 }
@@ -931,53 +1484,78 @@ function evaluateToolchain(
 	const components: ToolchainComponent[] = [];
 
 	// 1. Dafny version (load-bearing translator) vs the pinned requirement.
+	// F1: an unestablished required identity is INCOMPLETE, never NOT_APPLICABLE
+	// and never MATCHED. The DECLARED PIN and the OBSERVED IDENTITY stay distinct.
 	{
-		const required = reg.requiredDafnyVersion;
-		const recorded = parsed.recordedTools.dafny ?? null;
+		const required = establishedToolValue(reg.requiredDafnyVersion);
+		const recorded = establishedToolValue(parsed.recordedTools.dafny);
 		let status: ToolchainComponent["status"];
 		let note: string | undefined;
 		if (required === null && recorded === null) status = "NOT_APPLICABLE";
-		else if (required !== null && recorded === null) {
+		else if (required === null) {
 			status = "INCOMPLETE";
-			note = "required Dafny version not recorded in the acceptance receipt";
-		} else if (required !== null && recorded !== null) status = recorded === required ? "MATCHED" : "CHANGED";
-		else status = "MATCHED";
+			note = "no declared Dafny pin established; an observed version alone cannot establish completeness";
+		} else if (recorded === null) {
+			status = "INCOMPLETE";
+			note = "required Dafny version not observed in the acceptance receipt (missing/unavailable value does not establish completeness)";
+		} else status = recorded === required ? "MATCHED" : "CHANGED";
 		components.push({ name: "dafny", recorded, required, observed: observer.dafny, status, note });
 	}
 
-	// 2. Effective SMT solver identity (version, not path).
+	// 2. Effective SMT solver identity (version, not path) vs the declared pin.
+	// F1: `requireSolverIdentity` is the independent exclusion declaration; when
+	// it is set the observed solver version must be established AND equal the
+	// repository-pinned solver identity. A path is never an identity.
 	{
-		const recorded = parsed.recordedTools.z3_version ?? parsed.recordedTools.solver_version ?? null;
+		const recorded = normalizeSolverVersion(
+			parsed.recordedTools.solver_version ?? parsed.recordedTools.z3_version ?? null,
+		);
+		const required = reg.requireSolverIdentity ? GATE_PINNED_SOLVER_VERSION : null;
 		let status: ToolchainComponent["status"];
 		let note: string | undefined;
-		if (!reg.requireSolverIdentity) status = "NOT_APPLICABLE";
-		else if (recorded === null) {
+		if (!reg.requireSolverIdentity) {
+			status = "NOT_APPLICABLE";
+			note = "solver identity explicitly excluded by the registration (requireSolverIdentity=false)";
+		} else if (recorded === null) {
 			status = "INCOMPLETE";
-			note = "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change";
-		} else status = "MATCHED";
+			note = "effective solver version not observed (legacy receipt records only a path); path relocation/absence is NOT a semantic change";
+		} else if (required === null) {
+			status = "INCOMPLETE";
+			note = "no declared solver pin established";
+		} else status = recorded === required ? "MATCHED" : "CHANGED";
+		const recordedKind = establishedToolValue(parsed.recordedTools.solver_kind);
+		if (recordedKind !== null && recordedKind !== GATE_PINNED_SOLVER_KIND) {
+			status = "CHANGED";
+			note = `observed solver kind '${recordedKind}' differs from declared '${GATE_PINNED_SOLVER_KIND}'`;
+		}
 		const pathObs = observer.recordedToolPath;
 		components.push({
 			name: "solver",
 			recorded,
-			required: null,
+			required,
 			observed: pathObs !== null ? `${pathObs.path}:${pathObs.observed}` : null,
 			status,
 			note,
 		});
 	}
 
-	// 3. Pinned qualification environment (nixpkgs rev) — gate only.
+	// 3. Pinned qualification environment (nixpkgs rev) — selected env only.
+	// F1: a missing committed pin is INCOMPLETE, NOT NOT_APPLICABLE.
 	{
 		const committedRev = readFlakeNixpkgsRev(snapshot);
-		const recordedRev = parsed.recordedPinnedEnv.nixpkgs_rev ?? null;
+		const recordedRev = establishedToolValue(parsed.recordedPinnedEnv.nixpkgs_rev);
 		let status: ToolchainComponent["status"];
 		let note: string | undefined;
-		if (reg.selectedEnvironment === null) status = "NOT_APPLICABLE";
-		else if (recordedRev === null) {
+		if (reg.selectedEnvironment === null) {
+			status = "NOT_APPLICABLE";
+			note = "no selected qualification environment registered for this subject";
+		} else if (committedRev === null) {
 			status = "INCOMPLETE";
-			note = "pinned environment identity not recorded in the legacy acceptance receipt";
-		} else if (committedRev === null) status = "NOT_APPLICABLE";
-		else status = recordedRev === committedRev ? "MATCHED" : "CHANGED";
+			note = "required pinned-environment identity (flake.lock nixpkgs rev) not established in the evaluated snapshot";
+		} else if (recordedRev === null) {
+			status = "INCOMPLETE";
+			note = "pinned environment identity not observed in the acceptance receipt";
+		} else status = recordedRev === committedRev ? "MATCHED" : "CHANGED";
 		components.push({
 			name: "pinned_environment",
 			recorded: recordedRev,
@@ -988,19 +1566,70 @@ function evaluateToolchain(
 		});
 	}
 
-	// 4. Lemmascript pin — gate toolchain only.
+	// 3b. Exact environment lock identity (flake.lock whole-file digest).
 	{
-		const committedPin = isGate ? readPackageLemmascriptPin(snapshot) : null;
-		const recorded = parsed.recordedTools.lemmascript ?? null;
+		const committedLockSha = snapshot.read(GATE_FLAKE_LOCK_PATH).sha256;
+		const recordedLockSha = establishedToolValue(parsed.recordedPinnedEnv.flake_lock_sha256);
+		let status: ToolchainComponent["status"];
+		let note: string | undefined;
+		if (reg.selectedEnvironment === null) {
+			status = "NOT_APPLICABLE";
+		} else if (committedLockSha === null || !isWholeFileSha256(committedLockSha)) {
+			status = "INCOMPLETE";
+			note = "evaluated snapshot flake.lock identity not established";
+		} else if (recordedLockSha === null) {
+			status = "INCOMPLETE";
+			note = "environment lock identity not observed in the acceptance receipt";
+		} else status = recordedLockSha === committedLockSha ? "MATCHED" : "CHANGED";
+		components.push({
+			name: "pinned_environment_lock",
+			recorded: recordedLockSha,
+			required: committedLockSha,
+			observed: null,
+			status,
+			note,
+		});
+	}
+
+	// 3c. Node major version (pinned devShell package nodejs_22) — selected env only.
+	{
+		const required = reg.selectedEnvironment === null ? null : GATE_PINNED_NODE_MAJOR;
+		const recorded = versionMajor(parsed.recordedTools.node);
+		let status: ToolchainComponent["status"];
+		let note: string | undefined;
+		if (required === null && recorded === null) status = "NOT_APPLICABLE";
+		else if (required === null) {
+			status = "INCOMPLETE";
+			note = "no declared node requirement established";
+		} else if (recorded === null) {
+			status = "INCOMPLETE";
+			note = "node version not observed in the acceptance receipt";
+		} else status = recorded === required ? "MATCHED" : "CHANGED";
+		components.push({
+			name: "node",
+			recorded: parsed.recordedTools.node ?? null,
+			required: required === null ? null : `major ${required}`,
+			observed: observer.node,
+			status,
+			note,
+		});
+	}
+
+	// 4. Lemmascript pin — gate toolchain only.
+	// F1: a missing committed pin is INCOMPLETE, NOT MATCHED.
+	{
+		const committedPin = isGate ? establishedToolValue(readPackageLemmascriptPin(snapshot)) : null;
+		const recorded = establishedToolValue(parsed.recordedTools.lemmascript);
 		let status: ToolchainComponent["status"];
 		let note: string | undefined;
 		if (committedPin === null && recorded === null) status = "NOT_APPLICABLE";
-		else if (committedPin !== null && recorded === null) {
+		else if (committedPin === null) {
 			status = "INCOMPLETE";
-			note = "pinned lemmascript version not recorded in the acceptance receipt";
-		} else if (committedPin !== null && recorded !== null) {
-			status = recorded === committedPin ? "MATCHED" : "CHANGED";
-		} else status = "MATCHED";
+			note = "declared lemmascript pin not established in the evaluated snapshot";
+		} else if (recorded === null) {
+			status = "INCOMPLETE";
+			note = "pinned lemmascript version not observed in the acceptance receipt";
+		} else status = recorded === committedPin ? "MATCHED" : "CHANGED";
 		components.push({ name: "lemmascript", recorded, required: committedPin, observed: null, status, note });
 	}
 
@@ -1105,6 +1734,15 @@ function deriveSourceFreshness(
 	return { status, reasons };
 }
 
+/**
+ * F4 — readiness semantics. A READ-ONLY observation over the evaluated snapshot
+ * can establish REGISTRATION readiness (the registered requalification entry
+ * exists and its committed prerequisite files are present). It can NEVER
+ * establish that the selected qualification environment resolves or executes:
+ * that requires materializing the pinned toolchain in the authorized execution
+ * path. `executionReadiness` is therefore always NOT_ESTABLISHED here, and the
+ * reason is recorded explicitly instead of being hidden behind READY.
+ */
 function deriveReadiness(snapshot: Snapshot, reg: Registration): ReadinessObservation {
 	const missingPrerequisites: string[] = [];
 	const reasons: TypedReason[] = [];
@@ -1120,11 +1758,18 @@ function deriveReadiness(snapshot: Snapshot, reg: Registration): ReadinessObserv
 			status = "BLOCKED";
 			reasons.push({ code: "READINESS_PREREQUISITE_MISSING", detail: missingPrerequisites.join(",") });
 		} else {
-			status = "READY";
+			status = "REGISTERED";
+			reasons.push({
+				code: "READINESS_REGISTRATION_PREREQUISITES_PRESENT",
+				detail: reg.selectedEnvironment ?? "environment-unregistered",
+			});
 		}
 	}
+	reasons.push({ code: "SELECTED_ENVIRONMENT_EXECUTION_NOT_ESTABLISHED" });
 	return {
 		status,
+		executionReadiness: "NOT_ESTABLISHED",
+		basis: "COMMITTED_REGISTRATION_PREREQUISITES",
 		selectedEnvironment: reg.selectedEnvironment,
 		registeredEntry: reg.requalificationEntry,
 		missingPrerequisites,
@@ -1175,6 +1820,7 @@ interface OwnResult {
 	readonly artifacts: readonly ArtifactObservation[];
 	readonly ownStatus: ApplicabilityStatus;
 	readonly ownReasons: readonly TypedReason[];
+	readonly selection: ReceiptSelection;
 }
 
 function evaluateOwn(
@@ -1182,12 +1828,38 @@ function evaluateOwn(
 	reg: Registration,
 	observer: HostToolObservation,
 	options: EvaluateOptions,
+	index: AcceptedReceiptIndex,
 ): OwnResult {
-	const { parsed, receiptIdentity } = parseBindingReceipt(snapshot, reg);
+	const initialSelection = selectAcceptedReceipt(snapshot, reg, index);
+	const { parsed, receiptIdentity } = parseBindingReceipt(snapshot, reg, initialSelection);
+	// F5: the selected acceptance must bind the EXACT input closure it qualified.
+	let selection = initialSelection;
+	if (selection.source === "ACCEPTED_INDEX_ENTRY" && reg.binding?.kind === "gate-canonical-receipt-json") {
+		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
+		const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
+		if (fingerprint === null || fingerprint !== selection.inputFingerprint) {
+			selection = {
+				source: "REFUSED",
+				acceptanceId: selection.acceptanceId,
+				receiptPath: selection.receiptPath,
+				requiredScopes: selection.requiredScopes,
+				inputFingerprint: selection.inputFingerprint,
+				reasons: [
+					{
+						code:
+							fingerprint === null
+								? "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE"
+								: "ACCEPTED_RECEIPT_INPUT_FINGERPRINT_MISMATCH",
+						detail: selection.acceptanceId ?? "unknown",
+					},
+				],
+			};
+		}
+	}
 	const inputs = evaluateInputs(snapshot, reg, parsed, options);
 	const toolchain = evaluateToolchain(snapshot, reg, parsed, observer);
 	const bindingPresent = hasBinding(reg);
-	const baselineValid = bindingPresent && parsed.acceptanceValid;
+	const baselineValid = bindingPresent && parsed.acceptanceValid && selection.source !== "REFUSED";
 	const completeness = deriveCompleteness(reg, inputs, toolchain);
 	const { status: sourceStatus, reasons: sourceReasons } = deriveSourceFreshness(
 		reg,
@@ -1196,12 +1868,17 @@ function evaluateOwn(
 		completeness,
 	);
 	const readiness = deriveReadiness(snapshot, reg);
+	const selectionReasons = selection.source === "REFUSED" ? [...selection.reasons] : [];
 	const baseline: BaselineObservation = {
 		valid: baselineValid,
 		receiptPath: bindingPresent && reg.binding !== null && reg.binding.kind !== "none" ? reg.binding.receiptPath : null,
+		selectedReceiptPath: selection.source === "ACCEPTED_INDEX_ENTRY" ? selection.receiptPath : null,
 		receiptIdentity,
 		recordedSchemaVersion: parsed.recordedSchemaVersion,
-		reasons: bindingPresent ? parsed.acceptanceReasons : [{ code: "NO_FRESHNESS_BINDING" }],
+		selection,
+		reasons: bindingPresent
+			? [...selectionReasons, ...parsed.acceptanceReasons]
+			: [{ code: "NO_FRESHNESS_BINDING" }],
 	};
 	const { status: ownStatus, reasons: ownReasons } = deriveOwnStatus(
 		reg,
@@ -1297,7 +1974,7 @@ function summarize(snapshot: Snapshot, subjects: readonly SubjectObservation[], 
 		),
 		readiness: countBy(
 			subjects.map((s) => s.readiness.status),
-			["READY", "BLOCKED", "UNKNOWN"],
+			["REGISTERED", "BLOCKED", "UNKNOWN"],
 		),
 		applicability: countBy(
 			subjects.map((s) => s.applicability.status),
@@ -1337,10 +2014,75 @@ function reconcileBaseline(snapshot: Snapshot, currentIds: readonly string[]): B
 	}
 }
 
+/**
+ * F3 — immutable registration/subject correspondence.
+ *
+ * The roster and registration policy are CODE (the modules that enumerated the
+ * subjects). When the evaluated snapshot is a historical `--ref`, today's roster
+ * may differ from that tree. The correspondence check compares the evaluated
+ * snapshot's policy-source digests against the LIVE policy sources the running
+ * checker was loaded from. If they differ (or cannot be established), the
+ * authority DECLINES to make any applicability claim about that tree rather
+ * than silently mixing rosters. No historical registration code is interpreted
+ * or executed: the check is a read-only digest comparison.
+ */
+export interface PolicySourceIdentity {
+	readonly path: string;
+	readonly liveSha256: string | null;
+	readonly snapshotSha256: string | null;
+	readonly match: boolean;
+}
+
+export interface RegistrationPolicyCorrespondence {
+	readonly established: boolean;
+	readonly source: "LIVE_ROSTER" | "CALLER_SUPPLIED";
+	readonly sources: readonly PolicySourceIdentity[];
+	readonly reasons: readonly TypedReason[];
+}
+
+const LIVE_REPO_ROOT = resolve(import.meta.dir, "../../..");
+
+export function readLivePolicySourceSha256(path: string, repoRoot: string = LIVE_REPO_ROOT): string | null {
+	try {
+		return sha256Hex(readFileSync(resolve(repoRoot, path)));
+	} catch {
+		return null;
+	}
+}
+
+export function evaluatePolicyCorrespondence(
+	snapshot: Snapshot,
+	source: RegistrationPolicyCorrespondence["source"],
+): RegistrationPolicyCorrespondence {
+	if (source === "CALLER_SUPPLIED") {
+		return { established: true, source, sources: [], reasons: [] };
+	}
+	const sources: PolicySourceIdentity[] = [];
+	const reasons: TypedReason[] = [];
+	for (const path of STATUS_POLICY_SOURCE_PATHS) {
+		const liveSha256 = readLivePolicySourceSha256(path);
+		const snapshotSha256 = snapshot.read(path).sha256;
+		const match = liveSha256 !== null && snapshotSha256 !== null && liveSha256 === snapshotSha256;
+		sources.push({ path, liveSha256, snapshotSha256, match });
+		if (!match) {
+			reasons.push({
+				code: "REGISTRATION_POLICY_SNAPSHOT_MISMATCH",
+				detail: `${path}:live=${liveSha256 ?? "absent"}:snapshot=${snapshotSha256 ?? "absent"}`,
+			});
+		}
+	}
+	return { established: reasons.length === 0, source, sources, reasons };
+}
+
 export function evaluateStatus(snapshot: Snapshot, options: EvaluateOptions = {}): StatusReport {
 	const startedAt = Date.now();
 	const regs = options.registrations ?? buildRegistrations();
 	const observer = options.observer ?? SUPPRESSED_OBSERVER;
+	const acceptedIndex = loadAcceptedReceiptIndex(snapshot);
+	const policyCorrespondence = evaluatePolicyCorrespondence(
+		snapshot,
+		options.registrations === undefined ? "LIVE_ROSTER" : "CALLER_SUPPLIED",
+	);
 	const idCounts = new Map<string, number>();
 	for (const r of regs) idCounts.set(r.subjectId, (idCounts.get(r.subjectId) ?? 0) + 1);
 	const byId = new Map<string, Registration>();
@@ -1353,7 +2095,10 @@ export function evaluateStatus(snapshot: Snapshot, options: EvaluateOptions = {}
 	}
 	const own = new Map<string, OwnResult>();
 	for (const id of orderedIds) {
-		own.set(id, evaluateOwn(snapshot, byId.get(id) as Registration, observer, options));
+		own.set(
+			id,
+			evaluateOwn(snapshot, byId.get(id) as Registration, observer, options, acceptedIndex),
+		);
 	}
 	const resolved = new Map<string, ResolvedStatus>();
 	const visiting = new Set<string>();
@@ -1407,6 +2152,12 @@ export function evaluateStatus(snapshot: Snapshot, options: EvaluateOptions = {}
 			}
 		}
 		visiting.delete(id);
+		// F3: when the registration/roster policy does not correspond to the
+		// evaluated snapshot, DECLINE any applicability claim about that tree.
+		if (!policyCorrespondence.established && status !== "NOT_QUALIFIED") {
+			status = "UNKNOWN";
+			reasons.push(...policyCorrespondence.reasons);
+		}
 		const result: ResolvedStatus = { status, reasons, depStatuses };
 		resolved.set(id, result);
 		return result;
@@ -1452,6 +2203,7 @@ export function evaluateStatus(snapshot: Snapshot, options: EvaluateOptions = {}
 		policyVersion: CQ02_STATUS_POLICY_VERSION,
 		evaluatedCommit: snapshot.commit,
 		evaluatedTree: snapshot.tree,
+		registrationPolicy: policyCorrespondence,
 		summary: summarize(snapshot, subjects, elapsedMs),
 		baselineReconciliation: reconcileBaseline(snapshot, orderedIds),
 		subjects,
@@ -1474,7 +2226,7 @@ export function filterReport(report: StatusReport, subjectIds: readonly string[]
 		),
 		readiness: countBy(
 			subjects.map((s) => s.readiness.status),
-			["READY", "BLOCKED", "UNKNOWN"],
+			["REGISTERED", "BLOCKED", "UNKNOWN"],
 		),
 		applicability: countBy(
 			subjects.map((s) => s.applicability.status),
@@ -1509,7 +2261,7 @@ export function formatHuman(report: StatusReport): string {
 	lines.push(
 		`freshness M/C/I=${sum.sourceFreshness.MATCHED}/${sum.sourceFreshness.CHANGED}/${sum.sourceFreshness.INCOMPLETE}`,
 	);
-	lines.push(`readiness R/B/U=${sum.readiness.READY}/${sum.readiness.BLOCKED}/${sum.readiness.UNKNOWN}`);
+	lines.push(`readiness REG/BLK/UNK=${sum.readiness.REGISTERED}/${sum.readiness.BLOCKED}/${sum.readiness.UNKNOWN}`);
 	lines.push(
 		`applicability C/S/U/NQ=${sum.applicability.CURRENT}/${sum.applicability.STALE}/${sum.applicability.UNKNOWN}/${sum.applicability.NOT_QUALIFIED}`,
 	);

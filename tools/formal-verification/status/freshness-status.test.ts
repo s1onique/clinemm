@@ -1,13 +1,25 @@
 /**
- * ACT-CLINEMM-VTK-CQ-02 — executable controls for the freshness status authority.
+ * ACT-CLINEMM-VTK-CQ-02 + ACT-CLINEMM-VTK-CQ-02-C1 — executable controls for the
+ * freshness status authority.
  *
- * Frozen case set: 27 cases — Q01–Q10 (CQ-01 invariants, revised multi-axis
- * output), C01–C12 (CQ-02 discriminators), IT1–IT5 (real receipt families +
- * live-inventory reconciliation + determinism).
+ * Frozen case set: 37 cases — the 27 CQ-02 guarantees (Q01–Q10, C01–C12,
+ * IT1–IT5) PLUS the 10 C1 integrity controls (C1-01…C1-10) added by CQ-02-C1.
+ *
+ * Adjusted (formerly too broad) assertions, with rationale:
+ *  - readiness `READY` → `REGISTERED` (C02, IT3): READY over-claimed selected-
+ *    environment EXECUTION readiness from committed prerequisites alone (F4).
+ *    REGISTERED states only that the registered requalification entry and its
+ *    committed prerequisite files are present; `executionReadiness` is always
+ *    NOT_ESTABLISHED from a read-only observation.
+ *  - the synthetic kernel receipt's `act_id` is now the EXACT subject token
+ *    `SYNTH` (was `SYNTH-ACT`): F2 requires exact act-id token correspondence,
+ *    so a coarse substring match no longer passes.
  *
  * Controls are SYNTHETIC fixture observations layered (in memory) over the real
  * committed snapshot; no repository mutation, no external target, no receipt
  * command execution. Fixture-level results are SYNTHETIC, not live receipts.
+ * The one REAL_PRODUCTION_SEAM proof is the genuine qualification receipt
+ * published in the ACT evidence and selected by the accepted-receipt index.
  */
 import { expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
@@ -19,6 +31,8 @@ import {
 	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
+	inputClosureFingerprint,
+	loadAcceptedReceiptIndex,
 	runCli,
 	sha256Hex,
 	type HostToolObservation,
@@ -29,14 +43,18 @@ import {
 	type SubjectObservation,
 } from "./freshness-status.ts";
 import {
+	ACCEPTED_RECEIPT_INDEX_PATH,
+	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	buildRegistrations,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_KERNEL_RECEIPT,
 	GATE_LOCKFILE_PATH,
 	GATE_PACKAGE_JSON_PATH,
 	GATE_RUNNER_PATHS,
+	STATUS_POLICY_SOURCE_PATHS,
 	VTK10_TERMINAL_REPORT_PATH,
 	VTK10_UNCOMMITTED_ARTIFACT,
+	type GateKernelBinding,
 	type Registration,
 } from "./registrations.ts";
 
@@ -92,10 +110,16 @@ interface SynthKernelOptions {
 	readonly includeRunners?: boolean;
 	readonly dependencies?: readonly string[];
 	readonly subjectId?: string;
+	readonly mutate?: (entry: Record<string, unknown>) => void;
+	readonly extraFiles?: Record<string, string>;
 }
 
 /** A synthetic new-schema gate kernel whose complete binding yields CURRENT. */
-function synthCompleteKernel(opts: SynthKernelOptions = {}): { snapshot: Snapshot; registration: Registration } {
+function synthCompleteKernel(opts: SynthKernelOptions = {}): {
+	snapshot: Snapshot;
+	registration: Registration;
+	files: Record<string, string>;
+} {
 	const subjectId = opts.subjectId ?? "synth.kernel";
 	const files: Record<string, string> = {
 		"synth/overlay.json": "overlay-bytes",
@@ -112,7 +136,10 @@ function synthCompleteKernel(opts: SynthKernelOptions = {}): { snapshot: Snapsho
 	const entry: Record<string, unknown> = {
 		scope: "BASE_PROOF_QUALIFICATION",
 		verdict: "PASS",
-		act_id: "SYNTH-ACT",
+		act_id: subjectId,
+		// F2: exact act-id token correspondence and explicit fingerprint algorithm.
+		act_id_tokens: [subjectId],
+		fingerprint_algorithm: "sha256-whole-file-v1",
 		production_sources: { "synth/prod.ts": sha("synth/prod.ts") },
 		lockfile_sha256: sha(GATE_LOCKFILE_PATH),
 		schema_version: "vtk-gate-receipt-v2",
@@ -142,6 +169,13 @@ function synthCompleteKernel(opts: SynthKernelOptions = {}): { snapshot: Snapsho
 		entry.runner_identities = runnerIdentities;
 	}
 	files["synth/kernel-receipt.json"] = JSON.stringify([entry]);
+	if (opts.mutate !== undefined) {
+		// Re-serialize the receipt entry after a targeted mutation.
+		const mutated = { ...entry };
+		opts.mutate(mutated);
+		files["synth/kernel-receipt.json"] = JSON.stringify([mutated]);
+	}
+	if (opts.extraFiles !== undefined) Object.assign(files, opts.extraFiles);
 	const registration: Registration = {
 		subjectId,
 		family: "SYNTH",
@@ -153,7 +187,7 @@ function synthCompleteKernel(opts: SynthKernelOptions = {}): { snapshot: Snapsho
 			receiptPath: "synth/kernel-receipt.json",
 			primaryScope: "BASE_PROOF_QUALIFICATION",
 			requiredScopes: ["BASE_PROOF_QUALIFICATION"],
-			receiptSubjectMarker: "SYNTH",
+			receiptSubjectMarker: subjectId,
 			overlayId: "synth.overlay",
 			kernelSymbol: "synthSym",
 			requiredInputs: [
@@ -171,7 +205,71 @@ function synthCompleteKernel(opts: SynthKernelOptions = {}): { snapshot: Snapsho
 		selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
 		readinessPrerequisites: ["tools/formal-verification/qualify.sh", "tools/formal-verification/flake.nix"],
 	};
-	return { snapshot: new MemSnapshot(files), registration };
+	return { snapshot: new MemSnapshot(files), registration, files };
+}
+
+interface AcceptedKernelOptions extends SynthKernelOptions {
+	readonly acceptanceId?: string;
+	readonly acceptanceState?: "ACCEPTED" | "REJECTED" | "INCOMPLETE";
+	readonly indexOverrides?: Record<string, unknown>;
+	readonly extraAcceptedEntries?: Record<string, unknown>[];
+	readonly snapshotExtraFiles?: Record<string, string>;
+}
+
+/**
+ * F5 fixture: ONE new ACCEPTED receipt for the synthetic kernel, published at a
+ * NEW path through the repository-owned accepted-receipt index, while the
+ * historical receipt at the registration's original path stays byte-identical.
+ */
+function synthAcceptedKernel(opts: AcceptedKernelOptions = {}): {
+	snapshot: Snapshot;
+	registration: Registration;
+	newReceiptPath: string;
+	historicalReceiptPath: string;
+	fingerprint: string | null;
+	files: Record<string, string>;
+} {
+	const baseSynth = synthCompleteKernel(opts);
+	const files = { ...baseSynth.files };
+	const reg = baseSynth.registration;
+	const binding = reg.binding as GateKernelBinding;
+	const historicalReceiptPath = binding.receiptPath;
+	const newReceiptPath = `synth/accepted/${reg.subjectId}-receipt-c1.json`;
+	const receiptText = files[historicalReceiptPath] as string;
+	files[newReceiptPath] = receiptText;
+	const requiredPaths = binding.requiredInputs.map((r) => r.path);
+	const recorded: Record<string, string> = {};
+	for (const p of requiredPaths) recorded[p] = sha256Hex(files[p] as string);
+	const fingerprint = inputClosureFingerprint(recorded, requiredPaths);
+	const entry: Record<string, unknown> = {
+		acceptanceId: opts.acceptanceId ?? "ACC-C1-SYNTH-001",
+		subjectId: reg.subjectId,
+		qualificationScope: reg.declaredScope,
+		requestedScope: reg.declaredScope,
+		receiptPath: newReceiptPath,
+		receiptSha256: sha256Hex(receiptText),
+		requiredScopes: [...binding.requiredScopes],
+		inputFingerprint: fingerprint,
+		acceptanceState: opts.acceptanceState ?? "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-02-C1",
+		qualifiedSubjectCommit: "a".repeat(40),
+		qualifiedSubjectTree: "b".repeat(40),
+		...(opts.indexOverrides ?? {}),
+	};
+	const index = {
+		schema: ACCEPTED_RECEIPT_INDEX_SCHEMA,
+		entries: [entry, ...(opts.extraAcceptedEntries ?? [])],
+	};
+	files[ACCEPTED_RECEIPT_INDEX_PATH] = JSON.stringify(index);
+	if (opts.snapshotExtraFiles !== undefined) Object.assign(files, opts.snapshotExtraFiles);
+	return {
+		snapshot: new MemSnapshot(files),
+		registration: reg,
+		newReceiptPath,
+		historicalReceiptPath,
+		fingerprint,
+		files,
+	};
 }
 
 const AA01 = "vtk-target.vtk-aa-01-auto-approval-authority";
@@ -337,7 +435,9 @@ test("C02 historical absolute tool path absent -> source preserved, no semantic 
 	const pathComp = s.toolchain.components.find((c) => c.name === "historical_tool_path");
 	expect(pathComp?.status).toBe("NOT_APPLICABLE");
 	expect(pathComp?.observed).toBe("absent");
-	expect(s.readiness.status).toBe("READY");
+	// F4 (adjusted): committed prerequisites establish REGISTERED, never READY execution readiness.
+	expect(s.readiness.status).toBe("REGISTERED");
+	expect(s.readiness.executionReadiness).toBe("NOT_ESTABLISHED");
 	expect(reasonCodes(s)).not.toContain("TOOLCHAIN_INPUT_CHANGED");
 });
 
@@ -533,7 +633,7 @@ test("IT3 real VTK-10-02 manifest + accepted qualification evidence", () => {
 	expect(s.artifactBinding.length).toBe(1);
 	expect(s.artifactBinding[0]?.commitBound).toBe(false);
 	expect(s.applicability.status).toBe("UNKNOWN");
-	expect(s.readiness.status).toBe("READY");
+	expect(s.readiness.status).toBe("REGISTERED");
 });
 
 test("IT4 live inventory reconciles the 21-subject CQ-01 census", () => {
@@ -551,3 +651,333 @@ test("IT5 deterministic result over one pinned snapshot", () => {
 	expect(JSON.stringify(a.subjects)).toBe(JSON.stringify(b.subjects));
 	expect(JSON.stringify({ ...a.summary, elapsedMs: 0 })).toBe(JSON.stringify({ ...b.summary, elapsedMs: 0 }));
 });
+
+// ------------------------------------------------------- C1-01 – C1-10 (CQ-02-C1)
+
+test("C1-01 complete matching, independently validated toolchain and environment may be CURRENT", () => {
+	const { snapshot, registration } = synthCompleteKernel();
+	const report = evaluateStatus(snapshot, { observer: SUPPRESSED_OBSERVER, registrations: [registration] });
+	const s = subject(report, "synth.kernel");
+	expect(s.toolchain.status).toBe("MATCHED");
+	// Every load-bearing component is asserted with its own status: no silent N/A.
+	const comp = (name: string) => s.toolchain.components.find((c) => c.name === name);
+	expect(comp("dafny")?.status).toBe("MATCHED");
+	expect(comp("solver")?.status).toBe("MATCHED");
+	expect(comp("pinned_environment")?.status).toBe("MATCHED");
+	expect(comp("pinned_environment_lock")?.status).toBe("MATCHED");
+	expect(comp("node")?.status).toBe("MATCHED");
+	expect(comp("lemmascript")?.status).toBe("MATCHED");
+	expect(s.sourceFreshness.completeness).toBe("COMPLETE_WHOLE_FILE");
+	expect(s.baseline.valid).toBe(true);
+	expect(s.applicability.status).toBe("CURRENT");
+});
+
+test("C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)", () => {
+	// (a) solver version unrecorded -> INCOMPLETE with the solver component named.
+	const noSolver = synthCompleteKernel({
+		mutate: (e) => {
+			const eff = e.effective_tool_identities as Record<string, unknown>;
+			eff.z3_version = "unrecorded";
+			(eff.solver as Record<string, unknown>).version = "unrecorded";
+			e.z3_version = "unrecorded";
+		},
+	});
+	const a = subject(
+		evaluateStatus(noSolver.snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [noSolver.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(a.toolchain.status).toBe("INCOMPLETE");
+	expect(a.toolchain.components.find((c) => c.name === "solver")?.status).toBe("INCOMPLETE");
+	expect(reasonCodes(a)).toContain("TOOLCHAIN_IDENTITY_INCOMPLETE");
+	expect(a.applicability.status).toBe("UNKNOWN");
+	expect(a.applicability.status).not.toBe("CURRENT");
+
+	// (b) pinned environment rev unrecorded -> INCOMPLETE.
+	const noEnv = synthCompleteKernel({
+		mutate: (e) => {
+			const eff = e.effective_tool_identities as Record<string, unknown>;
+			const env = eff.environment as Record<string, unknown>;
+			delete env.nixpkgs_rev;
+		},
+	});
+	const b = subject(
+		evaluateStatus(noEnv.snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [noEnv.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(b.toolchain.components.find((c) => c.name === "pinned_environment")?.status).toBe("INCOMPLETE");
+	expect(b.applicability.status).not.toBe("CURRENT");
+
+	// (c) malformed digest in the receipt -> rejected acceptance, never CURRENT.
+	const badDigest = synthCompleteKernel({
+		mutate: (e) => {
+			e.lockfile_sha256 = "deadbeef";
+		},
+	});
+	const c = subject(
+		evaluateStatus(badDigest.snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [badDigest.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(c.baseline.valid).toBe(false);
+	expect(c.baseline.reasons.map((r) => r.code)).toContain("RECEIPT_INPUT_DIGEST_MALFORMED");
+	expect(c.applicability.status).toBe("UNKNOWN");
+});
+
+test("C1-03 confirmed load-bearing identity change with another unknown observation conserves the change", () => {
+	const changed = synthCompleteKernel({
+		mutate: (e) => {
+			const eff = e.effective_tool_identities as Record<string, unknown>;
+			eff.z3_version = "unrecorded";
+			(eff.solver as Record<string, unknown>).version = "unrecorded";
+			e.z3_version = "unrecorded";
+		},
+		extraFiles: {
+			// The committed lock file identity changes (rev unchanged, bytes differ).
+			[GATE_FLAKE_LOCK_PATH]: JSON.stringify({
+				nodes: { nixpkgs: { locked: { rev: "rev-abc", repo: "nixpkgs" } } },
+				root: "nixpkgs",
+			}),
+		},
+	});
+	const s = subject(
+		evaluateStatus(changed.snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [changed.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(s.toolchain.status).toBe("CHANGED");
+	expect(s.toolchain.components.find((c) => c.name === "pinned_environment_lock")?.status).toBe("CHANGED");
+	expect(s.sourceFreshness.status).toBe("CHANGED");
+	expect(reasonCodes(s)).toContain("TOOLCHAIN_INPUT_CHANGED");
+	expect(reasonCodes(s)).toContain("TOOLCHAIN_IDENTITY_INCOMPLETE");
+	expect(s.applicability.status).toBe("STALE");
+	expect(s.applicability.status).not.toBe("CURRENT");
+});
+
+
+test("C1-04 relocated historical tool path with agreeing effective identity is no semantic mismatch", () => {
+	const { snapshot, registration } = synthCompleteKernel({
+		mutate: (e) => {
+			e.z3_path = "/nix/store/old-location/bin/z3";
+		},
+	});
+	const observer: HostToolObservation = {
+		dafny: null,
+		node: null,
+		bun: null,
+		recordedToolPath: { path: "/nix/store/new-location/bin/z3", observed: "present" },
+		probeErrors: [],
+	};
+	const report = evaluateStatus(snapshot, { observer, registrations: [registration] });
+	const s = subject(report, "synth.kernel");
+	const pathComp = s.toolchain.components.find((c) => c.name === "historical_tool_path");
+	expect(pathComp?.status).toBe("NOT_APPLICABLE");
+	expect(pathComp?.recorded).toBe("/nix/store/old-location/bin/z3");
+	expect(s.toolchain.status).toBe("MATCHED");
+	expect(reasonCodes(s)).not.toContain("TOOLCHAIN_INPUT_CHANGED");
+	expect(s.applicability.status).toBe("CURRENT");
+});
+
+test("C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is never CURRENT", () => {
+	// (a) duplicated scope identity in the acceptance receipt -> ambiguous, refused.
+	const dupScope = synthCompleteKernel();
+	{
+		const files = { ...dupScope.files };
+		const single = JSON.parse(files["synth/kernel-receipt.json"] as string) as unknown[];
+		files["synth/kernel-receipt.json"] = JSON.stringify([...single, single[0]]);
+		const s = subject(
+			evaluateStatus(new MemSnapshot(files), {
+				observer: SUPPRESSED_OBSERVER,
+				registrations: [dupScope.registration],
+			}),
+			"synth.kernel",
+		);
+		expect(s.baseline.valid).toBe(false);
+		expect(s.baseline.reasons.map((r) => r.code)).toContain("RECEIPT_DUPLICATE_SCOPE");
+		expect(s.applicability.status).toBe("UNKNOWN");
+	}
+
+	// (b) a verdict for a DIFFERENT scope cannot substitute for the required scope.
+	const wrongScope = synthCompleteKernel({
+		mutate: (e) => {
+			e.scope = "SOME_OTHER_QUALIFICATION";
+		},
+	});
+	const b = subject(
+		evaluateStatus(wrongScope.snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [wrongScope.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(b.baseline.reasons.map((r) => r.code)).toContain("RECEIPT_SCOPE_MISSING");
+	expect(b.applicability.status).toBe("UNKNOWN");
+
+	// (c) the accepted qualification evidence is no longer integrity-bound to the manifest.
+	const tampered = runOver({
+		[VTK10_TERMINAL_REPORT_PATH]: { transformText: (t) => `${t}\nAPPENDED-AFTER-HASHING\n` },
+	});
+	const c = subject(tampered, VTK10);
+	expect(c.baseline.valid).toBe(false);
+	expect(c.baseline.reasons.map((r) => r.code)).toContain("ACCEPTANCE_EVIDENCE_INTEGRITY_MISMATCH");
+	expect(c.applicability.status).toBe("UNKNOWN");
+	expect(c.applicability.status).not.toBe("CURRENT");
+});
+
+test("C1-06 registration/policy snapshot mismatch declines applicability for the mixed subject", () => {
+	const report = runOver({
+		"tools/formal-verification/status/registrations.ts": { replaceText: "// diverged roster\n" },
+	});
+	expect(report.registrationPolicy.established).toBe(false);
+	expect(report.registrationPolicy.reasons.map((r) => r.code)).toContain(
+		"REGISTRATION_POLICY_SNAPSHOT_MISMATCH",
+	);
+	for (const s of report.subjects) expect(s.applicability.status).not.toBe("CURRENT");
+	const s = subject(report, KERNEL);
+	expect(s.applicability.status).toBe("UNKNOWN");
+	expect(s.applicability.reasons.map((r) => r.code)).toContain("REGISTRATION_POLICY_SNAPSHOT_MISMATCH");
+});
+
+test("C1-07 committed readiness prerequisites are REGISTERED, never confirmed execution readiness", () => {
+	const s = subject(baseReport, KERNEL);
+	expect(s.readiness.status).toBe("REGISTERED");
+	expect(s.readiness.executionReadiness).toBe("NOT_ESTABLISHED");
+	expect(s.readiness.reasons.map((r) => r.code)).toContain(
+		"SELECTED_ENVIRONMENT_EXECUTION_NOT_ESTABLISHED",
+	);
+
+	// Remove a committed readiness prerequisite from the snapshot -> BLOCKED.
+	const blocked = synthCompleteKernel();
+	const files = { ...blocked.files };
+	delete files["tools/formal-verification/flake.nix"];
+	const b = subject(
+		evaluateStatus(new MemSnapshot(files), {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [blocked.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(b.readiness.status).toBe("BLOCKED");
+	expect(b.readiness.reasons.map((r) => r.code)).toContain("READINESS_PREREQUISITE_MISSING");
+	expect(b.readiness.executionReadiness).toBe("NOT_ESTABLISHED");
+});
+
+
+test("C1-08 a new valid accepted receipt is selected deterministically without mutating history", () => {
+	const acc = synthAcceptedKernel();
+	expect(acc.fingerprint).not.toBeNull();
+	const report = evaluateStatus(acc.snapshot, {
+		observer: SUPPRESSED_OBSERVER,
+		registrations: [acc.registration],
+	});
+	const s = subject(report, "synth.kernel");
+	expect(s.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(s.baseline.selection.acceptanceId).toBe("ACC-C1-SYNTH-001");
+	expect(s.baseline.selectedReceiptPath).toBe(acc.newReceiptPath);
+	expect(s.baseline.receiptPath).toBe(acc.historicalReceiptPath);
+	expect(s.baseline.valid).toBe(true);
+	expect(s.applicability.status).toBe("CURRENT");
+
+	const again = subject(
+		evaluateStatus(acc.snapshot, { observer: SUPPRESSED_OBSERVER, registrations: [acc.registration] }),
+		"synth.kernel",
+	);
+	expect(JSON.stringify(again.baseline.selection)).toBe(JSON.stringify(s.baseline.selection));
+	// Historical receipt bytes are untouched and still present at the original path.
+	expect(acc.files[acc.historicalReceiptPath]).toBe(acc.files[acc.newReceiptPath]);
+});
+
+test("C1-09 invalid, ambiguous or incomplete successor evidence yields no new CURRENT", () => {
+	const run = (opts: AcceptedKernelOptions) => {
+		const acc = synthAcceptedKernel(opts);
+		const s = subject(
+			evaluateStatus(acc.snapshot, { observer: SUPPRESSED_OBSERVER, registrations: [acc.registration] }),
+			"synth.kernel",
+		);
+		return { s, acc };
+	};
+
+	// (a) receipt identity mismatch.
+	const badId = run({ indexOverrides: { receiptSha256: "0".repeat(64) } });
+	expect(badId.s.baseline.selection.source).toBe("REFUSED");
+	expect(badId.s.baseline.reasons.map((r) => r.code)).toContain("ACCEPTED_RECEIPT_IDENTITY_MISMATCH");
+	expect(badId.s.applicability.status).not.toBe("CURRENT");
+
+	// (b) rejected successor.
+	const rejected = run({ acceptanceState: "REJECTED" });
+	expect(rejected.s.baseline.selection.source).toBe("REFUSED");
+	expect(rejected.s.baseline.reasons.map((r) => r.code)).toContain("ACCEPTED_RECEIPT_NOT_ACCEPTED");
+	expect(rejected.s.applicability.status).not.toBe("CURRENT");
+
+	// (c) ambiguous duplicate accepted entries.
+	const ambiguous = run({
+		extraAcceptedEntries: [
+			{
+				acceptanceId: "ACC-C1-SYNTH-002",
+				subjectId: "synth.kernel",
+				qualificationScope: "synth.scope",
+				requestedScope: "synth.scope",
+				receiptPath: "synth/accepted/synth.kernel-receipt-c1.json",
+				receiptSha256: "1".repeat(64),
+				requiredScopes: ["BASE_PROOF_QUALIFICATION"],
+				inputFingerprint: "2".repeat(64),
+				acceptanceState: "ACCEPTED",
+				acceptedByAct: "ACT-CLINEMM-VTK-CQ-02-C1",
+				qualifiedSubjectCommit: "a".repeat(40),
+				qualifiedSubjectTree: "b".repeat(40),
+			},
+		],
+	});
+	expect(ambiguous.s.baseline.selection.source).toBe("REFUSED");
+	expect(ambiguous.s.baseline.reasons.map((r) => r.code)).toContain("AMBIGUOUS_ACCEPTED_RECEIPT_SELECTION");
+	expect(ambiguous.s.applicability.status).not.toBe("CURRENT");
+
+	// (d) input-closure fingerprint mismatch.
+	const badFp = run({ indexOverrides: { inputFingerprint: "3".repeat(64) } });
+	expect(badFp.s.baseline.selection.source).toBe("REFUSED");
+	expect(badFp.s.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_INPUT_FINGERPRINT_MISMATCH",
+	);
+	expect(badFp.s.applicability.status).not.toBe("CURRENT");
+
+	// (e) scope not declared by the registration.
+	const badScope = run({ indexOverrides: { qualificationScope: "some.other.scope" } });
+	expect(badScope.s.baseline.selection.source).toBe("REFUSED");
+	expect(badScope.s.baseline.reasons.map((r) => r.code)).toContain("ACCEPTED_RECEIPT_SCOPE_NOT_DECLARED");
+	expect(badScope.s.applicability.status).not.toBe("CURRENT");
+});
+
+test("C1-10 unrelated snapshot change reuses the accepted scope; a relevant change is detected", () => {
+	const acc = synthAcceptedKernel({ snapshotExtraFiles: { "docs/unrelated-c1-fixture.txt": "unrelated\n" } });
+	const reused = subject(
+		evaluateStatus(acc.snapshot, { observer: SUPPRESSED_OBSERVER, registrations: [acc.registration] }),
+		"synth.kernel",
+	);
+	expect(reused.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(reused.applicability.status).toBe("CURRENT");
+
+	// Relevant immutably-bound input change -> applicability no longer CURRENT.
+	const files = { ...acc.files };
+	files["synth/prod.ts"] = "prod-bytes-CHANGED";
+	const changed = subject(
+		evaluateStatus(new MemSnapshot(files), {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [acc.registration],
+		}),
+		"synth.kernel",
+	);
+	expect(changed.sourceFreshness.status).toBe("CHANGED");
+	expect(changed.sourceFreshness.changed).toContain("synth/prod.ts");
+	expect(changed.applicability.status).toBe("STALE");
+	expect(changed.applicability.status).not.toBe("CURRENT");
+});
+

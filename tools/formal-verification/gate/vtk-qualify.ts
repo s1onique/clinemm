@@ -3095,6 +3095,43 @@ function toolVersion(cmd: string[]): string {
 	return r.status === 0 ? r.out.trim().split("\n")[0]! : "unavailable"
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-02-C1 (F1) — OBSERVE the effective solver identity by
+ * executing the selected solver binary and reading its own version banner.
+ * The declared environment variable only selects the candidate path; it is
+ * never itself an identity. An observation that cannot be made is reported as
+ * such (`unobserved`), never fabricated.
+ */
+function observeSolverIdentity(candidatePath: string): {
+	path: string | null
+	version: string | null
+	observation: "executed-candidate" | "executed-path-lookup" | "unobserved"
+} {
+	const tryExec = (bin: string): { path: string; version: string } | null => {
+		try {
+			const r = run([bin, "--version"], ROOT)
+			if (r.status !== 0) return null
+			const first = r.out.trim().split("\n")[0]!.trim()
+			const m = /(\d+\.\d+\.\d+)/.exec(first)
+			if (m === null) return null
+			return { path: bin, version: m[1]! }
+		} catch {
+			return null
+		}
+	}
+	if (candidatePath.length > 0) {
+		const direct = tryExec(candidatePath)
+		if (direct !== null) {
+			return { path: direct.path, version: direct.version, observation: "executed-candidate" }
+		}
+	}
+	const onPath = tryExec("z3")
+	if (onPath !== null) {
+		return { path: onPath.path, version: onPath.version, observation: "executed-path-lookup" }
+	}
+	return { path: null, version: null, observation: "unobserved" }
+}
+
 function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<string, unknown>): Receipt {
 	// ACT-CLINEMM-VTK-04 — the receipt binds EVERY registered production source,
 	// not one global path, so a receipt covering two independent decision families
@@ -3122,8 +3159,16 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 	// written before this delta keep their meaning and are explicitly legacy.
 	const dafnyVersion = toolVersion(["dafny", "--version"])
 	const nodeVersion = toolVersion(["node", "--version"])
-	const z3Path = process.env.VTK_Z3_PATH ?? "unresolved"
-	const z3Version = process.env.VTK_Z3_VERSION ?? "unrecorded"
+	// ACT-CLINEMM-VTK-CQ-02-C1 (F1) — the effective solver identity is an
+	// OBSERVATION of the selected execution path, not an environment variable.
+	// `VTK_Z3_PATH` only names the candidate binary; its version is obtained by
+	// executing it here. `VTK_Z3_VERSION` is recorded as declared context only
+	// and is NEVER promoted into the effective identity.
+	const z3Candidate = (process.env.VTK_Z3_PATH ?? "").trim()
+	const observedSolver = observeSolverIdentity(z3Candidate)
+	const z3Path = observedSolver.path ?? (z3Candidate.length > 0 ? z3Candidate : "unresolved")
+	const z3Version = observedSolver.version ?? "unrecorded"
+	const z3VersionObservation = observedSolver.observation
 	const runnerIdentities: Record<string, string> = {}
 	for (const p of ["tools/formal-verification/gate/vtk-qualify.ts", "tools/formal-verification/gate/kernels.ts"]) {
 		runnerIdentities[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
@@ -3172,7 +3217,14 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 			node: nodeVersion,
 			bun: bunVersion,
 			lemmascript,
-			solver: { kind: "z3", path: z3Path, version: z3Version },
+			solver: {
+				kind: "z3",
+				path: z3Path,
+				version: z3Version,
+				observation: z3VersionObservation,
+				declared_env_path: process.env.VTK_Z3_PATH ?? null,
+				declared_env_version_context_only: process.env.VTK_Z3_VERSION ?? null,
+			},
 			environment: { nixpkgs_rev: pinnedNixpkgsRev, flake_lock_sha256: flakeLockSha },
 		},
 		input_classes: {
