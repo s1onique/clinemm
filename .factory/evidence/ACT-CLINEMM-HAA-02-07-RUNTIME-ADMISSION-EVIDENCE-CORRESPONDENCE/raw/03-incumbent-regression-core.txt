@@ -1,0 +1,17 @@
+(node:61775) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ✓ src/session/services/persistence-service.test.ts (20 tests) 437ms
+ ✓ src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts (5 tests) 934ms
+     ✓ A0: a known synthetic record traverses the real writer and fresh reader (WRITER_READER_ROUNDTRIP)  752ms
+ ✓ src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts (4 tests) 1053ms
+     ✓ P1: a runtime-produced assistant observation reaches the ordinary host trigger, real writer, disk and storage-backed reader  815ms
+
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  04:02:55
+   Duration  6.27s (transform 10.21s, setup 0ms, import 13.92s, tests 2.42s, environment 1ms)
+
+REG_CORE_EXIT=0

@@ -1,0 +1,144 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-07",
+	"title": "Runtime admission evidence correspondence",
+	"entryHead": "3c4a4124b16817e3717aad8bb25703fb7d6b4825",
+	"entryTree": "b10ccf652e3c3a1f19058d57caa0cc64a8a88ed2",
+	"subjectHead": "de715355a326861d2f8e0729057fb627d0ed6628",
+	"subjectTree": "2001f9df588668fe7209325ec349e8462cc02e3c",
+	"evidenceClass": "REAL_PRODUCTION_SEAM (bounded, inert, NOT LIVE) with declared substitutions",
+	"route": "apps/vscode Vitest base route: AgentRuntime -> SdkInteractionCoordinator/real host authority closures -> real askResponse ingress -> runtime assistant-message hook -> FileSessionService/SessionManifestStore writer -> fresh LocalRuntimeHost reader",
+	"witnessFile": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-07.runtime-admission-evidence-correspondence.host.test.ts",
+	"observationFile": "raw/04-observations.jsonl",
+	"rows": [
+		{
+			"id": "R0",
+			"obligation": "Qualify the test fixture: no external adapter or real provider is accessible; synthetic operation identity; zero real effects; known bounded route.",
+			"status": "EXECUTED_PASS",
+			"evidence": {
+				"test": "R0: the fixture is effect-free, test-owned and cannot resolve to a real executor, provider or session",
+				"inertCallbackIsMock": true,
+				"modelIsScripted": true,
+				"modelRequestsBeforeRun": 0,
+				"inertProbeOutput": "out:{\"commands\":[\"echo haa0207-r0\"]}",
+				"seamOwnExecutorInvocations": 0,
+				"storageInsideTmpdir": true
+			},
+			"nonClaims": [
+				"Structural fixture-eligibility assertion, not a live provider or executor test."
+			]
+		},
+		{
+			"id": "R1",
+			"obligation": "Observe actual selected production denial for H-DENIED and absence of entry into the inert callback; preserve real reason/outcome if present.",
+			"status": "EXECUTED_PASS",
+			"evidence": {
+				"test": "R1/R3: H-DENIED",
+				"occurrenceId": "tc_haa0207_denied_a",
+				"authorityEvaluation": {
+					"toolCallId": "tc_haa0207_denied_a",
+					"approved": false,
+					"kind": "ask",
+					"source": "host_mode_manual",
+					"reason": "manual mode requires approval"
+				},
+				"delivery": "own NO through the real webview askResponse ingress",
+				"inertCallbackAdmissions": [],
+				"typedRuntimeOutcome": { "kind": "control_plane", "toolName": "run_commands" }
+			},
+			"nonClaims": [
+				"The authority evaluation record (kind 'ask', approved false) is a request-for-approval evaluation, not the denial itself; the denial is the resolved approval delivered through the real ingress.",
+				"A missing persisted record does not by itself prove denial; a recorded outcome is not an admission-decision fact."
+			]
+		},
+		{
+			"id": "R2",
+			"obligation": "Observe actual production admission for H-ADMITTED and independently observe entry into the inert callback. At a supported deterministic observation cut, establish whether a result has been produced and whether it has been recorded.",
+			"status": "EXECUTED_PASS",
+			"evidence": {
+				"test": "R2/R5: H-ADMITTED",
+				"occurrenceId": "tc_haa0207_admitted_a",
+				"authorityEvaluation": {
+					"toolCallId": "tc_haa0207_admitted_a",
+					"approved": false,
+					"kind": "ask",
+					"source": "host_mode_manual",
+					"reason": "manual mode requires approval"
+				},
+				"delivery": "own YES through the real webview askResponse ingress",
+				"inertCallbackAdmissions": [
+					{ "toolCallId": "tc_haa0207_admitted_a", "commandText": "echo haa0207-admitted-a" }
+				],
+				"cut": "post-decision, pre-outcome (inert callback held at a witness-owned deferred)",
+				"outcomesAtCut": [],
+				"persistedResultCountAtCut": 0
+			},
+			"nonClaims": [
+				"Entry into the inert callback is an invocation observation, not an external effect and not a settlement.",
+				"The pre-outcome cut is a test-owned deterministic hold, not a production persistence barrier."
+			]
+		}
+		,
+		{
+			"id": "R3",
+			"obligation": "Observe ordinary persistence and read the actual stored records through a separate fresh reader for the two histories. Attribute every candidate decision/outcome to its own occurrence. Do not seed or manually append a fact that is absent.",
+			"status": "EXECUTED_PASS",
+			"evidence": {
+				"writer": "FileSessionService.persistSessionMessages -> SessionManifestStore.persistSessionMessages (writeFileSync)",
+				"trigger": "runtime hooks.onEvent under the incumbent guard (assistant-message only)",
+				"freshReader": "separate LocalRuntimeHost over a separate FileSessionService on the same isolated storage -> readSessionMessages -> readPersistedMessagesFile",
+				"deniedPersistedInvocationKeySet": ["input", "toolCallId", "toolName", "type"],
+				"deniedPersistedResultKeySet": ["isError", "output", "toolCallId", "toolName", "type"],
+				"deniedPersistedResultIsError": true,
+				"admittedPersistedInvocationKeySetAtCut": ["input", "toolCallId", "toolName", "type"],
+				"admittedPersistedResultCountAtCut": 0,
+				"admittedPersistedResultKeySetAfterCompletion": ["output", "toolCallId", "toolName", "type"],
+				"seeding": "NONE (no hand-written admission record; no manual index edit)"
+			},
+			"nonClaims": [
+				"A writer spy call is not proof of persistence; the readback was performed by a separately constructed reader over the persisted file."
+			]
+		},
+		{
+			"id": "R4",
+			"obligation": "Compare the semantic admission information available to the fresh reader, with precise cut and negative/positive controls. State whether the reader has a positive correlated admission/denial fact, only an outcome, no attributable observation, or unavailable evidence.",
+			"status": "EXECUTED_PASS",
+			"result": "INDISTINGUISHABLE_ADMISSION_EVIDENCE_AT_SELECTED_CUT",
+			"evidence": {
+				"declaredCut": "post-decision, pre-outcome; admitted callback held at a deferred",
+				"admittedOccurrence": { "id": "tc_haa0207_r4_admitted", "callbackEntered": true, "invocationKeySet": ["input", "toolCallId", "toolName", "type"], "resultCount": 0 },
+				"deniedSiblingInSameHistory": { "id": "tc_haa0207_r4_sibling_denied", "callbackEntered": false, "invocationKeySet": ["input", "toolCallId", "toolName", "type"], "resultCount": 0 },
+				"deniedHistory": { "id": "tc_haa0207_r4_denied", "callbackEntered": false, "invocationKeySet": ["input", "toolCallId", "toolName", "type"], "resultCount": 1, "resultIsError": true },
+				"admissionFieldPresentAtCut": false,
+				"semanticComparison": "The persisted invocation records of the ADMITTED-and-invoked and the DENIED-not-invoked occurrences have IDENTICAL key sets and structure (modulo occurrence id/input). Distinguishability appears only later as OUTCOME records."
+			},
+			"nonClaims": [
+				"A missing field-name list is NOT the primary proof; the decisive comparison is the structural identity of the occurrence-correlated persisted invocation records plus the absence of any result at the cut.",
+				"The full denied history and the full admitted history are NOT claimed identical: after completion the application records different outcomes (isError true vs a success result), and that difference is preserved, not discarded.",
+				"Bounded empirical evidence at one selected cut and route, not a proof about every execution or all possible storage."
+			]
+		},
+		{
+			"id": "R5",
+			"obligation": "Where feasible on the selected route, complete the pure callback normally and verify attributable ordinary outcome conservation as a positive control; a result must not be interpreted as external-effect or retry authority. Clean up normally.",
+			"status": "EXECUTED_PASS",
+			"evidence": {
+				"outcome": { "kind": "success", "toolName": "run_commands" },
+				"persistedResult": { "type": "tool-result", "toolCallId": "tc_haa0207_admitted_a", "toolName": "run_commands", "output": [ { "query": "echo haa0207-admitted-a", "result": "out:echo haa0207-admitted-a", "success": true } ] },
+				"isErrorFalsy": true,
+				"admissionOrRetryFieldPresent": false,
+				"cleanup": "seam.cleanup() and env.dispose() (rmSync) in finally"
+			},
+			"nonClaims": [
+				"A recorded outcome is NOT admission evidence and NOT external-effect or retry authority.",
+				"Fixture cleanup removed only the test-owned temporary directories; no persistent fixture artifact remains."
+			]
+		}
+
+	],
+	"authorityAndLimitations": {
+		"admissionEvidence": "Transient in memory only; no occurrence-correlated persisted admission decision fact exists on the selected route.",
+		"occurrenceCorrelation": "Every record attributed only by its own occurrence-correlated identity field (toolCallId / id); never by position or whole-file equality.",
+		"firstUnestablishedEdge": "No occurrence-correlated persisted admission decision at or before the effect boundary.",
+		"externalEffects": "NOT_ESTABLISHED (no real command, provider, network or session)."
+	}
+}

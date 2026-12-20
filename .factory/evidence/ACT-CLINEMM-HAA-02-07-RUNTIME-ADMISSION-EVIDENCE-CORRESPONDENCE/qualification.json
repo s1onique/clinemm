@@ -1,0 +1,97 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-07",
+	"title": "Runtime admission evidence correspondence",
+	"disposition": "D1_HAA02_07_RUNTIME_ADMISSION_EVIDENCE_DISCRIMINATOR_QUALIFIED",
+	"boundedResult": "INDISTINGUISHABLE_ADMISSION_EVIDENCE_AT_SELECTED_CUT",
+	"evidenceRoot": ".factory/evidence/ACT-CLINEMM-HAA-02-07-RUNTIME-ADMISSION-EVIDENCE-CORRESPONDENCE/",
+	"repository": {
+		"origin": "s1onique/clinemm",
+		"branch": "main",
+		"entryHead": "3c4a4124b16817e3717aad8bb25703fb7d6b4825",
+		"entryTree": "b10ccf652e3c3a1f19058d57caa0cc64a8a88ed2",
+		"subjectHead": "de715355a326861d2f8e0729057fb627d0ed6628",
+		"subjectTree": "2001f9df588668fe7209325ec349e8462cc02e3c",
+		"finalHead": "RECORDED_AFTER_EVIDENCE_COMMIT_NOT_SELF_REFERENTIAL",
+		"productionDelta": "NONE"
+	},
+	"predecessorCustody": "HAA-02-06, HAA-01-C2, HAA-02-03, HAA-02-02, HAA-02-05-C1 and HAA-02-01 evidence roots verified: 67 files OK, 0 MISMATCH, 0 MISSING (raw/06-predecessor-custody.log). Frozen roots unchanged; no fetch/recreate/backfill.",
+	"artifactFreshness": {
+		"route": "apps/vscode Vitest base route (apps/vscode/vitest.config.ts)",
+		"compiledDependenciesConsumed": ["@cline/shared/dist", "@cline/llms/dist", "@cline/agents/dist"],
+		"sourceDirectComponent": "@cline/core -> apps/vscode/src/test/cline-core-vitest-stub.ts re-exports the real createShellTool from sdk/packages/core/src/extensions/tools/definitions",
+		"sdkAfvCommand": "bun run verify:sdk-qualified-witness -- --test src/sdk/__tests__/act-clinemm-haa-02-07.runtime-admission-evidence-correspondence.host.test.ts --expect-passed 4",
+		"sdkAfvQualified": true,
+		"sdkAfvOutcome": "FRESH_AFTER_REBUILD",
+		"sdkAfvReceiptDigest": "e711582e3f324e690f90df6b105ad554c7e5ea66203ad39ed522ce0d15deb344",
+		"sdkAfvPostRunReceiptDigest": "e711582e3f324e690f90df6b105ad554c7e5ea66203ad39ed522ce0d15deb344",
+		"sdkAfvPostRunMismatch": null,
+		"sdkAfvExit": 0,
+		"sdkAfvRawLog": "raw/07-sdk-afv-qualified-witness.txt"
+	},
+	"testScope": {
+		"witnessFile": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-07.runtime-admission-evidence-correspondence.host.test.ts",
+		"witnessCommand": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-02-07.runtime-admission-evidence-correspondence.host.test.ts",
+		"witnessExit": 0,
+		"witnessTests": "4 passed (4)",
+		"witnessRawLog": "raw/01-witness-vitest.txt",
+		"incumbentRegressionsVscode": {
+			"command": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts src/sdk/__tests__/act-clinemm-haa-02-02.persisted-transcript-readback-correspondence.test.ts",
+			"exit": 0,
+			"tests": "20 passed (20): HAA-01-C2 11 + HAA-02-02 9",
+			"rawLog": "raw/02-incumbent-regression-vscode.txt"
+		},
+		"incumbentRegressionsCore": {
+			"command": "cd sdk/packages/core && CLINE_HOOKS_LOG_PATH=<tmp> bunx vitest run src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts src/session/services/persistence-service.test.ts",
+			"exit": 0,
+			"tests": "29 passed (29): HAA-02-06 5 + HAA-02-03 4 + persistence-service 20",
+			"rawLog": "raw/03-incumbent-regression-core.txt",
+			"environmentNote": "Without CLINE_HOOKS_LOG_PATH the ambient ~/.cline hooks log write returns EPERM in this sandbox (unrelated to the change); the store honours the env override and the suite passes."
+		},
+		"excludedSuites": [
+			"live extension/provider suites (out of scope by authorization envelope)",
+			"packaging / VSIX / release (not authorized)"
+		]
+	},
+	"gates": {
+		"repositoryHygiene": {
+			"command": "bun run verify:repository-hygiene",
+			"workingDirectory": "repo root",
+			"exit": 0,
+			"result": "PASS 21910 tracked paths, 0 ephemeral root fixtures (run at SUBJECT_HEAD)",
+			"rawLog": "raw/08-repository-hygiene.txt",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		},
+		"extensionTypecheck": {
+			"command": "cd apps/vscode && bunx tsc --noEmit",
+			"workingDirectory": "apps/vscode",
+			"exit": 0,
+			"result": "TSC_EXIT=0 (run at SUBJECT_HEAD)",
+			"rawLog": "raw/09-extension-typecheck.txt",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		}
+	},
+	"evidenceClasses": {
+		"R0": "REAL_PRODUCTION_SEAM fixture eligibility (structural)",
+		"R1": "REAL_PRODUCTION_SEAM executed denial observation",
+		"R2": "REAL_PRODUCTION_SEAM executed admission + invocation observation at deterministic cut",
+		"R3": "REAL_PRODUCTION_SEAM ordinary persistence + fresh readback",
+		"R4": "REAL_PRODUCTION_SEAM semantic comparison at selected cut",
+		"R5": "REAL_PRODUCTION_SEAM ordinary outcome conservation positive control"
+	},
+	"nonClaims": {
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"formalVerificationExecution": "NOT_EXECUTED",
+		"liveQualification": "NOT_EXECUTED",
+		"push": "NOT_PERFORMED"
+	},
+	"scopeNotes": {
+		"haa01I3": "PARTIAL_UNLESS_SEPARATELY_QUALIFIED",
+		"haa02A1Scope": "unchanged from HAA-02-06 (no restoration/admission qualification this ACT)",
+		"haa02A2A3": "UNCHANGED",
+		"haa02A4Scope": "unchanged; durability portion localized only"
+	}
+}

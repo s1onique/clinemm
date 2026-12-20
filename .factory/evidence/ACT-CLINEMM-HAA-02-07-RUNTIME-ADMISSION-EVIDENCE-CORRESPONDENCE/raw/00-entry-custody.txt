@@ -1,0 +1,9 @@
+=== ACT-CLINEMM-HAA-02-07 entry custody ===
+checkout: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin: git@github.com:s1onique/clinemm.git
+branch: main
+ENTRY_HEAD: 3c4a4124b16817e3717aad8bb25703fb7d6b4825
+ENTRY_TREE: b10ccf652e3c3a1f19058d57caa0cc64a8a88ed2
+active git operation: none (no MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD)
+stashes at entry: 0
+worktrees: 1
