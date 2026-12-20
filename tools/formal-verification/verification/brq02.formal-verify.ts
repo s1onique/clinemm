@@ -63,9 +63,9 @@ mkdirSync(OUT_DIR, { recursive: true })
 const RECEIPT = join(OUT_DIR, "brq02-formal-verify-receipt.txt")
 const LOGFILE = join(OUT_DIR, "brq02-formal-verify.log")
 
-const EXPECTED_MODEL_SHA256 = "145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3"
-const EXPECTED_HARNESS_SHA256 = "27f5175d109879be30d6a6ed9fffcf7b91f26843edd6c656c0cbc1a5c032ce5b"
-const EXPECTED_VERIFIED = 84
+const EXPECTED_MODEL_SHA256 = "7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8"
+const EXPECTED_HARNESS_SHA256 = "f6b06482bf7b331bb5d90afe060776a21405a050e42f1df15c73415f6bed04a5"
+const EXPECTED_VERIFIED = 127
 const VERIFY_TIME_LIMIT = "120"
 
 function sha256(value: string | Buffer): string {
@@ -151,12 +151,39 @@ const EXPECTED_THEOREMS: readonly string[] = [
 	"BRQ_P08_DuplicateRejectedSubject",
 	"BRQ_P08_DuplicateRejectedBaseline",
 	"BRQ_P08_NewFailureNotPreserved",
+	// ACT-CLINEMM-VE-BRQ-02-C1 — canonical theorem families
+	"C1_P01_NoCurrentComparisonNoCredit",
+	"C1_P01_BadEpochOrBaselineNoCredit",
+	"C1_P01_CreditableReferencesStoredAuthority",
+	"C1_P02_EstablishThenAuthorizeDistinctCandidate",
+	"C1_P02_UnauthorizedAuthorizeRefused",
+	"C1_P02_ConflictingAuthorizeRefused",
+	"C1_P02_CandidateVerdictCannotAuthorizeOrAdvance",
+	"C1_P02_AuthorizedReplaceClearsComparison",
+	"C1_P02_SupersessionInvalidatesOldAuthorization",
+	"C1_P02_SupersededAuthorizationRefused",
+	"C1_P03_BaselineInventoryAuthoritative",
+	"C1_P03_CreditRequiresAuthorizedInventory",
+	"C1_P03_AdditivePassingExtensionAdmitted",
+	"C1_P03_NewFailingAdditiveCaseRegression",
+	"C1_P04_SubjectTerminalContradictionIndeterminate",
+	"C1_P04_BaselineTerminalContradictionIndeterminate",
+	"C1_P04_UnsupportedTerminalIndeterminate",
+	"C1_P04_IncompleteOrDuplicateIndeterminate",
+	"C1_P04_RelativeRunNeverAbsolutePass",
+	"C1_P04_ExitResultMismatchIndeterminate",
+	"C1_P04_CleanExitMismatchIndeterminate",
+	"C1_P05_PermutationBothSides",
+	"C1_P06_GuardGivesCredit",
+	"C1_P06_CreditImpliesIndependentSpec",
+	"C1_P06_AuthorizedFactsGiveCredit",
+	"C1_P06_AbsoluteNonInterference",
+	"C1_P06_NoRelativeEvidenceGrantsAbsolute",
 ]
 
 // INDEPENDENT expected row map (derived from the frozen contract, not from the run).
 const EXPECTED_ROWS: readonly string[] = [
 	"W01-clean-pair|PASS",
-	"W01-clean-pair-relative-credit|NON_REGRESSION_CREDIT",
 	"W02-historical-a-persists|BASELINE_PRESERVED",
 	"W03-historical-ab-to-b|BASELINE_PRESERVED",
 	"W04-historical-ab-to-c|REGRESSION",
@@ -183,7 +210,7 @@ const EXPECTED_ROWS: readonly string[] = [
 	"W15b-unstable|INDETERMINATE",
 	"W16-original-classification|BASELINE_PRESERVED",
 	"W16-permuted-classification|BASELINE_PRESERVED",
-	"W16-permuted-credit|NON_REGRESSION_CREDIT",
+	"W16-clean-permuted-classification|PASS",
 	"W17-pass-no-absolute|REFUSED:absolute_evidence_not_valid",
 	"W17-baseline-preserved-no-absolute|REFUSED:absolute_evidence_not_valid",
 	"W17-regression-no-absolute|REFUSED:absolute_evidence_not_valid",
@@ -193,7 +220,6 @@ const EXPECTED_ROWS: readonly string[] = [
 	"W18c-absolute-varied-indeterminate-pair|ABSOLUTE_PASS",
 	"W19a-relative-no-authorization|REFUSED:missing_authorization",
 	"W19b-relative-not-committed|REFUSED:missing_authorization",
-	"W20-base-relative-credit|NON_REGRESSION_CREDIT",
 	"W20a-stale-epoch|REFUSED:stale_epoch",
 	"W20b-wrong-role|REFUSED:result_not_eligible",
 	"W20c-wrong-repository|REFUSED:binding_mismatch",
@@ -214,8 +240,31 @@ const EXPECTED_ROWS: readonly string[] = [
 	"W23b-unauthorized-replace|ADMITTED(e0,noauth)",
 	"W23c-candidate-pass-no-advance|ADMITTED(e0,noauth)",
 	"W23d-op-unauthorized-no-change|ADMITTED(e0,noauth)",
+	"C1A1-no-current-comparison-refused|REFUSED:stale_epoch",
+	"C1A2-authorize-distinct-candidate|ADMITTED(e0,bound)",
+	"C1A3-stored-binding-disagrees|REFUSED:stale_epoch",
+	"C1B1a-reduced-required-expanded-omitted-B|INDETERMINATE",
+	"C1B1b-closed-reduced-required-omitted-B|INDETERMINATE",
+	"C1B2a-expansion-true-new-pass|PASS",
+	"C1B2b-expansion-false-new-pass|INDETERMINATE",
+	"C1B2c-policy-change-not-in-authority|REFUSED:derived_result_mismatch",
+	"C1C1a-fail-with-success-exit|INDETERMINATE",
+	"C1C1b-clean-with-fail-exit|INDETERMINATE",
+	"C1C1c-terminal-contradiction-no-credit|REFUSED:result_not_eligible",
+	"C1POS-pass-credit-authorized-lifecycle|NON_REGRESSION_CREDIT",
+	"C1POS-baseline-preserved-credit-authorized-lifecycle|NON_REGRESSION_CREDIT",
+	"C1REP-replace-clears-comparison|ADMITTED(e1,noauth)",
+	"C1REP-prior-auth-stale-after-replace|REFUSED:stale_epoch",
+	"C1REP-reauthorized-state|ADMITTED(e1,bound)",
+	"C1REP-requalified-after-replace|NON_REGRESSION_CREDIT",
+	"C1SUP-supersession-state|ADMITTED(e0,bound)",
+	"C1SUP-old-authorization-refused-same-epoch|REFUSED:stale_epoch",
+	"C1SUP-successor-authorization-credit|NON_REGRESSION_CREDIT",
+	"C1OBS-same-source-wrong-observation-identity|REFUSED:binding_mismatch",
+	"C1PERM-baseline-permuted-classification|BASELINE_PRESERVED",
+	"C1PERM-credit-subject-permuted|NON_REGRESSION_CREDIT",
+	"C1PERM-credit-both-permuted|NON_REGRESSION_CREDIT",
 ]
-
 interface RowComparison {
 	readonly ok: boolean
 	readonly missing: readonly string[]

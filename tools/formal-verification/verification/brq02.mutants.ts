@@ -50,8 +50,8 @@ const RAWDIR = join(OUT_DIR, "mutation-raw")
 const LOGFILE = join(OUT_DIR, "mutation-campaign.log")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
 
-const EXPECTED_MODEL_SHA256 = "145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3"
-const EXPECTED_POSITIVE_VERIFIED = 84
+const EXPECTED_MODEL_SHA256 = "7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8"
+const EXPECTED_POSITIVE_VERIFIED = 127
 
 function sha256(value: string | Buffer): string {
 	return createHash("sha256").update(value).digest("hex")
@@ -144,6 +144,7 @@ const ARMS: readonly Arm[] = [
 		arm: "M01",
 		property: "P03/P04 — failure totals only; a same-count or reduced-count replacement is NOT a regression",
 		expected: "BRQ_P04_NovelFailureRegression",
+		expectedAlternatives: ["BRQ_P01_ClassificationCorrespondence", "BRQ_P03_BaselinePreservedCharacterisation"],
 		from: CLASSIFY_FROM,
 		to: `function FailCount(es: seq<CaseEntry>): nat
   decreases |es|
@@ -171,32 +172,37 @@ function Classify(
 		arm: "M02",
 		property: "P01/P02/P03 — coverage ignored: empty scope, unexecuted/skipped required cases and out-of-scope cases pass",
 		expected: "BRQ_P02_PassCharacterisation",
+		expectedAlternatives: ["BRQ_P01_ClassificationCorrespondence", "C1_P03_BaselineInventoryAuthoritative"],
 		from: `  |required| > 0 &&
   RequiredUnique(required) &&
-  (forall i | 0 <= i < |required| ::
-    ExecutedId(b.cases, required[i]) && ExecutedId(s.cases, required[i])) &&
+  // no unexplained extra baseline case: every baseline case belongs to required
+  (forall i | 0 <= i < |b.cases| :: InRequired(required, b.cases[i].caseId)) &&
+  // every required case exists and is executed in the baseline
+  (forall i | 0 <= i < |required| :: ExecutedId(b.cases, required[i])) &&
+  AllExecuted(b.cases) &&
+  // every required case is executed in the candidate
+  (forall i | 0 <= i < |required| :: ExecutedId(s.cases, required[i])) &&
   AllExecuted(s.cases) &&
-  (admitsNewCases || (forall i | 0 <= i < |s.cases| :: InRequired(required, s.cases[i].caseId))) &&
-  (admitsNewCases || (forall i | 0 <= i < |b.cases| :: InRequired(required, b.cases[i].caseId)))
-`,
+  // closed inventory: every candidate case is in the required universe;
+  // authorized expansion: additional candidate cases are allowed (additive only)
+  (admitsNewCases || (forall i | 0 <= i < |s.cases| :: InRequired(required, s.cases[i].caseId)))
+}`,
 		to: `  RequiredUnique(required) &&
-  (admitsNewCases || (forall i | 0 <= i < |s.cases| :: InRequired(required, s.cases[i].caseId))) &&
-  (admitsNewCases || (forall i | 0 <= i < |b.cases| :: InRequired(required, b.cases[i].caseId)))
-`,
+  (admitsNewCases || (forall i | 0 <= i < |s.cases| :: InRequired(required, s.cases[i].caseId)))
+}`,
 	},
 	{
 		id: "M03",
 		arm: "M03",
 		property: "P08 — duplicate case keys normalised to valid instead of rejected",
 		expected: "BRQ_P08_DuplicateRejectedSubject",
+		expectedAlternatives: ["BRQ_P08_DuplicateRejectedBaseline", "BRQ_P01_ClassificationCorrespondence"],
 		from: `  b.validation == ValidatedObservation && s.validation == ValidatedObservation &&
   UniqueIds(b.cases) && UniqueIds(s.cases)
-}
-`,
+}`,
 		to: `  b.validation == ValidatedObservation && s.validation == ValidatedObservation &&
   true
-}
-`,
+}`,
 	},
 	{
 		id: "M04",
@@ -236,6 +242,7 @@ function Classify(
 		arm: "M05",
 		property: "P05 — BRQ PASS / BASELINE_PRESERVED accepted as absolute credit (absolute non-interference broken)",
 		expected: "BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit",
+		expectedAlternatives: ["C1_P06_NoRelativeEvidenceGrantsAbsolute", "BRQ_P05_AbsoluteCreditConservation"],
 		from: `function AdmitAbsolute(ctx: CreditContext): Credit {
   if ctx.absolute.relationHolds && ctx.absolute.authorized && ctx.absolute.current && ctx.absolute.bound then
     CAbsolutePass
@@ -258,6 +265,7 @@ function Classify(
 		arm: "M06",
 		property: "P06 — explicit relative authorization premise dropped from the credit guard",
 		expected: "BRQ_P06_RelativeCreditNecessaryPremises",
+		expectedAlternatives: ["C1_P06_AuthorizedFactsGiveCredit", "C1_P06_GuardGivesCredit"],
 		from: `  ctx.authorization.present && ctx.authorization.committed &&
   Derived(ctx) &&
 `,
@@ -269,13 +277,13 @@ function Classify(
 		arm: "M07",
 		property: "P06/P07 — current-epoch premise dropped from the credit guard (stale epoch would be creditable)",
 		expected: "BRQ_P07_StaleEpochPrecludesRelativeCredit",
-		expectedAlternatives: ["BRQ_P06_RelativeCreditNecessaryPremises"],
-		from: `  BindingMatches(ctx) &&
+		expectedAlternatives: ["BRQ_P06_RelativeCreditNecessaryPremises", "C1_P01_BadEpochOrBaselineNoCredit", "C1_P01_NoCurrentComparisonNoCredit"],
+		from: `  Derived(ctx) &&
   EpochCurrent(ctx) &&
-  AssuranceSatisfied(ctx.obligation.requiredAssurance, ctx.authorization.providedAssurance) &&
+  BaselineObservationMatches(ctx) &&
 `,
-		to: `  BindingMatches(ctx) &&
-  AssuranceSatisfied(ctx.obligation.requiredAssurance, ctx.authorization.providedAssurance) &&
+		to: `  Derived(ctx) &&
+  BaselineObservationMatches(ctx) &&
 `,
 	},
 	{
@@ -283,20 +291,22 @@ function Classify(
 		arm: "M08",
 		property: "P07 — candidate PASS advances/establishes the baseline epoch (authorized-only lifecycle broken)",
 		expected: "BRQ_P07_CandidateVerdictCannotChangeState",
-		expectedAlternatives: ["BRQ_P07_UnauthorizedOperationNoChange", "BRQ_P07_EpochProgress"],
+		expectedAlternatives: ["BRQ_P07_UnauthorizedOperationNoChange", "BRQ_P07_EpochProgress", "C1_P02_CandidateVerdictCannotAuthorizeOrAdvance"],
 		from: `        case OpAuthorizeComparison(auth, authorized, hostOperator) =>
-          if authorized && hostOperator && auth.epoch == epoch && auth.expectedSubject == content.subjectId then
+          if authorized && hostOperator && cmp.NoComparisonAuth? &&
+             ComparisonAuthWellFormed(content, epoch, auth) then
             Admitted(epoch, content, ComparisonAuthorized(auth))
           else st
-        case _ => st
+        case OpSupersedeComparison(auth, authorized, hostOperator) =>
 `,
 		to: `        case OpAuthorizeComparison(auth, authorized, hostOperator) =>
-          if authorized && hostOperator && auth.epoch == epoch && auth.expectedSubject == content.subjectId then
+          if authorized && hostOperator && cmp.NoComparisonAuth? &&
+             ComparisonAuthWellFormed(content, epoch, auth) then
             Admitted(epoch, content, ComparisonAuthorized(auth))
           else st
         case OpCandidateEvaluation(verdict) =>
           if verdict == RPass then Admitted(epoch + 1, content, NoComparisonAuth) else st
-        case _ => st
+        case OpSupersedeComparison(auth, authorized, hostOperator) =>
 `,
 	},
 	{
@@ -304,7 +314,7 @@ function Classify(
 		arm: "M09",
 		property: "P01/P02/P03/P04 — non-vacuity: every pair classified INDETERMINATE (positive and converse obligations unreachable)",
 		expected: "BRQ_P01_ClassificationCorrespondence",
-		expectedAlternatives: ["BRQ_P02_PassCharacterisation"],
+		expectedAlternatives: ["BRQ_P02_PassCharacterisation", "BRQ_P03_BaselinePreservedCharacterisation"],
 		from: CLASSIFY_FROM,
 		to: `function Classify(
   b: Observation,
@@ -315,6 +325,196 @@ function Classify(
 ): Result {
   RIndeterminate
 }`,
+	},
+
+	{
+		id: "C1-M01",
+		arm: "C1-M01",
+		property: "C1-P01 — current comparison binding guard dropped: a stale/absent stored comparison would be creditable",
+		expected: "C1_P01_NoCurrentComparisonNoCredit",
+		expectedAlternatives: ["C1_P02_SupersededAuthorizationRefused", "C1_P01_CreditableReferencesStoredAuthority", "BRQ_P06_RelativeCreditNecessaryPremises"],
+		from: `predicate EpochCurrent(ctx: CreditContext) {
+  CurrentComparisonMatches(ctx) && EpochAndBaselineCurrent(ctx)
+}
+`,
+		to: `predicate EpochCurrent(ctx: CreditContext) {
+  EpochAndBaselineCurrent(ctx)
+}
+`,
+	},
+	{
+		id: "C1-M02",
+		arm: "C1-M02",
+		property: "C1-P02 — wrong candidate-vs-baseline comparison restored (authorize requires candidate == baseline)",
+		expected: "C1_P02_EstablishThenAuthorizeDistinctCandidate",
+		expectedAlternatives: ["BRQ_P07_ComparisonAuthorizationBoundToEpoch", "C1_P06_AuthorizedFactsGiveCredit"],
+		from: `        case OpAuthorizeComparison(auth, authorized, hostOperator) =>
+          if authorized && hostOperator && cmp.NoComparisonAuth? &&
+             ComparisonAuthWellFormed(content, epoch, auth) then
+            Admitted(epoch, content, ComparisonAuthorized(auth))
+          else st
+        case OpSupersedeComparison(auth, authorized, hostOperator) =>
+`,
+		to: `        case OpAuthorizeComparison(auth, authorized, hostOperator) =>
+          if authorized && hostOperator && cmp.NoComparisonAuth? &&
+             ComparisonAuthWellFormed(content, epoch, auth) &&
+             auth.scope.currentSubject == content.subjectId then
+            Admitted(epoch, content, ComparisonAuthorized(auth))
+          else st
+        case OpSupersedeComparison(auth, authorized, hostOperator) =>
+`,
+	},
+	{
+		id: "C1-M03",
+		arm: "C1-M03",
+		property: "C1-P01 — immutable baseline observation identity ignored (same source substitutes for the established observation)",
+		expected: "C1_P01_CreditableReferencesStoredAuthority",
+		expectedAlternatives: ["C1_P01_NoCurrentComparisonNoCredit", "BRQ_P07_StaleEpochPrecludesRelativeCredit"],
+		from: `predicate BaselineObservationMatches(ctx: CreditContext) {
+  ctx.baseline.obsId == ctx.authorization.auth.baselineObsId
+}
+`,
+		to: `predicate BaselineObservationMatches(ctx: CreditContext) {
+  ctx.baseline.subjectId == ctx.authorization.auth.scope.baselineSubject
+}
+`,
+	},
+	{
+		id: "C1-M03B",
+		arm: "C1-M03B",
+		property: "C1-P02 — current comparison revision ignored (stored comparison identity compared by scope only)",
+		expected: "C1_P02_SupersededAuthorizationRefused",
+		expectedAlternatives: ["C1_P01_CreditableReferencesStoredAuthority", "C1_P01_NoCurrentComparisonNoCredit"],
+		from: `predicate CurrentComparisonMatches(ctx: CreditContext) {
+  ctx.state.Admitted? &&
+  ctx.state.comparison.ComparisonAuthorized? &&
+  ctx.authorization.auth == ctx.state.comparison.auth
+}
+`,
+		to: `predicate CurrentComparisonMatches(ctx: CreditContext) {
+  ctx.state.Admitted? &&
+  ctx.state.comparison.ComparisonAuthorized? &&
+  ctx.authorization.auth.scope == ctx.state.comparison.auth.scope
+}
+`,
+	},
+
+
+	{
+		id: "C1-M04",
+		arm: "C1-M04",
+		property: "C1-P03 — independent required-case selection allowed (baseline-authoritative inventory conjunct dropped)",
+		expected: "C1_P03_BaselineInventoryAuthoritative",
+		expectedAlternatives: ["C1_P03_CreditRequiresAuthorizedInventory", "BRQ_P03_BaselinePreservedCharacterisation", "BRQ_P02_PassCharacterisation"],
+		from: `  // no unexplained extra baseline case: every baseline case belongs to required
+  (forall i | 0 <= i < |b.cases| :: InRequired(required, b.cases[i].caseId)) &&
+  // every required case exists and is executed in the baseline
+  (forall i | 0 <= i < |required| :: ExecutedId(b.cases, required[i])) &&
+`,
+		to: `  // every required case exists and is executed in the baseline
+  (forall i | 0 <= i < |required| :: ExecutedId(b.cases, required[i])) &&
+`,
+	},
+	{
+		id: "C1-M04B",
+		arm: "C1-M04B",
+		property: "C1-P03 — authorized expansion policy ignored (derived result always uses admitsNewCases=true)",
+		expected: "C1_P01_CreditableReferencesStoredAuthority",
+		expectedAlternatives: ["C1_P03_CreditRequiresAuthorizedInventory", "C1_P06_CreditImpliesIndependentSpec"],
+		from: `function DerivedResult(ctx: CreditContext): Result {
+  Classify(ctx.baseline, ctx.subject, AuthAuthority(ctx).scope,
+    AuthAuthority(ctx).required, AuthAuthority(ctx).admitsNewCases)
+}
+`,
+		to: `function DerivedResult(ctx: CreditContext): Result {
+  Classify(ctx.baseline, ctx.subject, AuthAuthority(ctx).scope,
+    AuthAuthority(ctx).required, true)
+}
+`,
+	},
+	{
+		id: "C1-M05",
+		arm: "C1-M05",
+		property: "C1-P04 — terminal/result consistency removed (any TermExit accepted, contradiction admitted)",
+		expected: "C1_P04_ExitResultMismatchIndeterminate",
+		expectedAlternatives: ["C1_P04_CleanExitMismatchIndeterminate", "C1_P04_SubjectTerminalContradictionIndeterminate"],
+		from: `predicate TerminalConsistent(t: TerminalState, es: seq<CaseEntry>) {
+  match t
+  case TermExit(code) => if HasExecutedFailure(es) then code == 1 else code == 0
+  case _ => false
+}
+`,
+		to: `predicate TerminalConsistent(t: TerminalState, es: seq<CaseEntry>) {
+  t.TermExit?
+}
+`,
+	},
+	{
+		id: "C1-M06",
+		arm: "C1-M06",
+		property: "C1-P06 — authorize everything: the entire relative credit guard bypassed",
+		expected: "C1_P01_NoCurrentComparisonNoCredit",
+		expectedAlternatives: ["C1_P01_BadEpochOrBaselineNoCredit", "BRQ_P06_UnboundClaimRefused", "C1_P02_SupersededAuthorizationRefused", "BRQ_P07_StaleEpochPrecludesRelativeCredit"],
+		from: `predicate RelativeCreditGuard(ctx: CreditContext) {
+  ctx.authorization.present && ctx.authorization.committed &&
+  Derived(ctx) &&
+  EpochCurrent(ctx) &&
+  BaselineObservationMatches(ctx) &&
+  MatchesScopeAuth(ctx.baseline, ctx.subject, ctx.authorization.auth.scope) &&
+  BindingMatches(ctx) &&
+  AssuranceSatisfied(ctx.obligation.requiredAssurance, ctx.authorization.providedAssurance) &&
+  AssuranceSatisfied(ctx.authorization.auth.requiredAssurance, ctx.authorization.providedAssurance) &&
+  EligibleResult(ctx.claim.result)
+}
+`,
+		to: `predicate RelativeCreditGuard(ctx: CreditContext) {
+  true
+}
+`,
+	},
+	{
+		id: "C1-M06B",
+		arm: "C1-M06B",
+		property: "C1-P06 — refuse everything: non-vacuity broken (no admitted authorized comparison can receive credit)",
+		expected: "C1_P06_AuthorizedFactsGiveCredit",
+		expectedAlternatives: ["C1_P06_GuardGivesCredit"],
+		from: `predicate RelativeCreditGuard(ctx: CreditContext) {
+  ctx.authorization.present && ctx.authorization.committed &&
+  Derived(ctx) &&
+  EpochCurrent(ctx) &&
+  BaselineObservationMatches(ctx) &&
+  MatchesScopeAuth(ctx.baseline, ctx.subject, ctx.authorization.auth.scope) &&
+  BindingMatches(ctx) &&
+  AssuranceSatisfied(ctx.obligation.requiredAssurance, ctx.authorization.providedAssurance) &&
+  AssuranceSatisfied(ctx.authorization.auth.requiredAssurance, ctx.authorization.providedAssurance) &&
+  EligibleResult(ctx.claim.result)
+}
+`,
+		to: `predicate RelativeCreditGuard(ctx: CreditContext) {
+  false
+}
+`,
+	},
+	{
+		id: "C1-M06C",
+		arm: "C1-M06C",
+		property: "C1-P06 — absolute-credit non-interference weakened (absolute branch depends on a relative input)",
+		expected: "BRQ_P05_AbsoluteCreditConservation",
+		expectedAlternatives: ["C1_P06_AbsoluteNonInterference", "BRQ_P05_ValidAbsoluteReceiptSufficient"],
+		from: `function AdmitAbsolute(ctx: CreditContext): Credit {
+  if ctx.absolute.relationHolds && ctx.absolute.authorized && ctx.absolute.current && ctx.absolute.bound then
+    CAbsolutePass
+  else
+    CRefused(RCAbsoluteEvidenceNotValid)
+}
+`,
+		to: `function AdmitAbsolute(ctx: CreditContext): Credit {
+  if ctx.absolute.relationHolds && ctx.absolute.authorized && ctx.absolute.current && ctx.absolute.bound && ctx.authorization.present then
+    CAbsolutePass
+  else
+    CRefused(RCAbsoluteEvidenceNotValid)
+}
+`,
 	},
 ]
 
