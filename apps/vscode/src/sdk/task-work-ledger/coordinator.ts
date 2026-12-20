@@ -800,8 +800,11 @@ export class TaskWorkLedgerCoordinator {
 			options.allocationShadowObserver,
 			options.executableVerification,
 		)
-		// Initialization itself is a persistence obligation.
-		const committed = coordinator.commitCandidate(step, true)
+		// Initialization itself is a persistence obligation. The operation tag is
+		// supplied so the observational timeline records it as the `initialize`
+		// family with its true pre-ledger origin (revision 0), matching the
+		// authority's own initialize transition (elm-bridge previousRevision 0).
+		const committed = coordinator.commitCandidate(step, true, { tag: "initialize" })
 		if (committed) {
 			return coordinator
 		}
@@ -3177,7 +3180,14 @@ export class TaskWorkLedgerCoordinator {
 			this.markAmbiguous(error instanceof Error ? error.message : String(error), candidate, advancesEngineering, operation)
 			return false
 		}
-		const previousRevision = this.committed.revision
+		// The initialize transition establishes the ledger's FIRST committed
+		// revision. The coordinator is constructed with the already-initialized
+		// model, so `this.committed.revision` is the candidate revision (1); the
+		// authority's own pre-transition origin is revision 0 (elm-bridge uses
+		// previousRevision 0 for initialize). Recording 0 here keeps the observed
+		// committed chain contiguous from a genuine origin instead of a 1->1
+		// self-loop.
+		const previousRevision = operation?.tag === "initialize" ? 0 : this.committed.revision
 		this.committed = candidate
 		this.projection = step.projection
 		if (advancesEngineering) this.engineeringRevision = candidate.revision

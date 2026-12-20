@@ -177,13 +177,18 @@ describe("ACT-CLINEMM-TDP-02-C1 — bounded retention and coverage (R04/R06/R08)
 		expect(Number.isFinite(nl.exportByteBudget)).toBe(true)
 	})
 
-	it("reports unavailable snapshot as unavailable and restored baseline as partial history (R04)", () => {
+	it("reports unavailable snapshot as an OUTER unavailable result (R06) and restored baseline as partial history (R04)", () => {
 		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
-		const live = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+		// An established empty window at revision 0 IS a complete task history.
+		const live = asWindow(rec.freeze({ snapshotRevision: 0, snapshotOrigin: "live" }))
 		expect(live.coverage.timelineObservation).toBe("known_empty")
-		const unavail = asWindow(rec.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" }))
-		expect(unavail.coverage.timelineObservation).toBe("unavailable")
-		expect(unavail.coverage.reasons).toContain("snapshot_unavailable")
+		expect(live.coverage.taskHistory).toBe("complete")
+		// An unavailable snapshot is a typed OUTER unavailable result — never a
+		// window claiming contradictory zero counts or known-empty history.
+		const unavail = rec.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" })
+		expect(unavail.available).toBe(false)
+		if (unavail.available === false) expect(unavail.reason).toBe("snapshot_unavailable")
+		expect("events" in unavail).toBe(false)
 		rec.recordBaselineLoaded({ revision: 17 })
 		const restored = asWindow(rec.freeze({ snapshotRevision: 17, snapshotOrigin: "live" }))
 		expect(restored.coverage.timelineObservation).toBe("partial_history")
@@ -213,8 +218,12 @@ describe("ACT-CLINEMM-TDP-02-C1 — cut validation (R02)", () => {
 		expect(bad.available).toBe(false)
 		if (bad.available === false) expect(bad.reason).toBe("snapshot_cut_mismatch")
 		const ok = asWindow(rec.freeze({ snapshotRevision: 3, snapshotOrigin: "live" }))
-		expect(ok.coverage.timelineObservation).toBe("complete_window")
+		// The cut is valid (no future event), but the chain starts at revision 1
+		// with no observed origin at 0 — an unknown prefix cannot claim complete
+		// history (C2-R02).
 		expect(ok.endRevision).toBe(3)
+		expect(ok.coverage.timelineObservation).toBe("partial_history")
+		expect(ok.coverage.reasons).toContain("unobserved_prefix")
 	})
 
 	it("does not count a candidate revision as a committed endpoint (R02)", () => {
@@ -316,5 +325,139 @@ describe("ACT-CLINEMM-TDP-02-C1 — exact UTF-8 budget and structural privacy (R
 		expect(w.schemaVersion).toBe(TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION)
 		expect(w.events[0]?.transitionAlias).toMatch(/^tr-\d+$/)
 		expect(JSON.stringify(w).includes("RAW-INTERNAL-IDENTITY-SECRET")).toBe(false)
+	})
+})
+
+describe("ACT-CLINEMM-TDP-02-C2 — certification, continuity and completeness (R02/R03/R04)", () => {
+	it("R02: a missing suffix (commit ends at 1, cut at 9) cannot claim complete history", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "select_item",
+		})
+		const w = asWindow(rec.freeze({ snapshotRevision: 9, snapshotOrigin: "live" }))
+		expect(w.coverage.timelineObservation).not.toBe("complete_window")
+		expect(w.coverage.taskHistory).not.toBe("complete")
+		expect(w.coverage.reasons).toContain("unobserved_suffix")
+	})
+
+	it("R02: a known-empty recorder frozen at a nonzero revision does not claim complete task history", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		const w = asWindow(rec.freeze({ snapshotRevision: 17, snapshotOrigin: "live" }))
+		expect(w.coverage.timelineObservation).toBe("partial_history")
+		expect(w.coverage.taskHistory).toBe("partial")
+		expect(w.coverage.reasons).toContain("unknown_origin")
+		expect(w.coverage.reasons).toContain("unobserved_suffix")
+	})
+
+	it("R03: a non-contiguous committed chain (0->1 and 4->5 at cut 5) is not complete history", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "select_item",
+		})
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-2",
+			beforeRevision: 4,
+			afterRevision: 5,
+			family: "select_item",
+		})
+		const w = asWindow(rec.freeze({ snapshotRevision: 5, snapshotOrigin: "live" }))
+		expect(w.coverage.timelineObservation).toBe("partial_history")
+		expect(w.coverage.taskHistory).toBe("partial")
+		expect(w.coverage.reasons).toContain("commit_chain_gap")
+		expect(w.endRevision).toBe(5)
+	})
+
+	it("R03: a genuine contiguous chain 0->1->2 at cut 2 IS complete history", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "select_item",
+		})
+		rec.recordCommitted({
+			reconciled: true,
+			transitionId: "tr-2",
+			beforeRevision: 1,
+			afterRevision: 2,
+			family: "decompose_item",
+		})
+		const w = asWindow(rec.freeze({ snapshotRevision: 2, snapshotOrigin: "live" }))
+		expect(w.coverage.timelineObservation).toBe("complete_window")
+		expect(w.coverage.taskHistory).toBe("complete")
+		expect(w.coverage.emittedHistory).toBe("complete")
+		expect(w.startRevision).toBe(0)
+		expect(w.endRevision).toBe(2)
+	})
+
+	it("R04: byte-budget omission separates observation completeness from emitted completeness", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 50, exportByteBudget: 2048 })
+		for (let i = 0; i < 20; i += 1) {
+			rec.recordCommitted({
+				reconciled: false,
+				transitionId: `tr-${i}`,
+				beforeRevision: i,
+				afterRevision: i + 1,
+				family: "propose_breakdown",
+			})
+		}
+		const w = asWindow(rec.freeze({ snapshotRevision: 20, snapshotOrigin: "live" }))
+		expect(w.truncatedForExport).toBe(true)
+		expect(w.counts.omittedForExport).toBeGreaterThan(0)
+		// The observation window was complete before serialization; the EMITTED
+		// record is not full history.
+		expect(w.coverage.timelineObservation).toBe("complete_window")
+		expect(w.coverage.taskHistory).toBe("partial")
+		expect(w.coverage.emittedHistory).toBe("partial")
+		expect(w.coverage.reasons).toContain("emitted_history_truncated")
+		expect(w.counts.retained).toBe(w.counts.emittedEvents + w.counts.omittedForExport)
+	})
+})
+
+describe("ACT-CLINEMM-TDP-02-C2 — immutability and outer unavailable (R05/R06)", () => {
+	it("R05: mutating a returned scope does not alter the recorder or a later capture", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T-original" })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "select_item",
+		})
+		const first = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+		// Benign fixture mutation by an adversarial consumer.
+		;(first.scope as { taskId: string }).taskId = "T-MUTATED"
+		const second = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+		expect(second.scope.taskId).toBe("T-original")
+		expect(first.scope.taskId).toBe("T-MUTATED")
+	})
+
+	it("R06: freezing an unavailable snapshot after an observed commit returns outer unavailable, not vanishing counts", () => {
+		const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+		rec.recordCommitted({
+			reconciled: false,
+			transitionId: "tr-1",
+			beforeRevision: 0,
+			afterRevision: 1,
+			family: "select_item",
+		})
+		const unavail = rec.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" })
+		expect(unavail.available).toBe(false)
+		if (unavail.available === false) expect(unavail.reason).toBe("snapshot_unavailable")
+		expect("counts" in unavail).toBe(false)
+		// The next successful freeze still reflects the observed commit.
+		const w = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+		expect(w.counts.deliveries).toBe(1)
+		expect(w.counts.retained).toBe(1)
 	})
 })

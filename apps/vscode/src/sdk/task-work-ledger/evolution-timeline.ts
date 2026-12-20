@@ -130,8 +130,25 @@ export type TwlEvolutionCoverageStatus =
 export type TwlEvolutionTaskHistory = "complete" | "partial" | "unavailable"
 
 export interface TwlEvolutionCoverage {
+	/**
+	 * Completeness of the OBSERVED window, BEFORE any byte-budget truncation.
+	 * It reflects the certified committed chain, its origin and its cut — never
+	 * the emitted event count.
+	 */
 	readonly timelineObservation: TwlEvolutionCoverageStatus
+	/**
+	 * Coverage of the EMITTED record's task-history claim. On byte-budget
+	 * omission or truncation this is `partial` even where the observation
+	 * window itself was complete: a truncated export never presents full
+	 * emitted history.
+	 */
 	readonly taskHistory: TwlEvolutionTaskHistory
+	/**
+	 * Whether the EMITTED events represent the complete observed window/history.
+	 * Separated from `timelineObservation` so observation completeness and
+	 * emitted-evidence completeness can never be conflated.
+	 */
+	readonly emittedHistory: TwlEvolutionTaskHistory
 	readonly eventFamilies: "observed" | "partial" | "unavailable"
 	readonly dedup: "retained_window" | "unavailable"
 	readonly uniqueCommits: "exact" | "lower_bound" | "unavailable"
@@ -525,21 +542,20 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		available: false,
 		schemaVersion: TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION,
 		reason,
-		scope,
+		// Detached copy: the caller can never mutate the recorder's scope.
+		scope: { ...scope },
 	})
 
 	const freeze: TwlEvolutionTimelineRecorder["freeze"] = (cut) => {
 		try {
 			// ---- Validate the snapshot cut (R02). ----
 			if (cut.snapshotOrigin === "unavailable" || cut.snapshotRevision === null) {
-				// No snapshot can be established: no known-empty, no certified
-				// history claim, and no retained event is emitted under a
-				// fictitious cut.
-				const base = buildBase(cut, "unavailable", [], null, null)
-				return finishBudget(base, exportByteBudget)
+				// No snapshot can be established: this is an OUTER unavailable
+				// result (non-emittable), never a window with contradictory zero
+				// counts and never a known-empty history claim.
+				return unavailable("snapshot_unavailable")
 			}
 			const snapshotRevision = cut.snapshotRevision
-			const snapshotOrigin: "live" | "retained" = cut.snapshotOrigin
 			const retained = ring.slice()
 			// Cut validation: no certified revision beyond the captured cut and no
 			// later observation beyond the capture ordinal cut.
@@ -555,7 +571,7 @@ export function createTwlEvolutionTimelineRecorder(input: {
 				}
 			}
 			if (cutInvalid) return unavailable("snapshot_cut_mismatch")
-			const base = buildBase(cut, "available", retained, snapshotRevision, snapshotRevision)
+			const base = buildBase(cut, retained, snapshotRevision)
 			return finishBudget(base, exportByteBudget)
 		} catch {
 			return unavailable("freeze_failed")
@@ -564,10 +580,8 @@ export function createTwlEvolutionTimelineRecorder(input: {
 
 	const buildBase = (
 		cut: TwlEvolutionCut,
-		observation: TwlEvolutionCoverageStatus,
 		retained: readonly InternalEvent[],
-		snapshotRevision: number | null,
-		_effectiveCut: number | null,
+		snapshotRevision: number,
 	): TwlEvolutionTimelineWindow => {
 		const committed = retained.filter(
 			(e) => e.eventClass === "committed_acknowledged" || e.eventClass === "committed_reconciled",
@@ -579,38 +593,65 @@ export function createTwlEvolutionTimelineRecorder(input: {
 			else commitsWithoutIdentity += 1
 		}
 		const uniqueCommits = presentIdentities.size
-		// Established committed start/end: first committed before-revision and last
-		// committed after-revision (baselines establish current revision only).
-		const firstCommitted = committed.find((e) => e.beforeRevision !== null) ?? committed[0]
-		const lastCommitted = [...committed].reverse().find((e) => e.afterRevision !== null) ?? committed[committed.length - 1]
-		const startRevision = firstCommitted?.beforeRevision ?? null
-		const endRevision = lastCommitted?.afterRevision ?? null
-
-		let status: TwlEvolutionCoverageStatus = observation
-		if (observation !== "unavailable") {
-			if (conflict) status = "conflicting"
-			else if (observerFailed) status = "observer_failed"
-			else if (evicted > 0) status = "retention_truncated"
-			else if (restoredBaseline) status = "partial_history"
-			else if (retained.length === 0) status = "known_empty"
-			else status = "complete_window"
+		// ---- Certified contiguous committed chain analysis (R02/R03). ----
+		// The authority advances a non-restore committed revision by exactly +1
+		// (elm-bridge revision continuity: non-restore revision is base or
+		// base+1; coordinator commitCandidate commits only when the revision
+		// advances; reconciliation requires durable.revision === previous+1). A
+		// complete chain therefore needs every committed event to be a +1
+		// successor of the previous one, an observed origin at revision 0 and an
+		// observed endpoint exactly at the captured snapshot cut.
+		let chainOk = true
+		let previousAfter: number | null = null
+		for (const e of committed) {
+			const before = e.beforeRevision
+			const after = e.afterRevision
+			if (before === null || after === null) {
+				chainOk = false
+				addReason("commit_endpoint_unobserved")
+				continue
+			}
+			if (after !== before + 1) {
+				chainOk = false
+				addReason("commit_chain_non_successor")
+			}
+			if (previousAfter !== null && before !== previousAfter) {
+				chainOk = false
+				addReason("commit_chain_gap")
+			}
+			previousAfter = after
 		}
-		const unavailableStatus = status === "unavailable" || status === "conflicting" || status === "observer_failed"
-		if (snapshotRevision === null) addReason("snapshot_unavailable")
+		const hasCommitted = committed.length > 0
+		const observedStart = hasCommitted ? committed[0]!.beforeRevision : snapshotRevision === 0 ? 0 : null
+		const observedEnd = hasCommitted ? committed[committed.length - 1]!.afterRevision : snapshotRevision === 0 ? 0 : null
+		const startRevision = observedStart
+		const endRevision = observedEnd
+		const missingStart = observedStart === null || observedStart !== 0
+		const missingEnd = observedEnd === null || observedEnd !== snapshotRevision
+		if (missingStart) addReason(hasCommitted ? "unobserved_prefix" : "unknown_origin")
+		if (missingEnd) addReason("unobserved_suffix")
+		const identityComplete = commitsWithoutIdentity === 0
+
+		let status: TwlEvolutionCoverageStatus
+		if (conflict) status = "conflicting"
+		else if (observerFailed) status = "observer_failed"
+		else if (evicted > 0) status = "retention_truncated"
+		else if (restoredBaseline) status = "partial_history"
+		else if (!hasCommitted && retained.length === 0 && snapshotRevision === 0) status = "known_empty"
+		else if (!chainOk || missingStart || missingEnd || !identityComplete) status = "partial_history"
+		else status = "complete_window"
+		const unavailableStatus = status === "conflicting" || status === "observer_failed"
 		if (evicted > 0) addReason("dedup_retained_window_only")
-		if (commitsWithoutIdentity > 0) addReason("unique_commit_identity_unavailable")
+		if (!identityComplete) addReason("unique_commit_identity_unavailable")
 
 		let taskHistory: TwlEvolutionTaskHistory
 		if (unavailableStatus) taskHistory = "unavailable"
-		else if (
-			!restoredBaseline &&
-			evicted === 0 &&
-			!observerFailed &&
-			!conflict &&
-			(retained.length === 0 || (startRevision !== null && startRevision === 0))
-		)
-			taskHistory = "complete"
-		else taskHistory = "partial"
+		else if (restoredBaseline || evicted > 0 || !chainOk || missingStart || missingEnd || !identityComplete)
+			taskHistory = "partial"
+		else taskHistory = "complete"
+		// Emitted coverage is separated from observation coverage; at build
+		// time nothing has been omitted yet, so they start equal.
+		const emittedHistory: TwlEvolutionTaskHistory = taskHistory
 
 		let uniqueCommitExactness: TwlEvolutionCoverage["uniqueCommits"]
 		if (unavailableStatus) uniqueCommitExactness = "unavailable"
@@ -624,11 +665,12 @@ export function createTwlEvolutionTimelineRecorder(input: {
 		return {
 			available: true,
 			schemaVersion: TWL_EVOLUTION_TIMELINE_SCHEMA_VERSION,
-			scope,
+			// Detached copy: the caller can never mutate the recorder's scope.
+			scope: { ...scope },
 			snapshotRevision,
 			snapshotOrigin: underOrigin(cut),
-			startRevision: status === "unavailable" ? null : startRevision,
-			endRevision: status === "unavailable" ? null : endRevision,
+			startRevision,
+			endRevision,
 			lowerOrdinal,
 			upperOrdinal,
 			events,
@@ -647,6 +689,7 @@ export function createTwlEvolutionTimelineRecorder(input: {
 			coverage: {
 				timelineObservation: status,
 				taskHistory,
+				emittedHistory,
 				eventFamilies: retained.length > 0 ? "partial" : unavailableStatus ? "unavailable" : "observed",
 				dedup: unavailableStatus ? "unavailable" : "retained_window",
 				uniqueCommits: uniqueCommitExactness,
@@ -677,10 +720,18 @@ function withEmission(
 	const events = keptEvents.map(cloneEvent)
 	const lowerOrdinal = events.length > 0 ? events[0]!.ordinal : null
 	const upperOrdinal = events.length > 0 ? events[events.length - 1]!.ordinal : null
-	const reasons =
-		omitted > 0 ? [...new Set([...window.coverage.reasons, "export_byte_budget_omitted"])] : window.coverage.reasons
+	const truncated = omitted > 0
+	const reasons = truncated
+		? [...new Set([...window.coverage.reasons, "export_byte_budget_omitted", "emitted_history_truncated"])]
+		: window.coverage.reasons.slice()
+	// R04: a truncated emitted record NEVER presents full emitted history.
+	// Separation: observation completeness (timelineObservation) is preserved
+	// while the EMITTED task-history claim is downgraded to partial.
+	const downgrade = (h: TwlEvolutionTaskHistory): TwlEvolutionTaskHistory => (truncated && h === "complete" ? "partial" : h)
 	return {
 		...window,
+		// Detached copy: the caller can never mutate the recorder's scope.
+		scope: { ...window.scope },
 		events,
 		lowerOrdinal,
 		upperOrdinal,
@@ -690,8 +741,13 @@ function withEmission(
 			emittedEvents: events.length,
 			omittedForExport: omitted,
 		},
-		coverage: { ...window.coverage, reasons },
-		truncatedForExport: omitted > 0,
+		coverage: {
+			...window.coverage,
+			taskHistory: downgrade(window.coverage.taskHistory),
+			emittedHistory: downgrade(window.coverage.emittedHistory),
+			reasons,
+		},
+		truncatedForExport: truncated,
 	}
 }
 
@@ -721,7 +777,8 @@ export function applyEvolutionTimelineBudget(window: TwlEvolutionTimelineWindow,
 		available: false,
 		schemaVersion: window.schemaVersion,
 		reason: "export_budget_exceeds_minimum_envelope",
-		scope: window.scope,
+		// Detached copy: the caller can never mutate the recorder's scope.
+		scope: { ...window.scope },
 	}
 }
 

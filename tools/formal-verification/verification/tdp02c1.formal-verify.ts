@@ -22,6 +22,11 @@ import {
 	type TwlEvolutionTimelineResult,
 	type TwlEvolutionTimelineWindow,
 } from "../../../apps/vscode/src/sdk/task-work-ledger/evolution-timeline.ts"
+import {
+	buildTwlAllocationEvidence,
+	TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_BUDGET,
+	TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_SNAPSHOT,
+} from "../../../apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MODEL = join(HERE, "tdp02c1.evolution-timeline-contract.dfy")
@@ -174,22 +179,33 @@ const rows: Row[] = []
 // 6. CoverageSound
 {
 	const recEmpty = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
-	const live = asWindow(recEmpty.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
-	const unavail = asWindow(recEmpty.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" }))
+	// An established empty window at revision 0 IS complete; a nonzero cut with
+	// no observed events has an unknown prefix.
+	const liveZero = asWindow(recEmpty.freeze({ snapshotRevision: 0, snapshotOrigin: "live" }))
+	const liveNonZero = asWindow(recEmpty.freeze({ snapshotRevision: 17, snapshotOrigin: "live" }))
+	const unavail = recEmpty.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" })
 	const recRestore = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
 	recRestore.recordBaselineLoaded({ revision: 17 })
 	const restored = asWindow(recRestore.freeze({ snapshotRevision: 17, snapshotOrigin: "live" }))
 	rows.push(
 		row(
 			"CoverageSound",
-			"missing snapshot is not known-empty; restore is not complete task history",
+			"missing snapshot is an outer unavailable (not known-empty); empty at 0 is complete; unknown prefix is partial; restore is not complete task history",
 			[
-				check("live_empty", "known_empty", live.coverage.timelineObservation),
-				check("unavailable_snapshot", "unavailable", unavail.coverage.timelineObservation),
+				check("live_empty_at_zero", "known_empty", liveZero.coverage.timelineObservation),
+				check("live_empty_task_history", "complete", liveZero.coverage.taskHistory),
+				check("nonzero_empty_window", "partial_history", liveNonZero.coverage.timelineObservation),
+				check("nonzero_empty_task_history", "partial", liveNonZero.coverage.taskHistory),
+				check("unavailable_is_outer", false, unavail.available),
+				check(
+					"unavailable_reason",
+					"snapshot_unavailable",
+					unavail.available === false ? unavail.reason : "",
+				),
 				check("restored_window", "partial_history", restored.coverage.timelineObservation),
 				check("restored_task_history", "partial", restored.coverage.taskHistory),
 			],
-			"predecessor represented an unavailable snapshot as known_empty",
+			"predecessor represented an unavailable snapshot as a known_empty available window",
 		),
 	)
 }
@@ -215,6 +231,140 @@ const rows: Row[] = []
 				check("deterministic", true, exactUtf8ByteLength(w) === exactUtf8ByteLength(w2)),
 			],
 			"predecessor returned a 644-byte record for a 64-byte budget",
+		),
+	)
+}
+
+// 8. CommittedCoverageAndCutSound (C2)
+{
+	const good = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+	good.recordCommitted({ reconciled: false, transitionId: "t1", beforeRevision: 0, afterRevision: 1, family: "initialize" })
+	good.recordCommitted({ reconciled: false, transitionId: "t2", beforeRevision: 1, afterRevision: 2, family: "select_item" })
+	const goodW = asWindow(good.freeze({ snapshotRevision: 2, snapshotOrigin: "live" }))
+	const gap = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+	gap.recordCommitted({ reconciled: false, transitionId: "g1", beforeRevision: 0, afterRevision: 1, family: "select_item" })
+	gap.recordCommitted({ reconciled: false, transitionId: "g2", beforeRevision: 4, afterRevision: 5, family: "select_item" })
+	const gapW = asWindow(gap.freeze({ snapshotRevision: 5, snapshotOrigin: "live" }))
+	const suffix = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+	suffix.recordCommitted({ reconciled: false, transitionId: "s1", beforeRevision: 0, afterRevision: 1, family: "select_item" })
+	const suffixW = asWindow(suffix.freeze({ snapshotRevision: 9, snapshotOrigin: "live" }))
+	rows.push(
+		row(
+			"CommittedCoverageAndCutSound",
+			"complete history requires a contiguous +1 chain from origin 0 to the captured cut",
+			[
+				check("good_observation", "complete_window", goodW.coverage.timelineObservation),
+				check("good_task_history", "complete", goodW.coverage.taskHistory),
+				check("good_start", 0, goodW.startRevision ?? -1),
+				check("good_end", 2, goodW.endRevision ?? -1),
+				check("gap_observation", "partial_history", gapW.coverage.timelineObservation),
+				check("gap_has_gap_reason", true, gapW.coverage.reasons.includes("commit_chain_gap")),
+				check("suffix_observation", "partial_history", suffixW.coverage.timelineObservation),
+				check("suffix_has_reason", true, suffixW.coverage.reasons.includes("unobserved_suffix")),
+			],
+			"predecessor accepted 0->1 and 4->5 at cut 5 as complete_window because max(endpoint) <= cut",
+		),
+	)
+}
+
+// 9. EmittedCoverageSound (C2)
+{
+	const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T", retainedCap: 50, exportByteBudget: 2048 })
+	for (let i = 0; i < 20; i += 1) {
+		rec.recordCommitted({ reconciled: false, transitionId: `e-${i}`, beforeRevision: i, afterRevision: i + 1, family: "propose_breakdown" })
+	}
+	const w = asWindow(rec.freeze({ snapshotRevision: 20, snapshotOrigin: "live" }))
+	rows.push(
+		row(
+			"EmittedCoverageSound",
+			"observation completeness and emitted-evidence completeness are separate; truncation downgrades the emitted claim",
+			[
+				check("observation_complete", "complete_window", w.coverage.timelineObservation),
+				check("emitted_task_history", "partial", w.coverage.taskHistory),
+				check("emitted_history", "partial", w.coverage.emittedHistory),
+				check("partition_conserved", w.counts.emittedEvents + w.counts.omittedForExport, w.counts.retained),
+				check("truncated_flag", true, w.truncatedForExport),
+			],
+			"predecessor reported taskHistory complete for a truncated emitted window (retained 20, emitted 4, omitted 16)",
+		),
+	)
+}
+
+// 10. BudgetCompositionSound + actual allocation-evidence builder composition
+{
+	const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T" })
+	rec.recordCommitted({ reconciled: false, transitionId: "b1", beforeRevision: 0, afterRevision: 1, family: "select_item" })
+	const w = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+	const tiny = applyEvolutionTimelineBudget(w, 1)
+	const unavailSnap = rec.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" })
+	const base = {
+		capturedAt: "2026-12-20T00:00:00.000Z",
+		sessionId: "S",
+		taskId: "T",
+		projection: null,
+		terminalTelemetry: { markdown: "", runtimeOutcome: "completed", availability: "unavailable" as const },
+		runtimeObservations: null,
+	}
+	const budgetEvidence = buildTwlAllocationEvidence({ ...base, evolutionTimeline: tiny })
+	const snapEvidence = buildTwlAllocationEvidence({ ...base, evolutionTimeline: unavailSnap })
+	const okEvidence = buildTwlAllocationEvidence({ ...base, evolutionTimeline: w })
+	rows.push(
+		row(
+			"BudgetCompositionSound",
+			"only an in-cap window is emitted as the timeline subrecord; an unavailable result becomes an outer absence reason",
+			[
+				check("tiny_unavailable_outer", false, tiny.available),
+				check("budget_evidence_timeline_null", true, budgetEvidence.evolutionTimeline === null),
+				check(
+					"budget_evidence_reason",
+					TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_BUDGET,
+					budgetEvidence.evolutionTimelineUnavailableReason ?? "",
+				),
+				check("snapshot_evidence_timeline_null", true, snapEvidence.evolutionTimeline === null),
+				check(
+					"snapshot_evidence_reason",
+					TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_SNAPSHOT,
+					snapEvidence.evolutionTimelineUnavailableReason ?? "",
+				),
+				check("ok_evidence_emitted", true, okEvidence.evolutionTimeline !== null && okEvidence.evolutionTimeline !== undefined),
+				check(
+					"ok_evidence_in_budget",
+					true,
+					okEvidence.evolutionTimeline != null &&
+						exactUtf8ByteLength(okEvidence.evolutionTimeline) <= okEvidence.evolutionTimeline.limits.exportByteBudget,
+				),
+			],
+			"predecessor carried the 184-byte typed unavailable object verbatim into evolutionTimeline",
+		),
+	)
+}
+
+// 11. ScopeAndProvenancePreservation
+{
+	const rec = createTwlEvolutionTimelineRecorder({ sessionId: "S", taskId: "T-original" })
+	rec.recordCommitted({
+		reconciled: false,
+		transitionId: "RAW-ID",
+		beforeRevision: 0,
+		afterRevision: 1,
+		family: "propose_breakdown",
+		affectedRefs: ["RAW-REF"],
+	})
+	const w = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+	;(w.scope as { taskId: string }).taskId = "T-MUTATED"
+	const again = asWindow(rec.freeze({ snapshotRevision: 1, snapshotOrigin: "live" }))
+	const serialized = serializeTwlEvolutionTimelineWindow(again)
+	rows.push(
+		row(
+			"ScopeAndProvenancePreservation",
+			"emitted events only come from the declared scope/cut; raw identifiers never appear; returned scope is detached",
+			[
+				check("scope_detached", "T-original", again.scope.taskId),
+				check("no_raw_ref", false, serialized.includes("RAW-REF")),
+				check("no_raw_identity", false, serialized.includes("RAW-ID")),
+				check("ref_alias_shape", true, /^rf-\d+$/.test(again.events[0]?.affectedRefs[0] ?? "")),
+			],
+			"predecessor shared the scope object with the recorder, so consumer mutation altered later captures",
 		),
 	)
 }

@@ -65,6 +65,7 @@ import {
 	TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE,
 	type TwlAllocationAbsence,
 	type TwlAllocationEvidence,
+	twlAllocationTimelineUnavailableReason,
 } from "./allocation-evidence"
 import {
 	projectCommittedDecomposition,
@@ -2183,6 +2184,11 @@ export function captureTwlAllocationEvidenceForSession(input: {
 		if (frozen === undefined) {
 			evolutionTimeline = null
 			evolutionTimelineUnavailableReason = TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE
+		} else if (frozen.available !== true) {
+			// ACT-CLINEMM-TDP-02-C2 (R01/R06): a typed unavailable result is NOT a
+			// timeline subrecord. Translate to absent + bounded allowlisted reason.
+			evolutionTimeline = null
+			evolutionTimelineUnavailableReason = twlAllocationTimelineUnavailableReason(frozen.reason)
 		} else {
 			evolutionTimeline = frozen
 		}

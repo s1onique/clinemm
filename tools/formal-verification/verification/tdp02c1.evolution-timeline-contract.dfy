@@ -376,4 +376,295 @@ module Tdp02C1EvolutionTimelineContract {
     assert SelectK(10, [5, 5, 5], 20, 3) == 2; // 10 + 15 > 20, 10 + 10 = 20 fits
     assert SelectK(10, [5, 5, 5], 5, 3) == -1; // even empty envelope exceeds cap
   }
+
+  // =======================================================================
+  // 9. ACT-CLINEMM-TDP-02-C2 — strengthened coverage / emitted / budget /
+  //    provenance contract. These are ABSTRACT finite predicates and
+  //    classification functions; concrete UTF-8 sizes, runtime immutability,
+  //    alias presentation and the real authority-to-capture mapping are
+  //    exercised by the executable correspondence harness and production tests.
+  // =======================================================================
+
+  datatype CoverageClass = Complete | Partial | Unavailable
+
+  // A certified committed chain step with its observed endpoints.
+  datatype ChainEvent = ChainEvent(identity: Id, before: Rev, after: Rev)
+
+  // The authority advances a non-restore committed revision by exactly +1 and
+  // each step links to the previous one. (Verified source: elm-bridge revision
+  // continuity + coordinator commitCandidate/reconcile.)
+  predicate Contiguous(chain: seq<ChainEvent>) {
+    forall i :: 0 <= i < |chain| ==>
+      (chain[i].after == chain[i].before + 1 &&
+       (i == 0 || chain[i].before == chain[i-1].after))
+  }
+
+  // Classification FUNCTION over admissible input (not a restatement of the
+  // desired property). Complete requires: snapshot available, no restore, no
+  // eviction, no observer failure, no conflict, complete identity, a contiguous
+  // chain, and a genuine origin (before==0 for a non-empty chain; cut==0 for a
+  // genuinely empty observed window) whose endpoint equals the captured cut.
+  function ClassifyChain(
+    available: bool,
+    restored: bool,
+    evicted: nat,
+    observerFailed: bool,
+    conflict: bool,
+    identityComplete: bool,
+    chain: seq<ChainEvent>,
+    cut: Rev
+  ): CoverageClass {
+    if !available then Unavailable
+    else if conflict || observerFailed then Unavailable
+    else if restored || evicted > 0 || !identityComplete then Partial
+    else if !Contiguous(chain) then Partial
+    else if |chain| == 0 then (if cut == 0 then Complete else Partial)
+    else if chain[0].before == 0 && chain[|chain|-1].after == cut then Complete else Partial
+  }
+
+  lemma CommittedCoverageAndCutSound(
+    available: bool, restored: bool, evicted: nat, observerFailed: bool, conflict: bool,
+    identityComplete: bool, chain: seq<ChainEvent>, cut: Rev
+  )
+    ensures ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) == Complete
+      ==> (available && !restored && evicted == 0 && !observerFailed && !conflict && identityComplete)
+    ensures ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) == Complete
+      ==> Contiguous(chain)
+    ensures ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) == Complete
+      ==> (if |chain| == 0 then cut == 0
+           else chain[0].before == 0 && chain[|chain|-1].after == cut)
+    // Negative obligations: each of these CANNOT certify complete history.
+    ensures restored ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures evicted > 0 ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures !available ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures observerFailed ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures conflict ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures !identityComplete ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures !Contiguous(chain) ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures (|chain| > 0 && (chain[0].before != 0 || chain[|chain|-1].after != cut))
+      ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+    ensures (|chain| == 0 && cut != 0)
+      ==> ClassifyChain(available, restored, evicted, observerFailed, conflict, identityComplete, chain, cut) != Complete
+  {}
+
+  // -----------------------------------------------------------------------
+  // 10. EmittedCoverageSound
+  //     Pre-export observation completeness and EMITTED-evidence completeness
+  //     are separate. Truncation/omission can never certify a complete emitted
+  //     history; an inconsistent partition cannot become complete/known-empty.
+  // -----------------------------------------------------------------------
+
+  datatype EmittedInput = EmittedInput(
+    observationComplete: bool,
+    retained: nat,
+    emitted: nat,
+    omitted: nat,
+    evicted: nat)
+
+  predicate PartitionSound(e: EmittedInput) {
+    e.retained == e.emitted + e.omitted
+  }
+
+  function ClassifyEmitted(e: EmittedInput): CoverageClass {
+    if !PartitionSound(e) then Unavailable
+    else if e.observationComplete && e.omitted == 0 then Complete
+    else Partial
+  }
+
+  lemma EmittedCoverageSound(e: EmittedInput)
+    ensures ClassifyEmitted(e) == Complete ==> e.observationComplete && e.omitted == 0
+    ensures ClassifyEmitted(e) == Complete ==> PartitionSound(e)
+    ensures e.omitted > 0 ==> ClassifyEmitted(e) != Complete
+    ensures !e.observationComplete ==> ClassifyEmitted(e) != Complete
+    ensures !PartitionSound(e) ==> ClassifyEmitted(e) != Complete
+    ensures ClassifyEmitted(e) == Complete ==> e.retained == e.emitted + e.omitted
+  {}
+
+  // Separation: a complete observation window can still yield a partial emitted
+  // history when byte-budget omission removes retained events.
+  lemma TruncationDowngradesEmitted(observationComplete: bool, retained: nat, emitted: nat, omitted: nat, evicted: nat)
+    requires omitted > 0
+    requires PartitionSound(EmittedInput(observationComplete, retained, emitted, omitted, evicted))
+    ensures ClassifyEmitted(EmittedInput(observationComplete, retained, emitted, omitted, evicted)) != Complete
+  {}
+
+  // -----------------------------------------------------------------------
+  // 11. BudgetCompositionSound
+  //     An abstract whole-record exact-size predicate decides emission; a
+  //     composed outer record carries EITHER an in-cap timeline subrecord OR a
+  //     separate typed absence — never the diagnostic union as emitted timeline.
+  // -----------------------------------------------------------------------
+
+  datatype BudgetOutcome =
+    | EmittedTimeline(wholeBytes: nat, cap: nat)
+    | OuterUnavailable(kind: nat)
+
+  function ComposeBudget(wholeBytes: nat, cap: nat, envelopeFits: bool): BudgetOutcome {
+    if envelopeFits && wholeBytes <= cap then EmittedTimeline(wholeBytes, cap)
+    else OuterUnavailable(1)
+  }
+
+  datatype OptNat = OptAbsent | OptPresent(value: nat)
+
+  datatype OuterRecord = OuterRecord(timelineSize: OptNat, absenceReason: OptNat)
+
+  function ComposeOuter(outcome: BudgetOutcome): OuterRecord {
+    match outcome
+    case EmittedTimeline(b, _) => OuterRecord(OptPresent(b), OptAbsent)
+    case OuterUnavailable(k) => OuterRecord(OptAbsent, OptPresent(k))
+  }
+
+  lemma BudgetCompositionSound(wholeBytes: nat, cap: nat, envelopeFits: bool)
+    ensures ComposeBudget(wholeBytes, cap, envelopeFits).EmittedTimeline? ==>
+              ComposeBudget(wholeBytes, cap, envelopeFits).wholeBytes <= ComposeBudget(wholeBytes, cap, envelopeFits).cap
+    ensures wholeBytes > cap ==> !ComposeBudget(wholeBytes, cap, envelopeFits).EmittedTimeline?
+    ensures !envelopeFits ==> !ComposeBudget(wholeBytes, cap, envelopeFits).EmittedTimeline?
+    ensures ComposeOuter(ComposeBudget(wholeBytes, cap, envelopeFits)).timelineSize.OptPresent? ==>
+              ComposeBudget(wholeBytes, cap, envelopeFits).EmittedTimeline? &&
+              ComposeOuter(ComposeBudget(wholeBytes, cap, envelopeFits)).absenceReason.OptAbsent?
+    ensures ComposeOuter(ComposeBudget(wholeBytes, cap, envelopeFits)).timelineSize.OptAbsent? ==>
+              ComposeOuter(ComposeBudget(wholeBytes, cap, envelopeFits)).absenceReason.OptPresent?
+  {}
+
+  // -----------------------------------------------------------------------
+  // 12. ScopeAndProvenancePreservation
+  //     Only events that originate in the OBSERVED authority event set, in the
+  //     declared scope AND at the declared cut, can be presented; an invented
+  //     event or a foreign/mismatched one is excluded. (Runtime immutability,
+  //     scoped alias presentation and dedup edge cases are executable tests,
+  //     not claimed solved by this numeric model.)
+  // -----------------------------------------------------------------------
+
+  datatype ScopeId = ScopeId(id: nat)
+
+  datatype ProvenanceEvent =
+    | Observed(scope: ScopeId, cut: Rev, identity: Id)
+    | Invented(scope: ScopeId, cut: Rev, identity: Id)
+
+  function Presentable(declaredScope: ScopeId, declaredCut: Rev, p: ProvenanceEvent): bool {
+    match p
+    case Observed(s, c, _) => s == declaredScope && c == declaredCut
+    case Invented(_, _, _) => false
+  }
+
+  function FilterProvenance(declaredScope: ScopeId, declaredCut: Rev, ps: seq<ProvenanceEvent>): seq<ProvenanceEvent>
+    decreases |ps|
+  {
+    if |ps| == 0 then []
+    else
+      var p := ps[0];
+      var rest := FilterProvenance(declaredScope, declaredCut, ps[1..]);
+      if Presentable(declaredScope, declaredCut, p) then [p] + rest else rest
+  }
+
+  lemma FilterMemberPresentable(declaredScope: ScopeId, declaredCut: Rev, ps: seq<ProvenanceEvent>, q: ProvenanceEvent)
+    requires q in FilterProvenance(declaredScope, declaredCut, ps)
+    ensures q in ps && Presentable(declaredScope, declaredCut, q)
+    decreases |ps|
+  {
+    if |ps| == 0 {
+    } else {
+      var p := ps[0];
+      var rest := FilterProvenance(declaredScope, declaredCut, ps[1..]);
+      if Presentable(declaredScope, declaredCut, p) {
+        assert FilterProvenance(declaredScope, declaredCut, ps) == [p] + rest;
+        if q != p {
+          assert q in rest;
+          FilterMemberPresentable(declaredScope, declaredCut, ps[1..], q);
+          assert q in ps[1..];
+        }
+      } else {
+        assert FilterProvenance(declaredScope, declaredCut, ps) == rest;
+        FilterMemberPresentable(declaredScope, declaredCut, ps[1..], q);
+        assert q in ps[1..];
+      }
+    }
+  }
+
+  lemma ScopeAndProvenancePreservation(declaredScope: ScopeId, declaredCut: Rev, ps: seq<ProvenanceEvent>)
+    ensures forall q :: q in FilterProvenance(declaredScope, declaredCut, ps) ==>
+              (q in ps && q.Observed? && q.scope == declaredScope && q.cut == declaredCut)
+    ensures forall q: ProvenanceEvent :: q.Invented? ==> !(q in FilterProvenance(declaredScope, declaredCut, ps))
+  {
+    forall q | q in FilterProvenance(declaredScope, declaredCut, ps) {
+      FilterMemberPresentable(declaredScope, declaredCut, ps, q);
+    }
+  }
+
+  // -----------------------------------------------------------------------
+  // 13. Non-vacuity examples for the strengthened C2 contract
+  // -----------------------------------------------------------------------
+
+  method NonVacuityExamplesC2() {
+    var good := [ChainEvent(1, 0, 1), ChainEvent(2, 1, 2)];
+    var gap := [ChainEvent(1, 0, 1), ChainEvent(2, 4, 5)];
+    var suffix := [ChainEvent(1, 0, 1)];
+    var unknownOrigin := [ChainEvent(1, 1, 2)];
+    var empty: seq<ChainEvent> := [];
+
+    // Positive: a real contiguous chain from origin 0 to cut 2 IS complete.
+    assert ClassifyChain(true, false, 0, false, false, true, good, 2) == Complete;
+    // Positive: a valid bounded EMPTY observed window at cut 0 IS complete.
+    assert ClassifyChain(true, false, 0, false, false, true, empty, 0) == Complete;
+
+    // Negative: gap (0->1, 4->5) at cut 5 is NOT complete even though
+    // max(endpoint) == cut (end bound alone does not establish a chain).
+    assert ClassifyChain(true, false, 0, false, false, true, gap, 5) == Partial;
+    // Negative: suffix missing (end 1 < cut 9).
+    assert ClassifyChain(true, false, 0, false, false, true, suffix, 9) == Partial;
+    // Negative: unknown origin (before 1 != 0).
+    assert ClassifyChain(true, false, 0, false, false, true, unknownOrigin, 2) == Partial;
+    // Negative: empty observed window at a nonzero cut.
+    assert ClassifyChain(true, false, 0, false, false, true, empty, 17) == Partial;
+    // Negative: missing snapshot, restored baseline, eviction, observer failure,
+    // conflict and incomplete identity one-by-one.
+    assert ClassifyChain(false, false, 0, false, false, true, good, 2) == Unavailable;
+    assert ClassifyChain(true, true, 0, false, false, true, good, 2) == Partial;
+    assert ClassifyChain(true, false, 1, false, false, true, good, 2) == Partial;
+    assert ClassifyChain(true, false, 0, true, false, true, good, 2) == Unavailable;
+    assert ClassifyChain(true, false, 0, false, true, true, good, 2) == Unavailable;
+    assert ClassifyChain(true, false, 0, false, false, false, good, 2) == Partial;
+    CommittedCoverageAndCutSound(true, false, 0, false, false, true, good, 2);
+    CommittedCoverageAndCutSound(true, false, 0, false, false, true, gap, 5);
+
+    // Emitted separation: complete observation + omitted events => Partial.
+    var truncated := EmittedInput(true, 20, 4, 16, 0);
+    assert ClassifyEmitted(truncated) == Partial;
+    EmittedCoverageSound(truncated);
+    TruncationDowngradesEmitted(true, 20, 4, 16, 0);
+    var consistent := EmittedInput(true, 20, 20, 0, 0);
+    assert ClassifyEmitted(consistent) == Complete;
+    var invalid := EmittedInput(true, 20, 4, 16, 0);
+    assert ClassifyEmitted(invalid) == Partial;
+    // A partition that does not conserve is not complete.
+    var badPartition := EmittedInput(true, 20, 4, 0, 0);
+    assert ClassifyEmitted(badPartition) == Unavailable;
+    EmittedCoverageSound(badPartition);
+
+    // Budget composition: minimum envelope failure => outer absence, no timeline.
+    var okOutcome := ComposeBudget(512, 2048, true);
+    assert okOutcome.EmittedTimeline? && okOutcome.wholeBytes <= okOutcome.cap;
+    assert ComposeOuter(okOutcome).timelineSize.OptPresent?;
+    var failOutcome := ComposeBudget(184, 1, true);
+    assert failOutcome.OuterUnavailable?;
+    assert ComposeOuter(failOutcome).timelineSize.OptAbsent?;
+    assert ComposeOuter(failOutcome).absenceReason.OptPresent?;
+    BudgetCompositionSound(512, 2048, true);
+    BudgetCompositionSound(184, 1, true);
+    BudgetCompositionSound(512, 2048, false);
+
+    // Provenance: declared scope/cut kept; foreign scope, mismatched cut and
+    // invented events are excluded.
+    var sc := ScopeId(7);
+    var evs: seq<ProvenanceEvent> := [
+      Observed(sc, 3, 1),
+      Invented(sc, 3, 2),
+      Observed(ScopeId(9), 3, 3),
+      Observed(sc, 4, 4)
+    ];
+    var kept := FilterProvenance(sc, 3, evs);
+    ScopeAndProvenancePreservation(sc, 3, evs);
+    assert Observed(sc, 3, 1) in kept;
+    assert !(Invented(sc, 3, 2) in kept);
+  }
 }

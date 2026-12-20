@@ -34,7 +34,7 @@
  */
 
 import type { TWLCommittedDecomposition } from "./committed-decomposition"
-import type { TwlEvolutionTimelineResult } from "./evolution-timeline"
+import { exactUtf8ByteLength, type TwlEvolutionTimelineResult, type TwlEvolutionTimelineWindow } from "./evolution-timeline"
 import type { TWLTerminalTelemetry, TWLTerminalTelemetryAllocationBreakdown } from "./terminal-telemetry-projection"
 
 /**
@@ -164,12 +164,14 @@ export interface TwlAllocationEvidence {
 	/** Why the committed decomposition is absent, when it is. */
 	readonly committedDecompositionUnavailableReason?: string
 	/**
-	 * ACT-CLINEMM-TDP-02-C1 — the bounded committed-evolution timeline of the
-	 * SAME immutable snapshot this record was captured from, or `null` when no
-	 * representable timeline exists. A typed unavailable result is carried
-	 * verbatim so the reason is explicit rather than an empty timeline.
+	 * ACT-CLINEMM-TDP-02-C1/C2 — the bounded committed-evolution timeline window
+	 * of the SAME immutable snapshot this record was captured from, or `null`
+	 * when no representable timeline exists. A typed unavailable result is NEVER
+	 * carried verbatim: it is translated to `null` with a bounded, allowlisted
+	 * `evolutionTimelineUnavailableReason`, so a diagnostic object (with its
+	 * scope or arbitrary fields) can never be emitted as a timeline subrecord.
 	 */
-	readonly evolutionTimeline?: TwlEvolutionTimelineResult | null
+	readonly evolutionTimeline?: TwlEvolutionTimelineWindow | null
 	/** Why the evolution timeline is absent, when it is (legacy/older records). */
 	readonly evolutionTimelineUnavailableReason?: string
 }
@@ -198,6 +200,40 @@ export const TWL_ALLOCATION_EVIDENCE_V2_SCHEMA_VERSION = 2
  */
 export const TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE =
 	"no evolution timeline subrecord was captured at the boundary: an older record carries none, or the minimum timeline envelope did not fit its byte budget"
+
+/**
+ * ACT-CLINEMM-TDP-02-C2 (R01/R06) — the BOUNDED, allowlisted reasons recorded
+ * when a typed unavailable timeline result is translated to an absent subrecord.
+ * An arbitrary diagnostic reason is NEVER copied into the incident record.
+ */
+export const TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_BUDGET =
+	"the evolution timeline could not fit its minimum UTF-8 byte envelope at the capture boundary, so no timeline subrecord was emitted"
+export const TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_SNAPSHOT =
+	"no immutable ledger snapshot was available at the capture boundary, so no evolution timeline could be frozen"
+export const TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_CUT =
+	"the captured snapshot cut did not match the observed committed timeline, so the timeline was rejected as unavailable"
+export const TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_FREEZE_FAILED =
+	"the evolution timeline freeze failed at the capture boundary; no timeline subrecord was emitted rather than a fabricated one"
+
+/**
+ * Map an internal timeline unavailability reason to a FIXED, allowlisted
+ * evidence reason. Unknown reasons collapse to the generic safe reason; the
+ * raw reason is never echoed.
+ */
+export function twlAllocationTimelineUnavailableReason(reason: string): string {
+	switch (reason) {
+		case "export_budget_exceeds_minimum_envelope":
+			return TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_BUDGET
+		case "snapshot_unavailable":
+			return TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_SNAPSHOT
+		case "snapshot_cut_mismatch":
+			return TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_CUT
+		case "freeze_failed":
+			return TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_FREEZE_FAILED
+		default:
+			return TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE
+	}
+}
 
 /**
  * The reason recorded when the committed decomposition could not be projected.
@@ -347,6 +383,30 @@ export function buildTwlAllocationEvidence(input: {
 					breakdown: projection.allocationBreakdown,
 					successfulCompletion: projection.terminal.successfulCompletion,
 				}
+	// ACT-CLINEMM-TDP-02-C2 (R01/R06): a typed UNAVAILABLE timeline result is
+	// NEVER carried verbatim into the incident record. It is translated to an
+	// absent (`null`) subrecord plus a bounded, allowlisted reason. A successful
+	// window is re-guarded against its own whole-record UTF-8 budget; if it
+	// cannot fit, the outer unavailable reason is used instead of emitting an
+	// oversized record.
+	let emittedTimeline: TwlEvolutionTimelineWindow | null | undefined
+	let timelineUnavailableReason = input.evolutionTimelineUnavailableReason
+	if (input.evolutionTimeline === undefined) {
+		emittedTimeline = undefined
+	} else if (input.evolutionTimeline === null) {
+		emittedTimeline = null
+	} else if (input.evolutionTimeline.available === true) {
+		const budget = input.evolutionTimeline.limits.exportByteBudget
+		if (exactUtf8ByteLength(input.evolutionTimeline) <= budget) {
+			emittedTimeline = input.evolutionTimeline
+		} else {
+			emittedTimeline = null
+			timelineUnavailableReason = TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_BUDGET
+		}
+	} else {
+		emittedTimeline = null
+		timelineUnavailableReason = twlAllocationTimelineUnavailableReason(input.evolutionTimeline.reason)
+	}
 	return {
 		schemaVersion: TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION,
 		capturedAt: input.capturedAt,
@@ -369,11 +429,10 @@ export function buildTwlAllocationEvidence(input: {
 		...(input.committedDecompositionUnavailableReason
 			? { committedDecompositionUnavailableReason: input.committedDecompositionUnavailableReason }
 			: {}),
-		// ACT-CLINEMM-TDP-02-C1: carried verbatim when supplied (including an
-		// explicit typed `unavailable` result); omitted only for a legacy caller.
-		...(input.evolutionTimeline !== undefined ? { evolutionTimeline: input.evolutionTimeline } : {}),
-		...(input.evolutionTimelineUnavailableReason
-			? { evolutionTimelineUnavailableReason: input.evolutionTimelineUnavailableReason }
-			: {}),
+		// ACT-CLINEMM-TDP-02-C2: only a successful, in-budget window (or an
+		// explicit `null`) is emitted; an unavailable result becomes `null` plus a
+		// bounded allowlisted reason. Omitted only for a legacy caller.
+		...(emittedTimeline !== undefined ? { evolutionTimeline: emittedTimeline } : {}),
+		...(timelineUnavailableReason ? { evolutionTimelineUnavailableReason: timelineUnavailableReason } : {}),
 	}
 }
