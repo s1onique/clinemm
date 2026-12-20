@@ -1,0 +1,2711 @@
+{
+  "schema": "cq02-freshness-status-v1",
+  "policyVersion": "cq02-status-policy-v1",
+  "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+  "evaluatedTree": "831e3e1ee143b635a226bccf45df7fe59997bcf5",
+  "summary": {
+    "policyVersion": "cq02-status-policy-v1",
+    "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+    "evaluatedTree": "831e3e1ee143b635a226bccf45df7fe59997bcf5",
+    "subjectCount": 21,
+    "historical": {
+      "QUALIFIED": 14,
+      "PARTIAL": 2,
+      "NOT_QUALIFIED": 1,
+      "UNKNOWN": 4
+    },
+    "sourceFreshness": {
+      "MATCHED": 0,
+      "CHANGED": 6,
+      "INCOMPLETE": 15
+    },
+    "readiness": {
+      "READY": 14,
+      "BLOCKED": 0,
+      "UNKNOWN": 7
+    },
+    "applicability": {
+      "CURRENT": 0,
+      "STALE": 6,
+      "UNKNOWN": 14,
+      "NOT_QUALIFIED": 1
+    },
+    "bindingCompleteness": {
+      "COMPLETE_WHOLE_FILE": 0,
+      "LEGACY_PARTIAL": 14,
+      "NONE": 7
+    },
+    "inspectedInputs": 139,
+    "elapsedMs": 1674
+  },
+  "baselineReconciliation": {
+    "censusSubjectCount": 21,
+    "currentSubjectCount": 21,
+    "added": [],
+    "removed": []
+  },
+  "subjects": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "family": "VTK-02",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk02.renewal-budget.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 6,
+        "recordedInputCount": 4,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel renewal-budget",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel renewal-budget"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "family": "VTK-03",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk03.renewal-decision-core.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 6,
+        "recordedInputCount": 4,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel renewal-classification",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel renewal-classification"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "family": "VTK-03",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk03.renewal-decision-core.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 6,
+        "recordedInputCount": 4,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel renewal-decision",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel renewal-decision"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "family": "VTK-04",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk04.editor-auto-approval.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 6,
+        "recordedInputCount": 4,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel editor-auto-approval",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel editor-auto-approval"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "family": "VTK-07",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-07-MULTI-TARGET-AUTHORIZATION-COMPOSITION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+          "apps/vscode/src/sdk/editor-path-authority.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk07.multi-target-authorization.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 7,
+        "recordedInputCount": 5,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel multi-target-aggregation",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [
+        "vtk-kernel.editor-auto-approval"
+      ],
+      "dependencyStatuses": {
+        "vtk-kernel.editor-auto-approval": "UNKNOWN"
+      },
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          },
+          {
+            "code": "DEPENDENCY_INDETERMINATE",
+            "detail": "vtk-kernel.editor-auto-approval=UNKNOWN"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel multi-target-aggregation"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "family": "VTK-06",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-06-EVIDENCE-LIFECYCLE-FORMAL-QUALIFICATION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 6,
+        "recordedInputCount": 4,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel local-receipt-gate",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel local-receipt-gate"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "family": "VTK-06",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-06-EVIDENCE-LIFECYCLE-FORMAL-QUALIFICATION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "receiptIdentity": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "requiredInputCount": 6,
+        "recordedInputCount": 4,
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/run/current-system/sw/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel local-observed-subject",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+        "reasons": [
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "tools/formal-verification/qualify.sh --kernel local-observed-subject"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "family": "VTK-RID",
+      "kind": "GATE_TARGET",
+      "declaredScope": "vtk-rid-recovery-attribution",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_TARGET_CANONICAL",
+        "scope": "vtk-rid-recovery-attribution",
+        "receiptIdentity": "212588b3b128249e28c8aa68a6d97481665bca25f136c55a3dca14ffecaad39d",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-RID-C3"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-RID-C3/runs/green-scoped-rid-positive/canonical-receipt.txt",
+        "receiptIdentity": "212588b3b128249e28c8aa68a6d97481665bca25f136c55a3dca14ffecaad39d",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "sdk/packages/agents/src/agent-runtime.stagnation-recovery-accounting.sra01c1.test.ts",
+          "sdk/packages/agents/src/agent-runtime.stagnation-recovery-attempt-identity.sra01c1.test.ts",
+          "sdk/packages/core/src/extensions/context/agentic-compaction.ts",
+          "sdk/packages/core/src/extensions/context/compaction-shared.ts",
+          "sdk/packages/core/src/extensions/context/compaction.execution-stagnation-delivery01.test.ts",
+          "sdk/packages/core/src/runtime/config/agent-message-codec.ts",
+          "sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.host.test.ts",
+          "sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.matrix.test.ts",
+          "sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.runtime.test.ts",
+          "sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.test.ts",
+          "sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts",
+          "sdk/packages/shared/src/llms/request-budget.ts",
+          "tools/formal-verification/verification/vtk_rid.evidence-out.ts",
+          "tools/formal-verification/verification/vtk_rid.execution-harness.dfy",
+          "tools/formal-verification/verification/vtk_rid.formal-verify.ts",
+          "tools/formal-verification/verification/vtk_rid.mutants.ts",
+          "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts",
+          "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy"
+        ],
+        "changed": [
+          "sdk/packages/agents/src/agent-runtime.ts",
+          "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+          "sdk/packages/core/src/session/services/message-builder.ts",
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts",
+          "tools/formal-verification/verification/vtk_rid.correspondence.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/package-lock.json"
+        ],
+        "requiredInputCount": 17,
+        "recordedInputCount": 24,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "sdk/packages/agents/src/agent-runtime.ts,sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts,sdk/packages/core/src/session/services/message-builder.ts,tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk_rid.correspondence.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "dafny,solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": null,
+            "required": "4.11.0",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "required Dafny version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": "0.6.21",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned lemmascript version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --target vtk-rid-recovery-attribution",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "STALE",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "vtk-rid-recovery-attribution",
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "sdk/packages/agents/src/agent-runtime.ts,sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts,sdk/packages/core/src/session/services/message-builder.ts,tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk_rid.correspondence.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "dafny,solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "action": {
+        "class": "REGISTERED_REQUALIFICATION_CANDIDATE",
+        "detail": "tools/formal-verification/qualify.sh --target vtk-rid-recovery-attribution"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "family": "VTK-TOCA",
+      "kind": "GATE_TARGET",
+      "declaredScope": "vtk-toca-terminal-authority",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_TARGET_CANONICAL",
+        "scope": "vtk-toca-terminal-authority",
+        "receiptIdentity": "0777290b1c7c4d216092baedfb64e86502071feafb05a85aace4a7e47d4a9d84",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5/w4-canonical/toca-qualify-receipt.txt",
+        "receiptIdentity": "0777290b1c7c4d216092baedfb64e86502071feafb05a85aace4a7e47d4a9d84",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts",
+          "apps/vscode/vitest.config.toca-correspondence.ts",
+          "tools/formal-verification/verification/vtk_toca.comparator.ts",
+          "tools/formal-verification/verification/vtk_toca.evidence-out.ts",
+          "tools/formal-verification/verification/vtk_toca.execution-harness.dfy",
+          "tools/formal-verification/verification/vtk_toca.formal-verify.ts",
+          "tools/formal-verification/verification/vtk_toca.mutants.ts",
+          "tools/formal-verification/verification/vtk_toca.terminal-authority.dfy"
+        ],
+        "changed": [
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts",
+          "tools/formal-verification/verification/vtk_toca.correspondence.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/vtk_toca.correspondence.roster.ts",
+          "tools/formal-verification/verification/vtk_toca.correspondence.vitest.ts"
+        ],
+        "requiredInputCount": 24,
+        "recordedInputCount": 21,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts,apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts,tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk_toca.correspondence.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json,tools/formal-verification/verification/vtk_toca.correspondence.roster.ts,tools/formal-verification/verification/vtk_toca.correspondence.vitest.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "dafny,solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": null,
+            "required": "4.11.0",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "required Dafny version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": "0.6.21",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned lemmascript version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --target vtk-toca-terminal-authority",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "STALE",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "vtk-toca-terminal-authority",
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts,apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts,tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk_toca.correspondence.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json,tools/formal-verification/verification/vtk_toca.correspondence.roster.ts,tools/formal-verification/verification/vtk_toca.correspondence.vitest.ts"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "dafny,solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "action": {
+        "class": "REGISTERED_REQUALIFICATION_CANDIDATE",
+        "detail": "tools/formal-verification/qualify.sh --target vtk-toca-terminal-authority"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "family": "VTK-TOCA-C5",
+      "kind": "GATE_TARGET",
+      "declaredScope": "toca.committed-handoff-settlement",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_TARGET_CANONICAL",
+        "scope": "toca.committed-handoff-settlement",
+        "receiptIdentity": "bac19dc6003fd3bbe61e99d0ed087e7f4cf3d456b01a2d986241b10fc72438f3",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C7-FINAL-CANONICAL-QUALIFICATION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C3-C7-FINAL-CANONICAL-QUALIFICATION-01/raw/f07-scoped/toca-handoff-receipt.txt",
+        "receiptIdentity": "bac19dc6003fd3bbe61e99d0ed087e7f4cf3d456b01a2d986241b10fc72438f3",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts",
+          "apps/vscode/tsconfig.c5c3c1.json",
+          "apps/vscode/vitest.config.c5c3c1.ts",
+          "tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy",
+          "tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts"
+        ],
+        "changed": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/package-lock.json"
+        ],
+        "requiredInputCount": 8,
+        "recordedInputCount": 7,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "dafny,solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": null,
+            "required": "4.11.0",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "required Dafny version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": "0.6.21",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned lemmascript version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --target toca.committed-handoff-settlement",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "STALE",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "toca.committed-handoff-settlement",
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "dafny,solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "action": {
+        "class": "REGISTERED_REQUALIFICATION_CANDIDATE",
+        "detail": "tools/formal-verification/qualify.sh --target toca.committed-handoff-settlement"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "family": "VTK-08",
+      "kind": "GATE_TARGET",
+      "declaredScope": "vtk-08-completion-admission",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_TARGET_CANONICAL",
+        "scope": "vtk-08-completion-admission",
+        "receiptIdentity": "88f67e2099962a09100e4c2911bf2915cc9c6114286e7893a78e51fd8c95a2a9",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-08-C8-PRODUCTION-MUTATION-PRODUCER-AND-FINAL-CANONICAL-CLOSURE"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-08-C8-PRODUCTION-MUTATION-PRODUCER-AND-FINAL-CANONICAL-CLOSURE/logs/canonical-receipt.txt",
+        "receiptIdentity": "88f67e2099962a09100e4c2911bf2915cc9c6114286e7893a78e51fd8c95a2a9",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts",
+          "tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy",
+          "tools/formal-verification/verification/vtk08c6.model-mutants.ts",
+          "tools/formal-verification/verification/vtk08c7.model-mutants.ts",
+          "tools/formal-verification/verification/vtk08c7.witness-correspondence.ts"
+        ],
+        "changed": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts",
+          "tools/formal-verification/verification/vtk08c7.production-mutants.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/package-lock.json"
+        ],
+        "requiredInputCount": 8,
+        "recordedInputCount": 11,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk08c7.production-mutants.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": "0.6.21",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned lemmascript version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --target vtk-08-completion-admission",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "STALE",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "vtk-08-completion-admission",
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk08c7.production-mutants.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "action": {
+        "class": "REGISTERED_REQUALIFICATION_CANDIDATE",
+        "detail": "tools/formal-verification/qualify.sh --target vtk-08-completion-admission"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "family": "VTK-09",
+      "kind": "GATE_TARGET",
+      "declaredScope": "vtk-09-publication-fencing",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_TARGET_CANONICAL",
+        "scope": "vtk-09-publication-fencing",
+        "receiptIdentity": "14ad6a0ad8cda140fd983f4ca794a01f9de6e874da3c4bf102f200b04c9e318e",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01/w5/canonical-qualification-receipt.txt",
+        "receiptIdentity": "14ad6a0ad8cda140fd983f4ca794a01f9de6e874da3c4bf102f200b04c9e318e",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/__tests__/vtk09c1.lifecycle.witness.test.ts",
+          "apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
+          "apps/vscode/src/sdk/control-seam/control-seam-authority.ts",
+          "apps/vscode/src/sdk/published-task-state.ts",
+          "tools/formal-verification/verification/vtk09.differential.ts",
+          "tools/formal-verification/verification/vtk09.publication-fence.dfy",
+          "tools/formal-verification/verification/vtk09c1.correspondence.ts",
+          "tools/formal-verification/verification/vtk09c1.model-mutants.ts"
+        ],
+        "changed": [
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts",
+          "tools/formal-verification/verification/vtk09c1.production-mutants.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "apps/vscode/src/sdk/SdkController.ts",
+          "apps/vscode/src/sdk/message-id-minter.ts",
+          "tools/formal-verification/package-lock.json"
+        ],
+        "requiredInputCount": 14,
+        "recordedInputCount": 11,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk09c1.production-mutants.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "apps/vscode/src/sdk/SdkController.ts,apps/vscode/src/sdk/message-id-minter.ts,tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": "0.6.21",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned lemmascript version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --target vtk-09-publication-fencing",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "STALE",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "vtk-09-publication-fencing",
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/kernels.ts,tools/formal-verification/gate/vtk-qualify.ts,tools/formal-verification/verification/vtk09c1.production-mutants.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "apps/vscode/src/sdk/SdkController.ts,apps/vscode/src/sdk/message-id-minter.ts,tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "action": {
+        "class": "REGISTERED_REQUALIFICATION_CANDIDATE",
+        "detail": "tools/formal-verification/qualify.sh --target vtk-09-publication-fencing"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "family": "VTK-AA",
+      "kind": "GATE_TARGET",
+      "declaredScope": "vtk-aa-01-auto-approval-authority",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_TARGET_CANONICAL",
+        "scope": "vtk-aa-01-auto-approval-authority",
+        "receiptIdentity": "065d933ee29e0719c296cd240d1acc9cec3b2e55b81af16e27ca01150d4172cf",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-receipt2.txt",
+        "receiptIdentity": "065d933ee29e0719c296cd240d1acc9cec3b2e55b81af16e27ca01150d4172cf",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+          "apps/vscode/src/sdk/approval-request-identity.ts",
+          "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+          "apps/vscode/src/sdk/sdk-tool-policies.ts",
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
+          "tools/formal-verification/verification/aa01.formal-verify.ts",
+          "tools/formal-verification/verification/aa01.mutants.ts",
+          "tools/formal-verification/verification/aa01c3c4.correspondence.ts",
+          "tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts",
+          "tools/formal-verification/verification/aa01c3c4.production-mutants.ts",
+          "tools/formal-verification/verification/aa01c3c4.roster.ts"
+        ],
+        "changed": [
+          "tools/formal-verification/gate/vtk-qualify.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "tools/formal-verification/package-lock.json"
+        ],
+        "requiredInputCount": 22,
+        "recordedInputCount": 21,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "INCOMPLETE",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "effective solver version not recorded (legacy receipt records only a path); path relocation/absence is NOT a semantic change"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned environment identity not recorded in the legacy acceptance receipt"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": "0.6.21",
+            "observed": null,
+            "status": "INCOMPLETE",
+            "note": "pinned lemmascript version not recorded in the acceptance receipt"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --target vtk-aa-01-auto-approval-authority",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "STALE",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "vtk-aa-01-auto-approval-authority",
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "tools/formal-verification/gate/vtk-qualify.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "tools/formal-verification/package-lock.json"
+          },
+          {
+            "code": "TOOLCHAIN_IDENTITY_INCOMPLETE",
+            "detail": "solver,pinned_environment,lemmascript"
+          }
+        ]
+      },
+      "action": {
+        "class": "REGISTERED_REQUALIFICATION_CANDIDATE",
+        "detail": "tools/formal-verification/qualify.sh --target vtk-aa-01-auto-approval-authority"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "family": "VTK-10",
+      "kind": "ACT_LOCAL_QUALIFICATION",
+      "declaredScope": "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "V3",
+        "scope": "VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED",
+        "receiptIdentity": "bc2fb6ab955ad6761c8a4463545dd75e2856a03f15246f41578ac843599679d4",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt",
+        "receiptIdentity": "bc2fb6ab955ad6761c8a4463545dd75e2856a03f15246f41578ac843599679d4",
+        "recordedSchemaVersion": null,
+        "reasons": []
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [
+          "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+          "apps/vscode/elm/task-work-ledger/src/Domain.elm",
+          "apps/vscode/elm/task-work-ledger/src/Main.elm",
+          "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
+          "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
+          "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts",
+          "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy",
+          "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [
+          "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"
+        ],
+        "unrecordedRequired": [],
+        "requiredInputCount": 15,
+        "recordedInputCount": 15,
+        "reasons": [
+          {
+            "code": "ARTIFACT_INPUT_UNOBSERVABLE",
+            "detail": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": "4.16.0",
+            "required": null,
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "NOT_APPLICABLE"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "READY",
+        "selectedEnvironment": null,
+        "registeredEntry": "bun tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts --check && dafny verify tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy",
+        "missingPrerequisites": [],
+        "reasons": []
+      },
+      "artifactBinding": [
+        {
+          "path": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+          "recordedSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+          "commitBound": false,
+          "workingTreeObservation": "not-observed",
+          "scope": "COMPILED_CONSUMER_ARTIFACT",
+          "note": "gitignored build artifact not bound to the committed subject; a local hash (even matching) is a scoped environment observation, not commit-bound evidence, and cannot yield compiled-scope CURRENT"
+        }
+      ],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+        "reasons": [
+          {
+            "code": "ARTIFACT_INPUT_UNOBSERVABLE",
+            "detail": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "bun tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts --check && dafny verify tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "family": "VTK-05",
+      "kind": "UNREGISTERED_FORMAL_ARTIFACT",
+      "declaredScope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "historicalAssurance": {
+        "disposition": "NOT_QUALIFIED",
+        "earnedLevel": null,
+        "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+        "receiptIdentity": null,
+        "evidenceRoot": null
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "NOT_QUALIFIED",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "REPORT_ONLY",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "family": "VTK-01",
+      "kind": "RESEARCH_ONLY",
+      "declaredScope": null,
+      "historicalAssurance": {
+        "disposition": "PARTIAL",
+        "earnedLevel": null,
+        "scope": null,
+        "receiptIdentity": null,
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY"
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "RECON_OR_CONTRACT_REVIEW",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "family": "VTK-CFP",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "declaredScope": null,
+      "historicalAssurance": {
+        "disposition": "UNKNOWN",
+        "earnedLevel": null,
+        "scope": null,
+        "receiptIdentity": null,
+        "evidenceRoot": null
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "RECON_OR_CONTRACT_REVIEW",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "family": "VTK-CA",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "declaredScope": null,
+      "historicalAssurance": {
+        "disposition": "UNKNOWN",
+        "earnedLevel": null,
+        "scope": null,
+        "receiptIdentity": null,
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-CA-01"
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "RECON_OR_CONTRACT_REVIEW",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "family": "VTK-BWA",
+      "kind": "GATE_REFERENCED_FAMILY_ARTIFACTS",
+      "declaredScope": null,
+      "historicalAssurance": {
+        "disposition": "PARTIAL",
+        "earnedLevel": null,
+        "scope": null,
+        "receiptIdentity": null,
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-BWA-02"
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "RECON_OR_CONTRACT_REVIEW",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "family": "VTK-VCC04A",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "declaredScope": null,
+      "historicalAssurance": {
+        "disposition": "UNKNOWN",
+        "earnedLevel": null,
+        "scope": null,
+        "receiptIdentity": null,
+        "evidenceRoot": null
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "RECON_OR_CONTRACT_REVIEW",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "family": "VTK-VCC04B",
+      "kind": "UNREGISTERED_FAMILY_ARTIFACTS",
+      "declaredScope": null,
+      "historicalAssurance": {
+        "disposition": "UNKNOWN",
+        "earnedLevel": null,
+        "scope": null,
+        "receiptIdentity": null,
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VCC-04B-COMPLETION-INTENT-LIFECYCLE-FORMAL-QUALIFICATION-01.md"
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": null,
+        "receiptIdentity": null,
+        "recordedSchemaVersion": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "sourceFreshness": {
+        "status": "INCOMPLETE",
+        "completeness": "NONE",
+        "evaluatedCommit": "6fb720113fc28cee917808bb6a8d507602e39223",
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 0,
+        "recordedInputCount": 0,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "toolchain",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no qualification binding; toolchain identity not applicable"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": null
+      },
+      "readiness": {
+        "status": "UNKNOWN",
+        "selectedEnvironment": null,
+        "registeredEntry": null,
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "NO_REGISTERED_REQUALIFICATION_ENTRY"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02-status-policy-v1",
+        "scope": null,
+        "reasons": [
+          {
+            "code": "NO_FRESHNESS_BINDING"
+          }
+        ]
+      },
+      "action": {
+        "class": "RECON_OR_CONTRACT_REVIEW",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    }
+  ]
+}

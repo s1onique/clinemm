@@ -1,0 +1,24 @@
+ACT-CLINEMM-VTK-CQ-02 — W0 ADMISSION AND CUSTODY RECEIPT
+
+CANONICAL_ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+ORIGIN=s1onique/clinemm
+BRANCH=main
+ENTRY_HEAD=ec9f14b1c68271fe2562a78f58b2a4ec7100204f
+ENTRY_TREE=664d9f73699bfe45e2c01455a2e30582cbd1044c
+TRACKED_STAGED_CLEAN=yes (0 porcelain at entry)
+PROTECTED_STASH=stash@{0} (SEP01-baseline-vscode) preserved
+FOREIGN_WORKTREES=2 prunable foreign worktrees untouched; no pruning
+ACTIVE_GIT_OPERATION=none (no MERGE_HEAD/rebase in progress)
+TARGET_CUSTODY=all writes inside the verified canonical root:
+  R tools/formal-verification/gate/vtk-qualify.ts (additive baseReceipt delta)
+  A tools/formal-verification/status/registrations.ts
+  A tools/formal-verification/status/freshness-status.ts
+  A tools/formal-verification/status/freshness-status.test.ts
+  A tools/formal-verification/status/README.md
+  A .factory/evidence/ACT-CLINEMM-VTK-CQ-02-QUALIFICATION-FRESHNESS-STATUS-AUTHORITY/ (this ACT)
+PREDECESSOR_CUSTODY=.factory/evidence/ACT-CLINEMM-VTK-CQ-01-CONTINUOUS-QUALIFICATION-FRESHNESS-RECON unchanged:
+  git diff ec9f14b1c68271fe2562a78f58b2a4ec7100204f..SUBJECT -- that path = empty; manifest 34/34 verified at entry.
+UNRELATED_RESIDUE=not entered/inspected/modified; no recursive deletion on an inferred path.
+SAFE_FIXTURES=controls are in-memory FixtureSnapshot overrides over the committed snapshot, plus one disposable
+  mkdtemp git repository removed via rmSync on the explicitly owned mkdtemp path only.
+HALT_CONDITIONS=None triggered (root/path/custody consistent throughout).

@@ -1,0 +1,9 @@
+7d8fd3c186bb2a5e3f53f5a8c5e79678697e83a98f44703c57bf2aeb678e0806  ./w0/admission-and-custody.txt
+e1929e163c74ee5ef2f5bb8758530e2e13183ba6e9ca113e63550e88907f8da9  ./w5/dogfood-conservation.log
+2d69ccd2b5337a553d01948fd5939fbb70815aab6a32286ce1428967a9a04c32  ./w5/gate-extension-typecheck.log
+bf1d8f0a2ae689266deb991c9e3f8f5e4be38fae5822f5e1ad6480e10811840f  ./w5/gate-repository-hygiene.log
+314784efa895f393503ac73cb971fb0ff8d26b645a367ded3899ebb90e54d1a8  ./w5/live-status-host.json
+f0a9fd1a43f7e8ae5f8d8cd2a01776e6d89735153d02740b95e0bafecac17d39  ./w5/live-status-human.txt
+51cd9e28d83ca6dc7554dc56da51d1a72fa9aa377936a857e37da708066eede7  ./w5/live-status.json
+c62d16363e5801a7c6e3e1475cc1b8bcd38605126666d096283751793c508c9f  ./w5/terminal-report.md
+fe6d47d4ad0f577cedbce8300fdb0d12a26c11d1b0fabeea94b28cb8f5b30cee  ./w5/tests.log
