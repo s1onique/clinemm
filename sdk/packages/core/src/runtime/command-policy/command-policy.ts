@@ -54,7 +54,7 @@ import type {
 	NormalizationResult,
 	NormalizedCommand,
 } from "./command-policy-types";
-import { findSafeRuleMatch } from "./command-safe-rules";
+import { findSafeRuleMatch, isOpaqueShellRendered } from "./command-safe-rules";
 import {
 	evaluateCommandRealpathConformance,
 	extractR0PathOperands,
@@ -599,6 +599,45 @@ function evaluateOne(
 	// 3. Mode-based resolution.
 	switch (auth.mode) {
 		case "all":
+			// ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01:
+			// FROZEN POLICY (operator option C): mode ALL authorizes automatic
+			// approval WITHIN established delegated authority. ALL is NOT an
+			// unrestricted resource grant. Missing or indeterminate resource
+			// authority CANNOT establish automatic permission.
+			//
+			// An OPAQUE shell composition (OPAQUE_SHELL_TOKENS: ';', '&&',
+			// '||', '|', '$(', backtick, redirects, ...) makes the host
+			// safe-rule engine unable to establish the governed resource
+			// operands: `isOpaqueShellRendered` makes `findSafeRuleMatch`
+			// return undefined, so the step-2 workspace realpath gate never
+			// fires and the command falls through to THIS mode branch.
+			// Treating that indeterminate representation as ALLOW is exactly
+			// the representation-invariance defect: an opaque compound reached
+			// `host_mode_all` while the equivalent array form was refused by
+			// the realpath gate (a representation change that increased
+			// permission).
+			//
+			// Conservative correction: an opaque rendering degrades to ASK
+			// (explicit operator approval), NEVER ALLOW. This is a STRICT SUBSET
+			// gate — it only removes ALLOWs, preserves hard-deny precedence
+			// (step 1) and rule-matched ALLOWs (step 2), and does NOT treat
+			// OS-level Seatbelt as proof of resource containment. Non-opaque
+			// commands (the determinate delegation the user actually granted)
+			// are unchanged.
+			//
+			// Accepted consequence: additional prompts for opaque requests
+			// whose resource authority cannot be established.
+			{
+				const renderedForOpaqueAuthority = renderNormalizedCommand(command).trim();
+				if (isOpaqueShellRendered(renderedForOpaqueAuthority)) {
+					return {
+						kind: "ask",
+						source: "host_mode_all_opaque_authority_indeterminate",
+						reason:
+							"mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+					};
+				}
+			}
 			// ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01:
 			// Conditional authority class. When the host has asserted
 			// `mandatorySeatbelt: true`, emit the new

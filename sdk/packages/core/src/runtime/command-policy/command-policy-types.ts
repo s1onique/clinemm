@@ -92,6 +92,25 @@ export type CommandDecisionSource =
 	// executor-side obligation (seatbelt-required), not merely an
 	// approval bypass. See INV-1..INV-7 in the ACT body.
 	| "host_mode_all_seatbelt_required"
+	// ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01:
+	// Mode-ALL indeterminate-authority downgrade. Under `mode === "all"` the
+	// user delegated automatic approval WITHIN established delegated
+	// authority. ALL is NOT an unrestricted resource grant. When the command
+	// is an OPAQUE shell composition (`;`, `&&`, `||`, `|`, `$(`, backtick,
+	// redirects — see `OPAQUE_SHELL_TOKENS`) the host safe-rule engine cannot
+	// establish the governed resource operands (`isOpaqueShellRendered` makes
+	// `findSafeRuleMatch` return undefined, so the step-2 workspace realpath
+	// gate never fires). The resource authority for such a command is therefore
+	// INDETERMINATE. Per the frozen policy ("missing or indeterminate resource
+	// authority cannot establish automatic permission") an opaque rendering
+	// degrades to ASK (explicit operator approval), never ALLOW. This is a
+	// STRICT SUBSET gate: it only removes ALLOWs, never adds them, and it
+	// preserves the explicit hard-deny precedence and rule-matched ALLOWs.
+	// It closes the representation-invariance defect where an opaque compound
+	// fell through to `host_mode_all` while the equivalent array form was
+	// refused by the realpath gate (representation change that increased
+	// permission).
+	| "host_mode_all_opaque_authority_indeterminate"
 	| "host_mode_safe_only_rule"
 	| "host_mode_safe_only_fallthrough"
 	| "host_mode_manual"

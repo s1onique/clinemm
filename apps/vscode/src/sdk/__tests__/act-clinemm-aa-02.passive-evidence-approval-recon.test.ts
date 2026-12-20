@@ -169,12 +169,15 @@ describe("ACT-CLINEMM-AA-02 W1 — task ALL vs. out-of-workspace passive read", 
 		expect(result.decision.source).toBe("host_workspace_realpath_authority")
 	})
 
-	it("OBSERVATION (adjacent, NOT the incident): a single-string compound with separators under task ALL falls to host_mode_all", () => {
+	it("OBSERVATION (adjacent, NOT the incident): a single-string compound with separators under task ALL is conservatively ASK (AA-02-C2 frozen policy: opaque representation cannot auto-admit)", () => {
 		const store = new SessionAutoApprovalStore()
 		store.setOverride("task-aa02", "all")
-		// A single-string compound that no R0 safe rule matches: under mode "all"
-		// the policy step 3 grants ALLOW (host_mode_all). Recorded to qualify the
-		// encoding dependence; this is NOT the ASK refusal observed in the incident.
+		// A single-string compound that no R0 safe rule matches. HISTORICAL
+		// OBSERVATION: under mode "all" the policy step 3 previously granted
+		// ALLOW (host_mode_all), qualifying the encoding dependence. AA-02-C2
+		// (frozen policy option C) CLOSES that: an opaque shell composition makes
+		// the resource authority indeterminate, so mode ALL cannot auto-admit it.
+		// The prior host_mode_all ALLOW is no longer the valid successor outcome.
 		const input = { command: `cat ${obligationSetPath}; echo ---; cat ${declarationPath}`, requires_approval: false }
 		const { hostAuthorization, toolInput } = productionCompose(input, {
 			settings: DEFAULT_AUTO_APPROVAL_SETTINGS,
@@ -182,9 +185,9 @@ describe("ACT-CLINEMM-AA-02 W1 — task ALL vs. out-of-workspace passive read", 
 			store,
 		})
 		const result = evaluateCommandToolApprovalWithPlan(toolInput, hostAuthorization)
-		expect(result.approved).toBe(true)
-		expect(result.decision.kind).toBe("allow")
-		expect(result.decision.source).toBe("host_mode_all")
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_mode_all_opaque_authority_indeterminate")
 	})
 
 	it("POSITIVE CONTROL: task ALL override + inert read INSIDE the workspace => ALLOW (authority is real, not a blanket deny)", () => {

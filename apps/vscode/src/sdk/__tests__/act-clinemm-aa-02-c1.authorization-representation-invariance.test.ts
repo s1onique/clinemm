@@ -132,7 +132,7 @@ describe("ACT-CLINEMM-AA-02-C1 W1 — representation differential on the real po
 		expect(result.decision.source).toBe("host_workspace_realpath_authority")
 	})
 
-	it("DIFFERENTIAL/compound: task ALL + single-string compound 'cat out; echo ---; cat out' => MORE PERMISSIVE host_mode_all ALLOW", () => {
+	it("DIFFERENTIAL/compound: task ALL + single-string compound 'cat out; echo ---; cat out' => ASK host_mode_all_opaque_authority_indeterminate (AA-02-C2 frozen policy: opaque representation no longer more permissive)", () => {
 		const input = {
 			command: `cat ${outsideA}; echo ---; cat ${outsideB}`,
 			requires_approval: false,
@@ -145,14 +145,16 @@ describe("ACT-CLINEMM-AA-02-C1 W1 — representation differential on the real po
 		expect(override).toBe("all")
 		expect(hostAuthorization.mode).toBe("all")
 		const result = evaluateCommandToolApprovalWithPlan(toolInput, hostAuthorization)
-		// Representation change (array -> opaque compound) makes an equivalent
-		// out-of-workspace passive read MORE PERMISSIVE than the array form.
-		expect(result.approved).toBe(true)
-		expect(result.decision.kind).toBe("allow")
-		expect(result.decision.source).toBe("host_mode_all")
+		// AA-02-C2 (frozen policy option C): an opaque shell composition makes the
+		// resource authority INDETERMINATE, so mode ALL cannot auto-admit it. The
+		// representation change (array -> opaque compound) no longer makes an
+		// equivalent out-of-workspace passive read more permissive: both ASK.
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_mode_all_opaque_authority_indeterminate")
 	})
 
-	it("CONSERVATION/in-workspace compound: task ALL + in-workspace compound stays ALLOW (authority is real)", () => {
+	it("CONSERVATION/in-workspace compound: task ALL + in-workspace opaque compound is conservatively ASK (indeterminate authority — accepted AA-02-C2 consequence)", () => {
 		const input = {
 			command: `wc -l ${insideFile} && cat ${insideFile}`,
 			requires_approval: false,
@@ -163,8 +165,15 @@ describe("ACT-CLINEMM-AA-02-C1 W1 — representation differential on the real po
 			store: allSession(),
 		})
 		const result = evaluateCommandToolApprovalWithPlan(toolInput, hostAuthorization)
-		expect(result.approved).toBe(true)
-		expect(result.decision.kind).toBe("allow")
+		// AA-02-C2: the policy CANNOT establish in-workspace containment for an
+		// opaque shell composition (no operand analysis without a parser — out of
+		// scope). Per the frozen policy an indeterminate representation cannot
+		// auto-admit: the accepted conservative consequence is an explicit prompt.
+		// The determinate array form of the same read remains ALLOW (see the
+		// AA-02-C2 witness), so opaque is never MORE permissive than determinate.
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_mode_all_opaque_authority_indeterminate")
 	})
 
 	it("CONSERVATION/simple outside: task ALL + 'cat <outside>' => ASK host_workspace_realpath_authority", () => {

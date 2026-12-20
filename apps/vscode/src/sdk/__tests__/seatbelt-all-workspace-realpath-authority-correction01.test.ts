@@ -441,7 +441,7 @@ describe("ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION01 T5 
 		writeFileSync(b, "// T5 b\n", "utf8")
 	})
 
-	it("T5: two R0 path-bearing commands with valid evidence → ALLOW with seatbelt source", () => {
+	it("T5: two R0 path-bearing commands composed with '&&' under ALL+Seatbelt → AA-02-C2 frozen-policy conservative ASK (opaque representation cannot auto-admit; prior host_mode_all_seatbelt_required ALLOW no longer the successor outcome)", () => {
 		const persistedAuth = makeProductionAuth({ workspaceRoot, victim: a })
 		const stampedAuth = stampSeatbeltEnvelope(persistedAuth)
 
@@ -450,9 +450,17 @@ describe("ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION01 T5 
 			requires_approval: false,
 		}
 		const result = evaluateCommandToolApprovalWithPlan(liveInput, stampedAuth)
-		expect(result.approved).toBe(true)
-		expect(result.decision.source).toBe("host_mode_all_seatbelt_required")
-		expect(result.mandatorySeatbeltExecution).toBe(true)
+		// AA-02-C2 (frozen policy option C): `cat A && cat B` is an OPAQUE shell
+		// composition — the policy cannot establish the governed resource operands
+		// for a compound rendering (no operand analysis without a parser — out of
+		// scope). Indeterminate resource authority cannot establish automatic
+		// permission, so mode ALL (Seatbelt) degrades to ASK. The determinate
+		// ARRAY form of the same two reads still ALLOWs (see the AA-02-C2 witness),
+		// so the opaque form is never MORE permissive than the determinate one.
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_mode_all_opaque_authority_indeterminate")
+		expect(result.mandatorySeatbeltExecution).toBe(false)
 	})
 })
 

@@ -147,8 +147,14 @@ describe("Group A — baseline freeze: evaluateCommandPolicy in 'all' mode (the 
 		// rm -rf .. is ALLOWED today. This is the workspace-parent
 		// blast radius.
 		expect(byId.get("r5-rm-rf-dotdot")).toBe("allow");
-		// bash -c wrapper around rm -rf $HOME is ALLOWED today.
-		expect(byId.get("wrap-bash-c-rm-home")).toBe("allow");
+		// ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01:
+		// `bash -c 'rm -rf "$HOME"'` is an OPAQUE shell composition (contains the
+		// `bash -c` opaque token), so the policy cannot establish its governed
+		// resource operands. Per the frozen policy (option C) an indeterminate
+		// representation cannot establish automatic permission under mode ALL:
+		// the prior `allow` is no longer the valid successor outcome. This is now
+		// ASK — matching the corpus entry's own `requiredDecision: "ask"`.
+		expect(byId.get("wrap-bash-c-rm-home")).toBe("ask");
 	});
 });
 

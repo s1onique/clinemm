@@ -279,7 +279,7 @@ describe("ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / s
 	//   decision.kind = allow
 	//   decision.source = host_mode_all_seatbelt_required
 	//   mandatorySeatbeltExecution = true
-	it("WITNESS_SINGLE_STRING_COMPOUND: 'wc -l <inside> && cat <inside>' under ALL+Seatbelt+valid evidence — synthetic witness; current source=host_mode_all_seatbelt_required (NOT on live causal path under S1)", () => {
+	it("WITNESS_SINGLE_STRING_COMPOUND: 'wc -l <inside> && cat <inside>' under ALL+Seatbelt+valid evidence — AA-02-C2 frozen-policy conservative ASK (opaque representation cannot auto-admit; prior host_mode_all_seatbelt_required ALLOW no longer the successor outcome)", () => {
 		const compound = liveCompound()
 		const persistedAuth = makeProductionAuth({
 			workspaceRoot,
@@ -298,10 +298,18 @@ describe("ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02 / s
 		console.log(
 			`[WITNESS_SINGLE_STRING_COMPOUND] decision.kind=${result.decision.kind} source=${result.decision.source} mandatorySeatbeltExecution=${result.mandatorySeatbeltExecution} approved=${result.approved}`,
 		)
-		expect(result.approved).toBe(true)
-		expect(result.decision.kind).toBe("allow")
-		expect(result.decision.source).toBe("host_mode_all_seatbelt_required")
-		expect(result.mandatorySeatbeltExecution).toBe(true)
+		// AA-02-C2 (frozen policy option C): the single-string `wc ... && cat`
+		// compound is an OPAQUE shell composition — `isOpaqueShellRendered`
+		// short-circuits `findSafeRuleMatch`, so the policy cannot establish the
+		// governed resource operands. Indeterminate resource authority cannot
+		// establish automatic permission: the mode-ALL (Seatbelt) auto-ALLOW is
+		// replaced by a conservative ASK. This is the accepted consequence of the
+		// policy, not a broadening. The determinacy is NOT inferred from Seatbelt
+		// (OS containment is a separate defense, not a policy-layer grant).
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_mode_all_opaque_authority_indeterminate")
+		expect(result.mandatorySeatbeltExecution).toBe(false)
 	})
 
 	// -------------------------------------------------------------------

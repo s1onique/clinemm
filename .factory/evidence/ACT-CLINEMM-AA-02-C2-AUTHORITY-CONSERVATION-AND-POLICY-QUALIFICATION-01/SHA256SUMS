@@ -1,0 +1,10 @@
+a7739902d39bb5b017ec7ed6de987a3e4ecd14b86a59e7ea018265f5645a815b  ./admission.md
+cc2c2a1ca7f23ff24cc9582b8bf2cd04e660786fe1c598940a23d2ec138ec3c8  ./w1-contract.md
+ba7c290a24e0965571db5f2136a8d047e09979c5a44ab336ed940b6d81be7f4a  ./w2-correction.md
+3a393b8a1f4d435592983b55f55bea2ab97677e820835a7e1b31379540851203  ./w3-dafny.md
+7a45e5e727db0c54a1cd1871c9c34c352aafdacf6074cc672efcac28ef4fff24  ./w4-gates.md
+2074c9005e4bf7f6f6c215bcbec87cee61f361d8fd7bcf62fb13efeb681a137a  ./terminal-report.md
+0f3cad7bcce9f59b0e1181610d61db23e91d795e85b39edb7aa7d80cf7fe955a  ./raw/01-repository-hygiene.log
+bcb1a61798abda8d8a3a775a1373725c955f1de0a18ef7e131bc06475bdc0f16  ./raw/02-extension-typecheck.log
+a4944ec1f9a8e3b20c80e281f23ddc2c90332712e68c4d2e0fcec028a14ce8b0  ./raw/03-dafny-formal-verify.log
+699141711d7f92978e7a836c58833557c693a476da5592db33828b1c8064f40d  ./raw/04-targeted-vitest.log
