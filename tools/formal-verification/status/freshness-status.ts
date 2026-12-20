@@ -97,12 +97,37 @@ export interface SnapshotEntry {
 	readonly bytes: Buffer | null;
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-03 (W1.3) — immutable execution-subject provenance.
+ *
+ * A new accepted receipt is only qualified against the subject it ACTUALLY ran
+ * on. The recorded commit must resolve through local Git object resolution
+ * (`git rev-parse --verify <commit>^{commit}`), its tree must equal the recorded
+ * tree (`<commit>^{tree}`), and each required-input hash the receipt recorded
+ * must equal the blob digest at that immutable subject — never another field in
+ * the same index record.
+ */
+export interface SubjectProvenance {
+	/** Commit object id the recorded commit resolved to (exact 40-hex), or null. */
+	readonly resolvedCommit: string | null;
+	/** Tree object id of the resolved commit (`^{tree}`), or null. */
+	readonly resolvedTree: string | null;
+	/** sha256 of the blob at `path` in the resolved commit, or null when absent. */
+	readBlobSha256(path: string): string | null;
+}
+
 export interface Snapshot {
 	readonly ref: string;
 	readonly commit: string | null;
 	readonly tree: string | null;
 	read(path: string): SnapshotEntry;
 	readText(path: string): string | null;
+	/**
+	 * Resolve an immutable execution-subject commit. Absent when the snapshot has
+	 * no Git object resolution capability (synthetic fixtures, non-git sources):
+	 * a new CURRENT is then declined rather than trusting unverified metadata.
+	 */
+	subjectProvenance?(commit: string): SubjectProvenance | null;
 }
 
 export interface HostToolObservation {
@@ -149,6 +174,7 @@ export class GitSnapshot implements Snapshot {
 	private readonly lsTreeCache = new Map<string, { mode: string; type: string; oid: string; path: string } | null>();
 	private readonly blobCache = new Map<string, { sha256: string; bytes: Buffer }>();
 	private readonly entryCache = new Map<string, SnapshotEntry>();
+	private readonly provenanceCache = new Map<string, SubjectProvenance | null>();
 
 	constructor(repoRoot: string, ref: string) {
 		this.repoRoot = repoRoot;
@@ -221,6 +247,41 @@ export class GitSnapshot implements Snapshot {
 		const e = this.read(path);
 		return e.objectType === "blob" && e.bytes !== null ? e.bytes.toString("utf8") : null;
 	}
+
+	/**
+	 * W1.3 — local Git object resolution of an immutable execution subject. The
+	 * recorded commit must be an exact 40-hex commit id that resolves through
+	 * `git rev-parse --verify <commit>^{commit}` to ITSELF, and the tree must
+	 * resolve through `<commit>^{tree}`. A short/ref/tag/absent value resolves to
+	 * null rather than being silently accepted as provenance.
+	 */
+	subjectProvenance(commit: string): SubjectProvenance | null {
+		const cached = this.provenanceCache.get(commit);
+		if (cached !== undefined) return cached;
+		const result = this.resolveProvenance(commit);
+		this.provenanceCache.set(commit, result);
+		return result;
+	}
+
+	private resolveProvenance(commit: string): SubjectProvenance | null {
+		if (!/^[0-9a-f]{40}$/.test(commit)) return null;
+		const c = git(this.repoRoot, ["rev-parse", "--verify", `${commit}^{commit}`]);
+		if (!c.ok) return null;
+		const resolvedCommit = c.stdout.toString("utf8").trim();
+		if (resolvedCommit !== commit) return null;
+		const t = git(this.repoRoot, ["rev-parse", "--verify", `${commit}^{tree}`]);
+		if (!t.ok) return null;
+		const resolvedTree = t.stdout.toString("utf8").trim();
+		const subject = new GitSnapshot(this.repoRoot, commit);
+		return {
+			resolvedCommit,
+			resolvedTree,
+			readBlobSha256: (path: string) => {
+				const e = subject.read(path);
+				return e.objectType === "blob" ? e.sha256 : null;
+			},
+		};
+	}
 }
 
 export interface SnapshotOverride {
@@ -287,6 +348,15 @@ export class FixtureSnapshot implements Snapshot {
 	readText(path: string): string | null {
 		const e = this.read(path);
 		return e.objectType === "blob" && e.bytes !== null ? e.bytes.toString("utf8") : null;
+	}
+
+	/**
+	 * Provenance is a property of an IMMUTABLE historical subject, so it is
+	 * resolved through the base snapshot — never through the in-memory overrides
+	 * that model the evaluated snapshot. Absent when the base has none.
+	 */
+	subjectProvenance(commit: string): SubjectProvenance | null {
+		return this.base?.subjectProvenance ? this.base.subjectProvenance(commit) : null;
 	}
 }
 
@@ -1225,8 +1295,20 @@ export interface ReceiptSelection {
 	readonly acceptanceId: string | null;
 	readonly receiptPath: string | null;
 	readonly requiredScopes: readonly string[] | null;
+	/** W1.3 — immutable execution subject recorded by the selected acceptance. */
+	readonly qualifiedSubjectCommit: string | null;
+	readonly qualifiedSubjectTree: string | null;
 	readonly inputFingerprint: string | null;
 	readonly reasons: readonly TypedReason[];
+}
+
+/** Semantic scope-set equality (independent of ordering). */
+function sameScopeSet(a: readonly string[], b: readonly string[]): boolean {
+	const sa = new Set(a);
+	const sb = new Set(b);
+	if (sa.size !== sb.size) return false;
+	for (const s of sa) if (!sb.has(s)) return false;
+	return true;
 }
 
 interface BindingParseResult {
@@ -1256,6 +1338,8 @@ const HISTORICAL_SELECTION = (reg: Registration): ReceiptSelection => {
 		acceptanceId: null,
 		receiptPath: b !== null && b.kind !== "none" ? b.receiptPath : null,
 		requiredScopes: scopes,
+		qualifiedSubjectCommit: null,
+		qualifiedSubjectTree: null,
 		inputFingerprint: null,
 		reasons: [],
 	};
@@ -1266,6 +1350,22 @@ const HISTORICAL_SELECTION = (reg: Registration): ReceiptSelection => {
  * A successor entry that is absent, rejected, ambiguous, identity-mismatched or
  * not declared by the registration is REFUSED: it never produces a new CURRENT
  * claim, and the refusal reason is conserved.
+ *
+ * ACT-CLINEMM-VTK-CQ-03 (W1.1/W1.2/W1.3): a successor acceptance can NO LONGER
+ * weaken the registration's policy. The CLI that produced a C1 P0 replaced the
+ * parser's registered required-scope set with the (possibly narrower) list
+ * declared by the index entry. Now:
+ *  - the entry's declared required-scope set must be EXACTLY the registration's
+ *    registration-defined set (semantic set equality, order-independent),
+ *  - the entry's own required-scope list may not contain duplicates,
+ *  - `requestedScope` and `qualificationScope` must both agree with the
+ *    registration's declared scope,
+ *  - the recorded execution subject must resolve through LOCAL GIT OBJECT
+ *    RESOLUTION (`<commit>^{commit}` / `<commit>^{tree}`), and the recorded
+ *    tree must equal the resolved tree; the receipt's recorded required-input
+ *    hashes must bind to that immutable subject (verified in `evaluateOwn`).
+ * A missing provenance capability declines the acceptance rather than promoting
+ * incomplete evidence.
  */
 function selectAcceptedReceipt(
 	snapshot: Snapshot,
@@ -1278,6 +1378,8 @@ function selectAcceptedReceipt(
 		acceptanceId: null,
 		receiptPath: null,
 		requiredScopes: null,
+		qualifiedSubjectCommit: null,
+		qualifiedSubjectTree: null,
 		inputFingerprint: null,
 		reasons,
 	});
@@ -1317,9 +1419,42 @@ function selectAcceptedReceipt(
 			detail: `${entry.qualificationScope}!=${String(reg.declaredScope)}`,
 		});
 	}
+	// W1.2 — requested/qualification scope correspondence: both must agree with
+	// the registration's declared scope. A scoped composition exclusion is a
+	// property of the receipt within the intended qualified scope, never a way to
+	// drop a mandatory scope check.
+	if (entry.requestedScope !== entry.qualificationScope) {
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_REQUESTED_SCOPE_MISMATCH",
+			detail: `${entry.requestedScope}!=${entry.qualificationScope}`,
+		});
+	}
+	// W1.1 — index entries cannot weaken policy: the entry's required-scope list
+	// must be EXACTLY the registration-defined set, with no duplicates.
+	const dups = entry.requiredScopes.filter((s, i) => entry.requiredScopes.indexOf(s) !== i);
+	if (dups.length > 0) {
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_REQUIRED_SCOPE_DUPLICATE",
+			detail: [...new Set(dups)].sort().join(","),
+		});
+	}
 	const undeclared = entry.requiredScopes.filter((s) => !binding.requiredScopes.includes(s));
 	if (undeclared.length > 0) {
 		reasons.push({ code: "ACCEPTED_RECEIPT_REQUIRED_SCOPE_NOT_DECLARED", detail: undeclared.join(",") });
+	}
+	const missing = binding.requiredScopes.filter((s) => !entry.requiredScopes.includes(s));
+	if (missing.length > 0) {
+		// The exact registration-required scope set is NOT conserved: an entry
+		// that narrows the policy can no longer replace the parser's required set.
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_REQUIRED_SCOPE_SET_NOT_CONSERVED",
+			detail: missing.join(","),
+		});
+	} else if (!sameScopeSet(entry.requiredScopes, binding.requiredScopes)) {
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_REQUIRED_SCOPE_SET_NOT_CONSERVED",
+			detail: `${entry.requiredScopes.join(",")}!=${binding.requiredScopes.join(",")}`,
+		});
 	}
 	const blob = snapshot.read(entry.receiptPath);
 	if (blob.objectType !== "blob" || blob.sha256 === null) {
@@ -1327,12 +1462,38 @@ function selectAcceptedReceipt(
 	} else if (blob.sha256 !== entry.receiptSha256) {
 		reasons.push({ code: "ACCEPTED_RECEIPT_IDENTITY_MISMATCH", detail: entry.receiptPath });
 	}
+	// W1.3 — established execution-subject provenance through local Git object
+	// resolution, not merely nonempty metadata.
+	const provenance = snapshot.subjectProvenance
+		? snapshot.subjectProvenance(entry.qualifiedSubjectCommit)
+		: null;
+	if (provenance === null) {
+		reasons.push({
+			code: "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+			detail: entry.qualifiedSubjectCommit,
+		});
+	} else {
+		if (provenance.resolvedCommit !== entry.qualifiedSubjectCommit) {
+			reasons.push({
+				code: "ACCEPTED_RECEIPT_SUBJECT_COMMIT_UNRESOLVED",
+				detail: entry.qualifiedSubjectCommit,
+			});
+		}
+		if (provenance.resolvedTree === null || provenance.resolvedTree !== entry.qualifiedSubjectTree) {
+			reasons.push({
+				code: "ACCEPTED_RECEIPT_SUBJECT_TREE_MISMATCH",
+				detail: `${entry.qualifiedSubjectTree}!=${String(provenance.resolvedTree)}`,
+			});
+		}
+	}
 	if (reasons.length > 0) return refuse(reasons);
 	return {
 		source: "ACCEPTED_INDEX_ENTRY",
 		acceptanceId: entry.acceptanceId,
 		receiptPath: entry.receiptPath,
-		requiredScopes: entry.requiredScopes,
+		requiredScopes: binding.requiredScopes,
+		qualifiedSubjectCommit: entry.qualifiedSubjectCommit,
+		qualifiedSubjectTree: entry.qualifiedSubjectTree,
 		inputFingerprint: entry.inputFingerprint,
 		reasons: [],
 	};
@@ -1874,23 +2035,55 @@ function evaluateOwn(
 	if (selection.source === "ACCEPTED_INDEX_ENTRY" && reg.binding?.kind === "gate-canonical-receipt-json") {
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
 		const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
-		if (fingerprint === null || fingerprint !== selection.inputFingerprint) {
+		const refuseSelection = (reason: TypedReason): void => {
 			selection = {
 				source: "REFUSED",
 				acceptanceId: selection.acceptanceId,
 				receiptPath: selection.receiptPath,
 				requiredScopes: selection.requiredScopes,
+				qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
+				qualifiedSubjectTree: selection.qualifiedSubjectTree,
 				inputFingerprint: selection.inputFingerprint,
-				reasons: [
-					{
-						code:
-							fingerprint === null
-								? "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE"
-								: "ACCEPTED_RECEIPT_INPUT_FINGERPRINT_MISMATCH",
-						detail: selection.acceptanceId ?? "unknown",
-					},
-				],
+				reasons: [reason],
 			};
+		};
+		if (fingerprint === null || fingerprint !== selection.inputFingerprint) {
+			refuseSelection({
+				code:
+					fingerprint === null
+						? "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE"
+						: "ACCEPTED_RECEIPT_INPUT_FINGERPRINT_MISMATCH",
+				detail: selection.acceptanceId ?? "unknown",
+			});
+		}
+		// W1.3 — bind the receipt's recorded required-input hashes to the IMMUTABLE
+		// execution subject resolved through local Git objects. A receipt recording
+		// inputs that differ from the resolved subject is refused (no false CURRENT).
+		if (selection.source === "ACCEPTED_INDEX_ENTRY") {
+			const provenance =
+				selection.qualifiedSubjectCommit !== null && snapshot.subjectProvenance
+					? snapshot.subjectProvenance(selection.qualifiedSubjectCommit)
+					: null;
+			if (provenance === null) {
+				refuseSelection({
+					code: "ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+					detail: selection.qualifiedSubjectCommit ?? "unknown",
+				});
+			} else {
+				const mismatched: string[] = [];
+				for (const p of requiredPaths) {
+					const recorded = parsed.recordedInputs[p];
+					if (recorded === undefined) continue;
+					const atSubject = provenance.readBlobSha256(p);
+					if (atSubject === null || atSubject !== recorded) mismatched.push(p);
+				}
+				if (mismatched.length > 0) {
+					refuseSelection({
+						code: "ACCEPTED_RECEIPT_INPUT_NOT_BOUND_TO_SUBJECT",
+						detail: mismatched.sort().join(","),
+					});
+				}
+			}
 		}
 	}
 	const inputs = evaluateInputs(snapshot, reg, parsed, options);

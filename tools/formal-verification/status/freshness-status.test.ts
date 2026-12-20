@@ -90,8 +90,18 @@ class MemSnapshot implements Snapshot {
 	readonly commit = "synthetic-commit";
 	readonly tree = "synthetic-tree";
 	private readonly files: Record<string, string>;
-	constructor(files: Record<string, string>) {
+	/**
+	 * CQ-03 (W1.3) — synthetic provenance seam. `commit -> {tree, files}` models
+	 * an IMMUTABLE historical execution subject: the blob hashes are those the
+	 * subject commit carried, independent of the evaluated snapshot's files.
+	 */
+	private readonly subjects: Record<string, { readonly tree: string; readonly files: Record<string, string> }>;
+	constructor(
+		files: Record<string, string>,
+		subjects: Record<string, { readonly tree: string; readonly files: Record<string, string> }> = {},
+	) {
 		this.files = files;
+		this.subjects = subjects;
 	}
 	read(path: string): SnapshotEntry {
 		const text = this.files[path];
@@ -103,6 +113,22 @@ class MemSnapshot implements Snapshot {
 	}
 	readText(path: string): string | null {
 		return this.files[path] ?? null;
+	}
+	subjectProvenance(commit: string): {
+		readonly resolvedCommit: string | null;
+		readonly resolvedTree: string | null;
+		readBlobSha256(path: string): string | null;
+	} | null {
+		const s = this.subjects[commit];
+		if (s === undefined) return null;
+		return {
+			resolvedCommit: commit,
+			resolvedTree: s.tree,
+			readBlobSha256: (path: string) => {
+				const text = s.files[path];
+				return text === undefined ? null : sha256Hex(text);
+			},
+		};
 	}
 }
 
@@ -228,6 +254,7 @@ function synthAcceptedKernel(opts: AcceptedKernelOptions = {}): {
 	historicalReceiptPath: string;
 	fingerprint: string | null;
 	files: Record<string, string>;
+	subjects: Record<string, { readonly tree: string; readonly files: Record<string, string> }>;
 } {
 	const baseSynth = synthCompleteKernel(opts);
 	const files = { ...baseSynth.files };
@@ -241,6 +268,13 @@ function synthAcceptedKernel(opts: AcceptedKernelOptions = {}): {
 	const recorded: Record<string, string> = {};
 	for (const p of requiredPaths) recorded[p] = sha256Hex(files[p] as string);
 	const fingerprint = inputClosureFingerprint(recorded, requiredPaths);
+	const qualifiedCommit = "a".repeat(40);
+	const qualifiedTree = "b".repeat(40);
+	// Immutable subject snapshot: the blobs the acceptance actually qualified.
+	// Later evaluated-snapshot changes must NOT re-bind provenance.
+	const subjectFiles: Record<string, string> = {};
+	for (const p of requiredPaths) subjectFiles[p] = files[p] as string;
+	const subjects = { [qualifiedCommit]: { tree: qualifiedTree, files: subjectFiles } };
 	const entry: Record<string, unknown> = {
 		acceptanceId: opts.acceptanceId ?? "ACC-C1-SYNTH-001",
 		subjectId: reg.subjectId,
@@ -252,8 +286,8 @@ function synthAcceptedKernel(opts: AcceptedKernelOptions = {}): {
 		inputFingerprint: fingerprint,
 		acceptanceState: opts.acceptanceState ?? "ACCEPTED",
 		acceptedByAct: "ACT-CLINEMM-VTK-CQ-02-C1",
-		qualifiedSubjectCommit: "a".repeat(40),
-		qualifiedSubjectTree: "b".repeat(40),
+		qualifiedSubjectCommit: qualifiedCommit,
+		qualifiedSubjectTree: qualifiedTree,
 		...(opts.indexOverrides ?? {}),
 	};
 	const index = {
@@ -263,12 +297,13 @@ function synthAcceptedKernel(opts: AcceptedKernelOptions = {}): {
 	files[ACCEPTED_RECEIPT_INDEX_PATH] = JSON.stringify(index);
 	if (opts.snapshotExtraFiles !== undefined) Object.assign(files, opts.snapshotExtraFiles);
 	return {
-		snapshot: new MemSnapshot(files),
+		snapshot: new MemSnapshot(files, subjects),
 		registration: reg,
 		newReceiptPath,
 		historicalReceiptPath,
 		fingerprint,
 		files,
+		subjects,
 	};
 }
 
@@ -1051,7 +1086,7 @@ test("C1-10 unrelated snapshot change reuses the accepted scope; a relevant chan
 	const files = { ...acc.files };
 	files["synth/prod.ts"] = "prod-bytes-CHANGED";
 	const changed = subject(
-		evaluateStatus(new MemSnapshot(files), {
+		evaluateStatus(new MemSnapshot(files, acc.subjects), {
 			observer: SUPPRESSED_OBSERVER,
 			registrations: [acc.registration],
 		}),
@@ -1061,5 +1096,243 @@ test("C1-10 unrelated snapshot change reuses the accepted scope; a relevant chan
 	expect(changed.sourceFreshness.changed).toContain("synth/prod.ts");
 	expect(changed.applicability.status).toBe("STALE");
 	expect(changed.applicability.status).not.toBe("CURRENT");
+});
+
+// ------------------------------- CQ-03 W1: scope conservation & provenance (C01–C03)
+
+const CQ03_SCOPES = [
+	"BASE_PROOF_QUALIFICATION",
+	"EXECUTABLE_QUALIFICATION",
+	"FINAL_COMPOSED_QUALIFICATION",
+] as const;
+
+interface Cq03KernelOptions {
+	readonly registrationScopes?: readonly string[];
+	readonly receiptScopes?: readonly string[];
+	readonly indexRequiredScopes?: readonly string[];
+	readonly indexOverrides?: Record<string, unknown>;
+	readonly treeInIndex?: string;
+	readonly commitInIndex?: string;
+	readonly subjectOverride?: Record<string, string>;
+}
+
+function cq03ExecEntry(first: Record<string, unknown>): Record<string, unknown> {
+	return {
+		...first,
+		scope: "EXECUTABLE_QUALIFICATION",
+		executables: {
+			"differential:synth.overlay": { sections: [], identities: {} },
+			domain_rejections: 7,
+			conservation: "CONSERVATION cases=10 mismatches=0",
+			normalization_campaign: "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+			correspondence: { id: "synth.corr", cases: 3 },
+			bwa_correspondence: { id: "bwa02.structured-join-authority", cases: 3 },
+		},
+	};
+}
+
+function cq03ComposedEntry(first: Record<string, unknown>): Record<string, unknown> {
+	return {
+		...first,
+		scope: "FINAL_COMPOSED_QUALIFICATION",
+		executables: {
+			composition: {
+				qualified: false,
+				skipped: true,
+				reason: "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: synth",
+			},
+		},
+	};
+}
+
+/**
+ * CQ-03 W1 fixture: a scoped three-scope kernel whose accepted receipt is
+ * published through the accepted-receipt index, with independently controllable
+ * registration scope set, receipt scope set, index scope set and provenance.
+ */
+function cq03ScopedAcceptedKernel(opts: Cq03KernelOptions = {}): {
+	snapshot: Snapshot;
+	registration: Registration;
+	commit: string;
+	tree: string;
+} {
+	const regScopes = opts.registrationScopes ?? [...CQ03_SCOPES];
+	const receiptScopes = opts.receiptScopes ?? [...CQ03_SCOPES];
+	const indexScopes = opts.indexRequiredScopes ?? [...CQ03_SCOPES];
+	const baseSynth = synthCompleteKernel();
+	const files = { ...baseSynth.files };
+	const single = JSON.parse(files["synth/kernel-receipt.json"] as string) as Record<string, unknown>[];
+	const first = single[0] as Record<string, unknown>;
+	const entries: Record<string, unknown>[] = [first];
+	if (receiptScopes.includes("EXECUTABLE_QUALIFICATION")) entries.push(cq03ExecEntry(first));
+	if (receiptScopes.includes("FINAL_COMPOSED_QUALIFICATION")) entries.push(cq03ComposedEntry(first));
+	files["synth/kernel-receipt.json"] = JSON.stringify(entries);
+	const newReceiptPath = "synth/accepted/synth.kernel-cq03-multiscope.json";
+	files[newReceiptPath] = files["synth/kernel-receipt.json"] as string;
+	const binding = baseSynth.registration.binding as GateKernelBinding;
+	const requiredPaths = binding.requiredInputs.map((r) => r.path);
+	const recorded: Record<string, string> = {};
+	for (const p of requiredPaths) recorded[p] = sha256Hex(files[p] as string);
+	const fingerprint = inputClosureFingerprint(recorded, requiredPaths);
+	const commit = "c".repeat(40);
+	const subjectTree = "d".repeat(40);
+	const subjectFiles: Record<string, string> = {};
+	for (const p of requiredPaths) subjectFiles[p] = files[p] as string;
+	if (opts.subjectOverride !== undefined) Object.assign(subjectFiles, opts.subjectOverride);
+	const subjects = { [commit]: { tree: subjectTree, files: subjectFiles } };
+	const entry: Record<string, unknown> = {
+		acceptanceId: "ACC-CQ03-SCOPED-001",
+		subjectId: "synth.kernel",
+		qualificationScope: "synth.scope",
+		requestedScope: "synth.scope",
+		receiptPath: newReceiptPath,
+		receiptSha256: sha256Hex(files[newReceiptPath] as string),
+		requiredScopes: [...indexScopes],
+		inputFingerprint: fingerprint,
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03",
+		qualifiedSubjectCommit: opts.commitInIndex ?? commit,
+		qualifiedSubjectTree: opts.treeInIndex ?? subjectTree,
+		...(opts.indexOverrides ?? {}),
+	};
+	files[ACCEPTED_RECEIPT_INDEX_PATH] = JSON.stringify({
+		schema: ACCEPTED_RECEIPT_INDEX_SCHEMA,
+		entries: [entry],
+	});
+	const scopedReg: Registration = {
+		...baseSynth.registration,
+		binding: { ...binding, requiredScopes: [...regScopes] },
+	};
+	return { snapshot: new MemSnapshot(files, subjects), registration: scopedReg, commit, tree: subjectTree };
+}
+
+function cq03Status(fixture: { snapshot: Snapshot; registration: Registration }): SubjectObservation {
+	return subject(
+		evaluateStatus(fixture.snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [fixture.registration],
+		}),
+		"synth.kernel",
+	);
+}
+
+test("CQ03-C01 exact registration-required scope set (W1.1) — RED before repair", () => {
+	// Complete set: accepted (exact set conservation, ordering-independent).
+	const ok = cq03ScopedAcceptedKernel();
+	const okSubject = cq03Status(ok);
+	expect(okSubject.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(okSubject.baseline.valid).toBe(true);
+	expect(okSubject.applicability.status).toBe("CURRENT");
+
+	// Missing mandatory scope: index narrows policy -> refused, never CURRENT.
+	const missing = cq03ScopedAcceptedKernel({ indexRequiredScopes: ["BASE_PROOF_QUALIFICATION"] });
+	const missingSubject = cq03Status(missing);
+	expect(missingSubject.baseline.selection.source).toBe("REFUSED");
+	expect(missingSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_REQUIRED_SCOPE_SET_NOT_CONSERVED",
+	);
+	expect(missingSubject.applicability.status).not.toBe("CURRENT");
+
+	// Duplicate scope in the entry: refused.
+	const dup = cq03ScopedAcceptedKernel({
+		indexRequiredScopes: [
+			"BASE_PROOF_QUALIFICATION",
+			"BASE_PROOF_QUALIFICATION",
+			"EXECUTABLE_QUALIFICATION",
+			"FINAL_COMPOSED_QUALIFICATION",
+		],
+	});
+	const dupSubject = cq03Status(dup);
+	expect(dupSubject.baseline.selection.source).toBe("REFUSED");
+	expect(dupSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_REQUIRED_SCOPE_DUPLICATE",
+	);
+	expect(dupSubject.applicability.status).not.toBe("CURRENT");
+
+	// Unregistered scope in the entry: refused.
+	const unreg = cq03ScopedAcceptedKernel({
+		indexRequiredScopes: [...CQ03_SCOPES, "SOME_UNREGISTERED_SCOPE"],
+	});
+	const unregSubject = cq03Status(unreg);
+	expect(unregSubject.baseline.selection.source).toBe("REFUSED");
+	expect(unregSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_REQUIRED_SCOPE_NOT_DECLARED",
+	);
+	expect(unregSubject.applicability.status).not.toBe("CURRENT");
+});
+
+test("CQ03-C02 execution-subject provenance (W1.3) — resolved commit/tree + input binding", () => {
+	// Agreeing provenance -> accepted and CURRENT.
+	const ok = cq03ScopedAcceptedKernel();
+	const okSubject = cq03Status(ok);
+	expect(okSubject.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(okSubject.applicability.status).toBe("CURRENT");
+
+	// Tree disagrees with the commit's resolved tree -> refused.
+	const treeMismatch = cq03ScopedAcceptedKernel({ treeInIndex: "e".repeat(40) });
+	const treeSubject = cq03Status(treeMismatch);
+	expect(treeSubject.baseline.selection.source).toBe("REFUSED");
+	expect(treeSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_SUBJECT_TREE_MISMATCH",
+	);
+	expect(treeSubject.applicability.status).not.toBe("CURRENT");
+
+	// Commit cannot be resolved (missing provenance) -> refused, no false CURRENT.
+	const unresolved = cq03ScopedAcceptedKernel({ commitInIndex: "f".repeat(40) });
+	const unresolvedSubject = cq03Status(unresolved);
+	expect(unresolvedSubject.baseline.selection.source).toBe("REFUSED");
+	expect(unresolvedSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE",
+	);
+	expect(unresolvedSubject.applicability.status).not.toBe("CURRENT");
+
+	// A receipt whose recorded required-input hash differs from the immutable
+	// subject blob is not bound to that subject -> refused.
+	const inputMismatch = cq03ScopedAcceptedKernel({
+		subjectOverride: { "synth/prod.ts": "prod-bytes-DIFFERENT-AT-SUBJECT" },
+	});
+	const inputSubject = cq03Status(inputMismatch);
+	expect(inputSubject.baseline.selection.source).toBe("REFUSED");
+	expect(inputSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_INPUT_NOT_BOUND_TO_SUBJECT",
+	);
+	expect(inputSubject.applicability.status).not.toBe("CURRENT");
+});
+
+test("CQ03-C03 requested/declared scope correspondence (W1.2) — scoped exclusion does not enlarge claims", () => {
+	// requestedScope must agree with the registration's declared scope.
+	const mismatch = cq03ScopedAcceptedKernel({
+		indexOverrides: { requestedScope: "some.other.scope" },
+	});
+	const mismatchSubject = cq03Status(mismatch);
+	expect(mismatchSubject.baseline.selection.source).toBe("REFUSED");
+	expect(mismatchSubject.baseline.reasons.map((r) => r.code)).toContain(
+		"ACCEPTED_RECEIPT_REQUESTED_SCOPE_MISMATCH",
+	);
+	expect(mismatchSubject.applicability.status).not.toBe("CURRENT");
+
+	// A gate-authorized scoped composition exclusion stays INSIDE its qualified
+	// scope: it is recorded as an explicit exclusion, the applicability scope is
+	// not enlarged, and the mandatory FINAL_COMPOSED scope check is retained.
+	const scoped = cq03ScopedAcceptedKernel();
+	const scopedSubject = cq03Status(scoped);
+	expect(scopedSubject.baseline.valid).toBe(true);
+	expect(
+		scopedSubject.baseline.scopeExclusions.some((e) =>
+			e.startsWith("FINAL_COMPOSED_QUALIFICATION:composition:SCOPED_"),
+		),
+	).toBe(true);
+	expect(scopedSubject.applicability.scope).toBe("synth.scope");
+	expect(scopedSubject.applicability.status).toBe("CURRENT");
+	// Dropping the receipt's FINAL_COMPOSED entry while keeping the registered
+	// three-scope requirement must NOT be accepted by any policy narrowing: the
+	// parser still requires the registered scope set and reports it missing.
+	const receiptMissingFinal = cq03ScopedAcceptedKernel({
+		receiptScopes: ["BASE_PROOF_QUALIFICATION", "EXECUTABLE_QUALIFICATION"],
+	});
+	const receiptSubject = cq03Status(receiptMissingFinal);
+	expect(receiptSubject.baseline.valid).toBe(false);
+	expect(receiptSubject.baseline.reasons.map((r) => r.code)).toContain("RECEIPT_SCOPE_MISSING");
+	expect(receiptSubject.applicability.status).not.toBe("CURRENT");
 });
 
