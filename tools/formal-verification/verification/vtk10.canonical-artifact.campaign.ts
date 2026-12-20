@@ -304,9 +304,11 @@ requireTrue(theoremErrors === 0, "dafny verification reported errors");
 // 5. L1 — formal/executable census correspondence (70/70).
 // ---------------------------------------------------------------------------
 const l1ObservedPath = join(scratch, "l1-observed.log");
-const l1 = run(dafnyWhich, ["run", "--target:js", `${VERIF}/vtk10.elm-obligation-eligibility.census.dfy`], {
-	cwd: join(ROOT, "tools/formal-verification"),
-});
+const l1 = run(
+	dafnyWhich,
+	["run", "--target:js", resolve(ROOT, VERIF, "vtk10.elm-obligation-eligibility.census.dfy")],
+	{ cwd: join(ROOT, "tools/formal-verification") },
+);
 writeFileSync(l1ObservedPath, `${l1.stdout}\n${l1.stderr}`, "utf8");
 requireTrue(l1.exit === 0, `L1 census run failed: ${l1.stderr}`);
 const l1Check = run("bun", [
