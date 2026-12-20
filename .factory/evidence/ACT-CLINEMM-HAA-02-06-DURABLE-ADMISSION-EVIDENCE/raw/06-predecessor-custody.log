@@ -1,0 +1,54 @@
+=== ACT-CLINEMM-HAA-02-01-DURABLE-ADMISSION-AND-EFFECT-RECOVERY-PRODUCTION-RECON ===
+OK   README.md
+OK   adoption-and-successor.md
+OK   authority-and-durability-map.md
+OK   discriminator-register.md
+OK   qualification.json
+OK   raw/00-custody.txt
+OK   raw/01-artifact-freshness.txt
+OK   raw/02-haa-01-c2-witness-vitest.txt
+OK   raw/03-repository-hygiene.txt
+OK   raw/04-extension-typecheck.txt
+OK   source-index.json
+OK   subjects.json
+=== ACT-CLINEMM-HAA-02-02-PERSISTED-TRANSCRIPT-READBACK-CORRESPONDENCE ===
+OK   admission.md
+OK   conclusion.md
+OK   qualification.json
+OK   raw/00-custody.txt
+OK   raw/00-entry-custody.txt
+OK   raw/01-sdk-artifact-freshness.json
+OK   raw/01-sdk-artifact-freshness.txt
+OK   raw/03-incumbent-regression.json
+OK   raw/03-incumbent-regression.txt
+OK   raw/04-repository-hygiene.txt
+OK   raw/05-extension-typecheck.txt
+OK   seam-map.md
+OK   witness-matrix.json
+=== ACT-CLINEMM-HAA-02-03-RUNTIME-PRODUCED-TRANSCRIPT-PERSISTENCE-CORRESPONDENCE ===
+OK   admission.md
+OK   conclusion.md
+OK   qualification.json
+OK   raw/01-witness-subject.log
+OK   raw/02-repository-hygiene-subject.log
+OK   raw/03-incumbent-regressions.log
+OK   raw/04-subject-commit.log
+OK   raw/05-identity.txt
+OK   raw/06-predecessor-custody.txt
+OK   raw/07-extension-typecheck.log
+OK   seam-map.md
+OK   witness-matrix.json
+=== ACT-CLINEMM-HAA-02-05-C1-PRESENTATION-TRANSPORT-AND-ATTRIBUTION-CONSERVATION ===
+OK   admission.md
+OK   conclusion.md
+OK   qualification.json
+OK   raw/00-entry-custody.txt
+OK   raw/01-host-qualified-witness.json
+OK   raw/02-webview-witnesses.txt
+OK   raw/03a-incumbent-translator.txt
+OK   raw/03b-incumbent-ui.txt
+OK   raw/04-repository-hygiene.txt
+OK   raw/05-extension-typecheck.txt
+OK   raw/06-attribution-baseline-red.txt
+OK   seam-map.md
+OK   witness-matrix.json

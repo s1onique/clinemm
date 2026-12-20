@@ -1,0 +1,145 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-06",
+	"title": "Durable admission evidence",
+	"disposition": "D2_HAA02_06_ADMISSION_EVIDENCE_GAP_LOCALIZED",
+	"entryHead": "83e9307b9b09c329c5e5137c8e84aae1fdc1bbdd",
+	"entryTree": "295e5a8f29001055deaad2f3e8ba8c5c920f3b69",
+	"subjectHead": "d84f578bc74b02023d8eec56e6f9c4e011316ad7",
+	"subjectTree": "a4c67b6a337ce87baefc47f1e7e725e0760cd903",
+	"witnessTestFile": "sdk/packages/core/src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts",
+	"pointer": {
+		"selectedRoute": "sdk/packages/core source-direct: LocalRuntimeHost.startSession (seeded interactive session) -> real FileSessionService writer -> real SessionManifestStore.persistSessionMessages (writeFileSync) -> on-disk messages file -> FRESH LocalRuntimeHost over the same isolated storage -> readSessionMessages -> readPersistedMessagesFile",
+		"writer": "FileSessionService -> UnifiedSessionPersistenceService -> SessionManifestStore.persistSessionMessages (writeFileSync, session-manifest-store.ts:249)",
+		"freshReader": "separately constructed LocalRuntimeHost over same sessionsDir -> readSessionMessages (local-runtime-host.ts:3549) -> readPersistedMessagesFile (runtime-host-support.ts:53)",
+		"producerHandoff": "NOT_EXECUTED (seeded via incumbent initialMessages contract; runtime producer cannot represent tool_use/tool_result without tool dispatch, which this ACT forbids)",
+		"settlementSignal": "await host.startSession(...) (host awaits its persistence writes); no sleeps, no fake clock",
+		"fixtureSubstitutions": [
+			"AgentModel transport = inert ScriptedModel that throws if a turn is requested (interactive seeded sessions start without a turn; no provider, no tools)",
+			"@cline/llms createGateway construction stubbed (module-scope import), same as HAA-02-03; no provider contacted"
+		]
+	},
+	"gates": [
+		{
+			"id": "A0",
+			"control": "Storage-backed positive control",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (WRITER_READER_ROUNDTRIP)",
+			"fixture": {
+				"sessionId": "haa0206-a0",
+				"occurrenceId": "call-haa0206-a0",
+				"seed": "assistant tool_use id=call-haa0206-a0 + user tool_result tool_use_id=call-haa0206-a0 payload A0-OUTCOME-PAYLOAD"
+			},
+			"observed": "On-disk persisted bytes and fresh-reader readback both contain \"id\":\"call-haa0206-a0\", \"tool_use_id\":\"call-haa0206-a0\" and payload A0-OUTCOME-PAYLOAD. Persisted record carries NO admission-correlated field.",
+			"assertedCorrelations": [
+				"disk contains \"id\":\"call-haa0206-a0\", \"tool_use_id\":\"call-haa0206-a0\", A0-OUTCOME-PAYLOAD",
+				"fresh readback contains the same",
+				"no admission-correlated field in disk bytes or readback"
+			],
+			"producerHandoff": "NOT_EXECUTED; label WRITER_READER_ROUNDTRIP",
+			"writerOrderingObserved": "ordinary synchronous writeFileSync only (no fsync/flush, no atomic rename on this path)",
+			"result": "PASS"
+		},
+		{
+			"id": "A1",
+			"control": "No recorded admission control",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded)",
+			"fixture": {
+				"sessionId": "haa0206-a1",
+				"occurrenceId": "call-haa0206-a1",
+				"seed": "assistant tool_use id=call-haa0206-a1 ONLY (no tool_result)"
+			},
+			"observed": "Disk and fresh readback contain the tool_use id but NO tool_result for it, and NO admission-correlated field of any kind. Classification: NO_RECORDED_ADMISSION (never: admission did not happen).",
+			"assertedCorrelations": [
+				"disk contains \"id\":\"call-haa0206-a1\"",
+				"disk does NOT contain \"tool_use_id\":\"call-haa0206-a1\"",
+				"no admission-correlated field in disk bytes or readback"
+			],
+			"result": "PASS"
+		},
+		{
+			"id": "A2",
+			"control": "Admission-without-outcome discriminator",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + STRUCTURAL (discriminator itself NOT_EXECUTED — no incumbent admission fact exists)",
+			"fixture": {
+				"sessionId": "haa0206-a2",
+				"occurrenceId": "call-haa0206-a2",
+				"seed": "assistant tool_use id=call-haa0206-a2 ONLY"
+			},
+			"observed": "No incumbent admission fact exists to seed or read. The persisted shape for BOTH 'admitted, outcome unrecorded' and 'never admitted' is a bare tool_use part with no admission-correlated field. The required discriminator fact is ABSENT.",
+			"unavailableBoundary": "agent-runtime.ts:13754 toolExecutionInvoked is a per-call in-memory let; admissionRevalidation closure is in-memory (13453); executionDisposition (13900-13903) is stamped on in-memory toolCall.metadata and flows only to a display event (runtime-event-adapter.ts:405-427), never to the messages file.",
+			"result": "PASS (unavailable boundary asserted); discriminator NOT_EXECUTED"
+		},
+		{
+			"id": "A3",
+			"control": "Recorded outcome conservation",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded)",
+			"fixture": {
+				"sessionId": "haa0206-a3",
+				"occurrenceId": "call-haa0206-a3",
+				"seed": "assistant tool_use + user tool_result tool_use_id=call-haa0206-a3 is_error=true payload A3-RECORDED-OUTCOME"
+			},
+			"observed": "Persisted and readback tool_result conserves identity (tool_use_id), is_error=true and payload. No admission-correlated field; no retry/mayRetry/externalEffect field. A recorded outcome is NOT promoted to external-effect or retry authority.",
+			"assertedCorrelations": [
+				"disk contains \"tool_use_id\":\"call-haa0206-a3\", \"is_error\":true, A3-RECORDED-OUTCOME",
+				"no admission/retry/effect field",
+				"fresh readback conserves tool_use_id and payload"
+			],
+			"result": "PASS"
+		},
+		{
+			"id": "A4",
+			"control": "Confounding identity / unavailable evidence control",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded) + STRUCTURAL (missing evidence)",
+			"fixture": {
+				"sessionId": "haa0206-a4",
+				"selectedOccurrence": "call-haa0206-a4-selected (tool_use only)",
+				"otherOccurrence": "call-haa0206-a4-other (tool_use + tool_result payload A4-OTHER-OUTCOME)",
+				"missingSession": "haa0206-a4-never-persisted"
+			},
+			"observed": "other's recorded outcome exists (tool_use_id=other) but is NOT attributable to selected (no tool_use_id=selected). No admission record for either. Reading a never-persisted session returns [] (EVIDENCE_UNAVAILABLE_OR_AMBIGUOUS), not a positive admission/outcome.",
+			"assertedCorrelations": [
+				"disk contains \"tool_use_id\":\"call-haa0206-a4-other\"",
+				"disk does NOT contain \"tool_use_id\":\"call-haa0206-a4-selected\"",
+				"no admission-correlated field",
+				"fresh readSessionMessages(never-persisted) === []"
+			],
+			"result": "PASS"
+		}
+	],
+	"commands": {
+		"witness": "cd sdk/packages/core && bun x vitest run src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts --reporter=verbose",
+		"witnessExit": 0,
+		"witnessCounts": "5 passed (5)",
+		"witnessRawLog": "raw/01-witness-subject.log",
+		"incumbentRegressions": "cd sdk/packages/core && bun x vitest run src/runtime/host/local-runtime-host.test.ts src/runtime/host/model-behavior-live-event-coverage01.chain.test.ts src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts",
+		"incumbentRegressionsExit": 0,
+		"incumbentRegressionsCounts": "111 passed (111): local-runtime-host 103 + chain 4 + HAA-02-03 4",
+		"incumbentRegressionsRawLog": "raw/02-incumbent-regressions.log",
+		"repositoryHygiene": "bun run verify:repository-hygiene (repo root)",
+		"repositoryHygieneExit": 0,
+		"repositoryHygieneResult": "PASS 21870 tracked paths, 0 ephemeral root fixtures",
+		"repositoryHygieneRawLog": "raw/03-repository-hygiene.log",
+		"extensionTypecheck": "cd apps/vscode && bun run check-types",
+		"extensionTypecheckExit": 0,
+		"extensionTypecheckRawLog": "raw/04-extension-typecheck.log"
+	},
+	"exclusions": [
+		"Runtime producer handoff / tool dispatch: NOT_EXECUTED (forbidden; seeded via initialMessages contract).",
+		"Live admission decision observation: NOT_EXECUTED (requires tool dispatch; no pure inert runtime admission witness was executed in this ACT).",
+		"Crash / power-loss / restart durability: NOT_QUALIFIED.",
+		"External effect cardinality, retry authority, recovery implementation: NOT_ESTABLISHED / OUT_OF_SCOPE.",
+		"apps/vscode compiled route: NOT_EXECUTED (source-direct core route only).",
+		"Live agent / provider / network / MCP: NOT_EXECUTED."
+	],
+	"nonClaims": {
+		"durableAdmission": "NOT_ESTABLISHED (no incumbent durable admission fact found)",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"formalVerification": "NOT_EXECUTED",
+		"liveQualification": "NOT_EXECUTED",
+		"recoveryImplementation": "NONE"
+	}
+}
+
+
+

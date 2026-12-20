@@ -1,0 +1,11 @@
+SDK-AFV route decision for ACT-CLINEMM-HAA-02-06 witness
+witness package: sdk/packages/core (vitest.config.ts aliases @cline/{agents,llms,shared} to ../<pkg>/src SOURCE entry points)
+--- alias lines from sdk/packages/core/vitest.config.ts ---
+37:				replacement: resolve(rootDir, "../agents/src/$1"),
+41:				replacement: resolve(rootDir, "../agents/src/index.ts"),
+45:				replacement: resolve(rootDir, "../llms/src/$1"),
+49:				replacement: resolve(rootDir, "../llms/src/index.ts"),
+53:				replacement: resolve(rootDir, "../shared/src/$1"),
+57:				replacement: resolve(rootDir, "../shared/src/index.ts"),
+--- compiled dist consumption by this route: NONE (source-direct aliases) ---
+SDK_ARTIFACT_FRESHNESS=NOT_APPLICABLE_SOURCE_DIRECT

@@ -1,0 +1,77 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-06",
+	"title": "Durable admission evidence",
+	"disposition": "D2_HAA02_06_ADMISSION_EVIDENCE_GAP_LOCALIZED",
+	"evidenceRoot": ".factory/evidence/ACT-CLINEMM-HAA-02-06-DURABLE-ADMISSION-EVIDENCE/",
+	"repository": {
+		"origin": "s1onique/clinemm",
+		"branch": "main",
+		"entryHead": "83e9307b9b09c329c5e5137c8e84aae1fdc1bbdd",
+		"entryTree": "295e5a8f29001055deaad2f3e8ba8c5c920f3b69",
+		"subjectHead": "d84f578bc74b02023d8eec56e6f9c4e011316ad7",
+		"subjectTree": "a4c67b6a337ce87baefc47f1e7e725e0760cd903",
+		"finalHead": "RECORDED_AFTER_EVIDENCE_COMMIT_NOT_SELF_REFERENTIAL",
+		"productionDelta": "NONE"
+	},
+	"predecessorCustody": "HAA-02-01/02/03/05/05-C1 evidence roots present; immediate C1 and admission/persistence predecessor SHA256SUMS verified: 50 OK, 0 MISMATCH, 0 MISSING (raw/06-predecessor-custody.log). Bytes unchanged; no fetch/recreate/backfill; stash preserved.",
+	"artifactFreshness": {
+		"route": "sdk/packages/core vitest; @cline/{agents,llms,shared} resolved SOURCE-direct via vitest.config.ts aliases",
+		"compiledDependenciesConsumed": [],
+		"sdkAfvReceipt": "NOT_APPLICABLE_SOURCE_DIRECT (no compiled dist consumed; raw/07-sdk-afv-source-direct.txt)",
+		"appsVscodeRoute": "NOT_EXECUTED (compiled-artifact provenance not established)"
+	},
+	"testScope": {
+		"witnessFile": "sdk/packages/core/src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts",
+		"witnessCommand": "cd sdk/packages/core && bun x vitest run src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts --reporter=verbose",
+		"witnessExit": 0,
+		"witnessTests": "5 passed (5)",
+		"witnessRawLog": "raw/01-witness-subject.log",
+		"incumbentRegressionsCommand": "cd sdk/packages/core && bun x vitest run src/runtime/host/local-runtime-host.test.ts src/runtime/host/model-behavior-live-event-coverage01.chain.test.ts src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts",
+		"incumbentRegressionsExit": 0,
+		"incumbentRegressionsTests": "111 passed (111): local-runtime-host 103 + chain 4 + HAA-02-03 4",
+		"incumbentRegressionsRawLog": "raw/02-incumbent-regressions.log",
+		"excludedSuites": [
+			"local-runtime-host.e2e.test.ts (excluded by core vitest config src/**/*.e2e.test.ts)"
+		]
+	},
+	"gates": {
+		"repositoryHygiene": {
+			"command": "bun run verify:repository-hygiene",
+			"workingDirectory": "repo root",
+			"exit": 0,
+			"result": "PASS 21870 tracked paths, 0 ephemeral root fixtures",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		},
+		"extensionTypecheck": {
+			"command": "cd apps/vscode && bun run check-types",
+			"workingDirectory": "apps/vscode",
+			"exit": 0,
+			"result": "PASS (protos + tsc --noEmit + compat + webview)",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		}
+	},
+	"evidenceClasses": {
+		"A0": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (WRITER_READER_ROUNDTRIP)",
+		"A1": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded)",
+		"A2": "REAL_PRODUCTION_SEAM + STRUCTURAL (discriminator NOT_EXECUTED)",
+		"A3": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded)",
+		"A4": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded) + STRUCTURAL (missing evidence)",
+		"sourceFacts": "REAL_SOURCE",
+		"live": "NONE"
+	},
+	"scopeLabel": "ADMISSION_EVIDENCE_GAP_LOCALIZED (no durable admission fact)",
+	"haa01I3": "PARTIAL_UNLESS_SEPARATELY_QUALIFIED",
+	"haa02A1Scope": "Structurally confirmed: no incumbent persisted admission record, so restoration cannot establish admission. Asynchronous result redelivery (A2) NOT qualified.",
+	"haa02A2A3": "UNCHANGED",
+	"haa02A4Scope": "Durability portion localized (ordinary writeFileSync, no fsync); presentation slice closed by HAA-02-05-C1.",
+	"nonClaims": {
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"formalVerification": "NOT_EXECUTED",
+		"liveQualification": "NOT_EXECUTED",
+		"recoveryImplementation": "NONE"
+	},
+	"push": "NOT_PERFORMED"
+}

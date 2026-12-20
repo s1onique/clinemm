@@ -1,0 +1,18 @@
+(node:78247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:78266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts > ACT-CLINEMM-HAA-02-06 durable admission evidence > A0: a known synthetic record traverses the real writer and fresh reader (WRITER_READER_ROUNDTRIP) 43ms
+ ✓ src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts > ACT-CLINEMM-HAA-02-06 durable admission evidence > A1: an incomplete occurrence has NO incumbent admission record (NO_RECORDED_ADMISSION) 20ms
+ ✓ src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts > ACT-CLINEMM-HAA-02-06 durable admission evidence > A2: no incumbent admission fact exists to distinguish admission-without-outcome (unavailable boundary; STRUCTURAL) 18ms
+ ✓ src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts > ACT-CLINEMM-HAA-02-06 durable admission evidence > A3: a recorded outcome retains identity/payload (RECORDED_OUTCOME; no effect/retry authority) 17ms
+ ✓ src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts > ACT-CLINEMM-HAA-02-06 durable admission evidence > A4: a different occurrence cannot establish admission for the selected one, and missing evidence is unavailable 18ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  03:47:16
+   Duration  4.35s (transform 3.22s, setup 0ms, import 4.12s, tests 116ms, environment 0ms)
+

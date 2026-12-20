@@ -1,0 +1,21 @@
+(node:79156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:79199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79197) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/host/model-behavior-live-event-coverage01.chain.test.ts (4 tests) 106ms
+ ✓ src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts (4 tests) 184ms
+ ✓ src/runtime/host/local-runtime-host.test.ts (103 tests) 2303ms
+     ✓ stores git under metadata and refreshes it after an active turn  403ms
+
+ Test Files  3 passed (3)
+      Tests  111 passed (111)
+   Start at  03:47:23
+   Duration  6.42s (transform 8.36s, setup 0ms, import 11.76s, tests 2.59s, environment 0ms)
+
