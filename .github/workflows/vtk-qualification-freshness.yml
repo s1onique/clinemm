@@ -86,6 +86,21 @@ on:
         branches:
             - main
     workflow_dispatch:
+        inputs:
+            mode:
+                description: >-
+                    diagnose = ordinary read-only observation; runner-admission =
+                    bounded read-only hosted runner admission probe (no publication)
+                type: choice
+                options:
+                    - diagnose
+                    - runner-admission
+                default: diagnose
+            expected_head:
+                description: "Optional exact 40-hex commit this dispatch is bound to (refuse on mismatch)"
+                required: false
+                type: string
+                default: ""
 
 permissions:
     contents: read
@@ -188,8 +203,8 @@ jobs:
     # -----------------------------------------------------------------------
     qualification-enrolled-check:
         name: Enrolled qualification freshness (vtk10.elm-obligation-eligibility)
-        runs-on: ubuntu-latest
-        timeout-minutes: 20
+        runs-on: macos-15
+        timeout-minutes: 30
         steps:
             - name: Checkout evaluated revision (full history for provenance)
               uses: actions/checkout@v4
@@ -201,6 +216,16 @@ jobs:
               with:
                   bun-version: "1.4.2"
 
+            # ADMITTED ENVIRONMENT (ACT-CLINEMM-VTK-CQ-06-C2). The pinned
+            # toolchain bootstrap runs ONLY in trusted context: an untrusted
+            # pull_request keeps its existing read-only observation path and
+            # never installs dependencies or evaluates the pinned flake.
+            - name: Pinned canonical toolchain bootstrap (trusted context only)
+              if: github.event_name != 'pull_request'
+              run: |
+                  bash tools/formal-verification/status/ci-runner-bootstrap.sh
+                  echo "CQ06_PINNED_DEVSHELL=1" >> "$GITHUB_ENV"
+
             - name: Record actual resolved evaluated revision
               id: revision
               run: |
@@ -211,7 +236,8 @@ jobs:
             # scope. Exit 0 ONLY when the enrolled exact scope is committed CURRENT.
             - name: Evaluate enrolled qualification freshness (read-only)
               run: |
-                  bun tools/formal-verification/status/ci-qualification.ts \
+                  bash tools/formal-verification/status/ci-admitted-command.sh \
+                    bun tools/formal-verification/status/ci-qualification.ts \
                     --mode check \
                     --subject vtk10.elm-obligation-eligibility \
                     --ref HEAD \
@@ -237,9 +263,10 @@ jobs:
         name: Enrolled bounded candidate preparation (trusted + authorized only)
         if: >-
             ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) &&
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+            inputs.mode != 'runner-admission')) &&
             vars.CQ06_UNATTENDED_ACTIVATION == 'authorized'
-        runs-on: ubuntu-latest
+        runs-on: macos-15
         timeout-minutes: 60
         outputs:
             prepared: ${{ steps.candidate-artifact.outputs.prepared }}
@@ -253,6 +280,14 @@ jobs:
               uses: oven-sh/setup-bun@v2
               with:
                   bun-version: "1.4.2"
+
+            # ADMITTED ENVIRONMENT (ACT-CLINEMM-VTK-CQ-06-C2). The SAME pinned
+            # bootstrap + runner label as the read-only admission job: if this
+            # setup changes, runner admission must be re-run.
+            - name: Pinned canonical toolchain bootstrap
+              run: |
+                  bash tools/formal-verification/status/ci-runner-bootstrap.sh
+                  echo "CQ06_PINNED_DEVSHELL=1" >> "$GITHUB_ENV"
 
             # Invocation-owned evidence root derived from the trusted run
             # identity + exact subject (never a historical ACT-specific path).
@@ -268,7 +303,8 @@ jobs:
               env:
                   CANONICAL_EVIDENCE_DIR: ${{ steps.run-root.outputs.run_root }}
               run: |
-                  bun tools/formal-verification/status/ci-qualification.ts \
+                  bash tools/formal-verification/status/ci-admitted-command.sh \
+                    bun tools/formal-verification/status/ci-qualification.ts \
                     --mode prepare-candidate \
                     --subject vtk10.elm-obligation-eligibility \
                     --ref HEAD \
@@ -355,3 +391,68 @@ jobs:
                   path: ${{ runner.temp }}/cq06-publication-outcome.json
                   if-no-files-found: warn
                   retention-days: 7
+
+    # -----------------------------------------------------------------------
+    # ACT-CLINEMM-VTK-CQ-06-C2 — BOUNDED READ-ONLY HOSTED RUNNER ADMISSION.
+    #
+    # Explicit workflow_dispatch mode (`mode == 'runner-admission'`) on main.
+    # Works BEFORE the activation variable is authorized: deliberately NOT
+    # gated on vars.CQ06_UNATTENDED_ACTIVATION, and NOT a required check (a
+    # separate job that branch protection does not reference). No publication
+    # and no repository write: contents: read is inherited, the only outputs
+    # are job logs and one uploaded nonsecret evidence artifact.
+    #
+    # It runs the canonical preflight and a bounded real disposable clean
+    # build + production-loader correspondence probe on the admitted runner,
+    # and binds the SAME runner label + pinned bootstrap as the enrolled
+    # candidate job below. A successful probe is NOT a proof campaign.
+    # -----------------------------------------------------------------------
+    runner-admission:
+        name: Read-only hosted runner admission (macos-15 arm64)
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.ref == 'refs/heads/main' &&
+            inputs.mode == 'runner-admission'
+        runs-on: macos-15
+        timeout-minutes: 55
+        steps:
+            - name: Checkout evaluated revision (full history for provenance)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            - name: Refuse dispatch bound to a different revision
+              env:
+                  EXPECTED_HEAD: ${{ inputs.expected_head }}
+              run: |
+                  head="$(git rev-parse HEAD)"
+                  echo "subject_head=$head"
+                  echo "subject_tree=$(git rev-parse 'HEAD^{tree}')"
+                  if [ -n "$EXPECTED_HEAD" ] && [ "$EXPECTED_HEAD" != "$head" ]; then
+                    echo "CQ06_ADMISSION_REVISION_REFUSED: expected=$EXPECTED_HEAD actual=$head" >&2
+                    exit 3
+                  fi
+
+            - name: Deterministic pinned toolchain and dependency bootstrap
+              run: bash tools/formal-verification/status/ci-runner-bootstrap.sh
+
+            - name: Bounded read-only admission probe (preflight + disposable build/loader)
+              run: |
+                  CQ06_PINNED_DEVSHELL=1 bash tools/formal-verification/status/ci-admitted-command.sh \
+                    bun tools/formal-verification/status/ci-runner-admission.ts \
+                    --out "${{ runner.temp }}/cq06-runner-admission.json"
+
+            - name: Upload admission evidence (nonsecret, transport only)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cq06-runner-admission-${{ github.run_id }}
+                  path: ${{ runner.temp }}/cq06-runner-admission.json
+                  if-no-files-found: warn
+                  retention-days: 14
+

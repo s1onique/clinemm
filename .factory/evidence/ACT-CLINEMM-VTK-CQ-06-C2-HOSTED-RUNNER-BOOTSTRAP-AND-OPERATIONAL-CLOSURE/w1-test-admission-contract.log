@@ -1,0 +1,13 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/ci-runner-admission.test.ts:
+[0m[32m✓[0m[0m[1m C2/A01 runner-admission job: read-only, activation-independent, trusted revision, bounded[0m [0m[2m[[1m17.92ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2/A02 admitted environment binds the enrolled route; existing policy unchanged[0m [0m[2m[8.43ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2/A03 committed bootstrap observes the repository pin constants (no substitution)[0m [0m[2m[0.25ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C2/A04 admission probe is bounded, read-only and reuses the canonical preflight seam[0m [0m[2m[0.17ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 64 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m113.00ms[0m[2m][0m
+EXIT=0

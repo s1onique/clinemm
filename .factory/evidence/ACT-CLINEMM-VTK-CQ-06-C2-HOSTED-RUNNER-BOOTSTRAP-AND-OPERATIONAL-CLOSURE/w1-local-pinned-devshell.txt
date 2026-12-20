@@ -1,0 +1,9 @@
+LOCAL single-host observation (operator workstation darwin-arm64) — NOT a hosted runner admission
+command: XDG_CACHE_HOME=/tmp/nixcache nix develop --offline path:./tools/formal-verification --command bash -c 'dafny --version; z3 --version; node --version'
+
+dafny 4.11.0 / z3 4.16.0 / nodejs 22.22.3 from the pinned flake (flake.lock nixpkgs rev 8c91a71d13451abc40eb9dae8910f972f979852f)
+
+sha256 flake.lock: 28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8
+sha256 vendor/elm: 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+sha256 bootstrap script: 3fe6830506dae19f03f25dc72af75652968f898bbca4f78bca778508f8e1e054
+sha256 admission probe: b11d26175e23945a475db41bc3a2d26fd3436b0022b69214146da3cac3c571c3
