@@ -1,0 +1,14 @@
+== ACT-CLINEMM-VE-BRQ-01 ==
+files_ok=9 total=9
+== ACT-CLINEMM-VE-BRQ-02 ==
+files_ok=18 total=18
+== ACT-CLINEMM-VE-BRQ-02-C1 ==
+files_ok=32 total=32
+== ACT-CLINEMM-VE-BRQ-03 ==
+files_ok=11 total=11
+== ACT-CLINEMM-VE-BRQ-03-C1 ==
+files_ok=17 total=17
+== ACT-CLINEMM-VE-BRQ-04 ==
+files_ok=8 total=8
+== ACT-CLINEMM-VE-BRQ-04-A ==
+files_ok=16 total=16
