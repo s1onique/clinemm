@@ -12,7 +12,7 @@
  *     silent fallback to some other authority.
  */
 
-import { fileURLToPath } from "node:url"
+import { resolve } from "node:path"
 
 let productionKernelPath: string | null = null
 
@@ -24,9 +24,18 @@ export function getTaskWorkLedgerProductionKernelPath(): string | null {
 	return productionKernelPath
 }
 
-/** Source-tree build output (used by tests and one-shot dev runs). */
+/**
+ * Source-tree build output (used by tests and one-shot dev runs).
+ *
+ * ACT-CLINEMM-LQA-01-C3: resolved from `__dirname`, not `import.meta.url`.
+ * The production esbuild bundle already substitutes `import.meta.url` with
+ * `pathToFileURL(__filename)` (esbuild.mjs), and the canonical CommonJS
+ * integration-test compile (`tsc --module commonjs`) cannot emit the
+ * `import.meta` token. `__dirname` is the same module directory in every
+ * supported context (node CJS, the esbuild bundle, vitest and bun).
+ */
 export function defaultTaskWorkLedgerKernelPath(): string {
-	return fileURLToPath(new URL("../../../elm/task-work-ledger/vendor/task-work-ledger.js", import.meta.url))
+	return resolve(__dirname, "../../../elm/task-work-ledger/vendor/task-work-ledger.js")
 }
 
 /** Production path when pinned; otherwise the source-tree build output. */

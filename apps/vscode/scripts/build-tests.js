@@ -94,7 +94,13 @@ baseTestConfig.exclude = [...(baseTestConfig.exclude ?? []), ...nonMochaOwnedTes
 const generatedConfigPath = path.join(projectRoot, "tsconfig.test.generated.json")
 fs.writeFileSync(generatedConfigPath, JSON.stringify(baseTestConfig, null, "\t"))
 
-execSync(`tsc -p ${JSON.stringify(generatedConfigPath)} --outDir out`, { encoding: "utf-8" })
+// ACT-CLINEMM-LQA-01-C3: `--noEmitOnError` makes the test build fail closed.
+// `tsc` otherwise emits JavaScript even when the compile reports diagnostics
+// (and the `rmSync` above has already cleared `out/src`), so a failed compile
+// could leave a partially refreshed `out/` tree that looks like ready test
+// artifacts. With this flag a compile with any diagnostic emits nothing and
+// still exits non-zero; `out/src` stays absent instead of half-populated.
+execSync(`tsc -p ${JSON.stringify(generatedConfigPath)} --outDir out --noEmitOnError`, { encoding: "utf-8" })
 
 main().catch((e) => {
 	console.error(e)

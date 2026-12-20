@@ -3,10 +3,17 @@ const fs = require("fs")
 const path = require("path")
 const Module = require("module")
 const mochaExportNames = Object.keys(require("mocha"))
+// ACT-CLINEMM-LQA-01-C3: `tsconfig.json` is JSONC (it carries the project's
+// exclusion reasons as comments), so strict `JSON.parse` throws
+// "Unexpected token '/'" and the whole mocha alias hook fails to load before
+// the first test is required. `json5` is the incumbent JSONC reader in this
+// project (`scripts/build-tests.js` already parses `tsconfig.test.json` with
+// it); it accepts strict JSON unchanged, so the alias map below is identical.
+const JSON5 = require("json5")
 
 const baseUrl = path.resolve(__dirname)
 
-const tsConfig = JSON.parse(fs.readFileSync(path.join(baseUrl, "tsconfig.json"), "utf-8"))
+const tsConfig = JSON5.parse(fs.readFileSync(path.join(baseUrl, "tsconfig.json"), "utf-8"))
 
 /**
  * The aliases point towards the `src` directory.

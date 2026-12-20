@@ -62,7 +62,6 @@ import { createHash } from "node:crypto"
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 
 import { Logger } from "@/shared/services/Logger"
 
@@ -164,7 +163,11 @@ export interface TWLExecutableRunnerIdentity {
  */
 function resolveTrustedRunner(): { path: string; version: string } | undefined {
 	try {
-		const requireFromHere = createRequire(import.meta.url)
+		// ACT-CLINEMM-LQA-01-C3: `__filename` is the same module path that the
+		// production esbuild bundle substitutes for `import.meta.url`
+		// (`pathToFileURL(__filename)`), and the canonical CommonJS
+		// integration-test compile cannot emit the `import.meta` token.
+		const requireFromHere = createRequire(__filename)
 		const packageJsonPath = requireFromHere.resolve("vitest/package.json")
 		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
 			bin?: Record<string, string>
@@ -243,7 +246,7 @@ export const TWL_EXECUTABLE_PREDICATE_ARGV: readonly string[] = computeTrustedPr
  * This constant is resolved from THIS module's own location, so it is the
  * single place the layout is named and it cannot be redirected by the model.
  */
-const TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..")
+const TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT = resolve(__dirname, "../../..")
 
 /**
  * The authoritative evaluation root for this predicate.

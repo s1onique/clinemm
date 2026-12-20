@@ -33,6 +33,7 @@
  */
 
 import { Logger } from "@/shared/services/Logger"
+import { pathToFileURL } from "node:url"
 import type { CommandJobState } from "./command-job-manager"
 
 // ---------------------------------------------------------------------------
@@ -444,7 +445,14 @@ let _productionKernelPath: string | null = null
 export const BACKGROUND_NOTIFY_AUTHORITY_ELM_RUNTIME_ASSET_ID = "runtime-assets/background-notify-authority.js" as const
 
 export function defaultElmKernelPath(): string {
-	const url = new URL("../../elm/background-notify-authority/vendor/background-notify-authority.js", import.meta.url)
+	// ACT-CLINEMM-LQA-01-C3: `pathToFileURL(__filename)` is exactly the value the
+	// production esbuild bundle substitutes for `import.meta.url` (esbuild.mjs),
+	// and the canonical CommonJS integration-test compile cannot emit the
+	// `import.meta` token. Same module-relative URL in every supported context.
+	const url = new URL(
+		"../../elm/background-notify-authority/vendor/background-notify-authority.js",
+		pathToFileURL(__filename),
+	)
 	return url.pathname
 }
 

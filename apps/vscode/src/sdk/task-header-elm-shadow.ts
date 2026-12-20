@@ -33,6 +33,7 @@
  */
 
 import type { TaskHeaderPresentationProjection, TurnPhase } from "@shared/ExtensionMessage"
+import { pathToFileURL } from "node:url"
 import { Logger } from "@/shared/services/Logger"
 
 export interface TaskHeaderElmFactsJson {
@@ -326,7 +327,14 @@ export interface TaskHeaderElmKernelDiagnostic {
  * `stage_elm_kernel_runtime_asset` writes into the packaged VSIX.
  */
 export function defaultElmKernelPath(): string {
-	const url = new URL("../../elm/task-header-orchestration/vendor/task-header-orchestration.js", import.meta.url)
+	// ACT-CLINEMM-LQA-01-C3: `pathToFileURL(__filename)` is exactly the value the
+	// production esbuild bundle substitutes for `import.meta.url` (esbuild.mjs),
+	// and the canonical CommonJS integration-test compile cannot emit the
+	// `import.meta` token. Same module-relative URL in every supported context.
+	const url = new URL(
+		"../../elm/task-header-orchestration/vendor/task-header-orchestration.js",
+		pathToFileURL(__filename),
+	)
 	return url.pathname
 }
 

@@ -35,6 +35,7 @@
  *   dedupe. See Policy.elm C6 invariant.
  */
 
+import { pathToFileURL } from "node:url"
 import { Logger } from "@/shared/services/Logger"
 
 // ---------------------------------------------------------------------------
@@ -366,7 +367,14 @@ let _productionKernelPath: string | null = null
 export const COMPLETION_CONTINUATION_CONTROL_ELM_RUNTIME_ASSET_ID = "runtime-assets/completion-continuation-control.js" as const
 
 export function defaultElmKernelPath(): string {
-	const url = new URL("../../elm/completion-continuation-control/vendor/completion-continuation-control.js", import.meta.url)
+	// ACT-CLINEMM-LQA-01-C3: `pathToFileURL(__filename)` is exactly the value the
+	// production esbuild bundle substitutes for `import.meta.url` (esbuild.mjs),
+	// and the canonical CommonJS integration-test compile cannot emit the
+	// `import.meta` token. Same module-relative URL in every supported context.
+	const url = new URL(
+		"../../elm/completion-continuation-control/vendor/completion-continuation-control.js",
+		pathToFileURL(__filename),
+	)
 	return url.pathname
 }
 
