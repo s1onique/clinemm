@@ -1,0 +1,4 @@
+$ dafny verify tdp02c1.evolution-timeline-contract.dfy
+
+Dafny program verifier finished with 27 verified, 0 errors
+4.11.0

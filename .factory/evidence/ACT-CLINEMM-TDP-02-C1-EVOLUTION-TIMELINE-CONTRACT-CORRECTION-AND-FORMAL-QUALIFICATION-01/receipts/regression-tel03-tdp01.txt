@@ -1,0 +1,6 @@
+$ vitest TEL-03/TDP-01-C1/C1 regression (on SUBJECT_HEAD)
+ ✓ src/sdk/task-work-ledger/committed-decomposition.tdp01-c1.test.ts (16 tests) 47ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts (1 test) 236ms
+ ✓ src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts (6 tests) 481ms
+ Test Files  3 passed (3)
+      Tests  23 passed (23)

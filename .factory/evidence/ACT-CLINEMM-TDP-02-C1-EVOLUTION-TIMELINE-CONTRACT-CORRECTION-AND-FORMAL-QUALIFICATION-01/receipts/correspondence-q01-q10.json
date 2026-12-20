@@ -1,0 +1,238 @@
+{
+  "act": "ACT-CLINEMM-TDP-02-C1",
+  "contract": "tools/formal-verification/verification/tdp02c1.evolution-timeline-contract.dfy",
+  "dafnyVersion": "4.11.0",
+  "dafny": {
+    "summary": "Dafny program verifier finished with 27 verified, 0 errors",
+    "verifiedCount": 27,
+    "errorCount": 0,
+    "pass": true
+  },
+  "rows": [
+    {
+      "id": "CommitCertificationSound",
+      "contract": "only an acknowledged publication / exact adoption certifies a commit",
+      "checks": [
+        {
+          "name": "certified_count",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "ack_class",
+          "expected": "committed_acknowledged",
+          "observed": "committed_acknowledged",
+          "pass": true
+        },
+        {
+          "name": "refusal_class",
+          "expected": "refused",
+          "observed": "refused",
+          "pass": true
+        },
+        {
+          "name": "unresolved_class",
+          "expected": "commit_unresolved",
+          "observed": "commit_unresolved",
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor counted unresolved/refusal as commit; expected certified_count=1",
+      "pass": true
+    },
+    {
+      "id": "CommitChainAndCutSound",
+      "contract": "certified evidence stays within the cut; candidate never advances the committed end",
+      "checks": [
+        {
+          "name": "cut_mismatch_unavailable",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "cut_mismatch_reason",
+          "expected": "snapshot_cut_mismatch",
+          "observed": "snapshot_cut_mismatch",
+          "pass": true
+        },
+        {
+          "name": "committed_end",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "candidate_kept_separate",
+          "expected": 9,
+          "observed": 9,
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor accepted future event (endRevision 3>snapshotRevision 1) as complete_window",
+      "pass": true
+    },
+    {
+      "id": "WindowPartitionConservation",
+      "contract": "accepted = retained + evicted; retained = emitted + omitted",
+      "checks": [
+        {
+          "name": "accepted_equals_retained_plus_evicted",
+          "expected": 5,
+          "observed": 5,
+          "pass": true
+        },
+        {
+          "name": "retained_equals_emitted_plus_omitted",
+          "expected": 3,
+          "observed": 3,
+          "pass": true
+        },
+        {
+          "name": "deliveries_5",
+          "expected": 5,
+          "observed": 5,
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor minimal fallback produced retained=0 with omitted=N (contradictory)",
+      "pass": true
+    },
+    {
+      "id": "UniqueCommitConservation",
+      "contract": "distinct proven identities counted once; absent identity not counted as unique",
+      "checks": [
+        {
+          "name": "unique_commits",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "duplicates",
+          "expected": 1,
+          "observed": 1,
+          "pass": true
+        },
+        {
+          "name": "commits_without_identity",
+          "expected": 2,
+          "observed": 2,
+          "pass": true
+        },
+        {
+          "name": "uniqueness_quality",
+          "expected": "lower_bound",
+          "observed": "lower_bound",
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor fabricated anon ordinals -> uniqueCommits inflated to 3 for absent ids",
+      "pass": true
+    },
+    {
+      "id": "ScopeAndIdentityPresentation",
+      "contract": "capture-local aliases are injective; no raw model-authored identifier is emitted",
+      "checks": [
+        {
+          "name": "no_raw_ref",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "no_raw_identity",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "ref_alias_shape",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "graph_join",
+          "expected": "unavailable",
+          "observed": "unavailable",
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor emitted the raw affected reference verbatim",
+      "pass": true
+    },
+    {
+      "id": "CoverageSound",
+      "contract": "missing snapshot is not known-empty; restore is not complete task history",
+      "checks": [
+        {
+          "name": "live_empty",
+          "expected": "known_empty",
+          "observed": "known_empty",
+          "pass": true
+        },
+        {
+          "name": "unavailable_snapshot",
+          "expected": "unavailable",
+          "observed": "unavailable",
+          "pass": true
+        },
+        {
+          "name": "restored_window",
+          "expected": "partial_history",
+          "observed": "partial_history",
+          "pass": true
+        },
+        {
+          "name": "restored_task_history",
+          "expected": "partial",
+          "observed": "partial",
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor represented an unavailable snapshot as known_empty",
+      "pass": true
+    },
+    {
+      "id": "BudgetDecisionSound",
+      "contract": "whole record within the exact UTF-8 cap; too-small envelope yields typed unavailable (no oversized object)",
+      "checks": [
+        {
+          "name": "bytes_within_budget",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "tiny_unavailable",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "tiny_reason",
+          "expected": "export_budget_exceeds_minimum_envelope",
+          "observed": "export_budget_exceeds_minimum_envelope",
+          "pass": true
+        },
+        {
+          "name": "tiny_has_no_events",
+          "expected": false,
+          "observed": false,
+          "pass": true
+        },
+        {
+          "name": "deterministic",
+          "expected": true,
+          "observed": true,
+          "pass": true
+        }
+      ],
+      "negativeControl": "predecessor returned a 644-byte record for a 64-byte budget",
+      "pass": true
+    }
+  ],
+  "allRowsPass": true
+}

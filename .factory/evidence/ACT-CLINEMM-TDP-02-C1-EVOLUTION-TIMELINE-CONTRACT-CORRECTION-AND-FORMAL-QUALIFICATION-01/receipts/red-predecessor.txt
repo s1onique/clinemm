@@ -1,0 +1,32 @@
+$ RED reproduction against PREDECESSOR blob (git show HEAD:apps/vscode/src/sdk/task-work-ledger/evolution-timeline.ts)
+{
+  "R01": {
+    "bytes": 644,
+    "budget": 1,
+    "withinBudget": false,
+    "observation": "unavailable"
+  },
+  "R02": {
+    "observation": "complete_window",
+    "endRevision": 3,
+    "snapshotRevision": 1
+  },
+  "R03": {
+    "refs": [
+      "RAW-MODEL-SECRET-ITEM-NAME"
+    ],
+    "leaked": true
+  },
+  "R04a": {
+    "observation": "known_empty"
+  },
+  "R04b": {
+    "observation": "complete_window",
+    "reasons": [
+      "snapshot_unavailable"
+    ]
+  },
+  "R05": {
+    "uniqueCommits": 2
+  }
+}

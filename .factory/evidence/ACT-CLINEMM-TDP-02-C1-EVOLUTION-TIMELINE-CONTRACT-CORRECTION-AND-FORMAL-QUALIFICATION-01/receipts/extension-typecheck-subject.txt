@@ -1,0 +1,2 @@
+$ bunx tsc --noEmit (on SUBJECT_HEAD)
+TSC_EXIT=0

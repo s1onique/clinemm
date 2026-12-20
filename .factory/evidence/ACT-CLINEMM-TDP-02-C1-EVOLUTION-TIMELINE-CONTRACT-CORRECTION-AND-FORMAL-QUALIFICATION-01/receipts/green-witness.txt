@@ -1,0 +1,66 @@
+$ bun /tmp/tdp02c1-green-witness.ts (corrected module)
+{
+  "R01": {
+    "available": false,
+    "reason": "export_budget_exceeds_minimum_envelope",
+    "hasEvents": false
+  },
+  "R02": {
+    "available": false,
+    "reason": "snapshot_cut_mismatch"
+  },
+  "R02ok": {
+    "observation": "complete_window",
+    "endRevision": 3
+  },
+  "R03": {
+    "refs": [
+      "rf-1"
+    ],
+    "leaked": false
+  },
+  "R04a": {
+    "observation": "unavailable",
+    "reasons": [
+      "snapshot_unavailable"
+    ]
+  },
+  "R04b": {
+    "observation": "partial_history",
+    "taskHistory": "partial",
+    "reasons": [
+      "snapshot_unavailable",
+      "restored_baseline_prior_history_unknown"
+    ]
+  },
+  "R05": {
+    "uniqueCommits": 0,
+    "commitsWithoutIdentity": 2,
+    "uniqueExact": "lower_bound"
+  },
+  "R06": {
+    "available": false,
+    "reason": "export_budget_exceeds_minimum_envelope"
+  },
+  "R06fit": {
+    "available": false,
+    "schemaVersion": 2,
+    "reason": "export_budget_exceeds_minimum_envelope",
+    "scope": {
+      "sessionId": "S",
+      "taskId": "T",
+      "observationEpoch": "evo-epoch-6"
+    }
+  },
+  "R08": {
+    "retained": 2,
+    "evicted": 18,
+    "uniqueEvents": 20,
+    "deliveries": 20,
+    "conservation": true
+  },
+  "R08nan": {
+    "retainedCap": 256,
+    "budget": 32768
+  }
+}

@@ -1,0 +1,2 @@
+$ bun tools/formal-verification/verification/tdp02c1.formal-verify.ts
+HARNESS_EXIT=0
