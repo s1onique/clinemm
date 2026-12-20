@@ -98,6 +98,8 @@ goodBinding model =
     , candidateIdentity = "candidate:sha256:aaaa"
     , baselineIdentity = "baseline:sha256:bbbb"
     , comparisonEpoch = 1
+    , comparisonRevision = 1
+    , evaluationOccurrenceId = "eval-occ-1"
     , policyRevision = "policy:1"
     , assuranceClass = "host_verification"
     }

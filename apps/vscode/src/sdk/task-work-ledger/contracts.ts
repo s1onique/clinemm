@@ -115,6 +115,12 @@ export const TWL_RELATIVE_CAPABLE_SCHEMA_VERSION = 4
 export const TWL_RELATIVE_ELIGIBLE_RESULTS: readonly string[] = ["pass", "baseline_preserved"]
 /** All recognised relative results (eligible + diagnostic-only). */
 export const TWL_RELATIVE_RESULTS: readonly string[] = ["pass", "baseline_preserved", "regression", "indeterminate"]
+/**
+ * ACT-CLINEMM-VE-BRQ-04-B-C2 (W2.B): the only verdict an ELIGIBLE relative
+ * receipt may carry — a relative credit is only ever a satisfied result. Parity
+ * with the Elm kernel's `criterionGuard` (`payload.verdict /= VerdictVerified`).
+ */
+export const TWL_VERDICT_VERIFIED = "verified"
 
 /**
  * Schema versions this host can safely adopt (v2 is upgraded deterministically).
@@ -606,6 +612,8 @@ function relativeBindingWellFormed(binding: TWLRelativeBindingJson | null | unde
 	if (!nonEmpty(binding.candidateIdentity)) return false
 	if (!nonEmpty(binding.baselineIdentity)) return false
 	if (!Number.isInteger(binding.comparisonEpoch) || binding.comparisonEpoch < 0) return false
+	if (!Number.isInteger(binding.comparisonRevision) || binding.comparisonRevision < 1) return false
+	if (!nonEmpty(binding.evaluationOccurrenceId)) return false
 	if (!nonEmpty(binding.policyRevision)) return false
 	if (!nonEmpty(binding.assuranceClass)) return false
 	return true
@@ -767,12 +775,21 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 				if (receiptCriterion !== TWL_CRITERION_ABSOLUTE && receiptCriterion !== TWL_CRITERION_BASELINE_RELATIVE) {
 					return false
 				}
+				// ACT-CLINEMM-VE-BRQ-04-B-C2 (W2.B): CRITERION AGREEMENT. A receipt
+				// must answer the SAME criterion as the item that holds it — a
+				// relative receipt may not live on an absolute item, nor an absolute
+				// receipt on a relative item. This is the decode-time mirror of the
+				// kernel's `VerificationCriterionMismatch` cross-kind refusal.
+				if (receiptCriterion !== itemCriterion) return false
 				if (receiptCriterion === TWL_CRITERION_ABSOLUTE) {
 					// An absolute receipt must carry NO relative result/binding.
 					if (receipt.relativeResult != null || receipt.relativeBinding != null) return false
 				} else {
-					// A baseline-relative receipt must carry an ELIGIBLE result and a
-					// well-formed binding, consistent with its item/receipt identity.
+					// A baseline-relative receipt must carry an ELIGIBLE result, a
+					// VERIFIED verdict (a relative credit is only ever a satisfied
+					// result) and a well-formed binding consistent with its
+					// item/receipt identity and exact historical occurrence identity.
+					if (receipt.verdict !== TWL_VERDICT_VERIFIED) return false
 					if (typeof receipt.relativeResult !== "string") return false
 					if (!TWL_RELATIVE_ELIGIBLE_RESULTS.includes(receipt.relativeResult)) return false
 					if (!relativeBindingWellFormed(receipt.relativeBinding)) return false

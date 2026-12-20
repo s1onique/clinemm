@@ -92,6 +92,8 @@ encodeRelativeBinding binding =
         , ( "candidateIdentity", Encode.string binding.candidateIdentity )
         , ( "baselineIdentity", Encode.string binding.baselineIdentity )
         , ( "comparisonEpoch", Encode.int binding.comparisonEpoch )
+        , ( "comparisonRevision", Encode.int binding.comparisonRevision )
+        , ( "evaluationOccurrenceId", Encode.string binding.evaluationOccurrenceId )
         , ( "policyRevision", Encode.string binding.policyRevision )
         , ( "assuranceClass", Encode.string binding.assuranceClass )
         ]
@@ -1317,6 +1319,8 @@ decodeRelativeBinding =
         |> andMap (Decode.field "candidateIdentity" Decode.string)
         |> andMap (Decode.field "baselineIdentity" Decode.string)
         |> andMap (Decode.field "comparisonEpoch" Decode.int)
+        |> andMap (Decode.field "comparisonRevision" Decode.int)
+        |> andMap (Decode.field "evaluationOccurrenceId" Decode.string)
         |> andMap (Decode.field "policyRevision" Decode.string)
         |> andMap (Decode.field "assuranceClass" Decode.string)
 

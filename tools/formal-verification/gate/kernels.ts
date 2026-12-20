@@ -1367,6 +1367,120 @@ export const VTK_RID_TARGET: RidTargetSpec = {
 }
 
 // ---------------------------------------------------------------------------
+// ACT-CLINEMM-VE-BRQ-04-B-C2 (W1) — BRQ CANONICAL TARGET REGISTRATION.
+//
+// The baseline-relative qualification (EPIC-CLINEMM-VE-BRQ) carries TWO
+// EXECUTABLE, INDEPENDENT relations that must both be established:
+//
+//   1. the FROZEN Dafny semantic model
+//      (brq02.baseline-relative-qualification.dfy — 127 verified / 0 errors,
+//      81 executed model rows + negative control), and
+//   2. the PRODUCTION pure-decision correspondence
+//      (brq04a.correspondence.ts executing baseline-relative-decision.ts —
+//      81/81 exact oracle rows + negative control).
+//
+// Both relations are owned by ACT-local verification scripts which emit their
+// own FRESH, invocation-owned receipt with explicit identity markers. This
+// registration lets the canonical selector resolve the target, binds the exact
+// model / harness / production-decision / oracle identities, and requires the
+// FRESH executed receipts of BOTH relations — fail-closed when absent, stale or
+// identity-mismatched. Direct-run of the scripts is NOT canonical membership;
+// this entry makes the canonical route (`qualify.sh --target <id>`) own them.
+// ---------------------------------------------------------------------------
+export interface BrqExternalGateSpec {
+	readonly gateId: "formal-verify" | "correspondence"
+	readonly gate: string
+	readonly receiptName: string
+	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
+	readonly markers: readonly string[]
+	/** Exact keys that must NEVER appear in a PASS receipt. */
+	readonly forbiddenKeys?: readonly string[]
+}
+
+export interface BrqTargetSpec {
+	readonly targetId: string
+	readonly model: string
+	readonly modelSha256: string
+	readonly harness: string
+	readonly harnessSha256: string
+	readonly decisionModule: string
+	readonly decisionSha256: string
+	readonly oracle: string
+	readonly oracleSha256: string
+	readonly expectedVerified: number
+	readonly expectedModelRows: number
+	readonly expectedCorrespondenceRows: number
+	readonly externalGates: readonly BrqExternalGateSpec[]
+	readonly bindingFiles: readonly string[]
+}
+
+// The frozen BRQ identities. Declared ONCE so the markers below and the target
+// record cannot drift apart.
+const BRQ_TARGET_MODEL_SHA = "7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8"
+const BRQ_TARGET_HARNESS_SHA = "f6b06482bf7b331bb5d90afe060776a21405a050e42f1df15c73415f6bed04a5"
+const BRQ_TARGET_DECISION_SHA = "cc4496babf2824dafa4e1b2a2c53982b6b318a2f67a34cd8ba03f963d3a2367e"
+const BRQ_TARGET_ORACLE_SHA = "d3ed6960fe0a7e69c991309487832dba78cfea97e0cb3ca00eb3396b6a721507"
+const BRQ_TARGET_VERIFIED = 127
+const BRQ_TARGET_MODEL_ROWS = 81
+const BRQ_TARGET_CORRESPONDENCE_ROWS = 81
+
+export const VTK_BRQ_TARGET: BrqTargetSpec = {
+	targetId: "brq-baseline-relative-qualification",
+	model: "tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy",
+	modelSha256: BRQ_TARGET_MODEL_SHA,
+	harness: "tools/formal-verification/verification/brq02.execution-harness.dfy",
+	harnessSha256: BRQ_TARGET_HARNESS_SHA,
+	decisionModule: "apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
+	decisionSha256: BRQ_TARGET_DECISION_SHA,
+	oracle: "tools/formal-verification/verification/brq02.formal-verify.ts",
+	oracleSha256: BRQ_TARGET_ORACLE_SHA,
+	expectedVerified: BRQ_TARGET_VERIFIED,
+	expectedModelRows: BRQ_TARGET_MODEL_ROWS,
+	expectedCorrespondenceRows: BRQ_TARGET_CORRESPONDENCE_ROWS,
+	externalGates: [
+		{
+			gateId: "formal-verify",
+			gate: "tools/formal-verification/verification/brq02.formal-verify.ts",
+			receiptName: "brq02-formal-verify-receipt.txt",
+			markers: [
+				"BRQ02_FORMAL_VERIFY=PASS",
+				`MODEL_SHA256=${BRQ_TARGET_MODEL_SHA}`,
+				`HARNESS_SHA256=${BRQ_TARGET_HARNESS_SHA}`,
+				`VERIFIED=${BRQ_TARGET_VERIFIED}`,
+				"ERRORS=0",
+				`EXECUTED_ROWS=${BRQ_TARGET_MODEL_ROWS}`,
+				"HARNESS_EXPECTED_EQUALITY=EXACT",
+				"HARNESS_NEGATIVE_CONTROL=DETECTED",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "correspondence",
+			gate: "tools/formal-verification/verification/brq04a.correspondence.ts",
+			receiptName: "brq04a-correspondence-receipt.txt",
+			markers: [
+				"BRQ04A_CORRESPONDENCE=PASS",
+				`PRODUCTION_SHA256=${BRQ_TARGET_DECISION_SHA}`,
+				`ORACLE_SHA256=${BRQ_TARGET_ORACLE_SHA}`,
+				`ROWS_MATCHED=${BRQ_TARGET_CORRESPONDENCE_ROWS}`,
+				"ROW_MISMATCHES=0",
+				"NEGATIVE_CONTROL=DETECTED",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+	],
+	bindingFiles: [
+		"tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy",
+		"tools/formal-verification/verification/brq02.execution-harness.dfy",
+		"tools/formal-verification/verification/brq02.formal-verify.ts",
+		"tools/formal-verification/verification/brq04a.correspondence.ts",
+		"apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+	],
+}
+
+// ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-TOCA-01-C4 — VTK-TOCA TARGET REGISTRATION (terminal authority
 // composition). VTK-TOCA is not an `lsc`-translated TypeScript overlay: its
 // verified artifact is a hand-written Dafny model (byte-conserved, 130

@@ -105,6 +105,19 @@ export interface TWLRelativeBindingJson {
 	candidateIdentity: string
 	baselineIdentity: string
 	comparisonEpoch: number
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-B-C2 (W2.A): the EXPLICIT revision of the comparison
+	 * that produced the relative result. A positive integer; parity with
+	 * `Domain.relativeBindingWellFormed`.
+	 */
+	comparisonRevision: number
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-B-C2 (W2.A): the EXPLICIT evaluation-occurrence
+	 * identity of the comparison. Non-empty; a persisted relative receipt cannot
+	 * be relabelled to a current epoch/evaluation, and a missing occurrence
+	 * identity is never defaulted.
+	 */
+	evaluationOccurrenceId: string
 	policyRevision: string
 	assuranceClass: string
 }

@@ -49,7 +49,10 @@ import {
 	type KernelSpec,
 	type OverlaySpec,
 	VTK_RID_TARGET,
+	VTK_BRQ_TARGET,
 	VTK_TOCA_TARGET,
+	type BrqTargetSpec,
+	type BrqExternalGateSpec,
 	VTK_08_COMPLETION_ADMISSION_TARGET,
 	VTK_09_PUBLICATION_FENCING_TARGET,
 	VTK09_PRODUCTION_MUTANT_SPECS,
@@ -4141,6 +4144,184 @@ function ridMain(): number {
 		return 1
 	} finally {
 		rmSync(work, { recursive: true, force: true })
+	}
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VE-BRQ-04-B-C2 (W1) — SCOPED BRQ TARGET QUALIFICATION (`--target`).
+//
+// Resolves the registered BRQ target, binds the exact model / harness /
+// production-decision / oracle identities BEFORE execution, executes BOTH
+// independent relation scripts FRESH into the invocation-owned run directory
+// (each emits its own fresh receipt), validates each receipt strictly against
+// the registered identity markers, and rejects identity drift afterwards.
+// Fail-closed: absent, stale or identity-mismatched receipts never qualify.
+// ---------------------------------------------------------------------------
+export interface BrqQualificationSummary {
+	readonly modelSha: string
+	readonly harnessSha: string
+	readonly decisionSha: string
+	readonly oracleSha: string
+	readonly identityLines: string[]
+	readonly gateLines: string[]
+	readonly gateIds: string[]
+	readonly runDir: string
+}
+
+const BRQ_RECEIPT_OUT = process.env.BRQ_RECEIPT_OUT ?? ""
+
+function brqRunDirOrFail(): string {
+	const raw = (process.env.BRQ_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk-brq-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "BRQ_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure("BRQ_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error))
+	}
+}
+
+export function brqIdentityPaths(target: BrqTargetSpec): string[] {
+	return [...new Set([target.model, target.harness, target.decisionModule, target.oracle, ...target.bindingFiles])].sort()
+}
+
+export function brqIdentitySnapshot(target: BrqTargetSpec): Record<string, string> {
+	const snap: Record<string, string> = {}
+	for (const p of brqIdentityPaths(target)) {
+		const abs = join(ROOT, p)
+		if (!existsSync(abs)) throw new GateFailure("BRQ_IDENTITY_BINDING", `bound input is missing: ${p}`)
+		snap[p] = sha256(read(abs))
+	}
+	return snap
+}
+
+export function validateBrqGateReceipt(gate: BrqExternalGateSpec, target: BrqTargetSpec, text: string): string {
+	const map = parseRidReceiptStrict(text)
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("BRQ_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		ridRequireExact(map, gate.gateId, marker.slice(0, eq), marker.slice(eq + 1))
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) {
+			throw new GateFailure("BRQ_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+		}
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure("BRQ_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records a failure value: ${key}=${value}`)
+		}
+	}
+	ridRequireExact(map, gate.gateId, "GATE", gate.gate)
+	void target
+	return sha256(text)
+}
+
+function executeBrqExternalGate(
+	gate: BrqExternalGateSpec,
+	outDir: string,
+	runner?: RidGateRunner,
+): { status: number | null; receiptSha256: string; outDir: string; startedAtMs: number; finishedAtMs: number } {
+	const startedAtMs = Date.now()
+	const actual: RidGateRunner =
+		runner ??
+		((g, dir) => {
+			const r = run([bunBin(), g.gate, "--out-dir", dir], ROOT, { BRQ_EVIDENCE_OUT: dir }, 1_800_000)
+			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
+		})
+	const outcome = actual(gate, outDir)
+	const finishedAtMs = Date.now()
+	writeFileSync(join(outDir, `${gate.gateId}.process.log`), outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) throw new GateFailure("BRQ_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+	if (outcome.signal !== null) throw new GateFailure("BRQ_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal})`)
+	if (outcome.status !== 0) throw new GateFailure("BRQ_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' exited ${String(outcome.status)}: ${(outcome.out ?? "").slice(-300)}`)
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("BRQ_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+	}
+	const receiptSha256 = validateBrqGateReceipt(gate, VTK_BRQ_TARGET, read(receiptPath))
+	return { status: outcome.status, receiptSha256, outDir, startedAtMs, finishedAtMs }
+}
+
+function qualifyBrqTarget(runDir: string): BrqQualificationSummary {
+	const target = VTK_BRQ_TARGET
+	const beforeIdentity = brqIdentitySnapshot(target)
+	const modelSha = sha256(read(join(ROOT, target.model)))
+	if (modelSha !== target.modelSha256) throw new GateFailure("BRQ_IDENTITY_BINDING", `model sha256 ${modelSha} != frozen ${target.modelSha256}`)
+	fmt(`  PASS  [BRQ_MODEL_IDENTITY] sha256=${modelSha}`)
+	const harnessSha = sha256(read(join(ROOT, target.harness)))
+	if (harnessSha !== target.harnessSha256) throw new GateFailure("BRQ_IDENTITY_BINDING", `harness sha256 ${harnessSha} != frozen ${target.harnessSha256}`)
+	const decisionSha = sha256(read(join(ROOT, target.decisionModule)))
+	if (decisionSha !== target.decisionSha256) throw new GateFailure("BRQ_IDENTITY_BINDING", `decision sha256 ${decisionSha} != frozen ${target.decisionSha256}`)
+	const oracleSha = sha256(read(join(ROOT, target.oracle)))
+	if (oracleSha !== target.oracleSha256) throw new GateFailure("BRQ_IDENTITY_BINDING", `oracle sha256 ${oracleSha} != frozen ${target.oracleSha256}`)
+	fmt(`  PASS  [BRQ_IDENTITY_BINDING] model/harness/decision/oracle identities bound`)
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `BRQ_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeBrqExternalGate(gate, gateOut)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(
+			`BRQ_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`BRQ_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`BRQ_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`BRQ_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+			`BRQ_EXTERNAL_GATE_${tag}_MS=${executed.finishedAtMs - executed.startedAtMs}`,
+		)
+		fmt(`  PASS  [BRQ_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	if (JSON.stringify(beforeIdentity) !== JSON.stringify(brqIdentitySnapshot(target))) {
+		throw new GateFailure("BRQ_IDENTITY_DRIFT", "bound identity changed during execution")
+	}
+	return { modelSha, harnessSha, decisionSha, oracleSha, identityLines, gateLines, gateIds, runDir }
+}
+
+function writeBrqReceipt(lines: string[]): void {
+	if (BRQ_RECEIPT_OUT.length === 0) return
+	const path = resolve(ROOT, BRQ_RECEIPT_OUT)
+	mkdirSync(dirname(path), { recursive: true })
+	writeFileSync(path, `${lines.join("\n")}\n`, "utf8")
+}
+
+function brqMain(): number {
+	const targetId = ONLY_TARGET!
+	fmt(`VTK-BRQ target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== VTK_BRQ_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = VTK_BRQ_TARGET
+		const runDir = brqRunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyBrqTarget(runDir)
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK_BRQ_TARGET=REGISTERED",
+			`VTK_BRQ_TARGET_ID=${target.targetId}`,
+			`BRQ_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
+			`BRQ_RUN_DIR=${q.runDir}`,
+			`BRQ_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`BRQ_MODEL_SHA256=${q.modelSha}`,
+			`BRQ_HARNESS_SHA256=${q.harnessSha}`,
+			`BRQ_DECISION_SHA256=${q.decisionSha}`,
+			`BRQ_ORACLE_SHA256=${q.oracleSha}`,
+			...q.identityLines,
+			...q.gateLines,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeBrqReceipt(out)
+		fmt("\nBRQ_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeBrqReceipt(out)
+		return 1
 	}
 }
 
@@ -10626,6 +10807,7 @@ function main(): number {
 		return 1
 	}
 	if (ONLY_TARGET !== null) {
+		if (ONLY_TARGET === VTK_BRQ_TARGET.targetId) return brqMain()
 		if (ONLY_TARGET === TOCA_COMMITTED_HANDOFF_TARGET.targetId) return tocaHandoffMain()
 		if (ONLY_TARGET === VTK_TOCA_TARGET.targetId) return tocaMain()
 		if (ONLY_TARGET === VTK_08_COMPLETION_ADMISSION_TARGET.targetId) return vtk08Main()

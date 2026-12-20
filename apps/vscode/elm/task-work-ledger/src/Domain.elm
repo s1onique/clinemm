@@ -453,15 +453,24 @@ type alias RelativeVerificationBinding =
     , candidateIdentity : String
     , baselineIdentity : String
     , comparisonEpoch : Int
+    , comparisonRevision : Int
+    , evaluationOccurrenceId : String
     , policyRevision : String
     , assuranceClass : String
     }
 
 
 {-| Structural well-formedness of a relative binding: every identity is
-non-empty, the request revision is a positive integer and the comparison epoch
-is non-negative. This is a SHAPE check only; the semantic identity cross-check
+non-empty, the request and comparison revisions are positive integers, the
+comparison epoch is non-negative and the evaluation-occurrence identity is
+non-empty. This is a SHAPE check only; the semantic identity cross-check
 against committed state happens in the kernel transition.
+
+ACT-CLINEMM-VE-BRQ-04-B-C2 (W2.A): `comparisonRevision` and
+`evaluationOccurrenceId` are EXPLICIT identity issued by the comparison, so a
+persisted relative receipt cannot be relabelled to a current epoch or
+evaluation, and a missing/malformed occurrence identity is never defaulted to a
+fabricated one.
 -}
 relativeBindingWellFormed : RelativeVerificationBinding -> Bool
 relativeBindingWellFormed binding =
@@ -473,6 +482,8 @@ relativeBindingWellFormed binding =
         && String.length (String.trim binding.candidateIdentity) > 0
         && String.length (String.trim binding.baselineIdentity) > 0
         && binding.comparisonEpoch >= 0
+        && binding.comparisonRevision >= 1
+        && String.length (String.trim binding.evaluationOccurrenceId) > 0
         && String.length (String.trim binding.policyRevision) > 0
         && String.length (String.trim binding.assuranceClass) > 0
 
