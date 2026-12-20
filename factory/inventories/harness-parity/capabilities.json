@@ -1100,56 +1100,110 @@
 			"domain": "Agent",
 			"label": "Subagent lifecycle",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "a parent agent delegating a bounded task to a subordinate agent",
+				"precondition": "the parent session can spawn a child agent on the supporting host path",
+				"action": "the parent starts a child session with its own context, the child works and returns a report, and the parent can continue or cancel",
+				"observableResult": "the child has an independent session identity and context, its report reaches the parent, and cancelling the job stops the child (and its descendants)",
+				"failureAuthority": "the parent's spawn authority and the harness job authority; a child's report does not authorise the parent's next action by itself, and a cancelled child must not deliver a late report",
+				"commonDimensions": [
+					"a registered spawn path creates a child session with its own context window",
+					"the child's report is routed back to the parent session",
+					"the child is cancellable and cancellation reaches its descendants"
+				],
+				"differingDimensions": [
+					"OpenCode: SubagentJob.start creates a background job keyed on childSessionID with the recovery record (agent, description, parentSessionID, afterSeq) and holds the job open across idle turns until its report is acknowledged or it is cancelled (jobs.awaitHeld); rehydrate restores an unclaimed running subagent row after restart as a held job with its existing notification id; the cancel hook settles a cancelled report only for a real caller cancel (quiet/teardown leave none)",
+					"ClineMM: subagents are a team/host surface - team-child-session-manager.ts reacts to the spawn_agent tool_call hook and upserts a subagent session row (parentSessionId/parentAgentId, is_subagent) while team-session-coordinator.ts tracks run state and dispatches updates; the shipped product documentation states subagents are available in Cline CLI and Cline Desktop and that the VS Code and JetBrains extensions do not use them, that a subagent gets its own context, returns its final reply to the parent, and that approving spawn_agent approves everything the subagent does"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/agents.mdx",
+							"path": "packages/core/src/session/subagent-job.ts",
 							"objectType": "blob",
-							"objectId": "538cbdb3b7b738fd7fb6cd3116a33ef780f374e5",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "79b78de506293c4018ea247d2c1528e4cdbb8576",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/subagent-job.ts",
 							"objectType": "blob",
 							"objectId": "79b78de506293c4018ea247d2c1528e4cdbb8576",
-							"kind": "STRUCTURAL"
+							"kind": "ACTIVATION",
+							"lineRange": [
+								136,
+								136
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/subagent-completion.ts",
+							"objectType": "blob",
+							"objectId": "9e17daf3f8efbc904532e3909fac5cc75c2c96af",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/subagent.ts",
+							"objectType": "blob",
+							"objectId": "b8053e002e6de2e523dd1024b206650f381bff86",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/team/team-child-session-manager.ts",
+							"objectType": "blob",
+							"objectId": "67332ab313b59fae5715d86589e7253c392154ec",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/team/team-session-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "5bd295fd57abe4c30ad423350412ef38df025c98",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts",
+							"objectType": "blob",
+							"objectId": "5fac9d884f0dc6e9824ae327722fb27c5e4ffd03",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "docs/features/subagents.mdx",
 							"objectType": "blob",
 							"objectId": "2469b7ef119b916feb2ef8fa998b4702ffccbb5c",
-							"kind": "STRUCTURAL"
+							"kind": "DOC_READ_HEADING_INDEX"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_SUBAGENT_LIFECYCLE_AND_HOST_SURFACE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: spawn, cancel mid-run and confirm no late report; child reuse/resume after a completed report is the discriminating dimension.",
 				"origin": "opencode-first"
 			}
 		},
@@ -1158,48 +1212,73 @@
 			"domain": "Agent",
 			"label": "Subagent depth limits",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness refusing a nested subagent beyond a configured depth",
+				"precondition": "a parent session is already at the configured nesting generation",
+				"action": "before spawning another generation of children the harness counts the parent chain and refuses when the limit would be exceeded",
+				"observableResult": "the spawn is refused with a limit-reached message naming the setting, instead of creating an unbounded chain",
+				"failureAuthority": "the harness configuration/default; the limit is enforced at the spawn decision, not declared only as a config field",
+				"differingDimensions": [
+					"OpenCode: SubagentDepth.reached walks the parentID chain and treats the configured experimental.subagent_depth (default 2) as a ceiling; the tool/plugin/subagent.ts spawn path refuses with 'Subagent depth limit reached (<limit>)' and codemode-agents.ts refuses agent() at the same boundary; config normalize.ts preserves experimental.subagent_depth through v1 migration",
+					"ClineMM: no depth or nesting limit was located in the declared search perimeter; the shipped subagent documentation states a subagent can start subagents of its own without stating a ceiling. This is a source-qualified absence within a declared scope, not an absence inferred from missing names"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/config.mdx",
-							"objectType": "blob",
-							"objectId": "c78936d37df8860dbf83bc9a76f63c51c50bee33",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/subagent-depth.ts",
 							"objectType": "blob",
 							"objectId": "5112dfdbbf6863de99e814053243f883f40808ae",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/subagent.ts",
+							"objectType": "blob",
+							"objectId": "b8053e002e6de2e523dd1024b206650f381bff86",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/normalize.ts",
+							"objectType": "blob",
+							"objectId": "59391d856374c619d01938d35ecfa7c5edd1a48e",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/team/team-child-session-manager.ts",
+							"objectType": "blob",
+							"objectId": "67332ab313b59fae5715d86589e7253c392154ec",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "ClineMM clinemm-current 20a7e051: searched sdk/packages/core/src/session/team, sdk/packages/core/src/extensions/tools/team, sdk/packages/core/src/extensions/tools, sdk/packages/core/src/runtime, apps/cli/src and apps/vscode/src with git grep -nEi 'depth|nesting|max_?depth|recursion' and git grep -nEi 'subagent_depth|subagentDepth|maxDepth|max_depth|nesting'. Matches were only unrelated: normalize-agent-trace.ts MAX_PAYLOAD_DEPTH (a trace payload filter), task-state.explorer.test.ts maxDepth (a test-only graph walk) and executors/search.ts search recursion. The only spawn entrypoint is the spawn_agent tool (extensions/tools/team/spawn-agent-tool.ts) registered at extensions/tools/runtime.ts:100/214, and neither it nor team-child-session-manager.ts reads a depth counter; docs/features/subagents.mdx states a subagent can start subagents of its own with no ceiling named. No spawn-depth refusal boundary exists in this perimeter."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADOPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_OPENCODE_DEPTH_LIMIT_CLINEMM_ABSENT_DECLARED_SCOPE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "ADOPT candidate: a spawn-depth refusal boundary (user benefit: a bounded delegation tree; integration boundary: the spawn decision in the team/spawn_agent path plus a config default). CHP-03 witness: refuse spawn at the configured generation.",
 				"origin": "opencode-first"
 			}
 		},
@@ -1208,49 +1287,96 @@
 			"domain": "Agent",
 			"label": "Multiple concurrent sessions",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or harness running more than one independent session at once",
+				"precondition": "more than one session exists and may be active concurrently",
+				"action": "the harness tracks several active sessions independently, each with its own ownership and result stream",
+				"observableResult": "each session keeps its own identity, active state and results; concurrent work does not merge result streams",
+				"failureAuthority": "the harness runtime; this is an ownership/isolation contract, not a throughput or lock-contention guarantee",
+				"commonDimensions": [
+					"multiple independent sessions can be active at once with per-session ownership",
+					"each session has its own identity and result stream"
+				],
+				"differingDimensions": [
+					"OpenCode: Session is the multi-session authority - list/create/fork per location, and SessionRunCoordinator keys ownership per session so one key's active/draining state is independent; a session carries its own location/project and parentID, and children are tracked as a subtree",
+					"ClineMM: the host tracks ActiveSession records in the runtime host (including pendingPrompts per session) and the team surface models child sessions per parent session; sessions share the workspace, so concurrent sessions editing the same tree is a shared-workspace risk rather than an isolation guarantee",
+					"Neither side's source claims a throughput property; no race or lock safety is claimed here"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/session/session.ts",
+							"path": "packages/core/src/session.ts",
 							"objectType": "blob",
-							"objectId": "c35e29997b34cbd211c30a778575ea47b64f5ca5",
-							"kind": "STRUCTURAL"
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session.ts",
+							"objectType": "blob",
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								625,
+								625
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/run-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "f6cc4f0281716b1864786ce7236e314e6edcdc2a",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/session/team",
-							"objectType": "tree",
-							"objectId": "5920e884db8778b898bda42a2a966a7be0ac13c9",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/host/runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "a58ccbf4edf922b207ec777ec6e07d668293b849",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_CONCURRENT_SESSIONS_NOT_THROUGHPUT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: two active sessions keep separate result streams; shared-workspace contention is explicitly out of scope for this row.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2971,56 +3097,103 @@
 			"domain": "Workspace",
 			"label": "Git worktree management",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator creating, listing or removing an isolated git worktree checkout",
+				"precondition": "the workspace is a git repository",
+				"action": "create a worktree with an optional branch, list existing worktrees, and remove one (optionally deleting its branch)",
+				"observableResult": "an isolated checkout at a chosen path/branch exists and can be listed and removed; a non-repository or multi-root workspace is refused with an explicit result",
+				"failureAuthority": "the harness worktree authority; a dirty/foreign worktree is not removed without an explicit force, and the worktree operation does not itself move or rewrite the user's branch",
+				"commonDimensions": [
+					"first-class create/list/remove of git worktrees (not a generic shell capability)",
+					"branch selection at creation",
+					"explicit force/dirty handling on removal"
+				],
+				"differingDimensions": [
+					"OpenCode: a core Worktree service (list/create/remove/refresh) backed by a WorktreeTable row per worktree, pluggable strategies (worktree/strategies.ts, StrategyID, StrategyUnavailableError) and project association; removal checks the repository for changes and only deletes a dirty folder on force; an Event is published on change",
+					"ClineMM: worktree management is an editor-host surface - core controller handlers createWorktree/deleteWorktree/listWorktrees over git-worktree utils and protobuf CreateWorktreeRequest/WorktreeResult; create reports telemetry, delete can also delete the branch, and listWorktrees refuses a multi-root workspace and is not session-associated; the command guard blocks git worktree add from the model shell path"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/worktree.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "6c581384478540703af423e32315a684b80a6e20",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/worktree.ts",
 							"objectType": "blob",
 							"objectId": "6c581384478540703af423e32315a684b80a6e20",
-							"kind": "STRUCTURAL"
+							"kind": "ACTIVATION",
+							"lineRange": [
+								379,
+								379
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/worktree/strategies.ts",
+							"objectType": "blob",
+							"objectId": "ce686e882c2b88242d9a6a6cfaad1749397fb24e",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/core/controller/worktree/createWorktree.ts",
+							"objectType": "blob",
+							"objectId": "f4be9116495c3908db61a10f4918bf6901beed54",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/core/controller/worktree/deleteWorktree.ts",
+							"objectType": "blob",
+							"objectId": "5679926b78c9c964bf6253f96d96965947af9c7e",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/core/controller/worktree/listWorktrees.ts",
+							"objectType": "blob",
+							"objectId": "132c9b139b22ced5d0c26acda4b72bdc9605ee98",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/utils/git-worktree.ts",
+							"objectType": "blob",
+							"objectId": "248a2251dc203df6061747197e25579594745823",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_FIRST_CLASS_WORKTREE_BOTH_DIFFERING_OWNERSHIP",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: create a branch worktree then remove it dirty with and without force; verify no branch rewrite is implied.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3029,56 +3202,96 @@
 			"domain": "Workspace",
 			"label": "Filesystem snapshots / undo and redo",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness capturing and restoring a workspace filesystem boundary",
+				"precondition": "the workspace is a git-backed project and a boundary has been captured",
+				"action": "capture a filesystem tree at a boundary and later restore selected files or the whole boundary to it",
+				"observableResult": "file contents are returned to the captured tree; a capture failure yields no snapshot rather than a false one, and a restore that would discard unrelated commits is refused",
+				"failureAuthority": "the snapshot authority; capture is best-effort and may yield no snapshot, and a destructive restore must refuse when the branch has moved rather than silently resetting",
+				"commonDimensions": [
+					"a git-backed filesystem capture at a boundary, restorable later",
+					"capture is explicit about the failure mode (no snapshot rather than a wrong snapshot)",
+					"a restore is scoped to the boundary it was captured for"
+				],
+				"differingDimensions": [
+					"OpenCode: Snapshot is a location-scoped service over a private git snapshot repository inside the project git dir - capture/files/diff/restore with a tagged Error{operation: capture|files|diff|restore}; capture logs a warning and returns undefined rather than failing the run; Snapshot is gated on location.vcs?.type === git and state.enabled",
+					"ClineMM: checkpoint restore is a worktree transaction - beginWorktreeRestoreTransaction captures the current worktree under a private ref refs/cline/restore-transactions/<uuid> with commit/rollback, and applyCheckpointToWorktree counts commits between the current HEAD and the restore base and REFUSES when the current branch has moved ahead (Restore the chat only, or move the branch back ... before restoring the workspace), also handling untracked files via a subtree merge/stash-apply path"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/snapshots.mdx",
+							"path": "packages/core/src/snapshot.ts",
 							"objectType": "blob",
-							"objectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "93af4cefe9ca7a3f050bf5b013fdffe72c7c428d",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/snapshot.ts",
 							"objectType": "blob",
 							"objectId": "93af4cefe9ca7a3f050bf5b013fdffe72c7c428d",
-							"kind": "STRUCTURAL"
+							"kind": "ACTIVATION",
+							"lineRange": [
+								254,
+								254
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/revert.ts",
+							"objectType": "blob",
+							"objectId": "39aaa7933351094cab8c049ac0ad06ab27b535ec",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode/src/sdk/sdk-checkpoints.ts",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/checkpoint-restore.ts",
 							"objectType": "blob",
-							"objectId": "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
-							"kind": "STRUCTURAL"
+							"objectId": "574acd5c1025316a1fb6134f3f1089e4b2d99923",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/session-versioning-service.ts",
+							"objectType": "blob",
+							"objectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/runtime/interactive/session-runtime.ts",
+							"objectType": "blob",
+							"objectId": "a282249a177f4a1a9742b36e1d7260848398ea71",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_GIT_TREE_SNAPSHOT_VS_CHECKPOINT_TRANSACTION",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: restore after an intervening commit must refuse on ClineMM and must not silently reset; conversation rewind is a different operation from filesystem rollback.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3087,56 +3300,91 @@
 			"domain": "Workspace",
 			"label": "Session change/diff review",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator reviewing what changed in a session's work",
+				"precondition": "a session has captured at least one boundary with changed files",
+				"action": "the harness computes the changed paths and per-file diffs attributable to the session boundaries",
+				"observableResult": "a list of changed paths plus structured per-file diffs between two captured trees, with the base tree identified",
+				"failureAuthority": "the diff authority; a diff is between two identified captured trees, so it is attributable to those boundaries rather than to whatever the working tree happens to be now",
+				"commonDimensions": [
+					"changed paths and structured per-file diffs are computed between two identified trees",
+					"the comparison is between captured boundaries, not an unconditioned working-tree diff"
+				],
+				"differingDimensions": [
+					"OpenCode: Session.diff is session-keyed (sessionID plus boundary) and Snapshot.diff produces FileDiff.Info[] with a caller-controlled unified-diff context; the base tree is an explicit snapshot ID (from/to), and Snapshot.files lists changed project-relative paths",
+					"ClineMM: diff is checkpoint-keyed (checkpoint-diff.ts over checkpoint metadata) and is requested per checkpoint run rather than per explicit snapshot pair; sdk-checkpoints.ts only selects which user message a checkpoint run corresponds to (isCheckpointRunUserMessage / getCheckpointRunCountForMessage / findVisibleCheckpointUserMessageByRun)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/snapshots.mdx",
-							"objectType": "blob",
-							"objectId": "e8f67bbf2b7f0c7a129ca807d7304313af26a3c9",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/diff.ts",
 							"objectType": "blob",
 							"objectId": "7945023f7cbbd2706b4cc5beea027755b96faacf",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/snapshot.ts",
+							"objectType": "blob",
+							"objectId": "93af4cefe9ca7a3f050bf5b013fdffe72c7c428d",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session.ts",
+							"objectType": "blob",
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "sdk/packages/core/src/session/checkpoint-diff.ts",
 							"objectType": "blob",
 							"objectId": "9c2d77ab6b61272fb010cb54985a40483435126b",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-checkpoints.ts",
+							"objectType": "blob",
+							"objectId": "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_SESSION_ASSOCIATED_DIFF_SURFACE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: renamed/deleted handling between two boundaries; whether changes are attributable to a session or only to the current workspace diff.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3145,49 +3393,118 @@
 			"domain": "Lifecycle",
 			"label": "Persistent sessions",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness that owns a session's durable record and message transcript",
+				"precondition": "a session has produced messages and the process may restart",
+				"action": "the harness writes session identity, lifecycle state and transcript to a process-independent store and reads them back after a restart",
+				"observableResult": "the session, its messages and its lifecycle state can be listed and loaded again in a new process",
+				"failureAuthority": "the host store; a write failure leaves the record absent or partial, and in-memory state alone is never durable",
+				"commonDimensions": [
+					"a durable session record exists in a process-independent store (not only a runtime object)",
+					"messages are stored entities with session-scoped identity and ordering",
+					"a readback path can list sessions and load one session's messages after restart"
+				],
+				"differingDimensions": [
+					"OpenCode: one SQLite (drizzle) SessionStore is the transcript authority (SessionTable / SessionMessageTable plus SessionHistory decoders) and also carries the durable execution claim - claim/release/listSuspended/countResume - so a turn that never completed is identifiable after boot",
+					"ClineMM: the transcript object (ConversationStore) is an in-memory per-session structure with resetForRun/clearHistory/restore; durable persistence is a separate seam - UnifiedSessionPersistenceService plus LocalSessionPersistenceAdapter over SqliteSessionStore (status, provider, model, cwd, workspace_root, parent_session_id, conversation_id, is_subagent, metadata_json, transcript_path, messages_path) with a status_lock optimistic update",
+					"OpenCode exposes a durable abandoned-subtree sweep (abandonSubtrees) as part of the store; ClineMM session rows carry an interruptible status_lock rather than subtree abandonment"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/store.ts",
 							"objectType": "blob",
 							"objectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
-							"kind": "STRUCTURAL"
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/store.ts",
+							"objectType": "blob",
+							"objectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								433,
+								433
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/sql.ts",
+							"objectType": "blob",
+							"objectId": "0f9a86ade2c82ab776140fff0ccc207b4ed905ac",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session.ts",
+							"objectType": "blob",
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/session/stores",
-							"objectType": "tree",
-							"objectId": "70b52fe20876305923ca30a4a9cd9479c8f075d0",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/services/persistence-service.ts",
+							"objectType": "blob",
+							"objectId": "a94f33a45530a2c1737429f894f61966db99e6e2",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/services/session-service.ts",
+							"objectType": "blob",
+							"objectId": "d82b58e028d50fed03e27516038cf36f7087d8b5",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/storage/sqlite-session-store.ts",
+							"objectType": "blob",
+							"objectId": "3cc7496a6f49ec5a6622ca76d13b5e3bd84a1ef2",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/stores/conversation-store.ts",
+							"objectType": "blob",
+							"objectId": "7e38ece7fd8afe09dd504fb9117cb45c3b0e72da",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/services/file-session-service.ts",
+							"objectType": "blob",
+							"objectId": "6928965f1afcf3d694b9196066e8cf84935dd62e",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_DURABLE_STORE_BOTH_SIDES_DIFFERING_TRANSCRIPT_SEAM",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness (only if needed): restart readback of a persisted session; durable vs in-memory transcript is the discriminating dimension. No live claim made here.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3196,49 +3513,103 @@
 			"domain": "Lifecycle",
 			"label": "Run and prompt admission",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or agent submitting run/prompt input, or a host delivering a continuation",
+				"precondition": "a session exists and may already be executing a turn",
+				"action": "the harness admits the input into a queue, or steers it into the running turn, and later promotes it when a boundary allows",
+				"observableResult": "the input is promoted into visible messages on a step boundary, parked behind a control item, or refused by an explicit conflict",
+				"failureAuthority": "the harness queue authority; admission order and boundary scope are the queue's, not the caller's, and an explicit lifecycle conflict refuses an illegal promotion",
+				"commonDimensions": [
+					"two delivery classes exist: park for later (queue) and interleave (steer)",
+					"admission is ordered and the queue is drained on a boundary, not immediately",
+					"an illegal promotion is refused with an explicit conflict rather than silently reordered"
+				],
+				"differingDimensions": [
+					"OpenCode: admission is a durable database backlog - SessionInbox writes SessionInboxTable rows with an enqueued_seq and rings a doorbell atomically with admission; promote() has explicit scopes (Promotable input|steer, Reach control) and steered compaction takes priority over pending prompts without crossing a move; LifecycleConflict is raised for an illegal type; coalescing exists for compaction requests",
+					"ClineMM: the pending-prompt queue is runtime state (PendingPromptService.pendingPrompts: PendingPromptEntry[]) held by the pending-prompts controller in the runtime host, with delivery queue|steer, coalescing of terminal wakes under COALESCED_TERMINAL_WAKE_MAX_BYTES, and a QueueStatus available/count fast path; durable admission is a separate qualified capability (cm.admission.durable), so this row must not be read as implying durability of the in-memory queue"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "specs/v2/session.md",
+							"path": "packages/core/src/session/inbox.ts",
 							"objectType": "blob",
-							"objectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
-							"kind": "STRUCTURAL"
+							"objectId": "aac3277953885cbab94fb8144d6452252dcfbb2f",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/inbox.ts",
+							"objectType": "blob",
+							"objectId": "aac3277953885cbab94fb8144d6452252dcfbb2f",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								332,
+								332
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/sql.ts",
+							"objectType": "blob",
+							"objectId": "0f9a86ade2c82ab776140fff0ccc207b4ed905ac",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session.ts",
+							"objectType": "blob",
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/turn-queue",
-							"objectType": "tree",
-							"objectId": "2ca87371819e8da2c5c8c2e810f4581582957187",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
+							"objectType": "blob",
+							"objectId": "1357fc1bd21a148a94e7839ab2f6182f6c97ff26",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
+							"objectType": "blob",
+							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_ADMISSION_QUEUE_VS_DURABLE_BACKLOG",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: queue/steer ordering and conflict refusal; durable vs runtime backlog is the discriminating property (link cm.admission.durable, do not re-count it).",
 				"origin": "opencode-first"
 			}
 		},
@@ -3247,49 +3618,99 @@
 			"domain": "Lifecycle",
 			"label": "Run coordination and stop handling",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness run coordinator and a caller that stops work",
+				"precondition": "one or more sessions have an active or queued execution",
+				"action": "the coordinator starts, joins, interrupts and settles an execution per key, and a stop propagates through queued inbox items, background jobs and descendants",
+				"observableResult": "an interrupted execution resolves as interrupted without re-entering on the same doorbell; a stop cancels pending inbox items, jobs and child sessions and joins them",
+				"failureAuthority": "the run coordinator owns per-key ownership and interruption reason; turn end, session stop and task completion are distinct authorities and a stop is not a completion",
+				"commonDimensions": [
+					"per-key ownership of an active execution with an explicit interrupt path",
+					"a doorbell/wake signal consumed exactly once by whichever execution takes it",
+					"cancellation propagates beyond the single turn to queued work and children"
+				],
+				"differingDimensions": [
+					"OpenCode: SessionRunCoordinator exposes active/draining/activeNonStopping/isActive, run/wake/poke, interrupt(key, reason) returning whether an active execution was interrupted and interruption(key) for the reason; an interrupt that lands before the first drain is handled by interruptEpoch; SessionStopTree.stopTree loops cancelling pending inbox, jobs.cancelSession(quiet), sessions.interrupt and wait, then recurses into children until no inbox/active/new child remains, marking children stopping first so a late settlement does not report to a parent",
+					"ClineMM: the VS Code host owns the session lifecycle (sdk-session-lifecycle.ts) with toolPolicies built at session start; completion authority is a separate qualified capability (cm.completion.elm) and continuation cardinality another (cm.continuation.cardinality) - this row is the run start/stop surface only and does not re-qualify either"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/run-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "f6cc4f0281716b1864786ce7236e314e6edcdc2a",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/stop-tree.ts",
+							"objectType": "blob",
+							"objectId": "5ec5f76fb6dc7e099bf9b3b77e2ed131e2d65549",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/execution.ts",
+							"objectType": "blob",
+							"objectId": "c01fcfb2ae69a037c47001a3ec9e0570eb22eed2",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session.ts",
+							"objectType": "blob",
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
 							"objectType": "blob",
 							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_RUN_COORDINATION_AND_RECURSIVE_STOP",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: interrupt-then-join ordering and recursive stop of a child with a queued item; no race-safety claim is made here.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3298,49 +3719,114 @@
 			"domain": "Lifecycle",
 			"label": "Session recovery contract",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness resuming after a failed/aborted run or a host restart",
+				"precondition": "work was admitted or in flight when the previous process ended",
+				"action": "the harness reconciles persisted intent with observed outcome and decides what to resume, what to mark interrupted and what stays uncertain",
+				"observableResult": "a previously in-flight turn is identifiable as never-completed, unfinished children/jobs are either resumed or abandoned explicitly, and an uncertain external effect is not reported as success",
+				"failureAuthority": "the recovery authority; durable intent is not durable completion, and a side effect whose outcome cannot be observed stays uncertain",
+				"commonDimensions": [
+					"recovery is driven from persisted state, not from memory of the dead process",
+					"in-flight work that never completed is distinguishable from completed work",
+					"recovery distinguishes resume/reconcile from abandonment"
+				],
+				"differingDimensions": [
+					"OpenCode: the durable claim in SessionStore is the write-ahead intent (claim on start, release on terminal commit); listSuspended returns sessions holding a claim; countResume counts resumes of an orphaned claim; abandonSubtrees abandons sessions nobody will drain again with their whole subtree and deletes still-running Job rows so no Job resume revives them; job/recovery.ts defines the Recovery/OutstandingItem union (shell, image, video, codemode, subagent with parentSessionID and afterSeq report cursor) that restart rehydrates",
+					"ClineMM: recovery is split - durable-job-lifecycle-store holds lifecycle accounting and terminal-result reconciliation with an OPTIONAL persist/restore pair (recovery is supported exactly as far as the host persists it, and no more), an idempotent settlement on job identity, and an explicit distinction between settlement and delivery; agent-runtime.ts owns the session-side recovery path; the durable store record is NOT itself a reconciled outcome (see cm.admission.durable claim boundary)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "specs/v2/session.md",
+							"path": "packages/core/src/session/store.ts",
 							"objectType": "blob",
-							"objectId": "631f1e49f14ea3adb0663a21634df1a036cdb627",
-							"kind": "STRUCTURAL"
+							"objectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/store.ts",
+							"objectType": "blob",
+							"objectId": "7d4984dc842eebeea24aa2ee6ca6f97f1664690d",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								433,
+								433
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job/recovery.ts",
+							"objectType": "blob",
+							"objectId": "973d75bb024677480f9141f9c74daf304d0849f7",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/execution/restart.ts",
+							"objectType": "blob",
+							"objectId": "82d5ba5ce8a3ee52f83830b7f96db3741e7238a3",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+							"objectType": "blob",
+							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "sdk/packages/agents/src/agent-runtime.ts",
 							"objectType": "blob",
 							"objectId": "634872152c588a79d0102ec1bce587827b069327",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT",
+							"lineRange": [
+								2544,
+								2563
+							]
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_RESTART_RECOVERY_DURABLE_INTENT_VS_RESULT",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: restart with one suspended claim and one settled-but-undelivered terminal; an uncertain external effect must not be reported as success.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3349,49 +3835,114 @@
 			"domain": "Lifecycle",
 			"label": "Asynchronous jobs and background results",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness owning asynchronous work started from a session",
+				"precondition": "a session starts work that outlives the current step",
+				"action": "the harness spawns the asynchronous work, tracks it as a job with an owner, and can stop it and observe overlap with the parent",
+				"observableResult": "the job has an owner and a lifetime independent of the step, the parent can see outstanding background work, and stopping the owner stops the work",
+				"failureAuthority": "the job authority; a background job is not equivalent to a model run or a subagent session, and cancelling quietly must not produce a late report to the parent",
+				"commonDimensions": [
+					"asynchronous work has an owner, a job identity and a lifetime beyond the spawning step",
+					"outstanding background work is observable for a session",
+					"background work can be cancelled, including recursively through descendants"
+				],
+				"differingDimensions": [
+					"OpenCode: Job is the generic background unit and job/recovery.ts enumerates the actual asynchronous types - shell (persistent), image, video, codemode, and subagent (with parentSessionID/childSessionID/afterSeq); SessionBackground.outstanding lists jobs still running for a session or any of its descendants (a child's background shell counts even after the child reported), pendingInbox reports queued input, and BlockingItem models job|inbox|active as what blocks a session; jobs.cancelSession(id, {quiet:true}) is used on teardown so a notifier sends nothing",
+					"ClineMM: the async surface is host-owned - command-job-manager.ts owns command jobs (CommandJobState) and durable-job-lifecycle-store.ts the durable lifecycle/terminal reconciliation, with an optional persist/restore pair; background-notify-coordinator.ts consumes terminal events. The ClineMM background surface is qualified here as the command-job lifecycle; a model-run or subagent session is NOT claimed equivalent to a shell job"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job.ts",
+							"objectType": "blob",
+							"objectId": "a53f89edfb60bce121dcea71d20af61869f7cae6",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job.ts",
+							"objectType": "blob",
+							"objectId": "a53f89edfb60bce121dcea71d20af61869f7cae6",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								1112,
+								1112
+							]
+						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/background.ts",
 							"objectType": "blob",
 							"objectId": "06aeaba6e16344e3ba8c587a8414e969cb17ef3c",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job/recovery.ts",
+							"objectType": "blob",
+							"objectId": "973d75bb024677480f9141f9c74daf304d0849f7",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/command-job-manager.ts",
 							"objectType": "blob",
 							"objectId": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+							"objectType": "blob",
+							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT",
+							"lineRange": [
+								2544,
+								2563
+							]
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_ASYNC_WORK_TYPES_AND_LIFETIME",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a child with a background shell still running after it reports; stopping the parent must stop the child's job.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3400,49 +3951,99 @@
 			"domain": "Lifecycle",
 			"label": "Background result delivery",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the harness delivering a background job's terminal result back to its owner",
+				"precondition": "a background job reached a terminal state and its result is owed to a session",
+				"action": "the harness correlates the terminal event to the owning job/session and delivers the result to the owner's inbox/notice channel, separating settlement from delivery",
+				"observableResult": "the owner receives the terminal result exactly once per terminal fact, a duplicate terminal notification does not create a second obligation, and a settled-but-undelivered result remains owed",
+				"failureAuthority": "the delivery/notification authority; a dedupe field alone does not establish exactly-once delivery, and delivery authority is separate from the effect that produced the result",
+				"commonDimensions": [
+					"a terminal result is correlated to the owning job/session",
+					"settlement of the outcome and delivery of the notice are distinguishable",
+					"a duplicate terminal notification must not manufacture a second result"
+				],
+				"differingDimensions": [
+					"OpenCode: delivery rides the same inbox/doorbell machinery as admission - background-result.ts is only a 197-byte render helper producing a <background-result ...> block, while the actual delivery is done by restart.ts (deliverSubagentSafe / jobs.completeBackground with background.notificationID) and by SessionInbox rows plus doorbell for the owner to drain; the result is an inbox item, not a separate authority",
+					"ClineMM: delivery is a host coordinator with an explicit authority seam - background-notify-coordinator.ts consumes terminal events and durable-job-lifecycle-store.ts states that a fact can be SETTLED but NOT YET DELIVERED and that delivery is independent of settlement, with idempotent settlement on the job identity and an OLDEST-unsettled reclaim rule; the Elm decision for this seam is separately reviewed as cm.background.elm"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/background-result.ts",
 							"objectType": "blob",
 							"objectId": "e86b9d93cb4cc1a1350d67e2545c1091543c8c3c",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/execution/restart.ts",
+							"objectType": "blob",
+							"objectId": "82d5ba5ce8a3ee52f83830b7f96db3741e7238a3",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/inbox.ts",
+							"objectType": "blob",
+							"objectId": "aac3277953885cbab94fb8144d6452252dcfbb2f",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/subagent-completion.ts",
+							"objectType": "blob",
+							"objectId": "9e17daf3f8efbc904532e3909fac5cc75c2c96af",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+							"objectType": "blob",
+							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_RESULT_DELIVERY_VS_SETTLEMENT_AUTHORITY",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: duplicate terminal notification must not produce a second result; settled-but-undelivered must stay owed across restart.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3451,49 +4052,127 @@
 			"domain": "Lifecycle",
 			"label": "History/fork/transfer",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or agent operating on an existing session's history",
+				"precondition": "at least one session with persisted messages exists",
+				"action": "list/search/load history, fork a session into a new lineage, rewind to a message boundary, and where present export/import or relocate the session",
+				"observableResult": "a new session lineage is created from a prefix, or the existing session is truncated to a chosen boundary, and the operator can find the session again",
+				"failureAuthority": "the harness history/versioning authority; a missing message identity or a workspace divergence refuses the operation rather than guessing",
+				"commonDimensions": [
+					"session history can be listed, searched and loaded",
+					"forking creates an independent session identity with lineage back to the source",
+					"rewind targets a message/user-run boundary rather than an arbitrary offset"
+				],
+				"differingDimensions": [
+					"OpenCode: Session.fork is a first-class session operation (session.ts fork plus a session.fork hook and a fork affinity key that reuses the parent provider cache routing) that copies messages/blobs into the child; SessionRevert has stage/clear/commit and can restore filesystem snapshots in the same operation via the files flag (plan() collects snapshot.start per assistant message above the boundary); SessionTransfer provides export/import with ImportConflictError/MessageConflictError; SessionMove relocates a session directory; archive/unarchive exist",
+					"ClineMM: fork is carried as lineage metadata (createForkSessionMetadata: forkedFromSessionId, forkedAt, source, optional beforeRunCount; it deliberately strips handoff/cloudHandoff fields) rather than a core session operation; rewind is a checkpoint restore (SessionVersioningService.restoreCheckpoint -> createCheckpointRestorePlan + trimMessagesToCheckpoint + applyCheckpointToWorktree); history search is a dedicated module (session-history-search.ts) and origin is recorded as sessionHistoryOrigin metadata; no export/import session transfer and no session directory move were located on this seam"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session.ts",
+							"objectType": "blob",
+							"objectId": "acb0f3706e9185c0257e6235735f255380ad7fee",
+							"kind": "ENTRYPOINT"
+						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/history.ts",
 							"objectType": "blob",
 							"objectId": "d466fefad81aa5168daa259318fc38c04eba498e",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/revert.ts",
+							"objectType": "blob",
+							"objectId": "39aaa7933351094cab8c049ac0ad06ab27b535ec",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/transfer.ts",
+							"objectType": "blob",
+							"objectId": "ddd132b1246eba57d3d7d527f25162149744e590",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/move.ts",
+							"objectType": "blob",
+							"objectId": "f0771c3abc18250ec8ad0fd3c45ed29aa6d53a09",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "sdk/packages/core/src/session/session-versioning-service.ts",
 							"objectType": "blob",
 							"objectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/checkpoint-restore.ts",
+							"objectType": "blob",
+							"objectId": "574acd5c1025316a1fb6134f3f1089e4b2d99923",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/fork-metadata.ts",
+							"objectType": "blob",
+							"objectId": "f72c0145e15b68a2fe201c3db1da378eeed74116",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/session/search/session-history-search.ts",
+							"objectType": "blob",
+							"objectId": "a2096a8491b1d1c57623925aed6daf50cce8bc0f",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/hub/server/handlers/session-handlers.ts",
+							"objectType": "blob",
+							"objectId": "2a59f99199977c8c51bf9780b2576289b772f41e",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/runtime/interactive/session-runtime.ts",
+							"objectType": "blob",
+							"objectId": "a282249a177f4a1a9742b36e1d7260848398ea71",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_FORK_REWIND_TRANSFER_SURFACE_ADJUDICATED",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness (only if needed): fork+rewind round-trip; whether a fork carries workspace state or only history is the discriminating dimension.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3502,49 +4181,93 @@
 			"domain": "Lifecycle",
 			"label": "Scheduled/workflow automation",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator creating and managing scheduled or triggered runs",
+				"precondition": "the harness supports a persisted schedule definition with a trigger",
+				"action": "create/pause/resume/remove a schedule and let a scheduler dispatch it when due, recording the outcome",
+				"observableResult": "a schedule exists with a next-due time and lifecycle, fires once per due time, and records its last outcome; a paused schedule does not fire",
+				"failureAuthority": "the scheduler authority; selection is not admission, and a run interrupted by a trigger edit is recorded as skipped rather than as a success",
+				"commonDimensions": [
+					"a persisted schedule definition with pause/resume and removal",
+					"a scheduler dispatches due runs and records an outcome",
+					"the schedule lifecycle is separate from the runs it produces"
+				],
+				"differingDimensions": [
+					"OpenCode: Automation is a full core service - create/update/list/get/pause/resume/runNow/remove/enabled/tick/run over cron and event triggers; a SQLite lease elects one scheduler per database and limits how many scheduled runs one process works on at once; a run cut short by a trigger edit is recorded as skipped; runNow runs an active timer automation once leaving the schedule unchanged and event watches cannot run now; DisabledError/InvalidError/NotFoundError are explicit",
+					"ClineMM: the operator surface is a CLI schedule command (Create and manage scheduled runs) built by createScheduleCommand/registerScheduleCommands with an HTTP client (schedule/client.ts), delivery-input parsing and import/export helpers (schedule/import-export.ts, model-selection.ts); dispatch semantics are delegated to that client/server path rather than implemented as a core service in this repository, so the local persistence and lease semantics are not established here"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/automation.ts",
 							"objectType": "blob",
 							"objectId": "fe67a4106ef379791fd7f66a9de077104decc7f3",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/automation.ts",
+							"objectType": "blob",
+							"objectId": "fe67a4106ef379791fd7f66a9de077104decc7f3",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								1752,
+								1752
+							]
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/cli/src/commands/schedule.ts",
 							"objectType": "blob",
 							"objectId": "643fb7b533ebafae00ab1a178531a24f5c667287",
-							"kind": "STRUCTURAL"
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/commands/schedule/handlers.ts",
+							"objectType": "blob",
+							"objectId": "b500d02748ed5d47131057ccfa38161ce583e004",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/cli/src/main.ts",
+							"objectType": "blob",
+							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								585,
+								586
+							]
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_SCHEDULED_RUNS_IMPLEMENTATION_DEPTH_DELEGATED",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "REOPEN dimension: ClineMM schedule dispatch ownership and persistence are not established at this pin (the command delegates to a client); establish the server/backing implementation before comparing dispatch semantics.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3553,56 +4276,78 @@
 			"domain": "Lifecycle",
 			"label": "Remote server access",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator accessing a session from another machine or device",
+				"precondition": "the harness exposes a local server or remote transport and the operator has configured it",
+				"action": "the harness accepts (or refuses) a non-local client request and exposes session operations over that transport",
+				"observableResult": "a remote client can reach the configured server/remote environment, or the request is refused with an explicit status when a policy denies it",
+				"failureAuthority": "the harness access policy and transport; this row is source-defined configuration and operator scope only, with no live network probing and no security-effectiveness claim",
+				"commonDimensions": [
+					"a documented configuration surface for reaching a harness from another machine",
+					"an explicit access decision exists at the transport boundary"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/server exposes an HTTP server with ServerAuth and a remote-access middleware; the middleware refuses a request whose peer is not loopback (or a paired device) when managed policy experimental.server.pair has effect deny, returning 403 ForbiddenError and not starting the tunnel; tunnel traffic arrives over loopback and is stopped by its paired session instead",
+					"ClineMM: sdk/packages/core/src/remote is an SSH-based remote-ENVIRONMENT service - RemoteEnvironmentService stores named profiles in <cline data>/settings/remote-environments.json, runs a remote helper under .cline/remote, tracks connection state disconnected/connecting/connected, and exposes remoteCommand/remoteTunnel with an sshPath (CLINE_SSH_PATH) and connect timeout; that is a remote-execution environment, not the same contract as a local HTTP server with a paired-device access policy",
+					"The two are only partially comparable: OpenCode's contract is inbound HTTP session access control, ClineMM's is outbound SSH environment provisioning. No live network probing and no security-effectiveness claim is made"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/network.mdx",
+							"path": "packages/server/src/remote-access.ts",
 							"objectType": "blob",
-							"objectId": "73c5764592439bd192e11fb2c2c758e7d3c9691a",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "af685fe55ff024497d2ea9c1a754c99f993e97fe",
+							"kind": "POLICY_DECISION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/server/src/remote-access.ts",
 							"objectType": "blob",
 							"objectId": "af685fe55ff024497d2ea9c1a754c99f993e97fe",
-							"kind": "STRUCTURAL"
+							"kind": "ACTIVATION"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/remote",
-							"objectType": "tree",
-							"objectId": "e0e550056ab1dde12622367ac88f1ad7b05bf43c",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/remote/remote-environments.ts",
+							"objectType": "blob",
+							"objectId": "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/remote/remote-environments.ts",
+							"objectType": "blob",
+							"objectId": "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_REMOTE_ACCESS_SERVER_POLICY_VS_SSH_ENVIRONMENTS",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "REOPEN dimension: the ClineMM inbound client/server session-access surface (if any) was not established at this pin; the remote/ package is outbound SSH environment provisioning. Compare inbound session access before claiming remote parity.",
 				"origin": "opencode-first"
 			}
 		},
@@ -5148,41 +5893,80 @@
 			"domain": "Authority",
 			"label": "Elm-backed background notification consumption",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the VS Code extension host on the background terminal-notification path, with the Elm kernel as the decision authority",
+				"precondition": "a command job reaches a terminal state whose notification must be decided",
+				"action": "host-side facts are mapped to the Elm decision domain, the pure Elm kernel is consulted through a single Platform.worker port invocation, and the returned typed decision is the authority for whether to notify",
+				"observableResult": "a typed ConsumeDecision (or a fail-closed no-decision audit classification) is returned; a decode error, an offline kernel, a timeout or a response mismatch leaves the authority unarmed rather than defaulting to notify",
+				"failureAuthority": "the Elm kernel decision; the TypeScript adapter is a boundary, not a second decision maker, and it never mutates globalThis.Elm",
+				"differingDimensions": [
+					"ClineMM: background-notify-authority-elm.ts is an explicit TypeScript adapter for an Elm kernel (apps/vscode/elm/background-notify-authority) that maps CommandJobState to the Elm terminal-state vocabulary, builds a Facts record 1:1 with the Elm Domain.elm, and returns a typed decision or one of the fail-closed audit classifications (decode_error, kernel_offline, no_decision, response_timeout, response_mismatch); the ELM vocabulary deliberately excludes 'never started' from a terminal state",
+					"OpenCode: no Elm (or equivalent separate pure decision kernel) exists anywhere in the pinned tree - git grep -lniE '\\belm\\b' packages and git grep -lniE '\\.elm\\b|Dependency\\.elm|Platform\\.worker' packages apps return no matches; delivery is done by the ordinary inbox/doorbell path plus jobs.completeBackground with a notificationID, and background-result.ts is only a render helper"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
-				},
-				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/background-result.ts",
+							"objectType": "blob",
+							"objectId": "e86b9d93cb4cc1a1350d67e2545c1091543c8c3c",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "OpenCode v2.6.6 bd15a6c2: searched the whole pinned tree with git grep -lniE '\\belm\\b' packages (no matches) and git grep -lniE '\\.elm\\b|Dependency\\.elm|Platform\\.worker' packages apps (no matches), and git grep -lniE 'background.?notif|notify.?authority|notification.?authority' packages whose only matches are packages/core/src/codemode/job.ts and packages/core/src/session/execution/restart.ts passing a background.notificationID to jobs.completeBackground (a notification identity, not a decision authority), plus two tests. The nearest delivery mechanism is the SessionInbox row + doorbell and jobs.completeBackground; background-result.ts is a 197-byte render helper. No separate pure decision kernel for background notification exists in this perimeter."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/background-notify-authority-elm.ts",
 							"objectType": "blob",
 							"objectId": "6df6e35ff0844fd252744200d3b9229bcde8e93f",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+							"objectType": "blob",
+							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/SdkController.ts",
+							"objectType": "blob",
+							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+							"kind": "ENTRYPOINT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C3_INSPECTED_ELM_NOTIFY_AUTHORITY_ADAPTER_VS_OPENCODE_INBOX",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an undecodable/offline kernel must leave the decision unarmed (fail-closed), and a never-started job must not be presented as a terminal state.",
 				"origin": "clinemm-first"
 			}
 		},

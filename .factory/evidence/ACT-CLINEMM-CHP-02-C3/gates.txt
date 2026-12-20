@@ -1,0 +1,37 @@
+ACT-CLINEMM-CHP-02-C3 — gate results (actual)
+
+=== 1. bun test factory/scripts/harness-parity/ ===
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces an unobserved declared gate[0m [0m[2m[0.97ms[0m[2m][0m
+
+[0m[32m 36 pass[0m
+[0m[2m 0 fail[0m
+ 47 expect() calls
+Ran 36 tests across 3 files. [0m[2m[[1m41.00ms[0m[2m][0m
+
+=== 2. bun factory/scripts/harness-parity/validate.ts ===
+{
+ "result": "PASS",
+ "capabilities": 96,
+ "coverageRows": 22,
+ "snapshots": {
+  "clinemm": 22220,
+  "opencode-v2.6.6": 17965,
+  "opencode-dev": 17789,
+  "clinemm-current": 22316
+ },
+ "failureCount": 0,
+ "failures": []
+}
+
+=== 3. render determinism ===
+run1:
+244c3fc66f0d92a5286a8ea3f2a52aa3910cbdf50826835e40ffad59d4e50120  docs/upstream-parity/chp-capability-matrix.md
+646e9664fc9a15e12478afbe17d99d51a86c3fdaa1741483a1701b7f88a8837a  docs/upstream-parity/chp-capability-matrix.csv
+58b5ea226cca224ea458a9081cdae4bd4a4e520229e4accd5f0e7d7753a0218c  docs/upstream-parity/chp-decision-summary.md
+e943fdead9939d8962bb34959dc3b1647d7c0edeb77f6b876c6b6ac95156fff4  docs/upstream-parity/chp-claim-cards.md
+run2:
+244c3fc66f0d92a5286a8ea3f2a52aa3910cbdf50826835e40ffad59d4e50120  docs/upstream-parity/chp-capability-matrix.md
+646e9664fc9a15e12478afbe17d99d51a86c3fdaa1741483a1701b7f88a8837a  docs/upstream-parity/chp-capability-matrix.csv
+58b5ea226cca224ea458a9081cdae4bd4a4e520229e4accd5f0e7d7753a0218c  docs/upstream-parity/chp-decision-summary.md
+e943fdead9939d8962bb34959dc3b1647d7c0edeb77f6b876c6b6ac95156fff4  docs/upstream-parity/chp-claim-cards.md
+diff(exit)=0

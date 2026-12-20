@@ -12,20 +12,35 @@ speed/cost claim (assigned to CHP-03).
 
 - none
 
-## ClineMM stronger/only (bounded, evidenced) (3)
+## ClineMM stronger/only (bounded, evidenced) (4)
 
 - `cm.completion.elm` (CLINEMM_ONLY, KEEP)
 - `cm.verification.formal` (CLINEMM_ONLY, KEEP)
+- `cm.background.elm` (CLINEMM_ONLY, KEEP)
 - `cm.verification.verifiedexecution` (CLINEMM_ONLY, KEEP)
 
-## OpenCode stronger/only (bounded, evidenced) (0)
+## OpenCode stronger/only (bounded, evidenced) (1)
 
-- none
+- `agent.subagent.depth` (OPENCODE_ONLY, ADOPT)
 
-## Partial / different semantics (10)
+## Partial / different semantics (24)
 
+- `agent.subagent` (PARTIAL_OVERLAP, KEEP)
+- `agent.parallel.sessions` (PARTIAL_OVERLAP, KEEP)
 - `context.compaction.objective` (PARTIAL_OVERLAP, KEEP)
 - `tool.edit` (PARTIAL_OVERLAP, KEEP)
+- `workspace.worktree` (PARTIAL_OVERLAP, KEEP)
+- `workspace.snapshot` (PARTIAL_OVERLAP, KEEP)
+- `workspace.diff` (PARTIAL_OVERLAP, KEEP)
+- `session.persistence` (PARTIAL_OVERLAP, KEEP)
+- `session.admission` (PARTIAL_OVERLAP, KEEP)
+- `session.lifecycle` (PARTIAL_OVERLAP, KEEP)
+- `session.recovery` (PARTIAL_OVERLAP, KEEP)
+- `session.background` (PARTIAL_OVERLAP, KEEP)
+- `session.background.result` (PARTIAL_OVERLAP, KEEP)
+- `session.history` (PARTIAL_OVERLAP, KEEP)
+- `session.automation` (PARTIAL_OVERLAP, KEEP)
+- `session.remote` (PARTIAL_OVERLAP, KEEP)
 - `policy.permissions` (PARTIAL_OVERLAP, KEEP)
 - `cm.verification.twl` (PARTIAL_OVERLAP, KEEP)
 - `cm.approval.revision` (PARTIAL_OVERLAP, KEEP)
@@ -35,7 +50,7 @@ speed/cost claim (assigned to CHP-03).
 - `cm.sdk.freshness` (PARTIAL_OVERLAP, KEEP)
 - `cm.resource.admission` (PARTIAL_OVERLAP, KEEP)
 
-## Unresolved / not comparable (83)
+## Unresolved / not comparable (67)
 
 - `surface.cli` (UNQUALIFIED, UNREVIEWED)
 - `surface.tui` (UNQUALIFIED, UNREVIEWED)
@@ -56,9 +71,6 @@ speed/cost claim (assigned to CHP-03).
 - `provider.warming` (UNQUALIFIED, UNREVIEWED)
 - `agent.custom` (UNQUALIFIED, UNREVIEWED)
 - `agent.plan` (UNQUALIFIED, UNREVIEWED)
-- `agent.subagent` (UNQUALIFIED, UNREVIEWED)
-- `agent.subagent.depth` (UNQUALIFIED, UNREVIEWED)
-- `agent.parallel.sessions` (UNQUALIFIED, UNREVIEWED)
 - `agent.skills` (UNQUALIFIED, UNREVIEWED)
 - `agent.instructions` (UNQUALIFIED, UNREVIEWED)
 - `agent.commands` (UNQUALIFIED, UNREVIEWED)
@@ -85,18 +97,6 @@ speed/cost claim (assigned to CHP-03).
 - `tool.question` (UNQUALIFIED, UNREVIEWED)
 - `tool.codemode` (UNQUALIFIED, UNREVIEWED)
 - `tool.formatters` (UNQUALIFIED, UNREVIEWED)
-- `workspace.worktree` (UNQUALIFIED, UNREVIEWED)
-- `workspace.snapshot` (UNQUALIFIED, UNREVIEWED)
-- `workspace.diff` (UNQUALIFIED, UNREVIEWED)
-- `session.persistence` (UNQUALIFIED, UNREVIEWED)
-- `session.admission` (UNQUALIFIED, UNREVIEWED)
-- `session.lifecycle` (UNQUALIFIED, UNREVIEWED)
-- `session.recovery` (UNQUALIFIED, UNREVIEWED)
-- `session.background` (UNQUALIFIED, UNREVIEWED)
-- `session.background.result` (UNQUALIFIED, UNREVIEWED)
-- `session.history` (UNQUALIFIED, UNREVIEWED)
-- `session.automation` (UNQUALIFIED, UNREVIEWED)
-- `session.remote` (UNQUALIFIED, UNREVIEWED)
 - `policy.managed` (UNQUALIFIED, UNREVIEWED)
 - `policy.provider` (UNQUALIFIED, UNREVIEWED)
 - `policy.directory` (UNQUALIFIED, UNREVIEWED)
@@ -112,7 +112,6 @@ speed/cost claim (assigned to CHP-03).
 - `ux.inbox` (UNQUALIFIED, UNREVIEWED)
 - `ux.workspace.picker` (UNQUALIFIED, UNREVIEWED)
 - `ux.updates` (UNQUALIFIED, UNREVIEWED)
-- `cm.background.elm` (UNQUALIFIED, UNREVIEWED)
 - `cm.sandbox` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.provider` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.incident` (UNQUALIFIED, UNREVIEWED)
@@ -121,15 +120,15 @@ speed/cost claim (assigned to CHP-03).
 - `cm.instructions.provenance` (UNQUALIFIED, UNREVIEWED)
 - `cm.verification.baseline` (UNQUALIFIED, KEEP)
 
-## Intent: adoption candidates (ADOPT/ADAPT) (0)
+## Intent: adoption candidates (ADOPT/ADAPT) (1)
 
-- none
+- `agent.subagent.depth` (OPENCODE_ONLY, ADOPT)
 
 ## Intent: intentionally omitted (0)
 
 - none
 
-## Intent: unreviewed (82)
+## Intent: unreviewed (66)
 
 - `surface.cli` (UNQUALIFIED, UNREVIEWED)
 - `surface.tui` (UNQUALIFIED, UNREVIEWED)
@@ -150,9 +149,6 @@ speed/cost claim (assigned to CHP-03).
 - `provider.warming` (UNQUALIFIED, UNREVIEWED)
 - `agent.custom` (UNQUALIFIED, UNREVIEWED)
 - `agent.plan` (UNQUALIFIED, UNREVIEWED)
-- `agent.subagent` (UNQUALIFIED, UNREVIEWED)
-- `agent.subagent.depth` (UNQUALIFIED, UNREVIEWED)
-- `agent.parallel.sessions` (UNQUALIFIED, UNREVIEWED)
 - `agent.skills` (UNQUALIFIED, UNREVIEWED)
 - `agent.instructions` (UNQUALIFIED, UNREVIEWED)
 - `agent.commands` (UNQUALIFIED, UNREVIEWED)
@@ -179,18 +175,6 @@ speed/cost claim (assigned to CHP-03).
 - `tool.question` (UNQUALIFIED, UNREVIEWED)
 - `tool.codemode` (UNQUALIFIED, UNREVIEWED)
 - `tool.formatters` (UNQUALIFIED, UNREVIEWED)
-- `workspace.worktree` (UNQUALIFIED, UNREVIEWED)
-- `workspace.snapshot` (UNQUALIFIED, UNREVIEWED)
-- `workspace.diff` (UNQUALIFIED, UNREVIEWED)
-- `session.persistence` (UNQUALIFIED, UNREVIEWED)
-- `session.admission` (UNQUALIFIED, UNREVIEWED)
-- `session.lifecycle` (UNQUALIFIED, UNREVIEWED)
-- `session.recovery` (UNQUALIFIED, UNREVIEWED)
-- `session.background` (UNQUALIFIED, UNREVIEWED)
-- `session.background.result` (UNQUALIFIED, UNREVIEWED)
-- `session.history` (UNQUALIFIED, UNREVIEWED)
-- `session.automation` (UNQUALIFIED, UNREVIEWED)
-- `session.remote` (UNQUALIFIED, UNREVIEWED)
 - `policy.managed` (UNQUALIFIED, UNREVIEWED)
 - `policy.provider` (UNQUALIFIED, UNREVIEWED)
 - `policy.directory` (UNQUALIFIED, UNREVIEWED)
@@ -206,7 +190,6 @@ speed/cost claim (assigned to CHP-03).
 - `ux.inbox` (UNQUALIFIED, UNREVIEWED)
 - `ux.workspace.picker` (UNQUALIFIED, UNREVIEWED)
 - `ux.updates` (UNQUALIFIED, UNREVIEWED)
-- `cm.background.elm` (UNQUALIFIED, UNREVIEWED)
 - `cm.sandbox` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.provider` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.incident` (UNQUALIFIED, UNREVIEWED)

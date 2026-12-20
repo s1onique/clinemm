@@ -1,0 +1,46 @@
+ACT-CLINEMM-CHP-02-C3 — scoped negative-search records (ONLY claims)
+A negative search is used only for the two ONLY claims in this cohort. Each record names the
+perimeter, the exact command, the result and exit status, and the inspected exclusions.
+
+RECORD N1 — agent.subagent.depth: ClineMM absent within declared scope
+  pin: clinemm-current 20a7e05108e92839a271618815cb31de9ea8c14a
+  perimeter: sdk/packages/core/src/session/team, sdk/packages/core/src/extensions/tools/team,
+             sdk/packages/core/src/extensions/tools, sdk/packages/core/src/runtime,
+             apps/cli/src, apps/vscode/src
+  command 1: git grep -nEi 'depth|nesting|max_?depth|recursion' <pin> -- sdk/packages/core/src/session/team \
+             sdk/packages/core/src/extensions/tools/team apps/cli/src/runtime
+    exit 0, NO MATCHES
+  command 2: git grep -nEi 'subagent_depth|subagentDepth|maxDepth|max_depth|nesting' <pin> -- sdk/packages apps/cli apps/vscode/src
+    exit 0, matches: normalize-agent-trace.ts MAX_PAYLOAD_DEPTH (trace payload filter),
+    task-state.explorer.test.ts maxDepth (test-only graph walk), executors/search.ts maxDepth (search recursion),
+    plus unrelated XML/tag 'nesting' comments. NONE is a spawn-depth guard.
+  command 3: git grep -nEi 'spawn_agent' <pin> -- sdk/packages/core/src/extensions/tools
+    exit 0, matches: runtime.ts:100 id "spawn_agent", runtime.ts:214 entryId === "spawn_agent",
+    team/spawn-agent-tool.ts (name: spawn_agent)
+  exclusion inspection: spawn-agent-tool.ts, team-child-session-manager.ts and team-session-coordinator.ts
+    were read; none reads a depth counter or refuses by generation.
+    docs/features/subagents.mdx states 'A subagent can start subagents of its own.' with no ceiling named.
+  conclusion: no spawn-depth refusal boundary exists in this perimeter. Source-qualified absence,
+    not an absence inferred from a missing name.
+
+RECORD N2 — cm.background.elm: OpenCode absent within declared scope
+  pin: opencode v2.6.6 bd15a6c20e7fc1af357e209f5627f184e644c40c
+  perimeter: whole pinned tree (packages, apps)
+  command 1: git grep -lniE '\belm\b' <pin> -- packages
+    exit 0, NO MATCHES
+  command 2: git grep -lniE '\.elm\b|Dependency\.elm|Platform\.worker' <pin> -- packages apps
+    exit 0, NO MATCHES
+  command 3: git grep -lniE 'background.?notif|notify.?authority|notification.?authority' <pin> -- packages
+    exit 0, matches: packages/core/src/codemode/job.ts, packages/core/src/session/execution/restart.ts,
+    packages/core/test/job.test.ts, packages/core/test/session-execution.test.ts
+  exclusion inspection: codemode/job.ts:228,238 and execution/restart.ts:275,291,300,307,349,902,1018,1037,1059,1065
+    were read — they pass background.notificationID into jobs.start/jobs.completeBackground, i.e. a
+    notification identity, not a separate pure decision kernel.
+    packages/core/src/session/background-result.ts is a 197-byte render(name, body) helper.
+    packages/server/src/remote-access.ts and session/inbox.ts were read for the nearest delivery mechanism
+    (inbox row + doorbell + completeBackground).
+  conclusion: no separate pure decision kernel (Elm or equivalent) for background notification exists
+    in this perimeter.
+
+No other ONLY claim is made. The remaining 14 rows are PARTIAL_OVERLAP and do not require a
+comparable absence search.

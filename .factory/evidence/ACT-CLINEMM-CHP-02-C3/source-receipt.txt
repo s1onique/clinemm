@@ -1,0 +1,105 @@
+ACT-CLINEMM-CHP-02-C3 — W1 targeted source receipt
+Read committed objects at the pinned trees only; no upstream scripts, installs, hooks, plugins or builds run.
+objectId values are exact git object ids at the stated pin.
+
+OPENCODE v2.6.6 = bd15a6c20e7fc1af357e209f5627f184e644c40c (packages/core/src/... unless noted)
+  session/store.ts            7d4984dc842eebeea24aa2ee6ca6f97f1664690d  STATE_PERSISTENCE  SessionStore over drizzle SQLite: get/list/messages/context,
+                                                             claim (durable write-ahead intent), release, listSuspended, countResume, abandonSubtrees,
+                                                             node = makeGlobalNode at line 433
+  session/sql.ts              0f9a86ade2c82ab776140fff0ccc207b4ed905ac  STATE_PERSISTENCE  SessionTable / SessionMessageTable / SessionInboxTable
+  session.ts                  acb0f3706e9185c0257e6235735f255380ad7fee  ENTRYPOINT         Session.Interface: list/create/fork/get/remove/messages/diff/inbox/
+                                                             cancelInbox/steerInbox/queueInbox/archive/unarchive/move/prompt/command/shell/skill;
+                                                             node = Node.makeGlobalNode at line 625; fork at lines 148, 380-431
+  session/history.ts          d466fefad81aa5168daa259318fc38c04eba498e  CONSUMER           SessionHistory load/preview/entriesForRunner/incompleteAssistants/
+                                                             compactionBeforeStep/firstUserMessage
+  session/revert.ts           39aaa7933351094cab8c049ac0ad06ab27b535ec  EFFECT             stage/clear/commit; plan() maps changed files to snapshot.start;
+                                                             files flag restores filesystem snapshots with the conversation rewind
+  session/transfer.ts         ddd132b1246eba57d3d7d527f25162149744e590  EFFECT             export/import; ImportConflictError, MessageConflictError; node at line 222
+  session/move.ts             f0771c3abc18250ec8ad0fd3c45ed29aa6d53a09  EFFECT             relocate a session directory; DestinationNotFound/NotDirectory/UnavailableError
+  session/inbox.ts            aac3277953885cbab94fb8144d6452252dcfbb2f  POLICY_DECISION    Delivery queue|steer, Promotable input|steer, Reach control, LifecycleConflict;
+                                                             promote(); node = makeGlobalNode at line 332
+  session/run-coordinator.ts  f6cc4f0281716b1864786ce7236e314e6edcdc2a  POLICY_DECISION    active/draining/activeNonStopping/isActive, run/wake/poke,
+                                                             interrupt(key, reason), interruption(key), awaitIdle; doorbell ring/peek/take
+  session/stop-tree.ts        5ec5f76fb6dc7e099bf9b3b77e2ed131e2d65549  EFFECT             stopTree: cancelPendingInbox, jobs.cancelSession(quiet), sessions.interrupt+wait,
+                                                             recurse into children until no inbox/active/new child
+  session/execution.ts        c01fcfb2ae69a037c47001a3ec9e0570eb22eed2  CONSUMER           execution claim/interrupt/resume surface
+  session/execution/restart.ts 82d5ba5ce8a3ee52f83830b7f96db3741e7238a3 EFFECT            restart rehydration; deliverSubagentSafe; jobs.completeBackground(notificationID)
+  session/background.ts       06aeaba6e16344e3ba8c587a8414e969cb17ef3c  CONSUMER           outstanding/pendingInbox/children; BlockingItem job|inbox|active
+  session/background-result.ts e86b9d93cb4cc1a1350d67e2545c1091543c8c3c EFFECT            197 bytes: render(attributes, body) -> <background-result> block only
+  session/subagent-job.ts     79b78de506293c4018ea247d2c1528e4cdbb8576  EFFECT             start/rehydrate; jobs.awaitHeld; cancelHook; node at line 136
+  session/subagent-depth.ts   5112dfdbbf6863de99e814053243f883f40808ae  POLICY_DECISION    reached(): Config.latest(entries,'experimental')?.subagent_depth ?? 2; walks parentID chain
+  session/subagent-completion.ts 9e17daf3f8efbc904532e3909fac5cc75c2c96af EFFECT          subagent report routing
+  session/diff.ts             7945023f7cbbd2706b4cc5beea027755b96faacf  EFFECT             session-keyed diff
+  snapshot.ts                 93af4cefe9ca7a3f050bf5b013fdffe72c7c428d  EFFECT             capture/files/diff/restore over private git snapshot repo; gated on
+                                                             location.vcs?.type==='git' && state.enabled; node at line 254
+  worktree.ts                 6c581384478540703af423e32315a684b80a6e20  EFFECT             list/create/remove/refresh; WorktreeTable; StrategyUnavailableError; node at line 379
+  worktree/strategies.ts      ce686e882c2b88242d9a6a6cfaad1749397fb24e  POLICY_DECISION    strategy selection
+  automation.ts               fe67a4106ef379791fd7f66a9de077104decc7f3  EFFECT             create/update/list/get/pause/resume/runNow/remove/enabled/tick/run;
+                                                             cron + event triggers; SQLite lease elects one scheduler; node at line 1752
+  job.ts                      a53f89edfb60bce121dcea71d20af61869f7cae6  STATE_PERSISTENCE  Job service; node at line 1112
+  job/recovery.ts             973d75bb024677480f9141f9c74daf304d0849f7  STATE_PERSISTENCE  Recovery/OutstandingItem union: shell, image, video, codemode, subagent
+                                                             (parentSessionID, afterSeq)
+  tool/plugin/subagent.ts     b8053e002e6de2e523dd1024b206650f381bff86  EFFECT             spawn path; refuses 'Subagent depth limit reached (<limit>)'
+  config/normalize.ts        (objectId in catalogue)          CONFIG_DEFAULT     preserves experimental.subagent_depth through v1 migration
+  packages/server/src/remote-access.ts af685fe55ff024497d2ea9c1a754c99f993e97fe POLICY_DECISION
+                                                             middleware: non-loopback/paired request refused 403 when managed policy
+                                                             experimental.server.pair denies; tunnel starts only when allowed
+
+CLINEMM clinemm-current = 20a7e05108e92839a271618815cb31de9ea8c14a
+  sdk/packages/core/src/session/stores/conversation-store.ts 7e38ece7fd8afe09dd504fb9117cb45c3b0e72da STATE_PERSISTENCE
+                                                             in-memory transcript: createConversationId, append/replaceMessages, resetForRun/clearHistory/restore
+  sdk/packages/core/src/session/services/persistence-service.ts a94f33a45530a2c1737429f894f61966db99e6e2 STATE_PERSISTENCE
+                                                             UnifiedSessionPersistenceService (listSessions, updateSession, heartbeat/stale)
+  sdk/packages/core/src/session/services/session-service.ts d82b58e028d50fed03e27516038cf36f7087d8b5 ENTRYPOINT
+                                                             LocalSessionPersistenceAdapter over SqliteSessionStore; INSERT OR REPLACE sessions;
+                                                             updateSession setRunning guarded by status_lock = expectedStatusLock
+  sdk/packages/core/src/services/storage/sqlite-session-store.ts 3cc7496a6f49ec5a6622ca76d13b5e3bd84a1ef2 STATE_PERSISTENCE
+  sdk/packages/core/src/session/services/file-session-service.ts 6928965f1afcf3d694b9196066e8cf84935dd62e CONSUMER
+                                                             FileSessionService extends UnifiedSessionPersistenceService
+  sdk/packages/core/src/session/session-versioning-service.ts 15f8a9da4d7ae4a69622eaa92032001d09737b4f EFFECT
+                                                             SessionVersioningService.restoreCheckpoint
+  sdk/packages/core/src/session/checkpoint-restore.ts 574acd5c1025316a1fb6134f3f1089e4b2d99923 EFFECT
+                                                             beginWorktreeRestoreTransaction (refs/cline/restore-transactions/<uuid>, commit/rollback),
+                                                             createCheckpointRestorePlan, trimMessagesToCheckpoint, applyCheckpointToWorktree
+                                                             (counts commits between HEAD and restore base; REFUSES when the branch has moved ahead)
+  sdk/packages/core/src/session/checkpoint-diff.ts 9c2d77ab6b61272fb010cb54985a40483435126b EFFECT
+  sdk/packages/core/src/session/fork-metadata.ts f72c0145e15b68a2fe201c3db1da378eeed74116 EFFECT
+                                                             createForkSessionMetadata (strips handoff/cloudHandoff fields)
+  sdk/packages/core/src/session/history-origin.ts 22412cb4e85512c44f53e0dad3ccda36a05e5b3a EFFECT
+                                                             sessionHistoryOrigin metadata; resolveClientSessionSource
+  sdk/packages/core/src/session/search/session-history-search.ts a2096a8491b1d1c57623925aed6daf50cce8bc0f EFFECT
+  sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts 1357fc1bd21a148a94e7839ab2f6182f6c97ff26 EFFECT
+                                                             PendingPromptService: pendingPrompts[], delivery queue|steer, coalescing,
+                                                             COALESCED_TERMINAL_WAKE_MAX_BYTES = 32768
+  sdk/packages/core/src/runtime/host/local-runtime-host.ts 6e384ec40c0687aa219bbcf72500bddc24b0e51f ENTRYPOINT
+                                                             pendingPrompts controller; enqueue at line 740
+  apps/vscode/src/sdk/sdk-session-lifecycle.ts 28e33be0bfa7eac391f93a030b3c62480929fc0c EFFECT
+  apps/vscode/src/sdk/SdkController.ts 2ad389887040fdec5b498224e36b6a36d686bbbf ENTRYPOINT (restoreCheckpoint at 7226; durable store activation 2544-2563)
+  apps/vscode/src/core/controller/worktree/createWorktree.ts f4be9116495c3908db61a10f4918bf6901beed54 ENTRYPOINT
+  apps/vscode/src/core/controller/worktree/deleteWorktree.ts 5679926b78c9c964bf6253f96d96965947af9c7e ENTRYPOINT
+  apps/vscode/src/core/controller/worktree/listWorktrees.ts 132c9b139b22ced5d0c26acda4b72bdc9605ee98 ENTRYPOINT
+                                                             (refuses a multi-root workspace)
+  apps/vscode/src/utils/git-worktree.ts 248a2251dc203df6061747197e25579594745823 EFFECT
+  apps/vscode/src/sdk/command-job-manager.ts cfb3d6fb91640797b82eaca9c6a7c661a543731b EFFECT
+  apps/vscode/src/sdk/background-notify-coordinator.ts 6a1e69468b9d83a92f977b79cfdff4038964fc1b CONSUMER
+  apps/vscode/src/sdk/background-notify-authority-elm.ts 6df6e35ff0844fd252744200d3b9229bcde8e93f POLICY_DECISION
+                                                             TS adapter for the Elm kernel; mapCommandJobStateToElmTerminalState;
+                                                             fail-closed audit classifications (decode_error/kernel_offline/no_decision/
+                                                             response_timeout/response_mismatch); never mutates globalThis.Elm
+  apps/vscode/src/sdk/durable-job-lifecycle-store.ts 9643b75dc12f567658211962d955c21d1604e5e4 STATE_PERSISTENCE
+                                                             optional persist/restore; settlement vs delivery split; OLDEST unsettled reclaim
+  sdk/packages/core/src/session/team/team-child-session-manager.ts 67332ab313b59fae5715d86589e7253c392154ec EFFECT
+                                                             reacts to spawn_agent tool_call hook; upsertSubagentSession; status
+  sdk/packages/core/src/session/team/team-session-coordinator.ts 5bd295fd57abe4c30ad423350412ef38df025c98 CONSUMER
+  sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts (objectId in catalogue) ENTRYPOINT
+                                                             name: spawn_agent; registered at extensions/tools/runtime.ts:100,214
+  docs/features/subagents.mdx 2469b7ef119b916feb2ef8fa998b4702ffccbb5c DOC                CLI+Desktop only; VS Code/JetBrains do not use them;
+                                                             subagent can start subagents of its own; approving spawn_agent approves its actions
+  apps/cli/src/commands/schedule.ts 643fb7b533ebafae00ab1a178531a24f5c667287 ENTRYPOINT
+  apps/cli/src/commands/schedule/handlers.ts b500d02748ed5d47131057ccfa38161ce583e004 EFFECT
+                                                             registerScheduleCommands; client.ts, delivery-input.ts, import-export.ts, model-selection.ts
+  apps/cli/src/main.ts c69719d29dcc9897663fcf7fc52039b41954a9dc ACTIVATION (lines 585-586)
+  sdk/packages/core/src/remote/remote-environments.ts a632a03c10b07a314a2f5ed4bebe73708fd1b2a4 EFFECT
+                                                             RemoteEnvironmentService: profiles in <cline data>/settings/remote-environments.json,
+                                                             helper under .cline/remote, states disconnected|connecting|connected,
+                                                             remoteCommand/remoteTunnel, sshPath (CLINE_SSH_PATH), connect timeout

@@ -7,6 +7,41 @@ Evidence type is source-level (STATIC_PRODUCTION_PATH at the pinned trees).
 It is NOT executed-test, real-production-seam or live evidence; executable
 witnesses for consequential claims are CHP-03 work.
 
+## `agent.subagent` — Subagent lifecycle
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the child has an independent session identity and context, its report reaches the parent, and cancelling the job stops the child (and its descendants)
+- Common contract dimensions: a registered spawn path creates a child session with its own context window; the child's report is routed back to the parent session; the child is cancellable and cancellation reaches its descendants
+- Differing contract dimensions: OpenCode: SubagentJob.start creates a background job keyed on childSessionID with the recovery record (agent, description, parentSessionID, afterSeq) and holds the job open across idle turns until its report is acknowledged or it is cancelled (jobs.awaitHeld); rehydrate restores an unclaimed running subagent row after restart as a held job with its existing notification id; the cancel hook settles a cancelled report only for a real caller cancel (quiet/teardown leave none); ClineMM: subagents are a team/host surface - team-child-session-manager.ts reacts to the spawn_agent tool_call hook and upserts a subagent session row (parentSessionId/parentAgentId, is_subagent) while team-session-coordinator.ts tracks run state and dispatches updates; the shipped product documentation states subagents are available in Cline CLI and Cline Desktop and that the VS Code and JetBrains extensions do not use them, that a subagent gets its own context, returns its final reply to the parent, and that approving spawn_agent approves everything the subagent does
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/subagent-job.ts` (EFFECT, 79b78de50629); `opencode-v2.6.6:packages/core/src/session/subagent-job.ts` (ACTIVATION, 79b78de50629); `opencode-v2.6.6:packages/core/src/session/subagent-completion.ts` (CONSUMER, 9e17daf3f8ef); `opencode-v2.6.6:packages/core/src/tool/plugin/subagent.ts` (ENTRYPOINT, b8053e002e6d)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/team/team-child-session-manager.ts` (EFFECT, 67332ab313b5); `clinemm-current:sdk/packages/core/src/session/team/team-session-coordinator.ts` (CONSUMER, 5bd295fd57ab); `clinemm-current:sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts` (ENTRYPOINT, 5fac9d884f0d); `clinemm-current:docs/features/subagents.mdx` (DOC_READ_HEADING_INDEX, 2469b7ef119b)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `agent.subagent.depth` — Subagent depth limits
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADOPT**
+- Operator value: the spawn is refused with a limit-reached message naming the setting, instead of creating an unbounded chain
+- Differing contract dimensions: OpenCode: SubagentDepth.reached walks the parentID chain and treats the configured experimental.subagent_depth (default 2) as a ceiling; the tool/plugin/subagent.ts spawn path refuses with 'Subagent depth limit reached (<limit>)' and codemode-agents.ts refuses agent() at the same boundary; config normalize.ts preserves experimental.subagent_depth through v1 migration; ClineMM: no depth or nesting limit was located in the declared search perimeter; the shipped subagent documentation states a subagent can start subagents of its own without stating a ceiling. This is a source-qualified absence within a declared scope, not an absence inferred from missing names
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/subagent-depth.ts` (POLICY_DECISION, 5112dfdbbf68); `opencode-v2.6.6:packages/core/src/tool/plugin/subagent.ts` (EFFECT, b8053e002e6d); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (CONFIG_DEFAULT, 59391d856374)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/team/team-child-session-manager.ts` (NEGATIVE_SEARCH, 67332ab313b5)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `agent.parallel.sessions` — Multiple concurrent sessions
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: each session keeps its own identity, active state and results; concurrent work does not merge result streams
+- Common contract dimensions: multiple independent sessions can be active at once with per-session ownership; each session has its own identity and result stream
+- Differing contract dimensions: OpenCode: Session is the multi-session authority - list/create/fork per location, and SessionRunCoordinator keys ownership per session so one key's active/draining state is independent; a session carries its own location/project and parentID, and children are tracked as a subtree; ClineMM: the host tracks ActiveSession records in the runtime host (including pendingPrompts per session) and the team surface models child sessions per parent session; sessions share the workspace, so concurrent sessions editing the same tree is a shared-workspace risk rather than an isolation guarantee; Neither side's source claims a throughput property; no race or lock safety is claimed here
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session.ts` (POLICY_DECISION, acb0f3706e91); `opencode-v2.6.6:packages/core/src/session.ts` (ACTIVATION, acb0f3706e91); `opencode-v2.6.6:packages/core/src/session/run-coordinator.ts` (CONSUMER, f6cc4f028171)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/runtime/host/runtime-host.ts` (POLICY_DECISION, a58ccbf4edf9); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (EFFECT, 6e384ec40c06); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
 ## `context.compaction.objective` — Objective/next-move preservation in compaction
 
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
@@ -29,6 +64,150 @@ witnesses for consequential claims are CHP-03 work.
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (ACTIVATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/edit.ts` (CONSUMER, 390acaeef506); `opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts` (CONSUMER, 963b691b2d50)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (ACTIVATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts` (CONSUMER, 53f60ff57342); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d); `clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts` (CONSUMER, fe8b9a58dcd7)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `workspace.worktree` — Git worktree management
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: an isolated checkout at a chosen path/branch exists and can be listed and removed; a non-repository or multi-root workspace is refused with an explicit result
+- Common contract dimensions: first-class create/list/remove of git worktrees (not a generic shell capability); branch selection at creation; explicit force/dirty handling on removal
+- Differing contract dimensions: OpenCode: a core Worktree service (list/create/remove/refresh) backed by a WorktreeTable row per worktree, pluggable strategies (worktree/strategies.ts, StrategyID, StrategyUnavailableError) and project association; removal checks the repository for changes and only deletes a dirty folder on force; an Event is published on change; ClineMM: worktree management is an editor-host surface - core controller handlers createWorktree/deleteWorktree/listWorktrees over git-worktree utils and protobuf CreateWorktreeRequest/WorktreeResult; create reports telemetry, delete can also delete the branch, and listWorktrees refuses a multi-root workspace and is not session-associated; the command guard blocks git worktree add from the model shell path
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/worktree.ts` (EFFECT, 6c5813844785); `opencode-v2.6.6:packages/core/src/worktree.ts` (ACTIVATION, 6c5813844785); `opencode-v2.6.6:packages/core/src/worktree/strategies.ts` (POLICY_DECISION, ce686e882c2b)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/core/controller/worktree/createWorktree.ts` (ENTRYPOINT, f4be9116495c); `clinemm-current:apps/vscode/src/core/controller/worktree/deleteWorktree.ts` (ENTRYPOINT, 5679926b78c9); `clinemm-current:apps/vscode/src/core/controller/worktree/listWorktrees.ts` (ENTRYPOINT, 132c9b139b22); `clinemm-current:apps/vscode/src/utils/git-worktree.ts` (EFFECT, 248a2251dc20)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `workspace.snapshot` — Filesystem snapshots / undo and redo
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: file contents are returned to the captured tree; a capture failure yields no snapshot rather than a false one, and a restore that would discard unrelated commits is refused
+- Common contract dimensions: a git-backed filesystem capture at a boundary, restorable later; capture is explicit about the failure mode (no snapshot rather than a wrong snapshot); a restore is scoped to the boundary it was captured for
+- Differing contract dimensions: OpenCode: Snapshot is a location-scoped service over a private git snapshot repository inside the project git dir - capture/files/diff/restore with a tagged Error{operation: capture|files|diff|restore}; capture logs a warning and returns undefined rather than failing the run; Snapshot is gated on location.vcs?.type === git and state.enabled; ClineMM: checkpoint restore is a worktree transaction - beginWorktreeRestoreTransaction captures the current worktree under a private ref refs/cline/restore-transactions/<uuid> with commit/rollback, and applyCheckpointToWorktree counts commits between the current HEAD and the restore base and REFUSES when the current branch has moved ahead (Restore the chat only, or move the branch back ... before restoring the workspace), also handling untracked files via a subtree merge/stash-apply path
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/snapshot.ts` (EFFECT, 93af4cefe9ca); `opencode-v2.6.6:packages/core/src/snapshot.ts` (ACTIVATION, 93af4cefe9ca); `opencode-v2.6.6:packages/core/src/session/revert.ts` (CONSUMER, 39aaa7933351)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/checkpoint-restore.ts` (EFFECT, 574acd5c1025); `clinemm-current:sdk/packages/core/src/session/session-versioning-service.ts` (CONSUMER, 15f8a9da4d7a); `clinemm-current:apps/cli/src/runtime/interactive/session-runtime.ts` (ENTRYPOINT, a282249a177f)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `workspace.diff` — Session change/diff review
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a list of changed paths plus structured per-file diffs between two captured trees, with the base tree identified
+- Common contract dimensions: changed paths and structured per-file diffs are computed between two identified trees; the comparison is between captured boundaries, not an unconditioned working-tree diff
+- Differing contract dimensions: OpenCode: Session.diff is session-keyed (sessionID plus boundary) and Snapshot.diff produces FileDiff.Info[] with a caller-controlled unified-diff context; the base tree is an explicit snapshot ID (from/to), and Snapshot.files lists changed project-relative paths; ClineMM: diff is checkpoint-keyed (checkpoint-diff.ts over checkpoint metadata) and is requested per checkpoint run rather than per explicit snapshot pair; sdk-checkpoints.ts only selects which user message a checkpoint run corresponds to (isCheckpointRunUserMessage / getCheckpointRunCountForMessage / findVisibleCheckpointUserMessageByRun)
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/diff.ts` (EFFECT, 7945023f7cbb); `opencode-v2.6.6:packages/core/src/snapshot.ts` (CONSUMER, 93af4cefe9ca); `opencode-v2.6.6:packages/core/src/session.ts` (ENTRYPOINT, acb0f3706e91)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/checkpoint-diff.ts` (EFFECT, 9c2d77ab6b61); `clinemm-current:apps/vscode/src/sdk/sdk-checkpoints.ts` (EFFECT, e5dd9b6d0539); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.persistence` — Persistent sessions
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the session, its messages and its lifecycle state can be listed and loaded again in a new process
+- Common contract dimensions: a durable session record exists in a process-independent store (not only a runtime object); messages are stored entities with session-scoped identity and ordering; a readback path can list sessions and load one session's messages after restart
+- Differing contract dimensions: OpenCode: one SQLite (drizzle) SessionStore is the transcript authority (SessionTable / SessionMessageTable plus SessionHistory decoders) and also carries the durable execution claim - claim/release/listSuspended/countResume - so a turn that never completed is identifiable after boot; ClineMM: the transcript object (ConversationStore) is an in-memory per-session structure with resetForRun/clearHistory/restore; durable persistence is a separate seam - UnifiedSessionPersistenceService plus LocalSessionPersistenceAdapter over SqliteSessionStore (status, provider, model, cwd, workspace_root, parent_session_id, conversation_id, is_subagent, metadata_json, transcript_path, messages_path) with a status_lock optimistic update; OpenCode exposes a durable abandoned-subtree sweep (abandonSubtrees) as part of the store; ClineMM session rows carry an interruptible status_lock rather than subtree abandonment
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/store.ts` (STATE_PERSISTENCE, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/session/store.ts` (ACTIVATION, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/session/sql.ts` (STATE_PERSISTENCE, 0f9a86ade2c8); `opencode-v2.6.6:packages/core/src/session.ts` (CONSUMER, acb0f3706e91)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/services/persistence-service.ts` (STATE_PERSISTENCE, a94f33a45530); `clinemm-current:sdk/packages/core/src/session/services/session-service.ts` (ENTRYPOINT, d82b58e028d5); `clinemm-current:sdk/packages/core/src/services/storage/sqlite-session-store.ts` (STATE_PERSISTENCE, 3cc7496a6f49); `clinemm-current:sdk/packages/core/src/session/stores/conversation-store.ts` (STATE_PERSISTENCE, 7e38ece7fd8a); `clinemm-current:sdk/packages/core/src/session/services/file-session-service.ts` (CONSUMER, 6928965f1afc)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.admission` — Run and prompt admission
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the input is promoted into visible messages on a step boundary, parked behind a control item, or refused by an explicit conflict
+- Common contract dimensions: two delivery classes exist: park for later (queue) and interleave (steer); admission is ordered and the queue is drained on a boundary, not immediately; an illegal promotion is refused with an explicit conflict rather than silently reordered
+- Differing contract dimensions: OpenCode: admission is a durable database backlog - SessionInbox writes SessionInboxTable rows with an enqueued_seq and rings a doorbell atomically with admission; promote() has explicit scopes (Promotable input|steer, Reach control) and steered compaction takes priority over pending prompts without crossing a move; LifecycleConflict is raised for an illegal type; coalescing exists for compaction requests; ClineMM: the pending-prompt queue is runtime state (PendingPromptService.pendingPrompts: PendingPromptEntry[]) held by the pending-prompts controller in the runtime host, with delivery queue|steer, coalescing of terminal wakes under COALESCED_TERMINAL_WAKE_MAX_BYTES, and a QueueStatus available/count fast path; durable admission is a separate qualified capability (cm.admission.durable), so this row must not be read as implying durability of the in-memory queue
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/inbox.ts` (POLICY_DECISION, aac327795388); `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ACTIVATION, aac327795388); `opencode-v2.6.6:packages/core/src/session/sql.ts` (STATE_PERSISTENCE, 0f9a86ade2c8); `opencode-v2.6.6:packages/core/src/session.ts` (CONSUMER, acb0f3706e91)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts` (EFFECT, 1357fc1bd21a); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (ENTRYPOINT, 6e384ec40c06); `clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (CONSUMER, 28e33be0bfa7)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.lifecycle` — Run coordination and stop handling
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: an interrupted execution resolves as interrupted without re-entering on the same doorbell; a stop cancels pending inbox items, jobs and child sessions and joins them
+- Common contract dimensions: per-key ownership of an active execution with an explicit interrupt path; a doorbell/wake signal consumed exactly once by whichever execution takes it; cancellation propagates beyond the single turn to queued work and children
+- Differing contract dimensions: OpenCode: SessionRunCoordinator exposes active/draining/activeNonStopping/isActive, run/wake/poke, interrupt(key, reason) returning whether an active execution was interrupted and interruption(key) for the reason; an interrupt that lands before the first drain is handled by interruptEpoch; SessionStopTree.stopTree loops cancelling pending inbox, jobs.cancelSession(quiet), sessions.interrupt and wait, then recurses into children until no inbox/active/new child remains, marking children stopping first so a late settlement does not report to a parent; ClineMM: the VS Code host owns the session lifecycle (sdk-session-lifecycle.ts) with toolPolicies built at session start; completion authority is a separate qualified capability (cm.completion.elm) and continuation cardinality another (cm.continuation.cardinality) - this row is the run start/stop surface only and does not re-qualify either
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/run-coordinator.ts` (POLICY_DECISION, f6cc4f028171); `opencode-v2.6.6:packages/core/src/session/stop-tree.ts` (EFFECT, 5ec5f76fb6dc); `opencode-v2.6.6:packages/core/src/session/execution.ts` (CONSUMER, c01fcfb2ae69); `opencode-v2.6.6:packages/core/src/session.ts` (ENTRYPOINT, acb0f3706e91)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (EFFECT, 28e33be0bfa7); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (CONSUMER, 6e384ec40c06)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.recovery` — Session recovery contract
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a previously in-flight turn is identifiable as never-completed, unfinished children/jobs are either resumed or abandoned explicitly, and an uncertain external effect is not reported as success
+- Common contract dimensions: recovery is driven from persisted state, not from memory of the dead process; in-flight work that never completed is distinguishable from completed work; recovery distinguishes resume/reconcile from abandonment
+- Differing contract dimensions: OpenCode: the durable claim in SessionStore is the write-ahead intent (claim on start, release on terminal commit); listSuspended returns sessions holding a claim; countResume counts resumes of an orphaned claim; abandonSubtrees abandons sessions nobody will drain again with their whole subtree and deletes still-running Job rows so no Job resume revives them; job/recovery.ts defines the Recovery/OutstandingItem union (shell, image, video, codemode, subagent with parentSessionID and afterSeq report cursor) that restart rehydrates; ClineMM: recovery is split - durable-job-lifecycle-store holds lifecycle accounting and terminal-result reconciliation with an OPTIONAL persist/restore pair (recovery is supported exactly as far as the host persists it, and no more), an idempotent settlement on job identity, and an explicit distinction between settlement and delivery; agent-runtime.ts owns the session-side recovery path; the durable store record is NOT itself a reconciled outcome (see cm.admission.durable claim boundary)
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/store.ts` (STATE_PERSISTENCE, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/session/store.ts` (ACTIVATION, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (STATE_PERSISTENCE, 973d75bb0246); `opencode-v2.6.6:packages/core/src/session/execution/restart.ts` (EFFECT, 82d5ba5ce8a3)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:sdk/packages/agents/src/agent-runtime.ts` (EFFECT, 634872152c58); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.background` — Asynchronous jobs and background results
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the job has an owner and a lifetime independent of the step, the parent can see outstanding background work, and stopping the owner stops the work
+- Common contract dimensions: asynchronous work has an owner, a job identity and a lifetime beyond the spawning step; outstanding background work is observable for a session; background work can be cancelled, including recursively through descendants
+- Differing contract dimensions: OpenCode: Job is the generic background unit and job/recovery.ts enumerates the actual asynchronous types - shell (persistent), image, video, codemode, and subagent (with parentSessionID/childSessionID/afterSeq); SessionBackground.outstanding lists jobs still running for a session or any of its descendants (a child's background shell counts even after the child reported), pendingInbox reports queued input, and BlockingItem models job|inbox|active as what blocks a session; jobs.cancelSession(id, {quiet:true}) is used on teardown so a notifier sends nothing; ClineMM: the async surface is host-owned - command-job-manager.ts owns command jobs (CommandJobState) and durable-job-lifecycle-store.ts the durable lifecycle/terminal reconciliation, with an optional persist/restore pair; background-notify-coordinator.ts consumes terminal events. The ClineMM background surface is qualified here as the command-job lifecycle; a model-run or subagent session is NOT claimed equivalent to a shell job
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/job.ts` (STATE_PERSISTENCE, a53f89edfb60); `opencode-v2.6.6:packages/core/src/job.ts` (ACTIVATION, a53f89edfb60); `opencode-v2.6.6:packages/core/src/session/background.ts` (CONSUMER, 06aeaba6e163); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (POLICY_DECISION, 973d75bb0246)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/command-job-manager.ts` (EFFECT, cfb3d6fb9164); `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.background.result` — Background result delivery
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the owner receives the terminal result exactly once per terminal fact, a duplicate terminal notification does not create a second obligation, and a settled-but-undelivered result remains owed
+- Common contract dimensions: a terminal result is correlated to the owning job/session; settlement of the outcome and delivery of the notice are distinguishable; a duplicate terminal notification must not manufacture a second result
+- Differing contract dimensions: OpenCode: delivery rides the same inbox/doorbell machinery as admission - background-result.ts is only a 197-byte render helper producing a <background-result ...> block, while the actual delivery is done by restart.ts (deliverSubagentSafe / jobs.completeBackground with background.notificationID) and by SessionInbox rows plus doorbell for the owner to drain; the result is an inbox item, not a separate authority; ClineMM: delivery is a host coordinator with an explicit authority seam - background-notify-coordinator.ts consumes terminal events and durable-job-lifecycle-store.ts states that a fact can be SETTLED but NOT YET DELIVERED and that delivery is independent of settlement, with idempotent settlement on the job identity and an OLDEST-unsettled reclaim rule; the Elm decision for this seam is separately reviewed as cm.background.elm
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/background-result.ts` (EFFECT, e86b9d93cb4c); `opencode-v2.6.6:packages/core/src/session/execution/restart.ts` (CONSUMER, 82d5ba5ce8a3); `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ENTRYPOINT, aac327795388); `opencode-v2.6.6:packages/core/src/session/subagent-completion.ts` (EFFECT, 9e17daf3f8ef)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (EFFECT, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.history` — History/fork/transfer
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a new session lineage is created from a prefix, or the existing session is truncated to a chosen boundary, and the operator can find the session again
+- Common contract dimensions: session history can be listed, searched and loaded; forking creates an independent session identity with lineage back to the source; rewind targets a message/user-run boundary rather than an arbitrary offset
+- Differing contract dimensions: OpenCode: Session.fork is a first-class session operation (session.ts fork plus a session.fork hook and a fork affinity key that reuses the parent provider cache routing) that copies messages/blobs into the child; SessionRevert has stage/clear/commit and can restore filesystem snapshots in the same operation via the files flag (plan() collects snapshot.start per assistant message above the boundary); SessionTransfer provides export/import with ImportConflictError/MessageConflictError; SessionMove relocates a session directory; archive/unarchive exist; ClineMM: fork is carried as lineage metadata (createForkSessionMetadata: forkedFromSessionId, forkedAt, source, optional beforeRunCount; it deliberately strips handoff/cloudHandoff fields) rather than a core session operation; rewind is a checkpoint restore (SessionVersioningService.restoreCheckpoint -> createCheckpointRestorePlan + trimMessagesToCheckpoint + applyCheckpointToWorktree); history search is a dedicated module (session-history-search.ts) and origin is recorded as sessionHistoryOrigin metadata; no export/import session transfer and no session directory move were located on this seam
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session.ts` (ENTRYPOINT, acb0f3706e91); `opencode-v2.6.6:packages/core/src/session/history.ts` (CONSUMER, d466fefad81a); `opencode-v2.6.6:packages/core/src/session/revert.ts` (EFFECT, 39aaa7933351); `opencode-v2.6.6:packages/core/src/session/transfer.ts` (EFFECT, ddd132b1246e); `opencode-v2.6.6:packages/core/src/session/move.ts` (EFFECT, f0771c3abc18)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/session-versioning-service.ts` (EFFECT, 15f8a9da4d7a); `clinemm-current:sdk/packages/core/src/session/checkpoint-restore.ts` (EFFECT, 574acd5c1025); `clinemm-current:sdk/packages/core/src/session/fork-metadata.ts` (EFFECT, f72c0145e15b); `clinemm-current:sdk/packages/core/src/session/search/session-history-search.ts` (EFFECT, a2096a8491b1); `clinemm-current:sdk/packages/core/src/hub/server/handlers/session-handlers.ts` (ENTRYPOINT, 2a59f9919997); `clinemm-current:apps/cli/src/runtime/interactive/session-runtime.ts` (CONSUMER, a282249a177f)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.automation` — Scheduled/workflow automation
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a schedule exists with a next-due time and lifecycle, fires once per due time, and records its last outcome; a paused schedule does not fire
+- Common contract dimensions: a persisted schedule definition with pause/resume and removal; a scheduler dispatches due runs and records an outcome; the schedule lifecycle is separate from the runs it produces
+- Differing contract dimensions: OpenCode: Automation is a full core service - create/update/list/get/pause/resume/runNow/remove/enabled/tick/run over cron and event triggers; a SQLite lease elects one scheduler per database and limits how many scheduled runs one process works on at once; a run cut short by a trigger edit is recorded as skipped; runNow runs an active timer automation once leaving the schedule unchanged and event watches cannot run now; DisabledError/InvalidError/NotFoundError are explicit; ClineMM: the operator surface is a CLI schedule command (Create and manage scheduled runs) built by createScheduleCommand/registerScheduleCommands with an HTTP client (schedule/client.ts), delivery-input parsing and import/export helpers (schedule/import-export.ts, model-selection.ts); dispatch semantics are delegated to that client/server path rather than implemented as a core service in this repository, so the local persistence and lease semantics are not established here
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/automation.ts` (EFFECT, fe67a4106ef3); `opencode-v2.6.6:packages/core/src/automation.ts` (ACTIVATION, fe67a4106ef3)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/cli/src/commands/schedule.ts` (ENTRYPOINT, 643fb7b533eb); `clinemm-current:apps/cli/src/commands/schedule/handlers.ts` (EFFECT, b500d02748ed); `clinemm-current:apps/cli/src/main.ts` (ACTIVATION, c69719d29dcc)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `session.remote` — Remote server access
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a remote client can reach the configured server/remote environment, or the request is refused with an explicit status when a policy denies it
+- Common contract dimensions: a documented configuration surface for reaching a harness from another machine; an explicit access decision exists at the transport boundary
+- Differing contract dimensions: OpenCode: packages/server exposes an HTTP server with ServerAuth and a remote-access middleware; the middleware refuses a request whose peer is not loopback (or a paired device) when managed policy experimental.server.pair has effect deny, returning 403 ForbiddenError and not starting the tunnel; tunnel traffic arrives over loopback and is stopped by its paired session instead; ClineMM: sdk/packages/core/src/remote is an SSH-based remote-ENVIRONMENT service - RemoteEnvironmentService stores named profiles in <cline data>/settings/remote-environments.json, runs a remote helper under .cline/remote, tracks connection state disconnected/connecting/connected, and exposes remoteCommand/remoteTunnel with an sshPath (CLINE_SSH_PATH) and connect timeout; that is a remote-execution environment, not the same contract as a local HTTP server with a paired-device access policy; The two are only partially comparable: OpenCode's contract is inbound HTTP session access control, ClineMM's is outbound SSH environment provisioning. No live network probing and no security-effectiveness claim is made
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/server/src/remote-access.ts` (POLICY_DECISION, af685fe55ff0); `opencode-v2.6.6:packages/server/src/remote-access.ts` (ACTIVATION, af685fe55ff0)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/remote/remote-environments.ts` (EFFECT, a632a03c10b0); `clinemm-current:sdk/packages/core/src/remote/remote-environments.ts` (ENTRYPOINT, a632a03c10b0)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.permissions` — Allow/ask/deny tool permissions
@@ -99,6 +278,17 @@ witnesses for consequential claims are CHP-03 work.
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ACTIVATION, aac327795388); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (STATE_PERSISTENCE, 973d75bb0246); `opencode-v2.6.6:packages/core/src/job.ts` (STATE_PERSISTENCE, a53f89edfb60); `opencode-v2.6.6:packages/core/src/session/background.ts` (CONSUMER, 06aeaba6e163)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/elm/background-notify-authority/src/Policy.elm` (POLICY_DECISION, c0f50d0a1deb); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ACTIVATION, 2ad389887040)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `cm.background.elm` — Elm-backed background notification consumption
+
+- Comparison: **CLINEMM_ONLY** · Intent: **KEEP**
+- Operator value: a typed ConsumeDecision (or a fail-closed no-decision audit classification) is returned; a decode error, an offline kernel, a timeout or a response mismatch leaves the authority unarmed rather than defaulting to notify
+- Differing contract dimensions: ClineMM: background-notify-authority-elm.ts is an explicit TypeScript adapter for an Elm kernel (apps/vscode/elm/background-notify-authority) that maps CommandJobState to the Elm terminal-state vocabulary, builds a Facts record 1:1 with the Elm Domain.elm, and returns a typed decision or one of the fail-closed audit classifications (decode_error, kernel_offline, no_decision, response_timeout, response_mismatch); the ELM vocabulary deliberately excludes 'never started' from a terminal state; OpenCode: no Elm (or equivalent separate pure decision kernel) exists anywhere in the pinned tree - git grep -lniE '\belm\b' packages and git grep -lniE '\.elm\b|Dependency\.elm|Platform\.worker' packages apps return no matches; delivery is done by the ordinary inbox/doorbell path plus jobs.completeBackground with a notificationID, and background-result.ts is only a render helper
+- OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/background-result.ts` (NEGATIVE_SEARCH, e86b9d93cb4c)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/background-notify-authority-elm.ts` (POLICY_DECISION, 6df6e35ff084); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.continuation.cardinality` — Continuation-cardinality authority

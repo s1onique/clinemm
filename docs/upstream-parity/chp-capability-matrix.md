@@ -37,9 +37,9 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `provider.warming` | Model | Model cache warming | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
 | `agent.custom` | Agent | Custom agents | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.plan` | Agent | Plan/build modes | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.subagent` | Agent | Subagent lifecycle | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `agent.subagent.depth` | Agent | Subagent depth limits | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
-| `agent.parallel.sessions` | Agent | Multiple concurrent sessions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `agent.subagent` | Agent | Subagent lifecycle | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `agent.subagent.depth` | Agent | Subagent depth limits | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
+| `agent.parallel.sessions` | Agent | Multiple concurrent sessions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `agent.skills` | Extensibility | Skill discovery and loading | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.instructions` | Context | Instruction discovery and precedence | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.commands` | Extensibility | Custom commands and arguments | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
@@ -68,18 +68,18 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `tool.question` | Tools | User questions | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `tool.codemode` | Tools | Code-mode execution/catalog | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
 | `tool.formatters` | Tools | Automatic file formatting | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
-| `workspace.worktree` | Workspace | Git worktree management | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `workspace.snapshot` | Workspace | Filesystem snapshots / undo and redo | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `workspace.diff` | Workspace | Session change/diff review | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.persistence` | Lifecycle | Persistent sessions | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.admission` | Lifecycle | Run and prompt admission | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.lifecycle` | Lifecycle | Run coordination and stop handling | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.recovery` | Lifecycle | Session recovery contract | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.background` | Lifecycle | Asynchronous jobs and background results | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.background.result` | Lifecycle | Background result delivery | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.history` | Lifecycle | History/fork/transfer | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.automation` | Lifecycle | Scheduled/workflow automation | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `session.remote` | Lifecycle | Remote server access | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `workspace.worktree` | Workspace | Git worktree management | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `workspace.snapshot` | Workspace | Filesystem snapshots / undo and redo | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `workspace.diff` | Workspace | Session change/diff review | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.persistence` | Lifecycle | Persistent sessions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.admission` | Lifecycle | Run and prompt admission | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.lifecycle` | Lifecycle | Run coordination and stop handling | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.recovery` | Lifecycle | Session recovery contract | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.background` | Lifecycle | Asynchronous jobs and background results | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.background.result` | Lifecycle | Background result delivery | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.history` | Lifecycle | History/fork/transfer | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.automation` | Lifecycle | Scheduled/workflow automation | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `session.remote` | Lifecycle | Remote server access | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `policy.permissions` | Authority | Allow/ask/deny tool permissions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `policy.managed` | Authority | Centrally managed configuration/policy | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `policy.provider` | Authority | Provider allow/deny policies | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
@@ -101,7 +101,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `cm.verification.formal` | Verification | Dafny models and executable correspondence/adversarial packaging gate | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.approval.revision` | Authority | Revision-bound tool approval identity | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.admission.durable` | Lifecycle | Durable job lifecycle persistence boundary | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
-| `cm.background.elm` | Authority | Elm-backed background notification consumption | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.background.elm` | Authority | Elm-backed background notification consumption | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.continuation.cardinality` | Lifecycle | Continuation-cardinality authority | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.sandbox` | Authority | Host sandbox selection and macOS Seatbelt boundary | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `cm.capture.provider` | Observability | Provider-request capture and summary export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
@@ -252,24 +252,24 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `agent.subagent`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/agents.mdx (blob 538cbdb3b7b7, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/subagent-job.ts (blob 79b78de50629, STRUCTURAL)
-- ClineMM: clinemm:docs/features/subagents.mdx (blob 2469b7ef119b, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/subagent-job.ts (blob 79b78de50629, EFFECT); opencode-v2.6.6:packages/core/src/session/subagent-job.ts (blob 79b78de50629, ACTIVATION); opencode-v2.6.6:packages/core/src/session/subagent-completion.ts (blob 9e17daf3f8ef, CONSUMER); opencode-v2.6.6:packages/core/src/tool/plugin/subagent.ts (blob b8053e002e6d, ENTRYPOINT)
+- ClineMM: clinemm-current:sdk/packages/core/src/session/team/team-child-session-manager.ts (blob 67332ab313b5, EFFECT); clinemm-current:sdk/packages/core/src/session/team/team-session-coordinator.ts (blob 5bd295fd57ab, CONSUMER); clinemm-current:sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts (blob 5fac9d884f0d, ENTRYPOINT); clinemm-current:docs/features/subagents.mdx (blob 2469b7ef119b, DOC_READ_HEADING_INDEX)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_SUBAGENT_LIFECYCLE_AND_HOST_SURFACE
 
 ### `agent.subagent.depth`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/config.mdx (blob c78936d37df8, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/subagent-depth.ts (blob 5112dfdbbf68, STRUCTURAL)
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/subagent-depth.ts (blob 5112dfdbbf68, POLICY_DECISION); opencode-v2.6.6:packages/core/src/tool/plugin/subagent.ts (blob b8053e002e6d, EFFECT); opencode-v2.6.6:packages/core/src/config/normalize.ts (blob 59391d856374, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/core/src/session/team/team-child-session-manager.ts (blob 67332ab313b5, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_OPENCODE_DEPTH_LIMIT_CLINEMM_ABSENT_DECLARED_SCOPE
 
 ### `agent.parallel.sessions`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/session.ts (blob c35e29997b34, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/session/team (tree 5920e884db87, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, POLICY_DECISION); opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, ACTIVATION); opencode-v2.6.6:packages/core/src/session/run-coordinator.ts (blob f6cc4f028171, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/runtime/host/runtime-host.ts (blob a58ccbf4edf9, POLICY_DECISION); clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts (blob 6e384ec40c06, EFFECT); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_CONCURRENT_SESSIONS_NOT_THROUGHPUT
 
 ### `agent.skills`
 
@@ -469,87 +469,87 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `workspace.worktree`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/tools.mdx (blob ac7ff8be09be, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/worktree.ts (blob 6c5813844785, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/tools (tree 5e2a09ba3e3c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/worktree.ts (blob 6c5813844785, EFFECT); opencode-v2.6.6:packages/core/src/worktree.ts (blob 6c5813844785, ACTIVATION); opencode-v2.6.6:packages/core/src/worktree/strategies.ts (blob ce686e882c2b, POLICY_DECISION)
+- ClineMM: clinemm-current:apps/vscode/src/core/controller/worktree/createWorktree.ts (blob f4be9116495c, ENTRYPOINT); clinemm-current:apps/vscode/src/core/controller/worktree/deleteWorktree.ts (blob 5679926b78c9, ENTRYPOINT); clinemm-current:apps/vscode/src/core/controller/worktree/listWorktrees.ts (blob 132c9b139b22, ENTRYPOINT); clinemm-current:apps/vscode/src/utils/git-worktree.ts (blob 248a2251dc20, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_FIRST_CLASS_WORKTREE_BOTH_DIFFERING_OWNERSHIP
 
 ### `workspace.snapshot`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/snapshots.mdx (blob e8f67bbf2b7f, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/snapshot.ts (blob 93af4cefe9ca, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/sdk-checkpoints.ts (blob e5dd9b6d0539, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/snapshot.ts (blob 93af4cefe9ca, EFFECT); opencode-v2.6.6:packages/core/src/snapshot.ts (blob 93af4cefe9ca, ACTIVATION); opencode-v2.6.6:packages/core/src/session/revert.ts (blob 39aaa7933351, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/session/checkpoint-restore.ts (blob 574acd5c1025, EFFECT); clinemm-current:sdk/packages/core/src/session/session-versioning-service.ts (blob 15f8a9da4d7a, CONSUMER); clinemm-current:apps/cli/src/runtime/interactive/session-runtime.ts (blob a282249a177f, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_GIT_TREE_SNAPSHOT_VS_CHECKPOINT_TRANSACTION
 
 ### `workspace.diff`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/snapshots.mdx (blob e8f67bbf2b7f, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/session/diff.ts (blob 7945023f7cbb, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/session/checkpoint-diff.ts (blob 9c2d77ab6b61, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/diff.ts (blob 7945023f7cbb, EFFECT); opencode-v2.6.6:packages/core/src/snapshot.ts (blob 93af4cefe9ca, CONSUMER); opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, ENTRYPOINT)
+- ClineMM: clinemm-current:sdk/packages/core/src/session/checkpoint-diff.ts (blob 9c2d77ab6b61, EFFECT); clinemm-current:apps/vscode/src/sdk/sdk-checkpoints.ts (blob e5dd9b6d0539, EFFECT); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_SESSION_ASSOCIATED_DIFF_SURFACE
 
 ### `session.persistence`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/store.ts (blob 7d4984dc842e, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/session/stores (tree 70b52fe20876, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/store.ts (blob 7d4984dc842e, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session/store.ts (blob 7d4984dc842e, ACTIVATION); opencode-v2.6.6:packages/core/src/session/sql.ts (blob 0f9a86ade2c8, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/session/services/persistence-service.ts (blob a94f33a45530, STATE_PERSISTENCE); clinemm-current:sdk/packages/core/src/session/services/session-service.ts (blob d82b58e028d5, ENTRYPOINT); clinemm-current:sdk/packages/core/src/services/storage/sqlite-session-store.ts (blob 3cc7496a6f49, STATE_PERSISTENCE); clinemm-current:sdk/packages/core/src/session/stores/conversation-store.ts (blob 7e38ece7fd8a, STATE_PERSISTENCE); clinemm-current:sdk/packages/core/src/session/services/file-session-service.ts (blob 6928965f1afc, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_DURABLE_STORE_BOTH_SIDES_DIFFERING_TRANSCRIPT_SEAM
 
 ### `session.admission`
 
-- OpenCode: opencode-v2.6.6:specs/v2/session.md (blob 631f1e49f14e, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/runtime/turn-queue (tree 2ca87371819e, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/inbox.ts (blob aac327795388, POLICY_DECISION); opencode-v2.6.6:packages/core/src/session/inbox.ts (blob aac327795388, ACTIVATION); opencode-v2.6.6:packages/core/src/session/sql.ts (blob 0f9a86ade2c8, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, CONSUMER)
+- ClineMM: clinemm-current:sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts (blob 1357fc1bd21a, EFFECT); clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts (blob 6e384ec40c06, ENTRYPOINT); clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts (blob 28e33be0bfa7, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_ADMISSION_QUEUE_VS_DURABLE_BACKLOG
 
 ### `session.lifecycle`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/run-coordinator.ts (blob f6cc4f028171, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/sdk-session-lifecycle.ts (blob 28e33be0bfa7, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/run-coordinator.ts (blob f6cc4f028171, POLICY_DECISION); opencode-v2.6.6:packages/core/src/session/stop-tree.ts (blob 5ec5f76fb6dc, EFFECT); opencode-v2.6.6:packages/core/src/session/execution.ts (blob c01fcfb2ae69, CONSUMER); opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, ENTRYPOINT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts (blob 28e33be0bfa7, EFFECT); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT); clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts (blob 6e384ec40c06, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_RUN_COORDINATION_AND_RECURSIVE_STOP
 
 ### `session.recovery`
 
-- OpenCode: opencode-v2.6.6:specs/v2/session.md (blob 631f1e49f14e, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/store.ts (blob 7d4984dc842e, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session/store.ts (blob 7d4984dc842e, ACTIVATION); opencode-v2.6.6:packages/core/src/job/recovery.ts (blob 973d75bb0246, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/session/execution/restart.ts (blob 82d5ba5ce8a3, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STATE_PERSISTENCE); clinemm-current:sdk/packages/agents/src/agent-runtime.ts (blob 634872152c58, EFFECT); clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, CONSUMER); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_RESTART_RECOVERY_DURABLE_INTENT_VS_RESULT
 
 ### `session.background`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/background.ts (blob 06aeaba6e163, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/command-job-manager.ts (blob cfb3d6fb9164, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/job.ts (blob a53f89edfb60, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/job.ts (blob a53f89edfb60, ACTIVATION); opencode-v2.6.6:packages/core/src/session/background.ts (blob 06aeaba6e163, CONSUMER); opencode-v2.6.6:packages/core/src/job/recovery.ts (blob 973d75bb0246, POLICY_DECISION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/command-job-manager.ts (blob cfb3d6fb9164, EFFECT); clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STATE_PERSISTENCE); clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, CONSUMER); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_ASYNC_WORK_TYPES_AND_LIFETIME
 
 ### `session.background.result`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/background-result.ts (blob e86b9d93cb4c, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/background-result.ts (blob e86b9d93cb4c, EFFECT); opencode-v2.6.6:packages/core/src/session/execution/restart.ts (blob 82d5ba5ce8a3, CONSUMER); opencode-v2.6.6:packages/core/src/session/inbox.ts (blob aac327795388, ENTRYPOINT); opencode-v2.6.6:packages/core/src/session/subagent-completion.ts (blob 9e17daf3f8ef, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, EFFECT); clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STATE_PERSISTENCE); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_RESULT_DELIVERY_VS_SETTLEMENT_AUTHORITY
 
 ### `session.history`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/session/history.ts (blob d466fefad81a, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/session/session-versioning-service.ts (blob 15f8a9da4d7a, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session.ts (blob acb0f3706e91, ENTRYPOINT); opencode-v2.6.6:packages/core/src/session/history.ts (blob d466fefad81a, CONSUMER); opencode-v2.6.6:packages/core/src/session/revert.ts (blob 39aaa7933351, EFFECT); opencode-v2.6.6:packages/core/src/session/transfer.ts (blob ddd132b1246e, EFFECT); opencode-v2.6.6:packages/core/src/session/move.ts (blob f0771c3abc18, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/core/src/session/session-versioning-service.ts (blob 15f8a9da4d7a, EFFECT); clinemm-current:sdk/packages/core/src/session/checkpoint-restore.ts (blob 574acd5c1025, EFFECT); clinemm-current:sdk/packages/core/src/session/fork-metadata.ts (blob f72c0145e15b, EFFECT); clinemm-current:sdk/packages/core/src/session/search/session-history-search.ts (blob a2096a8491b1, EFFECT); clinemm-current:sdk/packages/core/src/hub/server/handlers/session-handlers.ts (blob 2a59f9919997, ENTRYPOINT); clinemm-current:apps/cli/src/runtime/interactive/session-runtime.ts (blob a282249a177f, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_FORK_REWIND_TRANSFER_SURFACE_ADJUDICATED
 
 ### `session.automation`
 
-- OpenCode: opencode-v2.6.6:packages/core/src/automation.ts (blob fe67a4106ef3, STRUCTURAL)
-- ClineMM: clinemm:apps/cli/src/commands/schedule.ts (blob 643fb7b533eb, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/automation.ts (blob fe67a4106ef3, EFFECT); opencode-v2.6.6:packages/core/src/automation.ts (blob fe67a4106ef3, ACTIVATION)
+- ClineMM: clinemm-current:apps/cli/src/commands/schedule.ts (blob 643fb7b533eb, ENTRYPOINT); clinemm-current:apps/cli/src/commands/schedule/handlers.ts (blob b500d02748ed, EFFECT); clinemm-current:apps/cli/src/main.ts (blob c69719d29dcc, ACTIVATION)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_SCHEDULED_RUNS_IMPLEMENTATION_DEPTH_DELEGATED
 
 ### `session.remote`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/network.mdx (blob 73c576459243, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/server/src/remote-access.ts (blob af685fe55ff0, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/remote (tree e0e550056ab1, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/server/src/remote-access.ts (blob af685fe55ff0, POLICY_DECISION); opencode-v2.6.6:packages/server/src/remote-access.ts (blob af685fe55ff0, ACTIVATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/remote/remote-environments.ts (blob a632a03c10b0, EFFECT); clinemm-current:sdk/packages/core/src/remote/remote-environments.ts (blob a632a03c10b0, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_REMOTE_ACCESS_SERVER_POLICY_VS_SSH_ENVIRONMENTS
 
 ### `policy.permissions`
 
@@ -700,10 +700,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `cm.background.elm`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:apps/vscode/src/sdk/background-notify-authority-elm.ts (blob 6df6e35ff084, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/session/background-result.ts (blob e86b9d93cb4c, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/background-notify-authority-elm.ts (blob 6df6e35ff084, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, CONSUMER); clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts (blob 9643b75dc12f, STATE_PERSISTENCE); clinemm-current:apps/vscode/src/sdk/SdkController.ts (blob 2ad389887040, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C3_INSPECTED_ELM_NOTIFY_AUTHORITY_ADAPTER_VS_OPENCODE_INBOX
 
 ### `cm.continuation.cardinality`
 

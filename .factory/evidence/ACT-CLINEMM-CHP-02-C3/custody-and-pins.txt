@@ -1,0 +1,37 @@
+ACT-CLINEMM-CHP-02-C3 — W0 custody and comparison pins
+recorded: 2026-12-20
+
+CANONICAL CHECKOUT
+  path: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+  branch: main
+  origin: git@github.com:s1onique/clinemm.git
+  ENTRY_HEAD: 9dfef3cffb115e69ddbec655e5705f6b7ed6c46a
+  ENTRY_TREE: 0af98df1f7c3b38336f32f8c31bbc39fbc36807e
+  tracked+staged state at entry: clean (git status --short empty)
+  active git operation: none (no MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG; AUTO_MERGE file only, benign)
+  protected stash preserved: stash@{0} On main: SEP01-baseline-vscode
+
+PRE-EXISTING EVIDENCE MANIFESTS (verified at their own roots, bytes conserved)
+  CHP-01      : 12/12 OK (manifest paths root-relative to the evidence dir)
+  CHP-02      :  6/6 OK
+  CHP-02-C2   : 11/11 OK
+  CHP-02-C1   : 11/16 OK, 5 FAILED — the 5 are the canonical catalogue/projection files
+                (capabilities.json + the 4 docs/upstream-parity projections) that C2
+                legitimately updated after C1; the 5 C1 evidence files themselves verify OK.
+                Recorded as an expected consequence of the accepted C2 work, not as damage.
+
+COMPARISON PINS (coherent with C2; no pin advance in C3)
+  ClineMM active   clinemm-current : 20a7e05108e92839a271618815cb31de9ea8c14a
+                                     tree 05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9
+                                     (present in canonical checkout; merge-base --is-ancestor of ENTRY_HEAD = YES)
+  ClineMM historical clinemm       : b78983823caa3f4e56b88c8546b12292c261c82c
+                                     tree a6d30518e78cae3373389773d48508249c3bcab6 (present; conserved, not active)
+  OpenCode stable  v2.6.6          : bd15a6c20e7fc1af357e209f5627f184e644c40c
+                                     tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+                                     bare snapshot /private/tmp/chp-opencode-stable (is-bare=true, refs/tags/v2.6.6 -> bd15a6c2)
+  OpenCode dev (observed only, not pinned): 285ae0a4e7d11efa8591fed211fa4183957a5802
+                                     (not present in the bare snapshot; not used as evidence here)
+
+  Legacy predecessor commit identities were never required as an ancestry floor;
+  content and provenance were conserved instead. No pull, rebase, stash pop,
+  worktree pruning, release or install was performed.
