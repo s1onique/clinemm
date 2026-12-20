@@ -21,12 +21,19 @@
  *   -> resolveSessionHostAuthorization -> stripRequiresApproval
  *   -> applySeatbeltAuthorityEnvelope -> evaluateCommandToolApprovalWithPlan
  *
- * MODEL-TO-PRODUCTION CORRESPONDENCE. `modelDecide` is the executable image of
- * the Dafny `Decide` in
- * tools/formal-verification/verification/aa02c2.authority-conservation.dfy.
- * Each case maps a fabricated production fixture to the model's governed facts
- * and asserts the production decision kind equals the model outcome. This is
- * the bounded DECISION correspondence (NOT OS containment, NOT live).
+ * MODEL-TO-PRODUCTION CORRESPONDENCE (CORRECTED SCOPE, ACT-CLINEMM-AA-02-C2-C1).
+ * `modelDecide` below is a HAND-WRITTEN regression helper, NOT a verified or
+ * generated executable oracle, and this file does NOT compare its result with
+ * the production decision. These are hand-authored regression assertions of the
+ * intended outcomes. The EXECUTED model-to-production correspondence — where
+ * the model decision comes from the COMPILED verified Dafny contract
+ * (`dafny translate js --include-runtime` of
+ * tools/formal-verification/verification/aa02c2c1.correspondence-harness.dfy)
+ * — lives in
+ * apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c2-c1.formal-correspondence.test.ts
+ * and is driven by
+ * tools/formal-verification/verification/aa02c2c1.formal-correspondence.ts.
+ * Bounded DECISION seam only (NOT OS containment, NOT live).
  *
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM / SYNTHETIC_REAL. NOT LIVE.
  */
@@ -59,9 +66,11 @@ interface ModelCtx {
 }
 
 /**
- * Executable image of Dafny `Decide` (aa02c2.authority-conservation.dfy).
- * Kept in lock-step with the formal model; the correspondence assertions below
- * bind each production fixture's outcome to this function.
+ * HAND-WRITTEN regression helper mirroring the Dafny `Decide` precedence.
+ * This is NOT a verified/generated oracle and its value is NOT compared with
+ * the production outcome in this file (the direct `expect` assertions below
+ * are independent regression evidence of the intended behavior). Executed
+ * formal correspondence lives in the AA-02-C2-C1 suite.
  */
 function modelDecide(c: ModelCtx): ModelDecision {
 	if (c.denyRule) return "deny"
@@ -248,7 +257,12 @@ describe("ACT-CLINEMM-AA-02-C2 W4 — frozen conservative contract on the real p
 		expect(result.decision.source).toBe("host_hard_deny")
 	})
 
-	it("F6 (task binding): without a valid task ALL override the same in-workspace read is ASK (manual base)", () => {
+	// NOTE (AA-02-C2-C1, finding 2): this case is the ABSENT-DELEGATION control
+	// (valid active task, no applicable task-level delegation -> base manual
+	// policy -> ASK). It is NOT an invalid/stale/mismatched task-identity
+	// witness; that distinct state is exercised in the C2-C1 correspondence
+	// suite through the real SessionAutoApprovalStore binding boundary.
+	it("F6 (absent delegation control): without an applicable task ALL delegation the same in-workspace read is ASK (manual base)", () => {
 		const input = { command: `cat ${insideFile}`, requires_approval: false }
 		const c = productionCompose(input, {
 			settings: DEFAULT_AUTO_APPROVAL_SETTINGS,

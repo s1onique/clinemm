@@ -1,4 +1,8 @@
 // ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01
+// ACT-CLINEMM-AA-02-C2-C1-FORMAL-CORRESPONDENCE-CLOSURE-01:
+//   the model now separates task identity validity from delegation
+//   applicability (F6 bounded to the production authority boundary) and the
+//   frozen subject hash + F1..F7 roster follow that edit.
 //
 // Formal producer receipt for the bounded authority-conservation decision
 // contract (aa02c2.authority-conservation.dfy). Runs the repo-pinned Dafny
@@ -22,7 +26,7 @@ const REPO = join(HERE, "../../..")
 const GATE = "tools/formal-verification/verification/aa02c2.formal-verify.ts"
 const MODEL = join(HERE, "aa02c2.authority-conservation.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
-const EXPECTED_MODEL_SHA256 = "c36406a317d8f9254863daaece2028cfe4f777ee4c41bf54288d40ed1874475f"
+const EXPECTED_MODEL_SHA256 = "b0ce034b9f5dcb1ede412656b80bef68f6f572e0c82ca557e6e99a179099f859"
 
 /** The REQUIRED F1..F7 + discriminator lemma roster. */
 const REQUIRED_LEMMAS: ReadonlyArray<string> = [
@@ -33,7 +37,11 @@ const REQUIRED_LEMMAS: ReadonlyArray<string> = [
 	"F3_UnknownAuthoritySafety",
 	"F4_ValidGrantPreserved",
 	"F5_AdmissionSafety",
-	"F6_TaskBinding",
+	"F6_InvalidIdentityDelegationNotApplied",
+	"F6_AbsentDelegationBaseAuthority",
+	"F6_ValidDelegationApplies",
+	"F6_InvalidIdentityNoAutomaticAdmission",
+	"F6_IdentityAndDelegationAreDistinct",
 	"F7_DecisionCongruence",
 	"Discriminator_LegacyOpaqueExpansion",
 	"Discriminator_DeterminateGrantConserved",
@@ -44,7 +52,9 @@ const REQUIRED_WITNESSES: ReadonlyArray<string> = [
 	"WitnessDeterminateInWorkspace",
 	"WitnessOpaqueDegradesToAsk",
 	"WitnessHardDenyRefused",
-	"WitnessWrongTaskRefused",
+	"WitnessValidTaskDelegationApplies",
+	"WitnessAbsentDelegationBasePolicy",
+	"WitnessInvalidIdentityNotApplied",
 	"WitnessExplicitApprovalResolvesAsk",
 ]
 
@@ -179,7 +189,7 @@ if (receiptPath) {
 		receiptPath,
 		JSON.stringify(
 			{
-				act: "ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01",
+				act: "ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01 + ACT-CLINEMM-AA-02-C2-C1-FORMAL-CORRESPONDENCE-CLOSURE-01",
 				producer: "aa02c2.formal-verify.ts",
 				producerSha256: gateSha,
 				model: "tools/formal-verification/verification/aa02c2.authority-conservation.dfy",

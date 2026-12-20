@@ -1,4 +1,6 @@
 // ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01
+// ACT-CLINEMM-AA-02-C2-C1-FORMAL-CORRESPONDENCE-CLOSURE-01 (identity /
+//   delegation split + F6 bounded to the production authority boundary)
 //
 // BOUNDED FORMAL DECISION CONTRACT — authority conservation and policy
 // qualification for the run_commands auto-approval decision.
@@ -57,12 +59,53 @@ datatype Repr = Determinate | Opaque
 datatype Decision = Allow | Ask | Deny
 
 /**
- * The trusted, explicit authorization context of a single normalized command.
+ * Task / authority identity binding state. Production boundary:
+ * `SessionAutoApprovalStore` binds a task-scoped authority to a session id and
+ * `getOverride(activeSessionId)` answers only while the bound id IS the live
+ * active id.
  *
- *   mode          effective host approval mode (delegated authority)
+ *   IdentityBound    the bound task authority belongs to the LIVE active task
+ *   IdentityInvalid  stale / revoked / mismatched / foreign identity: the
+ *                    bound authority is NOT the live task's authority
+ */
+datatype Identity = IdentityBound | IdentityInvalid
+
+/**
+ * Task-scoped ALL delegation state. Production boundary:
+ * `SessionAutoApprovalStore` override "all" vs "none"/absent.
+ *
+ *   DelegationGranted  an ALL delegation is present/claimed for binding
+ *   DelegationNone     no task-level delegation exists
+ *
+ * NOTE: Identity and Delegation are SEPARATE facts. A valid active task with
+ * no delegation (`IdentityBound` + `DelegationNone`) is NOT an invalid
+ * identity; an invalid identity that still holds a bound ALL authority
+ * (`IdentityInvalid` + `DelegationGranted`) is NOT an absent delegation.
+ */
+datatype Delegation = DelegationGranted | DelegationNone
+
+/**
+ * Effective host approval mode at the policy seam (`evaluateOne` consumes ONLY
+ * the composed `auth.mode`). The task-scoped ALL projection is composed over
+ * the base authorization ONLY when the identity binding is valid AND a
+ * delegation is granted (production: `resolveSessionHostAuthorization(base,
+ * "all")` is reached only when `getOverride(activeSessionId) == "all"`; a
+ * binding mismatch/staleness makes `getOverride` return "none", so the base
+ * mode stands unchanged). Invalid identity is therefore NOT a fictional
+ * policy-DENY outcome: it is NON-APPLICATION of the delegated ALL authority.
+ */
+function EffectiveMode(i: Identity, d: Delegation, base: Mode): Mode
+{
+  if i == IdentityBound && d == DelegationGranted then All else base
+}
+
+/**
+ * The trusted, explicit authorization context of a single normalized command
+ * AT THE POLICY SEAM (production `evaluateOne` inputs).
+ *
+ *   mode          effective host approval mode after authority composition
+ *                 (see `EffectiveMode` / `ComposedCtx`)
  *   denyRule      a controlling explicit host DENY matched (mandatory refusal)
- *   taskValid     the ALL/task authority is valid AND bound to the live task
- *                 identity (revoked / stale / foreign identity => false)
  *   repr          representation metadata (Determinate | Opaque)
  *   ruleMatched   a positive host safe rule matched (only possible when the
  *                 rendering is non-opaque; see WellFormed)
@@ -73,12 +116,32 @@ datatype Decision = Allow | Ask | Deny
 datatype Ctx = Ctx(
   mode: Mode,
   denyRule: bool,
-  taskValid: bool,
   repr: Repr,
   ruleMatched: bool,
   pathBearing: bool,
   evidenceBound: bool
 )
+
+/**
+ * Compose the authority facts (identity binding, task delegation, base mode)
+ * with the remaining trusted facts into the policy-seam context. This is the
+ * explicit COMPOSITION BOUNDARY between the task-authority source
+ * (`SessionAutoApprovalStore` + `resolveSessionHostAuthorization`) and the
+ * pure decision seam (`evaluateOne`).
+ */
+function ComposedCtx(
+  i: Identity,
+  d: Delegation,
+  base: Mode,
+  denyRule: bool,
+  repr: Repr,
+  ruleMatched: bool,
+  pathBearing: bool,
+  evidenceBound: bool
+): Ctx
+{
+  Ctx(EffectiveMode(i, d, base), denyRule, repr, ruleMatched, pathBearing, evidenceBound)
+}
 
 /**
  * Well-formedness invariant enforced by the host safe-rule engine: an OPAQUE
@@ -94,25 +157,28 @@ predicate WellFormed(c: Ctx)
 // --------------------------------------------------------- the decision logic
 
 /**
- * TOTAL DECISION FUNCTION with the frozen precedence:
+ * TOTAL DECISION FUNCTION with the frozen precedence (the exact precedence of
+ * production `evaluateOne` over its trusted facts):
  *   1. controlling explicit hard deny                 -> Deny      (absorbing)
- *   2. invalid/stale task or revoked identity         -> Deny      (no admission)
- *   3. opaque rendering (indeterminate authority)     -> Ask       (never auto)
- *   4. rule matched, path-bearing, evidence unbound   -> Ask       (realpath gate)
- *   5. rule matched (determinate, evidence satisfied) -> Allow     (preserve grant)
- *   6. mode ALL (determinate, no rule required)       -> Allow     (delegated grant)
- *   7. manual / safe-only fall-through                -> Ask       (approval req)
+ *   2. opaque rendering (indeterminate authority)     -> Ask       (never auto)
+ *   3. rule matched, path-bearing, evidence unbound   -> Ask       (realpath gate)
+ *   4. rule matched (determinate, evidence satisfied) -> Allow     (preserve grant)
+ *   5. mode ALL (determinate, no rule required)       -> Allow     (delegated grant)
+ *   6. manual / safe-only fall-through                -> Ask       (approval req)
  *
- * The opaque gate (3) precedes BOTH mode-ALL (6) and rule-match (5): an opaque
- * rendering is never auto-admitted by ANY representation. Note that (5) can
+ * Task/authority identity is NOT consulted here, exactly as `evaluateOne` does
+ * not consult it: the identity binding acts at the COMPOSITION boundary
+ * (`EffectiveMode` / `ComposedCtx`), where an invalid identity makes the
+ * delegated ALL inapplicable rather than manufacturing a policy DENY.
+ *
+ * The opaque gate (2) precedes BOTH mode-ALL (5) and rule-match (4): an opaque
+ * rendering is never auto-admitted by ANY representation. Note that (4) can
  * never be reached for an opaque rendering because `WellFormed` forbids
  * `ruleMatched` under `Opaque`.
  */
 function Decide(c: Ctx): Decision
 {
   if c.denyRule then
-    Deny
-  else if !c.taskValid then
     Deny
   else if c.repr == Opaque then
     Ask
@@ -141,7 +207,7 @@ function Rank(d: Decision): int
  */
 function AsOpaque(c: Ctx): Ctx
 {
-  Ctx(c.mode, c.denyRule, c.taskValid, Opaque, false, c.pathBearing, c.evidenceBound)
+  Ctx(c.mode, c.denyRule, Opaque, false, c.pathBearing, c.evidenceBound)
 }
 
 // ------------------------------------------------ admission / dispatch classes
@@ -230,12 +296,14 @@ lemma F3_UnknownAuthoritySafety(c: Ctx)
 /**
  * F4 — VALID-GRANT PRESERVATION. Valid, in-scope authorization with required
  * checks satisfied preserves the intended approved control; the model is NOT a
- * vacuous all-deny implementation.
+ * vacuous all-deny implementation. The first obligation is the FULLY COMPOSED
+ * positive control: valid active task + applicable delegation + base manual
+ * composes mode ALL and a determinate non-rule-matched request is Allowed.
  */
 lemma F4_ValidGrantPreserved()
-  ensures Decide(Ctx(All, false, true, Determinate, false, false, true)) == Allow
-  ensures Decide(Ctx(All, false, true, Determinate, true, true, true)) == Allow
-  ensures Decide(Ctx(SafeOnly, false, true, Determinate, true, true, true)) == Allow
+  ensures Decide(ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true)) == Allow
+  ensures Decide(ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, true, true, true)) == Allow
+  ensures Decide(Ctx(SafeOnly, false, Determinate, true, true, true)) == Allow
 {
 }
 
@@ -257,28 +325,90 @@ lemma F5_AdmissionSafety(c: Ctx)
 }
 
 /**
- * F6 — TASK / POLICY BINDING. Authority established for a stale, revoked or
- * different governing identity cannot authorize a different request.
+ * F6 — TASK / DELEGATION BINDING (precise production contract).
+ *
+ * The production authority boundary distinguishes THREE states, all observable
+ * at the existing seams (`SessionAutoApprovalStore.getOverride` +
+ * `resolveSessionHostAuthorization` + `evaluateOne`):
+ *   (a) valid active task + applicable delegation -> the task-level ALL applies
+ *       (subject to every other governing restriction);
+ *   (b) valid active task + no applicable delegation -> the base/manual policy
+ *       applies; this is NOT evidence of an invalid task identity;
+ *   (c) invalid / stale / revoked / mismatched identity -> the bound ALL
+ *       authority is NOT applied (`getOverride` answers "none"), so the base
+ *       mode stands and NO automatic permission arises through that authority.
+ *
+ * (c) is NON-APPLICATION of delegated authority, NOT a fictional identical
+ * policy-DENY enum outcome. The model therefore proves the composition result
+ * (`EffectiveMode == base`, and equal decisions), never a fabricated Deny.
  */
-lemma F6_TaskBinding(c: Ctx)
-  requires WellFormed(c)
-  requires !c.taskValid
-  ensures Decide(c) == Deny
-  ensures !MayDispatch(c, true) && !MayDispatch(c, false)
+
+/** F6 (invalid identity): a claimed delegation is NEVER applied. */
+lemma F6_InvalidIdentityDelegationNotApplied(
+  d: Delegation, base: Mode, denyRule: bool, repr: Repr,
+  ruleMatched: bool, pathBearing: bool, evidenceBound: bool)
+  ensures EffectiveMode(IdentityInvalid, d, base) == base
+  ensures Decide(ComposedCtx(IdentityInvalid, d, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
+       == Decide(Ctx(base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
+{
+}
+
+/** F6 (absent delegation): valid identity, no delegation -> base authority. */
+lemma F6_AbsentDelegationBaseAuthority(
+  base: Mode, denyRule: bool, repr: Repr,
+  ruleMatched: bool, pathBearing: bool, evidenceBound: bool)
+  ensures EffectiveMode(IdentityBound, DelegationNone, base) == base
+  ensures Decide(ComposedCtx(IdentityBound, DelegationNone, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
+       == Decide(Ctx(base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
+{
+}
+
+/** F6 (valid delegation applies): bound identity + granted ALL -> mode ALL. */
+lemma F6_ValidDelegationApplies(base: Mode)
+  ensures EffectiveMode(IdentityBound, DelegationGranted, base) == All
+{
+}
+
+/**
+ * F6 (no automatic admission under invalid identity): with a non-ALL base mode
+ * (production base: manual) and no matched rule, an invalid identity yields
+ * ASK and NO automatic dispatch. Explicit operator approval remains a SEPARATE
+ * valid authority event (F5), so the theorem bounds automatic admission, not
+ * operator-approved explicit dispatch.
+ */
+lemma F6_InvalidIdentityNoAutomaticAdmission(
+  d: Delegation, base: Mode, repr: Repr, pathBearing: bool, evidenceBound: bool)
+  requires base != All
+  ensures Decide(ComposedCtx(IdentityInvalid, d, base, false, repr, false, pathBearing, evidenceBound)) == Ask
+  ensures !MayDispatch(ComposedCtx(IdentityInvalid, d, base, false, repr, false, pathBearing, evidenceBound), false)
+{
+}
+
+/**
+ * F6 (states are distinct, not redefined as one another): a CLAIMED granted
+ * delegation under an invalid identity still does not apply, while a valid
+ * identity with a granted delegation DOES apply it, and a valid identity with
+ * no delegation leaves the base authority. Identity validity and delegation
+ * applicability are therefore independently load-bearing facts.
+ */
+lemma F6_IdentityAndDelegationAreDistinct()
+  ensures EffectiveMode(IdentityInvalid, DelegationGranted, Manual) == Manual
+  ensures EffectiveMode(IdentityBound, DelegationNone, Manual) == Manual
+  ensures EffectiveMode(IdentityBound, DelegationGranted, Manual) == All
 {
 }
 
 /**
  * F7 — DECISION CONGRUENCE. When trusted evidence already establishes the
- * identical governed facts (mode, deny, task validity, representation, rule
- * match, path-bearing class, evidence binding), the corresponding outcomes
- * agree. No claim is made about establishing semantic equivalence for
- * arbitrary (unparsed) requests — only that the decision consults NOTHING
- * beyond the governed facts.
+ * identical governed facts (effective mode, deny, representation, rule match,
+ * path-bearing class, evidence binding), the corresponding outcomes agree. No
+ * claim is made about establishing semantic equivalence for arbitrary
+ * (unparsed) requests — only that the decision consults NOTHING beyond the
+ * governed facts.
  */
-function GovernedView(c: Ctx): (Mode, bool, bool, Repr, bool, bool, bool)
+function GovernedView(c: Ctx): (Mode, bool, Repr, bool, bool, bool)
 {
-  (c.mode, c.denyRule, c.taskValid, c.repr, c.ruleMatched, c.pathBearing, c.evidenceBound)
+  (c.mode, c.denyRule, c.repr, c.ruleMatched, c.pathBearing, c.evidenceBound)
 }
 
 lemma F7_DecisionCongruence(c1: Ctx, c2: Ctx)
@@ -298,8 +428,6 @@ function DecideLegacy(c: Ctx): Decision
 {
   if c.denyRule then
     Deny
-  else if !c.taskValid then
-    Deny
   else if c.ruleMatched then
     if c.pathBearing && !c.evidenceBound then Ask else Allow
   else if c.mode == All then
@@ -315,8 +443,8 @@ function DecideLegacy(c: Ctx): Decision
  */
 lemma Discriminator_LegacyOpaqueExpansion()
   ensures
-    var det := Ctx(All, false, true, Determinate, true, true, false);
-    var opq := Ctx(All, false, true, Opaque, false, true, false);
+    var det := Ctx(All, false, Determinate, true, true, false);
+    var opq := Ctx(All, false, Opaque, false, true, false);
     DecideLegacy(opq) == Allow &&
     Decide(opq) == Ask &&
     DecideLegacy(det) == Ask &&
@@ -332,7 +460,7 @@ lemma Discriminator_LegacyOpaqueExpansion()
  */
 lemma Discriminator_DeterminateGrantConserved()
   ensures
-    var inScope := Ctx(All, false, true, Determinate, true, true, true);
+    var inScope := Ctx(All, false, Determinate, true, true, true);
     DecideLegacy(inScope) == Allow && Decide(inScope) == Allow
 {
 }
@@ -341,42 +469,69 @@ lemma Discriminator_DeterminateGrantConserved()
 
 /** Non-vacuity: a valid in-scope determinate grant still Allows. */
 method WitnessDeterminateInWorkspace() returns (c: Ctx)
-  ensures c == Ctx(All, false, true, Determinate, true, true, true)
+  ensures c == Ctx(All, false, Determinate, true, true, true)
   ensures Decide(c) == Allow
 {
-  c := Ctx(All, false, true, Determinate, true, true, true);
+  c := Ctx(All, false, Determinate, true, true, true);
 }
 
 /** The closed defect: opaque compound under ALL degrades to ASK. */
 method WitnessOpaqueDegradesToAsk() returns (c: Ctx)
-  ensures c == Ctx(All, false, true, Opaque, false, true, false)
+  ensures c == Ctx(All, false, Opaque, false, true, false)
   ensures WellFormed(c)
   ensures Decide(c) == Ask
 {
-  c := Ctx(All, false, true, Opaque, false, true, false);
+  c := Ctx(All, false, Opaque, false, true, false);
 }
 
 /** F2 witness: hard deny refuses under ALL. */
 method WitnessHardDenyRefused() returns (c: Ctx)
-  ensures c == Ctx(All, true, true, Determinate, false, false, true)
+  ensures c == Ctx(All, true, Determinate, false, false, true)
   ensures Decide(c) == Deny
 {
-  c := Ctx(All, true, true, Determinate, false, false, true);
+  c := Ctx(All, true, Determinate, false, false, true);
 }
 
-/** F6 witness: invalid task identity refuses under ALL. */
-method WitnessWrongTaskRefused() returns (c: Ctx)
-  ensures c == Ctx(All, false, false, Determinate, false, false, true)
-  ensures Decide(c) == Deny
+/** F6 witness (valid active-task control): bound identity + granted delegation. */
+method WitnessValidTaskDelegationApplies() returns (c: Ctx)
+  ensures c == ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true)
+  ensures Decide(c) == Allow
+  ensures MayDispatch(c, false)
 {
-  c := Ctx(All, false, false, Determinate, false, false, true);
+  c := ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true);
+}
+
+/**
+ * F6 witness (absent-delegation control): valid identity, NO delegation, base
+ * manual (production manual authorization carries no explicit allow rules, so
+ * no rule matches) -> ASK, no automatic dispatch.
+ */
+method WitnessAbsentDelegationBasePolicy() returns (c: Ctx)
+  ensures c == ComposedCtx(IdentityBound, DelegationNone, Manual, false, Determinate, false, false, true)
+  ensures Decide(c) == Ask
+  ensures !MayDispatch(c, false)
+{
+  c := ComposedCtx(IdentityBound, DelegationNone, Manual, false, Determinate, false, false, true);
+}
+
+/**
+ * F6 witness (invalid identity, CLAIMED delegation): the delegation is NOT
+ * applied; base manual policy yields ASK and no automatic dispatch.
+ */
+method WitnessInvalidIdentityNotApplied() returns (c: Ctx)
+  ensures c == ComposedCtx(IdentityInvalid, DelegationGranted, Manual, false, Determinate, false, false, true)
+  ensures WellFormed(c)
+  ensures Decide(c) == Ask
+  ensures !MayDispatch(c, false)
+{
+  c := ComposedCtx(IdentityInvalid, DelegationGranted, Manual, false, Determinate, false, false, true);
 }
 
 /** F5 witness: explicit approval resolves an ASK but not an automatic Allow. */
 method WitnessExplicitApprovalResolvesAsk() returns (c: Ctx)
-  ensures c == Ctx(All, false, true, Opaque, false, true, false)
+  ensures c == Ctx(All, false, Opaque, false, true, false)
   ensures MayDispatch(c, false) == false
   ensures MayDispatch(c, true) == true
 {
-  c := Ctx(All, false, true, Opaque, false, true, false);
+  c := Ctx(All, false, Opaque, false, true, false);
 }
