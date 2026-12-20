@@ -27,8 +27,14 @@
 # Fail closed: any mismatch or unavailable required distribution refuses.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 cd "$ROOT"
+
+# ACT-CLINEMM-VTK-CQ-06-C2-C1 — the shared production seams: the CWD-independent
+# flake reference and the durable Nix directory handoff.
+# shellcheck source=tools/formal-verification/status/ci-nix-env.sh
+source "$SCRIPT_DIR/ci-nix-env.sh"
 
 fail() {
     echo "CQ06_BOOTSTRAP_REFUSED: $*" >&2
@@ -85,11 +91,26 @@ if ! command -v nix >/dev/null 2>&1; then
     fi
 fi
 command -v nix >/dev/null 2>&1 || fail "nix is not available after installation"
+
+# F2 (ACT-CLINEMM-VTK-CQ-06-C2-C1): discovery/installation above happens in
+# THIS shell; a later GitHub Actions step is a separate process. Bind the
+# EFFECTIVE nix distribution directory (never an invented install path) into
+# this shell AND hand it to the subsequent trusted steps through the documented
+# GITHUB_PATH mechanism when it is present. An ordinary local invocation has no
+# GITHUB_PATH and keeps the plain current-shell PATH binding.
+ci_bind_nix_path ||
+    fail "cannot bind the discovered nix distribution directory into PATH/GITHUB_PATH (missing nix, untrusted directory or unwritable GITHUB_PATH)"
+echo "CQ06_BOOTSTRAP_NIX_BIN_DIR=${CI_NIX_BIN_DIR}"
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
 # Resolve the pinned devShell ONCE (flake.nix + flake.lock) and verify that the
 # EFFECTIVE tool identities equal the committed pins. No substitution.
-DEVSHELL_PATH="path:./tools/formal-verification"
+#
+# F1 (ACT-CLINEMM-VTK-CQ-06-C2-C1): the reference is resolved against the
+# canonical repository root, so it is valid from ANY working directory —
+# including the disposable extraction the Elm warm-up enters below.
+DEVSHELL_PATH="$(ci_devshell_path_ref "$ROOT")" ||
+    fail "canonical pinned devShell flake is not addressable at $ROOT (flake.nix/flake.lock missing or repository root not expressible as a nix path: reference)"
 nix develop "$DEVSHELL_PATH" --command bash -c "
   set -euo pipefail
   dafny_observed=\$(dafny --version)
@@ -123,7 +144,12 @@ git archive HEAD -- \
 rm -rf "$DISPOSABLE"
 
 # --- 5. observed summary (nonsecret machine-readable) ------------------------
-echo "CQ06_BOOTSTRAP_SUMMARY=$(nix develop "$DEVSHELL_PATH" --command bash -c 'printf \"%s|%s|%s|%s\" \"$(dafny --version)\" \"$(z3 --version | head -1)\" \"$(node --version)\" \"$(command -v dafny)\"')"
+# ACT-CLINEMM-VTK-CQ-06-C2-C1 — observed local residue of the same bootstrap:
+# the summary was built with an over-escaped nested `bash -c 'printf \"%s...'`,
+# which bash reported as `%s: command not found` and left the summary holding
+# the devShell hook text instead of the pinned tool identities. The single-line
+# form below prints the effective identities the hosted observation reads.
+echo "CQ06_BOOTSTRAP_SUMMARY=$(nix develop "$DEVSHELL_PATH" --command bash -c 'printf "%s|%s|%s|%s\n" "$(dafny --version)" "$(z3 --version | head -1)" "$(node --version)" "$(command -v dafny)"' | tail -1)"
 echo "CQ06_BOOTSTRAP_ELM=${ELM_OBSERVED_VERSION}|${ELM_SHA}"
 echo "CQ06_BOOTSTRAP_FLAKE_LOCK_SHA256=$(shasum -a 256 tools/formal-verification/flake.lock | awk '{print $1}')"
 echo "CQ06_BOOTSTRAP_ELM_HOME=${ELM_HOME}"
