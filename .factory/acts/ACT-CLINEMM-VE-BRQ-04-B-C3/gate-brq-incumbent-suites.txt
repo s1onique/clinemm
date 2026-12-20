@@ -1,0 +1,39 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/task-work-ledger.baseline-relative-decision01.brq04a.test.ts" "src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03.test.ts"[0m
+(node:16366) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:16388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16387) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/task-work-ledger.baseline-relative-decision01.brq04a.test.ts (9 tests) 5ms
+ ✓ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03.test.ts (19 tests) 13889ms
+     ✓ P01/P02 a genuine completed FALLING baseline and a distinct failing candidate are admitted as EVIDENCE; the absolute route still refuses both  849ms
+     ✓ P01 clean pair: two distinct all-pass revisions admit as evidence while the clean absolute receipt stays valid  705ms
+     ✓ repair, replacement and shifted signature are distinguished per case, not by aggregate count  972ms
+     ✓ missing, skipped and unauthorized additive cases refuse; an AUTHORIZED additive passing case is admitted  1095ms
+     ✓ nested describe + parameterized cases keep structural identity; duplicate logical keys refuse  716ms
+     ✓ a module-level import error produces a non-pass manifest with NO report and is refused as runner failure, not test failure  630ms
+     ✓ two real observations of the SAME committed source agree exactly; a contradictory repeat refuses  781ms
+     ✓ an unbound, tampered or mismatched binding never yields an authorized pair  914ms
+     ✓ an old evaluation cannot settle a superseded comparison, and a new authorized comparison has a fresh evaluation identity  1044ms
+     ✓ G01/G12 real clean pair: canonical bindings conserved, authorize<launch<capture<admission, no credit or settlement  662ms
+     ✓ G03 binding guards: changed/unbound canonical binding fields refuse; the authoritative original still admits  764ms
+     ✓ G04 retained evidence: changed or missing manifest/structured artifact refuses; restored bytes admit  852ms
+     ✓ G05 returned snapshots, inventories, authorizations, launch views and handoffs cannot mutate authority state  711ms
+     ✓ G06/NEG-ORIGINAL-P10 a candidate executed BEFORE authorization cannot be captured or admitted as the authorized occurrence  996ms
+     ✓ G07 exact occurrence: fresh launch/job correlates to its authorization; a reused or foreign occurrence refuses  633ms
+     ✓ G08 prior candidate no longer admits; same-source successor needs and gets a fresh occurrence  891ms
+     ✓ G10 a mismatched required assurance refuses authorization and leaves no current authorization  671ms
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  14:15:48
+   Duration  16.68s (transform 3.68s, setup 5.06s, import 192ms, tests 13.89s, environment 0ms)
+
+EXIT=0

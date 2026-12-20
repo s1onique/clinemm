@@ -1,0 +1,45 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.test.ts" "src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.integrity.test.ts" "src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.lifecycle.test.ts" "src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.clinemm-subject.test.ts"[0m
+(node:44849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:44873) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44875) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44874) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.lifecycle.test.ts (3 tests) 3723ms
+     ✓ C09 an execution that exceeds its deadline is a truthful timeout  1220ms
+     ✓ C10 a cancelled qualification is a truthful cancellation with bounded cleanup  1570ms
+     ✓ C29 a live invocation beyond the observation budget is settled and disposed  932ms
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.integrity.test.ts (12 tests) 3961ms
+     ✓ C13 an artifact modified after production is detected  365ms
+     ✓ C13 a fabricated manifest with foreign artifacts is refused  347ms
+     ✓ C14 evidence for subject A cannot be accepted for subject B or invocation B  687ms
+     ✓ C16 qualification execution does not modify the operator repository  750ms
+     ✓ C21 a manifest whose own facts contradict PASS is refused  341ms
+     ✓ C30 evidence rewritten along with its recorded digests is not authoritative  408ms
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.test.ts (13 tests) 4351ms
+     ✓ C01 the authorized check passes against the exact committed subject  376ms
+     ✓ C02 the same authorized check genuinely fails against a different committed subject  394ms
+     ✓ C03 conflicting uncommitted tracked content does not influence the result  329ms
+     ✓ C04 untracked, ignored and stale result files are not consumed  384ms
+     ✓ C05 a branch that moves after resolution cannot change the qualified subject  712ms
+     ✓ C06 an invalid or unavailable subject never produces success evidence  416ms
+     ✓ C24 a run whose required tests were all skipped is not a qualification  389ms
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.clinemm-subject.test.ts (1 test) 9708ms
+     ✓ the authorized ClineMM check executes against the exact materialized commit  9707ms
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  14:16:33
+   Duration  13.48s (transform 8.96s, setup 14.11s, import 557ms, tests 21.74s, environment 0ms)
+
+EXIT=0

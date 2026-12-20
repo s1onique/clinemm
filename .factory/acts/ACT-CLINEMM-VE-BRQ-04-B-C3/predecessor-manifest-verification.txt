@@ -1,0 +1,31 @@
+BRQ-01 manifest_lines=9 failing=0
+BRQ-02 manifest_lines=18 failing=0
+BRQ-02-C1 manifest_lines=32 failing=0
+BRQ-03 manifest_lines=11 failing=0
+BRQ-03-C1 manifest_lines=17 failing=0
+BRQ-04 manifest_lines=8 failing=0
+BRQ-04-A manifest_lines=16 failing=0
+BRQ-04-B manifest_lines=9 failing=0
+BRQ-04-B-C1 manifest_lines=17 failing=0
+BRQ-04-B-C2 manifest_lines=22 failing=0
+
+--- FINAL-STATE RE-VERIFICATION (after evidence commit 30a0634a) ---
+Same ten manifests, re-executed on the final working tree; identical counts, failing=0 for all ten.
+
+CUSTODY INCIDENT (honest record): the BRQ-03-C1 paired-witness probe re-run executed the
+predecessor probe which WRITES its own output artifact
+.factory/acts/ACT-CLINEMM-VE-BRQ-03-C1/probe/brq03c1.paired-witness.json. Working copy
+became 71fbe2a7c485b2d070c17c1c2777627f6bc77a10febb741b3b4118d82ce52522 against manifest
+entry 3f496b6ae9ac65c4cb9e058531a5d5445d0ae2f83fb6f69f04f151467f34674b (mismatch).
+Detected before final delivery via `git status --short`. RESTORED byte-for-byte from git
+HEAD (`git checkout -- ...`); observed sha256 = 3f496b6ae9ac65c4cb9e058531a5d5445d0ae2f83fb6f69f04f151467f34674b
+= manifest entry; all ten manifests re-verified failing=0. No predecessor byte was left
+modified. The probe's console result is retained only in this ACT's
+gate-brq03c1-paired-witness.txt.
+
+--- FROZEN SOURCE SHA-256 (final state, identical to the literals in the ACT contract) ---
+7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8  tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy
+f6b06482bf7b331bb5d90afe060776a21405a050e42f1df15c73415f6bed04a5  tools/formal-verification/verification/brq02.execution-harness.dfy
+cc4496babf2824dafa4e1b2a2c53982b6b318a2f67a34cd8ba03f963d3a2367e  apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts
+d3ed6960fe0a7e69c991309487832dba78cfea97e0cb3ca00eb3396b6a721507  tools/formal-verification/verification/brq02.formal-verify.ts
+1b10d05e78976c2837000ec36de881f8bbfa3e9757ffaf08bc036198c28cac9f  tools/formal-verification/verification/brq04a.correspondence.ts

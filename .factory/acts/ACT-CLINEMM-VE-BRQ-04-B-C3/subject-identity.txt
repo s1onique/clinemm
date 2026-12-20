@@ -1,0 +1,31 @@
+ACT-CLINEMM-VE-BRQ-04-B-C3 — subject identity (observed, not predicted)
+
+origin            = git@github.com:s1onique/clinemm.git
+branch            = main
+ENTRY_HEAD        = 37ed1f5d47f32e57842bcb01dc194c63acf07a7f
+ENTRY_TREE        = 6ce64e32209f04ce92253408833d7b1d95d1123f
+ENTRY_STATE       = clean tracked/staged/untracked tree, no active Git operation, no stashes
+predecessor reconciliation: reported BRQ-04-B-C2 FINAL_HEAD dd2e892f / SUBJECT_HEAD 7aedacb8 /
+ENTRY 7cb2bde3 correspond to rebased equivalents 37ed1f5d4 / ad56170c2 / bb497992c in this history.
+
+SUBJECT_HEAD      = cbb5106daa5e680152da0d10f0358feedbf4508e
+SUBJECT_TREE      = f63e7d03fb71cf62a1fe9681094bb7d925a1fbac
+SUBJECT_CHANGED   = apps/vscode/elm/task-work-ledger/src/Codec.elm (fail-closed decodeItemSpecs)
+                    apps/vscode/elm/task-work-ledger/src/Codec.elm.sha256 (build sidecar)
+                    apps/vscode/elm/task-work-ledger/scripts/test-elm.sh (new witness suite registered)
+                    apps/vscode/elm/task-work-ledger/tests/Brq04c3AuthorityConservationTest.elm (new, R04/R05)
+                    apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts (v4 durable adoption)
+                    apps/vscode/src/sdk/__tests__/task-work-ledger.brq04bc2.relative-readback.test.ts (W1 fixture defect)
+                    apps/vscode/src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts (new, R06-R08)
+
+compiled Elm artifact (REBUILT from committed source by scripts/build-elm.sh, elm 0.19.2):
+  path             = apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+  sha256           = 81f2c84020499f802fa83e8f7765a8f25867b0188bdbfa87d1bee344fb1f21eb
+  size             = 402293 bytes
+  build input digest (before == after) =
+                     sha256:c3f5b7f1b7916b4a9939e69795d8bd06bcc9bf4c4a845a4392561aaf8be38d86
+  build tool       = /Volumes/UserData/.../apps/vscode/elm/completion-authority/vendor/elm (0.19.2)
+  predecessor artifact 427aa9c1… was REPLACED (source changed in this ACT)
+
+FINAL_HEAD/TREE   = evidence-only successor commit on top of SUBJECT (discovered post-commit;
+                    see git log and the final report; not predicted here)
