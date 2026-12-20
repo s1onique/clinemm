@@ -1006,6 +1006,19 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		justification:
 			"ACT-CLINEMM-VE-BRQ-04-C3-C2: DOGFOOD-ONLY DEFAULT ON, AS A QUALIFIED AUTHORITY-BEARING CAPABILITY. Basis: C3-C1 repaired the settlement authority at the actual owner (authority-owned repeat consistency and exact canonical pair identity resolved from owned records; the complete obligation association bound BEFORE the candidate evaluation; effect-time re-resolution and re-derivation inside the serialized consuming pre-check) and C3-C2 closed the remaining COMPOSED settlement controls through the real compiled-kernel + durable ledder route (S01 eligible PASS / BASELINE_PRESERVED with absolute independence, S02 bounded host-observation assurance fail-closed on unsupported requirements and repeat-consistency/retained-evidence compatibility, S03 at-most-one committed relative receipt with a separate valid request still eligible, S04 pre-evaluation obligation association, S05 consuming-effect ordering, S06 authoritative inventory + authorized additive coverage, S07 roster Q01-Q12), with the mandatory final gates executed on the committed subject (canonical formal+c correspondence target, compiled Elm suite, TS suites, CSQ02A absolute conservation, repository hygiene, extension typecheck). ENABLING makes the capability REACHABLE, never AUTHORITATIVE: a relative obligation still requires separate host-owned obligation authorization, the authority-owned bounded repeat-consistency policy (two independently executed agreeing observations per side), the explicit assurance mapping (only the bounded local host-observation class satisfies host_verification; executable_verification and semantic_attestation refuse) and the consuming-effect re-check, and an absolute obligation is never converted or satisfied by a relative receipt. The stable, default, unset and other profiles stay OFF. An explicit operator override still wins in either direction. The guarantee remains bounded, in-process local host-owned committed-subject qualification; report provenance, OS isolation, continuous integrity and durable cross-restart BRQ evidence authority remain NOT_ESTABLISHED.",
 	},
+	{
+		id: "task-evidence-view",
+		label: "Task-scoped evidence inspection view (read-only, explicit operator grant)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TASK_EVIDENCE_VIEW",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the task-scoped evidence view is DEFAULT_OFF by explicit operator decision. Enabling this switch alone discloses NOTHING: the capability is reachable only when this switch AND a host-recorded, task-bound, view-scoped operator grant are BOTH present, and every read revalidates the current binding, the committed task identity, the live grant lifecycle and the admitted view category at the disclosure boundary. The stable and dogfood profiles both leave it OFF, because the disclosure of task evidence is authority-bearing and requires an explicit per-task operator act; an explicit operator override still wins in either direction.",
+	},
 ] as const
 
 /**

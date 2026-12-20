@@ -153,6 +153,8 @@ import {
 	type TWLSessionBindingOptions,
 } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
+import { clearTaskEvidenceViewGrants } from "./task-evidence-grant"
+import { buildTaskEvidenceViewTool } from "./task-evidence-tool"
 import {
 	buildTerminalTelemetryReport,
 	resolveTerminalTelemetryAvailability,
@@ -3750,6 +3752,11 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// exactly like the incumbent qualification authorizations, so it can never
 	// transfer to another task, another obligation or a disposed binding.
 	clearOperatorDispositionAuthorizations(sessionId)
+	// ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the task-scoped
+	// evidence-view grant is released WITH the session binding, exactly like the
+	// incumbent operator authorizations, so a disposed task's grant can never
+	// authorize a subsequent task's view.
+	clearTaskEvidenceViewGrants(sessionId)
 	// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
 	// W2): the host-authorized local qualification contract is released WITH
 	// the session binding, exactly like the demonstration authorization, so it
@@ -6478,4 +6485,21 @@ function isCurrentBinding(binding: TaskWorkLedgerSessionBinding): boolean {
  */
 export function createTaskWorkLedgerTool(binding: TaskWorkLedgerSessionBinding): AgentTool {
 	return buildTaskWorkLedgerTool(binding, () => isCurrentBinding(binding))
+}
+
+/**
+ * ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01 — the ONE model-callable
+ * READ-ONLY task-scoped evidence view for THIS binding.
+ *
+ * The CURRENCY authority is injected here at the attachment seam, exactly as it
+ * is for the ledger tool: a binding object that outlived its registration can
+ * never disclose a successor task's evidence. The capability bit, the task
+ * identity and the live operator grant are revalidated per call inside the
+ * tool at the disclosure boundary.
+ */
+export function createTaskEvidenceViewTool(binding: TaskWorkLedgerSessionBinding): AgentTool {
+	return buildTaskEvidenceViewTool({
+		readSnapshot: () => binding.coordinator.model(),
+		isCurrent: () => isCurrentBinding(binding),
+	})
 }

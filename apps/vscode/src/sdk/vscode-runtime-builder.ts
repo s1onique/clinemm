@@ -9,9 +9,9 @@ import { createVscodeCodeIntelligenceHost, type VscodeCodeIntelligenceModule } f
 import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
-import { resolveCodeIntelligenceEnabled } from "./dogfood-feature-activation"
+import { resolveCodeIntelligenceEnabled, resolveTaskEvidenceViewEnabled } from "./dogfood-feature-activation"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
-import { createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
+import { createTaskEvidenceViewTool, createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
 
 interface McpToolDescriptor {
@@ -451,6 +451,15 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 		if (twlBinding) {
 			tools.push(createTaskWorkLedgerTool(twlBinding))
 			Logger.log("[VscodeRuntimeTools] Added task_work_ledger tool (TWL binding attached)")
+			// ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the ONE
+			// read-only, task-scoped evidence view. Registered ONLY when the
+			// capability's resolved registry bit is ON (EXPLICIT_OPT_IN), and
+			// even then every read still requires a host-recorded operator grant
+			// for this task and view — enabling the flag discloses nothing.
+			if (resolveTaskEvidenceViewEnabled()) {
+				tools.push(createTaskEvidenceViewTool(twlBinding))
+				Logger.log("[VscodeRuntimeTools] Added inspect_task_evidence tool (task-scoped evidence view)")
+			}
 		}
 	}
 

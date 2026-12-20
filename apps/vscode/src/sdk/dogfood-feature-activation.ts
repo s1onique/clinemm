@@ -142,6 +142,17 @@ export const STRUCTURED_COMMAND_JOIN_FEATURE_ID = "structured-command-join"
 export const CODE_INTELLIGENCE_FEATURE_ID = "code-intelligence"
 
 /**
+ * ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01 — the feature identity
+ * of the DELIVERED read-only, task-scoped evidence inspection view.
+ *
+ * REACHABILITY only, and even that is not authority: when this bit is ON the
+ * host registers the `inspect_task_evidence` tool, but a read is admitted ONLY
+ * when the host has also recorded an explicit, task-bound, view-scoped operator
+ * grant for THIS task. Enabling the flag alone discloses nothing.
+ */
+export const TASK_EVIDENCE_VIEW_FEATURE_ID = "task-evidence-view"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -232,6 +243,15 @@ export interface DogfoodFeatureActivationState {
 	 * one in-flight lane).
 	 */
 	readonly codeIntelligence: boolean
+	/**
+	 * ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01 — the EFFECTIVE
+	 * activation bit of the read-only task-scoped evidence view.
+	 *
+	 * REACHABILITY only: when true the host registers the
+	 * `inspect_task_evidence` tool. It is NOT authority — a read is admitted
+	 * only with a valid host-recorded operator grant for this task.
+	 */
+	readonly taskEvidenceView: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -322,6 +342,11 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// reachable with no environment variable of its own while the stable
 		// profile leaves it OFF and an explicit operator override wins either way.
 		codeIntelligence: isDogfoodFeatureEnabled(CODE_INTELLIGENCE_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the read-only
+		// task-scoped evidence view is resolved through the SAME registry. It is
+		// EXPLICIT_OPT_IN, so BOTH profiles leave it OFF unless the operator
+		// overrides it — and even then it requires a host-recorded operator grant.
+		taskEvidenceView: isDogfoodFeatureEnabled(TASK_EVIDENCE_VIEW_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -377,6 +402,24 @@ export function resolveStructuredCommandJoinMode(effectiveTerminalExecutionMode:
  */
 export function resolveCodeIntelligenceEnabled(): boolean {
 	return activationState?.codeIntelligence === true
+}
+
+/**
+ * ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01 — the EFFECTIVE
+ * activation bit of the read-only task-scoped evidence view, per the resolved
+ * registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state and this returns `false`, the same answer the
+ * stable profile gives. It is EXPLICIT_OPT_IN, so BOTH profiles leave it OFF
+ * unless the operator explicitly overrides it.
+ *
+ * This bit is REACHABILITY ONLY. Even when it is true, a read is admitted only
+ * when a host-recorded, task-bound, view-scoped operator grant is present and
+ * still active at the disclosure boundary.
+ */
+export function resolveTaskEvidenceViewEnabled(): boolean {
+	return activationState?.taskEvidenceView === true
 }
 
 /**
