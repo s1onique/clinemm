@@ -653,12 +653,30 @@ export class MessageTranslatorState {
 	private turnInterrupted = false
 
 	/**
+	 * ACT-CLINEMM-OPD-01-C3 — THE EXECUTION-RUN IDENTITY the interrupted `done`
+	 * event carried, when it carried one.
+	 *
+	 * The interruption CLASSIFICATION (`turnInterrupted`) says the run was
+	 * abandoned; this says WHICH execution occurrence was abandoned. It is
+	 * the runtime's own run identity, captured from the terminal event — it
+	 * is NEVER selected from retained diagnostic history and NEVER
+	 * synthesized here.
+	 */
+	private turnInterruptionOccurrence: string | undefined
+
+	/**
 	 * Record whether this turn was interrupted by the runtime
 	 * (`done` reason "aborted"). Assigned per `done` event so it always
 	 * describes the current termination.
+	 *
+	 * `occurrence` is the terminal event's own execution-run identity. It is
+	 * recorded ONLY together with the interruption classification: a
+	 * non-interrupted termination or an absent identity clears it.
 	 */
-	setTurnInterrupted(interrupted: boolean): void {
+	setTurnInterrupted(interrupted: boolean, occurrence?: string): void {
 		this.turnInterrupted = interrupted
+		this.turnInterruptionOccurrence =
+			interrupted && typeof occurrence === "string" && occurrence.length > 0 ? occurrence : undefined
 	}
 
 	/**
@@ -669,6 +687,17 @@ export class MessageTranslatorState {
 	 */
 	wasTurnInterrupted(): boolean {
 		return this.turnInterrupted
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C3 — the execution-run identity of the ACCEPTED
+	 * interruption, when the terminal event carried one. `undefined` when the
+	 * turn was not interrupted or the event carried no identity: the accepted
+	 * transition then supplies no expected occurrence and the runtime cause
+	 * degrades to `unavailable` rather than guessing from history.
+	 */
+	turnInterruptedOccurrence(): string | undefined {
+		return this.turnInterruptionOccurrence
 	}
 
 	/** Mark that this turn surfaced an error */
@@ -2925,7 +2954,15 @@ function translateAgentEvent(
 			// other termination reason is `false`. A stale `true` left over
 			// from an earlier turn could otherwise mis-classify a genuine
 			// user-owned yield.
-			state.setTurnInterrupted(event.reason === "aborted")
+			// ACT-CLINEMM-OPD-01-C3: the terminal event's OWN execution-run
+			// identity travels with the interruption classification. The
+			// coordinator binds it to the accepted transition; a `done` event
+			// that carries no identity supplies none (never a guess).
+			const interruptionRunId = (event as { runId?: unknown }).runId
+			state.setTurnInterrupted(
+				event.reason === "aborted",
+				typeof interruptionRunId === "string" ? interruptionRunId : undefined,
+			)
 
 			// A turn can terminate with done(reason:"error") without a separate
 			// "error" event: a Hub-hosted (cloud) session forwards only the run's

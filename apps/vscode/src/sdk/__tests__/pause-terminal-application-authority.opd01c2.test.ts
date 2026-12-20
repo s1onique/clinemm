@@ -79,6 +79,11 @@ function retainAppliedStagnationStop(observe: Observe, runId: string, counts: Re
 			initiator: "agent_runtime",
 			stopAuthority: "terminal_authority",
 			stopReason: "execution_stagnation_recovery_exhausted",
+			// ACT-CLINEMM-OPD-01-C3 (P10): the runtime's request boundary
+			// records the evaluation identity it acted on, matching the
+			// terminal boundary's applied evaluation identity. This is the
+			// exact linkage the accounting detail joins through.
+			stagnationTerminalEvaluationSeq: 11,
 			...counts,
 		},
 		{ runId },

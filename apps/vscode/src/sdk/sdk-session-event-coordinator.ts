@@ -250,7 +250,16 @@ export interface SdkSessionEventCoordinatorOptions {
 	 * completed turn (completed if attempt_completion was used, else awaiting_followup), and on
 	 * error. Optional for tests.
 	 */
-	setTurnPhase?: (phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId) => void
+	/**
+	 * Set the authoritative UI turn phase...
+	 *
+	 * ACT-CLINEMM-OPD-01-C3: an OPTIONAL fourth argument carries the accepted
+	 * interruption's expected execution occurrence (the terminal event's own
+	 * run identity) so the commit can bind the APPLIED terminal outcome of
+	 * that exact occurrence. Absent when the accepted transition supplies
+	 * none — the runtime cause then degrades to `unavailable`.
+	 */
+	setTurnPhase?: (phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId, interruptionOccurrence?: string) => void
 	/** Current authoritative UI turn phase, from the controller's TurnStateTracker. */
 	getTurnPhase?: () => TurnPhase
 	/**
@@ -1033,6 +1042,20 @@ interface DeferredContinuation {
 	 * ("Your turn") for the former.
 	 */
 	readonly interrupted: boolean
+	/**
+	 * ACT-CLINEMM-OPD-01-C3 — THE ACCEPTED INTERRUPTION'S EXPECTED EXECUTION
+	 * OCCURRENCE.
+	 *
+	 * Captured when the marker is DEPOSITED, from the interrupted terminal
+	 * event's own run identity (the translator state is turn-scoped and can
+	 * be cleared before this release fires). It travels UNCHANGED through the
+	 * Q5 release into the committed writer identity, so the applied terminal
+	 * outcome bound at commit is the one for the exact occurrence that was
+	 * interrupted. Absent when the terminal event carried no identity — the
+	 * release then supplies none and the runtime cause degrades to
+	 * `unavailable`.
+	 */
+	readonly interruptionOccurrence?: string
 }
 
 /**
@@ -2267,7 +2290,14 @@ export class SdkSessionEventCoordinator {
 			Logger.warn(
 				`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was INTERRUPTED (abandoned, not yielded); publishing resumable (not awaiting_followup)`,
 			)
-			this.options.setTurnPhase?.("resumable", undefined, "session-event-turn-complete-interrupted-resumable")
+			// ACT-CLINEMM-OPD-01-C3: carry the occurrence the marker bound at
+			// deposit — unchanged — into the committed writer identity.
+			this.options.setTurnPhase?.(
+				"resumable",
+				undefined,
+				"session-event-turn-complete-interrupted-resumable",
+				marker.interruptionOccurrence,
+			)
 		} else {
 			this.options.setTurnPhase?.(
 				"awaiting_followup",
@@ -7559,6 +7589,16 @@ export class SdkSessionEventCoordinator {
 									epoch: this.options.messageTranslatorState.getMinter().epoch,
 									deferredAt: Date.now(),
 									interrupted: this.options.messageTranslatorState.wasTurnInterrupted(),
+									// ACT-CLINEMM-OPD-01-C3: bind the accepted
+									// interruption's expected occurrence HERE, at
+									// deposit — the translator state is turn-scoped
+									// and can be cleared before this release fires.
+									...(this.options.messageTranslatorState.turnInterruptedOccurrence() !== undefined
+										? {
+												interruptionOccurrence:
+													this.options.messageTranslatorState.turnInterruptedOccurrence(),
+											}
+										: {}),
 								}
 							} else if (this.options.messageTranslatorState.wasTurnInterrupted()) {
 								// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01):
@@ -7593,10 +7633,14 @@ export class SdkSessionEventCoordinator {
 									Logger.warn(
 										"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
 									)
+									// ACT-CLINEMM-OPD-01-C3: the terminal event's own
+									// execution-run identity is the accepted
+									// transition's expected occurrence.
 									this.options.setTurnPhase?.(
 										"resumable",
 										undefined,
 										"session-event-turn-complete-interrupted-resumable",
+										this.options.messageTranslatorState.turnInterruptedOccurrence(),
 									)
 									this.bcbHoldResumablePublished = false
 								}

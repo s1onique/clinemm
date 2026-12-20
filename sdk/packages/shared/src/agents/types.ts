@@ -260,6 +260,22 @@ export interface AgentDoneEvent extends AgentEventMetadata {
 	iterations: number;
 	/** Aggregated usage information */
 	usage?: LegacyAgentUsage;
+	/**
+	 * ACT-CLINEMM-OPD-01-C3 — THE EXECUTION-RUN IDENTITY of the run whose
+	 * terminal disposition this event reports.
+	 *
+	 * It is the runtime's OWN run identity (`AgentRunResult.runId` /
+	 * `this.state.runId`), i.e. the same identity the runtime's terminal
+	 * observation (`run_terminated`) carries. It is what lets an ACCEPTED
+	 * interruption transition bind to the APPLIED terminal outcome of a
+	 * specific execution occurrence instead of a session, a timestamp or a
+	 * recency window.
+	 *
+	 * OPTIONAL and additive: a producer that does not have a run identity
+	 * omits it (never synthesizes one), and a consumer that does not receive
+	 * it cannot bind any occurrence — it degrades to `unavailable`.
+	 */
+	runId?: string;
 }
 
 export interface AgentErrorEvent extends AgentEventMetadata {

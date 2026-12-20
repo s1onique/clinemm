@@ -158,7 +158,7 @@ function readAppliedTerminalOutcome(snapshot: RetainedSnapshot): AppliedTerminal
 	const detail = buildAppliedStopDetail(
 		stopReason,
 		stagnationTerminalOutcome === APPLIED_STOP_TERMINAL_OUTCOME && typeof joinedEvaluation === "number"
-			? lastRequestPayload(snapshot)
+			? linkedRequestPayload(snapshot, joinedEvaluation)
 			: undefined,
 	)
 	const runId = snapshot.identity.runId
@@ -172,15 +172,47 @@ function readAppliedTerminalOutcome(snapshot: RetainedSnapshot): AppliedTerminal
 	}
 }
 
-/** The payload of the snapshot's single most-recent request record, if any. */
-function lastRequestPayload(snapshot: RetainedSnapshot): Record<string, unknown> | undefined {
-	for (let index = snapshot.events.length - 1; index >= 0; index--) {
-		const event = snapshot.events[index]
-		if (event?.event === "run_abort_requested") {
-			return event.payload as Record<string, unknown>
+/**
+ * ACT-CLINEMM-OPD-01-C3 — the payload of the ONE request record LINKED to the
+ * applied terminal evaluation.
+ *
+ * The runtime's request boundary records the evaluation identity it acted on
+ * (`stagnationTerminalEvaluationSeq`), and the terminal boundary records the
+ * evaluation identity it APPLIED. A request belongs to the application only
+ * when those identities are the SAME. The mere presence of a numeric
+ * evaluation key on the terminal record is NOT a match, and "the most recent
+ * request" is NOT a match: a request for a different evaluation must never
+ * donate its bounded accounting to this application.
+ *
+ * Zero matches and ambiguous matches (two requests claiming the same
+ * evaluation) both fail closed.
+ */
+function linkedRequestPayload(snapshot: RetainedSnapshot, appliedEvaluationSeq: number): Record<string, unknown> | undefined {
+	const snapshotRunId = snapshot.identity.runId
+	let linked: Record<string, unknown> | undefined
+	for (const event of snapshot.events) {
+		if (event?.event !== "run_abort_requested") {
+			continue
 		}
+		// The request must belong to the SAME execution occurrence as the
+		// snapshot's terminal application. A record from another run that
+		// happens to share a scope key (e.g. a session-wide model request id)
+		// is not a link.
+		if (snapshotRunId !== undefined && (event as { runId?: string }).runId !== snapshotRunId) {
+			continue
+		}
+		const payload = event.payload as Record<string, unknown>
+		if (payload.stagnationTerminalEvaluationSeq !== appliedEvaluationSeq) {
+			continue
+		}
+		if (linked !== undefined) {
+			// Two requests claim the SAME applied evaluation: the linkage is
+			// ambiguous and therefore donates nothing.
+			return undefined
+		}
+		linked = payload
 	}
-	return undefined
+	return linked
 }
 
 export function getRetainedAppliedStopEvidence(

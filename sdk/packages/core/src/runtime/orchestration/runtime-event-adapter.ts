@@ -479,6 +479,13 @@ export class RuntimeEventAdapter {
 		outputText: string;
 		iterations: number;
 		usage: AgentUsage;
+		/**
+		 * ACT-CLINEMM-OPD-01-C3 — the runtime's OWN execution-run identity.
+		 * Carried through to the terminal `done` event so an ACCEPTED
+		 * interruption transition can bind the APPLIED terminal outcome of a
+		 * specific execution occurrence. Absent when the producer has none.
+		 */
+		runId?: string;
 	}): AgentEvent[] {
 		const usage: LegacyAgentUsage = {
 			inputTokens: result.usage.inputTokens,
@@ -500,6 +507,9 @@ export class RuntimeEventAdapter {
 				text: result.outputText,
 				iterations: result.iterations,
 				usage,
+				...(typeof result.runId === "string" && result.runId.length > 0
+					? { runId: result.runId }
+					: {}),
 			},
 		];
 	}

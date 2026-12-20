@@ -83,6 +83,9 @@ function retainStagnationStop(sessionId: string = SESSION_ID): void {
 		initiator: "agent_runtime",
 		stopAuthority: "terminal_authority",
 		stopReason: "execution_stagnation_recovery_exhausted",
+		// ACT-CLINEMM-OPD-01-C3 (P10): the request's own evaluation identity,
+		// matching the terminal record's applied evaluation identity below.
+		stagnationTerminalEvaluationSeq: 1,
 		stagnationUnproductiveRounds: 5,
 		stagnationUnproductiveRoundThreshold: 5,
 		stagnationEpisodeInstructionsInjected: 2,

@@ -2079,6 +2079,7 @@ export class Controller {
 	private writerIdentity(
 		writerId: import("@shared/turn-state-writer-provenance").TurnStateWriterId,
 		overrideTaskId?: string,
+		interruptionOccurrence?: string,
 	): import("@shared/turn-state-writer-provenance").TurnStateWriterIdentity {
 		const sessionId = overrideTaskId ?? this.sessions.getActiveSession()?.sessionId
 		const epoch = this.messageTranslatorState.getMinter().epoch
@@ -2086,6 +2087,9 @@ export class Controller {
 			writerId,
 			taskId: sessionId,
 			epoch,
+			// ACT-CLINEMM-OPD-01-C3: the accepted interruption's expected
+			// execution occurrence, when the accepted transition supplied one.
+			...(interruptionOccurrence !== undefined ? { interruptionOccurrence } : {}),
 		}
 	}
 
@@ -3908,8 +3912,12 @@ export class Controller {
 					)
 				})
 			},
-			setTurnPhase: (phase, anchorTs, writerId) =>
-				this.turnStateTracker.setWithWriter(phase, anchorTs, this.writerIdentity(writerId ?? "unknown-legacy-writer")),
+			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence) =>
+				this.turnStateTracker.setWithWriter(
+					phase,
+					anchorTs,
+					this.writerIdentity(writerId ?? "unknown-legacy-writer", undefined, interruptionOccurrence),
+				),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
 			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): CONNECT the coordinator's
 			// own completion-authority decision to the production durable recorder.
