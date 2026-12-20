@@ -347,6 +347,12 @@ export interface ParsedBaseline {
 	readonly recordedPinnedEnv: Readonly<Record<string, string>>;
 	readonly recordedSchemaVersion: string | null;
 	readonly recordedToolPath: string | null;
+	/**
+	 * F2 — scopes/results the receipt ITSELF declares as excluded by its scoped
+	 * selection (an explicit `SCOPED_*` reason). Recorded so the observation
+	 * never infers the excluded assurance (e.g. composed/adversarial).
+	 */
+	readonly scopeExclusions: readonly string[];
 }
 
 function failedBaseline(code: string, detail?: string): ParsedBaseline {
@@ -359,6 +365,7 @@ function failedBaseline(code: string, detail?: string): ParsedBaseline {
 		recordedPinnedEnv: {},
 		recordedSchemaVersion: null,
 		recordedToolPath: null,
+		scopeExclusions: [],
 	};
 }
 
@@ -453,6 +460,7 @@ function validateKernelScopeResults(
 	scope: string,
 	generation: "LEGACY" | "V2",
 	reasons: TypedReason[],
+	exclusions: string[],
 ): void {
 	if (scope === "EXECUTABLE_QUALIFICATION") {
 		const ex = asObj(entry.executables);
@@ -497,7 +505,10 @@ function validateKernelScopeResults(
 		return;
 	}
 	if (scope === "FINAL_COMPOSED_QUALIFICATION") {
-		// A composed claim is only accepted when composition ACTUALLY settled.
+		// A composed claim is only accepted when composition ACTUALLY settled, OR
+		// when the receipt ITSELF declares the composition excluded by its scoped
+		// selection (an explicit `SCOPED_*` reason — the incumbent gate contract
+		// for a kernel-scoped run). Any other skip/failure is a rejection.
 		const ex = asObj(entry.executables);
 		if (ex === null) {
 			reasons.push({ code: "COMPOSED_RESULTS_MISSING", detail: scope });
@@ -506,7 +517,16 @@ function validateKernelScopeResults(
 		const composition = asObj(ex["composition"]);
 		if (composition === null) {
 			reasons.push({ code: "COMPOSITION_RESULT_MISSING", detail: scope });
-		} else if (composition.skipped === true || composition.qualified === false) {
+		} else if (composition.qualified === true) {
+			// composition settled
+		} else if (
+			composition.skipped === true &&
+			typeof composition.reason === "string" &&
+			composition.reason.startsWith("SCOPED_")
+		) {
+			// Explicit, self-declared scoped exclusion: NOT inferred as qualified.
+			exclusions.push(`FINAL_COMPOSED_QUALIFICATION:composition:${composition.reason.slice(0, 160)}`);
+		} else {
 			reasons.push({
 				code: "COMPOSITION_NOT_QUALIFIED",
 				detail: String(composition.reason ?? "skipped"),
@@ -639,6 +659,7 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 		const flakeSha = establishedToolValue(env?.flake_lock_sha256);
 		if (flakeSha !== null && isWholeFileSha256(flakeSha)) recordedPinnedEnv.flake_lock_sha256 = flakeSha;
 	}
+	const scopeExclusions: string[] = [];
 	for (const scope of binding.requiredScopes) {
 		if (scope === binding.primaryScope) continue;
 		const e = byScope.get(scope);
@@ -649,6 +670,7 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 			scope,
 			recordedSchemaVersion === "vtk-gate-receipt-v2" ? "V2" : "LEGACY",
 			reasons,
+			scopeExclusions,
 		);
 	}
 	return {
@@ -660,6 +682,7 @@ export function parseGateKernelReceipt(text: string, binding: GateKernelBinding)
 		recordedPinnedEnv,
 		recordedSchemaVersion,
 		recordedToolPath: recordedTools.z3_path ?? null,
+		scopeExclusions,
 	};
 }
 
@@ -745,6 +768,7 @@ export function parseGateTargetReceipt(text: string, binding: GateTargetBinding)
 		recordedPinnedEnv: {},
 		recordedSchemaVersion: null,
 		recordedToolPath: null,
+		scopeExclusions: [],
 	};
 }
 
@@ -894,6 +918,7 @@ export function parseManifestReceipt(
 		recordedPinnedEnv: {},
 		recordedSchemaVersion: null,
 		recordedToolPath: null,
+		scopeExclusions: [],
 	};
 }
 
@@ -931,6 +956,8 @@ export interface BaselineObservation {
 	readonly recordedSchemaVersion: string | null;
 	readonly selection: ReceiptSelection;
 	readonly reasons: readonly TypedReason[];
+	/** F2: scopes the receipt itself declares excluded by its scoped selection. */
+	readonly scopeExclusions: readonly string[];
 }
 
 export interface SourceFreshnessObservation {
@@ -1208,6 +1235,7 @@ function emptyBaseline(reason: TypedReason): ParsedBaseline {
 		recordedPinnedEnv: {},
 		recordedSchemaVersion: null,
 		recordedToolPath: null,
+		scopeExclusions: [],
 	};
 }
 
@@ -1879,6 +1907,7 @@ function evaluateOwn(
 		reasons: bindingPresent
 			? [...selectionReasons, ...parsed.acceptanceReasons]
 			: [{ code: "NO_FRESHNESS_BINDING" }],
+		scopeExclusions: parsed.scopeExclusions,
 	};
 	const { status: ownStatus, reasons: ownReasons } = deriveOwnStatus(
 		reg,

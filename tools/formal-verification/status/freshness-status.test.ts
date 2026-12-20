@@ -670,6 +670,82 @@ test("C1-01 complete matching, independently validated toolchain and environment
 	expect(s.sourceFreshness.completeness).toBe("COMPLETE_WHOLE_FILE");
 	expect(s.baseline.valid).toBe(true);
 	expect(s.applicability.status).toBe("CURRENT");
+
+	// Scoped v2 kernel receipt: the EXECUTABLE scope carries its required results
+	// and the FINAL_COMPOSED scope declares its composition excluded by an explicit
+	// SCOPED_* reason (the incumbent gate contract for a kernel-scoped run). The
+	// exclusion is RECORDED, never inferred as qualified; an unexplained skip is
+	// rejected instead.
+	const baseSynth = synthCompleteKernel();
+	const files = { ...baseSynth.files };
+	const single = JSON.parse(files["synth/kernel-receipt.json"] as string, (k, v) =>
+		k === "__proto__" ? v : v,
+	) as Record<string, unknown>[];
+	const first = single[0] as Record<string, unknown>;
+	const execEntry = {
+		...first,
+		scope: "EXECUTABLE_QUALIFICATION",
+		executables: {
+			"differential:synth.overlay": { sections: [], identities: {} },
+			domain_rejections: 7,
+			conservation: "CONSERVATION cases=10 mismatches=0",
+			normalization_campaign: "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+			correspondence: { id: "synth.corr", cases: 3 },
+			bwa_correspondence: { id: "bwa02.structured-join-authority", cases: 3 },
+		},
+	};
+	const composedOk = {
+		...first,
+		scope: "FINAL_COMPOSED_QUALIFICATION",
+		executables: {
+			composition: {
+				qualified: false,
+				skipped: true,
+				reason: "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: synth",
+			},
+		},
+	};
+	const scopedBinding = {
+		...(baseSynth.registration.binding as GateKernelBinding),
+		requiredScopes: ["BASE_PROOF_QUALIFICATION", "EXECUTABLE_QUALIFICATION", "FINAL_COMPOSED_QUALIFICATION"],
+	};
+	const scopedReg: Registration = { ...baseSynth.registration, binding: scopedBinding };
+	files["synth/kernel-receipt.json"] = JSON.stringify([first, execEntry, composedOk]);
+	const scoped = subject(
+		evaluateStatus(new MemSnapshot(files), {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [scopedReg],
+		}),
+		"synth.kernel",
+	);
+	expect(scoped.baseline.valid).toBe(true);
+	expect(
+		scoped.baseline.scopeExclusions.some((e) =>
+			e.startsWith("FINAL_COMPOSED_QUALIFICATION:composition:SCOPED_"),
+		),
+	).toBe(true);
+	expect(scoped.applicability.status).toBe("CURRENT");
+
+	const filesBad = { ...files };
+	filesBad["synth/kernel-receipt.json"] = JSON.stringify([
+		first,
+		execEntry,
+		{
+			...first,
+			scope: "FINAL_COMPOSED_QUALIFICATION",
+			executables: { composition: { qualified: false, skipped: true, reason: "NOT_RUN" } },
+		},
+	]);
+	const bad = subject(
+		evaluateStatus(new MemSnapshot(filesBad), {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: [scopedReg],
+		}),
+		"synth.kernel",
+	);
+	expect(bad.baseline.valid).toBe(false);
+	expect(bad.baseline.reasons.map((r) => r.code)).toContain("COMPOSITION_NOT_QUALIFIED");
+	expect(bad.applicability.status).toBe("UNKNOWN");
 });
 
 test("C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)", () => {
