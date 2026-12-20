@@ -1,0 +1,32 @@
+(node:73090) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/task-work-ledger/evolution-timeline.test.ts (10 tests) 7ms
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02 — Q01/Q02: committed breakdown observation over distinct histories > Q01/Q02: a genuine breakdown + selection is recorded as committed events with real operation families and revisions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02 — Q01/Q02: committed breakdown observation over distinct histories > Q01: two histories that end in an equivalent terminal breakdown can differ in the committed event sequence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02 — Q01/Q02: committed breakdown observation over distinct histories > Q01: two histories that end in an equivalent terminal breakdown can differ in the committed event sequence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02 — Q03: refusal/unresolved never count as committed > Q03: an acknowledgement mismatch is recorded unresolved (commit_unresolved), NOT a committed transition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02 — Q04: recovery adoption is ONE reconciled commit > Q04: a lost acknowledgement followed by exact adoption yields exactly one reconciled commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts (4 tests) 68ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  20:27:11
+   Duration  3.67s (transform 4.74s, setup 6.48s, import 296ms, tests 75ms, environment 0ms)
+
+EXIT=0

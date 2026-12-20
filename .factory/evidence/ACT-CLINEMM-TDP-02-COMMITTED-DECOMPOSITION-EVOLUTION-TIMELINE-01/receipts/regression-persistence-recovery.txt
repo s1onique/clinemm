@@ -1,0 +1,66 @@
+(node:65659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T01: ENOSPC before mutation persistence; storage recovers; safe retry succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T02: mutation applied but acknowledgement lost; recovery adopts committed state WITHOUT replay
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T03: torn write; the last valid state is recovered when provable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T04: the outcome is classified UNRESOLVED while storage is unavailable (no false durability claim)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T06: a CORRUPT snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T07: an UNEXPECTED revision or conflicting operation fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T08/T09: concurrent recovery requests are serialized — no lost update, no double application
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T10: successful recovery is followed by an ordinary mutation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T11: a session restart after an interrupted persistence re-establishes the durable state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T11: a session restart after an interrupted persistence re-establishes the durable state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T12: the HEALTHY path is conserved — no recovery work, no semantic change
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T13: disposal while a recovery is outstanding stops further recovery attempts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T14: an EXTERNAL side effect is not repeated to reconstruct a missing ledger receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T15: repeated fail/recover cycles leave NO permanent ambiguity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T16: a RECOVERED ledger cannot authorize completion while legitimate work remains
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts > W3 — persistence recovery qualification (T01-T16) > T05: PERSISTENT ENOSPC is bounded — no busy loop, no false completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts (15 tests) 5688ms
+     ✓ T06: a CORRUPT snapshot fails closed  1273ms
+     ✓ T07: an UNEXPECTED revision or conflicting operation fails closed  1267ms
+     ✓ T05: PERSISTENT ENOSPC is bounded — no busy loop, no false completion  2512ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  20:26:06
+   Duration  7.73s (transform 1.37s, setup 1.85s, import 147ms, tests 5.69s, environment 0ms)
+
