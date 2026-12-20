@@ -1,0 +1,169 @@
+(node:10114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:10133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10131) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10135) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10134) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/task-work-ledger.brq04bc2.relative-readback.test.ts (15 tests) 4ms
+ ✓ src/sdk/__tests__/task-work-ledger.baseline-relative-decision01.brq04a.test.ts (9 tests) 5ms
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R06 typed projections conserve criterion > R06: a relative-Verified obligation is settled under its own criterion, never an absolute pass
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R06 typed projections conserve criterion > R06: the incumbent all-absolute control projects identically (conserved)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R07 durable adoption conserves history, mints no authority > R07: recovery of a valid v4 relative fixture mints no new receipt, credit, settlement or authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R07 durable adoption conserves history, mints no authority > R07: the adjacent legacy v3 absolute recovery control restores identically
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: production initialize refuses a baseline-relative criterion (default OFF)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: production breakdown refuses a baseline-relative child criterion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: ordinary absolute ingress still initializes and breaks down (conserved)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: the host item-spec channel carries no criterion at all (structural ingress closure)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts (9 tests) 73ms
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q01 authoritative clean relative settlement > Q01: a clean comparable pair yields PASS and one committed typed relative receipt (not absolute credit)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A01 host-owned pending relative obligation > A01: an authorized fixture opt-in commits exactly one pending baseline-relative obligation and no credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A02 disabled, unsupported and generic admission refuse > A02: the default-OFF policy refuses admission with no state effect
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A02 disabled, unsupported and generic admission refuse > A02: generic ingress refuses a relative criterion; the absolute fixture is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A02 disabled, unsupported and generic admission refuse > A02: generic ingress refuses a relative criterion; the absolute fixture is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: the committed obligation retains exact task/session/parent/item/condition/assurance binding
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: stale revision, foreign session/task and unknown parent refuse in the real compiled kernel
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: stale revision, foreign session/task and unknown parent refuse in the real compiled kernel
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: duplicate and disposed-scope admission preserve incumbent semantics with no extra item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A04 absolute non-interference and no credit > A04: an incumbent absolute obligation cannot be converted into relative
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A04 absolute non-interference and no credit > A04: relative admission satisfies no absolute verification and gains no relative receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A04 absolute non-interference and no credit > A04: the legacy absolute positive control still settles normally
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A05 capability and artifact binding > A05: the supported rebuilt artifact declares relative admission; source binding is intact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: the emitted snapshot is v4 and the durable route restores the pending relative item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: the emitted snapshot is v4 and the durable route restores the pending relative item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: legacy v3 absolute control is conserved and the v4 barrier still refuses relative state under v3
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: legacy v3 absolute control is conserved and the v4 barrier still refuses relative state under v3
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: legacy v3 absolute control is conserved and the v4 barrier still refuses relative state under v3
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts (16 tests) 347ms
+stdout | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q01 authoritative clean relative settlement > Q01: a clean comparable pair yields PASS and one committed typed relative receipt (not absolute credit)
+BRQ04C3_Q01_RECEIPT {"transitionId":"session-brq04c3-q01:4:consume_verification","revision":4,"schemaVersion":4,"receipt":{"receiptId":"rel-receipt-q01","itemId":"rel-1","source":"host_observation","verdict":"verified","revision":4,"conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"criterion":"baseline_relative","relativeResult":"pass","relativeBinding":{"taskId":"task-brq04c3","sessionId":"session-brq04c3-q01","itemId":"rel-1","conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"candidateIdentity":"bro-observation:969e970ce3aca349a07388e0fc928eb746fd613becabf5896108b1cc681ea397","baselineIdentity":"bro-observation:6c39831539dffe5be9a4594a2aa6f95ae1e0ce67bd257c318a62a3ec6d6625ab","comparisonEpoch":1,"comparisonRevision":2,"evaluationOccurrenceId":"bro-eval-2-8ec5446155b0857e","policyRevision":"clinemm.baseline-relative-observation.policy.v1","assuranceClass":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}},"baselineObservationId":"6c39831539dffe5be9a4594a2aa6f95ae1e0ce67bd257c318a62a3ec6d6625ab","candidateObservationId":"969e970ce3aca349a07388e0fc928eb746fd613becabf5896108b1cc681ea397","authorizationRevision":2,"evaluationId":"bro-eval-2-8ec5446155b0857e","admissionEventSequence":10,"epoch":1,"policyRevision":"clinemm.baseline-relative-observation.policy.v1","assurance":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement > Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement > Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves
+BRQ04C3_Q02_RECEIPT {"transitionId":"session-brq04c3-q02:4:consume_verification","revision":4,"schemaVersion":4,"receipt":{"receiptId":"rel-receipt-q02","itemId":"rel-1","source":"host_observation","verdict":"verified","revision":4,"conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"criterion":"baseline_relative","relativeResult":"baseline_preserved","relativeBinding":{"taskId":"task-brq04c3","sessionId":"session-brq04c3-q02","itemId":"rel-1","conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"candidateIdentity":"bro-observation:581606f456d6d5970cd6d544578ab3726b9d295886517b56accd5f32c2b15e20","baselineIdentity":"bro-observation:64149bb81d08b626719b86374a354b7dc012d61b9a9d41e6620b63866d91ff9d","comparisonEpoch":1,"comparisonRevision":2,"evaluationOccurrenceId":"bro-eval-2-f525ced326bcf115","policyRevision":"clinemm.baseline-relative-observation.policy.v1","assuranceClass":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}},"baselineObservationId":"64149bb81d08b626719b86374a354b7dc012d61b9a9d41e6620b63866d91ff9d","candidateObservationId":"581606f456d6d5970cd6d544578ab3726b9d295886517b56accd5f32c2b15e20","authorizationRevision":2,"evaluationId":"bro-eval-2-f525ced326bcf115","admissionEventSequence":10,"epoch":1,"policyRevision":"clinemm.baseline-relative-observation.policy.v1","assurance":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement > Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q04 changed failure signature -> REGRESSION, zero credit > Q04: a changed known failure signature yields REGRESSION and NO relative settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q09 effect-time currentness (supersession + disable) > Q09: a superseded comparison authority refuses at the serialized effect with NO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q09 effect-time currentness (supersession + disable) > Q09: disabling the policy between decision and effect refuses with NO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q12 profile matrix (dogfood ON / operator OFF) > Q12: dogfood profile default ON settles via the enabled actual route; explicit operator OFF refuses
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls > Q03: repairing the baseline debt yields PASS and no implicit baseline replacement/epoch advance
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls > Q05: insufficient repeat evidence (single baseline observation) refuses with ZERO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls > Q10: a duplicate settlement on an already-settled item commits at most one receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts (10 tests) 5294ms
+     ✓ Q01: a clean comparable pair yields PASS and one committed typed relative receipt (not absolute credit)  667ms
+     ✓ Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves  601ms
+     ✓ Q04: a changed known failure signature yields REGRESSION and NO relative settlement  584ms
+     ✓ Q09: a superseded comparison authority refuses at the serialized effect with NO settlement  561ms
+     ✓ Q09: disabling the policy between decision and effect refuses with NO settlement  581ms
+     ✓ Q12: dogfood profile default ON settles via the enabled actual route; explicit operator OFF refuses  601ms
+     ✓ Q03: repairing the baseline debt yields PASS and no implicit baseline replacement/epoch advance  581ms
+     ✓ Q05: insufficient repeat evidence (single baseline observation) refuses with ZERO settlement  564ms
+     ✓ Q10: a duplicate settlement on an already-settled item commits at most one receipt  553ms
+ ✓ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03.test.ts (19 tests) 11456ms
+     ✓ P01/P02 a genuine completed FALLING baseline and a distinct failing candidate are admitted as EVIDENCE; the absolute route still refuses both  779ms
+     ✓ P01 clean pair: two distinct all-pass revisions admit as evidence while the clean absolute receipt stays valid  634ms
+     ✓ repair, replacement and shifted signature are distinguished per case, not by aggregate count  842ms
+     ✓ missing, skipped and unauthorized additive cases refuse; an AUTHORIZED additive passing case is admitted  906ms
+     ✓ nested describe + parameterized cases keep structural identity; duplicate logical keys refuse  696ms
+     ✓ a module-level import error produces a non-pass manifest with NO report and is refused as runner failure, not test failure  498ms
+     ✓ two real observations of the SAME committed source agree exactly; a contradictory repeat refuses  733ms
+     ✓ an unbound, tampered or mismatched binding never yields an authorized pair  624ms
+     ✓ an old evaluation cannot settle a superseded comparison, and a new authorized comparison has a fresh evaluation identity  913ms
+     ✓ G01/G12 real clean pair: canonical bindings conserved, authorize<launch<capture<admission, no credit or settlement  587ms
+     ✓ G03 binding guards: changed/unbound canonical binding fields refuse; the authoritative original still admits  587ms
+     ✓ G04 retained evidence: changed or missing manifest/structured artifact refuses; restored bytes admit  580ms
+     ✓ G05 returned snapshots, inventories, authorizations, launch views and handoffs cannot mutate authority state  576ms
+     ✓ G06/NEG-ORIGINAL-P10 a candidate executed BEFORE authorization cannot be captured or admitted as the authorized occurrence  712ms
+     ✓ G07 exact occurrence: fresh launch/job correlates to its authorization; a reused or foreign occurrence refuses  614ms
+     ✓ G08 prior candidate no longer admits; same-source successor needs and gets a fresh occurrence  705ms
+     ✓ G10 a mismatched required assurance refuses authorization and leaves no current authorization  469ms
+
+ Test Files  6 passed (6)
+      Tests  78 passed (78)
+   Start at  17:29:02
+   Duration  14.56s (transform 12.69s, setup 16.93s, import 1.29s, tests 17.18s, environment 0ms)
+

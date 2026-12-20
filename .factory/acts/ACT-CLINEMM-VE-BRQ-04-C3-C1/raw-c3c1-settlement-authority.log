@@ -1,0 +1,28 @@
+(node:23748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:23764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c1.settlement-authority.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C1 — S05 effect-time currentness at the consuming effect > S05: a legitimate supersession AFTER the decision and BEFORE the consuming effect refuses with NO committed state, while the adjacent valid control commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c1.settlement-authority.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C1 — S05 effect-time currentness at the consuming effect > S05: a legitimate supersession AFTER the decision and BEFORE the consuming effect refuses with NO committed state, while the adjacent valid control commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c1.settlement-authority.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C1 — S04 bound obligation association > S04: an obsolete bound association cannot settle the current request; a FRESH legitimate successor bound to the current request settles
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04c3c1.settlement-authority.test.ts (2 tests) 1836ms
+     ✓ S05: a legitimate supersession AFTER the decision and BEFORE the consuming effect refuses with NO committed state, while the adjacent valid control commits  1099ms
+     ✓ S04: an obsolete bound association cannot settle the current request; a FRESH legitimate successor bound to the current request settles  736ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:30:08
+   Duration  4.59s (transform 1.90s, setup 2.43s, import 224ms, tests 1.84s, environment 0ms)
+

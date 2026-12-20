@@ -1,0 +1,18 @@
+Compiling-- PROBLEM LOADING PACKAGE LIST ------------------------------------------------
+
+I need the list of published packages to verify your dependencies, so I tried to
+fetch:
+
+    https://package.elm-lang.org/all-packages
+
+But my HTTP library is giving me the following error message:
+
+    InternalException (HandshakeFailed (Error_Protocol "certificate has unknown CA" UnknownCa))
+
+Are you somewhere with a slow internet connection? Or no internet? Does the link
+I am trying to fetch work in your browser? Maybe the site is down? Does your
+internet connection have a firewall that blocks certain domains? It is usually
+something like that!
+
+
+`elm make` failed with exit code 1.

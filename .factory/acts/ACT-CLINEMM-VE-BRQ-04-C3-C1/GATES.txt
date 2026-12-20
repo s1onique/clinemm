@@ -1,0 +1,52 @@
+ACT-CLINEMM-VE-BRQ-04-C3-C1 — ACTUAL GATE EXECUTION RECORD (2026-12-20)
+
+1. C3-C1 settlement authority witnesses (new)
+   command: cd apps/vscode && PATH="/opt/homebrew/bin:$HOME/.bun/bin:$PATH" ./node_modules/.bin/vitest run src/sdk/__tests__/task-work-ledger.brq04c3c1.settlement-authority.test.ts --config vitest.config.ts
+   exit: 0   result: 2/2 passed (S04, S05)
+   log: raw-c3c1-settlement-authority.log
+
+2. Repaired C3 relative-settlement suite (Q01/Q02/Q03/Q04/Q05/Q09/Q10/Q12)
+   command: same vitest invocation on src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts
+   exit: 0   result: 10/10 passed
+   log: raw-c3-suite-repaired.log
+
+3. Focused conservation + C2 (6 files)
+   command: same vitest invocation on task-work-ledger.baseline-relative-observation01.brq03.test.ts, baseline-relative-decision01.brq04a.test.ts, brq04bc2.relative-readback.test.ts, brq04bc3.authority-conservation.test.ts, brq04c2.host-relative-admission.test.ts, brq04c3.relative-settlement.test.ts
+   exit: 0   result: 78/78 passed across 6 files (brq03 19, brq04a 9, brq04bc2 15, brq04bc3 9, brq04c2 16, brq04c3 10)
+   log: raw-focused-conservation.log
+
+4. Extension typecheck
+   command: cd apps/vscode && ./node_modules/.bin/tsc --noEmit
+   exit: 0   (output empty; TSC_EXIT=0)   log: raw-extension-typecheck.log
+
+5. Repository hygiene gate
+   command: bun factory/scripts/check-repository-hygiene.ts
+   exit: 0   output: repository-root hygiene gate PASS: 22761 tracked paths, 0 ephemeral root fixtures
+   log: raw-repository-hygiene.log
+
+6. Compiled Elm suite (apps/vscode/elm/task-work-ledger/scripts/test-elm.sh)
+   result: NOT_EXECUTED — elm-test could not reach the package registry offline
+   (elm make: HandshakeFailed UnknownCa fetching https://package.elm-lang.org/all-packages;
+   the alternate ELM_HOME=/tmp/elm-home failed the same way, and $HOME/.elm/0.19.1 is not writable)
+   log: raw-elm-suite-NOT-EXECUTED-offline.log
+   NO Elm source changed in this ACT (git log: elm sources last changed by a2fbab5de, C2).
+
+7. Elm vendor artifact rebuild + identity binding
+   command: cd apps/vscode/elm/task-work-ledger && bash scripts/build-elm.sh
+   exit: 0   artifact sha256 79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf (250996 B after rebuild)
+   buildInputDigest sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+   (the artifact PRESENT at entry was STALE: recorded buildInputDigest c3f5b7f1 vs current 04bf014f;
+   the rebuild produced the exact C3-recorded artifact identity 79e2529c…)
+   logs: raw-elm-artifact-rebuild.log, artifact-identity.txt
+
+8. Canonical BRQ target (bash tools/formal-verification/qualify.sh --target brq-baseline-relative-qualification)
+   result: NOT_EXECUTED in this session (time budget exhausted after source repair + witnesses).
+   The frozen formal/decision sources were verified byte-exact at entry:
+   brq02.baseline-relative-qualification.dfy 7ae0539e…a98a1c8
+   brq02.execution-harness.dfy f6b06482…6bed04a5
+   baseline-relative-decision.ts cc4496ba…d3a2367e
+   brq02.formal-verify.ts d3ed6960…a6a721507
+   brq04a.correspondence.ts 1b10d05e…28cac9f
+
+9. CSQ02A absolute suites / BRQ-05 live qualification / push / release / VSIX
+   result: NOT_EXECUTED / NOT_AUTHORIZED

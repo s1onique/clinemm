@@ -1,0 +1,62 @@
+(node:91528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:91550) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q01 authoritative clean relative settlement > Q01: a clean comparable pair yields PASS and one committed typed relative receipt (not absolute credit)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q01 authoritative clean relative settlement > Q01: a clean comparable pair yields PASS and one committed typed relative receipt (not absolute credit)
+BRQ04C3_Q01_RECEIPT {"transitionId":"session-brq04c3-q01:4:consume_verification","revision":4,"schemaVersion":4,"receipt":{"receiptId":"rel-receipt-q01","itemId":"rel-1","source":"host_observation","verdict":"verified","revision":4,"conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"criterion":"baseline_relative","relativeResult":"pass","relativeBinding":{"taskId":"task-brq04c3","sessionId":"session-brq04c3-q01","itemId":"rel-1","conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"candidateIdentity":"bro-observation:f4f58019438292598caa8e10971605655db1c97df4b02e6b822470b3dc632e5f","baselineIdentity":"bro-observation:e9caa7b90a6ff0099923821ad24915086f3df6b6756f44bc998c7e47169b5bd9","comparisonEpoch":1,"comparisonRevision":2,"evaluationOccurrenceId":"bro-eval-2-615fc0c8b56d89ca","policyRevision":"clinemm.baseline-relative-observation.policy.v1","assuranceClass":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}},"baselineObservationId":"e9caa7b90a6ff0099923821ad24915086f3df6b6756f44bc998c7e47169b5bd9","candidateObservationId":"f4f58019438292598caa8e10971605655db1c97df4b02e6b822470b3dc632e5f","authorizationRevision":2,"evaluationId":"bro-eval-2-615fc0c8b56d89ca","admissionEventSequence":10,"epoch":1,"policyRevision":"clinemm.baseline-relative-observation.policy.v1","assurance":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement > Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement > Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves
+BRQ04C3_Q02_RECEIPT {"transitionId":"session-brq04c3-q02:4:consume_verification","revision":4,"schemaVersion":4,"receipt":{"receiptId":"rel-receipt-q02","itemId":"rel-1","source":"host_observation","verdict":"verified","revision":4,"conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"criterion":"baseline_relative","relativeResult":"baseline_preserved","relativeBinding":{"taskId":"task-brq04c3","sessionId":"session-brq04c3-q02","itemId":"rel-1","conditionId":"cond:candidate preserves the baseline behaviour","requestRevision":3,"candidateIdentity":"bro-observation:0c77550abbb392b2b1a4bc94cd5517231300434d382f23a4472682855ab4d36e","baselineIdentity":"bro-observation:4c819cbc3f77199bfa353fc1a32f5467aad4a38ca328707a41687be1dd92bdbc","comparisonEpoch":1,"comparisonRevision":2,"evaluationOccurrenceId":"bro-eval-2-9ed3229da3ef76a1","policyRevision":"clinemm.baseline-relative-observation.policy.v1","assuranceClass":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}},"baselineObservationId":"4c819cbc3f77199bfa353fc1a32f5467aad4a38ca328707a41687be1dd92bdbc","candidateObservationId":"0c77550abbb392b2b1a4bc94cd5517231300434d382f23a4472682855ab4d36e","authorizationRevision":2,"evaluationId":"bro-eval-2-9ed3229da3ef76a1","admissionEventSequence":10,"epoch":1,"policyRevision":"clinemm.baseline-relative-observation.policy.v1","assurance":"LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION"}
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q02 preserved-failure relative settlement > Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q04 changed failure signature -> REGRESSION, zero credit > Q04: a changed known failure signature yields REGRESSION and NO relative settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q09 effect-time currentness (supersession + disable) > Q09: a superseded comparison authority refuses at the serialized effect with NO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q09 effect-time currentness (supersession + disable) > Q09: disabling the policy between decision and effect refuses with NO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q12 profile matrix (dogfood ON / operator OFF) > Q12: dogfood profile default ON settles via the enabled actual route; explicit operator OFF refuses
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls > Q03: repairing the baseline debt yields PASS and no implicit baseline replacement/epoch advance
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls > Q05: insufficient repeat evidence (single baseline observation) refuses with ZERO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts > ACT-CLINEMM-VE-BRQ-04-C3 — Q03/Q05/Q10 remaining controls > Q10: a duplicate settlement on an already-settled item commits at most one receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts (10 tests) 5028ms
+     ✓ Q01: a clean comparable pair yields PASS and one committed typed relative receipt (not absolute credit)  596ms
+     ✓ Q02: genuine failing pair preserves bounded debt -> BASELINE_PRESERVED committed receipt; absolute refuses; durable readback conserves  596ms
+     ✓ Q04: a changed known failure signature yields REGRESSION and NO relative settlement  575ms
+     ✓ Q09: a superseded comparison authority refuses at the serialized effect with NO settlement  562ms
+     ✓ Q09: disabling the policy between decision and effect refuses with NO settlement  544ms
+     ✓ Q12: dogfood profile default ON settles via the enabled actual route; explicit operator OFF refuses  540ms
+     ✓ Q03: repairing the baseline debt yields PASS and no implicit baseline replacement/epoch advance  541ms
+     ✓ Q05: insufficient repeat evidence (single baseline observation) refuses with ZERO settlement  532ms
+     ✓ Q10: a duplicate settlement on an already-settled item commits at most one receipt  541ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  17:27:50
+   Duration  8.08s (transform 2.09s, setup 2.67s, import 273ms, tests 5.03s, environment 0ms)
+

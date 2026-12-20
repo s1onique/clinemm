@@ -1,0 +1,13 @@
+[build-elm] capturing the material build inputs before compilation
+   build input digest (before) -> sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm)
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+[build-elm] binding vendor/task-work-ledger.js to its material build inputs
+   build input digest (after)  -> sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+[build-elm] done:
+   elm version            -> 0.19.2
+   elm compiler path      -> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm
+   task-work-ledger.js    -> 79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf

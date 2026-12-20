@@ -1,0 +1,2 @@
+79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+"buildInputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f"
