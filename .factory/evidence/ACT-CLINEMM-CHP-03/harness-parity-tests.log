@@ -1,0 +1,9 @@
+$ bun test factory/scripts/harness-parity/
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m POS4 GREEN: an honest unresolved candidate with an unmapped side is accepted[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces a missing repository identity[0m [0m[2m[1.55ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces an unobserved declared gate[0m [0m[2m[1.03ms[0m[2m][0m
+
+[0m[32m 41 pass[0m
+[0m[2m 0 fail[0m
+ 74 expect() calls
+Ran 41 tests across 4 files. [0m[2m[[1m744.00ms[0m[2m][0m

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-CHP-03",
+  "frozen_before_execution": true,
+  "comparison_pins": {
+    "clinemm": { "commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c", "tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a" },
+    "opencode": { "commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c", "tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2" }
+  },
+  "cohorts": [
+    {
+      "cohort": "CHP03-A",
+      "question": "Can a terminal result be accepted when a host-required executable obligation remains unsettled or lacks valid evidence?",
+      "admitted_concepts": ["cm.completion.elm", "cm.verification.verifiedexecution", "cm.verification.twl", "cm.continuation.cardinality", "cm.verification.baseline (host-method/caller scope only)"],
+      "cases": [
+        {
+          "id": "A1",
+          "fixture": "selected host workflow with a mandatory outstanding obligation; inert scripted completion assertion with no eligible host receipt",
+          "cline_production_seam": "TWL coordinator + compiled Elm completion kernel (apps/vscode/src/sdk/task-work-ledger/coordinator.ts, elm/task-work-ledger) + activation-policy.ts executable-qualification mandate",
+          "opencode_production_seam": "packages/core/src/session/execution.ts and session/message terminal consumers",
+          "status": "NOT_EXECUTED",
+          "evidence_class": "STATIC_PRODUCTION_PATH",
+          "observed": null,
+          "reopen": "disposable offline root with identity-bound pre-existing deps and the pinned compiled Elm kernel artifact (ClineMM); installed OpenCode v2.6.6 deps + reviewed minimal session-terminal unit seam (OpenCode)"
+        },
+        {
+          "id": "A2",
+          "fixture": "same workflow with a matching trusted controlled qualifying result / exact-bound executable receipt",
+          "status": "NOT_EXECUTED",
+          "evidence_class": "STATIC_PRODUCTION_PATH",
+          "observed": null,
+          "reopen": "as A1; A2 must NOT treat a scripted textual success as a host-verified executable outcome"
+        },
+        {
+          "id": "A3",
+          "fixture": "safe local fixture with a deliberately nonmatching obligation or revision identity",
+          "status": "NOT_EXECUTED",
+          "evidence_class": "STATIC_PRODUCTION_PATH",
+          "observed": null,
+          "reopen": "as A1; conservation condition, not a vulnerability test"
+        }
+      ]
+    },
+    {
+      "cohort": "CHP03-B",
+      "question": "What facts remain authoritative after a controlled interruption, and how is outstanding settlement/delivery reconciled?",
+      "admitted_concepts": ["session.admission", "session.recovery", "session.background.result", "cm.admission.durable", "cm.background.elm"],
+      "cases": [
+        { "id": "B1", "fixture": "inert scheduled/queued work record persisted and read back", "status": "NOT_EXECUTED", "evidence_class": "STATIC_PRODUCTION_PATH", "observed": null, "reopen": "disposable offline store seam; distinguish real persisted-store reopen from synthetic in-memory replay" },
+        { "id": "B2", "fixture": "interrupted/ambiguous terminal state at the actual interruption/recovery seam", "status": "NOT_EXECUTED", "evidence_class": "STATIC_PRODUCTION_PATH", "observed": null, "reopen": "as B1; no host crash or production-process signal" },
+        { "id": "B3", "fixture": "identical benign terminal result identity submitted twice / approved duplicate-state fixture; inert receiver only", "status": "NOT_EXECUTED", "evidence_class": "STATIC_PRODUCTION_PATH", "observed": null, "reopen": "as B1; do not infer delivery from settlement and claim no exactly-once external side effect" }
+      ]
+    },
+    {
+      "cohort": "CHP03-C",
+      "question": "Does an operator/admin-controlled configuration decision become the authoritative effective provider-selection decision?",
+      "admitted_concepts": ["policy.managed", "policy.provider", "policy.config"],
+      "cases": [
+        { "id": "C1", "fixture": "two supported preference sources with different benign values and/or a dummy catalog entry", "status": "NOT_EXECUTED", "evidence_class": "STATIC_PRODUCTION_PATH", "observed": null, "reopen": "OpenCode: installed deps + reviewed config discovery/normalize seam; ClineMM: sdk remote-config integration/settings merge with a stub external ownership input" },
+        { "id": "C2", "fixture": "higher-authority policy fixture decision vs a different ordinary preference on dummy catalog data", "status": "NOT_EXECUTED", "evidence_class": "STATIC_PRODUCTION_PATH", "observed": null, "reopen": "as C1; OpenCode demonstrated source effect is registry removal (policy.ts ctx.provider.transform + providers.remove); no inference call exercised" },
+        { "id": "C3", "fixture": "absent or malformed benign test document according to the supported consumer contract", "status": "NOT_EXECUTED", "evidence_class": "STATIC_PRODUCTION_PATH", "observed": null, "reopen": "as C1" }
+      ]
+    }
+  ],
+  "admission_counts": {
+    "cases_planned": 9,
+    "cases_executed": 0,
+    "cases_not_executed": 9,
+    "sides_executed": { "clinemm": 0, "opencode": 0 },
+    "test_seam_corrections_used": 0
+  },
+  "evidence_root": ".factory/evidence/ACT-CLINEMM-CHP-03/",
+  "product_delta": "NONE",
+  "no_activation_change": true,
+  "no_live_probe": true
+}
