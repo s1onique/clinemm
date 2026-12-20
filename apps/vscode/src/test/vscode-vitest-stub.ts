@@ -28,6 +28,19 @@ export const __testQuickPick = {
 	clipboardWrites: [] as string[],
 	/** The information messages the production code showed. */
 	infoMessages: [] as string[],
+	/**
+	 * ACT-CLINEMM-HAA-02-P2 — the operator FILE SELECTION seam.
+	 *
+	 * `showOpenDialog` is the incumbent operator-controlled local file picker.
+	 * The default answer is `undefined` (the operator cancelled), so no
+	 * existing seam changes behavior. A witness may set `openDialogAnswer` to
+	 * the selected resource list to drive the operator selection path.
+	 */
+	openDialogAnswer: undefined as unknown,
+	/** How many times the file-open dialog was presented. */
+	openDialogCalls: 0,
+	/** The option objects the file-open dialog was presented with. */
+	presentedOpenDialogOptions: [] as unknown[],
 	reset(): void {
 		this.answers = []
 		this.quickPickCalls = 0
@@ -38,6 +51,9 @@ export const __testQuickPick = {
 		this.openedExternal = []
 		this.clipboardWrites = []
 		this.infoMessages = []
+		this.openDialogAnswer = undefined
+		this.openDialogCalls = 0
+		this.presentedOpenDialogOptions = []
 	},
 }
 
@@ -116,6 +132,13 @@ export const window = {
 		return answer
 	},
 	showSaveDialog: async () => undefined,
+	showOpenDialog: async (options?: unknown) => {
+		__testQuickPick.openDialogCalls++
+		if (options !== undefined) {
+			__testQuickPick.presentedOpenDialogOptions.push(options)
+		}
+		return __testQuickPick.openDialogAnswer
+	},
 	showInformationMessage: async (message: string) => {
 		__testQuickPick.infoMessages.push(message)
 		return undefined

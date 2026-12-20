@@ -49,6 +49,11 @@ import {
 	readAutomaticIncidentIndex,
 	readPersistedIncidentArtifact,
 } from "@/sdk/automatic-incident-persistence"
+import {
+	formatHaa02p1ObservationForHuman,
+	observeHaa02p1HistoricalAudit,
+	readHaa02p1AuditArchiveFromFile,
+} from "@/sdk/historical-admission-audit"
 import { collectEvidenceInventory } from "@/sdk/incident-evidence-inventory"
 import { deleteAllRetainedIncidents } from "@/sdk/incident-retention"
 import { getManualIncidents } from "@/sdk/manual-incident-capture"
@@ -219,6 +224,12 @@ function primaryEntries(incidents: readonly AutomaticIncident[]): DiagnosticsQui
 			description: "Toggle the diagnostic capture depth.",
 			detail: "The minimal capture is always armed; this only raises the depth.",
 			action: "settings",
+		},
+		{
+			label: "$(history) Inspect historical admission audit",
+			description: "Passive readout of a host POLICY decision observation from a local v2-capture artifact.",
+			detail: "Operator-selected local diagnostic only. Reports the composed host policy decision observation, NOT a runtime admission decision. Read-only; performs no action.",
+			action: "audit",
 		},
 		{
 			label: "$(trash) Delete retained incidents",
@@ -639,6 +650,76 @@ async function runIncidentAction(
 	}
 }
 
+/** The bounded number of request-scope correlation identities offered at once. */
+const HAA02P2_MAX_LISTED_IDENTITIES = 50
+
+/**
+ * ACT-CLINEMM-HAA-02-P2 — the operator-controlled, local, read-only diagnostic
+ * consumer of the passive historical-admission audit reader.
+ *
+ * Reached ONLY by an explicit human action (this entry in the Open Diagnostics
+ * quick pick, itself invoked from the command palette). It never runs from
+ * model content or an imported record, it never writes, and it performs no
+ * operational action (no retry / replay / resume / dispatch / continuation).
+ *
+ * Flow: the operator deliberately selects ONE local v2-capture diagnostic
+ * artifact through the incumbent VS Code file dialog; the hardened passive
+ * reader validates and bounds it; the operator then selects ONE request-scope
+ * correlation identity from that selected artifact; the minimized human readout
+ * is shown in a read-only text document. No raw log line or sensitive value is
+ * displayed, and no production artifact is exported, transmitted or edited.
+ */
+async function inspectHistoricalAdmissionAudit(): Promise<void> {
+	const selected = await vscode.window.showOpenDialog({
+		canSelectMany: false,
+		canSelectFiles: true,
+		canSelectFolders: false,
+		openLabel: "Inspect audit artifact",
+		title: "Select a local v2-capture diagnostic artifact to inspect (passive, read-only)",
+		filters: { "v2-capture diagnostic JSONL": ["jsonl"] },
+	})
+	const picked = Array.isArray(selected) ? selected[0] : undefined
+	if (!picked) {
+		// The operator cancelled the selection: no inspection, no action.
+		return
+	}
+	const archive = readHaa02p1AuditArchiveFromFile(picked.fsPath)
+	if (archive.status !== "readable") {
+		const detail =
+			archive.status === "absent" ? "absent" : `${archive.status}: ${"reason" in archive ? archive.reason : "unavailable"}`
+		void vscode.window.showInformationMessage(
+			`ClineMM: no request-scope observation is available from the selected artifact (${detail}).`,
+		)
+		return
+	}
+	const identities = Array.from(new Set(archive.records.map((record) => record.correlationId))).sort()
+	if (identities.length === 0) {
+		void vscode.window.showInformationMessage(
+			"ClineMM: the selected artifact carries no request-scope decision-chain records to inspect.",
+		)
+		return
+	}
+	const offered = identities.slice(0, HAA02P2_MAX_LISTED_IDENTITIES)
+	const pick = await vscode.window.showQuickPick(
+		offered.map((correlationId) => ({
+			label: correlationId,
+			description: "request-scope correlation identity",
+			correlationId,
+		})),
+		{ placeHolder: "Select ONE request-scope correlation identity to inspect (passive)" },
+	)
+	if (!pick) {
+		// The operator cancelled the scope selection: no inspection, no action.
+		return
+	}
+	const observation = observeHaa02p1HistoricalAudit(archive, { correlationId: pick.correlationId })
+	const document = await vscode.workspace.openTextDocument({
+		content: `${formatHaa02p1ObservationForHuman(observation)}\n`,
+		language: "plaintext",
+	})
+	await vscode.window.showTextDocument(document)
+}
+
 /**
  * Open the `ClineMM: Open Diagnostics` Quick Pick.
  */
@@ -714,6 +795,10 @@ export async function openDiagnosticsQuickPick(
 		}
 		case "settings": {
 			await runCommandSubmenu(activationSettings(), "ClineMM activation settings", (item) => item.command)
+			return
+		}
+		case "audit": {
+			await inspectHistoricalAdmissionAudit()
 			return
 		}
 		case "delete": {

@@ -51,7 +51,7 @@
  * and NoRetryRecommended. It is not a credential, replay instruction or
  * recovery input, and it has no operational consumer.
  */
-import { readFileSync } from "node:fs"
+import { lstatSync, readFileSync } from "node:fs"
 
 /** Schema tag of the passive observation document. */
 export const HAA02P1_AUDIT_SCHEMA = "haa02p1.historical-audit-observation.v1" as const
@@ -175,6 +175,15 @@ export interface Haa02p1HistoricalAuditObservation {
 		readonly correlationScope: "RequestScopeOnly"
 		readonly correlation: Haa02p1CorrelationAttribution
 		readonly correlationIdReuse: boolean
+		/**
+		 * ACT-CLINEMM-HAA-02-P2 (I2): true when more than one record of the same
+		 * code point was observed for the selected scope. Two structurally
+		 * identical records (for example two `approval.entry.v2` markers) mean
+		 * unique request identity is NOT established from the selected source —
+		 * duplicate/ambiguous evidence never silently becomes a positive
+		 * attribution. A validated id or matching digest alone is not uniqueness.
+		 */
+		readonly duplicateObservation: boolean
 		readonly occurrence: "NotEstablishableFromSelectedSource"
 		readonly session: "NotRecordedBySelectedSource"
 		readonly revisionCorrespondence: "RevisionUnknown"
@@ -210,6 +219,71 @@ const POLICY_SOURCE_PATTERN = /^[a-z0-9_]{1,64}$/
 const TOOL_NAME_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/
 
 const POLICY_DECISION_KINDS: readonly Haa02p1PolicyDecisionKind[] = ["allow", "ask", "deny"]
+
+/**
+ * ACT-CLINEMM-HAA-02-P2 (I4/I5) — FINITE inspection bounds.
+ *
+ * The selected consumer is the operator-invoked `ClineMM: Open Diagnostics`
+ * quick pick, which reads ONE operator-selected local diagnostic artifact
+ * synchronously on the extension host. That surface justifies a small, finite
+ * ceiling so an inspection can never do unbounded log processing, block the
+ * host, or follow an arbitrary path:
+ *
+ *   - `maxArchiveBytes`      : the largest v2-capture JSONL artifact accepted;
+ *   - `maxArchiveRecords`    : the largest non-empty record count processed;
+ *   - `maxArchiveLineLength` : the longest single JSONL line accepted;
+ *   - `maxObservationBytes`  : the largest serialized observation document
+ *                              accepted by readback.
+ *
+ * A breach is a clear, bounded NON-POSITIVE outcome (never a partial/trusted
+ * subset and never an operational action).
+ */
+export const HAA02P2_INSPECTION_LIMITS = {
+	maxArchiveBytes: 4 * 1024 * 1024,
+	maxArchiveRecords: 5000,
+	maxArchiveLineLength: 8192,
+	maxObservationBytes: 256 * 1024,
+} as const
+
+/**
+ * ACT-CLINEMM-HAA-02-P2 (I3) — explicit allowlist of the fixed internal
+ * diagnostics the reader can emit. An arbitrary free-form reason MUST NOT reach
+ * the serialized or human-readable observation, so readback accepts only these
+ * exact shapes (a bounded charset is not enough: a sentence of letters would
+ * otherwise pass).
+ */
+const EXACT_AUDIT_REASONS: readonly string[] = [
+	"audit archive was absent",
+	"audit archive could not be read",
+	"audit archive is not a regular file",
+	"audit archive exceeds the bounded inspection size limit",
+	"audit archive exceeds the bounded record limit",
+]
+const LINE_AUDIT_REASON_PATTERNS: readonly RegExp[] = [
+	/^line \d+ exceeds the bounded line length$/,
+	/^line \d+ is not parseable JSON$/,
+	/^line \d+ is not a JSON object$/,
+	/^line \d+ carries a field outside the v2-capture record contract$/,
+	/^line \d+ correlationId is not a bounded identifier token$/,
+	/^line \d+ commandDigest is not a bounded digest token$/,
+	/^line \d+ codePoint is not a bounded code-point token$/,
+	/^line \d+ scope is not request\|process$/,
+	/^line \d+ data is not an object$/,
+	/^line \d+ [a-z][a-zA-Z0-9._-]{0,63} does not carry request scope$/,
+	/^line \d+ approval\.entry\.v2 carries a data field outside the audit allowlist$/,
+	/^line \d+ approval\.entry\.v2 isCommand is not boolean$/,
+	/^line \d+ approval\.entry\.v2 toolName is not a bounded token$/,
+	/^line \d+ hostDecision\.compose\.v2 carries a data field outside the audit allowlist$/,
+	/^line \d+ hostDecision\.compose\.v2 finalDecision is not allow\|ask\|deny$/,
+	/^line \d+ hostDecision\.compose\.v2 finalSource is not a bounded token$/,
+	/^line \d+ approval\.terminal\.v2 carries unexpected data$/,
+]
+
+function isBoundedAuditReason(reason: unknown): boolean {
+	if (typeof reason !== "string" || reason.length === 0 || reason.length > 200) return false
+	if (EXACT_AUDIT_REASONS.includes(reason)) return true
+	return LINE_AUDIT_REASON_PATTERNS.some((pattern) => pattern.test(reason))
+}
 
 const EVIDENCE_AVAILABILITIES: readonly Haa02p1EvidenceAvailability[] = [
 	"ReadableEvidence",
@@ -366,6 +440,9 @@ function parseDecisionChainRecord(
  */
 export function readHaa02p1AuditArchiveFromText(raw: string | null | undefined): Haa02p1ArchiveRead {
 	if (raw === null || raw === undefined) return { status: "absent" }
+	if (raw.length > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes) {
+		return { status: "incompatible", reason: "audit archive exceeds the bounded inspection size limit" }
+	}
 	const rawLines = raw.split("\n")
 	const records: Haa02p1MinimizedRecord[] = []
 	let totalRecordCount = 0
@@ -373,7 +450,13 @@ export function readHaa02p1AuditArchiveFromText(raw: string | null | undefined):
 	for (let index = 0; index < rawLines.length; index++) {
 		const line = rawLines[index].trim()
 		if (line.length === 0) continue
+		if (line.length > HAA02P2_INSPECTION_LIMITS.maxArchiveLineLength) {
+			return { status: "incompatible", reason: `line ${index + 1} exceeds the bounded line length` }
+		}
 		totalRecordCount += 1
+		if (totalRecordCount > HAA02P2_INSPECTION_LIMITS.maxArchiveRecords) {
+			return { status: "incompatible", reason: "audit archive exceeds the bounded record limit" }
+		}
 		const lineNumber = index + 1
 		let parsed: unknown
 		try {
@@ -404,12 +487,28 @@ export function readHaa02p1AuditArchiveFromText(raw: string | null | undefined):
  * is never modified and no directory is created.
  */
 export function readHaa02p1AuditArchiveFromFile(filePath: string): Haa02p1ArchiveRead {
-	let raw: string
+	let stat: ReturnType<typeof lstatSync>
 	try {
-		raw = readFileSync(filePath, "utf8")
+		stat = lstatSync(filePath)
 	} catch (error) {
 		const code = isPlainRecord(error) ? error.code : undefined
 		if (code === "ENOENT") return { status: "absent" }
+		return { status: "unreadable", reason: "audit archive could not be read" }
+	}
+	// I5: safe regular-file handling. `lstatSync` does NOT follow a symlink, so a
+	// symlink (or a directory / FIFO / device) is not a regular file and is
+	// refused before any byte is read. This keeps the operator's explicit file
+	// selection from being redirected elsewhere.
+	if (!stat.isFile()) {
+		return { status: "unreadable", reason: "audit archive is not a regular file" }
+	}
+	if (stat.size > HAA02P2_INSPECTION_LIMITS.maxArchiveBytes) {
+		return { status: "incompatible", reason: "audit archive exceeds the bounded inspection size limit" }
+	}
+	let raw: string
+	try {
+		raw = readFileSync(filePath, "utf8")
+	} catch {
 		return { status: "unreadable", reason: "audit archive could not be read" }
 	}
 	return readHaa02p1AuditArchiveFromText(raw)
@@ -475,6 +574,7 @@ function unavailableObservation(
 			correlationScope: "RequestScopeOnly",
 			correlation: "Unavailable",
 			correlationIdReuse: false,
+			duplicateObservation: false,
 			occurrence: "NotEstablishableFromSelectedSource",
 			session: "NotRecordedBySelectedSource",
 			revisionCorrespondence: "RevisionUnknown",
@@ -536,6 +636,7 @@ export function observeHaa02p1HistoricalAudit(
 				correlationScope: "RequestScopeOnly",
 				correlation: "Unrelated",
 				correlationIdReuse,
+				duplicateObservation: false,
 				occurrence: "NotEstablishableFromSelectedSource",
 				session: "NotRecordedBySelectedSource",
 				revisionCorrespondence: "RevisionUnknown",
@@ -547,6 +648,15 @@ export function observeHaa02p1HistoricalAudit(
 	const decisionRecords = matched.filter(
 		(record): record is Haa02p1DecisionRecord => record.codePoint === "hostDecision.compose.v2",
 	)
+	// I2: unique request identity is NOT inferred from a validated id or a
+	// matching digest alone. A single request-scope decision chain carries at
+	// most one entry marker, one composed decision and one terminal marker. If a
+	// code point appears more than once for the selected scope, the evidence is
+	// duplicated (the id may have been reused across identical inputs), so the
+	// observation stays conservatively ambiguous and never a positive attribution.
+	const entryMarkerCount = matched.filter((record) => record.codePoint === "approval.entry.v2").length
+	const terminalMarkerCount = matched.filter((record) => record.codePoint === "approval.terminal.v2").length
+	const duplicateObservation = entryMarkerCount > 1 || terminalMarkerCount > 1 || decisionRecords.length > 1
 	const decisionValues = new Set<Haa02p1PolicyDecisionKind>()
 	let decisionRecordsWithoutValue = 0
 	for (const record of decisionRecords) {
@@ -585,7 +695,9 @@ export function observeHaa02p1HistoricalAudit(
 		semantics = "NoRequestScopeObservation"
 	}
 	const correlation: Haa02p1CorrelationAttribution =
-		correlationIdReuse || policyDecision.status === "Conflicting" ? "AmbiguousIdentity" : "Attributed"
+		correlationIdReuse || duplicateObservation || policyDecision.status === "Conflicting"
+			? "AmbiguousIdentity"
+			: "Attributed"
 	return {
 		...constantFields(),
 		selection,
@@ -601,6 +713,7 @@ export function observeHaa02p1HistoricalAudit(
 			correlationScope: "RequestScopeOnly",
 			correlation,
 			correlationIdReuse,
+			duplicateObservation,
 			occurrence: "NotEstablishableFromSelectedSource",
 			session: "NotRecordedBySelectedSource",
 			revisionCorrespondence: "RevisionUnknown",
@@ -654,6 +767,7 @@ const OBSERVATION_ATTRIBUTION_KEYS = [
 	"correlationScope",
 	"correlation",
 	"correlationIdReuse",
+	"duplicateObservation",
 	"occurrence",
 	"session",
 	"revisionCorrespondence",
@@ -677,13 +791,19 @@ function validatePolicyDecision(value: unknown): string | null {
 	}
 	if (status === "Conflicting") {
 		if (!hasOnlyKeys(value, ["status", "decisions"])) return "policyDecision carries an unexpected field"
-		if (!Array.isArray(value.decisions) || value.decisions.length === 0) {
+		if (!Array.isArray(value.decisions) || value.decisions.length < 2) {
 			return "policyDecision conflicting decisions are invalid"
 		}
 		for (const decision of value.decisions) {
 			if (!POLICY_DECISION_KINDS.includes(decision as Haa02p1PolicyDecisionKind)) {
 				return "policyDecision conflicting decision is not allow|ask|deny"
 			}
+		}
+		// I1: the conflict set is a canonical, deduplicated, sorted membership;
+		// an unsorted or duplicated list is not the observation the reader emits.
+		const canonical = Array.from(new Set(value.decisions as Haa02p1PolicyDecisionKind[])).sort()
+		if (canonical.length !== value.decisions.length || canonical.join(",") !== (value.decisions as string[]).join(",")) {
+			return "policyDecision conflicting decisions are not canonical"
 		}
 		return null
 	}
@@ -692,6 +812,106 @@ function validatePolicyDecision(value: unknown): string | null {
 		return null
 	}
 	return "policyDecision status is not recognized"
+}
+
+/**
+ * ACT-CLINEMM-HAA-02-P2 (I1) — cross-field semantic coherence of a serialized
+ * observation document. A structurally well-formed document whose availability,
+ * counts, event facts, attribution and ambiguity indicators disagree is NOT a
+ * truthful observation: it is rejected as `incompatible`, never surfaced as a
+ * positive attribution. Unsupported or contradictory observations stay
+ * non-positive.
+ */
+function validateObservationCoherence(value: Record<string, unknown>): string | null {
+	const evidence = value.evidence as Record<string, unknown>
+	const event = value.event as Record<string, unknown>
+	const attribution = value.attribution as Record<string, unknown>
+	const policyDecision = event.policyDecision as Record<string, unknown>
+
+	const availability = evidence.availability as Haa02p1EvidenceAvailability
+	const total = evidence.totalRecordCount as number
+	const decisionChain = evidence.decisionChainRecordCount as number
+	const excluded = evidence.excludedOtherCodePointRecordCount as number
+	const matched = evidence.matchedRecordCount as number
+	const reasonPresent = evidence.reason !== undefined
+	const readable = availability === "ReadableEvidence"
+
+	const entryObserved = event.entryObserved as boolean
+	const terminalObserved = event.terminalObserved as boolean
+	const correlation = attribution.correlation as Haa02p1CorrelationAttribution
+	const reuse = attribution.correlationIdReuse as boolean
+	const duplicate = attribution.duplicateObservation as boolean
+	const semantics = event.semantics as Haa02p1EventSemantics
+	const decisionStatus = policyDecision.status as string
+
+	if (!readable) {
+		if (total !== 0 || decisionChain !== 0 || excluded !== 0 || matched !== 0) {
+			return "unavailable evidence must report zero counts"
+		}
+		if (semantics !== "EvidenceUnavailable") return "unavailable evidence must not report observed semantics"
+		if (entryObserved || terminalObserved) return "unavailable evidence must not report observed markers"
+		if (decisionStatus !== "Unavailable") return "unavailable evidence must report an Unavailable policy decision"
+		if (correlation !== "Unavailable") return "unavailable evidence must report Unavailable attribution"
+		if (reuse || duplicate) return "unavailable evidence must not report an ambiguous observation"
+		if (!reasonPresent) return "unavailable evidence must carry a reason"
+		return null
+	}
+
+	if (reasonPresent) return "readable evidence must not carry an unavailable reason"
+	if (decisionChain + excluded !== total) return "evidence counts are not conserved"
+	if (matched > decisionChain) return "matched record count exceeds the decision-chain record count"
+
+	if (matched === 0) {
+		if (semantics !== "NoRequestScopeObservation") return "an unrelated selection must not report observed semantics"
+		if (entryObserved || terminalObserved) return "an unrelated selection must not report observed markers"
+		if (decisionStatus !== "NotRecorded") return "an unrelated selection must report NotRecorded"
+		if (correlation !== "Unrelated") return "an unrelated selection must report Unrelated attribution"
+		if (duplicate) return "an unrelated selection cannot report a duplicated observation"
+		return null
+	}
+
+	if (semantics === "EvidenceUnavailable" || semantics === "NoRequestScopeObservation") {
+		return "a matched selection must report matched semantics"
+	}
+	if (correlation !== "Attributed" && correlation !== "AmbiguousIdentity") {
+		return "a matched selection must report a matched attribution"
+	}
+	const ambiguous = reuse || duplicate || decisionStatus === "Conflicting"
+	if (ambiguous && correlation !== "AmbiguousIdentity") {
+		return "ambiguous evidence must never become a positive attribution"
+	}
+	if (!ambiguous && correlation !== "Attributed") {
+		return "correlation attribution is inconsistent with the ambiguity indicators"
+	}
+
+	if (decisionStatus === "Conflicting") {
+		if (semantics !== "ConflictingRequestScopeObservations") {
+			return "a conflicting policy decision must report conflicting semantics"
+		}
+		return null
+	}
+	if (decisionStatus === "Recorded" || decisionStatus === "ValueNotRecorded") {
+		if (semantics !== "ComposedHostPolicyDecisionObservation") {
+			return "a recorded policy decision must report composed-decision semantics"
+		}
+		return null
+	}
+	if (decisionStatus === "NotRecorded") {
+		if (entryObserved) {
+			if (semantics !== "ApprovalRequestEntryObservationOnly") {
+				return "an entry-only observation must report entry semantics"
+			}
+			return null
+		}
+		if (terminalObserved) {
+			if (semantics !== "ApprovalRequestTerminalObservationOnly") {
+				return "a terminal-only observation must report terminal semantics"
+			}
+			return null
+		}
+		return "a matched selection without a decision or marker is incoherent"
+	}
+	return "policy decision status is not coherent with readable evidence"
 }
 
 /**
@@ -720,11 +940,8 @@ function validateObservationDocument(value: unknown): string | null {
 	if (!EVIDENCE_AVAILABILITIES.includes(evidence.availability as Haa02p1EvidenceAvailability)) {
 		return "evidence availability is not recognized"
 	}
-	if (
-		evidence.reason !== undefined &&
-		(typeof evidence.reason !== "string" || evidence.reason.length === 0 || evidence.reason.length > 256)
-	) {
-		return "evidence reason is invalid"
+	if (evidence.reason !== undefined && !isBoundedAuditReason(evidence.reason)) {
+		return "evidence reason is not a bounded internal diagnostic"
 	}
 	if (
 		!isNonNegativeInteger(evidence.totalRecordCount) ||
@@ -778,13 +995,13 @@ function validateObservationDocument(value: unknown): string | null {
 	if (value.externalEffect !== "EffectNotEstablished") return "externalEffect must remain EffectNotEstablished"
 	if (value.retryPosture !== "NoRetryRecommended") return "retryPosture must remain NoRetryRecommended"
 	const unknown = value.unknown
-	if (!Array.isArray(unknown) || unknown.length > 64) return "unknown list is invalid"
-	for (const entry of unknown) {
-		if (typeof entry !== "string" || entry.length === 0 || entry.length > 128) {
-			return "unknown list contains an invalid entry"
+	if (!Array.isArray(unknown) || unknown.length !== HAA02P1_UNKNOWN.length) return "unknown list is invalid"
+	for (let index = 0; index < HAA02P1_UNKNOWN.length; index++) {
+		if (unknown[index] !== HAA02P1_UNKNOWN[index]) {
+			return "unknown list must restate the constant non-claims"
 		}
 	}
-	return null
+	return validateObservationCoherence(value)
 }
 
 /**
@@ -795,6 +1012,9 @@ export function readHaa02p1ObservationFromText(raw: string | null | undefined): 
 	if (raw === null || raw === undefined) return { status: "absent" }
 	const text = raw.trim()
 	if (text.length === 0) return { status: "absent" }
+	if (text.length > HAA02P2_INSPECTION_LIMITS.maxObservationBytes) {
+		return { status: "incompatible", reason: "observation document exceeds the bounded inspection size limit" }
+	}
 	let parsed: unknown
 	try {
 		parsed = JSON.parse(text)
@@ -839,7 +1059,8 @@ export function formatHaa02p1ObservationForHuman(observation: Haa02p1HistoricalA
 			: `correlationId=${observation.selection.correlationId} commandDigest=${observation.selection.commandDigest}`
 	const reason = observation.evidence.reason === undefined ? "" : ` (${observation.evidence.reason})`
 	return [
-		"HAA-02-P1 historical admission audit observation (passive, retrospective, descriptive only)",
+		"HAA-02 passive historical admission audit observation (passive, retrospective, descriptive only)",
+		"scope: observes the composed host POLICY decision at the approval-request boundary; it is NOT a runtime admission decision",
 		`schema: ${observation.schema}`,
 		`selected request scope: ${scope}`,
 		`evidence availability: ${observation.evidence.availability}${reason}`,
@@ -849,7 +1070,7 @@ export function formatHaa02p1ObservationForHuman(observation: Haa02p1HistoricalA
 		`policy decision observation: ${describePolicyDecision(observation.event.policyDecision)}`,
 		`entry observed: ${observation.event.entryObserved}; terminal observed: ${observation.event.terminalObserved}`,
 		`admission fact: ${observation.event.admissionFact} (this source does not observe admission)`,
-		`attribution: correlationScope=${observation.attribution.correlationScope} correlation=${observation.attribution.correlation} correlationIdReuse=${observation.attribution.correlationIdReuse}`,
+		`attribution: correlationScope=${observation.attribution.correlationScope} correlation=${observation.attribution.correlation} correlationIdReuse=${observation.attribution.correlationIdReuse} duplicateObservation=${observation.attribution.duplicateObservation}`,
 		`attribution limits: occurrence=${observation.attribution.occurrence} session=${observation.attribution.session} revision=${observation.attribution.revisionCorrespondence}`,
 		`acknowledgment: ${observation.acknowledgment}`,
 		`non-claims: durability=${observation.durabilityClaim} currentAuthorization=${observation.currentAuthorization} externalEffect=${observation.externalEffect} retry=${observation.retryPosture}`,
