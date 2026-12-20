@@ -1,0 +1,21 @@
+ACT-CLINEMM-CHP-02-C5 — gate results (actual)
+
+bound committed subject: 2ce28d7e0a3bdc09d08c05d26d0ee79446ca1122
+subject tree: edab5176583537093cde83140548a729bd1348e8
+
+=== 1. bun test factory/scripts/harness-parity/ ===
+36 pass / 0 fail / 47 expect() calls / 3 files (predecessor 36 conserved)
+
+=== 2. bun factory/scripts/harness-parity/validate.ts ===
+PASS capabilities 97 coverageRows 22 failureCount 0 failures []
+
+=== 3. render determinism ===
+render-matrix.ts run twice: stdout identical; all four projection SHA-256 sets identical
+00e913bd4187db41e086c559086fc622913404fafdb606b8262a4f33adba7320  docs/upstream-parity/chp-decision-summary.md
+2c43a8347ef3badd30eb5ff4e3a95685e61d747f5038fa7495fb8132e88d31bd  docs/upstream-parity/chp-claim-cards.md
+618613f3ad991901d8d84ef129a7121014c0fd1861797f2c57ad5e3a835413dc  docs/upstream-parity/chp-capability-matrix.md
+aa13ec81bd6fb855f852a5b34e7a6b6a3a2ad0dec06155f16d45b063e66ca375  docs/upstream-parity/chp-capability-matrix.csv
+
+=== 4. host gates ===
+repository-hygiene: exit 0 — repository-root hygiene gate PASS: 22587 tracked paths, 0 ephemeral root fixtures
+extension-typecheck: exit 0 — bun run protos && bunx tsc --noEmit && check-types:compat && check-types:webview
