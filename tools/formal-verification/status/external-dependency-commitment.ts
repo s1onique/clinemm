@@ -120,6 +120,24 @@ export function materialPackageContentDigest(packageDir: string): string {
 	return `sha256:${sha256Hex(lines.join("\n"))}`;
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C3 — the ACTUAL material-file count of a package version
+ * directory (`elm.json` + `src/**`). Used to verify the committed
+ * `materialFileCount`; an added/deleted material file changes the count and is
+ * detected independently of the digest. Throws on an unreadable package dir (a
+ * read failure must refuse, never shrink the set).
+ */
+export function materialPackageFileCount(packageDir: string): number {
+	if (!statSync(packageDir).isDirectory()) {
+		throw new Error(`not a package directory: ${packageDir}`);
+	}
+	const files = collectMaterialPaths(packageDir);
+	if (files.length === 0) {
+		throw new Error(`no material files (elm.json/src/**) under ${packageDir}`);
+	}
+	return files.length;
+}
+
 /** The deterministic set fingerprint of a parsed commitment. */
 export function externalDependencySetFingerprint(commitment: ExternalDependencyCommitment): string {
 	const lines = [...commitment.packages]
@@ -294,6 +312,20 @@ export function verifyExternalDependencyContents(
 				code: "EXTERNAL_PACKAGE_CONTENT_MISMATCH",
 				detail: `${p.name}@${p.version} committed=${p.contentDigest.slice(0, 23)} actual=${digest.slice(0, 23)}`,
 			});
+		}
+		// ACT-CLINEMM-VTK-CQ-05-C3 — verify the ACTUAL material-file count against the
+		// committed count. An added/removed material file is detected even if a digest
+		// collision were possible, and the count is the declared set size.
+		try {
+			const actualCount = materialPackageFileCount(dir);
+			if (actualCount !== p.materialFileCount) {
+				reasons.push({
+					code: "EXTERNAL_PACKAGE_FILE_COUNT_MISMATCH",
+					detail: `${p.name}@${p.version} committed=${p.materialFileCount} actual=${actualCount}`,
+				});
+			}
+		} catch (error) {
+			reasons.push({ code: "EXTERNAL_PACKAGE_MISSING", detail: `${p.name}@${p.version}: ${String(error)}` });
 		}
 		observed.push({ name: p.name, version: p.version, contentDigest: digest });
 	}

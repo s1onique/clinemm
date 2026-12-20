@@ -52,6 +52,11 @@ import {
 	GATE_PINNED_SOLVER_VERSION,
 	STATUS_POLICY_SOURCE_PATHS,
 	UNESTABLISHED_TOOL_VALUES,
+	VTK10_CANONICAL_BUILD_INPUTS,
+	VTK10_CANONICAL_DESCRIPTOR_SCHEMA,
+	VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2,
+	VTK10_CANONICAL_FROZEN_PHASES,
+	VTK10_CANONICAL_PROOF_CONSUMER_INPUTS,
 	type CanonicalCompiledArtifactBinding,
 	type GateKernelBinding,
 	type GateTargetBinding,
@@ -60,6 +65,12 @@ import {
 	type Registration,
 	type SubjectKind,
 } from "./registrations.ts";
+import {
+	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
+	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_SCHEMA,
+	type ExternalDependencyPackage,
+	externalDependencySetFingerprint,
+} from "./external-dependency-commitment.ts";
 
 export const CQ02_STATUS_SCHEMA = "cq02c1-freshness-status-v2";
 export const CQ02_STATUS_POLICY_VERSION = "cq02c1-status-policy-v1";
@@ -1026,8 +1037,27 @@ export function parseCanonicalArtifactReceipt(
 	if (obj === null) return failedBaseline("DESCRIPTOR_NOT_OBJECT", binding.receiptPath);
 	const reasons: TypedReason[] = [];
 	const schema = str(obj.schema);
+	// ACT-CLINEMM-VTK-CQ-05-C3 — fail closed: the historical v1 descriptor schema is
+	// DECLINED for this scope. v1 validated self-declared totals and lacked a frozen
+	// phase/provenance contract, so it can never yield canonical CURRENT again.
+	if (schema === VTK10_CANONICAL_DESCRIPTOR_SCHEMA) {
+		reasons.push({ code: "DESCRIPTOR_V1_DECLINED_FOR_SCOPE", detail: String(schema) });
+	}
 	if (schema !== binding.descriptorSchema) {
 		reasons.push({ code: "DESCRIPTOR_SCHEMA_MISMATCH", detail: String(schema) });
+	}
+	const isV2 = schema === VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2;
+	if (isV2) {
+		// Provenance of the immutable evaluation subject must be present and well-formed.
+		if (!/^[0-9a-f]{40}$/.test(String(obj.qualifiedSubjectCommit))) {
+			reasons.push({ code: "DESCRIPTOR_SUBJECT_COMMIT_INVALID", detail: String(obj.qualifiedSubjectCommit) });
+		}
+		if (!/^[0-9a-f]{40}$/.test(String(obj.qualifiedSubjectTree))) {
+			reasons.push({ code: "DESCRIPTOR_SUBJECT_TREE_INVALID", detail: String(obj.qualifiedSubjectTree) });
+		}
+		if (str(obj.buildArguments) !== "elm make src/Main.elm --output=vendor/task-work-ledger.js") {
+			reasons.push({ code: "DESCRIPTOR_BUILD_ARGUMENTS_INVALID", detail: String(obj.buildArguments) });
+		}
 	}
 	if (str(obj.subjectId) !== subjectId) {
 		reasons.push({ code: "DESCRIPTOR_SUBJECT_MISMATCH", detail: String(obj.subjectId) });
@@ -1072,6 +1102,90 @@ export function parseCanonicalArtifactReceipt(
 			reasons.push({ code: "DESCRIPTOR_REQUIRED_INPUT_UNRECORDED", detail: req.path });
 		}
 	}
+	if (isV2) {
+		// ACT-CLINEMM-VTK-CQ-05-C3 — INDEPENDENT recomputation of the closure
+		// fingerprints from the recorded whole-file digests. The candidate's own
+		// declared fingerprints are never trusted; they are recomputed against the
+		// frozen build and proof/consumer input rosters.
+		const recompute = (paths: readonly string[]): string | null => {
+			const lines: string[] = [];
+			for (const p of [...paths].sort()) {
+				const sha = recordedInputs[p];
+				if (sha === undefined) return null;
+				lines.push(`${p}:${sha}`);
+			}
+			return `sha256:${sha256Hex(lines.join("\n"))}`;
+		};
+		const buildPaths = VTK10_CANONICAL_BUILD_INPUTS.map((r) => r.path);
+		const proofPaths = VTK10_CANONICAL_PROOF_CONSUMER_INPUTS.map((r) => r.path);
+		const buildFp = recompute(buildPaths);
+		const proofFp = recompute(proofPaths);
+		if (buildFp === null || obj.buildClosureFingerprint !== buildFp) {
+			reasons.push({ code: "DESCRIPTOR_BUILD_CLOSURE_FINGERPRINT_MISMATCH" });
+		}
+		if (proofFp === null || obj.proofConsumerClosureFingerprint !== proofFp) {
+			reasons.push({ code: "DESCRIPTOR_PROOF_CONSUMER_CLOSURE_FINGERPRINT_MISMATCH" });
+		}
+		// External dependency commitment binding: the committed commitment's own
+		// digest must be recorded in the closure, and the package-set fingerprint
+		// must be recomputed from the declared material digests.
+		const edc = asObj(obj.externalDependencyCommitment);
+		if (edc === null) {
+			reasons.push({ code: "DESCRIPTOR_EXTERNAL_DEPENDENCY_BINDING_MISSING" });
+		} else {
+			if (edc.schema !== ELM_EXTERNAL_DEPENDENCY_COMMITMENT_SCHEMA) {
+				reasons.push({ code: "DESCRIPTOR_EXTERNAL_DEPENDENCY_SCHEMA_MISMATCH", detail: String(edc.schema) });
+			}
+			if (edc.path !== ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH) {
+				reasons.push({ code: "DESCRIPTOR_EXTERNAL_DEPENDENCY_PATH_MISMATCH", detail: String(edc.path) });
+			}
+			if (!isWholeFileSha256(edc.commitmentSha256)) {
+				reasons.push({ code: "DESCRIPTOR_EXTERNAL_COMMITMENT_DIGEST_INVALID" });
+			} else if (recordedInputs[ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH] !== edc.commitmentSha256) {
+				reasons.push({ code: "DESCRIPTOR_EXTERNAL_COMMITMENT_NOT_IN_CLOSURE" });
+			}
+			const pkgsRaw = edc.packages;
+			if (!Array.isArray(pkgsRaw) || pkgsRaw.length === 0) {
+				reasons.push({ code: "DESCRIPTOR_EXTERNAL_PACKAGES_MISSING" });
+			} else {
+				const pkgs: ExternalDependencyPackage[] = [];
+				let pkgsValid = true;
+				for (const rawPkg of pkgsRaw) {
+					const p = asObj(rawPkg);
+					if (
+						p === null ||
+						typeof p.name !== "string" ||
+						typeof p.version !== "string" ||
+						typeof p.materialFileCount !== "number" ||
+						!isWholeFileSha256(String(p.contentDigest).replace(/^sha256:/, ""))
+					) {
+						pkgsValid = false;
+						reasons.push({ code: "DESCRIPTOR_EXTERNAL_PACKAGE_INVALID", detail: String((p ?? {}).name) });
+						continue;
+					}
+					pkgs.push({
+						name: p.name as string,
+						version: p.version as string,
+						materialFileCount: p.materialFileCount as number,
+						contentDigest: p.contentDigest as string,
+					});
+				}
+				if (pkgsValid && pkgs.length > 0) {
+					const recomputed = externalDependencySetFingerprint({
+						schema: String(edc.schema),
+						elmVersion: "0.19.2",
+						resolvedFrom: "apps/vscode/elm/task-work-ledger/elm.json",
+						digestAlgorithm: "",
+						packages: pkgs,
+						exclusions: [],
+					});
+					if (edc.setFingerprint !== recomputed) {
+						reasons.push({ code: "DESCRIPTOR_EXTERNAL_SET_FINGERPRINT_MISMATCH" });
+					}
+				}
+			}
+		}
+	}
 	const env = asObj(obj.environment);
 	const recordedTools: Record<string, string> = {};
 	const recordedPinnedEnv: Record<string, string> = {};
@@ -1108,7 +1222,7 @@ export function parseCanonicalArtifactReceipt(
 	}
 	if (typeof obj.artifactSha256 === "string") recordedPinnedEnv.artifact_sha256 = obj.artifactSha256;
 	if (artifactSize !== null) recordedPinnedEnv.artifact_size_bytes = String(artifactSize);
-	validateCanonicalResults(obj, reasons);
+	validateCanonicalResults(obj, reasons, isV2);
 	return {
 		parseError: null,
 		acceptanceValid: reasons.length === 0,
@@ -1128,12 +1242,129 @@ export function parseCanonicalArtifactReceipt(
  * surviving adverse mutant is a typed refusal: the required phase set is NEVER
  * inferred from a self-declared PASS.
  */
-function validateCanonicalResults(obj: Json, reasons: TypedReason[]): void {
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C3 — STRICT frozen phase census for v2 descriptors.
+ *
+ * The required phase identities, result types and counts are FROZEN from the
+ * historical VTK-10-02 evidence and are validated INDEPENDENTLY of any candidate's
+ * own self-declared expected totals. A candidate that reports a self-consistent
+ * but incomplete roster (e.g. `expected: 10, verified: 10` for theorems but only
+ * one formal group) is refused. No phase may be silently excluded.
+ */
+function validateCanonicalFrozenPhases(ev: Json, obj: Json, reasons: TypedReason[]): void {
+	const F = VTK10_CANONICAL_FROZEN_PHASES;
+	// adapter
+	const adapter = asObj(ev.adapter);
+	if (adapter === null || num(adapter.exit) !== F.adapter.exit || adapter.byteIdentical !== F.adapter.byteIdentical) {
+		reasons.push({ code: "DESCRIPTOR_V2_ADAPTER_PHASE_FAILED" });
+	}
+	// theorems: T1–T10 verified + required formal groups 3/53/5 with zero errors.
+	const theorems = asObj(ev.theorems);
+	if (theorems === null) {
+		reasons.push({ code: "DESCRIPTOR_V2_THEOREM_PHASE_MISSING" });
+	} else {
+		if (
+			num(theorems.expected) !== F.theorems.expected ||
+			num(theorems.verified) !== F.theorems.verified ||
+			num(theorems.failed) !== F.theorems.failed ||
+			num(theorems.notExecuted) !== F.theorems.notExecuted
+		) {
+			reasons.push({ code: "DESCRIPTOR_V2_THEOREM_CENSUS_MISMATCH" });
+		}
+		const perTargetRaw = theorems.perTarget;
+		if (!Array.isArray(perTargetRaw)) {
+			reasons.push({ code: "DESCRIPTOR_V2_THEOREM_GROUPS_MISSING" });
+		} else {
+			for (const required of F.theorems.groups) {
+				const found = perTargetRaw
+					.map((t) => asObj(t))
+					.find((t) => t !== null && str(t.file) === required.file);
+				if (
+					found === undefined ||
+					found === null ||
+					num(found.verified) !== required.verified ||
+					num(found.errors) !== required.errors
+				) {
+					reasons.push({ code: "DESCRIPTOR_V2_THEOREM_GROUP_MISMATCH", detail: required.file });
+				}
+			}
+		}
+	}
+	// L1 70/70
+	const l1 = asObj(ev.l1);
+	if (
+		l1 === null ||
+		num(l1.expected) !== F.l1.expected ||
+		num(l1.observed) !== F.l1.observed ||
+		num(l1.problems) !== F.l1.problems ||
+		num(l1.mismatches) !== F.l1.mismatches ||
+		l1.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_V2_L1_CENSUS_MISMATCH" });
+	}
+	// L2 70/70
+	const l2 = asObj(ev.l2);
+	if (
+		l2 === null ||
+		num(l2.expected) !== F.l2.expected ||
+		num(l2.observed) !== F.l2.observed ||
+		num(l2.problems) !== F.l2.problems ||
+		l2.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_V2_L2_CENSUS_MISMATCH" });
+	}
+	// L3 5/5 on the exact artifact
+	const l3 = asObj(ev.l3);
+	if (
+		l3 === null ||
+		num(l3.tests) !== F.l3.tests ||
+		num(l3.passed) !== F.l3.passed ||
+		num(l3.failed) !== F.l3.failed ||
+		l3.pass !== true ||
+		l3.exactArtifactSha256 !== obj.artifactSha256
+	) {
+		reasons.push({ code: "DESCRIPTOR_V2_L3_CENSUS_MISMATCH" });
+	}
+	// adverse 12/12 semantic kills, zero survivors/invalid/not executed.
+	// `notExecuted` is derived from expected-executed (both pinned to 12) so zero
+	// not-executed is enforced even though the incumbent emitter only observes
+	// `expected`/`executed`; an explicitly recorded non-zero `notExecuted` is refused.
+	const adverse = asObj(ev.adverse);
+	const adverseNotExecuted = adverse === null ? null : num(adverse.notExecuted);
+	if (
+		adverse === null ||
+		num(adverse.expected) !== F.adverse.expected ||
+		num(adverse.executed) !== F.adverse.executed ||
+		num(adverse.semanticKilled) !== F.adverse.semanticKilled ||
+		num(adverse.survived) !== F.adverse.survived ||
+		num(adverse.invalid) !== F.adverse.invalid ||
+		(adverseNotExecuted !== null && adverseNotExecuted !== F.adverse.notExecuted) ||
+		adverse.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_V2_ADVERSE_CENSUS_MISMATCH" });
+	}
+	// source-binding 5/5 rejected
+	const sb = asObj(ev.sourceBinding);
+	if (
+		sb === null ||
+		num(sb.expected) !== F.sourceBinding.expected ||
+		num(sb.executed) !== F.sourceBinding.executed ||
+		num(sb.rejected) !== F.sourceBinding.rejected ||
+		num(sb.notRejected) !== F.sourceBinding.notRejected ||
+		num(sb.invalid) !== F.sourceBinding.invalid ||
+		sb.pass !== true
+	) {
+		reasons.push({ code: "DESCRIPTOR_V2_SOURCE_BINDING_CENSUS_MISMATCH" });
+	}
+}
+
+function validateCanonicalResults(obj: Json, reasons: TypedReason[], isV2 = false): void {
 	const ev = asObj(obj.evidence);
 	if (ev === null) {
 		reasons.push({ code: "DESCRIPTOR_EVIDENCE_MISSING" });
 		return;
 	}
+	if (isV2) validateCanonicalFrozenPhases(ev, obj, reasons);
 	const builds = asObj(ev.twoIndependentBuilds);
 	if (builds === null) {
 		reasons.push({ code: "DESCRIPTOR_BUILD_WITNESS_MISSING" });

@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url";
 import {
 	VTK10_CANONICAL_BUILD_INPUTS,
 	VTK10_CANONICAL_DESCRIPTOR_SCHEMA,
+	VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2,
 	VTK10_CANONICAL_PROOF_CONSUMER_INPUTS,
 	VTK10_CANONICAL_REQUIRED_INPUTS,
 	VTK10_CANONICAL_SCOPE,
@@ -147,6 +148,10 @@ requireTrue(
 );
 const externalCommitment = parsedCommitment.commitment;
 requireTrue(externalCommitment !== null, "external dependency commitment unresolved");
+let lastResolverMetadata: { registryDatSha256: string | null; registryDatPresent: boolean } = {
+	registryDatSha256: null,
+	registryDatPresent: false,
+};
 const elmJsonText = gitText(["show", `${commit}:apps/vscode/elm/task-work-ledger/elm.json`]);
 const resolverCheck = verifyResolverCorrespondence(elmJsonText, externalCommitment);
 requireTrue(resolverCheck.ok, `resolver drift vs external dependency commitment: ${JSON.stringify(resolverCheck.reasons)}`);
@@ -243,14 +248,26 @@ function materializeVerifiedElmHome(ctx: string): string {
 	const elmHome = join(ctx, "elm-home");
 	const dstPackages = join(elmHome, "0.19.2", "packages");
 	mkdirSync(dstPackages, { recursive: true });
+	// ACT-CLINEMM-VTK-CQ-05-C3 — copy ONLY the verified MATERIAL files (`elm.json` +
+	// `src/**`). Excluded compiler-generated artifacts (artifacts.dat) and package
+	// prose/metadata are NOT imported, so no precompiled package cache state leaks
+	// into the clean context. The destination is re-verified after materialization.
 	for (const p of externalCommitment.packages) {
+		const from = join(srcPackages, p.name, p.version);
 		const to = join(dstPackages, p.name, p.version);
-		mkdirSync(dirname(to), { recursive: true });
-		cpSync(join(srcPackages, p.name, p.version), to, { recursive: true });
+		mkdirSync(to, { recursive: true });
+		if (existsSync(join(from, "elm.json"))) cpSync(join(from, "elm.json"), join(to, "elm.json"));
+		if (existsSync(join(from, "src"))) cpSync(join(from, "src"), join(to, "src"), { recursive: true });
 	}
-	for (const meta of ["registry.dat", "lock"]) {
-		const from = join(srcPackages, meta);
-		if (existsSync(from)) cpSync(from, join(dstPackages, meta));
+	// Resolver metadata is established SEPARATELY: `registry.dat` is required for
+	// OFFLINE version resolution (C2 observed elm attempts a network fetch without
+	// it) but its bytes are not compiled into the artifact. Record its bounded
+	// identity/provenance explicitly.
+	let registryDatSha256: string | null = null;
+	const registrySrc = join(srcPackages, "registry.dat");
+	if (existsSync(registrySrc)) {
+		cpSync(registrySrc, join(dstPackages, "registry.dat"));
+		registryDatSha256 = sha256Hex(readFileSync(registrySrc));
 	}
 	const verifyDst = verifyExternalDependencyContents(dstPackages, externalCommitment);
 	requireTrue(
@@ -258,6 +275,7 @@ function materializeVerifiedElmHome(ctx: string): string {
 		`materialized ELM_HOME external dependency content not committed: ${JSON.stringify(verifyDst.reasons)}`,
 	);
 	run("chmod", ["-R", "u+w", elmHome]);
+	lastResolverMetadata = { registryDatSha256, registryDatPresent: registryDatSha256 !== null };
 	return elmHome;
 }
 
@@ -388,8 +406,12 @@ const l1Mismatches = toInt(/CENSUS_MISMATCHES=(\d+)/, l1.stdout, 0);
 // 6. L2 — actual source-bound Elm pure-decision correspondence (70/70).
 // ---------------------------------------------------------------------------
 const l2ObservedPath = join(scratch, "l2-observed.log");
+// ACT-CLINEMM-VTK-CQ-05-C3 — apply the SAME dependency policy to L2: the witness
+// compiles the source-bound Elm witness against a verified, material-only ELM_HOME
+// (not the raw host cache).
+const l2ElmHome = materializeVerifiedElmHome(join(scratch, "l2"));
 const l2 = run("bun", [`${VERIF}/vtk10.elm-eligibility.l2-witness.ts`], {
-	env: { ...process.env, ELM_HOME: writableElmHomeSource(), NODE_BIN: "/opt/homebrew/bin/node" },
+	env: { ...process.env, ELM_HOME: l2ElmHome, NODE_BIN: "/opt/homebrew/bin/node" },
 });
 const l2ObservedLines = `${l2.stdout}\n${l2.stderr}`
 	.split("\n")
@@ -454,7 +476,7 @@ const sbInvalid = toInt(/W4_SOURCE_CONTROLS_INVALID=(\d+)/, adverseText, 1);
 const sbPass = /W4_SOURCE_BINDING=PASS/.test(adverseText);
 
 const descriptor = {
-	schema: VTK10_CANONICAL_DESCRIPTOR_SCHEMA,
+	schema: VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2,
 	subjectId: SUBJECT_ID,
 	qualificationScope: VTK10_CANONICAL_SCOPE,
 	qualifiedSubjectCommit: commit,
@@ -475,6 +497,7 @@ const descriptor = {
 		packages: externalCommitment.packages,
 		exclusions: externalCommitment.exclusions,
 		verified: true,
+		resolverMetadata: lastResolverMetadata,
 	},
 	environment,
 	recordedInputs,

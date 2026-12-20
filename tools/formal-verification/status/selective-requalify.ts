@@ -39,6 +39,12 @@ import {
 } from "./freshness-status.ts";
 import { KERNELS } from "../gate/kernels.ts";
 import {
+	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
+	parseExternalDependencyCommitment,
+	verifyExternalDependencyContents,
+	verifyResolverCorrespondence,
+} from "./external-dependency-commitment.ts";
+import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	GATE_FLAKE_LOCK_PATH,
@@ -304,11 +310,13 @@ function explainBlock(input: {
 	explicitlySelected: boolean;
 	execute: boolean;
 	environment: EnvironmentPreflight;
+	executionHold?: TypedReason | null;
 }): TypedReason[] {
 	const out: TypedReason[] = [];
 	if (!input.supported) {
 		out.push(input.supportedReason ?? { code: "UNSUPPORTED_SCOPE_NOT_IN_ROSTER" });
 	}
+	if (input.executionHold) out.push(input.executionHold);
 	if (input.dependencyBlocker !== null) {
 		out.push({ code: "BLOCKED_DEPENDENCY_NOT_CURRENT", detail: input.dependencyBlocker });
 	}
@@ -367,8 +375,22 @@ export function buildSelectivePlan(
 		const reasons: TypedReason[] = [];
 		const explicitlySelected = selectedSet.has(subjectId);
 
+		// ACT-CLINEMM-VTK-CQ-05-C3 — SCOPED EXECUTION HOLD. The canonical compiled-
+		// artifact route may be PLANNED but must not be launched until CQ-05-C4 has
+		// qualified disposable consumer execution (the incumbent campaign still writes
+		// canonical vendor outputs). The hold is narrow: only the canonical route with
+		// this typed reason; every other route is conserved.
+		const executionHold: TypedReason | null =
+			route !== null && route.selectorKind === "canonical-artifact"
+				? {
+						code: "CANONICAL_SELECTIVE_EXECUTION_HOLD",
+						detail: `${subjectId}: scoped execution hold until CQ05-C4 disposable consumer qualification`,
+					}
+				: null;
+
 		const canRun =
 			supported &&
+			executionHold === null &&
 			dependencyBlocker === null &&
 			readiness === "REGISTERED" &&
 			explicitlySelected &&
@@ -397,6 +419,7 @@ export function buildSelectivePlan(
 						explicitlySelected,
 						execute,
 						environment,
+						executionHold,
 					}),
 				);
 			} else if (!diagnosisUnderstood(observation, reg)) {
@@ -422,6 +445,7 @@ export function buildSelectivePlan(
 						explicitlySelected,
 						execute,
 						environment,
+						executionHold,
 					}),
 				);
 			} else if (budget > 0) {
@@ -1354,6 +1378,57 @@ export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_
 	}
 	if (sh("node", ["--version"]).status !== 0) reasons.push({ code: "CANONICAL_NODE_UNAVAILABLE" });
 	if (sh("bun", ["--version"]).status !== 0) reasons.push({ code: "CANONICAL_BUN_UNAVAILABLE" });
+	// ACT-CLINEMM-VTK-CQ-05-C3 — EFFECTIVE DEPENDENCY PREFLIGHT. Before any
+	// qualification starts, the committed external dependency commitment must parse,
+	// correspond exactly to elm.json, and the effective ELM_HOME package content must
+	// match the committed material digests. A missing/differing/unobservable
+	// dependency is a typed refusal (no implicit repin, no silent coverage shrink).
+	{
+		const commitmentText = existsSync(join(repoRoot, ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH))
+			? readFileSync(join(repoRoot, ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH), "utf8")
+			: null;
+		if (commitmentText === null) {
+			reasons.push({ code: "CANONICAL_EXTERNAL_COMMITMENT_UNOBSERVABLE", detail: ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH });
+		} else {
+			const parsed = parseExternalDependencyCommitment(commitmentText);
+			if (parsed.commitment === null) {
+				reasons.push({
+					code: "CANONICAL_EXTERNAL_COMMITMENT_INVALID",
+					detail: parsed.reasons.map((r) => r.code).join(","),
+				});
+			} else {
+				const elmJsonPath = join(repoRoot, "apps/vscode/elm/task-work-ledger/elm.json");
+				const elmJsonText = existsSync(elmJsonPath) ? readFileSync(elmJsonPath, "utf8") : null;
+				if (elmJsonText === null) {
+					reasons.push({ code: "CANONICAL_RESOLVER_ELM_JSON_UNOBSERVABLE" });
+				} else {
+					const resolveCheck = verifyResolverCorrespondence(elmJsonText, parsed.commitment);
+					if (!resolveCheck.ok) {
+						reasons.push({
+							code: "CANONICAL_RESOLVER_DRIFT",
+							detail: resolveCheck.reasons.map((r) => r.code).join(","),
+						});
+					}
+				}
+				const candidates = ["/tmp/elm-home", join(process.env.HOME ?? "", ".elm")];
+				const home = candidates.find((c) => existsSync(join(c, "0.19.2", "packages"))) ?? null;
+				if (home === null) {
+					reasons.push({ code: "CANONICAL_EXTERNAL_CONTENT_UNOBSERVABLE" });
+				} else {
+					const content = verifyExternalDependencyContents(
+						join(home, "0.19.2", "packages"),
+						parsed.commitment,
+					);
+					if (!content.ok) {
+						reasons.push({
+							code: "CANONICAL_EXTERNAL_CONTENT_MISMATCH",
+							detail: content.reasons.map((r) => r.code).join(","),
+						});
+					}
+				}
+			}
+		}
+	}
 	return {
 		ok: reasons.length === 0,
 		selectedEnvironment: "single-host-effective-toolchain",

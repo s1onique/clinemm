@@ -543,7 +543,51 @@ export const VTK10_UNCOMMITTED_ARTIFACT = "apps/vscode/elm/task-work-ledger/vend
  * from it. It does NOT widen V3 and does NOT claim compiler correctness.
  */
 export const VTK10_CANONICAL_SCOPE = "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION";
+/** Historical v1 descriptor schema (preserved read-only, never emitted again). */
 export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA = "cq05c1-canonical-compiled-artifact-descriptor-v1";
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C3 — frozen v2 canonical descriptor schema. This is the
+ * ONLY schema the status authority may award canonical CURRENT on. v1 descriptors
+ * are declined for this scope (fail closed); historical v1 receipts/index records
+ * are preserved byte-for-byte.
+ */
+export const VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2 = "cq05c3-canonical-compiled-artifact-descriptor-v2";
+
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C3 — MANDATORY phase roster + FIXED counts, frozen from the
+ * historical VTK-10-02 qualification evidence and INDEPENDENT of any candidate
+ * receipt's own self-declared expected totals. A descriptor must report exactly
+ * these phase results; a generic success flag or a self-consistent but incomplete
+ * phase set never qualifies.
+ */
+export const VTK10_CANONICAL_FROZEN_PHASES = {
+	adapter: { exit: 0, byteIdentical: true },
+	theorems: {
+		expected: 10,
+		verified: 10,
+		failed: 0,
+		notExecuted: 0,
+		groups: [
+			{ file: "model.dfy", verified: 3, errors: 0 },
+			{ file: "spec.dfy", verified: 53, errors: 0 },
+			{ file: "census.dfy", verified: 5, errors: 0 },
+		],
+	},
+	l1: { expected: 70, observed: 70, problems: 0, mismatches: 0 },
+	l2: { expected: 70, observed: 70, problems: 0 },
+	l3: { tests: 5, passed: 5, failed: 0 },
+	adverse: { expected: 12, executed: 12, semanticKilled: 12, survived: 0, invalid: 0, notExecuted: 0 },
+	sourceBinding: { expected: 5, executed: 5, rejected: 5, notRejected: 0, invalid: 0 },
+	twoIndependentBuilds: { build1Exit: 0, build2Exit: 0, byteEqual: true, metadataEqual: true },
+} as const;
+
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C3 — the verifier/producer implementation that must be part
+ * of the committed required-input closure (a change to it forces the incumbent
+ * freshness authority to invalidate the binding).
+ */
+export const VTK10_CANONICAL_EXTERNAL_VERIFIER_PATH =
+	"tools/formal-verification/status/external-dependency-commitment.ts";
 export const VTK10_CANONICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE";
 export const VTK10_CANONICAL_DESCRIPTOR_PATH = `${VTK10_CANONICAL_EVIDENCE_ROOT}/w3/canonical-compiled-artifact.descriptor.json`;
@@ -575,6 +619,7 @@ export const VTK10_CANONICAL_BUILD_INPUTS: readonly RequiredInput[] = [
 	{ path: "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh", role: "build-contract" },
 	{ path: "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs", role: "build-contract" },
 	{ path: "scripts/elm_toolchain.sh", role: "toolchain-resolver" },
+	{ path: VTK10_CANONICAL_EXTERNAL_VERIFIER_PATH, role: "external-dependency-verifier" },
 	{ path: "apps/vscode/elm/task-work-ledger/src/Codec.elm", role: "elm-source" },
 	{ path: "apps/vscode/elm/task-work-ledger/src/Domain.elm", role: "elm-source" },
 	{ path: "apps/vscode/elm/task-work-ledger/src/Main.elm", role: "elm-source" },
@@ -653,7 +698,7 @@ function buildActLocalRegistrations(): Registration[] {
 				requiredScopes: VTK10_CANONICAL_REQUIRED_SCOPES,
 				requiredInputs: VTK10_CANONICAL_REQUIRED_INPUTS,
 				artifactPath: VTK10_UNCOMMITTED_ARTIFACT,
-				descriptorSchema: VTK10_CANONICAL_DESCRIPTOR_SCHEMA,
+				descriptorSchema: VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2,
 			},
 			dependencies: [],
 			requalificationEntry: `bun ${VTK10_CANONICAL_REPOSITORY_ENTRYPOINT}`,
