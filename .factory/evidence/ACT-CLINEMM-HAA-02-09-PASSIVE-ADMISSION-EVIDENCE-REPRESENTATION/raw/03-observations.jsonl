@@ -1,0 +1,10 @@
+{"label":"P0","evidenceClass":"REAL_PRODUCTION_SEAM+SYNTHETIC_REAL","readBackMessageCount":3,"resultIsError":true,"status":"completed","admissionShapedKeys":[],"decision":"DecisionNotRecorded","outcome":"OutcomeRecorded"}
+{"label":"P1","evidenceClass":"SYNTHETIC_CANDIDATE","roundtripReadStatus":"readable","decision":"DecisionRecordedAdmission","provenance":{"syntheticCandidateRecordIds":["adm-1"],"unestablishedRecordIds":[]}}
+{"label":"P2","evidenceClass":"SYNTHETIC_CANDIDATE","resultDecision":"DecisionNotRecorded","resultOutcome":"OutcomeRecorded","errorDecision":"DecisionNotRecorded","errorOutcome":"OutcomeRecorded"}
+{"label":"P3","evidenceClass":"SYNTHETIC_CANDIDATE","ambiguousDecision":"DecisionUnavailable","revisionUnknownDecision":"DecisionUnavailable","noSessionDecision":"DecisionUnavailable"}
+{"label":"P4","evidenceClass":"SYNTHETIC_CANDIDATE","absent":true,"malformed":true,"incompatibleSchema":"incompatible","incompatibleRecord":"incompatible","unavailableDecision":"DecisionUnavailable"}
+{"label":"P5","evidenceClass":"SYNTHETIC_CANDIDATE","forwardDecision":"DecisionConflicting","reversedDecision":"DecisionConflicting","orderIndependent":true}
+{"label":"P6","evidenceClass":"SYNTHETIC_CANDIDATE","aggregatePersistence":"PersistenceAckEstablished","recordScopedAcknowledged":[{"recordId":"rec-adm","claim":"ClaimAdmission"}],"readableWithoutAck":["rec-res"],"crossFactPersistence":"PersistenceAckUnknown"}
+{"label":"P7","evidenceClass":"SYNTHETIC_CANDIDATE","legacyDecision":"DecisionNotRecorded","sessionOptional":true}
+{"label":"P8","evidenceClass":"SYNTHETIC_CANDIDATE","inputCases":9,"constantNonClaims":true,"moduleImports":false,"exportNames":["HAA0209_SCHEMA","serializeEvidenceDocument","readEvidenceDocumentFromText","classifyDecision","classifyInvocation","classifyOutcome","classifyPersistence","classifyHistoricalEvidence","candidateRecord"]}
+{"label":"P9","candidateEvidenceClass":"SYNTHETIC_CANDIDATE","legacyReadbackEvidenceClass":"REAL_PRODUCTION_SEAM","fixtureRoot":"mkdtempSync(tmpdir())","producerCorrespondence":"NOT_ESTABLISHED"}

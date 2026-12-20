@@ -1,0 +1,99 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-09",
+	"title": "Passive Admission Evidence Representation",
+	"disposition": "D1_HAA02_09_PASSIVE_ADMISSION_REPRESENTATION_SOURCE_QUALIFIED",
+	"boundedResult": "PASSIVE_READ_ONLY_ADMISSION_EVIDENCE_REPRESENTATION_AND_INTERPRETER_QUALIFIED_AGAINST_HAA0208_WITH_SYNTHETIC_PROVENANCE",
+	"evidenceRoot": ".factory/evidence/ACT-CLINEMM-HAA-02-09-PASSIVE-ADMISSION-EVIDENCE-REPRESENTATION/",
+	"repository": {
+		"origin": "s1onique/clinemm",
+		"branch": "main",
+		"entryHead": "9e09ba956dd823d59a03d9699800672a7042fb2f",
+		"entryTree": "89a5204c1107ae619806f0369a559281bafc8e01",
+		"subjectHead": "4bba69afa00b5e38804b1bd70e8872cfbff4ed74",
+		"subjectTree": "521d2b46ce619aec2407ea57999ece4439785420",
+		"finalHead": "RECORDED_AFTER_EVIDENCE_COMMIT_NOT_SELF_REFERENTIAL",
+		"productionDelta": "NONE"
+	},
+	"predecessorCustody": "4 roots verified (HAA-02-08:15, 02-07:15, 02-06:14, 02-05-C1:13 = 57 files OK, 0 MISMATCH/MISSING; raw/08-predecessor-custody.log). Frozen bytes unchanged; no fetch/recreate/backfill.",
+	"selectedPassiveRepresentationAndReader": {
+		"incumbentReader": "LocalRuntimeHost.readSessionMessages -> readPersistedMessagesFile (REAL_PRODUCTION_SEAM, exercised in P0/P7 over disposable storage)",
+		"candidate": "apps/vscode/src/sdk/__tests__/fixtures/haa0209.passive-admission-evidence-representation.ts (test/specification scope; zero imports; read-only)",
+		"schemaTag": "haa0209.passive-admission-evidence.v1"
+	},
+	"reuseOrCandidateDisposition": "REUSE_PRESERVED_FOR_LEGACY_READER; CANDIDATE_REQUIRED_FOR_ADMISSION_FACT (no incumbent persisted occurrence-correlated admission decision fact).",
+	"historicalProducerProvenance": "PRODUCER_CORRESPONDENCE_NOT_ESTABLISHED; candidate records are SYNTHETIC_CANDIDATE and never reported as produced/stored by the system.",
+	"occurrenceAndRevisionCorrelation": "Occurrence namespace grounded in toolCallId; no persisted revision binding retained. Candidate keeps attribution premise (Attributed|Unrelated|AmbiguousIdentity|RevisionUnknown) explicit; unknown stays uncertain (DecisionUnavailable), never positive; no cross-session inference.",
+	"recordSpecificAcknowledgmentScope": "Acknowledgment is a separate observation scoped to one exact (recordId, claim); never propagated across records or facts. Aggregate PersistenceClass (HAA-02-08 existential) preserved as a distinct historical-availability property. Readable != acknowledged; acknowledged != crash durability.",
+	"haa0208ContractCorrespondence": {
+		"modelFile": "tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy",
+		"modelSha256": "1f376eb953f9d56ae1bd6497a9b9afefb53a44f72ee961344fbd52627433d669",
+		"propertiesFile": "tools/formal-verification/verification/haa0208.admission-evidence-properties.dfy",
+		"propertiesSha256": "f021581e884e0e0de70f499018d460e0b799e9a11c7acc11f86ff9baa8ed581f",
+		"unchangedVsHaa0208Subject": "git diff 674548f..HEAD over both files empty",
+		"status": "CANDIDATE_INTERPRETER_CORRESPONDS_TO_ABSTRACT_CLASSIFIERS; finite examples are not universal formal equivalence"
+	},
+	"newTestExecution": {
+		"suite": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-09.passive-admission-evidence-representation.test.ts",
+		"command": "cd apps/vscode && HAA0209_OBSERVATION_FILE=<raw>/03-observations.jsonl bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-02-09.passive-admission-evidence-representation.test.ts",
+		"exit": 0,
+		"result": "14 passed / 0 failed",
+		"rawLog": "raw/01-witness-vitest.txt",
+		"observations": "raw/03-observations.jsonl",
+		"evidenceClass": "REAL_PRODUCTION_SEAM (P0/P7 legacy readback) + SYNTHETIC_CANDIDATE (P1-P9 candidate)"
+	},
+	"incumbentRegression": {
+		"haa0202PersistedTranscriptReadback": "9 passed (exit 0) raw/04-incumbent-regression-0202.txt",
+		"haa0205PresentationAndC1": "19 passed across 3 files (presentation 8, c1 transport 6, c1 attribution-window 5) exit 0 raw/05-incumbent-regression-0205.txt"
+	},
+	"formalVerificationExecution": {
+		"tool": "dafny",
+		"toolVersion": "4.11.0",
+		"command": "dafny verify tools/formal-verification/verification/haa0208.admission-evidence-properties.dfy",
+		"exit": 0,
+		"result": "33 verified, 0 errors",
+		"rawLog": "raw/09-formal-verification.txt",
+		"note": "Re-run of the unchanged HAA-02-08 properties gate; no new proof campaign and no mutation campaign this ACT."
+	},
+	"sdkArtifactFreshness": {
+		"status": "SOURCE_DIRECT",
+		"justification": "@cline/core resolves (vitest.config.ts) to src/test/cline-core-vitest-stub.ts, which re-exports the REAL SDK source modules (LocalRuntimeHost, FileSessionService from sdk/packages/core/src/...). The @cline/llms import is type-only and erased. No compiled @cline/* dist package is consumed at runtime; no rebuild/AFV receipt required."
+	},
+	"gates": {
+		"repositoryHygiene": {
+			"command": "bun run verify:repository-hygiene",
+			"workingDirectory": "repo root",
+			"exit": 0,
+			"result": "PASS 22004 tracked paths, 0 ephemeral root fixtures (run at SUBJECT_HEAD)",
+			"rawLog": "raw/06-repository-hygiene.txt",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		},
+		"extensionTypecheck": {
+			"command": "cd apps/vscode && ./node_modules/.bin/tsc --noEmit",
+			"workingDirectory": "apps/vscode",
+			"exit": 0,
+			"result": "TSC_EXIT=0 (run at SUBJECT_HEAD)",
+			"rawLog": "raw/07-extension-typecheck.txt",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		}
+	},
+	"fixtureIsolation": "Test-owned mkdtempSync(tmpdir()) roots, removed on dispose; ambient ~/.cline hooks log not touched (no EPERM); no host permission widened; candidate artifacts opaque synthetic only.",
+	"nonClaims": {
+		"productionCorrespondence": "NOT_QUALIFIED",
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"currentExecutionAuthority": "NOT_CONFERRED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"liveQualification": "NOT_EXECUTED",
+		"push": "NOT_PERFORMED",
+		"operationalDelta": "NONE"
+	},
+	"scopeNotes": {
+		"haa01I3": "PARTIAL_UNLESS_SEPARATELY_QUALIFIED",
+		"haa02A1Scope": "unchanged; no restoration/admission qualification this ACT",
+		"haa02A2A3": "UNCHANGED",
+		"haa02A4Scope": "unchanged",
+		"productionAdmissionProducerCorrespondence": "NOT_QUALIFIED_UNLESS_INDEPENDENTLY_OBSERVED"
+	}
+}

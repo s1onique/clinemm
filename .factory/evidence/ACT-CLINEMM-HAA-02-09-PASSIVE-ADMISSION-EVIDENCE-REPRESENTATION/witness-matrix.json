@@ -1,0 +1,93 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-09",
+	"subjectHead": "4bba69afa00b5e38804b1bd70e8872cfbff4ed74",
+	"subjectTree": "521d2b46ce619aec2407ea57999ece4439785420",
+	"suite": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-09.passive-admission-evidence-representation.test.ts",
+	"candidate": "apps/vscode/src/sdk/__tests__/fixtures/haa0209.passive-admission-evidence-representation.ts",
+	"suiteResult": "14 passed / 0 failed (WITNESS_EXIT=0)",
+	"raw": "raw/01-witness-vitest.txt",
+	"observations": "raw/03-observations.jsonl",
+	"rows": [
+		{
+			"id": "P0",
+			"control": "Existing legacy transcript/readback",
+			"abstractExpectation": "Incumbent content, result semantics and status preserved; no invented admission facts.",
+			"concreteObservation": "Real FileSessionService writer + fresh LocalRuntimeHost reader over disposable dir: 3 messages read back, role/content preserved (writer mints ordinary message id), tool_result is_error=true preserved, status=completed; persisted bytes unchanged; findAdmissionShapedKeys returned []; classification intent+result -> DecisionNotRecorded, OutcomeRecorded.",
+			"evidenceClass": "REAL_PRODUCTION_SEAM+SYNTHETIC_REAL",
+			"passed": true
+		},
+		{
+			"id": "P1",
+			"control": "Attributable synthetic historical decision",
+			"abstractExpectation": "Correct read-only representation/roundtrip; provenance explicitly synthetic unless independently established.",
+			"concreteObservation": "Candidate admission record roundtrips serialize->write->read->classify: read.records equals input; DecisionRecordedAdmission; provenance.syntheticCandidateRecordIds=[adm-1]; unestablished=[]; constant non-claims hold. Provenance-unestablished admission record -> DecisionUnavailable.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P2",
+			"control": "Outcome without decision",
+			"abstractExpectation": "Outcome preserved; admission stays unknown/unrecorded.",
+			"concreteObservation": "ClaimResult -> OutcomeRecorded, DecisionNotRecorded, InvocationNotRecorded. ClaimErrorResult -> OutcomeRecorded, DecisionNotRecorded.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P3",
+			"control": "Distinct occurrence or unresolved revision",
+			"abstractExpectation": "No positive misattribution; no cross-session inference.",
+			"concreteObservation": "Other occurrence / other session -> DecisionNotRecorded + PersistenceUnavailable; explicitly Unrelated -> DecisionNotRecorded; AmbiguousIdentity -> DecisionUnavailable; RevisionUnknown -> DecisionUnavailable; selected session with record naming no session -> DecisionUnavailable.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P4",
+			"control": "Missing, malformed, incompatible or unavailable record",
+			"abstractExpectation": "Accurate non-positive classification; no misleading default.",
+			"concreteObservation": "missing file -> absent; blank -> absent; non-JSON -> malformed; non-object -> malformed; wrong document schema -> incompatible; unknown claim enum -> incompatible; missing ack field -> incompatible; readable UnavailableEvidence record -> DecisionUnavailable.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P5",
+			"control": "Contradictory candidate evidence",
+			"abstractExpectation": "Explicit ambiguity or conflict; no arbitrary preferred record.",
+			"concreteObservation": "admission+denial -> DecisionConflicting; reversed input order identical; payloadTag variation irrelevant; positive admission + ambiguous denial candidate -> DecisionConflicting.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P6",
+			"control": "Acknowledgment recorded for one fact only",
+			"abstractExpectation": "No propagation of acknowledgment to another fact; readable vs acknowledged remain distinct.",
+			"concreteObservation": "ack {(rec-adm,ClaimAdmission)} only: aggregate persistence=PersistenceAckEstablished; acknowledged=[{rec-adm,ClaimAdmission}]; readableWithoutAcknowledgment=[rec-res]; ack for different claim of same record -> PersistenceAckUnknown + acknowledged=[]; no ack -> PersistenceAckUnknown, still readable.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P7",
+			"control": "Legacy content and missing optional information",
+			"abstractExpectation": "Compatibility without migration/backfill or fake admission marker.",
+			"concreteObservation": "ClaimLegacyObservation -> DecisionNotRecorded/OutcomeNotRecorded/InvocationNotRecorded; record without optional sessionId still readable, sessionId undefined, classified by occurrence only; real legacy transcript bytes unchanged after fresh read, no admission-shaped keys introduced.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE+REAL_PRODUCTION_SEAM",
+			"passed": true
+		},
+		{
+			"id": "P8",
+			"control": "Historical observation conservation",
+			"abstractExpectation": "No current authority, external effect or retry recommendation; candidate outputs cannot trigger operational actions.",
+			"concreteObservation": "Across 9 synthetic input sets constant fields hold: DurabilityNotEstablished, AuthorizationNeverConferred, EffectNotEstablished, NoRetryRecommended. Candidate module source: zero imports, no write/exec/network primitives, exported symbols contain no operational verbs.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		},
+		{
+			"id": "P9",
+			"control": "Safe fixture / relevant source correspondence",
+			"abstractExpectation": "Test-owned artifacts only; substituted/unavailable producer-readback edges explicitly classified.",
+			"concreteObservation": "Candidate artifact written under mkdtempSync(tmpdir()) root, readable, removed on cleanup (existsSync false). Recorded classification: candidate=SYNTHETIC_CANDIDATE, legacy readback=REAL_PRODUCTION_SEAM, producerCorrespondence=NOT_ESTABLISHED.",
+			"evidenceClass": "SYNTHETIC_CANDIDATE",
+			"passed": true
+		}
+	],
+	"correspondenceLimits": "Finite executed example tests demonstrate the candidate can encode/interpret described historical facts. They do NOT establish universal formal equivalence, nor that production ever produced or stored any candidate record. The HAA-02-08 Dafny properties gate (re-run: 33 verified, 0 errors) remains the abstract guarantee."
+}

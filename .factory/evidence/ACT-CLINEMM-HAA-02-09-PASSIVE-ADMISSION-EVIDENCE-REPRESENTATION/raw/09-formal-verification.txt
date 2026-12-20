@@ -1,0 +1,8 @@
+DAFNY_VERSION=4.11.0
+SOURCE_HAA0208_CONTRACT_SHA256=1f376eb953f9d56ae1bd6497a9b9afefb53a44f72ee961344fbd52627433d669
+SOURCE_HAA0208_PROPERTIES_SHA256=f021581e884e0e0de70f499018d460e0b799e9a11c7acc11f86ff9baa8ed581f
+--- unchanged vs HAA-02-08 subject 674548f: git diff empty ---
+--- re-run properties gate ---
+
+Dafny program verifier finished with 33 verified, 0 errors
+PROPS_EXIT=0
