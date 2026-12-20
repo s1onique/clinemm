@@ -1,0 +1,5 @@
+ACT-CLINEMM-CHP-04-A — negative-scope rechecks at refreshed clinemm pin 2767b0f3 (ClineMM side advanced).
+All nine clinemm-side negative search scopes referenced the old pin 20a7e051 and were re-run at 2767b0f3797b2278df961dd3edd9eeefcbe8f62c.
+Results: provider.warming, agent.subagent.depth, context.compaction.background, tool.glob, tool.browser, tool.codemode, tool.formatters, policy.provider = re-established (only unchanged unrelated matches, no new eligible production root).
+cm.verification.baseline = PERIMETER CHANGED: the old scope claimed activation-policy.ts had no baseline-relative selector, which is no longer true; new scope records the opt-in gate (EXPLICIT_OPT_IN, dogfoodDefault false) and that no production caller invokes admitBaselineRelativeObligation/settleBaselineRelativeObligation. Claim remains CODE_PRESENT_UNREACHABLE / UNQUALIFIED.
+OpenCode-side negative scopes: OpenCode stable v2.6.6 unchanged, exact bound historical receipts retained.

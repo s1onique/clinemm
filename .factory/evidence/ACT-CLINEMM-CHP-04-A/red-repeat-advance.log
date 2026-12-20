@@ -1,0 +1,85 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+advance-comparison-snapshot.test.ts:
+[0m[1m185 |[0m describe("ACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)", () => {
+[0m[1m186 |[0m 	test([0m[32m"RED: reusing the active immutable snapshot key is rejected and changes no byte"[0m, () => {
+[0m[1m187 |[0m 		[0m[35mconst[0m f = makeFixture()[0m[2m;[0m
+[0m[1m188 |[0m 		[0m[35mconst[0m before = snapshotOf(f.ws)[0m[2m;[0m
+[0m[1m189 |[0m 		[0m[35mconst[0m r = advance(f, [[0m[32m"--key"[0m, [0m[32m"clinemm-current"[0m])[0m[2m;[0m
+[0m[1m190 |[0m 		expect(r.status).not[0m[3m[1m.toBe[0m([0m[33m0[0m)[0m[2m;[0m
+                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mnot[2m.[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: not [32m0[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp04a-red/[0m[36madvance-comparison-snapshot.test.ts[0m[2m:[0m[33m190[0m[2m:[33m24[0m[2m)[0m
+[0m[31m✗[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: reusing the active immutable snapshot key is rejected and changes no byte[0m [0m[2m[[1m136.16ms[0m[2m][0m
+[0m[1m198 |[0m 			process.execPath,
+[0m[1m199 |[0m 			[SCRIPT, [0m[32m"--clinemm-repo"[0m, f.repo, [0m[32m"--commit"[0m, f.commit1, [0m[32m"--tree"[0m, f.tree1, [0m[32m"--ref"[0m, [0m[32m"main"[0m, [0m[32m"--act-id"[0m, [0m[32m"ACT-CLINEMM-CHP-04-A"[0m, [0m[32m"--key"[0m, [0m[32m"clinemm-next"[0m],
+[0m[1m200 |[0m 			{ cwd: f.ws, encoding: [0m[32m"utf8"[0m },
+[0m[1m201 |[0m 		)[0m[2m;[0m
+[0m[1m202 |[0m 		expect(r.status ?? [0m[33m1[0m).not[0m[3m[1m.toBe[0m([0m[33m0[0m)[0m[2m;[0m
+[0m[1m203 |[0m 		expect(snapshotOf(f.ws))[0m[3m[1m.toEqual[0m(before)[0m[2m;[0m
+                                 [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoEqual[2m([0m[32mexpected[0m[2m)[0m
+
+[33m@@ -23,10 +23,24 @@[0m
+  [0m[2m,[0m
+  [0m[2m  "leaves/clinemm-current.pending.tsv": [0m
+  [0m[2m"OLD_CURRENT_PENDING[0m
+  [0m[2m"[0m
+  [0m[2m,[0m
+[31m+ [0m[31m  "leaves/clinemm-next.dirs.tsv": [0m
+[31m+ [0m[31m"path	object_id[0m
+[31m+ [0m[31m"[0m
+[31m+ [0m[31m,[0m
+[31m+ [0m[31m  "leaves/clinemm-next.leaves.tsv": [0m
+[31m+ [0m[31m"path	mode	object_type	object_id	size_bytes	classification	rule_id	reason[0m
+[31m+ [0m[31mproduct.ts	100644	blob	cc798ff50da9473effe8bdb31c8c120fe42b61e3	20	PENDING	unmatched	NO_RULE_ACCOUNTED_FOR_LEAF[0m
+[31m+ [0m[31m"[0m
+[31m+ [0m[31m,[0m
+[31m+ [0m[31m  "leaves/clinemm-next.pending.tsv": [0m
+[31m+ [0m[31m"path	pending_scope[0m
+[31m+ [0m[31mproduct.ts	NON_PRODUCT[0m
+[31m+ [0m[31m"[0m
+[31m+ [0m[31m,[0m
+  [0m[2m  "pins.json": [0m
+  [0m[2m"{[0m
+  [0m[2m	"schema_version": 1,[0m
+  [0m[2m	"repositories": {[0m
+  [0m[2m		"clinemm": {[0m
+
+[32m- Expected  - 0[0m
+[31m+ Received  + 14[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp04a-red/[0m[36madvance-comparison-snapshot.test.ts[0m[2m:[0m[33m203[0m[2m:[33m28[0m[2m)[0m
+[0m[31m✗[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: an advance against the already-active commit cannot leave a partial leaf write[0m [0m[2m[[1m111.77ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: a mismatched declared tree is rejected with no writes[0m [0m[2m[[1m96.36ms[0m[2m][0m
+[0m[1m218 |[0m 
+[0m[1m219 |[0m 	test([0m[32m"RED: an invalid/unsafe snapshot key is rejected with no writes"[0m, () => {
+[0m[1m220 |[0m 		[0m[35mconst[0m f = makeFixture()[0m[2m;[0m
+[0m[1m221 |[0m 		[0m[35mconst[0m before = snapshotOf(f.ws)[0m[2m;[0m
+[0m[1m222 |[0m 		[0m[35mconst[0m r = advance(f, [[0m[32m"--key"[0m, [0m[32m"../escape"[0m])[0m[2m;[0m
+[0m[1m223 |[0m 		expect(r.status).not[0m[3m[1m.toBe[0m([0m[33m0[0m)[0m[2m;[0m
+                             [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mnot[2m.[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: not [32m0[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp04a-red/[0m[36madvance-comparison-snapshot.test.ts[0m[2m:[0m[33m223[0m[2m:[33m24[0m[2m)[0m
+[0m[31m✗[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: an invalid/unsafe snapshot key is rejected with no writes[0m [0m[2m[[1m117.03ms[0m[2m][0m
+[0m[1m248 |[0m 		[0m[35mconst[0m added = inventory.snapshots[0m[3m[1m.find[0m((s: { key: [0m[34mstring[0m }) => s.key === key)[0m[2m;[0m
+[0m[1m249 |[0m 		expect(added.commit)[0m[3m[1m.toBe[0m(f.commit2)[0m[2m;[0m
+[0m[1m250 |[0m 		expect(added.tree)[0m[3m[1m.toBe[0m(f.tree2)[0m[2m;[0m
+[0m[1m251 |[0m 		[0m[2m// The previously active pin is conserved as an explicit superseded epoch.[0m
+[0m[1m252 |[0m 		expect(inventory.superseded_comparison_pins.clinemm.note)[0m[3m[1m.toBe[0m([0m[32m"HISTORICAL_CHP01"[0m)[0m[2m;[0m
+[0m[1m253 |[0m 		expect(inventory.superseded_comparison_pins[[0m[32m"clinemm-current"[0m].commit)[0m[3m[1m.toBe[0m(f.commit1)[0m[2m;[0m
+                                                    [31m[1m^[0m
+[0m[31mTypeError[0m[2m:[0m [1mundefined is not an object (evaluating 'inventory.superseded_comparison_pins["clinemm-current"].commit')[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/private/tmp/chp04a-red/[0m[36madvance-comparison-snapshot.test.ts[0m[2m:[0m[33m253[0m[2m:[33m47[0m[2m)[0m
+[0m[31m✗[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m GREEN: a valid successor key conserves prior leaves, pins and the superseded epoch mapping[0m [0m[2m[[1m115.88ms[0m[2m][0m
+
+[0m[32m 1 pass[0m
+[0m[31m 4 fail[0m
+ 16 expect() calls
+Ran 5 tests across 1 file. [0m[2m[[1m586.00ms[0m[2m][0m

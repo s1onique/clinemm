@@ -1,13 +1,21 @@
 #!/usr/bin/env bun
 /**
- * ACT-CLINEMM-CHP-02-C1 — advance the ClineMM comparison snapshot.
+ * Advance the ClineMM comparison snapshot (repeatable, custody-preserving).
  *
- * CHP-01/CHP-02 compared the ClineMM tree at the historical pin
- * b78983823caa3f4e56b88c8546b12292c261c82c. That snapshot stays intact: this
- * script ADDS a successor snapshot key (default `clinemm-current`) enumerated
- * over an actually committed, clean ClineMM commit, promotes it to the
- * comparison identity for the `clinemm` side, and records the superseded
- * historical pin explicitly.
+ * Introduced by ACT-CLINEMM-CHP-02-C1 for the first advance and repaired by
+ * ACT-CLINEMM-CHP-04-A so it is safe to run again:
+ *
+ *   - EVERY requested identity, key, prior pin and output path is preflighted
+ *     before a single byte is written;
+ *   - snapshot keys are immutable: reusing an existing key (or an existing
+ *     output path) is rejected without modifying the catalogue, leaves, pins
+ *     or prior epoch;
+ *   - every prior snapshot record is conserved (append-only) and each
+ *     superseded epoch keeps its own explicit mapping;
+ *   - the recorded ACT identity comes from `--act-id`, so a repeat advance is
+ *     never misattributed to CHP-02-C1;
+ *   - `--content-reviewed` supplies the paths actually opened at the NEW
+ *     snapshot; the historical CHP-01 reviewed set is never copied forward.
  *
  * It reuses the CHP-01 classifier and TSV serialiser — nothing is fetched,
  * installed, executed or checked out; the only Git calls are read-only
@@ -15,12 +23,12 @@
  *
  * Usage:
  *   bun factory/scripts/harness-parity/advance-comparison-snapshot.ts \
- *     --clinemm-repo <dir> --commit <oid> --tree <oid> --key clinemm-current \
- *     [--ref main]
+ *     --clinemm-repo <dir> --commit <oid> --tree <oid> --key <new-key> \
+ *     --act-id <ACT-ID> [--ref main] [--root <dir>] [--content-reviewed <json>]
  */
 
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
 	LEAF_CLASSES,
@@ -102,19 +110,59 @@ function main(): number {
 	const repoDir = flag(argv, "--clinemm-repo");
 	const commit = flag(argv, "--commit");
 	const declaredTree = flag(argv, "--tree");
-	const key = flag(argv, "--key") ?? "clinemm-current";
+	const key = flag(argv, "--key");
 	const ref = flag(argv, "--ref") ?? "main";
-	if (!repoDir || !commit || !declaredTree) {
-		process.stderr.write("usage: advance-comparison-snapshot.ts --clinemm-repo <dir> --commit <oid> --tree <oid> [--key clinemm-current] [--ref main]\n");
+	const actId = flag(argv, "--act-id");
+	const root = flag(argv, "--root") ?? process.cwd();
+	const reviewedFile = flag(argv, "--content-reviewed");
+	if (!repoDir || !commit || !declaredTree || !key || !actId) {
+		process.stderr.write(
+			"usage: advance-comparison-snapshot.ts --clinemm-repo <dir> --commit <oid> --tree <oid> --key <new-key> --act-id <ACT-ID> [--ref main] [--root <dir>] [--content-reviewed <json>]\n",
+		);
 		return 2;
 	}
 
+	// --- preflight: NO byte is written until every custody check passes -----
+	if (!/^[a-z0-9][a-z0-9._-]*$/.test(key) || key.includes("..")) {
+		throw new Error(`invalid snapshot key ${JSON.stringify(key)}: must be a safe, collision-free identifier`);
+	}
 	// Identity assertions: the declared commit and tree must be exactly what the
 	// local object store holds. Nothing is written on a mismatch.
 	const resolvedCommit = git(repoDir, ["rev-parse", "--verify", "--end-of-options", `${commit}^{commit}`]).stdout.trim();
 	if (resolvedCommit !== commit) throw new Error(`commit identity mismatch: declared ${commit}, local object ${resolvedCommit || "ABSENT"}`);
 	const resolvedTree = git(repoDir, ["rev-parse", "--verify", "--end-of-options", `${commit}^{tree}`]).stdout.trim();
 	if (resolvedTree !== declaredTree) throw new Error(`tree identity mismatch: declared ${declaredTree}, actual ${resolvedTree || "ABSENT"}`);
+
+	const pins = JSON.parse(readFileSync(join(root, PINS_PATH), "utf8")) as Record<string, any>;
+	const inventory = JSON.parse(readFileSync(join(root, INVENTORY_PATH), "utf8")) as Record<string, any>;
+	const catalogue = JSON.parse(readFileSync(join(root, CATALOGUE_PATH), "utf8")) as Record<string, any>;
+	const previous = inventory.repositories.clinemm as { commit: string; tree: string; [k: string]: unknown };
+	if (previous.commit === commit) throw new Error(`snapshot ${key}: comparison pin already at ${commit}`);
+	const previousSnapshots = (inventory.snapshots as any[]).filter((s) => s.commit === previous.commit && s.tree === previous.tree);
+	if (previousSnapshots.length !== 1) {
+		throw new Error(`previous active pin ${previous.commit} does not resolve to exactly one preserved snapshot (found ${previousSnapshots.length})`);
+	}
+	const previousKey = previousSnapshots[0].key as string;
+
+	// Snapshot identities are immutable: a key is never reused or replaced.
+	for (const existing of inventory.snapshots as any[]) {
+		if (existing.key === key) throw new Error(`snapshot key ${key} is an existing immutable snapshot; choose a new key`);
+	}
+	if (pins.successor_comparison_pins && pins.successor_comparison_pins[key]) {
+		throw new Error(`snapshot key ${key} is already declared in pins.successor_comparison_pins`);
+	}
+	if (inventory.superseded_comparison_pins && inventory.superseded_comparison_pins[key]) {
+		throw new Error(`snapshot key ${key} is already used as a superseded epoch key`);
+	}
+
+	const outPaths = {
+		leaves: join(root, LEAVES_DIR, `${key}.leaves.tsv`),
+		dirs: join(root, LEAVES_DIR, `${key}.dirs.tsv`),
+		pending: join(root, LEAVES_DIR, `${key}.pending.tsv`),
+	};
+	for (const p of Object.values(outPaths)) {
+		if (existsSync(p)) throw new Error(`refusing to overwrite existing output ${p}`);
+	}
 
 	const ls = git(repoDir, ["-c", "core.quotepath=false", "ls-tree", "-r", "-l", commit]);
 	if (ls.status !== 0) throw new Error(`ls-tree failed: ${ls.stderr}`);
@@ -141,18 +189,11 @@ function main(): number {
 		const root = p.path.split("/")[0] ?? "";
 		pendingByRoot[root] = (pendingByRoot[root] ?? 0) + 1;
 	}
-	const reviewed = new Set(CONTENT_REVIEWED_PATHS.clinemm as readonly string[]);
-
-	const root = process.cwd();
-	writeFileSync(join(root, LEAVES_DIR, `${key}.leaves.tsv`), serialiseLeaves(leaves), "utf8");
-	writeFileSync(join(root, LEAVES_DIR, `${key}.dirs.tsv`), ["path\tobject_id", ...dirRows].join("\n") + "\n", "utf8");
+	// Content-reviewed paths are supplied per advance: the CHP-01 historical
+	// reviewed set is NOT copied onto a successor snapshot.
+	const reviewed = new Set<string>(reviewedFile ? (JSON.parse(readFileSync(reviewedFile, "utf8")) as string[]) : []);
 	const pendingRows = pendingLeaves.map(
 		(p) => `${p.path}\t${isProductBearingLeaf("clinemm" as InventoryRepository, p.path) ? "PRODUCT_BEARING" : "NON_PRODUCT"}`,
-	);
-	writeFileSync(
-		join(root, LEAVES_DIR, `${key}.pending.tsv`),
-		["path\tpending_scope", ...pendingRows].join("\n") + "\n",
-		"utf8",
 	);
 
 	const snapshot = {
@@ -173,20 +214,17 @@ function main(): number {
 		pendingLeavesFile: `${LEAVES_DIR}/${key}.pending.tsv`,
 	};
 
-	const pins = JSON.parse(readFileSync(join(root, PINS_PATH), "utf8")) as Record<string, any>;
-	const inventory = JSON.parse(readFileSync(join(root, INVENTORY_PATH), "utf8")) as Record<string, any>;
-	const catalogue = JSON.parse(readFileSync(join(root, CATALOGUE_PATH), "utf8")) as Record<string, any>;
-
-	const previous = inventory.repositories.clinemm as { commit: string; tree: string };
-	if (previous.commit === commit) throw new Error(`snapshot ${key}: comparison pin already at ${commit}`);
-
-	// Historical custody is preserved verbatim under an explicit superseded record.
+	// --- publish: every document is written together after all checks pass --
+	// Each superseded epoch keeps its own mapping; the previously active pin is
+	// recorded under its own snapshot key so no epoch identity is overwritten.
 	inventory.superseded_comparison_pins = inventory.superseded_comparison_pins ?? {};
-	if (!inventory.superseded_comparison_pins.clinemm) {
-		inventory.superseded_comparison_pins.clinemm = {
+	if (!inventory.superseded_comparison_pins[previousKey]) {
+		inventory.superseded_comparison_pins[previousKey] = {
 			...previous,
+			snapshot_key: previousKey,
 			superseded_by: key,
-			note: "CHP-01/CHP-02 historical comparison pin. Its snapshot, leaves and evidence are preserved unchanged; it is no longer the active comparison identity for the clinemm side.",
+			superseded_by_act_id: actId,
+			note: `Superseded comparison epoch admitted by ${actId}. Its pin and snapshot ${previousKey} are preserved unchanged; the active comparison identity has moved to ${key}.`,
 		};
 	}
 	pins.successor_comparison_pins = pins.successor_comparison_pins ?? {};
@@ -196,10 +234,10 @@ function main(): number {
 		ref_kind: "BRANCH",
 		commit,
 		tree: declaredTree,
-		act_id: "ACT-CLINEMM-CHP-02-C1",
+		act_id: actId,
 		accounting: "REQUIRED_COMPLETE",
 		supersedes: previous.commit,
-		note: "Successor comparison snapshot. The historical CHP-01 pin stays declared in source-inventory.superseded_comparison_pins.",
+		note: `Successor comparison snapshot admitted by ${actId}. Prior snapshot ${previousKey} stays declared and its leaves are conserved.`,
 	};
 	pins.repositories.clinemm = { ...pins.repositories.clinemm, commit, tree: declaredTree, ref, ref_kind: "BRANCH" };
 
@@ -212,16 +250,30 @@ function main(): number {
 		repository: "s1onique/clinemm",
 		accounting: "REQUIRED_COMPLETE",
 	};
-	inventory.snapshots = [...(inventory.snapshots as any[]).filter((s) => s.key !== key), snapshot];
-	catalogue.repositories.clinemm = { commit, tree: declaredTree, ref };
+	// Append only: every prior snapshot record is conserved.
+	inventory.snapshots = [...(inventory.snapshots as any[]), snapshot];
+	catalogue.repositories.clinemm = { ...(catalogue.repositories.clinemm ?? {}), commit, tree: declaredTree, ref };
 
+	writeFileSync(outPaths.leaves, serialiseLeaves(leaves), "utf8");
+	writeFileSync(outPaths.dirs, ["path\tobject_id", ...dirRows].join("\n") + "\n", "utf8");
+	writeFileSync(outPaths.pending, ["path\tpending_scope", ...pendingRows].join("\n") + "\n", "utf8");
 	writeFileSync(join(root, PINS_PATH), JSON.stringify(pins, null, "\t") + "\n", "utf8");
 	writeFileSync(join(root, INVENTORY_PATH), JSON.stringify(inventory, null, "\t") + "\n", "utf8");
 	writeFileSync(join(root, CATALOGUE_PATH), JSON.stringify(catalogue, null, "\t") + "\n", "utf8");
 
 	process.stdout.write(
 		JSON.stringify(
-			{ key, commit, tree: declaredTree, leafCount: leaves.length, pendingCount: pendingLeaves.length, dirCount: dirRows.length, superseded: previous.commit },
+			{
+				act_id: actId,
+				key,
+				commit,
+				tree: declaredTree,
+				leafCount: leaves.length,
+				pendingCount: pendingLeaves.length,
+				dirCount: dirRows.length,
+				superseded: previous.commit,
+				superseded_key: previousKey,
+			},
 			null,
 			1,
 		) + "\n",

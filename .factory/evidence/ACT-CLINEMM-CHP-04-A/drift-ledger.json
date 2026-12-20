@@ -1,0 +1,2429 @@
+{
+ "act_id": "ACT-CLINEMM-CHP-04-A",
+ "source_pin_before": "20a7e05108e92839a271618815cb31de9ea8c14a",
+ "source_pin_after": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+ "snapshot_key_after": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+ "dispositions": {
+  "UNCHANGED_REBOUND": 85,
+  "CHANGED_REVIEWED": 12
+ },
+ "entries": [
+  {
+   "id": "surface.cli",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/package.json",
+    "apps/cli/src/index.ts",
+    "apps/cli/src/main.ts",
+    "apps/cli/src/commands/program.ts",
+    "apps/cli/src/runtime/run-interactive.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "6503b4b5509662b7116d2bfc1a14f0671b3a6035",
+    "f4a028da1dbbd54aabe8a91deeb24d367d0452d8",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+    "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+    "f7922acefb5952575e65cd74fbbc31cea7613a57"
+   ],
+   "clinemm_anchor_objects_after": [
+    "6503b4b5509662b7116d2bfc1a14f0671b3a6035",
+    "f4a028da1dbbd54aabe8a91deeb24d367d0452d8",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+    "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+    "f7922acefb5952575e65cd74fbbc31cea7613a57"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.tui",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/src/tui/index.tsx",
+    "apps/cli/src/tui/root.tsx",
+    "apps/cli/src/runtime/run-interactive.ts",
+    "apps/cli/src/tui/components/status-bar.tsx"
+   ],
+   "clinemm_anchor_objects_before": [
+    "703511ff797ace107c2aecac0580fafc5f98e292",
+    "43fbfef5aae15dafd4a6a7a58c45aeca18aad72a",
+    "f7922acefb5952575e65cd74fbbc31cea7613a57",
+    "0fd86d7ca1dd7a57d949b33a0051512804c87004"
+   ],
+   "clinemm_anchor_objects_after": [
+    "703511ff797ace107c2aecac0580fafc5f98e292",
+    "43fbfef5aae15dafd4a6a7a58c45aeca18aad72a",
+    "f7922acefb5952575e65cd74fbbc31cea7613a57",
+    "0fd86d7ca1dd7a57d949b33a0051512804c87004"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.desktop",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/examples/desktop-app/package.json",
+    "apps/examples/desktop-app/src-tauri/Cargo.toml",
+    "apps/examples/desktop-app/src-tauri/tauri.conf.json",
+    "apps/examples/desktop-app/sidecar/index.ts",
+    "apps/examples/desktop-app/README.md"
+   ],
+   "clinemm_anchor_objects_before": [
+    "7970d6a187144dbfd5ad65db0663d4389809e924",
+    "d1815f342f8bcceb6024da4275a4f075743d10c6",
+    "7e0be406428b77eafc9c26db50915cae76d7d280",
+    "4ff4b9a993d8c91fe560f2f0d54aa38771e97779",
+    "c5803142bfe6b43f8fd81072f376d19bd31efba6"
+   ],
+   "clinemm_anchor_objects_after": [
+    "7970d6a187144dbfd5ad65db0663d4389809e924",
+    "d1815f342f8bcceb6024da4275a4f075743d10c6",
+    "7e0be406428b77eafc9c26db50915cae76d7d280",
+    "4ff4b9a993d8c91fe560f2f0d54aa38771e97779",
+    "c5803142bfe6b43f8fd81072f376d19bd31efba6"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.web",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cline-hub/package.json",
+    "apps/cline-hub/src/server.ts",
+    "apps/cline-hub/src/server/http.ts",
+    "apps/cline-hub/src/server/browser-auth.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "312efa891b85ca0bae4d66b19a21ba96d0f3c136",
+    "669846a644723beaf6ab439a32c66446d48abe60",
+    "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
+    "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "312efa891b85ca0bae4d66b19a21ba96d0f3c136",
+    "669846a644723beaf6ab439a32c66446d48abe60",
+    "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
+    "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.sdk",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/sdk/package.json",
+    "sdk/packages/sdk/src/index.ts",
+    "sdk/packages/core/src/ClineCore.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "75136a20e16a299c9713a873fb34c10f628b2cbe",
+    "863f12eff334e296f894a661bd1c954c72d045df",
+    "9151840ec035c05f6c288be30859be98500da824"
+   ],
+   "clinemm_anchor_objects_after": [
+    "75136a20e16a299c9713a873fb34c10f628b2cbe",
+    "863f12eff334e296f894a661bd1c954c72d045df",
+    "9151840ec035c05f6c288be30859be98500da824"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.api",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cline-hub/src/server.ts",
+    "apps/cline-hub/src/server/http.ts",
+    "apps/cline-hub/src/server/browser-auth.ts",
+    "sdk/packages/core/src/hub/server/hub-server-transport.ts",
+    "sdk/packages/core/src/hub/server/browser-websocket.ts",
+    "sdk/packages/core/src/hub/server/hub-websocket-server.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "669846a644723beaf6ab439a32c66446d48abe60",
+    "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
+    "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c",
+    "500d9a68e8453bd5709134308dc88db0f6f74836",
+    "eaf8de918a9d4e2ff9f6d27402a44dab1251c5cf",
+    "c71a5ddfc433bd09567f6c38d78b22e21b52c452"
+   ],
+   "clinemm_anchor_objects_after": [
+    "669846a644723beaf6ab439a32c66446d48abe60",
+    "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
+    "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c",
+    "500d9a68e8453bd5709134308dc88db0f6f74836",
+    "eaf8de918a9d4e2ff9f6d27402a44dab1251c5cf",
+    "c71a5ddfc433bd09567f6c38d78b22e21b52c452"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.acp",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/src/commands/program.ts",
+    "apps/cli/src/main.ts",
+    "apps/cli/src/acp/index.ts",
+    "apps/cli/src/acp/acpAgent.ts",
+    "apps/cli/src/acp/permissions.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+    "4aabec2d27808326b87c176adb9e54dc7ffa45ac",
+    "1469f2c9cc0501518b9006f1a52de765bd2c907a",
+    "b1e109ab0cb04928196c13c5a8d0cf172756248e"
+   ],
+   "clinemm_anchor_objects_after": [
+    "b0940495a6ceac6037d0b08bf396724eb975c7c2",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc",
+    "4aabec2d27808326b87c176adb9e54dc7ffa45ac",
+    "1469f2c9cc0501518b9006f1a52de765bd2c907a",
+    "b1e109ab0cb04928196c13c5a8d0cf172756248e"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "surface.ide",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/package.json",
+    "apps/vscode/src/extension.ts",
+    "apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "7d5af2685a6e6d82740f974d6992a228d531b517",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "dd008c3392a22304a5c2dca4421de871fcd8adf4"
+   ],
+   "clinemm_anchor_objects_after": [
+    "7d5af2685a6e6d82740f974d6992a228d531b517",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "dd008c3392a22304a5c2dca4421de871fcd8adf4"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.catalog",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/builtins.ts",
+    "sdk/packages/llms/src/providers/model-registry.ts",
+    "sdk/packages/llms/src/catalog/catalog-live.ts",
+    "sdk/packages/llms/src/catalog/model-id-aliases.ts",
+    "sdk/packages/llms/src/catalog/model-filters.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "638a450c3d055b47ba5b8123ff670b67fbe214ed",
+    "ebfe37236bf8c3ecc25e628dce82a7f84efeda50",
+    "0f82ade242ccf4c224342f80c98c20c2f1d94f87",
+    "4cb7a001801c661e4b34d6faa0b6ceca3c5d72b2"
+   ],
+   "clinemm_anchor_objects_after": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "638a450c3d055b47ba5b8123ff670b67fbe214ed",
+    "ebfe37236bf8c3ecc25e628dce82a7f84efeda50",
+    "0f82ade242ccf4c224342f80c98c20c2f1d94f87",
+    "4cb7a001801c661e4b34d6faa0b6ceca3c5d72b2"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.custom",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/config.ts",
+    "sdk/packages/llms/src/providers/factory-registry.ts",
+    "sdk/packages/llms/src/providers/compat.ts",
+    "sdk/packages/core/src/services/providers/local-provider-registry.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9eae50332ba39be982ef53922a40dc996b08406c",
+    "bfd7b045327d3f8cbbe202cfa44a5347a7aabfa2",
+    "3a4565377772df053184976c2f3c69b3f1b25ef7",
+    "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9eae50332ba39be982ef53922a40dc996b08406c",
+    "bfd7b045327d3f8cbbe202cfa44a5347a7aabfa2",
+    "3a4565377772df053184976c2f3c69b3f1b25ef7",
+    "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.local",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/builtins.ts",
+    "sdk/packages/core/src/services/llms/provider-defaults.ts",
+    "sdk/packages/core/src/services/providers/local-provider-registry.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "402c3d39c8a40f7db84628849f19618a8b06dc27",
+    "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7"
+   ],
+   "clinemm_anchor_objects_after": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "402c3d39c8a40f7db84628849f19618a8b06dc27",
+    "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.auth",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/auth/provider-auth-registry.ts",
+    "sdk/packages/core/src/services/storage/provider-settings-manager.ts",
+    "sdk/packages/llms/src/providers/config.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
+    "e201c5145a2e67720db8ba4123d8f0c7e1e0c83a",
+    "9eae50332ba39be982ef53922a40dc996b08406c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
+    "e201c5145a2e67720db8ba4123d8f0c7e1e0c83a",
+    "9eae50332ba39be982ef53922a40dc996b08406c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.switch",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
+    "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
+    "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48"
+   ],
+   "clinemm_anchor_objects_after": [
+    "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
+    "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.reasoning",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/config.ts",
+    "sdk/packages/llms/src/providers/compat.ts",
+    "sdk/packages/llms/src/providers/model-facts.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9eae50332ba39be982ef53922a40dc996b08406c",
+    "3a4565377772df053184976c2f3c69b3f1b25ef7",
+    "26b1678cbb0437900ebdb9200b06d2484d75a335"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9eae50332ba39be982ef53922a40dc996b08406c",
+    "3a4565377772df053184976c2f3c69b3f1b25ef7",
+    "26b1678cbb0437900ebdb9200b06d2484d75a335"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.cache",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/config.ts",
+    "sdk/packages/llms/src/providers/routing/anthropic-compatible.ts",
+    "sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts",
+    "sdk/packages/llms/src/providers/model-capabilities.ts",
+    "apps/vscode/src/sdk/cache-economics-export.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9eae50332ba39be982ef53922a40dc996b08406c",
+    "9a097133239d968f70c78533df19a21e250234a4",
+    "e2a1087e12037bffdf51559fe747b46228446430",
+    "2108be06e766e15549e33ea1acf3d1612c383c1b",
+    "5594dd9641bec63489ebff5eb17ba01071188145"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9eae50332ba39be982ef53922a40dc996b08406c",
+    "9a097133239d968f70c78533df19a21e250234a4",
+    "e2a1087e12037bffdf51559fe747b46228446430",
+    "2108be06e766e15549e33ea1acf3d1612c383c1b",
+    "5594dd9641bec63489ebff5eb17ba01071188145"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.usage",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/ai-sdk.ts",
+    "sdk/packages/llms/src/providers/usage-observability-capture.ts",
+    "sdk/packages/llms/src/providers/billing.ts",
+    "apps/vscode/src/sdk/cache-usage-evidence-source.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "2b9699f0d2177c2cf58dbb2dde9b115ba6bfc177",
+    "61aeaf5537d37cef9f2875909475ec08f02cf304",
+    "7e058e8b0db12b2d5ca257213180bf006d6292d4",
+    "763fb5b15442eebb25eca4a78814af7981a1b53f"
+   ],
+   "clinemm_anchor_objects_after": [
+    "2b9699f0d2177c2cf58dbb2dde9b115ba6bfc177",
+    "61aeaf5537d37cef9f2875909475ec08f02cf304",
+    "7e058e8b0db12b2d5ca257213180bf006d6292d4",
+    "763fb5b15442eebb25eca4a78814af7981a1b53f"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.warming",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/config.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9eae50332ba39be982ef53922a40dc996b08406c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9eae50332ba39be982ef53922a40dc996b08406c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.custom",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts",
+    "sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts",
+    "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "8984dc595ecbff077e8bce8a7f94b11cf74cde67",
+    "1138343dadc52f31388ed8ff83a9ba4e67e00e03",
+    "8249120909a592620481814bef3bc67ef5203719"
+   ],
+   "clinemm_anchor_objects_after": [
+    "8984dc595ecbff077e8bce8a7f94b11cf74cde67",
+    "1138343dadc52f31388ed8ff83a9ba4e67e00e03",
+    "8249120909a592620481814bef3bc67ef5203719"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.plan",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts",
+    "sdk/packages/core/src/extensions/tools/command-guard-extension.ts",
+    "apps/cli/src/runtime/interactive/mode.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "8249120909a592620481814bef3bc67ef5203719",
+    "ace0b0b39ac06ea8ec4977caf08e30985df3d886",
+    "2e1b79a0ffa7535705ce2b5970a509e8b0eb1449",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "8249120909a592620481814bef3bc67ef5203719",
+    "ace0b0b39ac06ea8ec4977caf08e30985df3d886",
+    "2e1b79a0ffa7535705ce2b5970a509e8b0eb1449",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.subagent",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/session/team/team-child-session-manager.ts",
+    "sdk/packages/core/src/session/team/team-session-coordinator.ts",
+    "sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts",
+    "docs/features/subagents.mdx"
+   ],
+   "clinemm_anchor_objects_before": [
+    "67332ab313b59fae5715d86589e7253c392154ec",
+    "5bd295fd57abe4c30ad423350412ef38df025c98",
+    "5fac9d884f0dc6e9824ae327722fb27c5e4ffd03",
+    "2469b7ef119b916feb2ef8fa998b4702ffccbb5c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "67332ab313b59fae5715d86589e7253c392154ec",
+    "5bd295fd57abe4c30ad423350412ef38df025c98",
+    "5fac9d884f0dc6e9824ae327722fb27c5e4ffd03",
+    "2469b7ef119b916feb2ef8fa998b4702ffccbb5c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.subagent.depth",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/session/team/team-child-session-manager.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "67332ab313b59fae5715d86589e7253c392154ec"
+   ],
+   "clinemm_anchor_objects_after": [
+    "67332ab313b59fae5715d86589e7253c392154ec"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.parallel.sessions",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/runtime/host/runtime-host.ts",
+    "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "a58ccbf4edf922b207ec777ec6e07d668293b849",
+    "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "a58ccbf4edf922b207ec777ec6e07d668293b849",
+    "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.skills",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts",
+    "sdk/packages/core/src/extensions/agent-plugin/loader.ts",
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/shared/src/storage/paths.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "e28a0efc46c32c02c9cf1d728f339274bfaedfdf",
+    "d1261981692f3a0bec91524c54999d47292d410b",
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "70be088998495128df2d3d0b5ab0e91fdc588dff"
+   ],
+   "clinemm_anchor_objects_after": [
+    "e28a0efc46c32c02c9cf1d728f339274bfaedfdf",
+    "d1261981692f3a0bec91524c54999d47292d410b",
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "70be088998495128df2d3d0b5ab0e91fdc588dff"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.instructions",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/config/user-instruction-plugin.ts",
+    "apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts",
+    "sdk/packages/agents/src/agent-runtime.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
+    "4be888687d6cfd3bae609c47d044495e66c322c1",
+    "634872152c588a79d0102ec1bce587827b069327"
+   ],
+   "clinemm_anchor_objects_after": [
+    "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
+    "4be888687d6cfd3bae609c47d044495e66c322c1",
+    "634872152c588a79d0102ec1bce587827b069327"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.commands",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/builtin-slash-commands.ts",
+    "apps/vscode/src/sdk/slash-command-expansion.ts",
+    "sdk/packages/core/src/extensions/config/runtime-commands.ts",
+    "sdk/packages/core/src/extensions/config/user-instruction-service.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
+    "9e8ec058f401eb8626ea6ab9f2e70ce81a47653a",
+    "7419d50ec0549bfc4abc9ed9b0db0ae3ca8b6ce5",
+    "ad6ff4e923eda96e89cc4f6866a5e83c6c7bad7b"
+   ],
+   "clinemm_anchor_objects_after": [
+    "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
+    "9e8ec058f401eb8626ea6ab9f2e70ce81a47653a",
+    "7419d50ec0549bfc4abc9ed9b0db0ae3ca8b6ce5",
+    "ad6ff4e923eda96e89cc4f6866a5e83c6c7bad7b"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.plugin",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/plugin/plugin-loader.ts",
+    "sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts",
+    "sdk/packages/core/src/extensions/plugin/plugin-contributions.ts",
+    "apps/cli/src/commands/plugin.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "35a4a34a3bbcd0a24e8de730bd251d2a6ff6a8e8",
+    "d86e3186c7165d4377f3bde555f3e7d2bb1716a6",
+    "e54ccd2f27c65860726828be9187da6c4e6ff132",
+    "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1"
+   ],
+   "clinemm_anchor_objects_after": [
+    "35a4a34a3bbcd0a24e8de730bd251d2a6ff6a8e8",
+    "d86e3186c7165d4377f3bde555f3e7d2bb1716a6",
+    "e54ccd2f27c65860726828be9187da6c4e6ff132",
+    "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.mcp.local",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+    "sdk/packages/core/src/extensions/mcp/manager.ts",
+    "sdk/packages/core/src/extensions/mcp/tools.ts",
+    "apps/cli/src/commands/mcp.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "8aff8f1a93c33527fe9761d0769226c4796c8384",
+    "5ae487280b5e1177eb65303a2be9e36752c7d2d9",
+    "4f16d2a7e101267666c6ce0e8f7b72d226c73423"
+   ],
+   "clinemm_anchor_objects_after": [
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "8aff8f1a93c33527fe9761d0769226c4796c8384",
+    "5ae487280b5e1177eb65303a2be9e36752c7d2d9",
+    "4f16d2a7e101267666c6ce0e8f7b72d226c73423"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.mcp.remote",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+    "sdk/packages/core/src/extensions/mcp/client.ts",
+    "sdk/packages/core/src/extensions/mcp/manager.ts",
+    "apps/vscode/src/sdk/sdk-mcp-coordinator.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "76f82111bb5f8356dabda10a07d2fd8970f7454c",
+    "8aff8f1a93c33527fe9761d0769226c4796c8384",
+    "40fe87ab691dbc3ef82afb7b24f2bf0b1371b9ab"
+   ],
+   "clinemm_anchor_objects_after": [
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "76f82111bb5f8356dabda10a07d2fd8970f7454c",
+    "8aff8f1a93c33527fe9761d0769226c4796c8384",
+    "40fe87ab691dbc3ef82afb7b24f2bf0b1371b9ab"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.mcp.oauth",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/mcp/oauth.ts",
+    "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+    "apps/cli/src/commands/mcp.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "f78c92b44283ce17419f566c93e8d3308b4e5ea5",
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "4f16d2a7e101267666c6ce0e8f7b72d226c73423"
+   ],
+   "clinemm_anchor_objects_after": [
+    "f78c92b44283ce17419f566c93e8d3308b4e5ea5",
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "4f16d2a7e101267666c6ce0e8f7b72d226c73423"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "agent.mcp.resources",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "ADAPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/mcp/config-loader.ts",
+    "sdk/packages/core/src/extensions/mcp/manager.ts",
+    "sdk/packages/core/src/extensions/mcp/client.ts",
+    "sdk/packages/core/src/extensions/mcp/apps.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "8aff8f1a93c33527fe9761d0769226c4796c8384",
+    "76f82111bb5f8356dabda10a07d2fd8970f7454c",
+    "72935387d2f291d99500efd1af0ba2fd4f32c42e"
+   ],
+   "clinemm_anchor_objects_after": [
+    "f90c526869af3457fdd734b98a6fab120ff7c358",
+    "8aff8f1a93c33527fe9761d0769226c4796c8384",
+    "76f82111bb5f8356dabda10a07d2fd8970f7454c",
+    "72935387d2f291d99500efd1af0ba2fd4f32c42e"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.attachments",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/context/basic-compaction.ts",
+    "sdk/packages/core/src/extensions/context/compaction-shared.ts",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
+    "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a",
+    "1808ae712f924babc740531c54006db6812d7577"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
+    "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a",
+    "1808ae712f924babc740531c54006db6812d7577"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.references",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/SdkController.ts",
+    "apps/vscode/src/core/mentions/index.ts",
+    "sdk/packages/core/src/services/workspace/mention-enricher.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "c5b29dc2e97781525747e2e147752472d4d80372",
+    "9172c8ab7211ed1fc12b9f3476ea93a07099641c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "c5b29dc2e97781525747e2e147752472d4d80372",
+    "9172c8ab7211ed1fc12b9f3476ea93a07099641c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.compaction",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/index.ts",
+    "sdk/packages/core/src/extensions/context/compaction.ts",
+    "sdk/packages/core/src/extensions/context/basic-compaction.ts",
+    "apps/vscode/src/sdk/sdk-compaction.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "43da2a2ad548cc15a532e7d4e8b0321420bba719",
+    "e89bd07681df550886a5bbadb3fd702ebac6a20a",
+    "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
+    "816d96449b338c00535dcace4c5f417efab28862"
+   ],
+   "clinemm_anchor_objects_after": [
+    "43da2a2ad548cc15a532e7d4e8b0321420bba719",
+    "e89bd07681df550886a5bbadb3fd702ebac6a20a",
+    "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
+    "816d96449b338c00535dcace4c5f417efab28862"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.compaction.background",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADAPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/sdk-compaction-coordinator.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67"
+   ],
+   "clinemm_anchor_objects_after": [
+    "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.compaction.objective",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
+    "apps/vscode/src/sdk/sdk-compaction.ts",
+    "apps/vscode/src/sdk/hep-compaction-shadow.ts",
+    "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy"
+   ],
+   "clinemm_anchor_objects_before": [
+    "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
+    "816d96449b338c00535dcace4c5f417efab28862",
+    "76424291510c30315cde079d824a38118634aeae",
+    "b647e1d5a60ba0f183f3b7e2904676e5132cb5e1"
+   ],
+   "clinemm_anchor_objects_after": [
+    "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
+    "816d96449b338c00535dcace4c5f417efab28862",
+    "76424291510c30315cde079d824a38118634aeae",
+    "b647e1d5a60ba0f183f3b7e2904676e5132cb5e1"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.media",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+    "sdk/packages/core/src/extensions/context/compaction-shared.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "1808ae712f924babc740531c54006db6812d7577",
+    "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "1808ae712f924babc740531c54006db6812d7577",
+    "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "context.search",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/hub/server/handlers/context.ts",
+    "sdk/packages/core/src/hub/server/hub-server-transport.ts",
+    "sdk/packages/core/src/session/search/session-history-search.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "c8783d2b9fc47f0c2e1c4eeb225c3ec22b84e6b7",
+    "500d9a68e8453bd5709134308dc88db0f6f74836",
+    "a2096a8491b1d1c57623925aed6daf50cce8bc0f"
+   ],
+   "clinemm_anchor_objects_after": [
+    "c8783d2b9fc47f0c2e1c4eeb225c3ec22b84e6b7",
+    "500d9a68e8453bd5709134308dc88db0f6f74836",
+    "a2096a8491b1d1c57623925aed6daf50cce8bc0f"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.read",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+    "sdk/packages/core/src/extensions/tools/executors/output-limits.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "1808ae712f924babc740531c54006db6812d7577",
+    "2168661b005a963bd5862309a2fe7e005768f04a"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "1808ae712f924babc740531c54006db6812d7577",
+    "2168661b005a963bd5862309a2fe7e005768f04a"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.glob",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.grep",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/search.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "475b5f4b0cc2e84254d9092bde1b5c7a77ef2521"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "475b5f4b0cc2e84254d9092bde1b5c7a77ef2521"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.edit",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+    "apps/vscode/src/sdk/editor-path-authority.ts",
+    "apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+    "98019985d29d07f2cbfb82bedbea30335149c391",
+    "c4655719aa27427850a194b3122c7789100cf1c0",
+    "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+    "98019985d29d07f2cbfb82bedbea30335149c391",
+    "c4655719aa27427850a194b3122c7789100cf1c0",
+    "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.write",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+    "98019985d29d07f2cbfb82bedbea30335149c391"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+    "98019985d29d07f2cbfb82bedbea30335149c391"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.patch",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/apply-patch.ts",
+    "sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "feacaae4ec3bcfbdce90519b9c2413d202373fbc",
+    "e81ac4d7e096edeb8b796ac8be9aa9ac2cb80cf0"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "feacaae4ec3bcfbdce90519b9c2413d202373fbc",
+    "e81ac4d7e096edeb8b796ac8be9aa9ac2cb80cf0"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.shell",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/bash.ts",
+    "sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts",
+    "sdk/packages/core/src/runtime/tools/tool-approval.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "03a531dd091f9cb1e8e59fdf54892157020171ea",
+    "7e0adee51f13db7187e82a9e2983719380c0f45e",
+    "1867dd0126de7dddb297bc7cc86553451a458d56"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "03a531dd091f9cb1e8e59fdf54892157020171ea",
+    "7e0adee51f13db7187e82a9e2983719380c0f45e",
+    "1867dd0126de7dddb297bc7cc86553451a458d56"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.webfetch",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/executors/web-fetch.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "f75e0b21c68d9884cd9ba59f9ce884a70b78f095"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "f75e0b21c68d9884cd9ba59f9ce884a70b78f095"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.websearch",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/builtins.ts",
+    "apps/vscode/src/sdk/message-translator.ts",
+    "apps/vscode/src/sdk/sdk-tool-policies.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "b8ae42f227a02143b470c528d07f1782a9ac6e2a",
+    "9f7da73b04d5ceee886548f6c33f0eacd6027998"
+   ],
+   "clinemm_anchor_objects_after": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "b8ae42f227a02143b470c528d07f1782a9ac6e2a",
+    "9f7da73b04d5ceee886548f6c33f0eacd6027998"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.browser",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADAPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.question",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/SdkController.ts",
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/schemas.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "6b6f4270eb185cd5e1bcc07cce457734c8691d99"
+   ],
+   "clinemm_anchor_objects_after": [
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "6b6f4270eb185cd5e1bcc07cce457734c8691d99"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.codemode",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADAPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/tools/definitions.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3"
+   ],
+   "clinemm_anchor_objects_after": [
+    "12317d03606cc4b1afdf9886462d8b04d95663e3"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "tool.formatters",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADAPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/core/prompts/responses.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "fe0857ca8115167531bd759c53c3d09090ac8ac8"
+   ],
+   "clinemm_anchor_objects_after": [
+    "fe0857ca8115167531bd759c53c3d09090ac8ac8"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "workspace.worktree",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/core/controller/worktree/createWorktree.ts",
+    "apps/vscode/src/core/controller/worktree/deleteWorktree.ts",
+    "apps/vscode/src/core/controller/worktree/listWorktrees.ts",
+    "apps/vscode/src/utils/git-worktree.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "f4be9116495c3908db61a10f4918bf6901beed54",
+    "5679926b78c9c964bf6253f96d96965947af9c7e",
+    "132c9b139b22ced5d0c26acda4b72bdc9605ee98",
+    "248a2251dc203df6061747197e25579594745823"
+   ],
+   "clinemm_anchor_objects_after": [
+    "f4be9116495c3908db61a10f4918bf6901beed54",
+    "5679926b78c9c964bf6253f96d96965947af9c7e",
+    "132c9b139b22ced5d0c26acda4b72bdc9605ee98",
+    "248a2251dc203df6061747197e25579594745823"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "workspace.snapshot",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/session/checkpoint-restore.ts",
+    "sdk/packages/core/src/session/session-versioning-service.ts",
+    "apps/cli/src/runtime/interactive/session-runtime.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "574acd5c1025316a1fb6134f3f1089e4b2d99923",
+    "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+    "a282249a177f4a1a9742b36e1d7260848398ea71"
+   ],
+   "clinemm_anchor_objects_after": [
+    "574acd5c1025316a1fb6134f3f1089e4b2d99923",
+    "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+    "a282249a177f4a1a9742b36e1d7260848398ea71"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "workspace.diff",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/session/checkpoint-diff.ts",
+    "apps/vscode/src/sdk/sdk-checkpoints.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9c2d77ab6b61272fb010cb54985a40483435126b",
+    "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9c2d77ab6b61272fb010cb54985a40483435126b",
+    "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.persistence",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/session/services/persistence-service.ts",
+    "sdk/packages/core/src/session/services/session-service.ts",
+    "sdk/packages/core/src/services/storage/sqlite-session-store.ts",
+    "sdk/packages/core/src/session/stores/conversation-store.ts",
+    "sdk/packages/core/src/session/services/file-session-service.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "a94f33a45530a2c1737429f894f61966db99e6e2",
+    "d82b58e028d50fed03e27516038cf36f7087d8b5",
+    "3cc7496a6f49ec5a6622ca76d13b5e3bd84a1ef2",
+    "7e38ece7fd8afe09dd504fb9117cb45c3b0e72da",
+    "6928965f1afcf3d694b9196066e8cf84935dd62e"
+   ],
+   "clinemm_anchor_objects_after": [
+    "a94f33a45530a2c1737429f894f61966db99e6e2",
+    "d82b58e028d50fed03e27516038cf36f7087d8b5",
+    "3cc7496a6f49ec5a6622ca76d13b5e3bd84a1ef2",
+    "7e38ece7fd8afe09dd504fb9117cb45c3b0e72da",
+    "6928965f1afcf3d694b9196066e8cf84935dd62e"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.admission",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
+    "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+    "apps/vscode/src/sdk/sdk-session-lifecycle.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "1357fc1bd21a148a94e7839ab2f6182f6c97ff26",
+    "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+    "28e33be0bfa7eac391f93a030b3c62480929fc0c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "1357fc1bd21a148a94e7839ab2f6182f6c97ff26",
+    "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
+    "28e33be0bfa7eac391f93a030b3c62480929fc0c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.lifecycle",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
+    "apps/vscode/src/sdk/SdkController.ts",
+    "sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "6e384ec40c0687aa219bbcf72500bddc24b0e51f"
+   ],
+   "clinemm_anchor_objects_after": [
+    "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "6e384ec40c0687aa219bbcf72500bddc24b0e51f"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.recovery",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "sdk/packages/agents/src/agent-runtime.ts",
+    "apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "634872152c588a79d0102ec1bce587827b069327",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "634872152c588a79d0102ec1bce587827b069327",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.background",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/command-job-manager.ts",
+    "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.background.result",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.history",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/session/session-versioning-service.ts",
+    "sdk/packages/core/src/session/checkpoint-restore.ts",
+    "sdk/packages/core/src/session/fork-metadata.ts",
+    "sdk/packages/core/src/session/search/session-history-search.ts",
+    "sdk/packages/core/src/hub/server/handlers/session-handlers.ts",
+    "apps/cli/src/runtime/interactive/session-runtime.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+    "574acd5c1025316a1fb6134f3f1089e4b2d99923",
+    "f72c0145e15b68a2fe201c3db1da378eeed74116",
+    "a2096a8491b1d1c57623925aed6daf50cce8bc0f",
+    "2a59f99199977c8c51bf9780b2576289b772f41e",
+    "a282249a177f4a1a9742b36e1d7260848398ea71"
+   ],
+   "clinemm_anchor_objects_after": [
+    "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
+    "574acd5c1025316a1fb6134f3f1089e4b2d99923",
+    "f72c0145e15b68a2fe201c3db1da378eeed74116",
+    "a2096a8491b1d1c57623925aed6daf50cce8bc0f",
+    "2a59f99199977c8c51bf9780b2576289b772f41e",
+    "a282249a177f4a1a9742b36e1d7260848398ea71"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.automation",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/src/commands/schedule.ts",
+    "apps/cli/src/commands/schedule/handlers.ts",
+    "apps/cli/src/main.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "643fb7b533ebafae00ab1a178531a24f5c667287",
+    "b500d02748ed5d47131057ccfa38161ce583e004",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc"
+   ],
+   "clinemm_anchor_objects_after": [
+    "643fb7b533ebafae00ab1a178531a24f5c667287",
+    "b500d02748ed5d47131057ccfa38161ce583e004",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "session.remote",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/remote/remote-environments.ts",
+    "sdk/packages/core/src/remote/remote-environments.ts",
+    "sdk/packages/core/src/hub/server/hub-server-transport.ts",
+    "sdk/packages/core/src/hub/server/hub-websocket-server.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
+    "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
+    "500d9a68e8453bd5709134308dc88db0f6f74836",
+    "c71a5ddfc433bd09567f6c38d78b22e21b52c452"
+   ],
+   "clinemm_anchor_objects_after": [
+    "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
+    "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
+    "500d9a68e8453bd5709134308dc88db0f6f74836",
+    "c71a5ddfc433bd09567f6c38d78b22e21b52c452"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "policy.permissions",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/sdk-tool-policies.ts",
+    "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
+    "apps/vscode/src/sdk/editor-path-authority.ts",
+    "sdk/packages/core/src/runtime/command-policy/command-policy.ts",
+    "apps/vscode/src/shared/AutoApprovalSettings.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+    "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+    "c4655719aa27427850a194b3122c7789100cf1c0",
+    "082a249a41e600b1838ae5f2ecb38032e733e53f",
+    "9a8a2b7517ac04ad8316b1e5d178467162819f48"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+    "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+    "c4655719aa27427850a194b3122c7789100cf1c0",
+    "082a249a41e600b1838ae5f2ecb38032e733e53f",
+    "9a8a2b7517ac04ad8316b1e5d178467162819f48"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "policy.managed",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/remote-config/integration.ts",
+    "apps/cli/src/utils/enterprise.ts",
+    "apps/vscode/src/core/storage/remote-config/sdk-refresh.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "18ac31ded8c3978a70db4a42810eb0a8b5cd7353",
+    "7baf666e4773a24cb4e2003b5a2f0f3d98f88b21",
+    "b9a02a7e349300c5d68c36212428bb8c3b0afb14"
+   ],
+   "clinemm_anchor_objects_after": [
+    "18ac31ded8c3978a70db4a42810eb0a8b5cd7353",
+    "7baf666e4773a24cb4e2003b5a2f0f3d98f88b21",
+    "b9a02a7e349300c5d68c36212428bb8c3b0afb14"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "policy.provider",
+   "prior_comparison": "OPENCODE_ONLY",
+   "current_comparison": "OPENCODE_ONLY",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/context/summary-acceptance.ts",
+    "sdk/packages/llms/src/providers/routing/provider-options.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "aae908ed527106b6ae7913c65d9d89778ca635b5",
+    "c349f9d57b85869246ff4c226a2e7f439f95c240"
+   ],
+   "clinemm_anchor_objects_after": [
+    "aae908ed527106b6ae7913c65d9d89778ca635b5",
+    "c349f9d57b85869246ff4c226a2e7f439f95c240"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "policy.directory",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/editor-path-authority.ts",
+    "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+    "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+    "apps/vscode/src/sdk/code-intelligence-tool.ts",
+    "apps/vscode/src/shared/AutoApprovalSettings.ts",
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "c4655719aa27427850a194b3122c7789100cf1c0",
+    "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313",
+    "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a",
+    "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+    "9a8a2b7517ac04ad8316b1e5d178467162819f48",
+    "43381b55bc2a82b6bef277e17577d3ef50de0c21"
+   ],
+   "clinemm_anchor_objects_after": [
+    "c4655719aa27427850a194b3122c7789100cf1c0",
+    "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313",
+    "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a",
+    "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+    "9a8a2b7517ac04ad8316b1e5d178467162819f48",
+    "43381b55bc2a82b6bef277e17577d3ef50de0c21"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "policy.config",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/settings/settings-service.ts",
+    "sdk/packages/core/src/settings/index.ts",
+    "sdk/packages/core/src/cline-core/runtime-services.ts",
+    "apps/vscode/src/core/controller/file/refreshSkills.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "4fe2fffbeddf2d403807d0805638b49ef98ba4d8",
+    "faf8f69858b92e52d5949262388c7c7be0ba6277",
+    "13e9211fe391f90289ecf799b88fbf85c4d2badb",
+    "4efc8c66e7ca4d624b8dc9165853004b3542672b"
+   ],
+   "clinemm_anchor_objects_after": [
+    "4fe2fffbeddf2d403807d0805638b49ef98ba4d8",
+    "faf8f69858b92e52d5949262388c7c7be0ba6277",
+    "13e9211fe391f90289ecf799b88fbf85c4d2badb",
+    "4efc8c66e7ca4d624b8dc9165853004b3542672b"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "policy.enterprise",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/auth/provider-auth-registry.ts",
+    "apps/vscode/src/sdk/auth-service.ts",
+    "apps/cli/src/utils/enterprise.ts",
+    "apps/vscode/src/extension.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
+    "6861c65c6528ddff7de5b79b1e37a190de6d26ce",
+    "7baf666e4773a24cb4e2003b5a2f0f3d98f88b21",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "clinemm_anchor_objects_after": [
+    "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
+    "6861c65c6528ddff7de5b79b1e37a190de6d26ce",
+    "7baf666e4773a24cb4e2003b5a2f0f3d98f88b21",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "obs.logs",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/shared/services/Logger.ts",
+    "apps/vscode/src/sdk/automatic-incident-export.ts",
+    "apps/vscode/src/sdk/incident-evidence-inventory.ts",
+    "apps/vscode/src/extension.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "cbed5019ca2d774a0d745e6e49ca09d9fd599895",
+    "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+    "c8ff40759d680db89eae8f0896141e839256d8df",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "clinemm_anchor_objects_after": [
+    "cbed5019ca2d774a0d745e6e49ca09d9fd599895",
+    "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+    "c8ff40759d680db89eae8f0896141e839256d8df",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "obs.trace",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/model-behavior-trace-runtime.ts",
+    "apps/vscode/package.json",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+    "apps/vscode/src/extension.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "5f9c684fe87b233b5030dee4fd4cf9471164aff7",
+    "7d5af2685a6e6d82740f974d6992a228d531b517",
+    "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "clinemm_anchor_objects_after": [
+    "5f9c684fe87b233b5030dee4fd4cf9471164aff7",
+    "7d5af2685a6e6d82740f974d6992a228d531b517",
+    "dd18407deff9df0754edd55b1963fdecdee7129a",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.themes",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/src/tui/themes.ts",
+    "apps/cli/src/tui/palette.ts",
+    "apps/vscode/webview-ui/src/theme.css"
+   ],
+   "clinemm_anchor_objects_before": [
+    "3b20c981db989be1dd945e94cf0bb3001020b899",
+    "daa2f66c63fdc31a3a2dafd2a7e49f275d573119",
+    "b1a5610fd425108cf073ec0666a42d996185428c"
+   ],
+   "clinemm_anchor_objects_after": [
+    "3b20c981db989be1dd945e94cf0bb3001020b899",
+    "daa2f66c63fdc31a3a2dafd2a7e49f275d573119",
+    "b1a5610fd425108cf073ec0666a42d996185428c"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.notifications",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/examples/desktop-app/webview/lib/desktop-notifications.ts",
+    "apps/examples/desktop-app/src-tauri/src/main.rs",
+    "apps/examples/desktop-app/webview/app/page.tsx"
+   ],
+   "clinemm_anchor_objects_before": [
+    "e219428a3004c8c62e9d532b31871afa286c3bfb",
+    "bc6380efda951e16238fe549413aacf2c297217e",
+    "ff522cd6246bd4fedace62cf2c3976fd8f97ceec"
+   ],
+   "clinemm_anchor_objects_after": [
+    "e219428a3004c8c62e9d532b31871afa286c3bfb",
+    "bc6380efda951e16238fe549413aacf2c297217e",
+    "ff522cd6246bd4fedace62cf2c3976fd8f97ceec"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.dictation",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "ADAPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/transcription.ts",
+    "sdk/packages/llms/src/index.ts",
+    "apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx",
+    "apps/examples/desktop-app/webview/components/views/settings/voice-input-view.tsx",
+    "apps/examples/desktop-app/webview/app/page.tsx"
+   ],
+   "clinemm_anchor_objects_before": [
+    "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
+    "c4048d0936e49b34d15fe47a769638ecc1258d81",
+    "45c6c83f379b20135c9f4728360c622bb7748c40",
+    "212c54a892884cc958c39fd724579698b9025c7e",
+    "ff522cd6246bd4fedace62cf2c3976fd8f97ceec"
+   ],
+   "clinemm_anchor_objects_after": [
+    "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
+    "c4048d0936e49b34d15fe47a769638ecc1258d81",
+    "45c6c83f379b20135c9f4728360c622bb7748c40",
+    "212c54a892884cc958c39fd724579698b9025c7e",
+    "ff522cd6246bd4fedace62cf2c3976fd8f97ceec"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.review",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx",
+    "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
+    "apps/vscode/src/sdk/SdkController.ts",
+    "apps/vscode/src/extension.ts",
+    "apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "5f8f28abbafebaccc891096e969aa847b01256b4",
+    "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "be776f8989e4c28c7c713ae66f0329ee0ec67cd5"
+   ],
+   "clinemm_anchor_objects_after": [
+    "5f8f28abbafebaccc891096e969aa847b01256b4",
+    "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "be776f8989e4c28c7c713ae66f0329ee0ec67cd5"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.terminal",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/vscode-terminal-execution-mode.ts",
+    "apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts",
+    "apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts",
+    "apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts",
+    "apps/vscode/package.json"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9c7cb4c49fbac419ba1ab51983d31493551b085b",
+    "e6b4a2b56fbb34ecdd2df2db538f73674397e9e4",
+    "eda39fdeb64f4682c7fd9aff20ed566b748f05d4",
+    "dd008c3392a22304a5c2dca4421de871fcd8adf4",
+    "7d5af2685a6e6d82740f974d6992a228d531b517"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9c7cb4c49fbac419ba1ab51983d31493551b085b",
+    "e6b4a2b56fbb34ecdd2df2db538f73674397e9e4",
+    "eda39fdeb64f4682c7fd9aff20ed566b748f05d4",
+    "dd008c3392a22304a5c2dca4421de871fcd8adf4",
+    "7d5af2685a6e6d82740f974d6992a228d531b517"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.inbox",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/src/tui/components/queued-prompts.tsx",
+    "apps/cli/src/tui/hooks/use-queued-prompts.ts",
+    "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "73080f1d99ed852447d98c9e199455ce66511d97",
+    "3d3fc67df79d21d792841ea5dd73b12f413d8e4f",
+    "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "73080f1d99ed852447d98c9e199455ce66511d97",
+    "3d3fc67df79d21d792841ea5dd73b12f413d8e4f",
+    "069b52b02a2f508a36ef55783441ac69e00e3bdb",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.workspace.picker",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "ADOPT",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/examples/desktop-app/webview/app/page.tsx",
+    "apps/examples/desktop-app/webview/components/views/chat/workspace-selector.tsx",
+    "apps/examples/desktop-app/sidecar/workspace-picker.ts",
+    "apps/examples/desktop-app/webview/components/views/chat/welcome-chat.tsx",
+    "apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx"
+   ],
+   "clinemm_anchor_objects_before": [
+    "ff522cd6246bd4fedace62cf2c3976fd8f97ceec",
+    "fd6118ee1d0d2176e5fbdaf86a9e69b15a2c7118",
+    "fa18a081a455c58930e30a72f73a4dbefbcb4d29",
+    "fa46887437ec8999c9f4794f95b0e600f4b67c93",
+    "45c6c83f379b20135c9f4728360c622bb7748c40"
+   ],
+   "clinemm_anchor_objects_after": [
+    "ff522cd6246bd4fedace62cf2c3976fd8f97ceec",
+    "fd6118ee1d0d2176e5fbdaf86a9e69b15a2c7118",
+    "fa18a081a455c58930e30a72f73a4dbefbcb4d29",
+    "fa46887437ec8999c9f4794f95b0e600f4b67c93",
+    "45c6c83f379b20135c9f4728360c622bb7748c40"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "ux.updates",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/cli/src/commands/update.ts",
+    "apps/cli/src/main.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "35aef9da8153fe98ec4a1a63095a9a687331179d",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc"
+   ],
+   "clinemm_anchor_objects_after": [
+    "35aef9da8153fe98ec4a1a63095a9a687331179d",
+    "c69719d29dcc9897663fcf7fc52039b41954a9dc"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.completion.elm",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/elm/completion-authority/src/Authority.elm",
+    "apps/vscode/elm/completion-authority/src/Domain.elm",
+    "apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts",
+    "apps/vscode/src/extension.ts",
+    "apps/vscode/src/sdk/dogfood-diagnostic-profile.ts",
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+    "apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9f5d5229c265985470d72b7df2427e8989880802",
+    "b907a49a721b2637e996ac8e826bd4b9d7354048",
+    "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "93cefb112cc3ee6418599739b54f48b07342bf52",
+    "ccd43a58a91c100965b1d2a459538d316f52cc0e",
+    "7baaa2ff0965e7a66779b7ba81e581ce1933bd4e"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9f5d5229c265985470d72b7df2427e8989880802",
+    "b907a49a721b2637e996ac8e826bd4b9d7354048",
+    "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "93cefb112cc3ee6418599739b54f48b07342bf52",
+    "ccd43a58a91c100965b1d2a459538d316f52cc0e",
+    "7baaa2ff0965e7a66779b7ba81e581ce1933bd4e"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.verification.twl",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+    "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+    "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
+    "apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts",
+    "apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "6d5e79fbc0838c557170ab5075cc6483a8e49426",
+    "f369357dd1bb1126004c4fe8b49b1f61a46f6f29",
+    "d08a3a63057ae461b70e9a440ae1899d5f923021",
+    "af8ed036cfafcd5c75d2fb08821890ed4edd0e57",
+    "a33778c9a7e9b5302d327b2fdc85ceeb53107c90"
+   ],
+   "clinemm_anchor_objects_after": [
+    "ef3413a12294e2dae5954bb0af8f7e7df8e81196",
+    "1110f312756f8b6dab73e9ffac53ec5aa575424c",
+    "9458eee2ce22d8fc74d62da15d3b23b2e1853f80",
+    "af8ed036cfafcd5c75d2fb08821890ed4edd0e57",
+    "a33778c9a7e9b5302d327b2fdc85ceeb53107c90"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.verification.formal",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "tools/formal-verification/gate/vtk-qualify.ts",
+    "tools/formal-verification/gate/kernels.ts",
+    "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
+    "tools/formal-verification/verification/aa01c3c4.correspondence.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "8972a657af7d9803f05609de1032cc15f1b529ba",
+    "d63d92957af258aa739148efcdeaa759caec25d9",
+    "4c2561382c907965db4025454133c8b325ba52a6",
+    "005a44e393c95c11c1ddd63788f567584e6b142d"
+   ],
+   "clinemm_anchor_objects_after": [
+    "b5eb7459dbf678e615db7e891c3cce151d09b0de",
+    "8b10d759b4be3ad012e72aca2a65728c4451e337",
+    "4c2561382c907965db4025454133c8b325ba52a6",
+    "005a44e393c95c11c1ddd63788f567584e6b142d"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.approval.revision",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/approval-request-identity.ts",
+    "apps/vscode/src/sdk/tool-approval-denial.ts",
+    "apps/vscode/src/sdk/session-auto-approval.ts",
+    "apps/vscode/src/sdk/sdk-tool-policies.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+    "6ce950ae601817a5a02e7c5798f97249e51bd220",
+    "2251c3ca4c4a2bb563cc4edab509b738a8a76f1f",
+    "9f7da73b04d5ceee886548f6c33f0eacd6027998"
+   ],
+   "clinemm_anchor_objects_after": [
+    "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+    "6ce950ae601817a5a02e7c5798f97249e51bd220",
+    "2251c3ca4c4a2bb563cc4edab509b738a8a76f1f",
+    "9f7da73b04d5ceee886548f6c33f0eacd6027998"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.admission.durable",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "apps/vscode/elm/background-notify-authority/src/Policy.elm",
+    "apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "c0f50d0a1deb5e1396581f57a570b9709a7db9a7",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "c0f50d0a1deb5e1396581f57a570b9709a7db9a7",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.background.elm",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/background-notify-authority-elm.ts",
+    "apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "apps/vscode/src/sdk/SdkController.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "6df6e35ff0844fd252744200d3b9229bcde8e93f",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "clinemm_anchor_objects_after": [
+    "3fe977bf56c9aaced6f9271fa17436c1252ef3e7",
+    "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
+    "9643b75dc12f567658211962d955c21d1604e5e4",
+    "2ad389887040fdec5b498224e36b6a36d686bbbf"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.continuation.cardinality",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/elm/completion-continuation-control/src/Policy.elm",
+    "apps/vscode/elm/completion-authority/src/Authority.elm",
+    "apps/vscode/src/sdk/completion-continuation-control-elm.ts",
+    "apps/vscode/src/extension.ts",
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+    "apps/vscode/src/sdk/continuation-cardinality-authority.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "73023ae90a4a3b8700c7788c57e40126803d89af",
+    "9f5d5229c265985470d72b7df2427e8989880802",
+    "ca45fcd29216f75100369449fba2e448f099b3d0",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "ccd43a58a91c100965b1d2a459538d316f52cc0e",
+    "5d5e8c5698b15fb9352768884ca76739b49f4027"
+   ],
+   "clinemm_anchor_objects_after": [
+    "73023ae90a4a3b8700c7788c57e40126803d89af",
+    "9f5d5229c265985470d72b7df2427e8989880802",
+    "bb30205216f892a50b7c3ed75db9aecb434a61c5",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
+    "ccd43a58a91c100965b1d2a459538d316f52cc0e",
+    "5d5e8c5698b15fb9352768884ca76739b49f4027"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.sandbox",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/sandbox-policy.ts",
+    "apps/vscode/src/sdk/command-job-manager.ts",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
+    "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+    "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33"
+   ],
+   "clinemm_anchor_objects_after": [
+    "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
+    "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+    "dd18407deff9df0754edd55b1963fdecdee7129a"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.capture.provider",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/provider-request-capture-export.ts",
+    "sdk/packages/llms/src/providers/provider-request-capture.ts",
+    "apps/vscode/src/sdk/incident-evidence-inventory.ts",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "cff2a6cdd2353dad650ea32ef18191ec80ffe6c2",
+    "26972822f7fb5e2ce780ae870c85f4e141e8bd13",
+    "c8ff40759d680db89eae8f0896141e839256d8df",
+    "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33"
+   ],
+   "clinemm_anchor_objects_after": [
+    "cff2a6cdd2353dad650ea32ef18191ec80ffe6c2",
+    "26972822f7fb5e2ce780ae870c85f4e141e8bd13",
+    "c8ff40759d680db89eae8f0896141e839256d8df",
+    "dd18407deff9df0754edd55b1963fdecdee7129a"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.capture.incident",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/automatic-incident-export.ts",
+    "apps/vscode/src/sdk/automatic-incident-export-runtime.ts",
+    "apps/vscode/src/sdk/incident-evidence-inventory.ts",
+    "apps/vscode/src/extension.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+    "da37bc1c115cf1be98a4892af47cc60ba8721ec1",
+    "c8ff40759d680db89eae8f0896141e839256d8df",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "clinemm_anchor_objects_after": [
+    "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
+    "da37bc1c115cf1be98a4892af47cc60ba8721ec1",
+    "c8ff40759d680db89eae8f0896141e839256d8df",
+    "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.qualification.cq",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "tools/formal-verification/status/freshness-status.ts",
+    "tools/formal-verification/status/selective-requalify.ts",
+    "tools/formal-verification/status/registrations.ts",
+    "tools/formal-verification/status/ci-qualification.ts",
+    "tools/formal-verification/status/accepted-receipts.index.json"
+   ],
+   "clinemm_anchor_objects_before": [
+    "dad363eee70a03e8db7588a456166b3c1f5cd185",
+    "a178672ce51c325c4dbc0b0fda7bd32d0ae60998",
+    "9ae99cf53520ee357ebe3b48d0614b86e878f6f4",
+    "c323c6ecd9fa4350e36a13af90b34d516a2cdef5",
+    "dd433b78e593c72c6018ecd86a7ac15a3553995a"
+   ],
+   "clinemm_anchor_objects_after": [
+    "bfafc312fb68fc9741558a3bbfe96b4e07ccc56b",
+    "7fe8e9039629ef521ad63815cea11ab7767d96b7",
+    "e89c545cdfcf2b81558b22e4eb3e1fab670c2040",
+    "33303afb852eab36cdf6e61e1fb42858471cd533",
+    "f6e31295c925f165b86fcc9df2f55e4076b7e7e4"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.sdk.freshness",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "factory/scripts/sdk-artifact-freshness.ts",
+    "factory/scripts/run-sdk-qualified-witness.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "40c2b5f06e7458433808fc3ce0e381e723078f83",
+    "a9807a795dbeeab4695a04bb63e5d09540078740"
+   ],
+   "clinemm_anchor_objects_after": [
+    "40c2b5f06e7458433808fc3ce0e381e723078f83",
+    "a9807a795dbeeab4695a04bb63e5d09540078740"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.policy.shadow",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/hep-compaction-shadow.ts",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+    "apps/vscode/src/sdk/dogfood-feature-activation.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "76424291510c30315cde079d824a38118634aeae",
+    "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+    "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b"
+   ],
+   "clinemm_anchor_objects_after": [
+    "76424291510c30315cde079d824a38118634aeae",
+    "dd18407deff9df0754edd55b1963fdecdee7129a",
+    "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.semantic.navigation",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts",
+    "apps/vscode/src/sdk/code-intelligence-tool.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "43381b55bc2a82b6bef277e17577d3ef50de0c21",
+    "4c5b2ea074ad899507567c13ebcb7e4b4bc93033"
+   ],
+   "clinemm_anchor_objects_after": [
+    "43381b55bc2a82b6bef277e17577d3ef50de0c21",
+    "4c5b2ea074ad899507567c13ebcb7e4b4bc93033"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.instructions.provenance",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/core/src/extensions/config/instruction-document-provenance.ts",
+    "sdk/packages/core/src/extensions/config/user-instruction-plugin.ts",
+    "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+    "sdk/packages/shared/src/runtime/instruction-provenance.ts",
+    "sdk/packages/llms/src/providers/provider-request-capture.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "22bb0a2a6bbd2feab0761bd4d030fbabbaeb6cf4",
+    "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
+    "f1798074c1c7f02eafad7c69a3e602deab2b270d",
+    "125a0ba106195cf365cfda3f45744e85b25279c6",
+    "26972822f7fb5e2ce780ae870c85f4e141e8bd13"
+   ],
+   "clinemm_anchor_objects_after": [
+    "22bb0a2a6bbd2feab0761bd4d030fbabbaeb6cf4",
+    "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
+    "f1798074c1c7f02eafad7c69a3e602deab2b270d",
+    "125a0ba106195cf365cfda3f45744e85b25279c6",
+    "26972822f7fb5e2ce780ae870c85f4e141e8bd13"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.resource.admission",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/operator-resource-limits.ts",
+    "apps/vscode/src/sdk/dogfood-feature-activation.ts",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "9cd8b28ebf9365c21067e7c352d50cd8edba2921",
+    "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
+    "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9cd8b28ebf9365c21067e7c352d50cd8edba2921",
+    "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
+    "dd18407deff9df0754edd55b1963fdecdee7129a"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.verification.baseline",
+   "prior_comparison": "UNQUALIFIED",
+   "current_comparison": "UNQUALIFIED",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
+    "apps/vscode/src/sdk/task-work-ledger/baseline-relative-observation.ts",
+    "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+    "apps/vscode/elm/task-work-ledger/src/Domain.elm",
+    "tools/formal-verification/verification/brq04a.correspondence.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "c58eb6a6b7a35f9ebbdcfa18aedb3c8b14a1426f",
+    "9310936bfbbbe914e4ffb2d204a6d10b3ceed8af",
+    "f369357dd1bb1126004c4fe8b49b1f61a46f6f29",
+    "59ca038f83b8f698a8f9f2cb4e862351dcaaf461",
+    "1a0252340ff60fe6068597f4dfcff528d16b228b"
+   ],
+   "clinemm_anchor_objects_after": [
+    "c58eb6a6b7a35f9ebbdcfa18aedb3c8b14a1426f",
+    "9b44eeb01b568ed90bc1be9129663cf8ef92bbda",
+    "1110f312756f8b6dab73e9ffac53ec5aa575424c",
+    "bae635e9825b99bbe241c96886fdb63a98bbc7be",
+    "1a0252340ff60fe6068597f4dfcff528d16b228b"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "cm.verification.verifiedexecution",
+   "prior_comparison": "CLINEMM_ONLY",
+   "current_comparison": "CLINEMM_ONLY",
+   "intent": "KEEP",
+   "disposition": "CHANGED_REVIEWED",
+   "clinemm_anchor_paths": [
+    "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
+    "apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts",
+    "apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts",
+    "apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+    "apps/vscode/src/sdk/dogfood-feature-activation.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "d08a3a63057ae461b70e9a440ae1899d5f923021",
+    "ec726a02faf167e931a76e926c9770984d34b191",
+    "a1f8bf6389dac1e058f666f0b7f375f8eaebe63e",
+    "2022958ca65a36458fa7bbf22177a4ee79d0f07b",
+    "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+    "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b"
+   ],
+   "clinemm_anchor_objects_after": [
+    "9458eee2ce22d8fc74d62da15d3b23b2e1853f80",
+    "28dc85ec6808bdf6d615e3fe1a88d215f1818b38",
+    "a1f8bf6389dac1e058f666f0b7f375f8eaebe63e",
+    "2022958ca65a36458fa7bbf22177a4ee79d0f07b",
+    "dd18407deff9df0754edd55b1963fdecdee7129a",
+    "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b"
+   ],
+   "opencode_unchanged": true
+  },
+  {
+   "id": "provider.discovery",
+   "prior_comparison": "PARTIAL_OVERLAP",
+   "current_comparison": "PARTIAL_OVERLAP",
+   "intent": "KEEP",
+   "disposition": "UNCHANGED_REBOUND",
+   "clinemm_anchor_paths": [
+    "sdk/packages/llms/src/providers/builtins.ts",
+    "sdk/packages/core/src/services/llms/provider-defaults.ts",
+    "sdk/packages/core/src/services/providers/local-provider-service.ts",
+    "apps/vscode/src/sdk/model-catalog/shape-adapter.ts"
+   ],
+   "clinemm_anchor_objects_before": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "402c3d39c8a40f7db84628849f19618a8b06dc27",
+    "d4fbc63ae83b277230fa3bbb35d9205f973104cd",
+    "dd48f29cd4abd90c161bd4820692d9433a2e842b"
+   ],
+   "clinemm_anchor_objects_after": [
+    "bc2dc4b332e190c795a31b082124f48d238d4a02",
+    "402c3d39c8a40f7db84628849f19618a8b06dc27",
+    "d4fbc63ae83b277230fa3bbb35d9205f973104cd",
+    "dd48f29cd4abd90c161bd4820692d9433a2e842b"
+   ],
+   "opencode_unchanged": true
+  }
+ ]
+}

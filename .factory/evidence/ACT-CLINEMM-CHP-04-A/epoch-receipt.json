@@ -1,0 +1,77 @@
+{
+ "act_id": "ACT-CLINEMM-CHP-04-A",
+ "prior_epoch": {
+  "act_id": "ACT-CLINEMM-CHP-02-C8",
+  "subject": "124ae681e40197c19ed28d24788175ad64de4fd3",
+  "subject_tree": "a1ae131416547c32df39f6f94d6358755ca13dac",
+  "evidence_root": ".factory/evidence/ACT-CLINEMM-CHP-02-C8/",
+  "evidence_manifest": "20/20 OK",
+  "pins": {
+   "clinemm_current": "20a7e05108e92839a271618815cb31de9ea8c14a/05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+   "clinemm_historical": "b78983823caa3f4e56b88c8546b12292c261c82c/a6d30518e78cae3373389773d48508249c3bcab6",
+   "opencode_stable": "bd15a6c20e7fc1af357e209f5627f184e644c40c/2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+   "opencode_dev_observed": "285ae0a4e7d11efa8591fed211fa4183957a5802/1e736a218845be0a2055469d2a782be3919485fb"
+  },
+  "snapshot_keys": [
+   "clinemm",
+   "opencode-v2.6.6",
+   "opencode-dev",
+   "clinemm-current"
+  ],
+  "snapshot_tree_ids": {
+   "clinemm": "a6d30518e78cae3373389773d48508249c3bcab6",
+   "opencode-v2.6.6": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+   "opencode-dev": "1e736a218845be0a2055469d2a782be3919485fb",
+   "clinemm-current": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9"
+  },
+  "catalogue_blob_at_prior_head": "5dbb4191d860e7b603e8f3d76474f3145e05eaab0cadbd56e7cf450b58f5a16a",
+  "coverage_blob_at_prior_head": "f1c3247c0b3b6f8ed6627bd9facb68fff3301b6174b8a9cb46c910022788c7bf",
+  "counts": {
+   "ids": 97,
+   "UNQUALIFIED": 1,
+   "PARTIAL_OVERLAP": 80,
+   "CLINEMM_ONLY": 8,
+   "OPENCODE_ONLY": 8,
+   "KEEP": 84,
+   "ADOPT": 7,
+   "ADAPT": 6,
+   "UNREVIEWED": 0,
+   "coverage_rows": 22
+  },
+  "projections_sha256": {
+   "md": "dca853217b007cfdcdf850e62448ca288081f1fff08968fb511d227249154a80",
+   "csv": "be8a8ad09d5bc2ed9f09ac208bce8bc50f5b7de17d7aaff3fe9cfeeddcfe1a59",
+   "summary": "7aff78f984c047de472e76e317ccfa821fbbdd0f3967f8fc94038aaf47573839",
+   "cards": "341337ff7e131e212e7af37ec80c6648f6a7ecd6442235df8a07ed62af8af278"
+  }
+ },
+ "new_epoch": {
+  "act_id": "ACT-CLINEMM-CHP-04-A",
+  "pins": {
+   "clinemm": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c/1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+   "opencode_stable": "bd15a6c20e7fc1af357e209f5627f184e644c40c/2ecf21f6f88ff20ee383e342f582af77cd90c9a2 (unchanged)"
+  },
+  "new_snapshot_key": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "prior_snapshot_keys_preserved": [
+   "clinemm",
+   "opencode-v2.6.6",
+   "opencode-dev",
+   "clinemm-current"
+  ],
+  "leaf_counts": {
+   "added": 536,
+   "changed": 50,
+   "removed": 0,
+   "new_leaf_count": 22852,
+   "pending": 0
+  },
+  "content_reviewed_count": 14,
+  "dispositions": {
+   "UNCHANGED_REBOUND": 85,
+   "CHANGED_REVIEWED": 12
+  },
+  "validator": "PASS (97 capabilities, 22 coverage rows, failureCount 0)",
+  "tests": "41 pass / 0 fail / 74 expect() calls / 4 files (36 conserved + 5 new repeat-advance fixtures)",
+  "canvas_of_record": null
+ }
+}

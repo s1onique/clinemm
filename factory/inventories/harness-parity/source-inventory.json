@@ -17,8 +17,8 @@
 			"remote_url": "git@github.com:s1onique/clinemm.git",
 			"ref": "main",
 			"ref_kind": "BRANCH",
-			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
-			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+			"commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
 			"accounting": "REQUIRED_COMPLETE"
 		},
 		"opencode": {
@@ -154,6 +154,34 @@
 			"leavesFile": "factory/inventories/harness-parity/leaves/clinemm-current.leaves.tsv",
 			"coverageStatus": "EXAMINED_COMPLETE",
 			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/clinemm-current.pending.tsv"
+		},
+		{
+			"key": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"repository": "s1onique/clinemm",
+			"ref": "main",
+			"commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+			"leafCount": 22852,
+			"byClassification": {
+				"EXAMINED_CANDIDATE_BEARING": 3831,
+				"GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 51,
+				"TEST_OR_EVIDENCE": 16837,
+				"DOCUMENTATION": 433,
+				"ASSET": 154,
+				"VENDOR": 0,
+				"BUILD_OR_DISTRIBUTION": 220,
+				"LEGACY": 0,
+				"OUT_OF_SCOPE": 1326,
+				"PENDING": 0
+			},
+			"pendingByRoot": {},
+			"pendingCount": 0,
+			"contentReviewedCount": 14,
+			"dirCount": 3318,
+			"dirsFile": "factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.dirs.tsv",
+			"leavesFile": "factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.leaves.tsv",
+			"coverageStatus": "EXAMINED_COMPLETE",
+			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.pending.tsv"
 		}
 	],
 	"superseded_comparison_pins": {
@@ -167,6 +195,19 @@
 			"accounting": "REQUIRED_COMPLETE",
 			"superseded_by": "clinemm-current",
 			"note": "CHP-01/CHP-02 historical comparison pin. Its snapshot, leaves and evidence are preserved unchanged; it is no longer the active comparison identity for the clinemm side."
+		},
+		"clinemm-current": {
+			"repository": "s1onique/clinemm",
+			"remote_url": "git@github.com:s1onique/clinemm.git",
+			"ref": "main",
+			"ref_kind": "BRANCH",
+			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+			"accounting": "REQUIRED_COMPLETE",
+			"snapshot_key": "clinemm-current",
+			"superseded_by": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"superseded_by_act_id": "ACT-CLINEMM-CHP-04-A",
+			"note": "Superseded comparison epoch admitted by ACT-CLINEMM-CHP-04-A. Its pin and snapshot clinemm-current are preserved unchanged; the active comparison identity has moved to clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c."
 		}
 	}
 }

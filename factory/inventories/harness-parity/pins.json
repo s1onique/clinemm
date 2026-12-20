@@ -10,8 +10,8 @@
 			"remote_url": "git@github.com:s1onique/clinemm.git",
 			"ref": "main",
 			"ref_kind": "BRANCH",
-			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
-			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+			"commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
 			"accounting": "REQUIRED_COMPLETE"
 		},
 		"opencode": {
@@ -67,6 +67,17 @@
 			"accounting": "REQUIRED_COMPLETE",
 			"supersedes": "b78983823caa3f4e56b88c8546b12292c261c82c",
 			"note": "Successor comparison snapshot. The historical CHP-01 pin stays declared in source-inventory.superseded_comparison_pins."
+		},
+		"clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c": {
+			"repository": "s1onique/clinemm",
+			"ref": "main",
+			"ref_kind": "BRANCH",
+			"commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+			"act_id": "ACT-CLINEMM-CHP-04-A",
+			"accounting": "REQUIRED_COMPLETE",
+			"supersedes": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"note": "Successor comparison snapshot admitted by ACT-CLINEMM-CHP-04-A. Prior snapshot clinemm-current stays declared and its leaves are conserved."
 		}
 	}
 }

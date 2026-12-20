@@ -1,0 +1,13 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/harness-parity/advance-comparison-snapshot.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: reusing the active immutable snapshot key is rejected and changes no byte[0m [0m[2m[[1m102.30ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: an advance against the already-active commit cannot leave a partial leaf write[0m [0m[2m[[1m105.25ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: a mismatched declared tree is rejected with no writes[0m [0m[2m[[1m100.08ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: an invalid/unsafe snapshot key is rejected with no writes[0m [0m[2m[[1m94.20ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m GREEN: a valid successor key conserves prior leaves, pins and the superseded epoch mapping[0m [0m[2m[[1m118.42ms[0m[2m][0m
+
+[0m[32m 5 pass[0m
+[0m[2m 0 fail[0m
+ 27 expect() calls
+Ran 5 tests across 1 file. [0m[2m[[1m566.00ms[0m[2m][0m

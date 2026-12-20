@@ -1,0 +1,55 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/harness-parity/validate.chp02c1.test.ts:
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G1: a bare string observation is not gate provenance[2m >[0m[1m G1 RED: a matching string observation is refused for a concrete default claim[0m [0m[2m[0.64ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G2: a concrete default needs complete identity provenance[2m >[0m[1m G2 RED: a gate declaring an unrelated commit is refused even with a full observation[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G2: a concrete default needs complete identity provenance[2m >[0m[1m G2 RED: an observation carrying only `default` is refused as incomplete provenance[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G2: a concrete default needs complete identity provenance[2m >[0m[1m G2 RED: an observation missing the pinned source anchor is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G2: a concrete default needs complete identity provenance[2m >[0m[1m G2 RED: an observation whose source anchor does not resolve at the pinned tree is refused[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G2: a concrete default needs complete identity provenance[2m >[0m[1m G2 RED: an observation for a different profile is not authority for this profile[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G positive controls[2m >[0m[1m POS-G1 GREEN: a fully bound observation with a resolvable source anchor is accepted[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G positive controls[2m >[0m[1m POS-G2 GREEN: two profiles of the same flag are disambiguated by side/profile/pin identity[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — G positive controls[2m >[0m[1m POS-G3 GREEN: conflicting observations for the same identity fail closed[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — P1: presence cannot rest on a role label alone[2m >[0m[1m P1 RED: REACHABLE_DEFAULT on a lonely REGISTRATION anchor is refused[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — P1: presence cannot rest on a role label alone[2m >[0m[1m P1 RED: REACHABLE_GATED with registration and config-default only (no consumer path) is refused[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02-C1 W1 — P1: presence cannot rest on a role label alone[2m >[0m[1m POS-P1 GREEN: registration plus a consumer/decision anchor on distinct source paths is accepted[0m [0m[2m[0.07ms[0m[2m][0m
+[0m
+factory/scripts/harness-parity/validate.test.ts:
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m GREEN: the baseline fixture validates[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: invalid/missing anchor is refused[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: anchor with a stale blob id is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: duplicate capability id is refused[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: feature-flag default flip is refused[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: deleted feature (path gone at the pin) is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: renamed source path is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: new unclassified file is PENDING and breaks an EXAMINED_COMPLETE claim[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: a documentation-only anchor cannot assert availability[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: UNKNOWN reported as ABSENT is refused; UNKNOWN itself is accepted[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: a stronger comparison without a contract is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-01 validator fixtures[2m >[0m[1m RED: alias that is also a canonical id is refused[0m [0m[2m[0.05ms[0m[2m][0m
+[0m
+factory/scripts/harness-parity/advance-comparison-snapshot.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: reusing the active immutable snapshot key is rejected and changes no byte[0m [0m[2m[[1m103.61ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: an advance against the already-active commit cannot leave a partial leaf write[0m [0m[2m[[1m91.57ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: a mismatched declared tree is rejected with no writes[0m [0m[2m[[1m91.90ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m RED: an invalid/unsafe snapshot key is rejected with no writes[0m [0m[2m[[1m81.54ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-A — repeat-advance preflight (real script, synthetic committed trees)[2m >[0m[1m GREEN: a valid successor key conserves prior leaves, pins and the superseded epoch mapping[0m [0m[2m[[1m122.40ms[0m[2m][0m
+[0m
+factory/scripts/harness-parity/validate.chp02.test.ts:
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m GREEN: the baseline unresolved fixture validates[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV1 RED: CLINEMM_ONLY with UNKNOWN sides, structural labels and no negative-search scope is refused[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV2 RED: OpenCode side anchor pointing at the ClineMM snapshot is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV2 RED: ClineMM side anchor pointing at the OpenCode snapshot is refused[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV3 RED: a declared gate default with no source-bound observation is refused[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m PV4 RED: catalogue omitting a required repository identity fails closed[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m POS1 GREEN: a legitimate two-sided EQUIVALENT comparison is accepted[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator fixtures (PV1–PV4 + positives)[2m >[0m[1m POS2 GREEN: known presence one side + bounded negative search other is accepted[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m POS3 GREEN: a declared gate with a matching side/profile/pin-bound observation is accepted[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m POS4 GREEN: an honest unresolved candidate with an unmapped side is accepted[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces a missing repository identity[0m [0m[2m[1.48ms[0m[2m][0m
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces an unobserved declared gate[0m [0m[2m[1.07ms[0m[2m][0m
+
+[0m[32m 41 pass[0m
+[0m[2m 0 fail[0m
+ 74 expect() calls
+Ran 41 tests across 4 files. [0m[2m[[1m618.00ms[0m[2m][0m

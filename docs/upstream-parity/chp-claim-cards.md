@@ -16,7 +16,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/cli/package.json` (ENTRYPOINT, 4202143dc828); `opencode-v2.6.6:packages/cli/src/index.ts` (ENTRYPOINT, 1440a9a4458e); `opencode-v2.6.6:packages/cli/src/commands/commands.ts` (REGISTRATION, 3f9282061160); `opencode-v2.6.6:packages/cli/src/commands/handlers/default.ts` (CONSUMER, 2e66a105b266); `opencode-v2.6.6:packages/cli/src/commands/handlers/run.ts` (EFFECT, a018101648f3)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/package.json` (ENTRYPOINT, 6503b4b55096); `clinemm-current:apps/cli/src/index.ts` (ENTRYPOINT, f4a028da1dbb); `clinemm-current:apps/cli/src/main.ts` (CONSUMER, c69719d29dcc); `clinemm-current:apps/cli/src/commands/program.ts` (REGISTRATION, b0940495a6ce); `clinemm-current:apps/cli/src/runtime/run-interactive.ts` (EFFECT, f7922acefb59)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/package.json` (ENTRYPOINT, 6503b4b55096); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/index.ts` (ENTRYPOINT, f4a028da1dbb); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/main.ts` (CONSUMER, c69719d29dcc); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/program.ts` (REGISTRATION, b0940495a6ce); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/runtime/run-interactive.ts` (EFFECT, f7922acefb59)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.tui` — Terminal UI
@@ -28,7 +28,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/tui/package.json` (REGISTRATION, 8c64fea84ae0); `opencode-v2.6.6:packages/tui/src/index.tsx` (ENTRYPOINT, e1350bcc2bb5); `opencode-v2.6.6:packages/tui/src/app.tsx` (EFFECT, 32eb1052fa20); `opencode-v2.6.6:packages/cli/src/commands/handlers/default.ts` (ACTIVATION, 2e66a105b266); `opencode-v2.6.6:packages/tui/src/config/index.tsx` (CONFIG_DEFAULT, 546462f3ee63)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/src/tui/index.tsx` (ENTRYPOINT, 703511ff797a); `clinemm-current:apps/cli/src/tui/root.tsx` (EFFECT, 43fbfef5aae1); `clinemm-current:apps/cli/src/runtime/run-interactive.ts` (ACTIVATION, f7922acefb59); `clinemm-current:apps/cli/src/tui/components/status-bar.tsx` (CONSUMER, 0fd86d7ca1dd)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/index.tsx` (ENTRYPOINT, 703511ff797a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/root.tsx` (EFFECT, 43fbfef5aae1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/runtime/run-interactive.ts` (ACTIVATION, f7922acefb59); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/components/status-bar.tsx` (CONSUMER, 0fd86d7ca1dd)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.desktop` — Standalone native desktop client
@@ -40,7 +40,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/apps/desktop/Cargo.toml` (ENTRYPOINT, 85d11d165258); `opencode-v2.6.6:packages/desktop/apps/desktop/src/app.rs` (EFFECT, f9e301759913); `opencode-v2.6.6:packages/desktop/README.md` (DOC_PLATFORM_SCOPE, 5b26387f7ceb)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/examples/desktop-app/package.json` (ENTRYPOINT, 7970d6a18714); `clinemm-current:apps/examples/desktop-app/src-tauri/Cargo.toml` (ENTRYPOINT, d1815f342f8b); `clinemm-current:apps/examples/desktop-app/src-tauri/tauri.conf.json` (REGISTRATION, 7e0be406428b); `clinemm-current:apps/examples/desktop-app/sidecar/index.ts` (EFFECT, 4ff4b9a993d8); `clinemm-current:apps/examples/desktop-app/README.md` (DOC_PLATFORM_SCOPE, c5803142bfe6)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/package.json` (ENTRYPOINT, 7970d6a18714); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/src-tauri/Cargo.toml` (ENTRYPOINT, d1815f342f8b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/src-tauri/tauri.conf.json` (REGISTRATION, 7e0be406428b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/sidecar/index.ts` (EFFECT, 4ff4b9a993d8); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/README.md` (DOC_PLATFORM_SCOPE, c5803142bfe6)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.web` — Web client
@@ -52,7 +52,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/cli/src/services/web-ui.ts` (EFFECT, ab76a40db02c); `opencode-v2.6.6:packages/desktop/apps/web/src/web.rs` (EFFECT, aff1bd68aff0); `opencode-v2.6.6:packages/cli/src/commands/handlers/pair.ts` (ENTRYPOINT, 2a208a80dd9b); `opencode-v2.6.6:packages/server/src/auth.ts` (POLICY_DECISION, b55a88a295e9)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cline-hub/package.json` (ENTRYPOINT, 312efa891b85); `clinemm-current:apps/cline-hub/src/server.ts` (ENTRYPOINT, 669846a64472); `clinemm-current:apps/cline-hub/src/server/http.ts` (EFFECT, 9aa88b97d92c); `clinemm-current:apps/cline-hub/src/server/browser-auth.ts` (POLICY_DECISION, 628e8f9b6675)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/package.json` (ENTRYPOINT, 312efa891b85); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/src/server.ts` (ENTRYPOINT, 669846a64472); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/src/server/http.ts` (EFFECT, 9aa88b97d92c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/src/server/browser-auth.ts` (POLICY_DECISION, 628e8f9b6675)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.sdk` — Programmatic SDK
@@ -64,7 +64,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/sdk/package.json` (ENTRYPOINT, 12d0099c87f0); `opencode-v2.6.6:packages/sdk/src/index.ts` (ENTRYPOINT, 937560cf4798); `opencode-v2.6.6:packages/sdk/src/contracts.ts` (EFFECT, c0d77612e2b1)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/sdk/package.json` (ENTRYPOINT, 75136a20e16a); `clinemm-current:sdk/packages/sdk/src/index.ts` (ENTRYPOINT, 863f12eff334); `clinemm-current:sdk/packages/core/src/ClineCore.ts` (EFFECT, 9151840ec035)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/sdk/package.json` (ENTRYPOINT, 75136a20e16a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/sdk/src/index.ts` (ENTRYPOINT, 863f12eff334); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/ClineCore.ts` (EFFECT, 9151840ec035)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.api` — Server API
@@ -76,7 +76,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/server/src/api.ts` (REGISTRATION, 2e137d08e02d); `opencode-v2.6.6:packages/server/src/handlers.ts` (EFFECT, b31218d448ee); `opencode-v2.6.6:packages/server/src/auth.ts` (POLICY_DECISION, b55a88a295e9); `opencode-v2.6.6:packages/cli/src/commands/handlers/api.ts` (ENTRYPOINT, 27a95d4e6546); `opencode-v2.6.6:packages/protocol/openapi.json` (REGISTRATION, 223e23ae8278)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cline-hub/src/server.ts` (ENTRYPOINT, 669846a64472); `clinemm-current:apps/cline-hub/src/server/http.ts` (EFFECT, 9aa88b97d92c); `clinemm-current:apps/cline-hub/src/server/browser-auth.ts` (POLICY_DECISION, 628e8f9b6675); `clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts` (EFFECT, 500d9a68e845); `clinemm-current:sdk/packages/core/src/hub/server/browser-websocket.ts` (EFFECT, eaf8de918a9d); `clinemm-current:sdk/packages/core/src/hub/server/hub-websocket-server.ts` (REGISTRATION, c71a5ddfc433)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/src/server.ts` (ENTRYPOINT, 669846a64472); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/src/server/http.ts` (EFFECT, 9aa88b97d92c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cline-hub/src/server/browser-auth.ts` (POLICY_DECISION, 628e8f9b6675); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/hub-server-transport.ts` (EFFECT, 500d9a68e845); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/browser-websocket.ts` (EFFECT, eaf8de918a9d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/hub-websocket-server.ts` (REGISTRATION, c71a5ddfc433)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.acp` — Agent Client Protocol adapter
@@ -88,7 +88,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/cli/src/acp/agent.ts` (EFFECT, bbfd4b2537e9); `opencode-v2.6.6:packages/cli/src/commands/handlers/acp.ts` (ENTRYPOINT, d729c7c99f3e); `opencode-v2.6.6:packages/cli/src/index.ts` (REGISTRATION, 1440a9a4458e)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/src/commands/program.ts` (REGISTRATION, b0940495a6ce); `clinemm-current:apps/cli/src/main.ts` (ENTRYPOINT, c69719d29dcc); `clinemm-current:apps/cli/src/acp/index.ts` (ENTRYPOINT, 4aabec2d2780); `clinemm-current:apps/cli/src/acp/acpAgent.ts` (EFFECT, 1469f2c9cc05); `clinemm-current:apps/cli/src/acp/permissions.ts` (POLICY_DECISION, b1e109ab0cb0)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/program.ts` (REGISTRATION, b0940495a6ce); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/main.ts` (ENTRYPOINT, c69719d29dcc); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/acp/index.ts` (ENTRYPOINT, 4aabec2d2780); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/acp/acpAgent.ts` (EFFECT, 1469f2c9cc05); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/acp/permissions.ts` (POLICY_DECISION, b1e109ab0cb0)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `surface.ide` — IDE integration
@@ -100,7 +100,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:sdks/vscode/package.json` (ENTRYPOINT, 512479f2af11); `opencode-v2.6.6:sdks/vscode/src/extension.ts` (EFFECT, e8aeee9aa243)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/package.json` (ENTRYPOINT, 7d5af2685a6e); `clinemm-current:apps/vscode/src/extension.ts` (EFFECT, 6c64d429c6ae); `clinemm-current:apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts` (EFFECT, dd008c3392a2)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/package.json` (ENTRYPOINT, 7d5af2685a6e); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (EFFECT, 6c64d429c6ae); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts` (EFFECT, dd008c3392a2)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.catalog` — Model and provider catalogue
@@ -112,7 +112,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/models-dev.ts` (EFFECT, 8642915e6775); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/llms/src/providers/model-registry.ts` (CONSUMER, 638a450c3d05); `clinemm-current:sdk/packages/llms/src/catalog/catalog-live.ts` (EFFECT, ebfe37236bf8); `clinemm-current:sdk/packages/llms/src/catalog/model-id-aliases.ts` (POLICY_DECISION, 0f82ade242cc); `clinemm-current:sdk/packages/llms/src/catalog/model-filters.ts` (POLICY_DECISION, 4cb7a001801c)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/model-registry.ts` (CONSUMER, 638a450c3d05); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/catalog/catalog-live.ts` (EFFECT, ebfe37236bf8); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/catalog/model-id-aliases.ts` (POLICY_DECISION, 0f82ade242cc); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/catalog/model-filters.ts` (POLICY_DECISION, 4cb7a001801c)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.custom` — Custom gateway/endpoint
@@ -124,7 +124,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/core/src/model-resolver.ts` (CONSUMER, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-current:sdk/packages/llms/src/providers/factory-registry.ts` (REGISTRATION, bfd7b045327d); `clinemm-current:sdk/packages/llms/src/providers/compat.ts` (EFFECT, 3a4565377772); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/factory-registry.ts` (REGISTRATION, bfd7b045327d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/compat.ts` (EFFECT, 3a4565377772); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.local` — Local model deployment support
@@ -136,7 +136,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/core/src/model-resolver.ts` (CONSUMER, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2); `opencode-v2.6.6:packages/core/src/plugin/provider/local.ts` (EFFECT, 066fcdb9aa59); `opencode-v2.6.6:packages/core/src/plugin/provider/ollama.ts` (EFFECT, 815edcecd7da); `opencode-v2.6.6:packages/core/src/plugin/provider/lmstudio.ts` (EFFECT, e65943ee4bbd); `opencode-v2.6.6:packages/core/src/plugin/provider/vllm.ts` (EFFECT, 75a5ccfd941c); `opencode-v2.6.6:packages/core/src/plugin/provider.ts` (REGISTRATION, 8c064c67f09b); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.auth` — Provider authentication
@@ -148,7 +148,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/credential.ts` (STATE_PERSISTENCE, c790e9a1d3c6); `opencode-v2.6.6:packages/core/src/credential/sql.ts` (STATE_PERSISTENCE, f479a113aca4); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/auth/provider-auth-registry.ts` (ENTRYPOINT, eb90ffec9e9b); `clinemm-current:sdk/packages/core/src/services/storage/provider-settings-manager.ts` (STATE_PERSISTENCE, e201c5145a2e); `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/auth/provider-auth-registry.ts` (ENTRYPOINT, eb90ffec9e9b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/storage/provider-settings-manager.ts` (STATE_PERSISTENCE, e201c5145a2e); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.switch` — Model selection and switching
@@ -160,7 +160,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/model-resolver.ts` (POLICY_DECISION, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/session/session.ts` (EFFECT, c35e29997b34); `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts` (ENTRYPOINT, 6ca195a2eea3); `clinemm-current:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts` (EFFECT, 6ca195a2eea3)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts` (ENTRYPOINT, 6ca195a2eea3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts` (EFFECT, 6ca195a2eea3)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.reasoning` — Reasoning effort/configuration
@@ -172,7 +172,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/variant.ts` (POLICY_DECISION, f3cc2fe9e8e4); `opencode-v2.6.6:packages/ai/src/effort-updates.ts` (EFFECT, 2c722ce18c01); `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-current:sdk/packages/llms/src/providers/compat.ts` (EFFECT, 3a4565377772); `clinemm-current:sdk/packages/llms/src/providers/model-facts.ts` (POLICY_DECISION, 26b1678cbb04)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/compat.ts` (EFFECT, 3a4565377772); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/model-facts.ts` (POLICY_DECISION, 26b1678cbb04)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.cache` — Prompt caching and cache options
@@ -184,7 +184,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/ai/src/cache-policy.ts` (POLICY_DECISION, 8ca0ad0177f0); `opencode-v2.6.6:packages/ai/src/protocols/utils/cache.ts` (EFFECT, 18a4b8cd8b04); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-current:sdk/packages/llms/src/providers/routing/anthropic-compatible.ts` (EFFECT, 9a097133239d); `clinemm-current:sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts` (EFFECT, e2a1087e1203); `clinemm-current:sdk/packages/llms/src/providers/model-capabilities.ts` (POLICY_DECISION, 2108be06e766); `clinemm-current:apps/vscode/src/sdk/cache-economics-export.ts` (CONSUMER, 5594dd9641be)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/routing/anthropic-compatible.ts` (EFFECT, 9a097133239d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts` (EFFECT, e2a1087e1203); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/model-capabilities.ts` (POLICY_DECISION, 2108be06e766); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/cache-economics-export.ts` (CONSUMER, 5594dd9641be)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.usage` — Usage and cost accounting
@@ -196,7 +196,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/ai/src/schema/events.ts` (POLICY_DECISION, 2ba932fe3f33); `opencode-v2.6.6:packages/ai/src/cost.ts` (EFFECT, 8e7d5b7f4916); `opencode-v2.6.6:packages/core/src/models-dev.ts` (CONFIG_DEFAULT, 8642915e6775)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/ai-sdk.ts` (EFFECT, 2b9699f0d217); `clinemm-current:sdk/packages/llms/src/providers/usage-observability-capture.ts` (STATE_PERSISTENCE, 61aeaf5537d3); `clinemm-current:sdk/packages/llms/src/providers/billing.ts` (CONFIG_DEFAULT, 7e058e8b0db1); `clinemm-current:apps/vscode/src/sdk/cache-usage-evidence-source.ts` (STATE_PERSISTENCE, 763fb5b15442)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/ai-sdk.ts` (EFFECT, 2b9699f0d217); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/usage-observability-capture.ts` (STATE_PERSISTENCE, 61aeaf5537d3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/billing.ts` (CONFIG_DEFAULT, 7e058e8b0db1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/cache-usage-evidence-source.ts` (STATE_PERSISTENCE, 763fb5b15442)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.warming` — Model cache warming
@@ -207,7 +207,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/warming.ts` (EFFECT, 25098c26c839); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (NEGATIVE_SEARCH, 9eae50332ba3)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/config.ts` (NEGATIVE_SEARCH, 9eae50332ba3)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.custom` — Custom agents
@@ -219,7 +219,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/plugin/agent.ts` (REGISTRATION, b20be6755654); `opencode-v2.6.6:packages/core/src/agent.ts` (CONSUMER, 5100b353e110); `opencode-v2.6.6:packages/core/src/plugin/plan.ts` (EFFECT, da0559ee8533)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts` (EFFECT, 8984dc595ecb); `clinemm-current:sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts` (REGISTRATION, 1138343dadc5); `clinemm-current:sdk/packages/core/src/runtime/orchestration/runtime-builder.ts` (CONSUMER, 8249120909a5)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts` (EFFECT, 8984dc595ecb); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts` (REGISTRATION, 1138343dadc5); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/orchestration/runtime-builder.ts` (CONSUMER, 8249120909a5)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.plan` — Plan/build modes
@@ -231,7 +231,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/plan.ts` (EFFECT, da0559ee8533); `opencode-v2.6.6:packages/core/src/agent.ts` (CONSUMER, 5100b353e110); `opencode-v2.6.6:packages/core/src/config/plugin/agent.ts` (REGISTRATION, b20be6755654)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/runtime/orchestration/runtime-builder.ts` (REGISTRATION, 8249120909a5); `clinemm-current:sdk/packages/core/src/extensions/tools/command-guard-extension.ts` (POLICY_DECISION, ace0b0b39ac0); `clinemm-current:apps/cli/src/runtime/interactive/mode.ts` (EFFECT, 2e1b79a0ffa7); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/orchestration/runtime-builder.ts` (REGISTRATION, 8249120909a5); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/command-guard-extension.ts` (POLICY_DECISION, ace0b0b39ac0); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/runtime/interactive/mode.ts` (EFFECT, 2e1b79a0ffa7); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.subagent` — Subagent lifecycle
@@ -243,7 +243,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/subagent-job.ts` (EFFECT, 79b78de50629); `opencode-v2.6.6:packages/core/src/session/subagent-job.ts` (ACTIVATION, 79b78de50629); `opencode-v2.6.6:packages/core/src/session/subagent-completion.ts` (CONSUMER, 9e17daf3f8ef); `opencode-v2.6.6:packages/core/src/tool/plugin/subagent.ts` (ENTRYPOINT, b8053e002e6d)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/team/team-child-session-manager.ts` (EFFECT, 67332ab313b5); `clinemm-current:sdk/packages/core/src/session/team/team-session-coordinator.ts` (CONSUMER, 5bd295fd57ab); `clinemm-current:sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts` (ENTRYPOINT, 5fac9d884f0d); `clinemm-current:docs/features/subagents.mdx` (DOC_READ_HEADING_INDEX, 2469b7ef119b)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/team/team-child-session-manager.ts` (EFFECT, 67332ab313b5); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/team/team-session-coordinator.ts` (CONSUMER, 5bd295fd57ab); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts` (ENTRYPOINT, 5fac9d884f0d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:docs/features/subagents.mdx` (DOC_READ_HEADING_INDEX, 2469b7ef119b)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.subagent.depth` — Subagent depth limits
@@ -254,7 +254,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/subagent-depth.ts` (POLICY_DECISION, 5112dfdbbf68); `opencode-v2.6.6:packages/core/src/tool/plugin/subagent.ts` (EFFECT, b8053e002e6d); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (CONFIG_DEFAULT, 59391d856374)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/team/team-child-session-manager.ts` (NEGATIVE_SEARCH, 67332ab313b5)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/team/team-child-session-manager.ts` (NEGATIVE_SEARCH, 67332ab313b5)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.parallel.sessions` — Multiple concurrent sessions
@@ -266,7 +266,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session.ts` (POLICY_DECISION, acb0f3706e91); `opencode-v2.6.6:packages/core/src/session.ts` (ACTIVATION, acb0f3706e91); `opencode-v2.6.6:packages/core/src/session/run-coordinator.ts` (CONSUMER, f6cc4f028171)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/runtime/host/runtime-host.ts` (POLICY_DECISION, a58ccbf4edf9); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (EFFECT, 6e384ec40c06); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/host/runtime-host.ts` (POLICY_DECISION, a58ccbf4edf9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (EFFECT, 6e384ec40c06); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.skills` — Skill discovery and loading
@@ -278,7 +278,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/skill.ts` (EFFECT, 2f7ecf1ee3ab); `opencode-v2.6.6:packages/core/src/config/plugin/skill.ts` (REGISTRATION, 4af2ad957a81); `opencode-v2.6.6:packages/core/src/tool/plugin/skill.ts` (REGISTRATION, 9a772c6649cb)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts` (EFFECT, e28a0efc46c3); `clinemm-current:sdk/packages/core/src/extensions/agent-plugin/loader.ts` (EFFECT, d1261981692f); `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/shared/src/storage/paths.ts` (CONFIG_DEFAULT, 70be08899849)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts` (EFFECT, e28a0efc46c3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/agent-plugin/loader.ts` (EFFECT, d1261981692f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/shared/src/storage/paths.ts` (CONFIG_DEFAULT, 70be08899849)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.instructions` — Instruction discovery and precedence
@@ -290,7 +290,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/instruction-discovery.ts` (EFFECT, ea384f200027); `opencode-v2.6.6:packages/core/src/session/instructions.ts` (CONSUMER, 8d4293779a01)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts` (REGISTRATION, d581bfdc5b98); `clinemm-current:apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts` (EFFECT, 4be888687d6c); `clinemm-current:sdk/packages/agents/src/agent-runtime.ts` (CONSUMER, 634872152c58)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts` (REGISTRATION, d581bfdc5b98); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts` (EFFECT, 4be888687d6c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/agents/src/agent-runtime.ts` (CONSUMER, 634872152c58)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.commands` — Custom commands and arguments
@@ -302,7 +302,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/plugin/command.ts` (REGISTRATION, 04014515ee1d); `opencode-v2.6.6:packages/core/src/command.ts` (EFFECT, a959332cf954)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/builtin-slash-commands.ts` (REGISTRATION, 95cc3dda2f7d); `clinemm-current:apps/vscode/src/sdk/slash-command-expansion.ts` (EFFECT, 9e8ec058f401); `clinemm-current:sdk/packages/core/src/extensions/config/runtime-commands.ts` (CONSUMER, 7419d50ec054); `clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-service.ts` (REGISTRATION, ad6ff4e923ed)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/builtin-slash-commands.ts` (REGISTRATION, 95cc3dda2f7d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/slash-command-expansion.ts` (EFFECT, 9e8ec058f401); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/config/runtime-commands.ts` (CONSUMER, 7419d50ec054); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/config/user-instruction-service.ts` (REGISTRATION, ad6ff4e923ed)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.plugin` — Plugin lifecycle and extension hooks
@@ -314,7 +314,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin.ts` (EFFECT, 2cfa79eba3b0); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/plugin/plugin-loader.ts` (EFFECT, 35a4a34a3bbc); `clinemm-current:sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts` (REGISTRATION, d86e3186c716); `clinemm-current:sdk/packages/core/src/extensions/plugin/plugin-contributions.ts` (EFFECT, e54ccd2f27c6); `clinemm-current:apps/cli/src/commands/plugin.ts` (ENTRYPOINT, 1fc74cb0ceda)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/plugin/plugin-loader.ts` (EFFECT, 35a4a34a3bbc); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts` (REGISTRATION, d86e3186c716); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/plugin/plugin-contributions.ts` (EFFECT, e54ccd2f27c6); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/plugin.ts` (ENTRYPOINT, 1fc74cb0ceda)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.mcp.local` — Local MCP servers
@@ -326,7 +326,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/mcp/index.ts` (EFFECT, f2f24b33b817); `opencode-v2.6.6:packages/core/src/mcp/stdio.ts` (EFFECT, 11e1717f78f2); `opencode-v2.6.6:packages/core/src/config/plugin/mcp.ts` (REGISTRATION, 8806276f3527); `opencode-v2.6.6:packages/core/src/tool/mcp.ts` (REGISTRATION, afe3e3373e18)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts` (REGISTRATION, f90c526869af); `clinemm-current:sdk/packages/core/src/extensions/mcp/manager.ts` (EFFECT, 8aff8f1a93c3); `clinemm-current:sdk/packages/core/src/extensions/mcp/tools.ts` (CONSUMER, 5ae487280b5e); `clinemm-current:apps/cli/src/commands/mcp.ts` (ENTRYPOINT, 4f16d2a7e101)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/config-loader.ts` (REGISTRATION, f90c526869af); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/manager.ts` (EFFECT, 8aff8f1a93c3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/tools.ts` (CONSUMER, 5ae487280b5e); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/mcp.ts` (ENTRYPOINT, 4f16d2a7e101)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.mcp.remote` — Remote MCP servers
@@ -338,7 +338,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/mcp/pool.ts` (EFFECT, b348b5b2b0de); `opencode-v2.6.6:packages/core/src/mcp/client.ts` (EFFECT, b947e023595f); `opencode-v2.6.6:packages/core/src/config/plugin/mcp.ts` (REGISTRATION, 8806276f3527)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts` (REGISTRATION, f90c526869af); `clinemm-current:sdk/packages/core/src/extensions/mcp/client.ts` (EFFECT, 76f82111bb5f); `clinemm-current:sdk/packages/core/src/extensions/mcp/manager.ts` (EFFECT, 8aff8f1a93c3); `clinemm-current:apps/vscode/src/sdk/sdk-mcp-coordinator.ts` (CONSUMER, 40fe87ab691d)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/config-loader.ts` (REGISTRATION, f90c526869af); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/client.ts` (EFFECT, 76f82111bb5f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/manager.ts` (EFFECT, 8aff8f1a93c3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-mcp-coordinator.ts` (CONSUMER, 40fe87ab691d)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.mcp.oauth` — MCP OAuth
@@ -350,7 +350,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/mcp/oauth.ts` (EFFECT, 55142c4cb4dd); `opencode-v2.6.6:packages/core/src/oauth/loopback.ts` (EFFECT, 074ba0138ca4); `opencode-v2.6.6:packages/core/src/mcp/index.ts` (REGISTRATION, f2f24b33b817)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/mcp/oauth.ts` (EFFECT, f78c92b44283); `clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts` (EFFECT, f90c526869af); `clinemm-current:apps/cli/src/commands/mcp.ts` (ENTRYPOINT, 4f16d2a7e101)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/oauth.ts` (EFFECT, f78c92b44283); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/config-loader.ts` (EFFECT, f90c526869af); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/mcp.ts` (ENTRYPOINT, 4f16d2a7e101)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `agent.mcp.resources` — MCP resources and server instructions
@@ -362,7 +362,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/mcp/index.ts` (EFFECT, f2f24b33b817); `opencode-v2.6.6:packages/core/src/tool/plugin/mcp-resource.ts` (REGISTRATION, ef28a6c9e421)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/mcp/config-loader.ts` (REGISTRATION, f90c526869af); `clinemm-current:sdk/packages/core/src/extensions/mcp/manager.ts` (EFFECT, 8aff8f1a93c3); `clinemm-current:sdk/packages/core/src/extensions/mcp/client.ts` (EFFECT, 76f82111bb5f); `clinemm-current:sdk/packages/core/src/extensions/mcp/apps.ts` (EFFECT, 72935387d2f2)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/config-loader.ts` (REGISTRATION, f90c526869af); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/manager.ts` (EFFECT, 8aff8f1a93c3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/client.ts` (EFFECT, 76f82111bb5f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/mcp/apps.ts` (EFFECT, 72935387d2f2)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.attachments` — Prompt attachments
@@ -374,7 +374,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/asset.ts` (EFFECT, 00a531108a9d); `opencode-v2.6.6:packages/core/src/session/media-limit.ts` (POLICY_DECISION, fa455a980d02)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/context/basic-compaction.ts` (EFFECT, 31050c3c59db); `clinemm-current:sdk/packages/core/src/extensions/context/compaction-shared.ts` (EFFECT, b27fbbe6e3a0); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/context/basic-compaction.ts` (EFFECT, 31050c3c59db); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/context/compaction-shared.ts` (EFFECT, b27fbbe6e3a0); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.references` — Named local/Git references
@@ -386,7 +386,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/plugin/reference.ts` (REGISTRATION, 4c8c35032fb3); `opencode-v2.6.6:packages/core/src/reference.ts` (EFFECT, e436ddb971a8)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040); `clinemm-current:apps/vscode/src/core/mentions/index.ts` (ENTRYPOINT, c5b29dc2e977); `clinemm-current:sdk/packages/core/src/services/workspace/mention-enricher.ts` (EFFECT, 9172c8ab7211)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/mentions/index.ts` (ENTRYPOINT, c5b29dc2e977); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/workspace/mention-enricher.ts` (EFFECT, 9172c8ab7211)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.compaction` — Automatic and manual context compaction
@@ -398,7 +398,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/compaction.ts` (EFFECT, d9f068fc122b); `opencode-v2.6.6:packages/core/src/session/context.ts` (CONSUMER, 97e16f908155)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/index.ts` (ENTRYPOINT, 43da2a2ad548); `clinemm-current:sdk/packages/core/src/extensions/context/compaction.ts` (EFFECT, e89bd07681df); `clinemm-current:sdk/packages/core/src/extensions/context/basic-compaction.ts` (EFFECT, 31050c3c59db); `clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts` (CONSUMER, 816d96449b33)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/index.ts` (ENTRYPOINT, 43da2a2ad548); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/context/compaction.ts` (EFFECT, e89bd07681df); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/context/basic-compaction.ts` (EFFECT, 31050c3c59db); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-compaction.ts` (CONSUMER, 816d96449b33)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.compaction.background` — Background compaction
@@ -410,7 +410,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/compaction.ts` (EFFECT, d9f068fc122b); `opencode-v2.6.6:packages/core/src/session/compaction-background.ts` (EFFECT, 511d58d91809)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts` (NEGATIVE_SEARCH, ea2c7bcf1b60)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-compaction-coordinator.ts` (NEGATIVE_SEARCH, ea2c7bcf1b60)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.compaction.objective` — Objective/next-move preservation in compaction
@@ -422,7 +422,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/compaction.ts` (ACTIVATION, d9f068fc122b); `opencode-v2.6.6:packages/core/src/session/compaction-background.ts` (CONSUMER, 511d58d91809); `opencode-v2.6.6:packages/core/src/session/context.ts` (ACTIVATION, 97e16f908155)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-compaction-coordinator.ts` (ACTIVATION, ea2c7bcf1b60); `clinemm-current:apps/vscode/src/sdk/sdk-compaction.ts` (CONSUMER, 816d96449b33); `clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts` (STRUCTURAL, 76424291510c); `clinemm-current:tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy` (FORMAL_MODEL, b647e1d5a60b)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-compaction-coordinator.ts` (ACTIVATION, ea2c7bcf1b60); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-compaction.ts` (CONSUMER, 816d96449b33); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/hep-compaction-shadow.ts` (STRUCTURAL, 76424291510c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy` (FORMAL_MODEL, b647e1d5a60b)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.media` — Images and media in model context
@@ -434,7 +434,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/media-limit.ts` (POLICY_DECISION, fa455a980d02); `opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts` (EFFECT, b8e02d2bfbd3)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92); `clinemm-current:sdk/packages/core/src/extensions/context/compaction-shared.ts` (EFFECT, b27fbbe6e3a0)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/context/compaction-shared.ts` (EFFECT, b27fbbe6e3a0)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `context.search` — Session search and history index
@@ -446,7 +446,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/session/search-index.ts` (EFFECT, 6b2327f4ce80)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/hub/server/handlers/context.ts` (CONSUMER, c8783d2b9fc4); `clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts` (ENTRYPOINT, 500d9a68e845); `clinemm-current:sdk/packages/core/src/session/search/session-history-search.ts` (EFFECT, a2096a8491b1)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/handlers/context.ts` (CONSUMER, c8783d2b9fc4); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/hub-server-transport.ts` (ENTRYPOINT, 500d9a68e845); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/search/session-history-search.ts` (EFFECT, a2096a8491b1)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.read` — File/directory read
@@ -458,7 +458,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/read.ts` (EFFECT, 9c8d8e8c7546); `opencode-v2.6.6:packages/core/src/tool/read-filesystem.ts` (EFFECT, b8e02d2bfbd3)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/output-limits.ts` (CONFIG_DEFAULT, 2168661b005a)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/file-read.ts` (EFFECT, 1808ae712f92); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/output-limits.ts` (CONFIG_DEFAULT, 2168661b005a)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.glob` — File glob
@@ -470,7 +470,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/glob.ts` (EFFECT, 55e4ba1e71f8); `opencode-v2.6.6:packages/core/src/tool/search.ts` (EFFECT, f634a19b39c4)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.grep` — Content search
@@ -482,7 +482,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/grep.ts` (EFFECT, e6339f49783b); `opencode-v2.6.6:packages/core/src/ripgrep.ts` (EFFECT, 7ccd36b09966)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/search.ts` (EFFECT, 475b5f4b0cc2)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/search.ts` (EFFECT, 475b5f4b0cc2)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.edit` — File edit
@@ -494,7 +494,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (ACTIVATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/edit.ts` (CONSUMER, 390acaeef506); `opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts` (CONSUMER, 963b691b2d50)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (ACTIVATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts` (CONSUMER, 53f60ff57342); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d); `clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts` (CONSUMER, fe8b9a58dcd7)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (ACTIVATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/editor.ts` (CONSUMER, 53f60ff57342); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/editor-auto-approval-policy.ts` (CONSUMER, fe8b9a58dcd7)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.write` — File write
@@ -506,7 +506,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/write.ts` (EFFECT, 09c3c474feb6)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/editor.ts` (EFFECT, 53f60ff57342); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/editor.ts` (EFFECT, 53f60ff57342); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/source-revision.ts` (POLICY_DECISION, 98019985d29d)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.patch` — Patch application
@@ -518,7 +518,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/patch.ts` (EFFECT, 963b691b2d50); `opencode-v2.6.6:packages/core/src/tool/patch-grammar.txt` (CONFIG_DEFAULT, 5aa41b0af797)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/apply-patch.ts` (EFFECT, feacaae4ec3b); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts` (EFFECT, e81ac4d7e096)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/apply-patch.ts` (EFFECT, feacaae4ec3b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts` (EFFECT, e81ac4d7e096)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.shell` — Shell command execution
@@ -530,7 +530,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/shell.ts` (EFFECT, 73d251978ec4)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/bash.ts` (EFFECT, 03a531dd091f); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts` (EFFECT, 7e0adee51f13); `clinemm-current:sdk/packages/core/src/runtime/tools/tool-approval.ts` (POLICY_DECISION, 1867dd0126de)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/bash.ts` (EFFECT, 03a531dd091f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts` (EFFECT, 7e0adee51f13); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/tools/tool-approval.ts` (POLICY_DECISION, 1867dd0126de)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.webfetch` — Web fetch
@@ -542,7 +542,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/webfetch.ts` (EFFECT, 74faaab1a91d)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/executors/web-fetch.ts` (EFFECT, f75e0b21c68d)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/executors/web-fetch.ts` (EFFECT, f75e0b21c68d)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.websearch` — Web search
@@ -554,7 +554,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/websearch.ts` (EFFECT, 76ba937c1778)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:apps/vscode/src/sdk/message-translator.ts` (CONSUMER, b8ae42f227a0); `clinemm-current:apps/vscode/src/sdk/sdk-tool-policies.ts` (POLICY_DECISION, 9f7da73b04d5)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/message-translator.ts` (CONSUMER, b8ae42f227a0); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-tool-policies.ts` (POLICY_DECISION, 9f7da73b04d5)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.browser` — Interactive browser tool
@@ -566,7 +566,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/plugin-browser/src/index.ts` (REGISTRATION, 3ef7c6b8779e); `opencode-v2.6.6:packages/plugin-browser/src/tools.ts` (EFFECT, d9de4d740ad3)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.question` — User questions
@@ -578,7 +578,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/plugin/question.ts` (EFFECT, fc8491a7a0fa)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040); `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-current:sdk/packages/core/src/extensions/tools/schemas.ts` (CONTRACT, 6b6f4270eb18)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (CONSUMER, 2ad389887040); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (REGISTRATION, 12317d03606c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/schemas.ts` (CONTRACT, 6b6f4270eb18)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.codemode` — Code-mode execution/catalog
@@ -590,7 +590,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/tool/runtime.ts` (EFFECT, 7e3920a80639); `opencode-v2.6.6:packages/codemode/src/codemode/tool.ts` (EFFECT, 0e1b596eb10c); `opencode-v2.6.6:packages/core/src/tool/plugin/codemode-agents.ts` (EFFECT, 9ba52e6cddf5)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/tools/definitions.ts` (NEGATIVE_SEARCH, 12317d03606c)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `tool.formatters` — Automatic file formatting
@@ -602,7 +602,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/plugin/formatter.ts` (REGISTRATION, 95abb16709f2); `opencode-v2.6.6:packages/core/src/formatter.ts` (EFFECT, a03ac7c1a959); `opencode-v2.6.6:packages/core/src/formatter/builtins.ts` (CONFIG_DEFAULT, c74c5434bb5c)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/core/prompts/responses.ts` (NEGATIVE_SEARCH, fe0857ca8115)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/prompts/responses.ts` (NEGATIVE_SEARCH, fe0857ca8115)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `workspace.worktree` — Git worktree management
@@ -614,7 +614,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/worktree.ts` (EFFECT, 6c5813844785); `opencode-v2.6.6:packages/core/src/worktree.ts` (ACTIVATION, 6c5813844785); `opencode-v2.6.6:packages/core/src/worktree/strategies.ts` (POLICY_DECISION, ce686e882c2b)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/core/controller/worktree/createWorktree.ts` (ENTRYPOINT, f4be9116495c); `clinemm-current:apps/vscode/src/core/controller/worktree/deleteWorktree.ts` (ENTRYPOINT, 5679926b78c9); `clinemm-current:apps/vscode/src/core/controller/worktree/listWorktrees.ts` (ENTRYPOINT, 132c9b139b22); `clinemm-current:apps/vscode/src/utils/git-worktree.ts` (EFFECT, 248a2251dc20)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/controller/worktree/createWorktree.ts` (ENTRYPOINT, f4be9116495c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/controller/worktree/deleteWorktree.ts` (ENTRYPOINT, 5679926b78c9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/controller/worktree/listWorktrees.ts` (ENTRYPOINT, 132c9b139b22); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/utils/git-worktree.ts` (EFFECT, 248a2251dc20)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `workspace.snapshot` — Filesystem snapshots / undo and redo
@@ -626,7 +626,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/snapshot.ts` (EFFECT, 93af4cefe9ca); `opencode-v2.6.6:packages/core/src/snapshot.ts` (ACTIVATION, 93af4cefe9ca); `opencode-v2.6.6:packages/core/src/session/revert.ts` (CONSUMER, 39aaa7933351)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/checkpoint-restore.ts` (EFFECT, 574acd5c1025); `clinemm-current:sdk/packages/core/src/session/session-versioning-service.ts` (CONSUMER, 15f8a9da4d7a); `clinemm-current:apps/cli/src/runtime/interactive/session-runtime.ts` (ENTRYPOINT, a282249a177f)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/checkpoint-restore.ts` (EFFECT, 574acd5c1025); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/session-versioning-service.ts` (CONSUMER, 15f8a9da4d7a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/runtime/interactive/session-runtime.ts` (ENTRYPOINT, a282249a177f)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `workspace.diff` — Session change/diff review
@@ -638,7 +638,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/diff.ts` (EFFECT, 7945023f7cbb); `opencode-v2.6.6:packages/core/src/snapshot.ts` (CONSUMER, 93af4cefe9ca); `opencode-v2.6.6:packages/core/src/session.ts` (ENTRYPOINT, acb0f3706e91)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/checkpoint-diff.ts` (EFFECT, 9c2d77ab6b61); `clinemm-current:apps/vscode/src/sdk/sdk-checkpoints.ts` (EFFECT, e5dd9b6d0539); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/checkpoint-diff.ts` (EFFECT, 9c2d77ab6b61); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-checkpoints.ts` (EFFECT, e5dd9b6d0539); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.persistence` — Persistent sessions
@@ -650,7 +650,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/store.ts` (STATE_PERSISTENCE, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/session/store.ts` (ACTIVATION, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/session/sql.ts` (STATE_PERSISTENCE, 0f9a86ade2c8); `opencode-v2.6.6:packages/core/src/session.ts` (CONSUMER, acb0f3706e91)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/services/persistence-service.ts` (STATE_PERSISTENCE, a94f33a45530); `clinemm-current:sdk/packages/core/src/session/services/session-service.ts` (ENTRYPOINT, d82b58e028d5); `clinemm-current:sdk/packages/core/src/services/storage/sqlite-session-store.ts` (STATE_PERSISTENCE, 3cc7496a6f49); `clinemm-current:sdk/packages/core/src/session/stores/conversation-store.ts` (STATE_PERSISTENCE, 7e38ece7fd8a); `clinemm-current:sdk/packages/core/src/session/services/file-session-service.ts` (CONSUMER, 6928965f1afc)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/services/persistence-service.ts` (STATE_PERSISTENCE, a94f33a45530); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/services/session-service.ts` (ENTRYPOINT, d82b58e028d5); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/storage/sqlite-session-store.ts` (STATE_PERSISTENCE, 3cc7496a6f49); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/stores/conversation-store.ts` (STATE_PERSISTENCE, 7e38ece7fd8a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/services/file-session-service.ts` (CONSUMER, 6928965f1afc)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.admission` — Run and prompt admission
@@ -662,7 +662,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/inbox.ts` (POLICY_DECISION, aac327795388); `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ACTIVATION, aac327795388); `opencode-v2.6.6:packages/core/src/session/sql.ts` (STATE_PERSISTENCE, 0f9a86ade2c8); `opencode-v2.6.6:packages/core/src/session.ts` (CONSUMER, acb0f3706e91)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts` (EFFECT, 1357fc1bd21a); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (ENTRYPOINT, 6e384ec40c06); `clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (CONSUMER, 28e33be0bfa7)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts` (EFFECT, 1357fc1bd21a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (ENTRYPOINT, 6e384ec40c06); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (CONSUMER, 28e33be0bfa7)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.lifecycle` — Run coordination and stop handling
@@ -674,7 +674,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/run-coordinator.ts` (POLICY_DECISION, f6cc4f028171); `opencode-v2.6.6:packages/core/src/session/stop-tree.ts` (EFFECT, 5ec5f76fb6dc); `opencode-v2.6.6:packages/core/src/session/execution.ts` (CONSUMER, c01fcfb2ae69); `opencode-v2.6.6:packages/core/src/session.ts` (ENTRYPOINT, acb0f3706e91)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (EFFECT, 28e33be0bfa7); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040); `clinemm-current:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (CONSUMER, 6e384ec40c06)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (EFFECT, 28e33be0bfa7); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/host/local-runtime-host.ts` (CONSUMER, 6e384ec40c06)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.recovery` — Session recovery contract
@@ -686,7 +686,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/store.ts` (STATE_PERSISTENCE, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/session/store.ts` (ACTIVATION, 7d4984dc842e); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (STATE_PERSISTENCE, 973d75bb0246); `opencode-v2.6.6:packages/core/src/session/execution/restart.ts` (EFFECT, 82d5ba5ce8a3)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:sdk/packages/agents/src/agent-runtime.ts` (EFFECT, 634872152c58); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/agents/src/agent-runtime.ts` (EFFECT, 634872152c58); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.background` — Asynchronous jobs and background results
@@ -698,7 +698,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/job.ts` (STATE_PERSISTENCE, a53f89edfb60); `opencode-v2.6.6:packages/core/src/job.ts` (ACTIVATION, a53f89edfb60); `opencode-v2.6.6:packages/core/src/session/background.ts` (CONSUMER, 06aeaba6e163); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (POLICY_DECISION, 973d75bb0246)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/command-job-manager.ts` (EFFECT, cfb3d6fb9164); `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/command-job-manager.ts` (EFFECT, cfb3d6fb9164); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.background.result` — Background result delivery
@@ -710,7 +710,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/background-result.ts` (EFFECT, e86b9d93cb4c); `opencode-v2.6.6:packages/core/src/session/execution/restart.ts` (CONSUMER, 82d5ba5ce8a3); `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ENTRYPOINT, aac327795388); `opencode-v2.6.6:packages/core/src/session/subagent-completion.ts` (EFFECT, 9e17daf3f8ef)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (EFFECT, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/background-notify-coordinator.ts` (EFFECT, 6a1e69468b9d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.history` — History/fork/transfer
@@ -722,7 +722,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session.ts` (ENTRYPOINT, acb0f3706e91); `opencode-v2.6.6:packages/core/src/session/history.ts` (CONSUMER, d466fefad81a); `opencode-v2.6.6:packages/core/src/session/revert.ts` (EFFECT, 39aaa7933351); `opencode-v2.6.6:packages/core/src/session/transfer.ts` (EFFECT, ddd132b1246e); `opencode-v2.6.6:packages/core/src/session/move.ts` (EFFECT, f0771c3abc18)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/session/session-versioning-service.ts` (EFFECT, 15f8a9da4d7a); `clinemm-current:sdk/packages/core/src/session/checkpoint-restore.ts` (EFFECT, 574acd5c1025); `clinemm-current:sdk/packages/core/src/session/fork-metadata.ts` (EFFECT, f72c0145e15b); `clinemm-current:sdk/packages/core/src/session/search/session-history-search.ts` (EFFECT, a2096a8491b1); `clinemm-current:sdk/packages/core/src/hub/server/handlers/session-handlers.ts` (ENTRYPOINT, 2a59f9919997); `clinemm-current:apps/cli/src/runtime/interactive/session-runtime.ts` (CONSUMER, a282249a177f)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/session-versioning-service.ts` (EFFECT, 15f8a9da4d7a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/checkpoint-restore.ts` (EFFECT, 574acd5c1025); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/fork-metadata.ts` (EFFECT, f72c0145e15b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/session/search/session-history-search.ts` (EFFECT, a2096a8491b1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/handlers/session-handlers.ts` (ENTRYPOINT, 2a59f9919997); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/runtime/interactive/session-runtime.ts` (CONSUMER, a282249a177f)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.automation` — Scheduled/workflow automation
@@ -734,7 +734,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/automation.ts` (EFFECT, fe67a4106ef3); `opencode-v2.6.6:packages/core/src/automation.ts` (ACTIVATION, fe67a4106ef3)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/src/commands/schedule.ts` (ENTRYPOINT, 643fb7b533eb); `clinemm-current:apps/cli/src/commands/schedule/handlers.ts` (EFFECT, b500d02748ed); `clinemm-current:apps/cli/src/main.ts` (ACTIVATION, c69719d29dcc)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/schedule.ts` (ENTRYPOINT, 643fb7b533eb); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/schedule/handlers.ts` (EFFECT, b500d02748ed); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/main.ts` (ACTIVATION, c69719d29dcc)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `session.remote` — Remote server access
@@ -746,7 +746,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/server/src/remote-access.ts` (POLICY_DECISION, af685fe55ff0); `opencode-v2.6.6:packages/server/src/remote-access.ts` (ACTIVATION, af685fe55ff0)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/remote/remote-environments.ts` (EFFECT, a632a03c10b0); `clinemm-current:sdk/packages/core/src/remote/remote-environments.ts` (ENTRYPOINT, a632a03c10b0); `clinemm-current:sdk/packages/core/src/hub/server/hub-server-transport.ts` (EFFECT, 500d9a68e845); `clinemm-current:sdk/packages/core/src/hub/server/hub-websocket-server.ts` (REGISTRATION, c71a5ddfc433)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/remote/remote-environments.ts` (EFFECT, a632a03c10b0); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/remote/remote-environments.ts` (ENTRYPOINT, a632a03c10b0); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/hub-server-transport.ts` (EFFECT, 500d9a68e845); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/hub/server/hub-websocket-server.ts` (REGISTRATION, c71a5ddfc433)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.permissions` — Allow/ask/deny tool permissions
@@ -758,7 +758,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/permission/policy.ts` (POLICY_DECISION, 5f837d2bcf22); `opencode-v2.6.6:packages/core/src/permission.ts` (CONSUMER, 97925518efec); `opencode-v2.6.6:packages/core/src/tool/plugin/read.ts` (CONSUMER, 9c8d8e8c7546); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (CONFIG_DEFAULT, 59391d856374); `opencode-v2.6.6:packages/core/src/instance.ts` (ACTIVATION, 2dfe424b6039)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-tool-policies.ts` (REGISTRATION, 9f7da73b04d5); `clinemm-current:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (CONSUMER, 28e33be0bfa7); `clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-current:sdk/packages/core/src/runtime/command-policy/command-policy.ts` (POLICY_DECISION, 082a249a41e6); `clinemm-current:apps/vscode/src/shared/AutoApprovalSettings.ts` (CONFIG_DEFAULT, 9a8a2b7517ac)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-tool-policies.ts` (REGISTRATION, 9f7da73b04d5); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-session-lifecycle.ts` (CONSUMER, 28e33be0bfa7); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/command-policy/command-policy.ts` (POLICY_DECISION, 082a249a41e6); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/shared/AutoApprovalSettings.ts` (CONFIG_DEFAULT, 9a8a2b7517ac)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.managed` — Centrally managed configuration/policy
@@ -770,7 +770,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/managed-policy.ts` (POLICY_DECISION, 9a9571d4c511); `opencode-v2.6.6:packages/core/src/config/discovery.ts` (CONFIG_DEFAULT, 302a3a77d5c0); `opencode-v2.6.6:packages/core/src/config/plugin/policy.ts` (CONSUMER, 7fccd1e3f2b8); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (POLICY_DECISION, 59391d856374)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/remote-config/integration.ts` (EFFECT, 18ac31ded8c3); `clinemm-current:apps/cli/src/utils/enterprise.ts` (CONSUMER, 7baf666e4773); `clinemm-current:apps/vscode/src/core/storage/remote-config/sdk-refresh.ts` (ACTIVATION, b9a02a7e3493)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/remote-config/integration.ts` (EFFECT, 18ac31ded8c3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/utils/enterprise.ts` (CONSUMER, 7baf666e4773); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/storage/remote-config/sdk-refresh.ts` (ACTIVATION, b9a02a7e3493)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.provider` — Provider allow/deny policies
@@ -781,7 +781,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/managed-policy.ts` (POLICY_DECISION, 9a9571d4c511); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (POLICY_DECISION, 59391d856374); `opencode-v2.6.6:packages/core/src/config/plugin/policy.ts` (CONSUMER, 7fccd1e3f2b8); `opencode-v2.6.6:packages/core/src/config/discovery.ts` (CONFIG_DEFAULT, 302a3a77d5c0)
 - ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/context/summary-acceptance.ts` (NEGATIVE_SEARCH, aae908ed5271); `clinemm-current:sdk/packages/llms/src/providers/routing/provider-options.ts` (NEGATIVE_SEARCH, c349f9d57b85)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/context/summary-acceptance.ts` (NEGATIVE_SEARCH, aae908ed5271); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/routing/provider-options.ts` (NEGATIVE_SEARCH, c349f9d57b85)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.directory` — Directory-scoped access controls
@@ -793,7 +793,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/file-access.ts` (POLICY_DECISION, 336871eb9806); `opencode-v2.6.6:packages/core/src/permission/policy.ts` (POLICY_DECISION, 5f837d2bcf22); `opencode-v2.6.6:packages/core/src/permission.ts` (CONSUMER, 97925518efec); `opencode-v2.6.6:packages/core/src/instance.ts` (ACTIVATION, 2dfe424b6039); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (CONFIG_DEFAULT, 59391d856374)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts` (CONSUMER, fe8b9a58dcd7); `clinemm-current:apps/vscode/src/sdk/sdk-interaction-coordinator.ts` (CONSUMER, ca70a1d9a15f); `clinemm-current:apps/vscode/src/sdk/code-intelligence-tool.ts` (CONSUMER, 4c5b2ea074ad); `clinemm-current:apps/vscode/src/shared/AutoApprovalSettings.ts` (CONFIG_DEFAULT, 9a8a2b7517ac); `clinemm-current:apps/vscode/src/sdk/vscode-runtime-builder.ts` (REGISTRATION, 43381b55bc2a)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/editor-path-authority.ts` (POLICY_DECISION, c4655719aa27); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/editor-auto-approval-policy.ts` (CONSUMER, fe8b9a58dcd7); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-interaction-coordinator.ts` (CONSUMER, ca70a1d9a15f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/code-intelligence-tool.ts` (CONSUMER, 4c5b2ea074ad); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/shared/AutoApprovalSettings.ts` (CONFIG_DEFAULT, 9a8a2b7517ac); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/vscode-runtime-builder.ts` (REGISTRATION, 43381b55bc2a)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.config` — Configuration discovery and precedence
@@ -805,7 +805,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/config/discovery.ts` (CONFIG_DEFAULT, 302a3a77d5c0); `opencode-v2.6.6:packages/core/src/config/normalize.ts` (POLICY_DECISION, 59391d856374); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/settings/settings-service.ts` (EFFECT, 4fe2fffbeddf); `clinemm-current:sdk/packages/core/src/settings/index.ts` (REGISTRATION, faf8f69858b9); `clinemm-current:sdk/packages/core/src/cline-core/runtime-services.ts` (CONSUMER, 13e9211fe391); `clinemm-current:apps/vscode/src/core/controller/file/refreshSkills.ts` (CONSUMER, 4efc8c66e7ca)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/settings/settings-service.ts` (EFFECT, 4fe2fffbeddf); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/settings/index.ts` (REGISTRATION, faf8f69858b9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/cline-core/runtime-services.ts` (CONSUMER, 13e9211fe391); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/core/controller/file/refreshSkills.ts` (CONSUMER, 4efc8c66e7ca)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `policy.enterprise` — Enterprise SSO and gateway configuration
@@ -817,7 +817,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/identity.ts` (EFFECT, d390dda9169d); `opencode-v2.6.6:packages/core/src/config/integration.ts` (CONFIG_DEFAULT, decce86753d7); `opencode-v2.6.6:packages/core/src/config/discovery.ts` (CONFIG_DEFAULT, 302a3a77d5c0); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/auth/provider-auth-registry.ts` (EFFECT, eb90ffec9e9b); `clinemm-current:apps/vscode/src/sdk/auth-service.ts` (EFFECT, 6861c65c6528); `clinemm-current:apps/cli/src/utils/enterprise.ts` (CONSUMER, 7baf666e4773); `clinemm-current:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/auth/provider-auth-registry.ts` (EFFECT, eb90ffec9e9b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/auth-service.ts` (EFFECT, 6861c65c6528); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/utils/enterprise.ts` (CONSUMER, 7baf666e4773); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `obs.logs` — Logs and diagnostics export
@@ -829,7 +829,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/export-logs/src/lib.rs` (EFFECT, b5adf0a1d8cb); `opencode-v2.6.6:packages/desktop/features/export-logs/src/redact/secrets.rs` (POLICY_DECISION, 810d11277b36); `opencode-v2.6.6:packages/desktop/features/export-logs/Cargo.toml` (REGISTRATION, c30ee35e16ab); `opencode-v2.6.6:packages/core/src/event-logger.ts` (EFFECT, b187b26dfab4)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/shared/services/Logger.ts` (EFFECT, cbed5019ca2d); `clinemm-current:apps/vscode/src/sdk/automatic-incident-export.ts` (EFFECT, 888af1a71a7d); `clinemm-current:apps/vscode/src/sdk/incident-evidence-inventory.ts` (CONSUMER, c8ff40759d68); `clinemm-current:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/shared/services/Logger.ts` (EFFECT, cbed5019ca2d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/automatic-incident-export.ts` (EFFECT, 888af1a71a7d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/incident-evidence-inventory.ts` (CONSUMER, c8ff40759d68); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `obs.trace` — Performance traces and profiling
@@ -841,7 +841,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/diag/src/capture/mod.rs` (EFFECT, 88d5342d35b3); `opencode-v2.6.6:packages/desktop/features/diag/src/lib.rs` (REGISTRATION, bd1b54200bb7); `opencode-v2.6.6:packages/desktop/features/diag/Cargo.toml` (REGISTRATION, 6106b8581e6b)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/model-behavior-trace-runtime.ts` (EFFECT, 5f9c684fe87b); `clinemm-current:apps/vscode/package.json` (REGISTRATION, 7d5af2685a6e); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, fb952694d3ad); `clinemm-current:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/model-behavior-trace-runtime.ts` (EFFECT, 5f9c684fe87b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/package.json` (REGISTRATION, 7d5af2685a6e); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, dd18407deff9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.themes` — Themes
@@ -853,7 +853,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/theme/src/tui/index.ts` (REGISTRATION, 16bc42d42a5a); `opencode-v2.6.6:packages/theme/src/tui/select.ts` (EFFECT, 8cc3b3a6f21b); `opencode-v2.6.6:packages/tui/src/config/index.tsx` (CONFIG_DEFAULT, 546462f3ee63); `opencode-v2.6.6:packages/tui/src/theme/index.ts` (CONSUMER, 3c0e249056e6); `opencode-v2.6.6:packages/tui/src/theme/assets/dracula.json` (CONFIG_DEFAULT, 0e493194a512)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/src/tui/themes.ts` (EFFECT, 3b20c981db98); `clinemm-current:apps/cli/src/tui/palette.ts` (CONFIG_DEFAULT, daa2f66c63fd); `clinemm-current:apps/vscode/webview-ui/src/theme.css` (CONFIG_DEFAULT, b1a5610fd425)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/themes.ts` (EFFECT, 3b20c981db98); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/palette.ts` (CONFIG_DEFAULT, daa2f66c63fd); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/webview-ui/src/theme.css` (CONFIG_DEFAULT, b1a5610fd425)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.notifications` — Notifications
@@ -865,7 +865,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/notifications/src/lib.rs` (EFFECT, 69dbfcd95ebb); `opencode-v2.6.6:packages/desktop/features/notifications/src/actions.rs` (REGISTRATION, ffeddbf92c44); `opencode-v2.6.6:packages/desktop/features/notifications/src/host.rs` (POLICY_DECISION, 302930118117)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/examples/desktop-app/webview/lib/desktop-notifications.ts` (EFFECT, e219428a3004); `clinemm-current:apps/examples/desktop-app/src-tauri/src/main.rs` (REGISTRATION, bc6380efda95); `clinemm-current:apps/examples/desktop-app/webview/app/page.tsx` (CONSUMER, ff522cd6246b)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/lib/desktop-notifications.ts` (EFFECT, e219428a3004); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/src-tauri/src/main.rs` (REGISTRATION, bc6380efda95); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/app/page.tsx` (CONSUMER, ff522cd6246b)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.dictation` — Voice dictation
@@ -877,7 +877,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/dictation/src/lib.rs` (EFFECT, d5a2eee55f2e); `opencode-v2.6.6:packages/desktop/features/dictation/src/machine.rs` (POLICY_DECISION, 767b675c7a88); `opencode-v2.6.6:packages/desktop/features/dictation/src/delivery.rs` (EFFECT, c355d6cfc625); `opencode-v2.6.6:packages/desktop/features/dictation/src/view.rs` (CONSUMER, 93eeb579f3f8); `opencode-v2.6.6:packages/desktop/features/dictation/Cargo.toml` (REGISTRATION, fc791c82057f)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/transcription.ts` (EFFECT, 871da8c5a35f); `clinemm-current:sdk/packages/llms/src/index.ts` (REGISTRATION, c4048d0936e4); `clinemm-current:apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx` (EFFECT, 45c6c83f379b); `clinemm-current:apps/examples/desktop-app/webview/components/views/settings/voice-input-view.tsx` (CONFIG_DEFAULT, 212c54a89288); `clinemm-current:apps/examples/desktop-app/webview/app/page.tsx` (CONSUMER, ff522cd6246b)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/transcription.ts` (EFFECT, 871da8c5a35f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/index.ts` (REGISTRATION, c4048d0936e4); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx` (EFFECT, 45c6c83f379b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/components/views/settings/voice-input-view.tsx` (CONFIG_DEFAULT, 212c54a89288); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/app/page.tsx` (CONSUMER, ff522cd6246b)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.review` — Native review and annotations
@@ -889,7 +889,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/review/src/engine.rs` (EFFECT, 09accf266423); `opencode-v2.6.6:packages/desktop/features/review/src/session/mod.rs` (EFFECT, 3247925f436a); `opencode-v2.6.6:packages/desktop/features/review/src/chrome.rs` (CONSUMER, 6ce91a808014); `opencode-v2.6.6:packages/desktop/features/review/src/mobile/mod.rs` (EFFECT, 681914323219); `opencode-v2.6.6:packages/desktop/features/review/Cargo.toml` (REGISTRATION, 402d11cd068a)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx` (EFFECT, 5f8f28abbafe); `clinemm-current:apps/vscode/webview-ui/src/components/chat/ChatView.tsx` (CONSUMER, 069b52b02a2f); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (EFFECT, 2ad389887040); `clinemm-current:apps/vscode/src/extension.ts` (REGISTRATION, 6c64d429c6ae); `clinemm-current:apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts` (EFFECT, be776f8989e4)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx` (EFFECT, 5f8f28abbafe); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/webview-ui/src/components/chat/ChatView.tsx` (CONSUMER, 069b52b02a2f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (EFFECT, 2ad389887040); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (REGISTRATION, 6c64d429c6ae); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts` (EFFECT, be776f8989e4)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.terminal` — Integrated terminal surface
@@ -901,7 +901,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/terminal-surface/src/lib.rs` (EFFECT, ff948830b576); `opencode-v2.6.6:packages/desktop/features/terminal-surface/src/grid/mod.rs` (EFFECT, e7b81f21f626); `opencode-v2.6.6:packages/desktop/features/terminal-surface/src/input.rs` (EFFECT, c5fe892efe70); `opencode-v2.6.6:packages/desktop/features/terminal-surface/src/persist/mod.rs` (STATE_PERSISTENCE, 5cf744925d21); `opencode-v2.6.6:packages/desktop/features/terminal-surface/Cargo.toml` (REGISTRATION, 6969cc8f41eb)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/vscode-terminal-execution-mode.ts` (POLICY_DECISION, 9c7cb4c49fba); `clinemm-current:apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts` (EFFECT, e6b4a2b56fbb); `clinemm-current:apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts` (EFFECT, eda39fdeb64f); `clinemm-current:apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts` (CONSUMER, dd008c3392a2); `clinemm-current:apps/vscode/package.json` (REGISTRATION, 7d5af2685a6e)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/vscode-terminal-execution-mode.ts` (POLICY_DECISION, 9c7cb4c49fba); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts` (EFFECT, e6b4a2b56fbb); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts` (EFFECT, eda39fdeb64f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts` (CONSUMER, dd008c3392a2); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/package.json` (REGISTRATION, 7d5af2685a6e)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.inbox` — Inbox for pending interactions
@@ -913,7 +913,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/inbox/src/lib.rs` (EFFECT, 18ed131f7dc3); `opencode-v2.6.6:packages/desktop/features/inbox/src/queue/machine/mod.rs` (POLICY_DECISION, 6b6ae7f177e4); `opencode-v2.6.6:packages/desktop/features/inbox/src/queue/view/mod.rs` (CONSUMER, a1388b89cae3); `opencode-v2.6.6:packages/desktop/features/inbox/src/send_failed/mod.rs` (STATE_PERSISTENCE, c6e917d12d49); `opencode-v2.6.6:packages/desktop/features/inbox/Cargo.toml` (REGISTRATION, 8d9038b672ab)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/src/tui/components/queued-prompts.tsx` (CONSUMER, 73080f1d99ed); `clinemm-current:apps/cli/src/tui/hooks/use-queued-prompts.ts` (EFFECT, 3d3fc67df79d); `clinemm-current:apps/vscode/webview-ui/src/components/chat/ChatView.tsx` (CONSUMER, 069b52b02a2f); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (REGISTRATION, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/components/queued-prompts.tsx` (CONSUMER, 73080f1d99ed); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/tui/hooks/use-queued-prompts.ts` (EFFECT, 3d3fc67df79d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/webview-ui/src/components/chat/ChatView.tsx` (CONSUMER, 069b52b02a2f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (REGISTRATION, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.workspace.picker` — Project and workspace switching
@@ -925,7 +925,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/projects/src/home.rs` (EFFECT, 3810481ef343); `opencode-v2.6.6:packages/desktop/features/projects/src/remote_picker/view.rs` (CONSUMER, bf75b4dd3e67); `opencode-v2.6.6:packages/desktop/features/projects/Cargo.toml` (REGISTRATION, ae3ad7f6bee6)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/examples/desktop-app/webview/app/page.tsx` (ACTIVATION, ff522cd6246b); `clinemm-current:apps/examples/desktop-app/webview/components/views/chat/workspace-selector.tsx` (EFFECT, fd6118ee1d0d); `clinemm-current:apps/examples/desktop-app/sidecar/workspace-picker.ts` (EFFECT, fa18a081a455); `clinemm-current:apps/examples/desktop-app/webview/components/views/chat/welcome-chat.tsx` (CONSUMER, fa46887437ec); `clinemm-current:apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx` (CONSUMER, 45c6c83f379b)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/app/page.tsx` (ACTIVATION, ff522cd6246b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/components/views/chat/workspace-selector.tsx` (EFFECT, fd6118ee1d0d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/sidecar/workspace-picker.ts` (EFFECT, fa18a081a455); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/components/views/chat/welcome-chat.tsx` (CONSUMER, fa46887437ec); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx` (CONSUMER, 45c6c83f379b)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `ux.updates` — Client auto-update
@@ -937,7 +937,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/updater/src/lib.rs` (EFFECT, a62d51fb564e); `opencode-v2.6.6:packages/desktop/features/updater/src/apply.rs` (EFFECT, bef4bdeb9260); `opencode-v2.6.6:packages/desktop/features/updater/src/transport.rs` (EFFECT, a08348c568f7); `opencode-v2.6.6:packages/desktop/features/updater/src/requests.rs` (CONSUMER, 5ac9143195a3); `opencode-v2.6.6:packages/desktop/features/updater/Cargo.toml` (REGISTRATION, 50b1d3fcd51b)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/cli/src/commands/update.ts` (EFFECT, 35aef9da8153); `clinemm-current:apps/cli/src/main.ts` (REGISTRATION, c69719d29dcc)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/commands/update.ts` (EFFECT, 35aef9da8153); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/cli/src/main.ts` (REGISTRATION, c69719d29dcc)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.completion.elm` — Mandatory Elm completion decision on selected VS Code path
@@ -948,7 +948,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/interaction-settlement.ts` (NEGATIVE_SEARCH, be3748bcea2d)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/elm/completion-authority/src/Authority.elm` (POLICY_DECISION, 9f5d5229c265); `clinemm-current:apps/vscode/elm/completion-authority/src/Domain.elm` (STRUCTURAL, b907a49a721b); `clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts` (CONSUMER, edc0f06c2ace); `clinemm-current:apps/vscode/src/extension.ts` (ACTIVATION, 6c64d429c6ae); `clinemm-current:apps/vscode/src/sdk/dogfood-diagnostic-profile.ts` (ACTIVATION, 93cefb112cc3); `clinemm-current:apps/vscode/src/sdk/sdk-session-event-coordinator.ts` (CONSUMER, ccd43a58a91c); `clinemm-current:apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts` (STRUCTURAL, 7baaa2ff0965)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/completion-authority/src/Authority.elm` (POLICY_DECISION, 9f5d5229c265); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/completion-authority/src/Domain.elm` (STRUCTURAL, b907a49a721b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts` (CONSUMER, edc0f06c2ace); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (ACTIVATION, 6c64d429c6ae); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-diagnostic-profile.ts` (ACTIVATION, 93cefb112cc3); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-session-event-coordinator.ts` (CONSUMER, ccd43a58a91c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts` (STRUCTURAL, 7baaa2ff0965)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.verification.twl` — Task work-ledger with host-owned qualification
@@ -960,7 +960,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ACTIVATION, aac327795388); `opencode-v2.6.6:packages/core/src/job.ts` (ACTIVATION, a53f89edfb60); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (STATE_PERSISTENCE, 973d75bb0246); `opencode-v2.6.6:packages/core/src/session/background.ts` (CONSUMER, 06aeaba6e163)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/elm/task-work-ledger/src/Transition.elm` (POLICY_DECISION, 6d5e79fbc083); `clinemm-current:apps/vscode/elm/task-work-ledger/src/Codec.elm` (STATE_PERSISTENCE, f369357dd1bb); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts` (ACTIVATION, d08a3a63057a); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts` (CONSUMER, af8ed036cfaf); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts` (CONSUMER, a33778c9a7e9)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/task-work-ledger/src/Transition.elm` (POLICY_DECISION, ef3413a12294); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/task-work-ledger/src/Codec.elm` (STATE_PERSISTENCE, 1110f312756f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts` (ACTIVATION, 9458eee2ce22); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts` (CONSUMER, af8ed036cfaf); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts` (CONSUMER, a33778c9a7e9)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.verification.formal` — Dafny models and executable correspondence/adversarial packaging gate
@@ -971,7 +971,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/ai/test/fixtures/recordings/meta-video/generates-a-video.json` (NEGATIVE_SEARCH, 6e7baa61d1f8)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:tools/formal-verification/gate/vtk-qualify.ts` (ENTRYPOINT, 8972a657af7d); `clinemm-current:tools/formal-verification/gate/kernels.ts` (POLICY_DECISION, d63d92957af2); `clinemm-current:tools/formal-verification/verification/aa01.auto-approval-authority.dfy` (FORMAL_MODEL, 4c2561382c90); `clinemm-current:tools/formal-verification/verification/aa01c3c4.correspondence.ts` (CONSUMER, 005a44e393c9)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/gate/vtk-qualify.ts` (ENTRYPOINT, b5eb7459dbf6); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/gate/kernels.ts` (POLICY_DECISION, 8b10d759b4be); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/verification/aa01.auto-approval-authority.dfy` (FORMAL_MODEL, 4c2561382c90); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/verification/aa01c3c4.correspondence.ts` (CONSUMER, 005a44e393c9)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.approval.revision` — Revision-bound tool approval identity
@@ -983,7 +983,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/permission.ts` (POLICY_DECISION, 97925518efec); `opencode-v2.6.6:packages/core/src/tool/plugin/read.ts` (CONSUMER, 9c8d8e8c7546); `opencode-v2.6.6:packages/core/src/instance.ts` (ACTIVATION, 2dfe424b6039)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/approval-request-identity.ts` (POLICY_DECISION, ffea12a46748); `clinemm-current:apps/vscode/src/sdk/tool-approval-denial.ts` (CONSUMER, 6ce950ae6018); `clinemm-current:apps/vscode/src/sdk/session-auto-approval.ts` (CONSUMER, 2251c3ca4c4a); `clinemm-current:apps/vscode/src/sdk/sdk-tool-policies.ts` (REGISTRATION, 9f7da73b04d5)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/approval-request-identity.ts` (POLICY_DECISION, ffea12a46748); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/tool-approval-denial.ts` (CONSUMER, 6ce950ae6018); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/session-auto-approval.ts` (CONSUMER, 2251c3ca4c4a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-tool-policies.ts` (REGISTRATION, 9f7da73b04d5)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.admission.durable` — Durable job lifecycle persistence boundary
@@ -995,7 +995,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/inbox.ts` (ACTIVATION, aac327795388); `opencode-v2.6.6:packages/core/src/job/recovery.ts` (STATE_PERSISTENCE, 973d75bb0246); `opencode-v2.6.6:packages/core/src/job.ts` (STATE_PERSISTENCE, a53f89edfb60); `opencode-v2.6.6:packages/core/src/session/background.ts` (CONSUMER, 06aeaba6e163)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/elm/background-notify-authority/src/Policy.elm` (POLICY_DECISION, c0f50d0a1deb); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ACTIVATION, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/background-notify-authority/src/Policy.elm` (POLICY_DECISION, c0f50d0a1deb); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ACTIVATION, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.background.elm` — Elm-backed background notification consumption
@@ -1006,7 +1006,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/background-result.ts` (NEGATIVE_SEARCH, e86b9d93cb4c)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/background-notify-authority-elm.ts` (POLICY_DECISION, 6df6e35ff084); `clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-current:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-current:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/background-notify-authority-elm.ts` (POLICY_DECISION, 3fe977bf56c9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/background-notify-coordinator.ts` (CONSUMER, 6a1e69468b9d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/durable-job-lifecycle-store.ts` (STATE_PERSISTENCE, 9643b75dc12f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/SdkController.ts` (ENTRYPOINT, 2ad389887040)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.continuation.cardinality` — Continuation-cardinality authority
@@ -1018,7 +1018,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/run-coordinator.ts` (POLICY_DECISION, f6cc4f028171); `opencode-v2.6.6:packages/core/src/session/execution.ts` (ACTIVATION, c01fcfb2ae69); `opencode-v2.6.6:packages/core/src/session/interaction-settlement.ts` (CONSUMER, be3748bcea2d)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/elm/completion-continuation-control/src/Policy.elm` (POLICY_DECISION, 73023ae90a4a); `clinemm-current:apps/vscode/elm/completion-authority/src/Authority.elm` (POLICY_DECISION, 9f5d5229c265); `clinemm-current:apps/vscode/src/sdk/completion-continuation-control-elm.ts` (CONSUMER, ca45fcd29216); `clinemm-current:apps/vscode/src/extension.ts` (ACTIVATION, 6c64d429c6ae); `clinemm-current:apps/vscode/src/sdk/sdk-session-event-coordinator.ts` (CONSUMER, ccd43a58a91c); `clinemm-current:apps/vscode/src/sdk/continuation-cardinality-authority.ts` (STRUCTURAL, 5d5e8c5698b1)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/completion-continuation-control/src/Policy.elm` (POLICY_DECISION, 73023ae90a4a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/elm/completion-authority/src/Authority.elm` (POLICY_DECISION, 9f5d5229c265); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/completion-continuation-control-elm.ts` (CONSUMER, bb30205216f8); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (ACTIVATION, 6c64d429c6ae); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sdk-session-event-coordinator.ts` (CONSUMER, ccd43a58a91c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/continuation-cardinality-authority.ts` (STRUCTURAL, 5d5e8c5698b1)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.sandbox` — Host sandbox selection and macOS Seatbelt boundary
@@ -1029,7 +1029,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/permission/policy.ts` (NEGATIVE_SEARCH, 5f837d2bcf22); `opencode-v2.6.6:packages/desktop/apps/browser-engine/src/bin/opencode_browser_engine_helper.rs` (NEGATIVE_SEARCH, dd3064014c9a)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sandbox-policy.ts` (POLICY_DECISION, 0df4e7c7dd0f); `clinemm-current:apps/vscode/src/sdk/command-job-manager.ts` (CONSUMER, cfb3d6fb9164); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, fb952694d3ad)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/sandbox-policy.ts` (POLICY_DECISION, 0df4e7c7dd0f); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/command-job-manager.ts` (CONSUMER, cfb3d6fb9164); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, dd18407deff9)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.capture.provider` — Provider-request capture and summary export
@@ -1040,7 +1040,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/http-recorder/src/http/recorder.ts` (NEGATIVE_SEARCH, bc215638ae07)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/provider-request-capture-export.ts` (EFFECT, cff2a6cdd235); `clinemm-current:sdk/packages/llms/src/providers/provider-request-capture.ts` (EFFECT, 26972822f7fb); `clinemm-current:apps/vscode/src/sdk/incident-evidence-inventory.ts` (CONSUMER, c8ff40759d68); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, fb952694d3ad)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/provider-request-capture-export.ts` (EFFECT, cff2a6cdd235); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/provider-request-capture.ts` (EFFECT, 26972822f7fb); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/incident-evidence-inventory.ts` (CONSUMER, c8ff40759d68); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, dd18407deff9)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.capture.incident` — Incident capture and export
@@ -1052,7 +1052,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/desktop/features/export-logs/src/lib.rs` (EFFECT, b5adf0a1d8cb); `opencode-v2.6.6:packages/desktop/features/export-logs/src/redact/secrets.rs` (POLICY_DECISION, 810d11277b36); `opencode-v2.6.6:packages/desktop/features/export-logs/Cargo.toml` (REGISTRATION, c30ee35e16ab)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/automatic-incident-export.ts` (EFFECT, 888af1a71a7d); `clinemm-current:apps/vscode/src/sdk/automatic-incident-export-runtime.ts` (CONSUMER, da37bc1c115c); `clinemm-current:apps/vscode/src/sdk/incident-evidence-inventory.ts` (CONSUMER, c8ff40759d68); `clinemm-current:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/automatic-incident-export.ts` (EFFECT, 888af1a71a7d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/automatic-incident-export-runtime.ts` (CONSUMER, da37bc1c115c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/incident-evidence-inventory.ts` (CONSUMER, c8ff40759d68); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/extension.ts` (ENTRYPOINT, 6c64d429c6ae)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.qualification.cq` — Continuous qualification substrate
@@ -1064,7 +1064,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:turbo.json` (POLICY_DECISION, ba7104156bb1); `opencode-v2.6.6:.github/workflows/check-test.yml` (ENTRYPOINT, f714eb076fef)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:tools/formal-verification/status/freshness-status.ts` (POLICY_DECISION, dad363eee70a); `clinemm-current:tools/formal-verification/status/selective-requalify.ts` (POLICY_DECISION, a178672ce51c); `clinemm-current:tools/formal-verification/status/registrations.ts` (REGISTRATION, 9ae99cf53520); `clinemm-current:tools/formal-verification/status/ci-qualification.ts` (ENTRYPOINT, c323c6ecd9fa); `clinemm-current:tools/formal-verification/status/accepted-receipts.index.json` (STATE_PERSISTENCE, dd433b78e593)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/status/freshness-status.ts` (POLICY_DECISION, bfafc312fb68); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/status/selective-requalify.ts` (POLICY_DECISION, 7fe8e9039629); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/status/registrations.ts` (REGISTRATION, e89c545cdfcf); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/status/ci-qualification.ts` (ENTRYPOINT, 33303afb852e); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:tools/formal-verification/status/accepted-receipts.index.json` (STATE_PERSISTENCE, f6e31295c925)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.sdk.freshness` — SDK artifact freshness verification
@@ -1076,7 +1076,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:turbo.json` (POLICY_DECISION, ba7104156bb1); `opencode-v2.6.6:.github/workflows/check-test.yml` (ENTRYPOINT, f714eb076fef)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:factory/scripts/sdk-artifact-freshness.ts` (POLICY_DECISION, 40c2b5f06e74); `clinemm-current:factory/scripts/run-sdk-qualified-witness.ts` (ENTRYPOINT, a9807a795dbe)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:factory/scripts/sdk-artifact-freshness.ts` (POLICY_DECISION, 40c2b5f06e74); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:factory/scripts/run-sdk-qualified-witness.ts` (ENTRYPOINT, a9807a795dbe)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.policy.shadow` — HEP compaction policy observation / shadow
@@ -1088,7 +1088,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/compaction.ts` (NEGATIVE_SEARCH, d9f068fc122b)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/hep-compaction-shadow.ts` (EFFECT, 76424291510c); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, fb952694d3ad); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/hep-compaction-shadow.ts` (EFFECT, 76424291510c); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-profile.ts` (CONFIG_DEFAULT, dd18407deff9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.semantic.navigation` — Editor-backed semantic navigation
@@ -1100,7 +1100,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/tool/runtime.ts` (NEGATIVE_SEARCH, 7e3920a80639)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/vscode-runtime-builder.ts` (REGISTRATION, 43381b55bc2a); `clinemm-current:apps/vscode/src/sdk/code-intelligence-tool.ts` (EFFECT, 4c5b2ea074ad)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/vscode-runtime-builder.ts` (REGISTRATION, 43381b55bc2a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/code-intelligence-tool.ts` (EFFECT, 4c5b2ea074ad)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.instructions.provenance` — Instruction provenance binding
@@ -1112,7 +1112,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/instruction-discovery.ts` (EFFECT, ea384f200027); `opencode-v2.6.6:packages/core/src/session/instructions.ts` (CONSUMER, 8d4293779a01); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/core/src/instructions/index.ts` (REGISTRATION, c9c5b59f4944)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/extensions/config/instruction-document-provenance.ts` (EFFECT, 22bb0a2a6bbd); `clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts` (REGISTRATION, d581bfdc5b98); `clinemm-current:sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts` (CONSUMER, f1798074c1c7); `clinemm-current:sdk/packages/shared/src/runtime/instruction-provenance.ts` (EFFECT, 125a0ba10619); `clinemm-current:sdk/packages/llms/src/providers/provider-request-capture.ts` (CONSUMER, 26972822f7fb)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/config/instruction-document-provenance.ts` (EFFECT, 22bb0a2a6bbd); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts` (REGISTRATION, d581bfdc5b98); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts` (CONSUMER, f1798074c1c7); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/shared/src/runtime/instruction-provenance.ts` (EFFECT, 125a0ba10619); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/provider-request-capture.ts` (CONSUMER, 26972822f7fb)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.resource.admission` — Resource admission control
@@ -1124,7 +1124,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/instance.ts` (ACTIVATION, 2dfe424b6039); `opencode-v2.6.6:packages/ai/src/cost.ts` (CONSUMER, 8e7d5b7f4916); `opencode-v2.6.6:packages/ai/src/cache-policy.ts` (POLICY_DECISION, 8ca0ad0177f0)
 - ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/operator-resource-limits.ts` (POLICY_DECISION, 9cd8b28ebf93); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (REGISTRATION, fb952694d3ad)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/operator-resource-limits.ts` (POLICY_DECISION, 9cd8b28ebf93); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-profile.ts` (REGISTRATION, dd18407deff9)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `cm.verification.verifiedexecution` — Verified Execution: host-verifiable engineering qualification requirement
@@ -1135,7 +1135,7 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/execution.ts` (NEGATIVE_SEARCH, c01fcfb2ae69)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts` (POLICY_DECISION, d08a3a63057a); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts` (CONSUMER, ec726a02faf1); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts` (CONSUMER, a1f8bf6389da); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts` (POLICY_DECISION, 2022958ca65a); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (REGISTRATION, fb952694d3ad); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts` (POLICY_DECISION, 9458eee2ce22); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts` (CONSUMER, 28dc85ec6808); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts` (CONSUMER, a1f8bf6389da); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts` (POLICY_DECISION, 2022958ca65a); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-profile.ts` (REGISTRATION, dd18407deff9); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
 ## `provider.discovery` — Endpoint model-list discovery
@@ -1147,6 +1147,6 @@ witnesses for consequential claims are CHP-03 work.
 - OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2); `opencode-v2.6.6:packages/core/src/plugin/provider/litellm.ts` (EFFECT, e23dfe58e275)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
-  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-service.ts` (POLICY_DECISION, d4fbc63ae83b); `clinemm-current:apps/vscode/src/sdk/model-catalog/shape-adapter.ts` (CONSUMER, dd48f29cd4ab)
+  - ClineMM anchors: `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:sdk/packages/core/src/services/providers/local-provider-service.ts` (POLICY_DECISION, d4fbc63ae83b); `clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c:apps/vscode/src/sdk/model-catalog/shape-adapter.ts` (CONSUMER, dd48f29cd4ab)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 

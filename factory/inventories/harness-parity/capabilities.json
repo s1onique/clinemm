@@ -30,8 +30,8 @@
 			"ref": "v2.6.6"
 		},
 		"clinemm": {
-			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
-			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+			"commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+			"tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
 			"ref": "main"
 		}
 	},
@@ -108,35 +108,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/package.json",
 							"objectType": "blob",
 							"objectId": "6503b4b5509662b7116d2bfc1a14f0671b3a6035",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/index.ts",
 							"objectType": "blob",
 							"objectId": "f4a028da1dbbd54aabe8a91deeb24d367d0452d8",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/main.ts",
 							"objectType": "blob",
 							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/program.ts",
 							"objectType": "blob",
 							"objectId": "b0940495a6ceac6037d0b08bf396724eb975c7c2",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/runtime/run-interactive.ts",
 							"objectType": "blob",
 							"objectId": "f7922acefb5952575e65cd74fbbc31cea7613a57",
@@ -230,28 +230,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/index.tsx",
 							"objectType": "blob",
 							"objectId": "703511ff797ace107c2aecac0580fafc5f98e292",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/root.tsx",
 							"objectType": "blob",
 							"objectId": "43fbfef5aae15dafd4a6a7a58c45aeca18aad72a",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/runtime/run-interactive.ts",
 							"objectType": "blob",
 							"objectId": "f7922acefb5952575e65cd74fbbc31cea7613a57",
 							"kind": "ACTIVATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/components/status-bar.tsx",
 							"objectType": "blob",
 							"objectId": "0fd86d7ca1dd7a57d949b33a0051512804c87004",
@@ -331,35 +331,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/package.json",
 							"objectType": "blob",
 							"objectId": "7970d6a187144dbfd5ad65db0663d4389809e924",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/src-tauri/Cargo.toml",
 							"objectType": "blob",
 							"objectId": "d1815f342f8bcceb6024da4275a4f075743d10c6",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/src-tauri/tauri.conf.json",
 							"objectType": "blob",
 							"objectId": "7e0be406428b77eafc9c26db50915cae76d7d280",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/sidecar/index.ts",
 							"objectType": "blob",
 							"objectId": "4ff4b9a993d8c91fe560f2f0d54aa38771e97779",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/README.md",
 							"objectType": "blob",
 							"objectId": "c5803142bfe6b43f8fd81072f376d19bd31efba6",
@@ -445,28 +445,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/package.json",
 							"objectType": "blob",
 							"objectId": "312efa891b85ca0bae4d66b19a21ba96d0f3c136",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/src/server.ts",
 							"objectType": "blob",
 							"objectId": "669846a644723beaf6ab439a32c66446d48abe60",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/src/server/http.ts",
 							"objectType": "blob",
 							"objectId": "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/src/server/browser-auth.ts",
 							"objectType": "blob",
 							"objectId": "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c",
@@ -545,21 +545,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/sdk/package.json",
 							"objectType": "blob",
 							"objectId": "75136a20e16a299c9713a873fb34c10f628b2cbe",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/sdk/src/index.ts",
 							"objectType": "blob",
 							"objectId": "863f12eff334e296f894a661bd1c954c72d045df",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/ClineCore.ts",
 							"objectType": "blob",
 							"objectId": "9151840ec035c05f6c288be30859be98500da824",
@@ -653,42 +653,42 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/src/server.ts",
 							"objectType": "blob",
 							"objectId": "669846a644723beaf6ab439a32c66446d48abe60",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/src/server/http.ts",
 							"objectType": "blob",
 							"objectId": "9aa88b97d92cbbfea7937c404f315e35ddc4aeb7",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cline-hub/src/server/browser-auth.ts",
 							"objectType": "blob",
 							"objectId": "628e8f9b66753ad44505dfa1495b5b4c5bce8c1c",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/hub-server-transport.ts",
 							"objectType": "blob",
 							"objectId": "500d9a68e8453bd5709134308dc88db0f6f74836",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/browser-websocket.ts",
 							"objectType": "blob",
 							"objectId": "eaf8de918a9d4e2ff9f6d27402a44dab1251c5cf",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/hub-websocket-server.ts",
 							"objectType": "blob",
 							"objectId": "c71a5ddfc433bd09567f6c38d78b22e21b52c452",
@@ -767,35 +767,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/program.ts",
 							"objectType": "blob",
 							"objectId": "b0940495a6ceac6037d0b08bf396724eb975c7c2",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/main.ts",
 							"objectType": "blob",
 							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/acp/index.ts",
 							"objectType": "blob",
 							"objectId": "4aabec2d27808326b87c176adb9e54dc7ffa45ac",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/acp/acpAgent.ts",
 							"objectType": "blob",
 							"objectId": "1469f2c9cc0501518b9006f1a52de765bd2c907a",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/acp/permissions.ts",
 							"objectType": "blob",
 							"objectId": "b1e109ab0cb04928196c13c5a8d0cf172756248e",
@@ -867,21 +867,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/package.json",
 							"objectType": "blob",
 							"objectId": "7d5af2685a6e6d82740f974d6992a228d531b517",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts",
 							"objectType": "blob",
 							"objectId": "dd008c3392a22304a5c2dca4421de871fcd8adf4",
@@ -962,35 +962,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/builtins.ts",
 							"objectType": "blob",
 							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/model-registry.ts",
 							"objectType": "blob",
 							"objectId": "638a450c3d055b47ba5b8123ff670b67fbe214ed",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/catalog/catalog-live.ts",
 							"objectType": "blob",
 							"objectId": "ebfe37236bf8c3ecc25e628dce82a7f84efeda50",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/catalog/model-id-aliases.ts",
 							"objectType": "blob",
 							"objectId": "0f82ade242ccf4c224342f80c98c20c2f1d94f87",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/catalog/model-filters.ts",
 							"objectType": "blob",
 							"objectId": "4cb7a001801c661e4b34d6faa0b6ceca3c5d72b2",
@@ -1077,28 +1077,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
 							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/factory-registry.ts",
 							"objectType": "blob",
 							"objectId": "bfd7b045327d3f8cbbe202cfa44a5347a7aabfa2",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/compat.ts",
 							"objectType": "blob",
 							"objectId": "3a4565377772df053184976c2f3c69b3f1b25ef7",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/providers/local-provider-registry.ts",
 							"objectType": "blob",
 							"objectId": "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7",
@@ -1228,21 +1228,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/builtins.ts",
 							"objectType": "blob",
 							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/llms/provider-defaults.ts",
 							"objectType": "blob",
 							"objectId": "402c3d39c8a40f7db84628849f19618a8b06dc27",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/providers/local-provider-registry.ts",
 							"objectType": "blob",
 							"objectId": "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7",
@@ -1322,21 +1322,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/auth/provider-auth-registry.ts",
 							"objectType": "blob",
 							"objectId": "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/storage/provider-settings-manager.ts",
 							"objectType": "blob",
 							"objectId": "e201c5145a2e67720db8ba4123d8f0c7e1e0c83a",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
 							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
@@ -1415,14 +1415,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
@@ -1502,21 +1502,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
 							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/compat.ts",
 							"objectType": "blob",
 							"objectId": "3a4565377772df053184976c2f3c69b3f1b25ef7",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/model-facts.ts",
 							"objectType": "blob",
 							"objectId": "26b1678cbb0437900ebdb9200b06d2484d75a335",
@@ -1596,35 +1596,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
 							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/routing/anthropic-compatible.ts",
 							"objectType": "blob",
 							"objectId": "9a097133239d968f70c78533df19a21e250234a4",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts",
 							"objectType": "blob",
 							"objectId": "e2a1087e12037bffdf51559fe747b46228446430",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/model-capabilities.ts",
 							"objectType": "blob",
 							"objectId": "2108be06e766e15549e33ea1acf3d1612c383c1b",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/cache-economics-export.ts",
 							"objectType": "blob",
 							"objectId": "5594dd9641bec63489ebff5eb17ba01071188145",
@@ -1703,28 +1703,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/ai-sdk.ts",
 							"objectType": "blob",
 							"objectId": "2b9699f0d2177c2cf58dbb2dde9b115ba6bfc177",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/usage-observability-capture.ts",
 							"objectType": "blob",
 							"objectId": "61aeaf5537d37cef9f2875909475ec08f02cf304",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/billing.ts",
 							"objectType": "blob",
 							"objectId": "7e058e8b0db12b2d5ca257213180bf006d6292d4",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/cache-usage-evidence-source.ts",
 							"objectType": "blob",
 							"objectId": "763fb5b15442eebb25eca4a78814af7981a1b53f",
@@ -1799,14 +1799,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
 							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "ClineMM clinemm-current 20a7e051: git grep -nEi 'warming|warmup|warm_up|keep-?alive' over sdk/packages, apps/vscode/src and apps/cli/src exits 0 with only unrelated matches (test e2e server Connection: keep-alive header; HTTP keep-alive socket tests in sdk/packages/core/src/auth/server.test.ts and sdk/packages/shared/src/vcr.ts; test-only warmup helpers in agent-runtime.execution-stagnation-progress-authority.esr01.test.ts and agent-runtime.preexec-breaker.test.ts; daemon prewarm test names in core/src/hub/daemon/index.test.ts and core/src/runtime/host/host.test.ts). A second pass git grep -nEi -l 'warming|warmup|warm_up' over sdk/packages apps/vscode/src apps/cli/src returns only test files. No timer/plugin/session service issues periodic keep-alive model requests; sdk/packages/llms/src/providers has no warming setting (ProviderConfig/ReasoningConfig/EndpointConfig inspected). No prompt-cache warming service exists in this perimeter."
+					"negativeSearchScope": "ClineMM clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3: re-established at the refreshed pin (ACT-CLINEMM-CHP-04-A). git grep -nEi 'warming|warmup|warm_up|keep-?alive' over sdk/packages, apps/vscode/src and apps/cli/src exits 0 with only unrelated matches (e2e fixture Connection: keep-alive header at apps/vscode/src/test/e2e/fixtures/server/index.ts; keep-alive socket tests in sdk/packages/core/src/auth/server.test.ts; sdk/packages/core/src/auth/server.ts keep-alive comment; test-only warmup helpers in agent-runtime.execution-stagnation-progress-authority.esr01.test.ts and agent-runtime.preexec-breaker.test.ts; daemon/host prewarm test names in sdk/packages/core/src/hub/daemon/index.test.ts and sdk/packages/core/src/runtime/host/host.test.ts; sdk/packages/shared/src/vcr.ts keep-alive header). No timer/plugin/session service issues periodic keep-alive model requests; sdk/packages/llms/src/providers has no warming setting; no prompt-cache warming service exists in this perimeter."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -1838,7 +1838,7 @@
 				],
 				"differingDimensions": [
 					"OpenCode: agents are first-class service state (packages/core/src/agent.ts Agent.Service: get/resolve/select/list; `selectable` excludes mode===\"subagent\" and hidden agents; default defaultID \"build\"); config plugin `opencode.config.agent` (packages/core/src/config/plugin/agent.ts) loads `{agent,agents}/**/*.md` (primary:false) and legacy `{mode,modes}/*.md` (primary:true), decodes ConfigAgent.Info, expands permissions and applies `default_agent`, with an Editor list/get/default/update/remove and ctx.agent.reload() on watched change; the built-in plan agent is registered with ctx.agent.transform in plugin/plan.ts",
-					"ClineMM: configured agent definitions are markdown frontmatter loaded by extensions/tools/team/configured-agent-config.ts (name, description, tools, skills, providerId, modelId, maxIterations + systemPrompt body) from resolveAgentConfigSearchPaths; each configured agent becomes a `subagent_<name>` delegated-agent tool (configured-agent-tool.ts, createDelegatedAgent, CONFIGURED_AGENT_TOOL_NAME_PREFIX) wired by runtime-builder.ts — i.e. operator-defined agents surface as member subagents of the team tool rather than as selectable primary agents",
+					"ClineMM: configured agent definitions are markdown frontmatter loaded by extensions/tools/team/configured-agent-config.ts (name, description, tools, skills, providerId, modelId, maxIterations + systemPrompt body) from resolveAgentConfigSearchPaths; each configured agent becomes a `subagent_<name>` delegated-agent tool (configured-agent-tool.ts, createDelegatedAgent, CONFIGURED_AGENT_TOOL_NAME_PREFIX) wired by runtime-builder.ts \u2014 i.e. operator-defined agents surface as member subagents of the team tool rather than as selectable primary agents",
 					"Scope honesty: no primary/subagent mode field or permissions block was located in the ClineMM configured-agent frontmatter schema in the declared perimeter (extensions/tools/team, extensions/plugin, apps/vscode/src/sdk); a selectable primary custom-agent identity is not claimed on the ClineMM side"
 				]
 			},
@@ -1879,21 +1879,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts",
 							"objectType": "blob",
 							"objectId": "8984dc595ecbff077e8bce8a7f94b11cf74cde67",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts",
 							"objectType": "blob",
 							"objectId": "1138343dadc52f31388ed8ff83a9ba4e67e00e03",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts",
 							"objectType": "blob",
 							"objectId": "8249120909a592620481814bef3bc67ef5203719",
@@ -1931,9 +1931,9 @@
 					"both keep the conversation context across a mode switch"
 				],
 				"differingDimensions": [
-					"OpenCode: plan is a built-in AGENT identity (plugin/plan.ts, Agent.ID \"plan\", mode primary) whose restriction is expressed as permission rules — edit deny \"*\" with allow for the `<home>/.opencode/plan/*` directory and question allow — plus mode instructions via instructions.selected/unselected and a tool execute.after hook that rewrites a Permission.BlockedError on edit/write/patch into a Plan-directory message; the default agent stays \"build\" (agent.ts defaultID)",
+					"OpenCode: plan is a built-in AGENT identity (plugin/plan.ts, Agent.ID \"plan\", mode primary) whose restriction is expressed as permission rules \u2014 edit deny \"*\" with allow for the `<home>/.opencode/plan/*` directory and question allow \u2014 plus mode instructions via instructions.selected/unselected and a tool execute.after hook that rewrites a Permission.BlockedError on edit/write/patch into a Plan-directory message; the default agent stays \"build\" (agent.ts defaultID)",
 					"ClineMM: plan/act is a session MODE (`config.mode === \"plan\"` in runtime-builder.ts L421/L604-612) that arms the plan-mode command guard extension (extensions/tools/command-guard-extension.ts beforeTool hook rejecting file-editing shell commands in run_commands with skip:true so the run continues); apps/cli/src/runtime/interactive/mode.ts exposes a switch_to_act_mode tool with a pending-mode-change source (\"tool\" vs \"ui\") and a separate ACT_MODE_CONTINUATION_PROMPT; the VS Code path toggles via SdkController.togglePlanActMode; plan and act carry separate provider/model settings (planModeApiProvider / actModeApiProvider)",
-					"Distinction: OpenCode enforces the plan restriction at agent-permission level on edit tools; ClineMM enforces it as a session mode plus a command-guard beforeTool hook on run_commands — different enforcement seams, both real [C7 W0 scope: the enforced restriction is scoped to the actual host/mode and the recognized mutation routes (plan-mode command-guard beforeTool hook on run_commands and the structured tool-permission seam); universal read-only behavior across every host and tool is NOT claimed.]"
+					"Distinction: OpenCode enforces the plan restriction at agent-permission level on edit tools; ClineMM enforces it as a session mode plus a command-guard beforeTool hook on run_commands \u2014 different enforcement seams, both real [C7 W0 scope: the enforced restriction is scoped to the actual host/mode and the recognized mutation routes (plan-mode command-guard beforeTool hook on run_commands and the structured tool-permission seam); universal read-only behavior across every host and tool is NOT claimed.]"
 				]
 			},
 			"surfaces": [],
@@ -1973,28 +1973,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts",
 							"objectType": "blob",
 							"objectId": "8249120909a592620481814bef3bc67ef5203719",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/command-guard-extension.ts",
 							"objectType": "blob",
 							"objectId": "ace0b0b39ac06ea8ec4977caf08e30985df3d886",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/runtime/interactive/mode.ts",
 							"objectType": "blob",
 							"objectId": "2e1b79a0ffa7535705ce2b5970a509e8b0eb1449",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -2085,28 +2085,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/team/team-child-session-manager.ts",
 							"objectType": "blob",
 							"objectId": "67332ab313b59fae5715d86589e7253c392154ec",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/team/team-session-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "5bd295fd57abe4c30ad423350412ef38df025c98",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts",
 							"objectType": "blob",
 							"objectId": "5fac9d884f0dc6e9824ae327722fb27c5e4ffd03",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "docs/features/subagents.mdx",
 							"objectType": "blob",
 							"objectId": "2469b7ef119b916feb2ef8fa998b4702ffccbb5c",
@@ -2181,14 +2181,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/team/team-child-session-manager.ts",
 							"objectType": "blob",
 							"objectId": "67332ab313b59fae5715d86589e7253c392154ec",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "ClineMM clinemm-current 20a7e051: searched sdk/packages/core/src/session/team, sdk/packages/core/src/extensions/tools/team, sdk/packages/core/src/extensions/tools, sdk/packages/core/src/runtime, apps/cli/src and apps/vscode/src with git grep -nEi 'depth|nesting|max_?depth|recursion' and git grep -nEi 'subagent_depth|subagentDepth|maxDepth|max_depth|nesting'. Matches were only unrelated: normalize-agent-trace.ts MAX_PAYLOAD_DEPTH (a trace payload filter), task-state.explorer.test.ts maxDepth (a test-only graph walk) and executors/search.ts search recursion. The only spawn entrypoint is the spawn_agent tool (extensions/tools/team/spawn-agent-tool.ts) registered at extensions/tools/runtime.ts:100/214, and neither it nor team-child-session-manager.ts reads a depth counter; docs/features/subagents.mdx states a subagent can start subagents of its own with no ceiling named. No spawn-depth refusal boundary exists in this perimeter."
+					"negativeSearchScope": "ClineMM clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3: re-established at the refreshed pin (ACT-CLINEMM-CHP-04-A). git grep -nEi 'depth|nesting|max_?depth|recursion' and git grep -nEi 'subagent_depth|subagentDepth|maxDepth|max_depth|nesting' over sdk/packages/core/src/session/team, sdk/packages/core/src/extensions/tools, sdk/packages/core/src/extensions/tools/team, sdk/packages/core/src/runtime, apps/cli/src and apps/vscode/src. Matches are unrelated: baseline-relative-observation.ts BRO_MAX_DEPTH (structured-report depth bound), OpenTelemetryTelemetryProvider.ts MAX_DEPTH (telemetry flatten bound), executors/search.ts search recursion maxDepth, find -maxdepth command-policy rules and tests, and test fixtures. The only spawn entrypoint remains the spawn_agent tool (extensions/tools/team/spawn-agent-tool.ts); neither it nor team-child-session-manager.ts reads a depth counter. No spawn-depth refusal boundary exists in this perimeter."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -2265,21 +2265,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/host/runtime-host.ts",
 							"objectType": "blob",
 							"objectId": "a58ccbf4edf922b207ec777ec6e07d668293b849",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
 							"objectType": "blob",
 							"objectId": "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -2318,7 +2318,7 @@
 				],
 				"differingDimensions": [
 					"OpenCode: packages/core/src/skill.ts Skill.Service with manifest `SKILL.md`, source variants DirectorySource | UrlSource | EmbeddedSource, SkillDiscovery (skill/discovery.ts), permission-gated `available(skills, policy)`, Skill.prepare + toModelOutput; config plugin packages/core/src/config/plugin/skill.ts watches skill sources with a coalescing serialized rescan (Watcher, SkillScan.ignore, SkillFile) and supports URL/embedded sources; the model-facing `skill` tool (packages/core/src/tool/plugin/skill.ts, name \"skill\") resolves an id, asserts permission, and returns directory + content",
-					"ClineMM: extensions/agent-plugin/agent-skill.ts parses SKILL.md frontmatter via parseAgentSkillMarkdown (fields name/description/license/compatibility/metadata/allowed-tools; name validated lowercase/hyphenated, max 64 chars; description max 1024); extensions/agent-plugin/loader.ts loads skill directories from Agent Plugin packages and configured skills roots (SKILLS_CONFIG_DIRECTORY_NAME \"skills\"; resolveAgentPluginSearchPaths; sdk/packages/shared/src/storage/paths.ts); a `skills` default tool is registered in the tool catalog (extensions/tools/constants.ts DefaultToolNames.SKILLS=\"skills\" + ALL_DEFAULT_TOOL_NAMES; extensions/tools/runtime.ts) — skills are instructions loaded through that tool, distinct from executable plugins",
+					"ClineMM: extensions/agent-plugin/agent-skill.ts parses SKILL.md frontmatter via parseAgentSkillMarkdown (fields name/description/license/compatibility/metadata/allowed-tools; name validated lowercase/hyphenated, max 64 chars; description max 1024); extensions/agent-plugin/loader.ts loads skill directories from Agent Plugin packages and configured skills roots (SKILLS_CONFIG_DIRECTORY_NAME \"skills\"; resolveAgentPluginSearchPaths; sdk/packages/shared/src/storage/paths.ts); a `skills` default tool is registered in the tool catalog (extensions/tools/constants.ts DefaultToolNames.SKILLS=\"skills\" + ALL_DEFAULT_TOOL_NAMES; extensions/tools/runtime.ts) \u2014 skills are instructions loaded through that tool, distinct from executable plugins",
 					"Scope honesty (C7 W0 narrowed): the ClineMM skills tool execute wrapper is resolved at the pin: sdk/packages/core/src/extensions/tools/definitions.ts (blob 12317d03606cc4b1afdf9886462d8b04d95663e3) createSkillsTool L1324-1374 with execute delegating validateWithZod plus executor(skill, args, context) under withTimeout (L1345-1355), registered when enableSkills && executors.skills (L1553-1555); wiring in sdk/packages/core/src/runtime/orchestration/runtime-builder.ts (blob 8249120909a592620481814bef3bc67ef5203719) L192/L197 skills executor enablement, L554-594 config skills service and allowedSkillNames, L737-740 agent.skills. Remaining reopen narrowed to only the SkillsExecutorWithMetadata implementation that resolves configured skill content at call time (not traced to a defining line). No universal skill-permission claim."
 				]
 			},
@@ -2359,28 +2359,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts",
 							"objectType": "blob",
 							"objectId": "e28a0efc46c32c02c9cf1d728f339274bfaedfdf",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/agent-plugin/loader.ts",
 							"objectType": "blob",
 							"objectId": "d1261981692f3a0bec91524c54999d47292d410b",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/shared/src/storage/paths.ts",
 							"objectType": "blob",
 							"objectId": "70be088998495128df2d3d0b5ab0e91fdc588dff",
@@ -2460,21 +2460,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/config/user-instruction-plugin.ts",
 							"objectType": "blob",
 							"objectId": "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts",
 							"objectType": "blob",
 							"objectId": "4be888687d6cfd3bae609c47d044495e66c322c1",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/agents/src/agent-runtime.ts",
 							"objectType": "blob",
 							"objectId": "634872152c588a79d0102ec1bce587827b069327",
@@ -2547,28 +2547,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/builtin-slash-commands.ts",
 							"objectType": "blob",
 							"objectId": "95cc3dda2f7deac1d3d3676828d97c66a7e1f5f8",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/slash-command-expansion.ts",
 							"objectType": "blob",
 							"objectId": "9e8ec058f401eb8626ea6ab9f2e70ce81a47653a",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/config/runtime-commands.ts",
 							"objectType": "blob",
 							"objectId": "7419d50ec0549bfc4abc9ed9b0db0ae3ca8b6ce5",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/config/user-instruction-service.ts",
 							"objectType": "blob",
 							"objectId": "ad6ff4e923eda96e89cc4f6866a5e83c6c7bad7b",
@@ -2606,7 +2606,7 @@
 					"both distinguish trusted in-process extension code from declarative skills or separate MCP servers"
 				],
 				"differingDimensions": [
-					"OpenCode: packages/core/src/plugin.ts Plugin.Service (list/gui/load; activation with a fork'd Scope; a transform failure disables the plugin — \"Plugin disabled after ... transform failed\"); plugin/internal.ts registers internal plugins; config plugins (e.g. config/plugin/agent.ts) are themselves plugins contributing config transforms, tool hooks, commands and providers through ctx.* transform APIs",
+					"OpenCode: packages/core/src/plugin.ts Plugin.Service (list/gui/load; activation with a fork'd Scope; a transform failure disables the plugin \u2014 \"Plugin disabled after ... transform failed\"); plugin/internal.ts registers internal plugins; config plugins (e.g. config/plugin/agent.ts) are themselves plugins contributing config transforms, tool hooks, commands and providers through ctx.* transform APIs",
 					"ClineMM: extensions/plugin/plugin-loader.ts loadAgentPluginFromPath imports a module (plugin-module-import.ts); plugin-config-loader.ts resolves plugin paths and selects CLINE_PLUGIN_MODE (\"worker\" default vs \"sandbox\"); plugin-contributions.ts collectPluginContributions gathers AgentExtension + tools + registerTool; extensions/agent-plugin/loader.ts separately loads DECLARATIVE Agent Plugins v1 packages (plugin.json manifest with skills + MCP servers, schema https://agent-plugins.org/schemas/1.0.0/plugin.schema.json); apps/cli/src/commands/plugin.ts installs/uninstalls plugin packages and prompts to authorize plugin MCP servers",
 					"Distinction: OpenCode plugins are in-process Effect plugin modules contributing transforms; ClineMM splits executable AgentExtension plugins (worker/sandbox execution) from declarative plugin packages (plugin.json -> skills + MCP servers) and adds a CLI package lifecycle. Trust boundaries differ in shape (in-process vs worker/sandbox), which is a scope difference, not a security-effectiveness claim [C7 W0 scope: worker and subprocess lifecycle paths are execution-mode plumbing, not proof of a uniformly enforced plugin policy or runtime isolation across every host.]"
 				]
@@ -2641,28 +2641,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/plugin/plugin-loader.ts",
 							"objectType": "blob",
 							"objectId": "35a4a34a3bbcd0a24e8de730bd251d2a6ff6a8e8",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts",
 							"objectType": "blob",
 							"objectId": "d86e3186c7165d4377f3bde555f3e7d2bb1716a6",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/plugin/plugin-contributions.ts",
 							"objectType": "blob",
 							"objectId": "e54ccd2f27c65860726828be9187da6c4e6ff132",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/plugin.ts",
 							"objectType": "blob",
 							"objectId": "1fc74cb0cedaa9058a8c5783e6727d286d8b2ba1",
@@ -2702,7 +2702,7 @@
 				"differingDimensions": [
 					"OpenCode: packages/core/src/mcp/index.ts Mcp.Service, mcp/stdio.ts transport, mcp/client.ts, mcp/pool.ts (shared connection pool), mcp/lifecycle.ts, mcp/resilience.ts, config plugin config/plugin/mcp.ts registers configured servers with merged timeout defaults and reload on config.updated, tool/mcp.ts registers discovered tools as model-facing tools",
 					"ClineMM: extensions/mcp/config-loader.ts transport schema (stdio | sse | streamableHttp; legacy http -> streamableHttp), extensions/mcp/manager.ts InMemoryMcpManager (tools cache TTL, listTools, callTool, readResource; comment: one wedged server must not stop the others), extensions/mcp/tools.ts createMcpTools maps descriptors to agent tools, extensions/mcp/client.ts, apps/cli/src/commands/mcp.ts, apps/vscode/src/sdk/sdk-mcp-coordinator.ts",
-					"Distinction: OpenCode keeps a shared connection pool (mcp/pool.ts) and a resilience layer; ClineMM keeps an in-memory manager with a tool-cache TTL and a per-call readResource capability check — both implement local tool registration with different lifecycle seams"
+					"Distinction: OpenCode keeps a shared connection pool (mcp/pool.ts) and a resilience layer; ClineMM keeps an in-memory manager with a tool-cache TTL and a per-call readResource capability check \u2014 both implement local tool registration with different lifecycle seams"
 				]
 			},
 			"surfaces": [],
@@ -2749,28 +2749,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
 							"objectType": "blob",
 							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/manager.ts",
 							"objectType": "blob",
 							"objectId": "8aff8f1a93c33527fe9761d0769226c4796c8384",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/tools.ts",
 							"objectType": "blob",
 							"objectId": "5ae487280b5e1177eb65303a2be9e36752c7d2d9",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/mcp.ts",
 							"objectType": "blob",
 							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
@@ -2850,28 +2850,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
 							"objectType": "blob",
 							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/client.ts",
 							"objectType": "blob",
 							"objectId": "76f82111bb5f8356dabda10a07d2fd8970f7454c",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/manager.ts",
 							"objectType": "blob",
 							"objectId": "8aff8f1a93c33527fe9761d0769226c4796c8384",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-mcp-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "40fe87ab691dbc3ef82afb7b24f2bf0b1371b9ab",
@@ -2951,21 +2951,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/oauth.ts",
 							"objectType": "blob",
 							"objectId": "f78c92b44283ce17419f566c93e8d3308b4e5ea5",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
 							"objectType": "blob",
 							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/mcp.ts",
 							"objectType": "blob",
 							"objectId": "4f16d2a7e101267666c6ce0e8f7b72d226c73423",
@@ -3005,7 +3005,7 @@
 				"differingDimensions": [
 					"OpenCode: packages/core/src/mcp/index.ts exposes resources(), resourceCatalog(), readResource(), prompts(), prompt(), instructions(), and capability-change events (Mcp.PromptsChanged \"mcp.prompts.changed\", Mcp.SkillsChanged \"mcp.skills.changed\", McpEvent.ResourcesChanged); tool/plugin/mcp-resource.ts registers model-facing tools list_mcp_resources and read_mcp_resource; skills can originate from an MCP server (Origin type \"mcp\")",
 					"ClineMM: extensions/mcp/manager.ts supports readResource and returns an explicit error when a client does not support reading resources (\"MCP server ... client does not support reading resources\"); extensions/mcp/session-apps.ts uses listTools|callTool|readResource; extensions/mcp/apps.ts carries MCP Apps tool-visibility filtering (isMcpToolVisibleToModel); no dedicated model-facing MCP resource-list/read tool, prompt primitive or server-instructions consumer was located in the declared perimeter (extensions/mcp)",
-					"Scope honesty: ClineMM resources surface through readResource / MCP apps; a model-facing resource list/read tool, MCP prompt retrieval or server-instructions exposure is not claimed — preserved as an explicit capability distinction, not an absence proof"
+					"Scope honesty: ClineMM resources surface through readResource / MCP apps; a model-facing resource list/read tool, MCP prompt retrieval or server-instructions exposure is not claimed \u2014 preserved as an explicit capability distinction, not an absence proof"
 				]
 			},
 			"surfaces": [],
@@ -3038,28 +3038,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/config-loader.ts",
 							"objectType": "blob",
 							"objectId": "f90c526869af3457fdd734b98a6fab120ff7c358",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/manager.ts",
 							"objectType": "blob",
 							"objectId": "8aff8f1a93c33527fe9761d0769226c4796c8384",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/client.ts",
 							"objectType": "blob",
 							"objectId": "76f82111bb5f8356dabda10a07d2fd8970f7454c",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/mcp/apps.ts",
 							"objectType": "blob",
 							"objectId": "72935387d2f291d99500efd1af0ba2fd4f32c42e",
@@ -3098,7 +3098,7 @@
 				],
 				"differingDimensions": [
 					"OpenCode: session/asset.ts stores session assets; the read tool attaches media bytes BESIDE the reference (a `Media` type carrying bytes so the tool can attach them without storing them in its output) and media-limit.ts bounds how much media a resolved model window accepts",
-					"ClineMM: attachments are typed prompt content blocks that compaction treats explicitly — basic-compaction.ts keeps attachments only on the latest typed prompt (`keepAttachments`, with the note that they survive only on the latest prompt) and compaction-shared.ts renders an image block as `[image:<mediaType>]` / `[User image]: <mediaType>`; file-read.ts produces an image block from IMAGE_MEDIA_TYPES",
+					"ClineMM: attachments are typed prompt content blocks that compaction treats explicitly \u2014 basic-compaction.ts keeps attachments only on the latest typed prompt (`keepAttachments`, with the note that they survive only on the latest prompt) and compaction-shared.ts renders an image block as `[image:<mediaType>]` / `[User image]: <mediaType>`; file-read.ts produces an image block from IMAGE_MEDIA_TYPES",
 					"UNRESOLVED: the operator-facing attachment ingress surface and per-provider dispatch differences were not fully traced on either side in this pass"
 				]
 			},
@@ -3139,28 +3139,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/context/basic-compaction.ts",
 							"objectType": "blob",
 							"objectId": "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/context/compaction-shared.ts",
 							"objectType": "blob",
 							"objectId": "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
 							"objectType": "blob",
 							"objectId": "1808ae712f924babc740531c54006db6812d7577",
@@ -3233,21 +3233,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/mentions/index.ts",
 							"objectType": "blob",
 							"objectId": "c5b29dc2e97781525747e2e147752472d4d80372",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/workspace/mention-enricher.ts",
 							"objectType": "blob",
 							"objectId": "9172c8ab7211ed1fc12b9f3476ea93a07099641c",
@@ -3286,7 +3286,7 @@
 					"both expose a manual and an automatic trigger path"
 				],
 				"differingDimensions": [
-					"OpenCode: SessionCompaction (packages/core/src/session/compaction.ts) — Settings{auto, keep, background}; Trigger is one of manual, or {reason: 'auto' | 'overflow', context, estimate}; Outcome distinguishes 'only auto skips'; a summary fills `text` and references the messages it keeps verbatim via metadata.keepID; RESERVE_MIN is the least of the window kept free for the last reply and the summary, and a margin above it absorbs a large step past the trigger so the whole conversation still goes out unchanged and reuses the cache",
+					"OpenCode: SessionCompaction (packages/core/src/session/compaction.ts) \u2014 Settings{auto, keep, background}; Trigger is one of manual, or {reason: 'auto' | 'overflow', context, estimate}; Outcome distinguishes 'only auto skips'; a summary fills `text` and references the messages it keeps verbatim via metadata.keepID; RESERVE_MIN is the least of the window kept free for the last reply and the summary, and a margin above it absorbs a large step past the trigger so the whole conversation still goes out unchanged and reuses the cache",
 					"ClineMM: compaction is strategy-driven at the prepare-turn seam (sdk/packages/core/src/extensions/context/compaction.ts ContextPipelinePrepareTurn with manualTargetRatio and a strategy that can decline, reporting task.compaction_skipped); apps/vscode/src/sdk/sdk-compaction.ts runs manual compaction for the VS Code adapter over the same seam and returns the post-compaction working-context estimate; basic-compaction.ts is the deterministic basic strategy",
 					"UNRESOLVED: summarizer-model selection on the ClineMM side was only partially traced (compactSessionMessages builds a compaction model info); no claim is made beyond what the prepare-turn seam shows"
 				]
@@ -3328,28 +3328,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/index.ts",
 							"objectType": "blob",
 							"objectId": "43da2a2ad548cc15a532e7d4e8b0321420bba719",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/context/compaction.ts",
 							"objectType": "blob",
 							"objectId": "e89bd07681df550886a5bbadb3fd702ebac6a20a",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/context/basic-compaction.ts",
 							"objectType": "blob",
 							"objectId": "31050c3c59dbdd1caeb0299baea5f0b6b6b20477",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-compaction.ts",
 							"objectType": "blob",
 							"objectId": "816d96449b338c00535dcace4c5f417efab28862",
@@ -3386,7 +3386,7 @@
 					"OpenCode arms a compaction summary off the critical path (with a possibly-waiting promotion); no equivalent schedulable background-summary mechanism was located on the ClineMM side"
 				],
 				"differingDimensions": [
-					"OpenCode: SessionCompaction's `background` setting arms a summary 'as the context nears the threshold, so automatic compaction can swap it in'. ARM/START is non-waiting: the summary work is forked into the session scope (Effect.forkIn(scope), L545), `context` is loaded only when background summaries are on (L340, L440), and only the final response of a turn can arm the idle timer. PROMOTION can wait: usePrecomputed (L564-593) validates the held summary (discard when native compaction, history changed, or the tail since keepID is too long), then awaits the summary fiber (Fiber.await, L584) and records compaction.background.pending / compaction.background.wait_ms (L582-588) — a still-running summary therefore blocks the compaction that promotes it. A held background summary is 'everything before keepID', carries 'the longest tail since keepID that compaction still accepts beside this summary', and counts background summaries that failed since the last compaction. session/compaction-background.ts (blob 511d58d91809061d15504d519defa547c250cda4) is NOT the summary scheduler: it is background-job checkpoint metadata that collects this session's running background jobs into the compaction event's <background-work> block (MAX 20 items, MAX_COMMAND_CHARS 200)",
+					"OpenCode: SessionCompaction's `background` setting arms a summary 'as the context nears the threshold, so automatic compaction can swap it in'. ARM/START is non-waiting: the summary work is forked into the session scope (Effect.forkIn(scope), L545), `context` is loaded only when background summaries are on (L340, L440), and only the final response of a turn can arm the idle timer. PROMOTION can wait: usePrecomputed (L564-593) validates the held summary (discard when native compaction, history changed, or the tail since keepID is too long), then awaits the summary fiber (Fiber.await, L584) and records compaction.background.pending / compaction.background.wait_ms (L582-588) \u2014 a still-running summary therefore blocks the compaction that promotes it. A held background summary is 'everything before keepID', carries 'the longest tail since keepID that compaction still accepts beside this summary', and counts background summaries that failed since the last compaction. session/compaction-background.ts (blob 511d58d91809061d15504d519defa547c250cda4) is NOT the summary scheduler: it is background-job checkpoint metadata that collects this session's running background jobs into the compaction event's <background-work> block (MAX 20 items, MAX_COMMAND_CHARS 200)",
 					"ClineMM: no schedulable/held background-compaction-summary mechanism located in the declared perimeter (sdk/packages/core/src/extensions/context, sdk/packages/agents/src, apps/vscode/src/sdk at clinemm-current 20a7e051, exit 1). ClineMM's compaction surface is the prepare-turn seam plus a manual VS Code-path compaction; apps/vscode/src/sdk/sdk-compaction-coordinator.ts serializes compaction per task with a mutex and cancels when the target changed, which is concurrency control around compaction, not a background summary arm/promote cycle",
 					"Distinction: coordination/cancellation around an in-flight compaction is not the same contract as arming a background summary and holding it until due"
 				]
@@ -3428,14 +3428,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "sdk/packages/core/src/extensions/context, sdk/packages/agents/src and apps/vscode/src/sdk at clinemm-current 20a7e051 searched for a scheduled/held background compaction summary: git grep -nEi 'backgroundCompaction|background.compaction|summarizeInBackground|compactionBackground' over those roots exits 1 (no matches). The ClineMM compaction surface is the prepare-turn seam (extensions/context/compaction.ts) and manual compaction (apps/vscode/src/sdk/sdk-compaction.ts); sdk-compaction-coordinator.ts serializes compaction with a mutex and cancels on a changed target (a concurrency guard, different contract). Source-qualified absence in the declared perimeter."
+					"negativeSearchScope": "sdk/packages/core/src/extensions/context, sdk/packages/agents/src and apps/vscode/src/sdk at clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3 (ACT-CLINEMM-CHP-04-A re-established): git grep -nEi 'backgroundCompaction|background.compaction|summarizeInBackground|compactionBackground' over those roots exits 1 (no matches). The ClineMM compaction surface remains the prepare-turn seam (extensions/context/compaction.ts) and manual compaction (apps/vscode/src/sdk/sdk-compaction.ts); sdk-compaction-coordinator.ts serializes compaction with a mutex and cancels on a changed target (concurrency guard, different contract). Source-qualified absence in the declared perimeter."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -3517,28 +3517,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
 							"kind": "ACTIVATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-compaction.ts",
 							"objectType": "blob",
 							"objectId": "816d96449b338c00535dcace4c5f417efab28862",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/hep-compaction-shadow.ts",
 							"objectType": "blob",
 							"objectId": "76424291510c30315cde079d824a38118634aeae",
 							"kind": "STRUCTURAL"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
 							"objectType": "blob",
 							"objectId": "b647e1d5a60ba0f183f3b7e2904676e5132cb5e1",
@@ -3576,8 +3576,8 @@
 					"both refuse over-limit media rather than silently truncating it"
 				],
 				"differingDimensions": [
-					"OpenCode: session/media-limit.ts — KINDS image/pdf/video/audio, a per-session/per-resolved-model Bounds, and parseMediaCountLimit which extracts the media kind(s) and numeric cap from a provider media-limit error; tool/read-filesystem.ts MEDIA_MIMES {image/png, image/jpeg, image/gif, image/webp, application/pdf} with MAX_MEDIA_INGEST_BYTES 20MB (raising ReadTool.MediaIngestLimitError)",
-					"ClineMM: media enters as typed content blocks — executors/file-read.ts maps an image extension through IMAGE_MEDIA_TYPES to a media block; compaction-shared.ts renders media blocks as `[image:<mediaType>]` / `[Bot generated <modality>]: <mediaType>`",
+					"OpenCode: session/media-limit.ts \u2014 KINDS image/pdf/video/audio, a per-session/per-resolved-model Bounds, and parseMediaCountLimit which extracts the media kind(s) and numeric cap from a provider media-limit error; tool/read-filesystem.ts MEDIA_MIMES {image/png, image/jpeg, image/gif, image/webp, application/pdf} with MAX_MEDIA_INGEST_BYTES 20MB (raising ReadTool.MediaIngestLimitError)",
+					"ClineMM: media enters as typed content blocks \u2014 executors/file-read.ts maps an image extension through IMAGE_MEDIA_TYPES to a media block; compaction-shared.ts renders media blocks as `[image:<mediaType>]` / `[Bot generated <modality>]: <mediaType>`",
 					"UNRESOLVED: ClineMM's exact numeric media size/resolution/count bounds were not located in the pinned perimeter; the C4 provider/model compatibility row remains the canonical place for per-provider modality support and is not duplicated here"
 				]
 			},
@@ -3618,21 +3618,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
 							"objectType": "blob",
 							"objectId": "1808ae712f924babc740531c54006db6812d7577",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/context/compaction-shared.ts",
 							"objectType": "blob",
 							"objectId": "b27fbbe6e3a04be2f7e9b8dcd20c40068b7fcf5a",
@@ -3670,8 +3670,8 @@
 					"both bound the query result set and truncate the indexed text per record"
 				],
 				"differingDimensions": [
-					"OpenCode: packages/core/src/session/search-index.ts — a SQLite-maintained full-text index over session titles and message text, with triggers on the source tables reindexing changed rows from the session_search_source view so extraction rules live in one place; Version 1 with a layout of 'compact' or 'text' (older SQLite needs the text layout); MaxText 64KiB per column; MaxChunkBytes 1MiB and ChunkLimit 50 per build chunk; an index from a newer version is left alone",
-					"ClineMM: sdk/packages/core/src/session/search/session-history-search.ts — MAX_INDEXED_TEXT_LENGTH 128KiB, MAX_SESSIONS 100 000, MAX_SEARCH_CANDIDATES 2 000, an FTS query builder (ftsQuery), an indexed_sessions table with an index_version column and a title column added by an in-place ALTER when absent; the query limit is clamped to 50 by default and 200 at most",
+					"OpenCode: packages/core/src/session/search-index.ts \u2014 a SQLite-maintained full-text index over session titles and message text, with triggers on the source tables reindexing changed rows from the session_search_source view so extraction rules live in one place; Version 1 with a layout of 'compact' or 'text' (older SQLite needs the text layout); MaxText 64KiB per column; MaxChunkBytes 1MiB and ChunkLimit 50 per build chunk; an index from a newer version is left alone",
+					"ClineMM: sdk/packages/core/src/session/search/session-history-search.ts \u2014 MAX_INDEXED_TEXT_LENGTH 128KiB, MAX_SESSIONS 100 000, MAX_SEARCH_CANDIDATES 2 000, an FTS query builder (ftsQuery), an indexed_sessions table with an index_version column and a title column added by an in-place ALTER when absent; the query limit is clamped to 50 by default and 200 at most",
 					"No retrieval-quality claim is made: neither index was executed, and relevance was not measured"
 				]
 			},
@@ -3705,21 +3705,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/handlers/context.ts",
 							"objectType": "blob",
 							"objectId": "c8783d2b9fc47f0c2e1c4eeb225c3ec22b84e6b7",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/hub-server-transport.ts",
 							"objectType": "blob",
 							"objectId": "500d9a68e8453bd5709134308dc88db0f6f74836",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/search/session-history-search.ts",
 							"objectType": "blob",
 							"objectId": "a2096a8491b1d1c57623925aed6daf50cce8bc0f",
@@ -3800,21 +3800,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
 							"objectType": "blob",
 							"objectId": "1808ae712f924babc740531c54006db6812d7577",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/output-limits.ts",
 							"objectType": "blob",
 							"objectId": "2168661b005a963bd5862309a2fe7e005768f04a",
@@ -3893,14 +3893,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "sdk/packages/core/src/extensions/tools and sdk/packages/core/src/runtime/tools at clinemm-current 20a7e051, searched for a model-facing path-pattern enumeration tool: git grep -nEi '\\\"glob\\\"|glob_pattern|globPattern|list_files|find_files' over both roots exits 1 (no matches); a second pass git grep -nEi 'glob' over both roots also exits 1. The registered default tools at this pin are read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit (definitions.ts). Source-qualified absence in the declared perimeter, not an inference from a missing name, and not a claim that a shell command could not list files."
+					"negativeSearchScope": "sdk/packages/core/src/extensions/tools and sdk/packages/core/src/runtime/tools at clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3 (ACT-CLINEMM-CHP-04-A re-established), searched for a model-facing path-pattern enumeration tool: git grep -nEi '\"glob\"|glob_pattern|globPattern|list_files|find_files' over both roots returns no matches. The registered default tools at this pin remain read_files, search_codebase, run_commands, fetch_web_content, apply_patch, editor, skills, ask_question, submit_and_exit (definitions.ts). Source-qualified absence in the declared perimeter, not an inference from a missing name."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -3974,14 +3974,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/search.ts",
 							"objectType": "blob",
 							"objectId": "475b5f4b0cc2e84254d9092bde1b5c7a77ef2521",
@@ -4070,7 +4070,7 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
@@ -4081,7 +4081,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/editor.ts",
 							"objectType": "blob",
 							"objectId": "53f60ff57342f8458a85a824d3bdf603b0df50c1",
@@ -4092,21 +4092,21 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
 							"objectType": "blob",
 							"objectId": "98019985d29d07f2cbfb82bedbea30335149c391",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
 							"objectType": "blob",
 							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
 							"objectType": "blob",
 							"objectId": "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313",
@@ -4144,8 +4144,8 @@
 				],
 				"differingDimensions": [
 					"OpenCode: a dedicated `write` tool (tool/plugin/write.ts) whose failure message is `Unable to write <path>`; sibling mutation tools `edit` and `patch` are separate contracts",
-					"ClineMM: whole-file creation/replacement is expressed through the `editor` tool's create/insert operations (definitions.ts registers `editor`; executors/editor.ts implements create/insert/replace with an OPTIONAL expected_revision guard — an explicitly requested revision on an insert/create is refused with revision_unsupported_scope rather than silently dropped) plus `apply_patch` for patch-shaped changes; there is no separate `write` tool name",
-					"CLAIM BOUNDARY: no universal revision protection is claimed for ClineMM writes — expected_revision is optional and applies only to an ordinary replacement edit; this row does not make a race-safety or atomicity claim"
+					"ClineMM: whole-file creation/replacement is expressed through the `editor` tool's create/insert operations (definitions.ts registers `editor`; executors/editor.ts implements create/insert/replace with an OPTIONAL expected_revision guard \u2014 an explicitly requested revision on an insert/create is refused with revision_unsupported_scope rather than silently dropped) plus `apply_patch` for patch-shaped changes; there is no separate `write` tool name",
+					"CLAIM BOUNDARY: no universal revision protection is claimed for ClineMM writes \u2014 expected_revision is optional and applies only to an ordinary replacement edit; this row does not make a race-safety or atomicity claim"
 				]
 			},
 			"surfaces": [],
@@ -4178,21 +4178,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/editor.ts",
 							"objectType": "blob",
 							"objectId": "53f60ff57342f8458a85a824d3bdf603b0df50c1",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
 							"objectType": "blob",
 							"objectId": "98019985d29d07f2cbfb82bedbea30335149c391",
@@ -4272,21 +4272,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/apply-patch.ts",
 							"objectType": "blob",
 							"objectId": "feacaae4ec3bcfbdce90519b9c2413d202373fbc",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts",
 							"objectType": "blob",
 							"objectId": "e81ac4d7e096edeb8b796ac8be9aa9ac2cb80cf0",
@@ -4324,8 +4324,8 @@
 					"both route execution through a host approval/guard boundary; this row adds no new safety guarantee"
 				],
 				"differingDimensions": [
-					"OpenCode: `shell` tool (tool/plugin/shell.ts) with MAX_TIMEOUT_MS 10 minutes for the foreground wait — after that the command moves to the background and the model is notified — `background: true` for an explicit background start, and CODEMODE_MAX_TIMEOUT_MS 2 hours inside Code Mode; an explicit timeout stops the command; a persistent shell cannot be started inside an automation; user interruption before start is reported as `Command interrupted by the user before it started`",
-					"ClineMM: `run_commands` (definitions.ts; executors/bash.ts plus run-command-execution-controller.ts, tool-approval.ts in runtime/tools) — structured and string command inputs with an INPUT_ARG_CHAR_LIMIT-derived length bound in the schema; approval authority lives in the host tool-approval path",
+					"OpenCode: `shell` tool (tool/plugin/shell.ts) with MAX_TIMEOUT_MS 10 minutes for the foreground wait \u2014 after that the command moves to the background and the model is notified \u2014 `background: true` for an explicit background start, and CODEMODE_MAX_TIMEOUT_MS 2 hours inside Code Mode; an explicit timeout stops the command; a persistent shell cannot be started inside an automation; user interruption before start is reported as `Command interrupted by the user before it started`",
+					"ClineMM: `run_commands` (definitions.ts; executors/bash.ts plus run-command-execution-controller.ts, tool-approval.ts in runtime/tools) \u2014 structured and string command inputs with an INPUT_ARG_CHAR_LIMIT-derived length bound in the schema; approval authority lives in the host tool-approval path",
 					"This row links the existing authority rows and makes no new safety or sandbox guarantee"
 				]
 			},
@@ -4359,28 +4359,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/bash.ts",
 							"objectType": "blob",
 							"objectId": "03a531dd091f9cb1e8e59fdf54892157020171ea",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts",
 							"objectType": "blob",
 							"objectId": "7e0adee51f13db7187e82a9e2983719380c0f45e",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/tools/tool-approval.ts",
 							"objectType": "blob",
 							"objectId": "1867dd0126de7dddb297bc7cc86553451a458d56",
@@ -4418,7 +4418,7 @@
 					"both bound response size, timeout and redirects rather than returning an unbounded body"
 				],
 				"differingDimensions": [
-					"OpenCode: `webfetch` tool (tool/plugin/webfetch.ts) — MAX_TIMEOUT_SECONDS 120, MAX_REDIRECTS 10 (`Too many redirects (more than 10)`), MAX_RESPONSE_BYTES tied to MAX_MARKDOWN_BYTES, HTML converted through html-markdown.ts, failure surfaces as `Unable to fetch <url>`; tool/http-body.ts carries the shared body handling",
+					"OpenCode: `webfetch` tool (tool/plugin/webfetch.ts) \u2014 MAX_TIMEOUT_SECONDS 120, MAX_REDIRECTS 10 (`Too many redirects (more than 10)`), MAX_RESPONSE_BYTES tied to MAX_MARKDOWN_BYTES, HTML converted through html-markdown.ts, failure surfaces as `Unable to fetch <url>`; tool/http-body.ts carries the shared body handling",
 					"ClineMM: `fetch_web_content` (definitions.ts; executors/web-fetch.ts) is the host fetch implementation; the fetch is host-side in both cases rather than provider-native",
 					"STATIC SCOPE ONLY: no URL was fetched and no live availability or content claim is made"
 				]
@@ -4453,14 +4453,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/executors/web-fetch.ts",
 							"objectType": "blob",
 							"objectId": "f75e0b21c68d9884cd9ba59f9ce884a70b78f095",
@@ -4498,7 +4498,7 @@
 				],
 				"differingDimensions": [
 					"OpenCode: a first-class host `websearch` tool (tool/plugin/websearch.ts, registered in plugin/internal.ts) with its own provider adapter, HTTP-status classification (e.g. 429 mapped to `Web search rate limited (HTTP 429)`) and a ToolFailure fallback",
-					"ClineMM: web_search is a PROVIDER-NATIVE model-tool capability, not a host-registered search tool — sdk/packages/llms/src/providers/builtins.ts declares NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES = [{ name: \"web_search\" }] and attaches it to specific gateway provider specs; the tool name is then translated for presentation (apps/vscode/src/sdk/message-translator.ts: case \"web_search\" -> tool webSearch) and listed in a policy set (apps/vscode/src/sdk/sdk-tool-policies.ts). No host-registered websearch tool implementation was located in the declared perimeter",
+					"ClineMM: web_search is a PROVIDER-NATIVE model-tool capability, not a host-registered search tool \u2014 sdk/packages/llms/src/providers/builtins.ts declares NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES = [{ name: \"web_search\" }] and attaches it to specific gateway provider specs; the tool name is then translated for presentation (apps/vscode/src/sdk/message-translator.ts: case \"web_search\" -> tool webSearch) and listed in a policy set (apps/vscode/src/sdk/sdk-tool-policies.ts). No host-registered websearch tool implementation was located in the declared perimeter",
 					"UNRESOLVED: whether the ClineMM provider-native route exposes citation metadata to the model is not established by this pass; no live service or quality claim is made"
 				]
 			},
@@ -4532,21 +4532,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/builtins.ts",
 							"objectType": "blob",
 							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/message-translator.ts",
 							"objectType": "blob",
 							"objectId": "b8ae42f227a02143b470c528d07f1782a9ac6e2a",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
 							"objectType": "blob",
 							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
@@ -4618,14 +4618,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "sdk/packages and apps/vscode/src at clinemm-current 20a7e051 searched for a model-facing browser interaction tool: git grep -nEi 'browser_(tool|click|navigate)|computer_use|playwright|puppeteer' over those roots (tests excluded) returns only the developer debug harness (apps/vscode/src/dev/debug-harness README and server.ts, Playwright UI automation for testing the extension) and incidental 'browser' mentions in auth-service/cloud/controller plumbing. No plugin-browser or model-facing browser tool located. Source-qualified absence in the declared perimeter."
+					"negativeSearchScope": "sdk/packages and apps/vscode/src at clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3 (ACT-CLINEMM-CHP-04-A re-established), searched for a model-facing browser interaction tool: git grep -nEi 'browser_(tool|click|navigate)|computer_use|playwright|puppeteer' over those roots (tests excluded) returns only the developer debug harness (apps/vscode/src/dev/debug-harness README and server.ts, Playwright UI automation for testing the extension). No plugin-browser or model-facing browser tool located. Source-qualified absence in the declared perimeter."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -4657,7 +4657,7 @@
 				],
 				"differingDimensions": [
 					"OpenCode: `question` tool (tool/plugin/question.ts) with schema'd structured input, a permission assertion whose failure surfaces as `Permission denied: question`, and a ToolFailure carrying a state message; the question plugin is registered in plugin/internal.ts",
-					"ClineMM: `ask_question` and a separate `submit_and_exit` tool are both defined in definitions.ts (AskQuestionInputSchema, SubmitInputSchema in schemas.ts) — the structured question and the explicit turn-ending submission are two distinct model-facing tools",
+					"ClineMM: `ask_question` and a separate `submit_and_exit` tool are both defined in definitions.ts (AskQuestionInputSchema, SubmitInputSchema in schemas.ts) \u2014 the structured question and the explicit turn-ending submission are two distinct model-facing tools",
 					"UNRESOLVED: exact cancellation/timeout and response-correlation semantics on both sides were not traced to a resumed consumer in this pass"
 				]
 			},
@@ -4691,21 +4691,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/schemas.ts",
 							"objectType": "blob",
 							"objectId": "6b6f4270eb185cd5e1bcc07cce457734c8691d99",
@@ -4791,14 +4791,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/tools/definitions.ts",
 							"objectType": "blob",
 							"objectId": "12317d03606cc4b1afdf9886462d8b04d95663e3",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "sdk/packages at clinemm-current 20a7e051 searched for a Code Mode / composable typed tool interface: git grep -nEi 'codemode|code_mode|CodeMode' over sdk/packages exits 1 (no matches); the only hits for a similar substring anywhere in the product tree are unrelated (normalizeVscodeMode in apps/vscode/src/shared/act-only-mode.ts and its callers, and a codec encode helper in task-work-ledger). The model-facing tools at this pin are called directly (definitions.ts). Source-qualified absence in the declared perimeter."
+					"negativeSearchScope": "sdk/packages at clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3 (ACT-CLINEMM-CHP-04-A re-established), searched for a Code Mode / composable typed tool interface: git grep -nEi 'codemode|code_mode|CodeMode' over sdk/packages returns only unrelated substring matches (buildClaudeCodeModels / toClaudeCodeModel in sdk/packages/llms/src/providers/builtins.ts). The model-facing tools at this pin are called directly (definitions.ts). Source-qualified absence in the declared perimeter."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -4829,7 +4829,7 @@
 				],
 				"differingDimensions": [
 					"OpenCode: Formatter.Service (packages/core/src/formatter.ts) drives a registered set; config/plugin/formatter.ts resolves config `formatter` entries and installs builtin formatters (formatter/builtins.ts); per-file selection is `formatter.extensions.includes(extension)`; the command replaces `$FILE` with the file path; the formatter runs as the server's own child process; a non-zero exit is logged (`formatter exited unsuccessfully`) and failures do not fail the mutation; enablement is cached per formatter",
-					"ClineMM: no harness-invoked post-write formatter registry/service was located in the declared perimeter (sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051, exit 1). Adjacent but DIFFERENT: the VS Code editor's own auto-formatting is reported into the tool response (apps/vscode/src/core/prompts/responses.ts passes autoFormattingEdits and tells the model to treat the final content as authoritative) — host-editor formatting, not a harness-owned configured formatter registry",
+					"ClineMM: no harness-invoked post-write formatter registry/service was located in the declared perimeter (sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051, exit 1). Adjacent but DIFFERENT: the VS Code editor's own auto-formatting is reported into the tool response (apps/vscode/src/core/prompts/responses.ts passes autoFormattingEdits and tells the model to treat the final content as authoritative) \u2014 host-editor formatting, not a harness-owned configured formatter registry",
 					"Presence of a formatter as a development dependency is not auto-format functionality and is deliberately not counted"
 				]
 			},
@@ -4870,14 +4870,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/prompts/responses.ts",
 							"objectType": "blob",
 							"objectId": "fe0857ca8115167531bd759c53c3d09090ac8ac8",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "sdk/packages/core/src/extensions/tools at clinemm-current 20a7e051 searched for a harness-owned configured/builtin post-write formatter: git grep -nEi 'spawn.*prettier|runFormatter|formatFile|postWriteFormat|autoFormat' over that root exits 1. git grep -l -i 'formatter|prettier|biome' over sdk/packages/core/src and apps/vscode/src/sdk returns only test files plus SdkController.ts, whose formatter occurrences are prompt-text formatting helpers (formatTerminalWakePrompt), not a file formatter. The only auto-formatting surface is the host editor's auto-format reported into the tool response (responses.ts autoFormattingEdits), a different mechanism. Development-tooling formatters are excluded by construction."
+					"negativeSearchScope": "sdk/packages/core/src/extensions/tools at clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3 (ACT-CLINEMM-CHP-04-A re-established), searched for a harness-owned configured/builtin post-write formatter: git grep -nEi 'spawn.*prettier|runFormatter|formatFile|postWriteFormat|autoFormat' over that root returns no matches. git grep -l -i 'formatter|prettier|biome' over sdk/packages/core/src and apps/vscode/src/sdk returns only test files plus SdkController.ts, whose formatter occurrences are prompt-text formatting helpers (formatTerminalWakePrompt), not a file formatter. The only auto-formatting surface is the host editor's auto-format reported into the tool response (responses.ts autoFormattingEdits), a different mechanism. Development-tooling formatters excluded by construction."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -4954,28 +4954,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/controller/worktree/createWorktree.ts",
 							"objectType": "blob",
 							"objectId": "f4be9116495c3908db61a10f4918bf6901beed54",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/controller/worktree/deleteWorktree.ts",
 							"objectType": "blob",
 							"objectId": "5679926b78c9c964bf6253f96d96965947af9c7e",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/controller/worktree/listWorktrees.ts",
 							"objectType": "blob",
 							"objectId": "132c9b139b22ced5d0c26acda4b72bdc9605ee98",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/utils/git-worktree.ts",
 							"objectType": "blob",
 							"objectId": "248a2251dc203df6061747197e25579594745823",
@@ -5059,21 +5059,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/checkpoint-restore.ts",
 							"objectType": "blob",
 							"objectId": "574acd5c1025316a1fb6134f3f1089e4b2d99923",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/session-versioning-service.ts",
 							"objectType": "blob",
 							"objectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/runtime/interactive/session-runtime.ts",
 							"objectType": "blob",
 							"objectId": "a282249a177f4a1a9742b36e1d7260848398ea71",
@@ -5152,21 +5152,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/checkpoint-diff.ts",
 							"objectType": "blob",
 							"objectId": "9c2d77ab6b61272fb010cb54985a40483435126b",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-checkpoints.ts",
 							"objectType": "blob",
 							"objectId": "e5dd9b6d05390e9acda814d31eea74c60d13c67d",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -5258,35 +5258,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/services/persistence-service.ts",
 							"objectType": "blob",
 							"objectId": "a94f33a45530a2c1737429f894f61966db99e6e2",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/services/session-service.ts",
 							"objectType": "blob",
 							"objectId": "d82b58e028d50fed03e27516038cf36f7087d8b5",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/storage/sqlite-session-store.ts",
 							"objectType": "blob",
 							"objectId": "3cc7496a6f49ec5a6622ca76d13b5e3bd84a1ef2",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/stores/conversation-store.ts",
 							"objectType": "blob",
 							"objectId": "7e38ece7fd8afe09dd504fb9117cb45c3b0e72da",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/services/file-session-service.ts",
 							"objectType": "blob",
 							"objectId": "6928965f1afcf3d694b9196066e8cf84935dd62e",
@@ -5377,21 +5377,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
 							"objectType": "blob",
 							"objectId": "1357fc1bd21a148a94e7839ab2f6182f6c97ff26",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
 							"objectType": "blob",
 							"objectId": "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
 							"objectType": "blob",
 							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
@@ -5478,21 +5478,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
 							"objectType": "blob",
 							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
 							"objectType": "blob",
 							"objectId": "6e384ec40c0687aa219bbcf72500bddc24b0e51f",
@@ -5583,28 +5583,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
 							"objectType": "blob",
 							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/agents/src/agent-runtime.ts",
 							"objectType": "blob",
 							"objectId": "634872152c588a79d0102ec1bce587827b069327",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -5699,28 +5699,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/command-job-manager.ts",
 							"objectType": "blob",
 							"objectId": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
 							"objectType": "blob",
 							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -5811,21 +5811,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
 							"objectType": "blob",
 							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -5919,42 +5919,42 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/session-versioning-service.ts",
 							"objectType": "blob",
 							"objectId": "15f8a9da4d7ae4a69622eaa92032001d09737b4f",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/checkpoint-restore.ts",
 							"objectType": "blob",
 							"objectId": "574acd5c1025316a1fb6134f3f1089e4b2d99923",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/fork-metadata.ts",
 							"objectType": "blob",
 							"objectId": "f72c0145e15b68a2fe201c3db1da378eeed74116",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/session/search/session-history-search.ts",
 							"objectType": "blob",
 							"objectId": "a2096a8491b1d1c57623925aed6daf50cce8bc0f",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/handlers/session-handlers.ts",
 							"objectType": "blob",
 							"objectId": "2a59f99199977c8c51bf9780b2576289b772f41e",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/runtime/interactive/session-runtime.ts",
 							"objectType": "blob",
 							"objectId": "a282249a177f4a1a9742b36e1d7260848398ea71",
@@ -6031,21 +6031,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/schedule.ts",
 							"objectType": "blob",
 							"objectId": "643fb7b533ebafae00ab1a178531a24f5c667287",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/schedule/handlers.ts",
 							"objectType": "blob",
 							"objectId": "b500d02748ed5d47131057ccfa38161ce583e004",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/main.ts",
 							"objectType": "blob",
 							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
@@ -6123,28 +6123,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/remote/remote-environments.ts",
 							"objectType": "blob",
 							"objectId": "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/remote/remote-environments.ts",
 							"objectType": "blob",
 							"objectId": "a632a03c10b07a314a2f5ed4bebe73708fd1b2a4",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/hub-server-transport.ts",
 							"objectType": "blob",
 							"objectId": "500d9a68e8453bd5709134308dc88db0f6f74836",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/hub/server/hub-websocket-server.ts",
 							"objectType": "blob",
 							"objectId": "c71a5ddfc433bd09567f6c38d78b22e21b52c452",
@@ -6259,7 +6259,7 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
 							"objectType": "blob",
 							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
@@ -6270,7 +6270,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
 							"objectType": "blob",
 							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
@@ -6281,7 +6281,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
 							"objectType": "blob",
 							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
@@ -6292,7 +6292,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/command-policy/command-policy.ts",
 							"objectType": "blob",
 							"objectId": "082a249a41e600b1838ae5f2ecb38032e733e53f",
@@ -6303,7 +6303,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/shared/AutoApprovalSettings.ts",
 							"objectType": "blob",
 							"objectId": "9a8a2b7517ac04ad8316b1e5d178467162819f48",
@@ -6394,21 +6394,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/remote-config/integration.ts",
 							"objectType": "blob",
 							"objectId": "18ac31ded8c3978a70db4a42810eb0a8b5cd7353",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/utils/enterprise.ts",
 							"objectType": "blob",
 							"objectId": "7baf666e4773a24cb4e2003b5a2f0f3d98f88b21",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/storage/remote-config/sdk-refresh.ts",
 							"objectType": "blob",
 							"objectId": "b9a02a7e349300c5d68c36212428bb8c3b0afb14",
@@ -6492,21 +6492,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/context/summary-acceptance.ts",
 							"objectType": "blob",
 							"objectId": "aae908ed527106b6ae7913c65d9d89778ca635b5",
 							"kind": "NEGATIVE_SEARCH"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/routing/provider-options.ts",
 							"objectType": "blob",
 							"objectId": "c349f9d57b85869246ff4c226a2e7f439f95c240",
 							"kind": "NEGATIVE_SEARCH"
 						}
 					],
-					"negativeSearchScope": "clinemm-current 20a7e051 bounded search for a source-defined provider availability/operation-authorisation policy. Commands: git grep -nIiE 'provider\\.use|disabled_providers|enabled_providers|providerPolicy|provider policy|blockedProvider|denyProvider|disableProvider' 20a7e051 -- apps/vscode/src apps/cli/src apps/cline-hub/src apps/examples/desktop-app sdk/packages/llms/src sdk/packages/core/src -> exit 0, 2 hits, reviewed and excluded: sdk/packages/core/src/extensions/context/summary-acceptance.ts:93 ('No new provider policy registry is introduced' - design comment) and sdk/packages/llms/src/providers/routing/provider-options.ts:65 ('Provider metadata records stable provider policy, such as prompt caching' - metadata comment); git grep -nIiE 'provider\\.use|disabled_providers|enabled_providers|providerPolicy|blockedProvider|denyProvider|disableProvider|providerRestriction|allowedProviders' 20a7e051 -- apps sdk packages services -> exit 1 (zero matches). Excluded as non-authority: credential requirement (provider-auth-registry.ts) and model-catalog filters. Absence is scoped to provider operation authority, not to provider selection."
+					"negativeSearchScope": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2767b0f3 bounded search (ACT-CLINEMM-CHP-04-A re-established) for a source-defined provider availability/operation-authorisation policy. Commands: git grep -nIiE 'provider\\.use|disabled_providers|enabled_providers|providerPolicy|provider policy|blockedProvider|denyProvider|disableProvider|providerRestriction|allowedProviders' 2767b0f3 -- apps sdk packages services -> no matches. Absence is scoped to provider operation authority, not to provider selection; the ClineMM provider surface remains a provider registry/catalog and configuration surface."
 				}
 			},
 			"comparison": "OPENCODE_ONLY",
@@ -6594,7 +6594,7 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
 							"objectType": "blob",
 							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
@@ -6605,35 +6605,35 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
 							"objectType": "blob",
 							"objectId": "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/code-intelligence-tool.ts",
 							"objectType": "blob",
 							"objectId": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/shared/AutoApprovalSettings.ts",
 							"objectType": "blob",
 							"objectId": "9a8a2b7517ac04ad8316b1e5d178467162819f48",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/vscode-runtime-builder.ts",
 							"objectType": "blob",
 							"objectId": "43381b55bc2a82b6bef277e17577d3ef50de0c21",
@@ -6714,28 +6714,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/settings/settings-service.ts",
 							"objectType": "blob",
 							"objectId": "4fe2fffbeddf2d403807d0805638b49ef98ba4d8",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/settings/index.ts",
 							"objectType": "blob",
 							"objectId": "faf8f69858b92e52d5949262388c7c7be0ba6277",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/cline-core/runtime-services.ts",
 							"objectType": "blob",
 							"objectId": "13e9211fe391f90289ecf799b88fbf85c4d2badb",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/core/controller/file/refreshSkills.ts",
 							"objectType": "blob",
 							"objectId": "4efc8c66e7ca4d624b8dc9165853004b3542672b",
@@ -6823,28 +6823,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/auth/provider-auth-registry.ts",
 							"objectType": "blob",
 							"objectId": "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/auth-service.ts",
 							"objectType": "blob",
 							"objectId": "6861c65c6528ddff7de5b79b1e37a190de6d26ce",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/utils/enterprise.ts",
 							"objectType": "blob",
 							"objectId": "7baf666e4773a24cb4e2003b5a2f0f3d98f88b21",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
@@ -6931,28 +6931,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/shared/services/Logger.ts",
 							"objectType": "blob",
 							"objectId": "cbed5019ca2d774a0d745e6e49ca09d9fd599895",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/automatic-incident-export.ts",
 							"objectType": "blob",
 							"objectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/incident-evidence-inventory.ts",
 							"objectType": "blob",
 							"objectId": "c8ff40759d680db89eae8f0896141e839256d8df",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
@@ -7032,28 +7032,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/model-behavior-trace-runtime.ts",
 							"objectType": "blob",
 							"objectId": "5f9c684fe87b233b5030dee4fd4cf9471164aff7",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/package.json",
 							"objectType": "blob",
 							"objectId": "7d5af2685a6e6d82740f974d6992a228d531b517",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
 							"objectType": "blob",
-							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
@@ -7146,21 +7146,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/themes.ts",
 							"objectType": "blob",
 							"objectId": "3b20c981db989be1dd945e94cf0bb3001020b899",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/palette.ts",
 							"objectType": "blob",
 							"objectId": "daa2f66c63fdc31a3a2dafd2a7e49f275d573119",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/webview-ui/src/theme.css",
 							"objectType": "blob",
 							"objectId": "b1a5610fd425108cf073ec0666a42d996185428c",
@@ -7240,7 +7240,7 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/lib/desktop-notifications.ts",
 							"objectType": "blob",
 							"objectId": "e219428a3004c8c62e9d532b31871afa286c3bfb",
@@ -7251,7 +7251,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/src-tauri/src/main.rs",
 							"objectType": "blob",
 							"objectId": "bc6380efda951e16238fe549413aacf2c297217e",
@@ -7262,7 +7262,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/app/page.tsx",
 							"objectType": "blob",
 							"objectId": "ff522cd6246bd4fedace62cf2c3976fd8f97ceec",
@@ -7360,21 +7360,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/transcription.ts",
 							"objectType": "blob",
 							"objectId": "871da8c5a35ff628c9fc5cc9cf521b5e28d78a3b",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/index.ts",
 							"objectType": "blob",
 							"objectId": "c4048d0936e49b34d15fe47a769638ecc1258d81",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx",
 							"objectType": "blob",
 							"objectId": "45c6c83f379b20135c9f4728360c622bb7748c40",
@@ -7385,7 +7385,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/components/views/settings/voice-input-view.tsx",
 							"objectType": "blob",
 							"objectId": "212c54a892884cc958c39fd724579698b9025c7e",
@@ -7396,7 +7396,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/app/page.tsx",
 							"objectType": "blob",
 							"objectId": "ff522cd6246bd4fedace62cf2c3976fd8f97ceec",
@@ -7493,35 +7493,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx",
 							"objectType": "blob",
 							"objectId": "5f8f28abbafebaccc891096e969aa847b01256b4",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
 							"objectType": "blob",
 							"objectId": "069b52b02a2f508a36ef55783441ac69e00e3bdb",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts",
 							"objectType": "blob",
 							"objectId": "be776f8989e4c28c7c713ae66f0329ee0ec67cd5",
@@ -7614,35 +7614,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/vscode-terminal-execution-mode.ts",
 							"objectType": "blob",
 							"objectId": "9c7cb4c49fbac419ba1ab51983d31493551b085b",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts",
 							"objectType": "blob",
 							"objectId": "e6b4a2b56fbb34ecdd2df2db538f73674397e9e4",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts",
 							"objectType": "blob",
 							"objectId": "eda39fdeb64f4682c7fd9aff20ed566b748f05d4",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts",
 							"objectType": "blob",
 							"objectId": "dd008c3392a22304a5c2dca4421de871fcd8adf4",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/package.json",
 							"objectType": "blob",
 							"objectId": "7d5af2685a6e6d82740f974d6992a228d531b517",
@@ -7735,28 +7735,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/components/queued-prompts.tsx",
 							"objectType": "blob",
 							"objectId": "73080f1d99ed852447d98c9e199455ce66511d97",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/tui/hooks/use-queued-prompts.ts",
 							"objectType": "blob",
 							"objectId": "3d3fc67df79d21d792841ea5dd73b12f413d8e4f",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/webview-ui/src/components/chat/ChatView.tsx",
 							"objectType": "blob",
 							"objectId": "069b52b02a2f508a36ef55783441ac69e00e3bdb",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -7836,7 +7836,7 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/app/page.tsx",
 							"objectType": "blob",
 							"objectId": "ff522cd6246bd4fedace62cf2c3976fd8f97ceec",
@@ -7847,7 +7847,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/components/views/chat/workspace-selector.tsx",
 							"objectType": "blob",
 							"objectId": "fd6118ee1d0d2176e5fbdaf86a9e69b15a2c7118",
@@ -7858,7 +7858,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/sidecar/workspace-picker.ts",
 							"objectType": "blob",
 							"objectId": "fa18a081a455c58930e30a72f73a4dbefbcb4d29",
@@ -7869,7 +7869,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/components/views/chat/welcome-chat.tsx",
 							"objectType": "blob",
 							"objectId": "fa46887437ec8999c9f4794f95b0e600f4b67c93",
@@ -7880,7 +7880,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx",
 							"objectType": "blob",
 							"objectId": "45c6c83f379b20135c9f4728360c622bb7748c40",
@@ -7977,14 +7977,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/commands/update.ts",
 							"objectType": "blob",
 							"objectId": "35aef9da8153fe98ec4a1a63095a9a687331179d",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/cli/src/main.ts",
 							"objectType": "blob",
 							"objectId": "c69719d29dcc9897663fcf7fc52039b41954a9dc",
@@ -8046,28 +8046,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/completion-authority/src/Authority.elm",
 							"objectType": "blob",
 							"objectId": "9f5d5229c265985470d72b7df2427e8989880802",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/completion-authority/src/Domain.elm",
 							"objectType": "blob",
 							"objectId": "b907a49a721b2637e996ac8e826bd4b9d7354048",
 							"kind": "STRUCTURAL"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts",
 							"objectType": "blob",
 							"objectId": "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
@@ -8078,7 +8078,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-diagnostic-profile.ts",
 							"objectType": "blob",
 							"objectId": "93cefb112cc3ee6418599739b54f48b07342bf52",
@@ -8089,7 +8089,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "ccd43a58a91c100965b1d2a459538d316f52cc0e",
@@ -8100,7 +8100,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts",
 							"objectType": "blob",
 							"objectId": "7baaa2ff0965e7a66779b7ba81e581ce1933bd4e",
@@ -8140,7 +8140,7 @@
 				],
 				"differingDimensions": [
 					"ClineMM: an Elm task-work-ledger (Transition/Codec) plus host modules (activation-policy, before-tool-admission, before-model-composition, committed-subject-qualification) treat obligations as completion-affecting and qualification-bearing",
-					"ClineMM default boundary (CHP-02-C2 W3 review): TWL enablement is NOT default-on for every task. activation-policy.ts resolves it per session and per model identity — explicit env override (CLINEMM_TASK_WORK_LEDGER) > model-profile preference > built-in model configuration default (exact identity: MODEL_EXECUTION_DEFAULTS grants taskWorkLedger only to MiniMax-M3.1-Flash across the four minimax routings) > disabled fallback; the dogfood feature task-work-ledger-enablement is EXPLICIT_OPT_IN with dogfoodDefault false and needs the separate DECA-01 twl-dogfood-engineering-carrier composition",
+					"ClineMM default boundary (CHP-02-C2 W3 review): TWL enablement is NOT default-on for every task. activation-policy.ts resolves it per session and per model identity \u2014 explicit env override (CLINEMM_TASK_WORK_LEDGER) > model-profile preference > built-in model configuration default (exact identity: MODEL_EXECUTION_DEFAULTS grants taskWorkLedger only to MiniMax-M3.1-Flash across the four minimax routings) > disabled fallback; the dogfood feature task-work-ledger-enablement is EXPLICIT_OPT_IN with dogfoodDefault false and needs the separate DECA-01 twl-dogfood-engineering-carrier composition",
 					"OpenCode: SessionInbox (durable drizzle-backed inbox queue) and Job/recovery outstanding items persist pending inputs and background jobs for delivery and restart, not host-qualified completion obligations"
 				]
 			},
@@ -8196,35 +8196,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/task-work-ledger/src/Transition.elm",
 							"objectType": "blob",
-							"objectId": "6d5e79fbc0838c557170ab5075cc6483a8e49426",
+							"objectId": "ef3413a12294e2dae5954bb0af8f7e7df8e81196",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/task-work-ledger/src/Codec.elm",
 							"objectType": "blob",
-							"objectId": "f369357dd1bb1126004c4fe8b49b1f61a46f6f29",
+							"objectId": "1110f312756f8b6dab73e9ffac53ec5aa575424c",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
 							"objectType": "blob",
-							"objectId": "d08a3a63057ae461b70e9a440ae1899d5f923021",
+							"objectId": "9458eee2ce22d8fc74d62da15d3b23b2e1853f80",
 							"kind": "ACTIVATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts",
 							"objectType": "blob",
 							"objectId": "af8ed036cfafcd5c75d2fb08821890ed4edd0e57",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts",
 							"objectType": "blob",
 							"objectId": "a33778c9a7e9b5302d327b2fdc85ceeb53107c90",
@@ -8259,7 +8259,7 @@
 				"failureAuthority": "the verification gate; a Dafny file or a proof of abstract state alone never establishes runtime enforcement",
 				"differingDimensions": [
 					"ClineMM: Dafny models (for example tools/formal-verification/verification/aa01.auto-approval-authority.dfy) plus an executable correspondence/mutant packaging gate (aa01c3c4.correspondence.ts, gate/vtk-qualify.ts, gate/kernels.ts) bind a model to a selected production route; the gate withholds qualification unless the obligation is satisfied",
-					"ClineMM scope boundary (CHP-02-C2 W3): this is a Factory qualification gate reachable through its own entrypoint under the gate's preconditions — not a product-runtime default behaviour; a Dafny file or model-level proof never establishes runtime enforcement",
+					"ClineMM scope boundary (CHP-02-C2 W3): this is a Factory qualification gate reachable through its own entrypoint under the gate's preconditions \u2014 not a product-runtime default behaviour; a Dafny file or model-level proof never establishes runtime enforcement",
 					"OpenCode: no formal model and no correspondence gate were found in the declared perimeter"
 				]
 			},
@@ -8286,28 +8286,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/gate/vtk-qualify.ts",
 							"objectType": "blob",
-							"objectId": "8972a657af7d9803f05609de1032cc15f1b529ba",
+							"objectId": "b5eb7459dbf678e615db7e891c3cce151d09b0de",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/gate/kernels.ts",
 							"objectType": "blob",
-							"objectId": "d63d92957af258aa739148efcdeaa759caec25d9",
+							"objectId": "8b10d759b4be3ad012e72aca2a65728c4451e337",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
 							"objectType": "blob",
 							"objectId": "4c2561382c907965db4025454133c8b325ba52a6",
 							"kind": "FORMAL_MODEL"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/verification/aa01c3c4.correspondence.ts",
 							"objectType": "blob",
 							"objectId": "005a44e393c95c11c1ddd63788f567584e6b142d",
@@ -8399,28 +8399,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/approval-request-identity.ts",
 							"objectType": "blob",
 							"objectId": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/tool-approval-denial.ts",
 							"objectType": "blob",
 							"objectId": "6ce950ae601817a5a02e7c5798f97249e51bd220",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/session-auto-approval.ts",
 							"objectType": "blob",
 							"objectId": "2251c3ca4c4a2bb563cc4edab509b738a8a76f1f",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
 							"objectType": "blob",
 							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
@@ -8516,21 +8516,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
 							"objectType": "blob",
 							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/background-notify-authority/src/Policy.elm",
 							"objectType": "blob",
 							"objectId": "c0f50d0a1deb5e1396581f57a570b9709a7db9a7",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
@@ -8541,7 +8541,7 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -8606,28 +8606,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/background-notify-authority-elm.ts",
 							"objectType": "blob",
-							"objectId": "6df6e35ff0844fd252744200d3b9229bcde8e93f",
+							"objectId": "3fe977bf56c9aaced6f9271fa17436c1252ef3e7",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6a1e69468b9d83a92f977b79cfdff4038964fc1b",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
 							"objectType": "blob",
 							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
 							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/SdkController.ts",
 							"objectType": "blob",
 							"objectId": "2ad389887040fdec5b498224e36b6a36d686bbbf",
@@ -8712,28 +8712,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/completion-continuation-control/src/Policy.elm",
 							"objectType": "blob",
 							"objectId": "73023ae90a4a3b8700c7788c57e40126803d89af",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/completion-authority/src/Authority.elm",
 							"objectType": "blob",
 							"objectId": "9f5d5229c265985470d72b7df2427e8989880802",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/completion-continuation-control-elm.ts",
 							"objectType": "blob",
-							"objectId": "ca45fcd29216f75100369449fba2e448f099b3d0",
+							"objectId": "bb30205216f892a50b7c3ed75db9aecb434a61c5",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
@@ -8744,14 +8744,14 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "ccd43a58a91c100965b1d2a459538d316f52cc0e",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/continuation-cardinality-authority.ts",
 							"objectType": "blob",
 							"objectId": "5d5e8c5698b15fb9352768884ca76739b49f4027",
@@ -8821,24 +8821,24 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/sandbox-policy.ts",
 							"objectType": "blob",
 							"objectId": "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/command-job-manager.ts",
 							"objectType": "blob",
 							"objectId": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
 							"objectType": "blob",
-							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
 							"kind": "CONFIG_DEFAULT"
 						}
 					],
@@ -8898,31 +8898,31 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/provider-request-capture-export.ts",
 							"objectType": "blob",
 							"objectId": "cff2a6cdd2353dad650ea32ef18191ec80ffe6c2",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/provider-request-capture.ts",
 							"objectType": "blob",
 							"objectId": "26972822f7fb5e2ce780ae870c85f4e141e8bd13",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/incident-evidence-inventory.ts",
 							"objectType": "blob",
 							"objectId": "c8ff40759d680db89eae8f0896141e839256d8df",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
 							"objectType": "blob",
-							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
 							"kind": "CONFIG_DEFAULT"
 						}
 					],
@@ -8999,28 +8999,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/automatic-incident-export.ts",
 							"objectType": "blob",
 							"objectId": "888af1a71a7d5e8c794b52dccfbf94fbe575335c",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/automatic-incident-export-runtime.ts",
 							"objectType": "blob",
 							"objectId": "da37bc1c115cf1be98a4892af47cc60ba8721ec1",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/incident-evidence-inventory.ts",
 							"objectType": "blob",
 							"objectId": "c8ff40759d680db89eae8f0896141e839256d8df",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/extension.ts",
 							"objectType": "blob",
 							"objectId": "6c64d429c6ae39f5ee75889350d4cf54dd83f4e6",
@@ -9093,38 +9093,38 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/status/freshness-status.ts",
 							"objectType": "blob",
-							"objectId": "dad363eee70a03e8db7588a456166b3c1f5cd185",
+							"objectId": "bfafc312fb68fc9741558a3bbfe96b4e07ccc56b",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/status/selective-requalify.ts",
 							"objectType": "blob",
-							"objectId": "a178672ce51c325c4dbc0b0fda7bd32d0ae60998",
+							"objectId": "7fe8e9039629ef521ad63815cea11ab7767d96b7",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/status/registrations.ts",
 							"objectType": "blob",
-							"objectId": "9ae99cf53520ee357ebe3b48d0614b86e878f6f4",
+							"objectId": "e89c545cdfcf2b81558b22e4eb3e1fab670c2040",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/status/ci-qualification.ts",
 							"objectType": "blob",
-							"objectId": "c323c6ecd9fa4350e36a13af90b34d516a2cdef5",
+							"objectId": "33303afb852eab36cdf6e61e1fb42858471cd533",
 							"kind": "ENTRYPOINT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/status/accepted-receipts.index.json",
 							"objectType": "blob",
-							"objectId": "dd433b78e593c72c6018ecd86a7ac15a3553995a",
+							"objectId": "f6e31295c925f165b86fcc9df2f55e4076b7e7e4",
 							"kind": "STATE_PERSISTENCE"
 						}
 					],
@@ -9194,14 +9194,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "factory/scripts/sdk-artifact-freshness.ts",
 							"objectType": "blob",
 							"objectId": "40c2b5f06e7458433808fc3ce0e381e723078f83",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "factory/scripts/run-sdk-qualified-witness.ts",
 							"objectType": "blob",
 							"objectId": "a9807a795dbeeab4695a04bb63e5d09540078740",
@@ -9238,7 +9238,7 @@
 					"ClineMM ships a DEFAULT-OFF observational compaction-policy shadow that never decides; no equivalent observational shadow of compaction policy was located on the OpenCode side"
 				],
 				"differingDimensions": [
-					"ClineMM: apps/vscode/src/sdk/hep-compaction-shadow.ts (ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01) — 'observes the decision seam and NEVER decides anything'; DEFAULT OFF: the runtime is only constructed when the operator armed it, via HEP_COMPACTION_SHADOW_ENV_VAR = CLINEMM_EXPERIMENTAL_HEP_SHADOW which must be exactly '1' (resolveHepCompactionShadowMode); bounded concurrency and queue capacity (DEFAULT_HEP_COMPACTION_SHADOW_LIMITS); a disposition vocabulary and an observation identity bound to a receipt and never re-read at publication time; the feature is registered in the dogfood registry (dogfood-feature-profile.ts id 'hep-compaction-shadow', dogfood-feature-activation.ts HEP_COMPACTION_SHADOW_FEATURE_ID) and is DEFAULT-OFF there",
+					"ClineMM: apps/vscode/src/sdk/hep-compaction-shadow.ts (ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01) \u2014 'observes the decision seam and NEVER decides anything'; DEFAULT OFF: the runtime is only constructed when the operator armed it, via HEP_COMPACTION_SHADOW_ENV_VAR = CLINEMM_EXPERIMENTAL_HEP_SHADOW which must be exactly '1' (resolveHepCompactionShadowMode); bounded concurrency and queue capacity (DEFAULT_HEP_COMPACTION_SHADOW_LIMITS); a disposition vocabulary and an observation identity bound to a receipt and never re-read at publication time; the feature is registered in the dogfood registry (dogfood-feature-profile.ts id 'hep-compaction-shadow', dogfood-feature-activation.ts HEP_COMPACTION_SHADOW_FEATURE_ID) and is DEFAULT-OFF there",
 					"OpenCode: no observational compaction-policy shadow / observe-only enforcement boundary located in the declared perimeter (packages/core/src/session/compaction.ts and compaction-background.ts at v2.6.6, exit 1)",
 					"CLAIM BOUNDARY (carried from C2): this is observational/shadow versus enforcement separation. The availability of REQUIRED FACTS at a downstream consumer is UNKNOWN and is not promoted by the existence of a formal model; no enforcement claim is made"
 				]
@@ -9266,21 +9266,21 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/hep-compaction-shadow.ts",
 							"objectType": "blob",
 							"objectId": "76424291510c30315cde079d824a38118634aeae",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
 							"objectType": "blob",
-							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-activation.ts",
 							"objectType": "blob",
 							"objectId": "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
@@ -9314,10 +9314,10 @@
 				"observableResult": "a bounded, deadline-limited list of semantic locations; a denied/unavailable provider lane is a distinct status, not an empty result",
 				"failureAuthority": "the host language provider, the containment/permission lane and the tool deadline; the tool never fabricates a location",
 				"commonDimensions": [
-					"ClineMM exposes an editor-backed (host VS Code language-provider command) semantic definition/reference navigation tool — hover is a deliberately refused operation and no dedicated LSP client/daemon is claimed; no semantic-navigation/LSP tool was located on the OpenCode side in the declared perimeter"
+					"ClineMM exposes an editor-backed (host VS Code language-provider command) semantic definition/reference navigation tool \u2014 hover is a deliberately refused operation and no dedicated LSP client/daemon is claimed; no semantic-navigation/LSP tool was located on the OpenCode side in the declared perimeter"
 				],
 				"differingDimensions": [
-					"ClineMM: `code_intelligence` (apps/vscode/src/sdk/code-intelligence-tool.ts, blob 4c5b2ea074ad899507567c13ebcb7e4b4bc93033) accepts a closed operation union of definition/references/hover, but only definition and references execute: they dispatch the fixed host commands vscode.executeDefinitionProvider / vscode.executeReferenceProvider under CODE_INTELLIGENCE_DEADLINE_MS 5 000, CODE_INTELLIGENCE_MAX_LOCATIONS 50 and CODE_INTELLIGENCE_MAX_OUTPUT_BYTES 8 KiB. hover is deliberately refused before any authority/document/provider work — the tool description (L207-213) states hover is 'intentionally unavailable' and the request path returns {status:'unavailable', reason:'hover_not_authorized'} (L325-331) with zero provider dispatch; CODE_INTELLIGENCE_MAX_HOVER_CHARS 2 048 remains only as a normalizer bound (not an available feature). The mechanism is EDITOR-BACKED: it calls the host editor's language-provider commands and creates no LSP client, daemon, index or language client (module header L1-12); that the host provider implementation is itself LSP-backed is NOT established from this source. Registration is gated: apps/vscode/src/sdk/vscode-runtime-builder.ts (blob 43381b55bc2a82b6bef277e17577d3ef50de0c21) adds the tool via createCodeIntelligenceTool only when resolveCodeIntelligenceEnabled() is true (L466-479), so it is a gated HOST tool rather than an SDK-default tool; the read decision is allowed/denied/unavailable with a containment branch",
+					"ClineMM: `code_intelligence` (apps/vscode/src/sdk/code-intelligence-tool.ts, blob 4c5b2ea074ad899507567c13ebcb7e4b4bc93033) accepts a closed operation union of definition/references/hover, but only definition and references execute: they dispatch the fixed host commands vscode.executeDefinitionProvider / vscode.executeReferenceProvider under CODE_INTELLIGENCE_DEADLINE_MS 5 000, CODE_INTELLIGENCE_MAX_LOCATIONS 50 and CODE_INTELLIGENCE_MAX_OUTPUT_BYTES 8 KiB. hover is deliberately refused before any authority/document/provider work \u2014 the tool description (L207-213) states hover is 'intentionally unavailable' and the request path returns {status:'unavailable', reason:'hover_not_authorized'} (L325-331) with zero provider dispatch; CODE_INTELLIGENCE_MAX_HOVER_CHARS 2 048 remains only as a normalizer bound (not an available feature). The mechanism is EDITOR-BACKED: it calls the host editor's language-provider commands and creates no LSP client, daemon, index or language client (module header L1-12); that the host provider implementation is itself LSP-backed is NOT established from this source. Registration is gated: apps/vscode/src/sdk/vscode-runtime-builder.ts (blob 43381b55bc2a82b6bef277e17577d3ef50de0c21) adds the tool via createCodeIntelligenceTool only when resolveCodeIntelligenceEnabled() is true (L466-479), so it is a gated HOST tool rather than an SDK-default tool; the read decision is allowed/denied/unavailable with a containment branch",
 					"OpenCode: no LSP client or semantic symbol/definition tool located in the declared perimeter. OpenCode carries an LSP CONFIG schema (packages/schema/src/config/lsp.ts consumed from packages/core/src/config/normalize.ts) and an lsp-event schema, but no model-facing semantic-navigation tool was located in packages/core/src, and no packages/lsp package exists at v2.6.6",
 					"Scope honesty: source-qualified absence in the declared perimeter (the packages/core/src tool + config surface); uninspected LSP wiring elsewhere is not claimed absent"
 				]
@@ -9345,14 +9345,14 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/vscode-runtime-builder.ts",
 							"objectType": "blob",
 							"objectId": "43381b55bc2a82b6bef277e17577d3ef50de0c21",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/code-intelligence-tool.ts",
 							"objectType": "blob",
 							"objectId": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
@@ -9439,35 +9439,35 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/config/instruction-document-provenance.ts",
 							"objectType": "blob",
 							"objectId": "22bb0a2a6bbd2feab0761bd4d030fbabbaeb6cf4",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/extensions/config/user-instruction-plugin.ts",
 							"objectType": "blob",
 							"objectId": "d581bfdc5b987e3f2b9a43eef2a0003cb0adf08c",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
 							"objectType": "blob",
 							"objectId": "f1798074c1c7f02eafad7c69a3e602deab2b270d",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/shared/src/runtime/instruction-provenance.ts",
 							"objectType": "blob",
 							"objectId": "125a0ba106195cf365cfda3f45744e85b25279c6",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/provider-request-capture.ts",
 							"objectType": "blob",
 							"objectId": "26972822f7fb5e2ce780ae870c85f4e141e8bd13",
@@ -9507,7 +9507,7 @@
 				],
 				"differingDimensions": [
 					"ClineMM: operator resource limits are read only from the operator process environment (nothing in a task, prompt or model response can supply or raise them); the DEFAULT RESOURCE POLICY AMENDMENT (PRAA-01) makes the logical-request dimension DEFAULT ON with a canonical production-wide default (DEFAULT_MAX_LOGICAL_REQUESTS, 512 logical requests per task) at the VS Code host policy boundary, and an explicit override including zero still wins; the physical-attempt and elapsed-time dimensions remain OPTIONAL and operator-declared",
-					"ClineMM scope boundary (CHP-02-C2 W3): the additive delegated grant (autonomous-execution-resource-grant, AER-02) is a dogfood-profile default (DOGFOOD_DEFAULT_ON_QUALIFIED) and grants nothing at all without operator-declared limits — a profile never supplies or raises a ceiling",
+					"ClineMM scope boundary (CHP-02-C2 W3): the additive delegated grant (autonomous-execution-resource-grant, AER-02) is a dogfood-profile default (DOGFOOD_DEFAULT_ON_QUALIFIED) and grants nothing at all without operator-declared limits \u2014 a profile never supplies or raises a ceiling",
 					"OpenCode: a UsageLimits layer node plus packages/ai cost and cache-policy modules account for provider usage and caching; their admission bound is not the same operator-owned task envelope"
 				]
 			},
@@ -9552,24 +9552,24 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/operator-resource-limits.ts",
 							"objectType": "blob",
 							"objectId": "9cd8b28ebf9365c21067e7c352d50cd8edba2921",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-activation.ts",
 							"objectType": "blob",
 							"objectId": "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
 							"kind": "ACTIVATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
 							"objectType": "blob",
-							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
 							"kind": "REGISTRATION"
 						}
 					],
@@ -9594,17 +9594,17 @@
 			"label": "Baseline-relative qualification decision relation (pure) and typed relative receipt representation",
 			"origin": "CLINEMM_FIRST",
 			"contract": {
-				"actor": "the ClineMM host qualification tooling — the pure baseline-relative decision relation, the paired-observation production module, the TWL Elm codec representation and the formal correspondence harness. There is NO product-runtime settlement consumer at this pin",
+				"actor": "the ClineMM host qualification tooling \u2014 the pure baseline-relative decision relation, the paired-observation production module, the TWL Elm codec representation and the formal correspondence harness. There is NO product-runtime settlement consumer at this pin",
 				"precondition": "two normalized check observations (baseline and subject) exist, and an obligation may be bound to a specifically authorized criterion (absolute or committed non-regression)",
 				"action": "a PURE TOTAL relation (classifyBroPair / stepBroBaselineState / admitBroCredit) classifies the pair as PASS / BASELINE_PRESERVED / REGRESSION / INDETERMINATE, steps the baseline-epoch lifecycle and derives conditional credit eligibility from EXPLICITLY SUPPLIED host facts; a separate pure module produces the paired evidence; the TWL Elm kernel encodes/decodes a typed relativeResult + relativeBinding and validates a BaselineRelativeCriterion receipt",
 				"observableResult": "the relation returns typed data with an ordered refusal cause; the Elm kernel refuses an ineligible, ill-formed or non-admitted relative receipt. NOTHING at this pin turns that data into a settled obligation: there is no runtime selector and no runtime settlement consumer",
 				"failureAuthority": "the host. The relation is explicitly NOT a verdict, NOT an authenticated receipt and NOT permission to settle anything; the incumbent absolute validator (committed-subject-qualification.ts / obligation-verification-settlement.ts) remains the ONLY production absolute authority",
 				"differingDimensions": [
-					"dimension 1 — baseline-relative decision/relation calculation: ClineMM baseline-relative-decision.ts exposes pure total functions (classifyBroPair, stepBroBaselineState, admitBroCredit) that describe themselves as conditional semantic eligibility as ordinary data. FIRST ACTUAL CONSUMER = the formal correspondence harness tools/formal-verification/verification/brq04a.correspondence.ts plus its unit test. OpenCode: no counterpart in the declared perimeter",
-					"dimension 2 — baseline/current observation and evidence binding: ClineMM baseline-relative-observation.ts is a pure paired-evidence PRODUCTION module; its only consumer at this pin is its own unit test. OpenCode: no counterpart in the declared perimeter",
-					"dimension 3 — acceptance of an authenticated host qualification receipt: the TWL Elm kernel carries a typed relativeResult/relativeBinding on a receipt and refuses RelativeReceiptIneligible / RelativeBindingInvalid / RelativeCriterionNotAdmitted (Codec.elm, Domain.elm). No TS host emits a BaselineRelativeCriterion receipt at this pin. OpenCode: no counterpart in the declared perimeter",
-					"dimension 4 — authority to settle a required obligation against a known failing baseline: NOT PRESENT at this pin. The pure module declares itself not settlement authority, and the incumbent absolute route is untouched. OpenCode: no counterpart in the declared perimeter",
-					"dimension 5 — policy/profile activation and incumbent absolute route: activation-policy.ts declares NO baseline-relative selector at this pin (it resolves TWL enablement, semantic-attestation authorization and executable qualification only); committed-subject-qualification.ts / obligation-verification-settlement.ts remains the only production absolute authority. OpenCode: no counterpart in the declared perimeter"
+					"dimension 1 \u2014 baseline-relative decision/relation calculation: ClineMM baseline-relative-decision.ts exposes pure total functions (classifyBroPair, stepBroBaselineState, admitBroCredit) that describe themselves as conditional semantic eligibility as ordinary data. FIRST ACTUAL CONSUMER = the formal correspondence harness tools/formal-verification/verification/brq04a.correspondence.ts plus its unit test. OpenCode: no counterpart in the declared perimeter",
+					"dimension 2 \u2014 baseline/current observation and evidence binding: ClineMM baseline-relative-observation.ts is a pure paired-evidence PRODUCTION module; its only consumer at this pin is its own unit test. OpenCode: no counterpart in the declared perimeter",
+					"dimension 3 \u2014 acceptance of an authenticated host qualification receipt: the TWL Elm kernel carries a typed relativeResult/relativeBinding on a receipt and refuses RelativeReceiptIneligible / RelativeBindingInvalid / RelativeCriterionNotAdmitted (Codec.elm, Domain.elm). No TS host emits a BaselineRelativeCriterion receipt at this pin. OpenCode: no counterpart in the declared perimeter",
+					"dimension 4 \u2014 authority to settle a required obligation against a known failing baseline: NOT PRESENT at this pin. The pure module declares itself not settlement authority, and the incumbent absolute route is untouched. OpenCode: no counterpart in the declared perimeter",
+					"dimension 5 \u2014 policy/profile activation and incumbent absolute route: activation-policy.ts declares NO baseline-relative selector at this pin (it resolves TWL enablement, semantic-attestation authorization and executable qualification only); committed-subject-qualification.ts / obligation-verification-settlement.ts remains the only production absolute authority. OpenCode: no counterpart in the declared perimeter"
 				]
 			},
 			"surfaces": [],
@@ -9630,7 +9630,7 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
 							"objectType": "blob",
 							"objectId": "c58eb6a6b7a35f9ebbdcfa18aedb3c8b14a1426f",
@@ -9641,36 +9641,28 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/baseline-relative-observation.ts",
 							"objectType": "blob",
-							"objectId": "9310936bfbbbe914e4ffb2d204a6d10b3ceed8af",
+							"objectId": "9b44eeb01b568ed90bc1be9129663cf8ef92bbda",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/task-work-ledger/src/Codec.elm",
 							"objectType": "blob",
-							"objectId": "f369357dd1bb1126004c4fe8b49b1f61a46f6f29",
-							"kind": "STATE_PERSISTENCE",
-							"lineRange": [
-								178,
-								183
-							]
+							"objectId": "1110f312756f8b6dab73e9ffac53ec5aa575424c",
+							"kind": "STATE_PERSISTENCE"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/elm/task-work-ledger/src/Domain.elm",
 							"objectType": "blob",
-							"objectId": "59ca038f83b8f698a8f9f2cb4e862351dcaaf461",
-							"kind": "STRUCTURAL",
-							"lineRange": [
-								299,
-								311
-							]
+							"objectId": "bae635e9825b99bbe241c96886fdb63a98bbc7be",
+							"kind": "STRUCTURAL"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "tools/formal-verification/verification/brq04a.correspondence.ts",
 							"objectType": "blob",
 							"objectId": "1a0252340ff60fe6068597f4dfcff528d16b228b",
@@ -9681,7 +9673,7 @@
 							]
 						}
 					],
-					"negativeSearchScope": "clinemm-current@20a7e051 RUNTIME-CONSUMER search (production tree only): (a) `git grep -ln 'baseline-relative-decision' apps/vscode/src` -> only apps/vscode/src/sdk/__tests__/task-work-ledger.baseline-relative-decision01.brq04a.test.ts; (b) `git grep -ln 'baseline-relative-observation' apps/vscode/src` -> only the module itself and its own unit test; (c) `git grep -n 'admitBroCredit|classifyBroPair|broDerivedResult' apps tools factory` (excluding tests) -> the decision module itself and tools/formal-verification/verification/brq04a.correspondence.ts; (d) `git grep -n 'baseline_relative|BaselineRelativeCriterion' apps/vscode/src` -> only the decision module's own header text (no TS host emits a relative criterion); (e) apps/vscode/src/sdk/task-work-ledger/activation-policy.ts contains no baseline-relative selector. Bounded to the pinned tree: the mechanism is code-present but has no runtime consumer, so relative SETTLEMENT is not reachable at this pin."
+					"negativeSearchScope": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c@2767b0f3 (ACT-CLINEMM-CHP-04-A refreshed RUNTIME-CONSUMER search, production tree only): (a) git grep -n 'admitBaselineRelativeObligation|settleBaselineRelativeObligation' apps/vscode/src (tests excluded) -> definitions only in apps/vscode/src/sdk/task-work-ledger/coordinator.ts (L811 admitBaselineRelativeObligation, L889 settleBaselineRelativeObligation); no production call site invokes either method (tests only). (b) git grep -n 'decideBroRelativeSettlement' apps/vscode/src (tests excluded) -> baseline-relative-settlement.ts and coordinator.ts (L35 import, L937/L1043 internal use). (c) activation-policy.ts NOW contains the host-owned relative-admission selector TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID (L433) resolved by resolveBaselineRelativeAdmissionMandate (L443) from the dogfood-feature-profile registry entry twl-baseline-relative-admission (classification EXPLICIT_OPT_IN, dogfoodDefault false, overrideEnvVar CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION); default OFF in EVERY profile including dogfood (VE-BRQ-04-C3-C1 containment). (d) baseline-relative-observation.ts and baseline-relative-settlement.ts have no production caller outside coordinator.ts. Bounded to the pinned tree: the relative route is code-present, reachable only through coordinator methods that no production caller invokes, and additionally gated OFF in every profile by explicit opt-in, so relative admission/settlement is not reachable at this pin."
 				}
 			},
 			"comparison": "UNQUALIFIED",
@@ -9704,7 +9696,7 @@
 			"contract": {
 				"actor": "the ClineMM host on an eligible ClineMM engineering task; the requirement is resolved per task through the TWL activation policy and the dogfood feature profile",
 				"precondition": "a task's completion or an outstanding obligation must rest on host-verifiable engineering qualification",
-				"action": "the host resolves the task-level executable-qualification mandate — independent of ledger enablement and of semantic-attestation authorization — and commits it only for an ELIGIBLE ClineMM engineering task whose ACTUAL workspace carries a host-authorized applicable check; semantic attestation stays a separate, explicitly authorized model authority",
+				"action": "the host resolves the task-level executable-qualification mandate \u2014 independent of ledger enablement and of semantic-attestation authorization \u2014 and commits it only for an ELIGIBLE ClineMM engineering task whose ACTUAL workspace carries a host-authorized applicable check; semantic attestation stays a separate, explicitly authorized model authority",
 				"observableResult": "a mandatory obligation is qualified only by a host-verified executable check result recorded as qualification evidence; enabling the requirement never authorizes a model attestation, and a mandatory obligation that cannot be provisioned refuses activation instead of silently downgrading mandatory work into no work",
 				"failureAuthority": "the host; a model statement is not executable evidence, and enabling the requirement does not widen what the mechanism decides",
 				"differingDimensions": [
@@ -9735,10 +9727,10 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
 							"objectType": "blob",
-							"objectId": "d08a3a63057ae461b70e9a440ae1899d5f923021",
+							"objectId": "9458eee2ce22d8fc74d62da15d3b23b2e1853f80",
 							"kind": "POLICY_DECISION",
 							"lineRange": [
 								476,
@@ -9746,35 +9738,35 @@
 							]
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts",
 							"objectType": "blob",
-							"objectId": "ec726a02faf167e931a76e926c9770984d34b191",
+							"objectId": "28dc85ec6808bdf6d615e3fe1a88d215f1818b38",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts",
 							"objectType": "blob",
 							"objectId": "a1f8bf6389dac1e058f666f0b7f375f8eaebe63e",
 							"kind": "CONSUMER"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts",
 							"objectType": "blob",
 							"objectId": "2022958ca65a36458fa7bbf22177a4ee79d0f07b",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
 							"objectType": "blob",
-							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"objectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
 							"kind": "REGISTRATION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/dogfood-feature-activation.ts",
 							"objectType": "blob",
 							"objectId": "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
@@ -9854,28 +9846,28 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/llms/src/providers/builtins.ts",
 							"objectType": "blob",
 							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
 							"kind": "CONFIG_DEFAULT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/llms/provider-defaults.ts",
 							"objectType": "blob",
 							"objectId": "402c3d39c8a40f7db84628849f19618a8b06dc27",
 							"kind": "EFFECT"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "sdk/packages/core/src/services/providers/local-provider-service.ts",
 							"objectType": "blob",
 							"objectId": "d4fbc63ae83b277230fa3bbb35d9205f973104cd",
 							"kind": "POLICY_DECISION"
 						},
 						{
-							"snapshot": "clinemm-current",
+							"snapshot": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
 							"path": "apps/vscode/src/sdk/model-catalog/shape-adapter.ts",
 							"objectType": "blob",
 							"objectId": "dd48f29cd4abd90c161bd4820692d9433a2e842b",

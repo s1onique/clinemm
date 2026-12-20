@@ -1,0 +1,38 @@
+ACT-CLINEMM-CHP-04-A — W0 custody and comparison epoch binding (actual observed values)
+
+=== canonical checkout ===
+workdir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+origin:  git@github.com:s1onique/clinemm.git (fetch/push)
+branch:  main
+ENTRY_HEAD = 2767b0f3797b2278df961dd3edd9eeefcbe8f62c
+ENTRY_TREE = 1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a
+worktree at ENTRY: clean tracked/staged (git status --porcelain 0 lines)
+active git operation: none (no MERGE_HEAD/REBASE/CHERRY_PICK/BISECT markers)
+protected stashes present (untouched, never popped):
+  stash@{0}: On main: daf01-wip
+  stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+worktrees: canonical checkout plus prunable prior ACT worktrees (preserved, never pruned)
+No pull, fetch, rebase, stash pop, prune, install, checkout or push performed.
+
+=== C8 predecessor custody (verified) ===
+C8 ENTRY 21fab800c70c4ed986f344ef9302ef634bf16847 / 02f4db6e689074e0e16f8846964acb7a7ea63474 (object exists)
+C8 SUBJECT 124ae681e40197c19ed28d24788175ad64de4fd3 / a1ae131416547c32df39f6f94d6358755ca13dac (object exists)
+C8 FINAL d2c293e2e1e42a1db20fafc2d83d4b36730eff70 / 914c884a57e6bd6c26b7e7933444c9c70b744d73 (object exists)
+C8 evidence root .factory/evidence/ACT-CLINEMM-CHP-02-C8/: SHA256SUMS verified 20/20 OK (shasum -c exit 0). Bytes unchanged by this ACT.
+Substrate bytes intentionally superseded by this ACT (NOT damage): factory/inventories/harness-parity/{capabilities.json,coverage.json,pins.json,source-inventory.json}, docs/upstream-parity/chp-*.md(4), factory/scripts/harness-parity/advance-comparison-snapshot.ts. Their C8-vintage versions remain recoverable from committed objects (e.g. C8 SUBJECT 124ae681 and FINAL d2c293e2).
+
+=== comparison pins ===
+previous active: clinemm-current 20a7e05108e92839a271618815cb31de9ea8c14a tree 05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9
+historical conserved: clinemm b78983823caa3f4e56b88c8546b12292c261c82c tree a6d30518e78cae3373389773d48508249c3bcab6
+opencode stable v2.6.6 bd15a6c20e7fc1af357e209f5627f184e644c40c tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2 (refs/tags/v2.6.6 only local tag in preserved bare snapshot /private/tmp/chp-opencode-stable; no newer verifiable stable tag available locally; no upstream fetch/execution performed)
+opencode-dev 285ae0a4e7d11efa8591fed211fa4183957a5802 observed only (not a comparison pin)
+
+=== successor comparison identity (selected BEFORE substrate change) ===
+candidate ClineMM pin = ENTRY_HEAD 2767b0f3797b2278df961dd3edd9eeefcbe8f62c / tree 1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a (clean committed main HEAD; not a future ACT subject or working-tree bytes)
+new immutable snapshot key = clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c (full commit identity, collision-safe, distinct from existing keys)
+OpenCode stable pin unchanged (no strictly newer stable tag verifiable without upstream execution/network fetch).
+
+=== prior epoch substrate identity (recoverable from committed objects) ===
+HEAD-committed (2767b0f3) blobs: capabilities.json 5dbb4191..., coverage.json f1c3247c..., pins.json e1c9cf75..., source-inventory.json 0b5a5f4b..., validate.ts 9e08055e...
+C8 SUBJECT (124ae681) blobs: capabilities.json c1155c3f..., coverage.json 45e600c2..., chp-capability-matrix.md 0ea29512...
+C8-era projections sha256 (C8 evidence render-hashes-run1.txt): md dca85321..., csv be8a8ad0..., summary 7aff78f9..., cards 341337ff...
