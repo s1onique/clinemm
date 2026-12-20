@@ -69,14 +69,57 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { dirname, resolve, sep } from "node:path"
 
+import type { CommandJobManager } from "../command-job-manager"
 import {
 	type CommittedSubjectCheckDefinition,
 	type CommittedSubjectEvidenceArtifact,
 	type CommittedSubjectEvidenceManifest,
+	type CommittedSubjectQualificationResult,
 	canonicalJson,
 	computeCommittedSubjectCheckDefinitionDigest,
 	inspectEvidenceManifestShape,
+	runCommittedSubjectQualification,
 } from "./committed-subject-qualification"
+
+/** Deep-freeze a value so a returned view can never mutate host-owned storage. */
+function deepFreeze<T>(value: T): T {
+	if (value === null || typeof value !== "object") return value
+	if (Object.isFrozen(value)) return value
+	Object.freeze(value)
+	if (Array.isArray(value)) {
+		for (const item of value) deepFreeze(item)
+	} else {
+		const record = value as Record<string, unknown>
+		for (const key of Object.keys(record)) deepFreeze(record[key])
+	}
+	return value
+}
+
+/** Deep-copy a plain record/array so owned state is independent of caller input. */
+function deepClone<T>(value: T): T {
+	if (value === null || typeof value !== "object") return value
+	if (Array.isArray(value)) return value.map((item) => deepClone(item)) as unknown as T
+	const source = value as Record<string, unknown>
+	const copy: Record<string, unknown> = {}
+	for (const key of Object.keys(source)) copy[key] = deepClone(source[key])
+	return copy as T
+}
+
+/**
+ * Deterministic canonical form for comparing a caller-supplied binding against the
+ * host-owned canonical record. Undefined optional fields are omitted so a legitimate
+ * reconstructed object compares equal, while any changed value fails.
+ */
+function stableCanonical(value: unknown): string {
+	if (value === null) return "null"
+	if (typeof value !== "object") return JSON.stringify(value) ?? "null"
+	if (Array.isArray(value)) return `[${value.map((item) => stableCanonical(item)).join(",")}]`
+	const record = value as Record<string, unknown>
+	const keys = Object.keys(record)
+		.filter((key) => record[key] !== undefined)
+		.sort()
+	return `{${keys.map((key) => `${JSON.stringify(key)}:${stableCanonical(record[key])}`).join(",")}}`
+}
 
 /** The observation record schema. One versioned shape, never a configuration language. */
 export const BRO_OBSERVATION_SCHEMA = "clinemm.baseline-relative-observation.v1"
@@ -966,6 +1009,9 @@ export type BroObservationRefusalReason =
 	| "observation_identity_mismatch"
 	| "assurance_not_admitted"
 	| "check_definition_not_established"
+	| "candidate_launch_association_required"
+	| "evaluation_occurrence_unbound"
+	| "evaluation_occurrence_mismatch"
 
 export type BroObservationAdmission =
 	| { readonly kind: "admitted_observation"; readonly binding: BroObservationBinding }
@@ -1397,6 +1443,8 @@ export type BroPairAdmissionRefusalReason =
 	| "unauthorized_additional_case"
 	| "candidate_not_completed_evidence"
 	| "assurance_not_admitted"
+	| "evaluation_occurrence_unbound"
+	| "evaluation_occurrence_mismatch"
 
 export type BroPairedAdmission =
 	| { readonly kind: "admitted"; readonly handoff: BroPairedEvidenceHandoff }
@@ -1419,6 +1467,7 @@ interface BroBaselineRecord {
 	readonly epoch: number
 	readonly observationId: string
 	readonly requiredInventory: readonly string[]
+	readonly repositoryRoot: string
 	readonly source: { readonly commitOid: string; readonly treeOid: string }
 	readonly checkId: string
 	readonly checkFamilyId: string
@@ -1429,6 +1478,8 @@ interface BroBaselineRecord {
 	readonly stability: "single_observation_not_nondeterminism_proof" | "consistent_repeat"
 	readonly invocationIds: readonly string[]
 	readonly jobIds: readonly string[]
+	/** The exact host-recorded canonical anchor ids accepted as THIS baseline. */
+	readonly acceptedAnchorIds: readonly string[]
 	readonly establishedEventSequence: number
 }
 
@@ -1458,6 +1509,100 @@ export interface BroAuthoritySnapshot {
 	readonly admittedPairEventSequences: readonly number[]
 }
 
+/** The host-owned canonical record of ONE admitted observation binding at capture. */
+interface BroCanonicalObservationRecord {
+	readonly anchorId: string
+	readonly binding: BroObservationBinding
+	readonly anchor: BroHostAnchor
+}
+
+/**
+ * The host-owned EVALUATION OCCURRENCE record for one authorized candidate launch.
+ *
+ * A candidate observation may only be admitted when this record ties the CURRENT
+ * authorization/evaluation to the actual invocation and job that the host launched and
+ * observed, and the captured observation to that occurrence's retained evidence.
+ */
+interface BroOccurrenceRecord {
+	readonly evaluationId: string
+	readonly authorizationRevision: number
+	readonly epoch: number
+	readonly candidateCommitOid: string
+	readonly candidateTreeOid: string
+	readonly invocationId: string
+	readonly taskId: string
+	readonly authorizationEventSequence: number
+	readonly launchEventSequence: number
+	jobId: string | null
+	manifestPath: string | null
+	anchorId: string | null
+	observationId: string | null
+	terminal: BroObservedTerminalFact | null
+	capturedEventSequence: number | null
+	status: "launching" | "captured" | "refused"
+}
+
+/** The occurrence context a candidate capture is bound to at the launch boundary. */
+interface BroOccurrenceCaptureContext {
+	readonly evaluationId: string
+	readonly authorizationRevision: number
+	readonly epoch: number
+	readonly jobId: string
+	readonly invocationId: string
+	readonly launchEventSequence: number
+}
+
+/** The host-observed launch/capture facts of one authorized candidate occurrence. */
+export interface BroCandidateLaunchObservation {
+	readonly evaluationId: string
+	readonly authorizationRevision: number
+	readonly epoch: number
+	readonly invocationId: string
+	readonly jobId: string
+	readonly launchEventSequence: number
+	readonly capturedEventSequence: number
+	readonly manifestPath: string
+	readonly anchorId: string
+	readonly observationId: string
+	readonly terminal: BroObservedTerminalFact
+}
+
+/** Why an authorized candidate launch was refused. */
+export type BroCandidateLaunchRefusalReason =
+	| "baseline_not_established"
+	| "authorization_unknown"
+	| "authorization_superseded"
+	| "authorization_epoch_stale"
+	| "assurance_not_admitted"
+	| "check_definition_not_established"
+	| "incompatible_check_or_runner"
+	| "incompatible_selection"
+	| "incompatible_repository"
+	| "candidate_occurrence_already_used"
+	| "producer_invocation_failed"
+	| "producer_execution_unavailable"
+	| "candidate_invocation_mismatch"
+	| "candidate_source_mismatch"
+	| "candidate_job_unobserved"
+	| "evidence_manifest_absent"
+	| BroObservationRefusalReason
+
+export type BroCandidateLaunchResult =
+	| {
+			readonly kind: "captured"
+			readonly binding: BroObservationBinding
+			readonly launch: BroCandidateLaunchObservation
+			readonly result: CommittedSubjectQualificationResult
+	  }
+	| {
+			readonly kind: "refused"
+			readonly stage: "authorization" | "launch" | "capture"
+			readonly reason: BroCandidateLaunchRefusalReason
+			readonly detail: string
+			readonly result: CommittedSubjectQualificationResult | null
+	  }
+
+/** A read-only view of the authority's current trusted state. */
 /**
  * THE HOST-OWNED PAIRED-EVIDENCE AUTHORITY.
  *
@@ -1472,7 +1617,10 @@ export interface BroAuthoritySnapshot {
  */
 export class BroPairedEvidenceAuthority {
 	private readonly assurance: string
-	private readonly anchors = new Map<string, BroHostAnchor>()
+	/** The host-owned canonical binding records, keyed by anchor id. */
+	private readonly canonicalRecords = new Map<string, BroCanonicalObservationRecord>()
+	/** The host-owned evaluation occurrences, keyed by evaluation id (one launch each). */
+	private readonly occurrences = new Map<string, BroOccurrenceRecord>()
 	private readonly supersededEvaluationIds = new Set<string>()
 	private readonly admittedPairEventSequences: number[] = []
 	private epochs = 0
@@ -1496,27 +1644,84 @@ export class BroPairedEvidenceAuthority {
 		return {
 			epoch: this.epochs,
 			baselineObservationId: this.baseline?.observationId ?? null,
-			requiredInventory: this.baseline?.requiredInventory ?? [],
+			requiredInventory: [...(this.baseline?.requiredInventory ?? [])],
 			currentAuthorizationRevision: this.authorization?.revision ?? null,
 			currentEvaluationId: this.authorization?.evaluationId ?? null,
 			supersededEvaluationIds: [...this.supersededEvaluationIds],
 			eventSequence: this.eventSequence,
-			anchorCount: this.anchors.size,
+			anchorCount: this.canonicalRecords.size,
 			admittedPairEventSequences: [...this.admittedPairEventSequences],
 		}
 	}
 
 	/**
-	 * CAPTURE one observation from evidence the host reads itself.
+	 * CAPTURE one BASELINE observation from evidence the host reads itself.
 	 *
-	 * The host reads the manifest and the structured artifact BYTES, records their
-	 * digests as an anchor, and only then validates. A host-produced digest of the
-	 * producer's return value is never used as the anchor.
+	 * A candidate (`subject`) observation may only be produced by
+	 * `launchAuthorizedCandidate`, which binds it to the current authorized evaluation
+	 * occurrence and the actual launched job. A bare capture of role `subject` is
+	 * refused: a self-consistent caller record is never an authoritative observation.
 	 */
 	captureObservation(input: {
 		readonly expectation: BroObservationExpectation
 		readonly manifestPath: string
 	}): BroObservationAdmission {
+		if (input.expectation.role === "subject") {
+			return refuseObservation(
+				"candidate_launch_association_required",
+				"a subject observation requires an authorized candidate launch occurrence",
+			)
+		}
+		return this.captureObservationInternal(input, null)
+	}
+
+	private captureObservationInternal(
+		input: {
+			readonly expectation: BroObservationExpectation
+			readonly manifestPath: string
+		},
+		occurrenceContext: BroOccurrenceCaptureContext | null,
+	): BroObservationAdmission {
+		const expectation = input.expectation
+		if (expectation.role === "subject") {
+			if (occurrenceContext === null) {
+				return refuseObservation(
+					"candidate_launch_association_required",
+					"a subject observation requires an authorized candidate launch occurrence",
+				)
+			}
+			const baseline = this.baseline
+			const authorization = this.authorization
+			if (
+				baseline === null ||
+				authorization === null ||
+				authorization.revision !== occurrenceContext.authorizationRevision ||
+				authorization.evaluationId !== occurrenceContext.evaluationId ||
+				authorization.epoch !== occurrenceContext.epoch ||
+				baseline.epoch !== occurrenceContext.epoch
+			) {
+				return refuseObservation(
+					"evaluation_occurrence_mismatch",
+					`capture authorization no longer matches evaluation ${occurrenceContext.evaluationId}`,
+				)
+			}
+			const occurrence = this.occurrences.get(occurrenceContext.evaluationId)
+			if (
+				occurrence === undefined ||
+				occurrence.authorizationRevision !== occurrenceContext.authorizationRevision ||
+				occurrence.epoch !== occurrenceContext.epoch ||
+				occurrence.invocationId !== occurrenceContext.invocationId ||
+				occurrence.jobId !== occurrenceContext.jobId ||
+				occurrence.launchEventSequence !== occurrenceContext.launchEventSequence ||
+				expectation.invocationId !== occurrenceContext.invocationId ||
+				expectation.terminal.jobId !== occurrenceContext.jobId
+			) {
+				return refuseObservation(
+					"evaluation_occurrence_unbound",
+					`no owned launch occurrence matches ${occurrenceContext.evaluationId}`,
+				)
+			}
+		}
 		let manifestBytes: Buffer
 		try {
 			manifestBytes = readFileSync(input.manifestPath)
@@ -1524,8 +1729,6 @@ export class BroPairedEvidenceAuthority {
 			return refuseObservation("manifest_missing", error instanceof Error ? error.message : String(error))
 		}
 		const manifestSha256 = createHash("sha256").update(manifestBytes).digest("hex")
-		// The structured artifact is resolved from the manifest the host just read; a
-		// manifest that is unreadable or shapeless refuses before any artifact is opened.
 		let manifest: CommittedSubjectEvidenceManifest
 		try {
 			const parsed: unknown = JSON.parse(manifestBytes.toString("utf8"))
@@ -1545,14 +1748,14 @@ export class BroPairedEvidenceAuthority {
 			return refuseObservation("artifact_missing", error instanceof Error ? error.message : String(error))
 		}
 		const structuredSha256 = createHash("sha256").update(structuredBytes).digest("hex")
-		if (input.expectation.assurance !== undefined && input.expectation.assurance !== this.assurance) {
-			return refuseObservation("assurance_not_admitted", input.expectation.assurance, "internally_consistent_unbound")
+		if (expectation.assurance !== undefined && expectation.assurance !== this.assurance) {
+			return refuseObservation("assurance_not_admitted", expectation.assurance, "internally_consistent_unbound")
 		}
 		this.anchorSequence += 1
 		const captureSequence = this.nextEventSequence()
 		const anchorId = `bro-anchor-${this.anchorSequence}-${manifestSha256.slice(0, 16)}`
 		const built = buildBroObservation({
-			expectation: input.expectation,
+			expectation,
 			manifestPath: input.manifestPath,
 			manifestBytes,
 			manifestSha256,
@@ -1562,51 +1765,94 @@ export class BroPairedEvidenceAuthority {
 			captureSequence,
 		})
 		if (built.anchor === null) return built.admission
-		this.anchors.set(built.anchor.anchorId, built.anchor)
-		if (built.admission.kind === "admitted_observation") {
-			return {
-				kind: "admitted_observation",
-				binding: { ...built.admission.binding, capturedEventSequence: built.anchor.captureSequence },
-			}
-		}
-		return built.admission
+		if (built.admission.kind !== "admitted_observation") return built.admission
+		const canonicalBinding = deepFreeze(
+			deepClone({ ...built.admission.binding, capturedEventSequence: built.anchor.captureSequence }),
+		)
+		const canonicalAnchor = deepFreeze(deepClone(built.anchor))
+		this.canonicalRecords.set(canonicalAnchor.anchorId, {
+			anchorId: canonicalAnchor.anchorId,
+			binding: canonicalBinding,
+			anchor: canonicalAnchor,
+		})
+		return { kind: "admitted_observation", binding: canonicalBinding }
 	}
 
 	/**
-	 * RE-VALIDATE a binding against the live anchor registry.
+	 * RESOLVE the host-owned canonical record for a supplied binding and revalidate the
+	 * live retained evidence against the anchor recorded at capture.
 	 *
-	 * A binding is only as good as the anchor the HOST recorded and the bytes still on
-	 * disk. A fabricated or copied binding whose anchor is unknown, whose manifest bytes
-	 * changed, or whose recorded observation identity no longer follows from its own
-	 * content, is refused.
+	 * A supplied binding must be IDENTICAL to the canonical binding the host recorded at
+	 * capture (not merely self-consistent), and the retained manifest AND structured
+	 * artifact bytes must still match the anchor. Missing, changed or invalid evidence
+	 * fails closed.
 	 */
-	private revalidateBinding(binding: BroObservationBinding): BroPairAdmissionRefusalReason | null {
-		const anchor = this.anchors.get(binding.anchor?.anchorId ?? "")
-		if (anchor === undefined) return "observation_not_host_bound"
-		if (anchor.manifestSha256 !== binding.anchor.manifestSha256) return "observation_not_host_bound"
-		if (anchor.manifestPath !== binding.manifestPath) return "observation_not_host_bound"
-		let bytes: Buffer
-		try {
-			bytes = readFileSync(anchor.manifestPath)
-		} catch {
-			return "observation_not_host_bound"
-		}
-		if (bytes.length !== anchor.manifestByteSize) return "observation_not_host_bound"
-		if (createHash("sha256").update(bytes).digest("hex") !== anchor.manifestSha256) return "observation_not_host_bound"
-		const { observationId, ...rest } = binding.observation
-		if (computeBroObservationId(rest) !== observationId) return "observation_identity_mismatch"
-		return null
-	}
-
-	private static validateBaselineBinding(
+	private resolveCanonicalRecord(
 		binding: BroObservationBinding,
-		revalidate: (binding: BroObservationBinding) => BroPairAdmissionRefusalReason | null,
-	): { readonly refused: string; readonly detail: string } | null {
-		if (binding.role !== "baseline") return { refused: "observation_role_not_baseline", detail: binding.role }
-		const invalid = revalidate(binding)
-		if (invalid !== null) return { refused: invalid, detail: binding.invocationId }
-		if (binding.observation.cases.length === 0) return { refused: "baseline_inventory_empty", detail: binding.invocationId }
-		return null
+	): { readonly record: BroCanonicalObservationRecord } | { readonly refusal: BroPairAdmissionRefusalReason } {
+		const anchorId = (binding as { anchor?: { anchorId?: unknown } } | null)?.anchor?.anchorId
+		if (typeof anchorId !== "string" || anchorId.length === 0) {
+			return { refusal: "observation_not_host_bound" }
+		}
+		const record = this.canonicalRecords.get(anchorId)
+		if (record === undefined) return { refusal: "observation_not_host_bound" }
+		if (stableCanonical(binding) !== stableCanonical(record.binding)) {
+			const observation = (binding as { observation?: BroObservationContent } | null)?.observation
+			if (observation !== undefined && observation !== null && typeof observation === "object") {
+				const { observationId, ...rest } = observation
+				let follows = false
+				try {
+					follows =
+						typeof observationId === "string" &&
+						computeBroObservationId(rest as Omit<BroObservationContent, "observationId">) === observationId
+				} catch {
+					follows = false
+				}
+				if (!follows) return { refusal: "observation_identity_mismatch" }
+			}
+			return { refusal: "observation_not_host_bound" }
+		}
+		const anchor = record.anchor
+		let manifestBytes: Buffer
+		try {
+			manifestBytes = readFileSync(anchor.manifestPath)
+		} catch {
+			return { refusal: "observation_not_host_bound" }
+		}
+		if (manifestBytes.length !== anchor.manifestByteSize) return { refusal: "observation_not_host_bound" }
+		if (createHash("sha256").update(manifestBytes).digest("hex") !== anchor.manifestSha256) {
+			return { refusal: "observation_not_host_bound" }
+		}
+		let manifest: CommittedSubjectEvidenceManifest
+		try {
+			const parsed: unknown = JSON.parse(manifestBytes.toString("utf8"))
+			if (parsed === null || typeof parsed !== "object") return { refusal: "observation_not_host_bound" }
+			manifest = parsed as CommittedSubjectEvidenceManifest
+		} catch {
+			return { refusal: "observation_not_host_bound" }
+		}
+		if (inspectEvidenceManifestShape(manifest) !== null) return { refusal: "observation_not_host_bound" }
+		const verified = verifyRetainedArtifacts(anchor.manifestPath, manifest)
+		if (!("artifact" in verified)) return { refusal: "observation_not_host_bound" }
+		const artifact = verified.artifact
+		if (
+			resolve(artifact.path) !== anchor.structuredArtifactPath ||
+			artifact.sha256 !== anchor.structuredArtifactSha256 ||
+			artifact.byteSize !== anchor.structuredArtifactByteSize
+		) {
+			return { refusal: "observation_not_host_bound" }
+		}
+		let artifactBytes: Buffer
+		try {
+			artifactBytes = readFileSync(anchor.structuredArtifactPath)
+		} catch {
+			return { refusal: "observation_not_host_bound" }
+		}
+		if (artifactBytes.length !== anchor.structuredArtifactByteSize) return { refusal: "observation_not_host_bound" }
+		if (createHash("sha256").update(artifactBytes).digest("hex") !== anchor.structuredArtifactSha256) {
+			return { refusal: "observation_not_host_bound" }
+		}
+		return { record }
 	}
 
 	/**
@@ -1634,15 +1880,25 @@ export class BroPairedEvidenceAuthority {
 			detail,
 		})
 		if (observations.length === 0) return refuse("observation_not_admitted", "no observation supplied")
+		const canonical: BroObservationBinding[] = []
 		for (const binding of observations) {
 			if (binding.assurance !== this.assurance) return refuse("assurance_not_admitted", String(binding.assurance))
-			const problem = BroPairedEvidenceAuthority.validateBaselineBinding(binding, (candidate) =>
-				this.revalidateBinding(candidate),
-			)
-			if (problem !== null) return refuse(problem.refused as BroBaselineRefusalReason, problem.detail)
+			if (binding.role !== "baseline") return refuse("observation_role_not_baseline", binding.role)
+			const resolved = this.resolveCanonicalRecord(binding)
+			if ("refusal" in resolved) {
+				const reason =
+					resolved.refusal === "observation_identity_mismatch"
+						? "observation_identity_mismatch"
+						: "observation_not_host_bound"
+				return refuse(reason as BroBaselineRefusalReason, binding.invocationId)
+			}
+			if (resolved.record.binding.observation.cases.length === 0) {
+				return refuse("baseline_inventory_empty", binding.invocationId)
+			}
+			canonical.push(resolved.record.binding)
 		}
-		const first = observations[0]
-		for (const other of observations.slice(1)) {
+		const first = canonical[0]
+		for (const other of canonical.slice(1)) {
 			if (other.observation.observationId !== first.observation.observationId) {
 				return refuse(
 					"baseline_observations_inconsistent",
@@ -1650,10 +1906,10 @@ export class BroPairedEvidenceAuthority {
 				)
 			}
 		}
-		if (observations.length > 1) {
-			const invocations = new Set(observations.map((binding) => binding.invocationId))
-			const jobs = new Set(observations.map((binding) => binding.jobId))
-			if (invocations.size !== observations.length || jobs.size !== observations.length) {
+		if (canonical.length > 1) {
+			const invocations = new Set(canonical.map((binding) => binding.invocationId))
+			const jobs = new Set(canonical.map((binding) => binding.jobId))
+			if (invocations.size !== canonical.length || jobs.size !== canonical.length) {
 				return refuse("baseline_observations_not_distinct", "a repeat must be a distinct invocation and job")
 			}
 		}
@@ -1661,32 +1917,34 @@ export class BroPairedEvidenceAuthority {
 		this.epochs += 1
 		if (this.authorization !== null) this.supersededEvaluationIds.add(this.authorization.evaluationId)
 		this.authorization = null
-		const requiredInventory = [...new Set(observation.cases.map((row) => row.key))].sort()
+		const requiredInventory = Object.freeze([...new Set(observation.cases.map((row) => row.key))].sort())
 		const sequence = this.nextEventSequence()
 		this.baseline = {
 			epoch: this.epochs,
 			observationId: observation.observationId,
 			requiredInventory,
+			repositoryRoot: observation.repositoryRoot,
 			source: { commitOid: observation.subjectCommitOid, treeOid: observation.subjectTreeOid },
 			checkId: observation.checkId,
 			checkFamilyId: observation.checkFamilyId,
 			checkDefinitionDigest: observation.checkDefinitionDigest,
 			executableDigest: observation.executableDigest,
-			selection: observation.selection,
+			selection: Object.freeze([...observation.selection]),
 			policyRevision: observation.policyRevision,
-			stability: observations.length > 1 ? "consistent_repeat" : "single_observation_not_nondeterminism_proof",
-			invocationIds: observations.map((binding) => binding.invocationId),
-			jobIds: observations.map((binding) => binding.jobId),
+			stability: canonical.length > 1 ? "consistent_repeat" : "single_observation_not_nondeterminism_proof",
+			invocationIds: Object.freeze(canonical.map((binding) => binding.invocationId)),
+			jobIds: Object.freeze(canonical.map((binding) => binding.jobId)),
+			acceptedAnchorIds: Object.freeze(canonical.map((binding) => binding.anchor.anchorId)),
 			establishedEventSequence: sequence,
 		}
 		return {
 			kind: "established",
 			epoch: this.baseline.epoch,
 			baselineObservationId: this.baseline.observationId,
-			requiredInventory,
+			requiredInventory: [...requiredInventory],
 			stability: this.baseline.stability,
 			establishedEventSequence: sequence,
-			observationCount: observations.length,
+			observationCount: canonical.length,
 		}
 	}
 
@@ -1757,7 +2015,7 @@ export class BroPairedEvidenceAuthority {
 			revision,
 			evaluationId,
 			baselineObservationId: baseline.observationId,
-			requiredInventory: baseline.requiredInventory,
+			requiredInventory: [...baseline.requiredInventory],
 			candidateCommitOid: input.candidateCommitOid,
 			candidateTreeOid: input.candidateTreeOid,
 			candidateInvocationId: invocation,
@@ -1766,6 +2024,237 @@ export class BroPairedEvidenceAuthority {
 				baseline.source.commitOid === input.candidateCommitOid && baseline.source.treeOid === input.candidateTreeOid,
 			authorizedEventSequence: sequence,
 		}
+	}
+
+	/**
+	 * AUTHORIZE-BOUND CANDIDATE LAUNCH (host-only orchestration adapter).
+	 *
+	 * Starts the incumbent committed-subject producer for the CURRENT authorization's
+	 * exact candidate source, invocation and approved check, records the host-observed
+	 * launch occurrence and job at the actual launch boundary, and binds the produced
+	 * observation to that occurrence. A candidate observation is never produced without
+	 * this occurrence; a new authorization always requires a FRESH occurrence even for
+	 * the same candidate source.
+	 */
+	async launchAuthorizedCandidate(input: {
+		readonly authorizationRevision: number
+		readonly evaluationId: string
+		readonly repositoryRoot: string
+		readonly taskId: string
+		readonly check: CommittedSubjectCheckDefinition
+		readonly manager: CommandJobManager
+		readonly evidenceDestination: string
+		readonly waitBudgetMs: number
+	}): Promise<BroCandidateLaunchResult> {
+		const refuseLaunch = (
+			stage: "authorization" | "launch" | "capture",
+			reason: BroCandidateLaunchRefusalReason,
+			detail: string,
+			result: CommittedSubjectQualificationResult | null = null,
+		): BroCandidateLaunchResult => ({ kind: "refused", stage, reason, detail, result })
+
+		const baseline = this.baseline
+		const authorization = this.authorization
+		if (baseline === null) return refuseLaunch("authorization", "baseline_not_established", "no baseline epoch")
+		if (authorization === null)
+			return refuseLaunch("authorization", "authorization_unknown", "no current comparison authorization")
+		if (this.supersededEvaluationIds.has(input.evaluationId)) {
+			return refuseLaunch("authorization", "authorization_superseded", input.evaluationId)
+		}
+		if (authorization.revision !== input.authorizationRevision || authorization.evaluationId !== input.evaluationId) {
+			return refuseLaunch(
+				"authorization",
+				"authorization_unknown",
+				`presented revision=${input.authorizationRevision} evaluation=${input.evaluationId}; current revision=${authorization.revision} evaluation=${authorization.evaluationId}`,
+			)
+		}
+		if (authorization.epoch !== baseline.epoch) {
+			return refuseLaunch(
+				"authorization",
+				"authorization_epoch_stale",
+				`auth epoch ${authorization.epoch} baseline epoch ${baseline.epoch}`,
+			)
+		}
+		if (authorization.requiredAssurance !== this.assurance) {
+			return refuseLaunch("authorization", "assurance_not_admitted", authorization.requiredAssurance)
+		}
+		if (computeCommittedSubjectCheckDefinitionDigest(input.check) !== input.check.definitionDigest) {
+			return refuseLaunch(
+				"authorization",
+				"check_definition_not_established",
+				"host check definition digest does not follow from its content",
+			)
+		}
+		const normalizedSelection = [...input.check.testSelection].map((entry) => entry.replace(/^\.\//, "")).sort()
+		if (
+			input.check.checkId !== baseline.checkId ||
+			input.check.familyId !== baseline.checkFamilyId ||
+			input.check.definitionDigest !== baseline.checkDefinitionDigest ||
+			input.check.executableDigest !== baseline.executableDigest
+		) {
+			return refuseLaunch(
+				"authorization",
+				"incompatible_check_or_runner",
+				`${input.check.checkId}/${input.check.executableDigest.slice(0, 12)}`,
+			)
+		}
+		if (canonicalJson(normalizedSelection) !== canonicalJson(baseline.selection)) {
+			return refuseLaunch("authorization", "incompatible_selection", canonicalJson(normalizedSelection))
+		}
+		if (resolve(input.repositoryRoot) !== baseline.repositoryRoot) {
+			return refuseLaunch(
+				"authorization",
+				"incompatible_repository",
+				`${input.repositoryRoot} vs ${baseline.repositoryRoot}`,
+			)
+		}
+		if (this.occurrences.has(authorization.evaluationId)) {
+			return refuseLaunch("authorization", "candidate_occurrence_already_used", authorization.evaluationId)
+		}
+		const launchEventSequence = this.nextEventSequence()
+		const occurrence: BroOccurrenceRecord = {
+			evaluationId: authorization.evaluationId,
+			authorizationRevision: authorization.revision,
+			epoch: authorization.epoch,
+			candidateCommitOid: authorization.candidateCommitOid,
+			candidateTreeOid: authorization.candidateTreeOid,
+			invocationId: authorization.candidateInvocationId,
+			taskId: input.taskId,
+			authorizationEventSequence: authorization.authorizedEventSequence,
+			launchEventSequence,
+			jobId: null,
+			manifestPath: null,
+			anchorId: null,
+			observationId: null,
+			terminal: null,
+			capturedEventSequence: null,
+			status: "launching",
+		}
+		this.occurrences.set(authorization.evaluationId, occurrence)
+		let result: CommittedSubjectQualificationResult
+		try {
+			result = await runCommittedSubjectQualification({
+				invocationId: authorization.candidateInvocationId,
+				taskId: input.taskId,
+				repositoryRoot: input.repositoryRoot,
+				revision: authorization.candidateCommitOid,
+				check: input.check,
+				manager: input.manager,
+				evidenceDestination: input.evidenceDestination,
+				waitBudgetMs: input.waitBudgetMs,
+				onExecutionStarted: (observation) => {
+					occurrence.jobId = observation.jobId
+				},
+			})
+		} catch (error) {
+			occurrence.status = "refused"
+			return refuseLaunch("launch", "producer_invocation_failed", error instanceof Error ? error.message : String(error))
+		}
+		if (result.invocationId !== authorization.candidateInvocationId) {
+			occurrence.status = "refused"
+			return refuseLaunch(
+				"launch",
+				"candidate_invocation_mismatch",
+				`${result.invocationId} is not the authorized invocation`,
+				result,
+			)
+		}
+		if (
+			result.subject === null ||
+			result.subject.commitOid !== authorization.candidateCommitOid ||
+			result.subject.treeOid !== authorization.candidateTreeOid
+		) {
+			occurrence.status = "refused"
+			return refuseLaunch(
+				"launch",
+				"candidate_source_mismatch",
+				result.subject === null
+					? "producer resolved no subject"
+					: `${result.subject.commitOid}/${result.subject.treeOid}`,
+				result,
+			)
+		}
+		if (result.checkId !== baseline.checkId || result.checkDefinitionDigest !== baseline.checkDefinitionDigest) {
+			occurrence.status = "refused"
+			return refuseLaunch(
+				"launch",
+				"incompatible_check_or_runner",
+				`${result.checkId}/${result.checkDefinitionDigest.slice(0, 12)}`,
+				result,
+			)
+		}
+		if (result.execution === null) {
+			occurrence.status = "refused"
+			return refuseLaunch("launch", "producer_execution_unavailable", `${result.outcome}/${result.cause}`, result)
+		}
+		if (occurrence.jobId === null || occurrence.jobId !== result.execution.jobId) {
+			occurrence.status = "refused"
+			return refuseLaunch(
+				"launch",
+				"candidate_job_unobserved",
+				`observed job=${String(occurrence.jobId)} result job=${result.execution.jobId}`,
+				result,
+			)
+		}
+		if (result.evidence === null) {
+			occurrence.status = "refused"
+			return refuseLaunch("launch", "evidence_manifest_absent", `${result.outcome}/${result.cause}`, result)
+		}
+		const terminal: BroObservedTerminalFact = {
+			jobId: result.execution.jobId,
+			terminalState: result.execution.terminalState,
+			exitCode: result.execution.exitCode,
+			signal: result.execution.terminationSignal,
+			timeout: result.execution.timeout,
+			cancelled: result.execution.cancelled,
+		}
+		const expectation: BroObservationExpectation = {
+			role: "subject",
+			invocationId: authorization.candidateInvocationId,
+			taskId: input.taskId,
+			repositoryRoot: input.repositoryRoot,
+			commitOid: authorization.candidateCommitOid,
+			treeOid: authorization.candidateTreeOid,
+			check: input.check,
+			terminal,
+			assurance: this.assurance,
+		}
+		const admission = this.captureObservationInternal(
+			{ expectation, manifestPath: result.evidence.manifestPath },
+			{
+				evaluationId: authorization.evaluationId,
+				authorizationRevision: authorization.revision,
+				epoch: authorization.epoch,
+				jobId: result.execution.jobId,
+				invocationId: authorization.candidateInvocationId,
+				launchEventSequence,
+			},
+		)
+		if (admission.kind !== "admitted_observation") {
+			occurrence.status = "refused"
+			return refuseLaunch("capture", admission.reason, admission.detail, result)
+		}
+		const binding = admission.binding
+		occurrence.status = "captured"
+		occurrence.manifestPath = binding.manifestPath
+		occurrence.anchorId = binding.anchor.anchorId
+		occurrence.observationId = binding.observation.observationId
+		occurrence.terminal = terminal
+		occurrence.capturedEventSequence = binding.capturedEventSequence
+		const launch: BroCandidateLaunchObservation = Object.freeze({
+			evaluationId: authorization.evaluationId,
+			authorizationRevision: authorization.revision,
+			epoch: authorization.epoch,
+			invocationId: authorization.candidateInvocationId,
+			jobId: result.execution.jobId,
+			launchEventSequence,
+			capturedEventSequence: binding.capturedEventSequence,
+			manifestPath: binding.manifestPath,
+			anchorId: binding.anchor.anchorId,
+			observationId: binding.observation.observationId,
+			terminal: deepFreeze(deepClone(terminal)),
+		})
+		return { kind: "captured", binding, launch, result }
 	}
 
 	/**
@@ -1816,54 +2305,98 @@ export class BroPairedEvidenceAuthority {
 			return refusePair("observation_role_mismatch", `baseline role=${input.baseline.role}`)
 		if (input.candidate.role !== "subject")
 			return refusePair("observation_role_mismatch", `candidate role=${input.candidate.role}`)
+		const resolvedBindings: { baseline?: BroObservationBinding; candidate?: BroObservationBinding } = {}
 		for (const [label, binding] of [
 			["baseline", input.baseline],
 			["candidate", input.candidate],
 		] as const) {
 			if (binding.assurance !== this.assurance) return refusePair("assurance_not_admitted", `${label}:${binding.assurance}`)
-			const invalid = this.revalidateBinding(binding)
-			if (invalid !== null) {
+			const resolved = this.resolveCanonicalRecord(binding)
+			if ("refusal" in resolved) {
 				const mapped: BroPairAdmissionRefusalReason =
-					invalid === "observation_identity_mismatch" ? "observation_identity_mismatch" : "observation_not_host_bound"
+					resolved.refusal === "observation_identity_mismatch"
+						? "observation_identity_mismatch"
+						: "observation_not_host_bound"
 				return refusePair(
 					mapped,
 					`${label}:${binding.anchor?.anchorId ?? "unknown anchor"}`,
 					"stale_or_foreign_authority",
 				)
 			}
+			if (label === "baseline") resolvedBindings.baseline = resolved.record.binding
+			else resolvedBindings.candidate = resolved.record.binding
 		}
-		if (input.baseline.observation.observationId !== baseline.observationId) {
+		const baselineBinding = resolvedBindings.baseline as BroObservationBinding
+		const candidateBinding = resolvedBindings.candidate as BroObservationBinding
+		if (!baseline.acceptedAnchorIds.includes(baselineBinding.anchor.anchorId)) {
 			return refusePair(
 				"baseline_observation_mismatch",
-				input.baseline.observation.observationId,
+				`anchor ${baselineBinding.anchor.anchorId} was not established as the current baseline`,
 				"stale_or_foreign_authority",
 			)
 		}
-		if (input.baseline.observation.observationId !== authorization.baselineObservationId) {
+		if (baselineBinding.observation.observationId !== baseline.observationId) {
+			return refusePair(
+				"baseline_observation_mismatch",
+				baselineBinding.observation.observationId,
+				"stale_or_foreign_authority",
+			)
+		}
+		if (baselineBinding.observation.observationId !== authorization.baselineObservationId) {
 			return refusePair(
 				"baseline_observation_mismatch",
 				"authorization names a different baseline observation",
 				"stale_or_foreign_authority",
 			)
 		}
-		const candidate = input.candidate.observation
+		const candidate = candidateBinding.observation
 		if (
 			candidate.subjectCommitOid !== authorization.candidateCommitOid ||
 			candidate.subjectTreeOid !== authorization.candidateTreeOid
 		) {
 			return refusePair("candidate_source_mismatch", `${candidate.subjectCommitOid}/${candidate.subjectTreeOid}`)
 		}
-		if (input.candidate.invocationId !== authorization.candidateInvocationId) {
-			return refusePair("candidate_invocation_mismatch", `${input.candidate.invocationId} is not the authorized invocation`)
-		}
-		if (baseline.invocationIds.includes(input.candidate.invocationId) || baseline.jobIds.includes(input.candidate.jobId)) {
-			return refusePair("candidate_reuses_baseline_invocation", input.candidate.invocationId)
-		}
-		if (candidate.repositoryRoot !== input.baseline.observation.repositoryRoot) {
+		if (candidateBinding.invocationId !== authorization.candidateInvocationId) {
 			return refusePair(
-				"incompatible_repository",
-				`${input.baseline.observation.repositoryRoot} vs ${candidate.repositoryRoot}`,
+				"candidate_invocation_mismatch",
+				`${candidateBinding.invocationId} is not the authorized invocation`,
 			)
+		}
+		if (baseline.invocationIds.includes(candidateBinding.invocationId) || baseline.jobIds.includes(candidateBinding.jobId)) {
+			return refusePair("candidate_reuses_baseline_invocation", candidateBinding.invocationId)
+		}
+		const occurrence = this.occurrences.get(authorization.evaluationId)
+		if (occurrence === undefined || occurrence.status !== "captured") {
+			return refusePair(
+				"evaluation_occurrence_unbound",
+				`no captured launch occurrence for evaluation ${authorization.evaluationId}`,
+				"stale_or_foreign_authority",
+			)
+		}
+		if (
+			occurrence.evaluationId !== authorization.evaluationId ||
+			occurrence.authorizationRevision !== authorization.revision ||
+			occurrence.epoch !== baseline.epoch ||
+			occurrence.candidateCommitOid !== authorization.candidateCommitOid ||
+			occurrence.candidateTreeOid !== authorization.candidateTreeOid ||
+			occurrence.invocationId !== authorization.candidateInvocationId ||
+			occurrence.anchorId !== candidateBinding.anchor.anchorId ||
+			occurrence.observationId !== candidate.observationId ||
+			occurrence.jobId !== candidateBinding.jobId ||
+			occurrence.launchEventSequence <= authorization.authorizedEventSequence ||
+			occurrence.capturedEventSequence === null ||
+			occurrence.capturedEventSequence <= occurrence.launchEventSequence ||
+			occurrence.terminal === null ||
+			!terminalFactsAgree(occurrence.terminal, candidateBinding.terminal)
+		) {
+			return refusePair(
+				"evaluation_occurrence_mismatch",
+				`candidate binding is not the occurrence captured for evaluation ${authorization.evaluationId}`,
+				"stale_or_foreign_authority",
+			)
+		}
+		if (candidate.repositoryRoot !== baseline.repositoryRoot) {
+			return refusePair("incompatible_repository", `${baseline.repositoryRoot} vs ${candidate.repositoryRoot}`)
 		}
 		if (
 			candidate.checkId !== baseline.checkId ||
@@ -1894,11 +2427,11 @@ export class BroPairedEvidenceAuthority {
 				`${additionalKeys.length} case(s) outside the closed baseline inventory`,
 			)
 		}
-		if (input.candidate.completion !== "completed_all_pass" && input.candidate.completion !== "completed_with_failures") {
-			return refusePair("candidate_not_completed_evidence", String(input.candidate.completion))
+		if (candidateBinding.completion !== "completed_all_pass" && candidateBinding.completion !== "completed_with_failures") {
+			return refusePair("candidate_not_completed_evidence", String(candidateBinding.completion))
 		}
 
-		const baselineRows = new Map(input.baseline.observation.cases.map((row) => [row.key, row] as const))
+		const baselineRows = new Map(baselineBinding.observation.cases.map((row) => [row.key, row] as const))
 		const orderedKeys = [...required, ...additionalKeys].sort()
 		const cases: BroPairedCaseEvidence[] = orderedKeys.map((key) => {
 			// An ADDITIVE key was never observed on the baseline side: it is `absent`,
@@ -1927,7 +2460,7 @@ export class BroPairedEvidenceAuthority {
 		})
 		const sequence = this.nextEventSequence()
 		this.admittedPairEventSequences.push(sequence)
-		const handoff: BroPairedEvidenceHandoff = {
+		const handoff: BroPairedEvidenceHandoff = deepFreeze({
 			kind: "admitted_pair_evidence",
 			schema: BRO_OBSERVATION_SCHEMA,
 			policyRevision: BRO_OBSERVATION_POLICY_REVISION,
@@ -1936,9 +2469,9 @@ export class BroPairedEvidenceAuthority {
 			evaluationId: authorization.evaluationId,
 			baselineObservationId: baseline.observationId,
 			candidateObservationId: candidate.observationId,
-			baseline: input.baseline,
-			candidate: input.candidate,
-			requiredInventory: baseline.requiredInventory,
+			baseline: baselineBinding,
+			candidate: candidateBinding,
+			requiredInventory: [...baseline.requiredInventory],
 			inventoryPolicy: additionalKeys.length > 0 ? "authorized_additive" : "closed",
 			admittedCaseKeys: orderedKeys,
 			cases,
@@ -1954,7 +2487,7 @@ export class BroPairedEvidenceAuthority {
 				continuousIntegrity: "NOT_ESTABLISHED",
 				durableCrossRestartIntegrity: "NOT_ESTABLISHED",
 			},
-		}
+		})
 		return { kind: "admitted", handoff }
 	}
 }
