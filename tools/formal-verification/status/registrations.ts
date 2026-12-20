@@ -567,6 +567,10 @@ export const VTK10_CANONICAL_REPOSITORY_ENTRYPOINT =
  */
 export const VTK10_CANONICAL_BUILD_INPUTS: readonly RequiredInput[] = [
 	{ path: "apps/vscode/elm/task-work-ledger/elm.json", role: "build-declaration" },
+	{
+		path: "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json",
+		role: "external-dependency-commitment",
+	},
 	{ path: "apps/vscode/elm/task-work-ledger/kernel-protocol.txt", role: "build-declaration" },
 	{ path: "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh", role: "build-contract" },
 	{ path: "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs", role: "build-contract" },

@@ -1,0 +1,82 @@
+{
+  "schema": "cq05c2-elm-external-package-content-commitment-v1",
+  "elmVersion": "0.19.2",
+  "resolvedFrom": "apps/vscode/elm/task-work-ledger/elm.json",
+  "digestAlgorithm": "sha256 over sorted lines `<relative-path>\\t<sha256hex of file bytes>` for the material files (elm.json + src/**) of each package; the bytes elm make actually consumes",
+  "packages": [
+    {
+      "name": "elm/core",
+      "version": "1.0.5",
+      "materialFileCount": 31,
+      "contentDigest": "sha256:15b37114f98ace77f647d0f18f794429ae14a55481393d8354f1d1eef70ab2cd"
+    },
+    {
+      "name": "elm/json",
+      "version": "1.1.4",
+      "materialFileCount": 4,
+      "contentDigest": "sha256:41ebaafea2d2946ade63500daf093c32cfca55f350c5de2fe470928f7edc3f27"
+    },
+    {
+      "name": "elm/random",
+      "version": "1.0.0",
+      "materialFileCount": 2,
+      "contentDigest": "sha256:e2b41e9dea6ce0a43fda82fb8505614ccec36f921ed6810a14fe7b2675fe72f2"
+    },
+    {
+      "name": "elm/time",
+      "version": "1.0.0",
+      "materialFileCount": 4,
+      "contentDigest": "sha256:03dbd48900368a0aef9718d5b7102f0230b294f391fc1fc422906d323481d394"
+    },
+    {
+      "name": "elm/bytes",
+      "version": "1.0.8",
+      "materialFileCount": 5,
+      "contentDigest": "sha256:0a558cc91c3b61fff56a1435471bacb5ba5d9475cd6d6f22479164e37455cd2c"
+    },
+    {
+      "name": "elm/html",
+      "version": "1.0.1",
+      "materialFileCount": 6,
+      "contentDigest": "sha256:5335142a67587ba72d176dd94db551b991d66be076b4782038f4f676f0fcfa80"
+    },
+    {
+      "name": "elm/virtual-dom",
+      "version": "1.0.5",
+      "materialFileCount": 4,
+      "contentDigest": "sha256:5fae586e37849bfcc69000ac863fd1efcb7a382d1de5c5a930318eed40bf0e89"
+    },
+    {
+      "name": "elm-explorations/test",
+      "version": "2.2.0",
+      "materialFileCount": 41,
+      "contentDigest": "sha256:2afc1fbe7802f12d9bcc802ec14b4e993e149b7999cb19cf130ca1e11660ce92"
+    }
+  ],
+  "exclusions": [
+    {
+      "pattern": "artifacts.dat",
+      "reason": "compiler-managed transient artifact cache rewritten by elm make; not consumed as a build input"
+    },
+    {
+      "pattern": "docs.json",
+      "reason": "package documentation metadata; not read by elm make compilation"
+    },
+    {
+      "pattern": "README.md",
+      "reason": "package prose; not read by elm make compilation"
+    },
+    {
+      "pattern": "LICENSE",
+      "reason": "license text; not read by elm make compilation"
+    },
+    {
+      "pattern": "0.19.2/packages/registry.dat",
+      "reason": "package registry index used only for version resolution; the exact versions are pinned by elm.json, so its bytes are not compiled into the artifact"
+    },
+    {
+      "pattern": "0.19.2/packages/lock",
+      "reason": "compiler lock file (transient cache metadata)"
+    }
+  ]
+}
