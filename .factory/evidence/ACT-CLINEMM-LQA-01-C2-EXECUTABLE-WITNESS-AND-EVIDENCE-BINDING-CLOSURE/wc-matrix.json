@@ -1,0 +1,57 @@
+{
+  "act_id": "ACT-CLINEMM-LQA-01-C2",
+  "subject": { "head": "75d2b1c4717dda8fb346d60981bd9195443036b8", "tree": "bcafbd1844fd5025830570c579c8a7451eef6d97" },
+  "classification": "BOUNDED_QUALIFICATION_FIX_FORWARD",
+  "items": [
+    {
+      "id": "WC01",
+      "requirement": "Selected launcher safety/containment contract reconciled; replacement run sheet does not authorize an unsafe or unreviewed host execution; unresolved environment availability is explicit.",
+      "result": "SATISFIED (contract only)",
+      "classification": "SOURCE_AND_CONFIG_MAPPED + CONTRACT",
+      "evidence": ["defect-disposition.md#f1", "operator-review-run-sheet.md", "admission.md"],
+      "residual": "No independently approved isolated environment exists for this agent session; operator execution remains forbidden from the agent environment and is not recommended."
+    },
+    {
+      "id": "WC02",
+      "requirement": "Actual canonical selected extension-test compilation succeeds with correct supported toolchain/module resolution and real emitted artifact; no stale-artifact substitution.",
+      "result": "NOT SATISFIED",
+      "classification": "EXECUTED (FAIL) — pre-existing repo-wide defect, partially repaired",
+      "evidence": ["raw/canonical-compile-tests-before-tsconfig-fix.log", "raw/canonical-compile-tests-after-paths-fix.log", "raw/canonical-compile-tests.log", "raw/emitted-artifact-digests.txt", "defect-disposition.md#f2"],
+      "observed": "bun run compile-tests EXIT=1; 6 TS1343 diagnostics (import.meta under CommonJS) in 5 production SDK modules; TS2307 class eliminated by the tsconfig.test.json dist path mappings. 815 files emitted incl. the witness artifact (fresh emit; out/src cleared first).",
+      "residual": "Module-format class needs a production change or a global module-format migration — outside authorized scope."
+    },
+    {
+      "id": "WC03",
+      "requirement": "Actual runner selection/preparation and emitted test/production closure correspondence established to the extent executable without the real GUI; any actual loaded-host gap remains explicit.",
+      "result": "PARTIAL",
+      "classification": "STRUCTURAL_AND_DERIVED (not a runner-executed selection)",
+      "evidence": ["raw/runner-selection-derivation.txt", "raw/emitted-artifact-digests.txt", "build-and-artifact-map.md", "reviewed-expectation.json"],
+      "observed": "@vscode/test-cli globbing of the real .vscode-test.mjs config selects out/src/hosts/vscode/code-intelligence-extension-host-witness.test.js among 24 matched files; emitted runtime require closure (19 modules) contains no substituted provider and none of the 5 TS1343 modules.",
+      "residual": "Actual runner-executed selection and loaded-artifact identity require the Extension Development Host; OPEN."
+    },
+    {
+      "id": "WC04",
+      "requirement": "Focused evidence-assessment controls execute against independently reviewed artifact/subject/scenario expectations and compatible runner correlation contract; synthetic results remain synthetic.",
+      "result": "SATISFIED",
+      "classification": "EXECUTED (SYNTHETIC/STRUCTURAL)",
+      "evidence": ["raw/synthetic-binding-controls.log", "reviewed-expectation.json", "defect-disposition.md#f3"],
+      "observed": "bun test src/sdk/__tests__/lqa01c1.witness-evidence-assessment.test.ts EXIT=0; 14 pass / 0 fail; 67 expect() calls; 11 incumbent controls retained + 3 C2 controls (independent identity equality, run correlation, reviewed expectation)."
+    },
+    {
+      "id": "WC05",
+      "requirement": "Incumbent fixture/oracle and real ClineMM provider route conserved; affected tests/gates pass.",
+      "result": "SATISFIED",
+      "classification": "EXECUTED",
+      "evidence": ["raw/repository-hygiene.log", "raw/extension-typecheck.log", "raw/biome-lint.log", "defect-disposition.md"],
+      "observed": "Witness test unchanged (sha256 dc66d48bb6bbacc337fb098043ab7fe39e556b174cf78b2b76a8c8b4812252e1); fixture/oracle frozen; repository hygiene PASS (22464 tracked paths, 0 ephemeral root fixtures, EXIT=0); bun x tsc --noEmit EXIT=0; biome lint EXIT=0."
+    },
+    {
+      "id": "WC06",
+      "requirement": "Exact reviewed package and safe operator-owned run sheet, required output evidence, expected scenario, stop conditions and one clear next action. No broad test fallback.",
+      "result": "SATISFIED",
+      "classification": "PACKAGE_COMPLETE (execution NOT authorized)",
+      "evidence": ["operator-review-run-sheet.md", "reviewed-expectation.json", "terminal-report.md"],
+      "residual": "Operator approval of an isolated environment is a separate prerequisite; no broad-suite fallback is offered."
+    }
+  ]
+}

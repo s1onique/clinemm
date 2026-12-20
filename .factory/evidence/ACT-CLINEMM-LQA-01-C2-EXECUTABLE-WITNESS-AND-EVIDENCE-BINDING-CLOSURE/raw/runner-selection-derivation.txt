@@ -1,0 +1,12 @@
+@vscode/test-cli config files array:
+  out/src/{core,test,utils,shared,integrations,hosts,services}/**/*.test.js
+  src/{core,test,utils,shared,integrations,hosts,services}/**/*.test.js
+  !out/src/**/__tests__/**/*.test.js
+  !out/src/test/services/**/*.test.js
+  !src/**/__tests__/**/*.test.js
+  !src/test/services/**/*.test.js
+matched files after negations: [33m24[39m
+witness matches: ["out/src/hosts/vscode/code-intelligence-extension-host-witness.test.js"]
+witness exists on disk: out/src/hosts/vscode/code-intelligence-extension-host-witness.test.js => true
+(node:99367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,5 @@
+906178dac2a4ba5c8735a7e5530f5f7bd4ab52dfe2d01420be03cd0f55a5b675  out/src/hosts/vscode/code-intelligence-extension-host-witness.test.js
+b70f9f10e70a86b93e9610044d528c14d09b310454c83a2ee0a53fba80b03020  out/src/sdk/code-intelligence-tool.js
+d90b65b03be827be8920101ed569afb1bfe15544fd6edd2f181f8395a57cd4f8  out/src/sdk/code-intelligence-vscode-host.js
+b637052ec6fbadc92338ffde053fc7bfd643dd5eecd213949dc8c29901dee355  out/src/sdk/code-intelligence-session-authority.js
+bb4a8ab3e47549550074cbbc5a3f24e677cf69e609d9f5a3d26daf4ed2bf7c8b  out/src/hosts/vscode/code-intelligence-editor-host.js

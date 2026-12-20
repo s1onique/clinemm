@@ -1,0 +1,57 @@
+[0m[2m[35m$[0m [2m[1mnode ./scripts/build-tests.js[0m
+node:child_process:1000
+    throw err;
+    ^
+
+Error: Command failed: tsc -p "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/tsconfig.test.generated.json" --outDir out
+[90m    at genericNodeError (node:internal/errors:998:15)[39m
+[90m    at wrappedFn (node:internal/errors:543:14)[39m
+[90m    at checkExecSyncError (node:child_process:925:11)[39m
+[90m    at execSync (node:child_process:997:15)[39m
+    at Object.<anonymous> [90m(/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/[39mscripts/build-tests.js:97:1[90m)[39m
+[90m    at Module._compile (node:internal/modules/cjs/loader:1829:14)[39m
+[90m    at Module._extensions..js (node:internal/modules/cjs/loader:1969:10)[39m
+[90m    at Module.load (node:internal/modules/cjs/loader:1552:32)[39m
+[90m    at Module._load (node:internal/modules/cjs/loader:1354:12)[39m
+[90m    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)[39m {
+  status: [33m2[39m,
+  signal: [1mnull[22m,
+  output: [
+    [1mnull[22m,
+    [32m"src/sdk/background-notify-authority-elm.ts(447,101): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+      [32m"src/sdk/completion-continuation-control-elm.ts(369,109): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+      [32m"src/sdk/roundc-latency-trace-runtime.ts(79,53): error TS2307: Cannot find module '@cline/core/internal/latency-trace' or its corresponding type declarations.\n"[39m +
+      [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/observability/latency/latency-trace-internal.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+      [32m"src/sdk/sdk-interaction-coordinator.ts(2,61): error TS2307: Cannot find module '@cline/core/internal/reformulation-classifier' or its corresponding type declarations.\n"[39m +
+      [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/runtime/command-policy/reformulation-classifier-internal.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+      [32m"src/sdk/sdk-tool-policies.ts(15,47): error TS2307: Cannot find module '@cline/core/internal/command-risk-internal' or its corresponding type declarations.\n"[39m +
+      [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/runtime/command-policy/command-risk-internal.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+      [32m"src/sdk/SdkController.ts(33,59): error TS2307: Cannot find module '@cline/core/internal/parser-helper-runtime' or its corresponding type declarations.\n"[39m +
+      [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/runtime/command-policy/parser-helper/runtime.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+      [32m"src/sdk/task-header-elm-shadow.ts(329,97): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+      [32m"src/sdk/task-work-ledger/executable-qualification-predicate.ts(167,41): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+      [32m"src/sdk/task-work-ledger/executable-qualification-predicate.ts(246,80): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+      [32m"src/sdk/task-work-ledger/kernel-path.ts(29,91): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m,
+    [32m''[39m
+  ],
+  pid: [33m64494[39m,
+  stdout: [32m"src/sdk/background-notify-authority-elm.ts(447,101): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+    [32m"src/sdk/completion-continuation-control-elm.ts(369,109): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+    [32m"src/sdk/roundc-latency-trace-runtime.ts(79,53): error TS2307: Cannot find module '@cline/core/internal/latency-trace' or its corresponding type declarations.\n"[39m +
+    [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/observability/latency/latency-trace-internal.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+    [32m"src/sdk/sdk-interaction-coordinator.ts(2,61): error TS2307: Cannot find module '@cline/core/internal/reformulation-classifier' or its corresponding type declarations.\n"[39m +
+    [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/runtime/command-policy/reformulation-classifier-internal.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+    [32m"src/sdk/sdk-tool-policies.ts(15,47): error TS2307: Cannot find module '@cline/core/internal/command-risk-internal' or its corresponding type declarations.\n"[39m +
+    [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/runtime/command-policy/command-risk-internal.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+    [32m"src/sdk/SdkController.ts(33,59): error TS2307: Cannot find module '@cline/core/internal/parser-helper-runtime' or its corresponding type declarations.\n"[39m +
+    [32m"  There are types at '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/node_modules/@cline/core/dist/runtime/command-policy/parser-helper/runtime.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.\n"[39m +
+    [32m"src/sdk/task-header-elm-shadow.ts(329,97): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+    [32m"src/sdk/task-work-ledger/executable-qualification-predicate.ts(167,41): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+    [32m"src/sdk/task-work-ledger/executable-qualification-predicate.ts(246,80): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m +
+    [32m"src/sdk/task-work-ledger/kernel-path.ts(29,91): error TS1343: The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'.\n"[39m,
+  stderr: [32m''[39m
+}
+
+Node.js v26.0.0
+[0m[31merror[0m[2m:[0m script [1m"compile-tests"[0m exited with code 1[0m
+EXIT=1
