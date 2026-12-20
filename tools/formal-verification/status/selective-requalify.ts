@@ -17,8 +17,13 @@
  * other class is unsupported and is recorded with its reason (see
  * `unsupportedClassReason`). No generic interpreter or execution framework.
  */
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import {
 	FixtureSnapshot,
+	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
 	parseGateKernelReceipt,
@@ -35,6 +40,10 @@ import { KERNELS } from "../gate/kernels.ts";
 import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
+	GATE_FLAKE_LOCK_PATH,
+	GATE_PINNED_DAFNY_VERSION,
+	GATE_PINNED_NODE_MAJOR,
+	GATE_PINNED_SOLVER_VERSION,
 	GATE_QUALIFY_ENTRY,
 	buildRegistrations,
 	type GateKernelBinding,
@@ -739,6 +748,176 @@ export function formatReportHuman(report: SelectiveReport): string {
 }
 
 // ---------------------------------------------------------------------------
+// Real execution seams — pinned environment preflight, git drift probe, spawn
+// runner. ALL of them use FIXED repository-owned arguments; nothing from a
+// receipt, manifest, status, filename or other untrusted content is executed.
+// ---------------------------------------------------------------------------
+
+function firstLine(text: string): string | null {
+	const line = text
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.find((l) => l.length > 0);
+	return line ?? null;
+}
+
+/**
+ * Preflight the SELECTED qualification environment (the registered pinned nix
+ * devShell). Reports the OBSERVED effective tool identities; a mismatch with a
+ * declared pin is a typed NOT-READY reason, never a silent downgrade.
+ */
+export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000): EnvironmentPreflight {
+	const reasons: TypedReason[] = [];
+	const shell = spawnSync(
+		"nix",
+		[
+			"develop",
+			"--offline",
+			"path:./tools/formal-verification",
+			"--command",
+			"bash",
+			"-c",
+			"dafny --version; z3 --version; node --version; bun --version",
+		],
+		{ cwd: repoRoot, encoding: "utf8", timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 },
+	);
+	if (shell.error !== undefined || shell.status !== 0) {
+		reasons.push({
+			code: "PINNED_ENVIRONMENT_NOT_RESOLVED",
+			detail: String(shell.status ?? shell.error?.message ?? "unknown"),
+		});
+		return { ok: false, selectedEnvironment: null, reasons };
+	}
+	const lines = (shell.stdout ?? "")
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter((l) => l.length > 0);
+	const dafny = lines.find((l) => /^\d+\.\d+\.\d+$/.test(l)) ?? null;
+	const z3Line = lines.find((l) => l.startsWith("Z3 version")) ?? null;
+	const z3Match = z3Line !== null ? /Z3 version (\d+\.\d+\.\d+)/.exec(z3Line) : null;
+	const z3 = z3Match !== null ? z3Match[1] : null;
+	const nodeLine = lines.find((l) => l.startsWith("v")) ?? null;
+	const nodeMajor = nodeLine !== null ? /^v(\d+)\./.exec(nodeLine)?.[1] ?? null : null;
+	const bunLine = lines.find((l) => /^\d+\.\d+\.\d+$/.test(l) && l !== dafny) ?? null;
+	if (dafny === null || dafny !== GATE_PINNED_DAFNY_VERSION) {
+		reasons.push({ code: "PINNED_DAFNY_MISMATCH", detail: `${dafny ?? "absent"}!=${GATE_PINNED_DAFNY_VERSION}` });
+	}
+	if (z3 === null || z3 !== GATE_PINNED_SOLVER_VERSION) {
+		reasons.push({ code: "PINNED_SOLVER_MISMATCH", detail: `${z3 ?? "absent"}!=${GATE_PINNED_SOLVER_VERSION}` });
+	}
+	if (nodeMajor === null || nodeMajor !== GATE_PINNED_NODE_MAJOR) {
+		reasons.push({
+			code: "PINNED_NODE_MISMATCH",
+			detail: `${nodeMajor ?? "absent"}!=major ${GATE_PINNED_NODE_MAJOR}`,
+		});
+	}
+	if (bunLine === null) reasons.push({ code: "BUN_UNAVAILABLE" });
+	return {
+		ok: reasons.length === 0,
+		selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+		reasons,
+	};
+}
+
+/**
+ * Drift probe: proves the executed subject is the exact committed subject with
+ * a clean TRACKED tree. Untracked foreign residue may remain (it is reported by
+ * the status authority separately, never promoted into proof).
+ */
+export function gitDriftProbe(repoRoot: string, expectedCommit: string, expectedTree: string): DriftProbeResult {
+	const rev = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8", timeout: 15_000 });
+	const tree = spawnSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: repoRoot, encoding: "utf8", timeout: 15_000 });
+	const porcelain = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {
+		cwd: repoRoot,
+		encoding: "utf8",
+		timeout: 15_000,
+	});
+	const reasons: TypedReason[] = [];
+	const head = (rev.stdout ?? "").trim();
+	const treeId = (tree.stdout ?? "").trim();
+	if (rev.status !== 0 || head !== expectedCommit) {
+		reasons.push({ code: "SUBJECT_COMMIT_DRIFT", detail: `${head || "unresolved"}!=${expectedCommit}` });
+	}
+	if (tree.status !== 0 || treeId !== expectedTree) {
+		reasons.push({ code: "SUBJECT_TREE_DRIFT", detail: `${treeId || "unresolved"}!=${expectedTree}` });
+	}
+	if (porcelain.status !== 0 || (porcelain.stdout ?? "").trim().length > 0) {
+		reasons.push({
+			code: "TRACKED_WORKTREE_DIRTY",
+			detail: firstLine(porcelain.stdout ?? "") ?? "status-unavailable",
+		});
+	}
+	return { ok: reasons.length === 0, reasons };
+}
+
+export interface SpawnRunnerOptions {
+	readonly repoRoot: string;
+	readonly timeoutMs?: number;
+	readonly env?: Readonly<Record<string, string>>;
+}
+
+/** Reject anything that is not an allowlisted kernel invocation. */
+function assertAllowlistedInvocation(invocation: QualificationInvocation): void {
+	if (invocation.entrypoint !== GATE_QUALIFY_ENTRY) {
+		throw new Error(`unlisted entrypoint: ${invocation.entrypoint}`);
+	}
+	if (invocation.argv.length !== 2 || invocation.argv[0] !== "--kernel") {
+		throw new Error(`unlisted argv: ${JSON.stringify(invocation.argv)}`);
+	}
+	const kernelId = invocation.argv[1] as string;
+	if (!KERNELS.some((k) => k.kernelId === kernelId)) {
+		throw new Error(`unlisted kernel selector: ${kernelId}`);
+	}
+}
+
+/**
+ * The real qualification runner: spawns the pinned devShell and the incumbent
+ * gate entrypoint for ONE allowlisted kernel selection, capturing the receipt
+ * to an isolated temp file. No retry, no shell string interpolation.
+ */
+export function spawnQualificationRunner(options: SpawnRunnerOptions): QualificationRunner {
+	const timeoutMs = options.timeoutMs ?? 1_800_000;
+	return (invocation: QualificationInvocation): QualificationRunResult => {
+		assertAllowlistedInvocation(invocation);
+		const receiptPath = join(tmpdir(), `cq03-qualify-${process.pid}-${Date.now()}.receipt.json`);
+		const r = spawnSync(
+			"nix",
+			[
+				"develop",
+				"--offline",
+				"path:./tools/formal-verification",
+				"--command",
+				"bash",
+				invocation.entrypoint,
+				...invocation.argv,
+			],
+			{
+				cwd: options.repoRoot,
+				env: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath },
+				encoding: "utf8",
+				timeout: timeoutMs,
+				maxBuffer: 128 * 1024 * 1024,
+			},
+		);
+		let receiptText: string | null = null;
+		try {
+			if (existsSync(receiptPath)) receiptText = readFileSync(receiptPath, "utf8");
+		} catch {
+			receiptText = null;
+		}
+		const errCode = (r.error as NodeJS.ErrnoException | undefined)?.code;
+		return {
+			exitStatus: r.status ?? null,
+			signal: r.signal ?? null,
+			timedOut: errCode === "ETIMEDOUT",
+			stdout: r.stdout ?? "",
+			stderr: r.stderr ?? "",
+			receiptText,
+		};
+	};
+}
+
+// ---------------------------------------------------------------------------
 // CLI — development-only, read-only by default
 // ---------------------------------------------------------------------------
 
@@ -828,11 +1007,13 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		observer: SUPPRESSED_OBSERVER,
 		registrations: io.registrations,
 	});
+	const environment =
+		io.environment ?? (parsed.execute ? preflightPinnedEnvironment(repoRoot) : UNRUN_ENVIRONMENT_PREFLIGHT);
 	const plan = buildSelectivePlan(report, {
 		selected: parsed.selected,
 		execute: parsed.execute,
 		limit: parsed.limit,
-		environment: io.environment ?? UNRUN_ENVIRONMENT_PREFLIGHT,
+		environment,
 		registrations: io.registrations,
 	});
 	const planJson = `${JSON.stringify(plan, null, 2)}\n`;
@@ -843,22 +1024,28 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 	if (!parsed.execute) return 0;
 
 	const receiptDir = parsed.receiptDir as string;
-	const runner = io.runner;
-	if (runner === undefined) {
-		write("error: no qualification runner available for --execute\n");
-		return 2;
-	}
+	const runner = io.runner ?? spawnQualificationRunner({ repoRoot });
 	const receiptPathFor = (subjectId: string): string => `${receiptDir}/${subjectId}.qualify-receipt.json`;
+	const driftProbe =
+		io.driftProbe ?? (() => gitDriftProbe(repoRoot, snapshot.commit as string, snapshot.tree ?? ""));
+	const writeFile =
+		io.writeFile ??
+		((p: string, c: string) => {
+			mkdirSync(dirname(p), { recursive: true });
+			writeFileSync(p, c, "utf8");
+		});
 	const result = executeSelectivePlan(plan, {
 		snapshot,
 		registrations,
 		runner,
-		clock: io.clock ?? (() => new Date(0).toISOString()),
+		clock: io.clock ?? (() => new Date().toISOString()),
 		receiptPathFor,
-		driftProbe: io.driftProbe,
-		writeFile: io.writeFile ?? ((p, c) => writeFileSync(p, c, "utf8")),
+		driftProbe,
+		writeFile,
 	});
 	write(`${JSON.stringify(result, null, 2)}\n`);
+	const plannedRuns = plan.entries.filter((e) => e.willExecute).length;
+	if (plannedRuns === 0) return 0;
 	const accepted = result.outcomes.some((o) => o.acceptance === "ACCEPTED");
 	return accepted ? 0 : 1;
 }
