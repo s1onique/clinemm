@@ -134,65 +134,100 @@ interface Cell {
 }
 
 /**
- * The DISCRETE cells of the track — one per obligation.
+ * THE AUTHORITATIVE OBLIGATION ALLOCATION for the graphical track.
  *
- * The cells are an EXPANSION of the host's own aggregate counts: the host
- * publishes how many obligations are verified, attested, withdrawn, blocked
- * and outstanding, and the renderer lays those counts out as cells. It
- * never invents an identity, never enumerates items and never derives a
- * per-item state.
+ * ONE allocation feeds BOTH the discrete cells and the aggregate bands, so
+ * the two renderings can never disagree about how many obligations exist or
+ * how they are classified.
  *
- * `null` means NO DETERMINATE RENDERING IS POSSIBLE: an unavailable
- * measurement must never draw a cell.
+ * THE DISPLAY DOMAIN IS THE AUTHORITATIVE TOTAL, NOT THE KERNEL'S SCOPE
+ * COUNT. The kernel's `outstanding` count is a SCOPE count
+ * (`Domain.effectivelyOutstanding`): a settled obligation whose current
+ * qualification applicability was withdrawn is counted in BOTH
+ * `verified`/`attested` AND `outstanding`. It is still ONE obligation. The
+ * track therefore lays out exactly `total` cells — the committed
+ * dispositions (verified, attested, withdrawn) plus the NON-dispositioned
+ * remainder — and never draws the overlapping obligation twice. Using
+ * `outstanding` as the non-settled remainder is what produced a phantom
+ * extra segment while the label still read settled/total.
+ *
+ * `null` means NO DETERMINATE ALLOCATION IS POSSIBLE: a missing count, a
+ * non-positive total, or a projection whose dispositions exceed its total
+ * must never draw a fabricated track.
  */
-function cellsOf(progress: TwlProgress): readonly Cell[] | null {
+function obligationAllocation(
+	progress: TwlProgress,
+): { readonly total: number; readonly counts: Record<CellKind, number> } | null {
 	const { obligations } = progress
 	const total = countValue(obligations.total)
 	const verified = countValue(obligations.verified)
 	const attested = countValue(obligations.attested)
 	const withdrawn = countValue(obligations.withdrawn)
 	const blocked = countValue(obligations.blocked)
+	// `outstanding` is NOT used for the cell count (see the doc above): it is
+	// read only to preserve the contract that a determinate track requires
+	// every published count to be readable.
 	const outstanding = countValue(obligations.outstanding)
 	if (total === null || total <= 0) return null
 	if (verified === null || attested === null || withdrawn === null || blocked === null || outstanding === null) {
 		return null
 	}
-	// THE CAP IS CHECKED AGAINST THE AUTHORITATIVE TOTAL BEFORE ANY CELL IS
-	// ALLOCATED. The total is the host's own count of obligations, so it is
-	// the only figure the cap may be compared with; deriving a separate
-	// "would this be too many cells" count first would duplicate the
-	// ledger's arithmetic in the renderer. A ledger that is too large to
-	// draw therefore never allocates a single cell: it degrades to the
-	// aggregate rendering instead.
-	if (total > MAX_DISCRETE_CELLS) return null
-	const remaining = Math.max(0, outstanding - blocked)
+	// THE DISPOSITION BUCKETS are committed state; they can never exceed the
+	// ledger they describe. A projection that violates this is malformed and
+	// gets NO determinate track rather than an over-full one.
+	const dispositioned = verified + attested + withdrawn
+	if (dispositioned > total) return null
+	// NON-DISPOSITIONED obligations: the authoritative total MINUS the
+	// committed dispositions. This — not `outstanding` — is the number of
+	// obligations left to draw as blocked/active/outstanding, so the track's
+	// width always equals `total` even when a settled obligation is also
+	// effectively outstanding.
+	const nonDispositioned = total - dispositioned
+	const blockedCells = Math.min(blocked, nonDispositioned)
+	const remaining = nonDispositioned - blockedCells
 	// THE ACTIVE CLASSIFICATION. It is available ONLY where the authoritative
 	// invariants support it: the ledger is still running, the host published
-	// an authoritative current item, and there is outstanding scope for that
-	// item to occupy. It accounts for exactly ONE obligation, and it
+	// an authoritative current item, and there is non-dispositioned work for
+	// that item to occupy. It accounts for exactly ONE obligation, and it
 	// REPLACES an ordinary outstanding cell rather than adding a cell — so
 	// the track's width never changes when the current item comes or goes.
 	const activeCount = progress.phase === "active" && progress.currentItem !== null && remaining > 0 ? 1 : 0
-	// THE CELL COUNT IS COMPUTED BEFORE THE CELLS ARE ALLOCATED, so an
-	// over-budget ledger is rejected without ever materialising thousands of
-	// DOM nodes. The count is derived from the SAME published counts the
-	// cells would carry; it is not a second source of truth.
-	const cellCount = verified + attested + withdrawn + blocked + remaining
-	if (cellCount > MAX_DISCRETE_CELLS) return null
-	// THE COUNT PER CLASSIFICATION. The host published the counts; this is
-	// only their arrangement by classification.
-	const counts: Record<CellKind, number> = {
-		verified,
-		attested,
-		// The ACTIVE cell is at the SETTLEMENT FRONTIER: it replaces one
-		// ordinary outstanding cell, so it is drawn where the settlement is
-		// happening — not after the work that has not started.
-		active: activeCount,
-		// The ordinary outstanding scope is the NEUTRAL unfilled track.
-		outstanding: remaining - activeCount,
-		blocked,
-		withdrawn,
+	return {
+		total,
+		counts: {
+			verified,
+			attested,
+			// The ACTIVE cell is at the SETTLEMENT FRONTIER: it replaces one
+			// ordinary outstanding cell, so it is drawn where the settlement
+			// is happening — not after the work that has not started.
+			active: activeCount,
+			// The ordinary outstanding scope is the NEUTRAL unfilled track.
+			outstanding: remaining - activeCount,
+			blocked: blockedCells,
+			withdrawn,
+		},
 	}
+}
+
+/**
+ * The DISCRETE cells of the track — one per obligation.
+ *
+ * The cells are an EXPANSION of the host's own aggregate counts, laid out
+ * from the SINGLE authoritative allocation (`obligationAllocation`), so the
+ * discrete rendering expresses exactly `total` obligations. It never invents
+ * an identity, never enumerates items and never derives a per-item state.
+ *
+ * `null` means NO DETERMINATE RENDERING IS POSSIBLE: an unavailable
+ * measurement, or a ledger too large to draw, must never draw a cell.
+ */
+function cellsOf(progress: TwlProgress): readonly Cell[] | null {
+	const allocation = obligationAllocation(progress)
+	if (allocation === null) return null
+	const { total, counts } = allocation
+	// THE CAP IS CHECKED AGAINST THE AUTHORITATIVE TOTAL BEFORE ANY CELL IS
+	// ALLOCATED. A ledger that is too large to draw degrades to the aggregate
+	// rendering instead of materialising thousands of DOM nodes.
+	if (total > MAX_DISCRETE_CELLS) return null
 	const cells: Cell[] = []
 	// THE CANONICAL ORDER IS THE AUTHORITY. The cells are laid out by
 	// iterating THE order, so the discrete rendering and the aggregate
@@ -223,32 +258,14 @@ interface Segment {
  * discrete cells.
  */
 function segmentsOf(progress: TwlProgress): readonly Segment[] {
-	const { obligations } = progress
-	const total = countValue(obligations.total)
-	const verified = countValue(obligations.verified)
-	const attested = countValue(obligations.attested)
-	const withdrawn = countValue(obligations.withdrawn)
-	const blocked = countValue(obligations.blocked)
-	const outstanding = countValue(obligations.outstanding)
-	if (total === null || total <= 0) return []
-	if (verified === null || attested === null || withdrawn === null || blocked === null || outstanding === null) {
-		return []
-	}
-	const remaining = Math.max(0, outstanding - blocked)
-	const activeCount = progress.phase === "active" && progress.currentItem !== null && remaining > 0 ? 1 : 0
-	// THE COUNT PER CLASSIFICATION — the same published counts the
-	// discrete cells carry.
-	const counts: Record<CellKind, number> = {
-		verified,
-		attested,
-		active: activeCount,
-		outstanding: remaining - activeCount,
-		blocked,
-		withdrawn,
-	}
+	// THE SAME authoritative allocation the discrete cells use — so the
+	// aggregate bands and the discrete cells can never disagree about the
+	// obligation domain, the segment count or the classification placement.
+	const allocation = obligationAllocation(progress)
+	if (allocation === null) return []
+	const { counts } = allocation
 	// THE SAME CANONICAL ORDER as the discrete cells, driven by THE SAME
-	// constant: the aggregate bands and the discrete cells can therefore
-	// never disagree about where a classification sits.
+	// constant.
 	return CANONICAL_CLASSIFICATION_ORDER.map((kind) => ({
 		count: counts[kind],
 		fill: CELL_FILLS[kind],
