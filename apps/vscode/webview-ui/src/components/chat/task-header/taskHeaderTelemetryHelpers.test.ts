@@ -209,6 +209,43 @@ describe("ACT-CLINEMM-TASKHEADER-CANONICAL-PROJECTION-MIGRATION01 / taskHeaderPr
 		const p = projection("completed", "shadow", 21)
 		expect(taskHeaderPresentationStateLabel(p, st)).toEqual({ label: "Complete", glyph: "\u2713", live: false })
 	})
+
+	// ACT-CLINEMM-OPD-01-C1 — SELECTED-PUBLICATION CORRESPONDENCE.
+	//
+	// The pause reason carried on the turnState may only be used when the
+	// projection that selected the `resumable` phase and the reason describe
+	// the SAME publication (same stamped seq). On mismatch the selected phase
+	// is kept and the reason degrades EXPLICITLY to `unavailable`.
+	it("OPD01C1.C1.7: matching projection+reason seq projects the known reason", () => {
+		const st = {
+			phase: "resumable" as const,
+			seq: 12,
+			pauseReason: { cause: "execution_stagnation_exhausted" as const, seq: 12 },
+		}
+		const p = projection("resumable", "shadow", 12)
+		expect(taskHeaderPresentationStateLabel(p, st).label).toBe("Paused due to stagnation")
+	})
+
+	it("OPD01C1.C1.7: mismatched projection seq cannot borrow the turnState reason", () => {
+		// The projection selected a NEWER publication (seq 13) than the reason
+		// carries (seq 12) — the reason is stale relative to the selected phase.
+		const st = {
+			phase: "resumable" as const,
+			seq: 12,
+			pauseReason: { cause: "execution_stagnation_exhausted" as const, seq: 12 },
+		}
+		const p = projection("resumable", "shadow", 13)
+		expect(taskHeaderPresentationStateLabel(p, st).label).toBe("Paused — reason unavailable")
+	})
+
+	it("OPD01C1.C1.7: legacy path (no projection) still projects the reason carried by the same turnState", () => {
+		const st = {
+			phase: "resumable" as const,
+			seq: 12,
+			pauseReason: { cause: "operator_interruption" as const, seq: 12 },
+		}
+		expect(taskHeaderPresentationStateLabel(undefined, st).label).toBe("Paused manually")
+	})
 })
 
 /**

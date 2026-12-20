@@ -75,51 +75,80 @@ export function getRetainedAbortOriginClass(sessionId: string): TurnAbortOriginC
  *
  * Returns `undefined` when no snapshot for that session exists.
  */
+type RetainedSnapshot = ReturnType<typeof getSdkAbortCauseSnapshots>[number]
+
+/**
+ * ACT-CLINEMM-OPD-01-C1 — the LATEST retained abnormal-terminal snapshot for
+ * ONE session.
+ *
+ * A pure READ. It selects by the snapshot's OWN `identity.sessionId`, so a
+ * foreign session's snapshot is never consulted, and it never fabricates.
+ */
+function latestSnapshotForSession(sessionId: string): RetainedSnapshot | undefined {
+	const snapshots = getSdkAbortCauseSnapshots()
+	for (let index = snapshots.length - 1; index >= 0; index--) {
+		if (snapshots[index]?.identity.sessionId === sessionId) {
+			return snapshots[index]
+		}
+	}
+	return undefined
+}
+
+/**
+ * ACT-CLINEMM-OPD-01-C1 (F3) — read the applied-stop evidence from ONE
+ * coherent applied interruption.
+ *
+ * COHERENCE: every field is read from the SINGLE most-recent
+ * `run_abort_requested` record of the snapshot. Fields are NEVER accumulated
+ * across two unrelated requests: an individually incomplete request (say, an
+ * `abortOrigin` in one record and a `stopReason` in another) can no longer
+ * borrow a field from a different request to manufacture an authoritative
+ * tuple that no single request ever carried.
+ *
+ * The snapshot only exists when the run reached an ABNORMAL terminal status
+ * (`aborted` | `failed`), so the snapshot's existence is the APPLICATION of
+ * the stop; the single request record supplies the declared stop facts.
+ *
+ * Returns the source occurrence identity (the snapshot's OWN run) alongside
+ * the evidence, when the snapshot carried one.
+ */
+function readCoherentAppliedStop(snapshot: RetainedSnapshot): { evidence: AppliedStopEvidence; occurrence?: string } | undefined {
+	let payload: Record<string, unknown> | undefined
+	for (let index = snapshot.events.length - 1; index >= 0; index--) {
+		const event = snapshot.events[index]
+		if (event?.event === "run_abort_requested") {
+			payload = event.payload as Record<string, unknown>
+			break
+		}
+	}
+	if (payload === undefined) {
+		return undefined
+	}
+	const abortOrigin = typeof payload.abortOrigin === "string" ? payload.abortOrigin : undefined
+	const stopAuthority = typeof payload.stopAuthority === "string" ? payload.stopAuthority : undefined
+	const stopReason = typeof payload.stopReason === "string" ? payload.stopReason : undefined
+	if (abortOrigin === undefined && stopReason === undefined) {
+		return undefined
+	}
+	const detail = buildAppliedStopDetail(stopReason, payload)
+	const evidence: AppliedStopEvidence = {
+		...(abortOrigin !== undefined ? { abortOrigin } : {}),
+		...(stopAuthority !== undefined ? { stopAuthority } : {}),
+		...(stopReason !== undefined ? { stopReason } : {}),
+		...(detail !== undefined ? { detail } : {}),
+	}
+	const runId = snapshot.identity.runId
+	const occurrence = typeof runId === "string" && runId.length > 0 ? runId : undefined
+	return occurrence !== undefined ? { evidence, occurrence } : { evidence }
+}
+
 export function getRetainedAppliedStopEvidence(sessionId: string): AppliedStopEvidence | undefined {
 	try {
-		const snapshots = getSdkAbortCauseSnapshots()
-		let snapshot: (typeof snapshots)[number] | undefined
-		for (let index = snapshots.length - 1; index >= 0; index--) {
-			if (snapshots[index]?.identity.sessionId === sessionId) {
-				snapshot = snapshots[index]
-				break
-			}
-		}
+		const snapshot = latestSnapshotForSession(sessionId)
 		if (snapshot === undefined) {
 			return undefined
 		}
-		let abortOrigin: string | undefined
-		let stopAuthority: string | undefined
-		let stopReason: string | undefined
-		let stagnationPayload: Record<string, unknown> | undefined
-		for (const event of snapshot.events) {
-			if (event.event !== "run_abort_requested") {
-				continue
-			}
-			const payload = event.payload as Record<string, unknown>
-			// The MOST RECENT applied abort request describes the stop that
-			// ended the run — an older request cannot describe it.
-			if (typeof payload.abortOrigin === "string") {
-				abortOrigin = payload.abortOrigin
-			}
-			if (typeof payload.stopAuthority === "string") {
-				stopAuthority = payload.stopAuthority
-			}
-			if (typeof payload.stopReason === "string") {
-				stopReason = payload.stopReason
-			}
-			stagnationPayload = payload
-		}
-		if (abortOrigin === undefined && stopReason === undefined) {
-			return undefined
-		}
-		const detail = buildAppliedStopDetail(stopReason, stagnationPayload)
-		return {
-			...(abortOrigin !== undefined ? { abortOrigin } : {}),
-			...(stopAuthority !== undefined ? { stopAuthority } : {}),
-			...(stopReason !== undefined ? { stopReason } : {}),
-			...(detail !== undefined ? { detail } : {}),
-		}
+		return readCoherentAppliedStop(snapshot)?.evidence
 	} catch {
 		// Failure isolation: a diagnostic read must never affect the runtime.
 		return undefined
@@ -134,7 +163,10 @@ export function getRetainedAppliedStopEvidence(sessionId: string): AppliedStopEv
  */
 function readBoundedCount(payload: Record<string, unknown> | undefined, key: string): number | undefined {
 	const value = payload?.[key]
-	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : undefined
+	// ACT-CLINEMM-OPD-01-C1 (W2.C): a non-INTEGRAL, negative or non-finite count
+	// is invalid and is REJECTED (absent) — never rounded, coerced or defaulted.
+	// `Number.isInteger` is false for NaN/Infinity, and `>= 0` rejects negatives.
+	return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined
 }
 
 /**
@@ -181,11 +213,28 @@ export function resolvePauseCauseForWriter(writerId: string, sessionId: string |
 	if (writerId !== RUNTIME_INTERRUPTION_WRITER || sessionId === undefined) {
 		return undefined
 	}
-	const evidence = getRetainedAppliedStopEvidence(sessionId)
-	const cause = classifyPauseCauseFromAppliedStop(evidence)
-	return {
-		cause,
-		...(evidence?.detail !== undefined ? { detail: evidence.detail } : {}),
+	try {
+		const snapshot = latestSnapshotForSession(sessionId)
+		if (snapshot === undefined) {
+			return { cause: "unavailable" }
+		}
+		const coherent = readCoherentAppliedStop(snapshot)
+		if (coherent === undefined) {
+			return { cause: "unavailable" }
+		}
+		const cause = classifyPauseCauseFromAppliedStop(coherent.evidence)
+		return {
+			cause,
+			...(coherent.evidence.detail !== undefined ? { detail: coherent.evidence.detail } : {}),
+			// ACT-CLINEMM-OPD-01-C1 — carry the SOURCE occurrence identity so
+			// the tracker can refuse evidence whose occurrence was already
+			// bound to a PRIOR committed pause. A cause that is `unavailable`
+			// has no occurrence attribution.
+			...(cause !== "unavailable" && coherent.occurrence !== undefined ? { sourceOccurrence: coherent.occurrence } : {}),
+		}
+	} catch {
+		// Failure isolation: a diagnostic read must never affect the runtime.
+		return { cause: "unavailable" }
 	}
 }
 

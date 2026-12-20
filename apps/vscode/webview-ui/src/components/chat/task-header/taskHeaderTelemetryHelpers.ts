@@ -259,7 +259,22 @@ export function taskHeaderPresentationStateLabel(
 	// When the projection is absent (Hub/Remote / pre-observation) the
 	// legacy `turnState.phase` remains the phase source, exactly as before.
 	if (phase === "resumable") {
-		return { ...stateLabel(phase), label: pauseReasonPresentation(turnState?.pauseReason).label }
+		// ACT-CLINEMM-OPD-01-C1 — SELECTED-PUBLICATION CORRESPONDENCE.
+		//
+		// The phase may be selected from the TaskHeader presentation projection
+		// while the pause reason is carried on the turnState. A shared formatter
+		// alone cannot prove those inputs describe the SAME selected occurrence.
+		// When a projection selected the phase, the reason is used ONLY if it
+		// corresponds to that SAME publication (same stamped seq); on any
+		// disagreement the selected phase is kept and the reason degrades
+		// EXPLICITLY to `unavailable` rather than inferring a match.
+		const corresponds =
+			taskHeaderPresentation === undefined ||
+			(turnState !== undefined &&
+				turnState.seq === taskHeaderPresentation.seq &&
+				turnState.pauseReason?.seq === taskHeaderPresentation.seq)
+		const reason = corresponds ? turnState?.pauseReason : undefined
+		return { ...stateLabel(phase), label: pauseReasonPresentation(reason).label }
 	}
 	return stateLabel(phase)
 }

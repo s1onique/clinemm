@@ -108,6 +108,20 @@ export interface PauseReasonProjection {
 	/** The committed epoch (existing fence), when the writer stamped it. */
 	readonly epoch?: number
 	readonly detail?: PauseReasonDetail
+	/**
+	 * ACT-CLINEMM-OPD-01-C1 — THE SOURCE OCCURRENCE / APPLICATION IDENTITY.
+	 *
+	 * DELIBERATELY SEPARATE from the publication identity (`seq`, `epoch`,
+	 * `writerId`, `taskId`). When a cause was resolved from an APPLIED stop
+	 * applied by a runtime interruption, this carries the SOURCE execution
+	 * occurrence / application identity the evidence belongs to (the runtime
+	 * run that produced the applied stop). It is NOT the committed transition
+	 * sequence: restamping an unbound cause with the publication identity
+	 * would manufacture attribution. Absent when the cause was established
+	 * from the committed writer identity alone (operator interruption) or
+	 * when the cause is `unavailable`.
+	 */
+	readonly sourceOccurrence?: string
 }
 
 /**
@@ -251,6 +265,19 @@ export function classifyPauseCauseFromAppliedStop(evidence: AppliedStopEvidence 
 export interface PauseCauseResolution {
 	readonly cause: PauseCauseCode
 	readonly detail?: PauseReasonDetail
+	/**
+	 * ACT-CLINEMM-OPD-01-C1 — the SOURCE execution occurrence / application
+	 * identity the resolved cause came from, when the cause was established
+	 * from APPLIED stop evidence. The tracker binds this clause to the
+	 * committed transition occurrence: evidence whose source occurrence has
+	 * already been bound to a PRIOR committed pause cannot establish the
+	 * cause of a NEW occurrence.
+	 *
+	 * Absent when the cause is established by the committed writer identity
+	 * alone (operator interruption) — that authority needs no occurrence
+	 * binding.
+	 */
+	readonly sourceOccurrence?: string
 }
 
 /**

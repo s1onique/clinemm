@@ -1,5 +1,10 @@
 import type { TurnPhase, TurnState } from "@shared/ExtensionMessage"
-import { classifyPauseCauseFromWriter, type PauseCauseResolver, type PauseReasonProjection } from "@shared/pause-reason"
+import {
+	classifyPauseCauseFromWriter,
+	type PauseCauseResolution,
+	type PauseCauseResolver,
+	type PauseReasonProjection,
+} from "@shared/pause-reason"
 import {
 	recordTurnStateWriterProvenance,
 	type TurnStateWriterIdentity,
@@ -96,6 +101,25 @@ export class TurnStateTracker {
 	 * later phase transition clears it.
 	 */
 	private pauseReason: PauseReasonProjection | undefined
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C1 — SOURCE OCCURRENCES already bound to a committed
+	 * pause.
+	 *
+	 * WHY THIS EXISTS
+	 * ---------------
+	 * A session is NOT an execution occurrence. The applied-stop evidence the
+	 * host resolves for a `resumable` transition belongs to a SPECIFIC runtime
+	 * execution occurrence (the snapshot's own run). Once that occurrence has
+	 * been attributed to a committed pause, the SAME occurrence must never
+	 * establish the cause of a DIFFERENT, LATER pause: the runtime interruption
+	 * of a second run in the same session must resolve its OWN applied stop (or
+	 * degrade to `unavailable`), never inherit the first run's cause.
+	 *
+	 * Bounded (oldest-first eviction) so a long-lived tracker cannot grow
+	 * without bound.
+	 */
+	private readonly consumedSourceOccurrences = new Set<string>()
 
 	constructor(
 		private readonly minter: MessageIdMinter,
@@ -209,7 +233,7 @@ export class TurnStateTracker {
 		//   - the writer identity alone establishes an operator
 		//     interruption; every other writer must supply APPLIED stop
 		//     evidence or degrade to `unavailable`.
-		this.pauseReason = phase === "resumable" ? this.buildPauseReason(identity) : undefined
+		this.pauseReason = phase === "resumable" ? this.buildPauseReason(identity, previousPhase) : undefined
 
 		// ACT-CLINEMM-EXTENSION-HOST-SESSION-EVENT-HOTLOOP01:
 		// Record the EH2 discriminator witness BEFORE the diagnostic
@@ -277,16 +301,69 @@ export class TurnStateTracker {
 	 * later read, so the cause can never be attributed to a foreign
 	 * transition.
 	 */
-	private buildPauseReason(identity: TurnStateWriterIdentity): PauseReasonProjection {
+	private buildPauseReason(identity: TurnStateWriterIdentity, previousPhase: TurnPhase): PauseReasonProjection {
 		const fromWriter = classifyPauseCauseFromWriter(identity.writerId)
-		const resolution = fromWriter !== undefined ? { cause: fromWriter } : this.resolvePauseCause?.(identity.writerId)
+		let resolution: PauseCauseResolution | undefined =
+			fromWriter !== undefined ? { cause: fromWriter } : this.resolvePauseCause?.(identity.writerId)
+
+		// ACT-CLINEMM-OPD-01-C1 — OCCURRENCE BINDING.
+		//
+		// A cause resolved from APPLIED stop evidence belongs to that evidence's
+		// SOURCE execution occurrence (the runtime run the snapshot describes).
+		// A session is NOT an execution occurrence, so the SAME source
+		// occurrence must never establish the cause of a NEW, LATER pause.
+		//
+		// A DUPLICATE/late re-commit of the SAME pause (the previously
+		// committed phase was already `resumable`) is NOT a new occurrence — it
+		// preserves the accepted cause and keeps its identity.
+		const isDuplicateOfSamePause = previousPhase === "resumable" && this.pauseReason !== undefined
+		let sourceOccurrence: string | undefined
+		if (resolution !== undefined && resolution.cause !== "unavailable") {
+			sourceOccurrence = resolution.sourceOccurrence
+			if (sourceOccurrence !== undefined) {
+				const alreadyConsumed = this.consumedSourceOccurrences.has(sourceOccurrence)
+				if (alreadyConsumed && !isDuplicateOfSamePause) {
+					// Evidence from an occurrence already attributed to a PRIOR
+					// committed pause cannot justify a NEW pause: degrade to the
+					// explicit `unavailable` cause with no source attribution.
+					resolution = { cause: "unavailable" }
+					sourceOccurrence = undefined
+				} else if (!alreadyConsumed) {
+					this.consumeSourceOccurrence(sourceOccurrence)
+				}
+			}
+		}
+
 		return {
 			cause: resolution?.cause ?? "unavailable",
 			seq: this.seq,
 			writerId: identity.writerId,
 			...(identity.taskId !== undefined ? { taskId: identity.taskId } : {}),
 			...(identity.epoch !== undefined ? { epoch: identity.epoch } : {}),
+			...(sourceOccurrence !== undefined ? { sourceOccurrence } : {}),
 			...(resolution?.detail !== undefined ? { detail: resolution.detail } : {}),
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C1 — record a SOURCE execution occurrence as bound to a
+	 * committed pause.
+	 *
+	 * Bounded: the oldest entry is evicted when the bound is exceeded, so a
+	 * long-lived tracker cannot grow without bound. (The retention that
+	 * supplies the evidence holds at most `SDK_ABORT_CAUSE_MAX_SNAPSHOTS`
+	 * snapshots, so a bound well above that never evicts a still-resolvable
+	 * occurrence in practice.)
+	 */
+	private consumeSourceOccurrence(sourceOccurrence: string): void {
+		this.consumedSourceOccurrences.add(sourceOccurrence)
+		const MAX_CONSUMED_SOURCE_OCCURRENCES = 64
+		while (this.consumedSourceOccurrences.size > MAX_CONSUMED_SOURCE_OCCURRENCES) {
+			const oldest = this.consumedSourceOccurrences.values().next()
+			if (oldest.done) {
+				break
+			}
+			this.consumedSourceOccurrences.delete(oldest.value)
 		}
 	}
 
