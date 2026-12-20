@@ -11,10 +11,18 @@
  *                    the ClineMM snapshot with advance-comparison-snapshot.ts,
  *                    rebind ONLY unchanged anchors, and (with --review) apply a
  *                    review receipt, validate and render the candidate.
- *   --mode publish   Controlled publication gate. A validated candidate is NOT
- *                    an accepted epoch: acceptance requires the explicit
- *                    operator authorization --authorize-publish and publishes
- *                    one local Git commit.
+ *   --mode publish   Controlled NON-MUTATING proposal gate (ACT-CLINEMM-CHP-04-B-C1).
+ *                    A validated candidate is NOT an accepted epoch. With the
+ *                    explicit operator authorization --authorize-publish the
+ *                    tool prepares ONE immutable local proposal commit OBJECT
+ *                    (plumbing only: read-tree + write-tree + commit-tree in a
+ *                    temporary index). It NEVER moves the checked-out branch,
+ *                    NEVER writes the index or worktree and never pushes. A
+ *                    proposal is reported as PROPOSAL_READY with its exact
+ *                    identity for operator-owned integration; the tool itself
+ *                    never reports ACCEPTED. Legacy semantics of
+ *                    --authorize-publish (branch update + reset --hard) are
+ *                    RETIRED: the flag now only authorizes a proposal object.
  *
  * What the machine does NOT do: fetch, install, execute upstream code, push,
  * release, dereference symlinks, attribute submodule contents, or decide that
@@ -40,14 +48,28 @@
  *     independently verified to exist in approved local object custody.
  *
  * Outcome vocabulary:
- *   SAME_VERIFIED_STABLE  latest admissible stable metadata observed and it
- *                         resolves to the accepted identity
- *   NEW_STABLE_OBSERVED   a stable release candidate exists; pending until
- *                         commit/tree + local object custody are verified
- *   METADATA_UNAVAILABLE  no observation (offline) or not admissible; retain
- *                         the existing stable pin and say freshness is UNKNOWN
- *   TAG_IDENTITY_CONFLICT an existing tag points to a different object, or the
- *                         observation conflicts with custody; refuse advancement
+ *   SAME_VERIFIED_STABLE     latest admissible stable metadata observed AND it
+ *                            carries a commit identity equal to the accepted
+ *                            commit (and matching tree when supplied)
+ *   STABLE_METADATA_UNVERIFIED release metadata names the accepted stable tag
+ *                            but supplies no verified commit/tree identity
+ *                            (a tag name or target_commitish is NOT identity);
+ *                            retain the pin, freshness UNKNOWN
+ *   NEW_STABLE_OBSERVED      a different stable release candidate exists;
+ *                            pending until commit/tree + local object custody
+ *                            are verified
+ *   METADATA_UNAVAILABLE     no observation (offline / failed / invalid /
+ *                            rate-limited) or not admissible; retain the
+ *                            existing stable pin and say freshness is UNKNOWN
+ *   TAG_IDENTITY_CONFLICT    an existing tag points to a different object, or
+ *                            the observation conflicts with custody; refuse
+ *                            advancement
+ *
+ * The bounded metadata read lives in observe-release.ts (fixed canonical
+ * endpoint https://api.github.com/repos/anomalyco/opencode/releases/latest,
+ * no credentials, bounded timeout and response size) and emits exactly the
+ * observation JSON consumed by --release-observation. Retrieval time is
+ * recorded ONLY in that observation file, never in the deterministic report.
  *
  * ---------------------------------------------------------------------------
  * Drift dispositions (machine) are separate from semantic dispositions (review
@@ -68,6 +90,18 @@
  *   bun factory/scripts/harness-parity/maintain-comparison.ts --mode publish \
  *     --stage-root <private dir> --authorize-publish
  *
+ * Operator-owned integration of a PROPOSAL_READY proposal (exact safe manual
+ * procedure, normal repository policy — no force, no reset):
+ *   1. verify the reviewed base is still the checked-out commit:
+ *        git rev-parse HEAD            == publication.base_commit
+ *   2. fast-forward only (refuses on a dirty worktree or a moved HEAD):
+ *        git merge --ff-only <publication.proposal_commit>
+ *   3. verify and re-validate:
+ *        git rev-parse HEAD            == publication.proposal_commit
+ *        git status --porcelain --untracked-files=no   (empty)
+ *        bun factory/scripts/harness-parity/validate.ts
+ * The tool itself never performs any of these steps.
+ *
  * Exit codes: 0 = report emitted, state is not BLOCKED; 3 = state BLOCKED;
  * 1 = internal error; 2 = usage error.
  */
@@ -76,7 +110,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve as resolvePath, sep } from "node:path";
 import { type InventoryRepository, type LeafClass, classifyLeaf, isProductBearingLeaf } from "./classify";
 import { parseLsTreeLong } from "./collect-source-inventory";
 import {
@@ -97,7 +131,7 @@ import {
 	validate,
 } from "./validate";
 
-export const ACT_ID = "ACT-CLINEMM-CHP-04-B";
+export const ACT_ID = "ACT-CLINEMM-CHP-04-B-C1";
 export const INVENTORY_DIR = "factory/inventories/harness-parity";
 export const LEAVES_DIR = `${INVENTORY_DIR}/leaves`;
 export const PINS_PATH = `${INVENTORY_DIR}/pins.json`;
@@ -106,12 +140,15 @@ export const CATALOGUE_PATH = `${INVENTORY_DIR}/capabilities.json`;
 export const COVERAGE_PATH = `${INVENTORY_DIR}/coverage.json`;
 export const PROJECTION_DIR = "docs/upstream-parity";
 
-/** Path prefixes a publication commit is allowed to touch (non-product delta). */
+/** Path prefixes a publication proposal is allowed to touch (non-product delta). */
 export const PUBLICATION_ALLOWED_PREFIXES = [
 	`${INVENTORY_DIR}/`,
 	`${PROJECTION_DIR}/`,
 	`.factory/evidence/${ACT_ID}/`,
 ] as const;
+
+/** Repository roots a stage root or a report destination must never write into. */
+export const ACCEPTED_SUBSTRATE_DIRS = [INVENTORY_DIR, PROJECTION_DIR] as const;
 
 const ADVANCE_SCRIPT = join(import.meta.dir, "advance-comparison-snapshot.ts");
 
@@ -508,12 +545,23 @@ function readDirsTsv(file: string): Map<string, string> {
 // stable-release observation (metadata only; offline is a first-class mode)
 // ---------------------------------------------------------------------------
 
-export type ReleaseOutcome = "SAME_VERIFIED_STABLE" | "NEW_STABLE_OBSERVED" | "METADATA_UNAVAILABLE" | "TAG_IDENTITY_CONFLICT";
+export type ReleaseOutcome =
+	| "SAME_VERIFIED_STABLE"
+	| "STABLE_METADATA_UNVERIFIED"
+	| "NEW_STABLE_OBSERVED"
+	| "METADATA_UNAVAILABLE"
+	| "TAG_IDENTITY_CONFLICT";
 
 export interface ReleaseObservation {
+	/** Retrieval time is recorded in the observation file only, never in the report. */
 	readonly retrieval_time?: string;
 	readonly source?: string;
+	/** OBSERVED | UNAVAILABLE | RATE_LIMITED | HTTP_ERROR | TIMEOUT | INVALID_RESPONSE */
+	readonly observation_status?: string;
+	readonly reason?: string;
+	/** Release METADATA tag name only. Not a verified identity. */
 	readonly tag?: string | null;
+	/** Verified commit identity, only when independently supplied/verified. */
 	readonly commit?: string | null;
 	readonly tree?: string | null;
 	readonly prerelease?: boolean;
@@ -613,6 +661,25 @@ export function evaluateRelease(args: {
 	const rejected: { tag: string; reason: string }[] = [];
 	const detail: string[] = [];
 
+	// A metadata read that failed (timeout, HTTP error, rate limit, invalid
+	// shape) is NOT an observation: retain the accepted stable pin and report
+	// freshness UNKNOWN rather than claiming a fresh upstream.
+	const observationStatus = observation?.observation_status;
+	if (observation && observationStatus !== undefined && observationStatus !== "OBSERVED") {
+		detail.push(
+			`release metadata observation not usable (${observationStatus}${observation.reason ? `: ${observation.reason}` : ""}); stable pin retained and freshness unknown`,
+		);
+		return releaseBase(applied, "METADATA_UNAVAILABLE", {
+			repo: opencodeRepo,
+			available: false,
+			accepted_pin_verified: false,
+			tag_ref_commit: null,
+		}, {
+			retention: "RETAIN_EXISTING_STABLE_PIN_FRESHNESS_UNKNOWN",
+			detail,
+		});
+	}
+
 	const custodyRaw = verifyCustody(opencodeRepo, acceptedTag, acceptedCommit, acceptedTree);
 	const custody = {
 		repo: opencodeRepo,
@@ -663,8 +730,12 @@ export function evaluateRelease(args: {
 			detail,
 		});
 	}
+	// A tag name alone (or a target_commitish / branch name) is release
+	// METADATA, never a verified identity. SAME_VERIFIED_STABLE requires the
+	// observed commit identity to equal the accepted commit (and the tree to
+	// match whenever a tree is supplied).
 	const isAcceptedIdentity =
-		tag === acceptedTag && (!commit || commit === acceptedCommit) && (!tree || tree === acceptedTree);
+		tag === acceptedTag && commit !== null && commit === acceptedCommit && (tree === null || tree === acceptedTree);
 	if (isAcceptedIdentity) {
 		detail.push(`latest admissible stable metadata resolves to accepted ${acceptedTag} ${acceptedCommit}`);
 		return releaseBase(applied, "SAME_VERIFIED_STABLE", custody, {
@@ -673,6 +744,19 @@ export function evaluateRelease(args: {
 			admitted_stable_tree: acceptedTree,
 			verified_in_local_custody: custody.accepted_pin_verified,
 			retention: "SAME_STABLE_PIN",
+			detail,
+		});
+	}
+	// The accepted stable tag name was observed but carries no verified commit
+	// identity (or a differing commit identity that did not resolve to custody
+	// conflict): NOT SAME_VERIFIED_STABLE and NOT a new candidate.
+	if (tag === acceptedTag) {
+		detail.push(
+			`release metadata observes the accepted stable tag ${acceptedTag} without a verified commit/tree identity; a tag name is metadata, not identity — stable pin retained and freshness unknown`,
+		);
+		return releaseBase(applied, "STABLE_METADATA_UNVERIFIED", custody, {
+			admitted_stable_tag: acceptedTag,
+			retention: "RETAIN_EXISTING_STABLE_PIN_FRESHNESS_UNKNOWN",
 			detail,
 		});
 	}
@@ -978,7 +1062,12 @@ export function analyseCapabilities(
 // deterministic report construction + concise human summary
 // ---------------------------------------------------------------------------
 
-export type PublicationState = "NO_CHANGE" | "DRIFT_REVIEW_REQUIRED" | "CANDIDATE_VALIDATED" | "ACCEPTED" | "BLOCKED";
+export type PublicationState =
+	| "NO_CHANGE"
+	| "DRIFT_REVIEW_REQUIRED"
+	| "CANDIDATE_VALIDATED"
+	| "PROPOSAL_READY"
+	| "BLOCKED";
 
 export interface DriftReport {
 	readonly schema_version: 1;
@@ -1228,8 +1317,12 @@ function loadObservation(path: string | null): ReleaseObservation | null {
 	return {
 		retrieval_time: typeof parsed.retrieval_time === "string" ? parsed.retrieval_time : undefined,
 		source: typeof parsed.source === "string" ? parsed.source : undefined,
+		observation_status: str(parsed.observation_status) ?? undefined,
+		reason: str(parsed.reason) ?? undefined,
 		tag: str(parsed.tag) ?? str(parsed.latest_stable_tag) ?? str(parsed.tag_name),
-		commit: str(parsed.commit) ?? str(parsed.target_commitish),
+		// `target_commitish` is release METADATA (usually a branch name), never a
+		// verified commit identity: it is deliberately NOT read as `commit`.
+		commit: str(parsed.commit),
 		tree: str(parsed.tree),
 		prerelease: parsed.prerelease === true,
 		draft: parsed.draft === true,
@@ -1384,6 +1477,12 @@ function verifyReceiptBinding(
 	candidate: { commit: string; tree: string; key: string },
 ): string[] {
 	const out: string[] = [];
+	// An explicit reviewer identity is mandatory: a receipt without an
+	// accountable reviewer is not a review.
+	const reviewer = (receipt as { reviewer?: unknown }).reviewer;
+	if (typeof reviewer !== "string" || reviewer.trim().length === 0) {
+		out.push("MISSING_REVIEWER_IDENTITY");
+	}
 	const b = receipt.baseline ?? {};
 	if (b.clinemm_snapshot_key !== state.clinemmKey) out.push("STALE_REVIEW: baseline snapshot key mismatch");
 	if (b.clinemm_commit !== state.clinemmCommit) out.push("STALE_REVIEW: baseline clinemm commit mismatch");
@@ -1394,7 +1493,9 @@ function verifyReceiptBinding(
 	const c = receipt.candidate ?? {};
 	if (c.clinemm_commit !== candidate.commit) out.push("STALE_REVIEW: candidate commit mismatch");
 	if (c.clinemm_tree !== candidate.tree) out.push("STALE_REVIEW: candidate tree mismatch");
-	if (c.snapshot_key !== undefined && c.snapshot_key !== candidate.key) {
+	if (typeof c.snapshot_key !== "string" || c.snapshot_key.length === 0) {
+		out.push("STALE_REVIEW: candidate snapshot key absent");
+	} else if (c.snapshot_key !== candidate.key) {
 		out.push("STALE_REVIEW: candidate snapshot key mismatch");
 	}
 	return out;
@@ -1413,16 +1514,34 @@ function applyReviewToCatalogue(
 	for (const cap of caps) byId.set(String(cap.id), cap);
 
 	const affectedEntries = new Map<string, Record<string, any>>();
+	const seenAffected = new Set<string>();
 	for (const entry of receipt.affected ?? []) {
 		const id = String(entry.id ?? "");
+		if (seenAffected.has(id)) {
+			// Contradictory or repeated entries for one ID are refused, never
+			// resolved by last-writer-wins.
+			problems.push(`REVIEW_DUPLICATE_ID: ${id}`);
+			continue;
+		}
+		seenAffected.add(id);
 		const cap = byId.get(id);
 		if (!cap) {
 			problems.push(`REVIEW_UNKNOWN_ID: ${id}`);
 			continue;
 		}
 		affectedEntries.set(id, entry);
-		if (entry.disposition !== undefined && !REVIEW_DISPOSITIONS.has(String(entry.disposition))) {
-			problems.push(`REVIEW_BAD_DISPOSITION: ${id}: ${String(entry.disposition)}`);
+		// A reviewed row needs a recognized disposition AND a non-empty
+		// reason/justification. An ID-only or annotation-only entry is not a
+		// review and never satisfies coverage.
+		const disposition = entry.disposition;
+		if (disposition === undefined || disposition === null || String(disposition).trim().length === 0) {
+			problems.push(`REVIEW_MISSING_DISPOSITION: ${id}`);
+		} else if (!REVIEW_DISPOSITIONS.has(String(disposition))) {
+			problems.push(`REVIEW_BAD_DISPOSITION: ${id}: ${String(disposition)}`);
+		}
+		const justification = entry.justification ?? entry.reason;
+		if (typeof justification !== "string" || justification.trim().length === 0) {
+			problems.push(`REVIEW_MISSING_JUSTIFICATION: ${id}`);
 		}
 		const harnessUpdate = entry.harness as Record<string, Record<string, unknown>> | undefined;
 		if (harnessUpdate) {
@@ -1450,14 +1569,33 @@ function applyReviewToCatalogue(
 		}
 	}
 
-	// Every discovery lead must be explicitly handled.
+	// Every RECOMPUTED discovery lead must be explicitly handled; unknown or
+	// duplicate lead paths are refused (a lead cannot be invented away).
 	const leadEntries = new Map<string, Record<string, any>>();
+	const seenLeads = new Set<string>();
 	for (const lead of receipt.discovery_leads ?? []) {
 		const p = String(lead.path ?? "");
+		if (p.length === 0) {
+			problems.push("BAD_DISCOVERY_LEAD: missing path");
+			continue;
+		}
+		if (seenLeads.has(p)) {
+			problems.push(`DUPLICATE_DISCOVERY_LEAD: ${p}`);
+			continue;
+		}
+		seenLeads.add(p);
+		if (!analysis.discovery_leads.includes(p)) {
+			problems.push(`UNKNOWN_DISCOVERY_LEAD: ${p}`);
+			continue;
+		}
 		leadEntries.set(p, lead);
 		const disp = String(lead.disposition ?? "");
 		if (!["REVIEWED_NO_NEW_ID", "PROPOSED_NEW_ID", "DEFERRED"].includes(disp)) {
 			problems.push(`BAD_DISCOVERY_DISPOSITION: ${p}: ${disp}`);
+		}
+		const note = lead.note ?? lead.justification ?? lead.reason;
+		if (typeof note !== "string" || note.trim().length === 0) {
+			problems.push(`MISSING_DISCOVERY_JUSTIFICATION: ${p}`);
 		}
 	}
 	for (const leadPath of analysis.discovery_leads) {
@@ -1479,6 +1617,73 @@ function applyReviewToCatalogue(
 			problems.push(
 				`UNHANDLED_NEGATIVE_SCOPE: ${a.id} (declare negative_search.status RE_RUN|STALE|NOT_AFFECTED or disposition STALE_UNQUALIFIED)`,
 			);
+			continue;
+		}
+		if (["RE_RUN", "STALE"].includes(status)) {
+			const note = ns?.note ?? ns?.justification ?? ns?.reason;
+			if (typeof note !== "string" || note.trim().length === 0) {
+				problems.push(
+					`NEGATIVE_SCOPE_RECEIPT_UNBOUND: ${a.id} (negative_search.status ${status} requires a non-empty note for the candidate scope)`,
+				);
+			}
+		}
+	}
+
+	// STALE_UNQUALIFIED must be an ACTUAL downgrade of the resulting candidate
+	// record, not an annotation: the comparison must be UNQUALIFIED, the stale
+	// side must not keep a positive availability claim, the removed anchor path
+	// must no longer be asserted, and qualifying evidence may remain only on a
+	// negative-search basis (which the incumbent validator then checks for a
+	// bound scope). No classification promotion without supported evidence.
+	const POSITIVE_AVAILABILITY = new Set(["REACHABLE_GATED", "REACHABLE_DEFAULT"]);
+	const NEGATIVE_SEARCH_AVAILABILITY = new Set([
+		"ABSENT_WITHIN_DECLARED_SCOPE",
+		"CODE_PRESENT_UNREACHABLE",
+		"REMOVED",
+	]);
+	const QUALIFYING_EVIDENCE = new Set([
+		"STATIC_PRODUCTION_PATH",
+		"TEST_EXECUTED",
+		"REAL_PRODUCTION_SEAM",
+		"LIVE",
+		"FORMAL_MODEL",
+		"FORMAL_CORRESPONDENCE",
+	]);
+	for (const a of analysis.affected) {
+		const entry = affectedEntries.get(a.id);
+		if (!entry) continue;
+		if (String(entry.disposition ?? "") !== "STALE_UNQUALIFIED") continue;
+		const cap = byId.get(a.id) as Record<string, any>;
+		if (cap.comparison !== "UNQUALIFIED") {
+			problems.push(
+				`STALE_REQUIRES_UNQUALIFIED: ${a.id} comparison is ${String(cap.comparison)} (a stale claim must be explicitly downgraded to UNQUALIFIED)`,
+			);
+		}
+		for (const reason of a.reasons) {
+			if (!reason.startsWith("ANCHOR_REMOVED:")) continue;
+			const rest = reason.slice("ANCHOR_REMOVED:".length);
+			const sep = rest.indexOf(":");
+			const side = (sep < 0 ? rest : rest.slice(0, sep)) as "clinemm" | "opencode";
+			const path = sep < 0 ? "" : rest.slice(sep + 1);
+			const state = cap.harness?.[side] as Record<string, any> | undefined;
+			if (!state) {
+				problems.push(`STALE_SIDE_ABSENT: ${a.id}/${side}`);
+				continue;
+			}
+			const availability = String(state.availability);
+			if (POSITIVE_AVAILABILITY.has(availability)) {
+				problems.push(`STALE_NOT_DOWNGRADED: ${a.id}/${side} still claims availability ${availability}`);
+			}
+			if ((state.anchors ?? []).some((anchor: Record<string, any>) => String(anchor.path) === path)) {
+				problems.push(
+					`STALE_ANCHOR_RETAINED: ${a.id}/${side}:${path} is still asserted after the path was removed at the candidate`,
+				);
+			}
+			if (QUALIFYING_EVIDENCE.has(String(state.evidence)) && !NEGATIVE_SEARCH_AVAILABILITY.has(availability)) {
+				problems.push(
+					`STALE_EVIDENCE_NOT_DEMOTED: ${a.id}/${side} keeps ${String(state.evidence)} under ${availability}`,
+				);
+			}
 		}
 	}
 
@@ -1527,6 +1732,49 @@ function collectStageDocuments(stageRoot: string): Record<string, string> {
 	return Object.fromEntries([...out.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
+/** Refuse symlinks anywhere in a staged candidate: no symlink escape. */
+function scanStageSymlinks(stageRoot: string): string[] {
+	const problems: string[] = [];
+	const scan = (dir: string, prefix: string): void => {
+		if (!existsSync(dir)) return;
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const p = join(dir, entry.name);
+			const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+			if (entry.isSymbolicLink()) {
+				problems.push(`STAGE_SYMLINK_FORBIDDEN: ${rel}`);
+				continue;
+			}
+			if (entry.isDirectory()) scan(p, rel);
+		}
+	};
+	scan(join(stageRoot, INVENTORY_DIR), INVENTORY_DIR);
+	scan(join(stageRoot, PROJECTION_DIR), PROJECTION_DIR);
+	return problems.sort();
+}
+
+/** Declared accepted-document set (the canonical substrate present in the root). */
+function acceptedSubstrateDocuments(root: string): string[] {
+	const out: string[] = [];
+	const walk = (dir: string, prefix: string): void => {
+		if (!existsSync(dir)) return;
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const p = join(dir, entry.name);
+			const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+			if (entry.isDirectory()) walk(p, rel);
+			else out.push(rel);
+		}
+	};
+	for (const dir of ACCEPTED_SUBSTRATE_DIRS) walk(join(root, dir), dir);
+	return out.sort();
+}
+
+/** Is a destination path inside the accepted canonical substrate? */
+export function isInsideAcceptedSubstrate(root: string, path: string): boolean {
+	const abs = resolvePath(path);
+	const roots = ACCEPTED_SUBSTRATE_DIRS.map((d) => resolvePath(join(root, d)));
+	return roots.some((r) => abs === r || abs.startsWith(r + sep));
+}
+
 function writeCandidateProjections(stageRoot: string, catalogue: CatalogueDocument): {
 	problems: string[];
 	hashes: Record<string, string>;
@@ -1554,10 +1802,17 @@ function usage(): string {
 	return [
 		"usage: maintain-comparison.ts --mode detect|stage|publish [options]",
 		"  --root <dir> --clinemm-repo <dir> --candidate-commit <oid> --candidate-tree <oid>",
-		"  --opencode-repo <dir> --release-observation <json>",
+		"  --opencode-repo <dir> --release-observation <json> (written by observe-release.ts)",
 		"  --opencode-candidate-tag <tag> --opencode-candidate-commit <oid> --opencode-candidate-tree <oid>",
 		"  --stage-root <dir> --key <key> --content-reviewed <json> --review <json>",
 		"  --authorize-publish --out <file> --summary-out <file> --run-log <file>",
+		"",
+		"--authorize-publish now authorizes a NON-MUTATING proposal: the tool prepares",
+		"one immutable local proposal commit object and reports PROPOSAL_READY. It never",
+		"moves the checked-out branch, never writes the index or worktree and never pushes.",
+		"Integrate a proposal with the documented operator-owned fast-forward:",
+		"  git rev-parse HEAD == publication.base_commit",
+		"  git merge --ff-only <publication.proposal_commit>",
 	].join("\n");
 }
 
@@ -1587,6 +1842,10 @@ function runStage(args: Args): { emitted: EmittedReport; exitCode: number } {
 	});
 
 	if (blocked.length > 0) return { emitted: emit("BLOCKED"), exitCode: 3 };
+	if (args.stageRoot && isInsideAcceptedSubstrate(args.root, args.stageRoot)) {
+		blocked.push(`STAGE_ROOT_IN_ACCEPTED_SUBSTRATE: ${args.stageRoot}`);
+		return { emitted: emit("BLOCKED"), exitCode: 3 };
+	}
 	if (d.report.publication_state === "NO_CHANGE") {
 		stageInfo.reason = "NO_CHANGE: no redundant comparison epoch is generated";
 		return { emitted: emit("NO_CHANGE"), exitCode: 0 };
@@ -1736,6 +1995,14 @@ function applyStageReview(
 	if (blocked.length > 0) return { emitted: emit("BLOCKED"), exitCode: 3 };
 
 	const documents = collectStageDocuments(stageRoot);
+	// The reviewed base Git commit/tree of the accepted repository is bound into
+	// the manifest so a later proposal cannot be prepared against a moved base.
+	const baseHead = git(args.root, ["rev-parse", "--verify", "HEAD"]).stdout.trim();
+	const baseTree = git(args.root, ["rev-parse", "--verify", "HEAD^{tree}"]).stdout.trim();
+	if (!/^[0-9a-f]{40}$/.test(baseHead) || !/^[0-9a-f]{40}$/.test(baseTree)) {
+		blocked.push("BASELINE_GIT_IDENTITY_UNAVAILABLE: cannot resolve the reviewed base commit/tree");
+		return { emitted: emit("BLOCKED"), exitCode: 3 };
+	}
 	const manifest = {
 		schema_version: 1,
 		act_id: ACT_ID,
@@ -1752,6 +2019,8 @@ function applyStageReview(
 			coverage_sha256: state.digests.coverage_sha256,
 			inventory_sha256: state.digests.inventory_sha256,
 			pins_sha256: state.digests.pins_sha256,
+			git_head: baseHead,
+			git_tree: baseTree,
 		},
 		candidate: {
 			clinemm_commit: d.candidateCommit,
@@ -1881,11 +2150,37 @@ function runPublish(args: Args): { emitted: EmittedReport; exitCode: number } {
 		...verifyReceiptBinding(receipt, state, { commit: candidateCommit, tree: candidateTree, key: candidateKey }),
 	);
 
+	// Bind the reviewed base Git commit/tree recorded in the candidate manifest.
+	// A moved base (concurrent actor) or a manifest without a recorded base is
+	// refused — the operator tree is never clobbered.
+	const baseHead = String(manifest.baseline?.git_head ?? "");
+	const baseTree = String(manifest.baseline?.git_tree ?? "");
+	const currentHead = git(args.root, ["rev-parse", "--verify", "HEAD"]).stdout.trim();
+	const currentTree = git(args.root, ["rev-parse", "--verify", "HEAD^{tree}"]).stdout.trim();
+	if (!/^[0-9a-f]{40}$/.test(baseHead) || !/^[0-9a-f]{40}$/.test(baseTree)) {
+		blocked.push("STALE_BASE_BINDING: candidate manifest records no reviewed base commit/tree");
+	} else if (currentHead !== baseHead) {
+		blocked.push(`BASE_MOVED: reviewed base ${baseHead}, current HEAD ${currentHead}`);
+	} else if (currentTree !== baseTree) {
+		blocked.push(`BASE_TREE_MISMATCH: reviewed base tree ${baseTree}, current HEAD tree ${currentTree}`);
+	}
+
 	// The staged candidate must still be exactly the validated bytes.
+	blocked.push(...scanStageSymlinks(stageRoot));
 	const stageDocs = collectStageDocuments(stageRoot);
 	const docKeys = new Set([...Object.keys(stageDocs), ...Object.keys(manifest.documents ?? {})]);
 	for (const rel of [...docKeys].sort()) {
 		if (stageDocs[rel] !== manifest.documents[rel]) blocked.push(`STALE_CANDIDATE_DOCUMENT: ${rel}`);
+	}
+	// No arbitrary extra files, no manifest path outside the allowed non-product
+	// prefixes and no undeclared deletion of an accepted substrate document.
+	for (const rel of Object.keys(manifest.documents ?? {})) {
+		if (!PUBLICATION_ALLOWED_PREFIXES.some((p) => rel.startsWith(p))) {
+			blocked.push(`MANIFEST_PATH_OUTSIDE_ALLOWED: ${rel}`);
+		}
+	}
+	for (const rel of acceptedSubstrateDocuments(args.root)) {
+		if (stageDocs[rel] === undefined) blocked.push(`UNDECLARED_DELETE: ${rel}`);
 	}
 
 	// Re-run validator and determinism checks.
@@ -1934,26 +2229,70 @@ function runPublish(args: Args): { emitted: EmittedReport; exitCode: number } {
 		publication.files = changedFiles;
 		return { emitted: emit("CANDIDATE_VALIDATED"), exitCode: 0 };
 	}
-	return commitCandidate(args, state, stageRoot, changedFiles, candidateKey, blocked, publication, emit);
+	return prepareProposal(
+		args,
+		state,
+		stageRoot,
+		changedFiles,
+		candidateKey,
+		manifest,
+		baseHead,
+		baseTree,
+		blocked,
+		publication,
+		emit,
+	);
 }
 
-function commitCandidate(
+/** Deterministic tool identity for a prepared proposal commit object. */
+const PROPOSAL_IDENTITY = { name: "ClineMM maintenance", email: "maintenance@clinemm.invalid" } as const;
+
+/**
+ * Prepare ONE immutable local proposal commit OBJECT (ACT-CLINEMM-CHP-04-B-C1).
+ *
+ * Non-mutating by construction: only plumbing object writes happen
+ * (read-tree into a TEMPORARY index, hash-object -w, write-tree, commit-tree).
+ * No ref is updated, no index entry of the operator's index is written and no
+ * worktree file is touched or reset. The commit point is `commit-tree`: before
+ * it any failure leaves the accepted HEAD/ref/index/worktree/epoch untouched;
+ * after it the outcome is PROPOSAL_READY with a recoverable identity.
+ */
+function prepareProposal(
 	args: Args,
 	state: CanonicalState,
 	stageRoot: string,
 	changedFiles: readonly string[],
 	candidateKey: string,
+	manifest: CandidateManifest,
+	baseCommit: string,
+	baseTree: string,
 	blocked: string[],
 	publication: Record<string, unknown>,
 	emit: (publicationState: PublicationState) => EmittedReport,
 ): { emitted: EmittedReport; exitCode: number } {
-	const branch = git(args.root, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim();
-	const parent = git(args.root, ["rev-parse", "HEAD"]).stdout.trim();
-	const message = `${ACT_ID}: accept comparison epoch ${candidateKey} (successor of ${state.clinemmKey} at ${state.clinemmCommit})`;
+	const message =
+		`${ACT_ID}: comparison epoch ${candidateKey} (successor of ${state.clinemmKey} at ${state.clinemmCommit})\n\n` +
+		"Validated local proposal for operator-owned fast-forward integration. The preparing tool moved no branch, index or worktree and published nothing remotely.";
 	const tmpIndex = join(tmpdir(), `chp04b-index-${process.pid}-${Date.now()}`);
-	const env = { GIT_INDEX_FILE: tmpIndex };
+	const tmpEnv = { GIT_INDEX_FILE: tmpIndex };
+	// Deterministic proposal commit OID: fixed tool identity and a date derived
+	// from the reviewed base commit's committer timestamp, so re-running the
+	// authorized gate over the same reviewed base and candidate yields the SAME
+	// proposal object (idempotent, no duplicate acceptance).
+	const baseTime = git(args.root, ["show", "-s", "--format=%ct", baseCommit]).stdout.trim();
+	const date = /^\d+$/.test(baseTime) ? `@${baseTime} +0000` : "0 +0000";
+	const identityEnv = {
+		GIT_AUTHOR_NAME: PROPOSAL_IDENTITY.name,
+		GIT_AUTHOR_EMAIL: PROPOSAL_IDENTITY.email,
+		GIT_COMMITTER_NAME: PROPOSAL_IDENTITY.name,
+		GIT_COMMITTER_EMAIL: PROPOSAL_IDENTITY.email,
+		GIT_AUTHOR_DATE: date,
+		GIT_COMMITTER_DATE: date,
+	};
+	let proposalTree = "";
+	let proposalCommit = "";
 	try {
-		const rt = git(args.root, ["read-tree", "HEAD"], env);
+		const rt = git(args.root, ["read-tree", baseCommit], tmpEnv);
 		if (rt.status !== 0) blocked.push(`READ_TREE_FAILED: ${rt.stderr.trim()}`);
 		for (const rel of changedFiles) {
 			if (blocked.length > 0) break;
@@ -1963,40 +2302,21 @@ function commitCandidate(
 				break;
 			}
 			const oid = h.stdout.trim();
-			const ui = git(args.root, ["update-index", "--add", "--cacheinfo", `100644,${oid},${rel}`], env);
+			const ui = git(args.root, ["update-index", "--add", "--cacheinfo", `100644,${oid},${rel}`], tmpEnv);
 			if (ui.status !== 0) {
 				blocked.push(`UPDATE_INDEX_FAILED: ${rel}: ${ui.stderr.trim()}`);
 				break;
 			}
 		}
 		if (blocked.length === 0) {
-			const wt = git(args.root, ["write-tree"], env);
+			const wt = git(args.root, ["write-tree"], tmpEnv);
 			if (wt.status !== 0) blocked.push(`WRITE_TREE_FAILED: ${wt.stderr.trim()}`);
-			const treeOid = wt.stdout.trim();
-			if (blocked.length === 0) {
-				const ct = git(args.root, ["commit-tree", treeOid, "-p", parent, "-m", message]);
-				if (ct.status !== 0) blocked.push(`COMMIT_TREE_FAILED: ${ct.stderr.trim()}`);
-				const commitOid = ct.stdout.trim();
-				if (blocked.length === 0) {
-					const ur = git(args.root, ["update-ref", `refs/heads/${branch}`, commitOid, parent]);
-					if (ur.status !== 0) blocked.push(`UPDATE_REF_FAILED: ${ur.stderr.trim()}`);
-					else {
-						const rh = git(args.root, ["reset", "--hard", commitOid]);
-						if (rh.status !== 0) blocked.push(`WORKTREE_SYNC_FAILED: ${rh.stderr.trim()}`);
-						if (blocked.length === 0) {
-							publication.status = "PUBLISHED";
-							publication.commit = commitOid;
-							publication.tree = treeOid;
-							publication.branch = branch;
-							publication.previous_commit = parent;
-							publication.previous_snapshot_key = state.clinemmKey;
-							publication.candidate_snapshot_key = candidateKey;
-							publication.message = message;
-							publication.files = changedFiles;
-						}
-					}
-				}
-			}
+			else proposalTree = wt.stdout.trim();
+		}
+		if (blocked.length === 0) {
+			const ct = git(args.root, ["commit-tree", proposalTree, "-p", baseCommit, "-m", message], identityEnv);
+			if (ct.status !== 0) blocked.push(`COMMIT_TREE_FAILED: ${ct.stderr.trim()}`);
+			else proposalCommit = ct.stdout.trim();
 		}
 	} finally {
 		try {
@@ -2005,8 +2325,57 @@ function commitCandidate(
 			/* temp index cleanup is best-effort */
 		}
 	}
-	if (blocked.length > 0) return { emitted: emit("BLOCKED"), exitCode: 3 };
-	return { emitted: emit("ACCEPTED"), exitCode: 0 };
+	if (blocked.length > 0 || proposalCommit.length === 0) {
+		// Failure BEFORE the commit point: nothing on the operator tree moved.
+		return { emitted: emit("BLOCKED"), exitCode: 3 };
+	}
+	// ---- COMMIT POINT PASSED: the proposal object exists -------------------
+	publication.status = "PROPOSAL_PREPARED";
+	publication.proposal_commit = proposalCommit;
+	publication.proposal_tree = proposalTree;
+	publication.base_commit = baseCommit;
+	publication.base_tree = baseTree;
+	publication.branch = git(args.root, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim();
+	publication.previous_snapshot_key = state.clinemmKey;
+	publication.candidate_snapshot_key = candidateKey;
+	publication.candidate_digest = manifest.documents?.[CATALOGUE_PATH] ?? null;
+	publication.review_receipt_sha256 = manifest.review_receipt_sha256;
+	publication.message = message;
+	publication.files = [...changedFiles];
+	publication.moved_branch = false;
+	publication.wrote_index_or_worktree = false;
+	publication.operator_handoff = {
+		base_commit: baseCommit,
+		proposal_commit: proposalCommit,
+		steps: [
+			"git rev-parse HEAD   (must equal publication.base_commit)",
+			`git merge --ff-only ${proposalCommit}`,
+			`git rev-parse HEAD   (must equal ${proposalCommit})`,
+			"git status --porcelain --untracked-files=no   (must be empty)",
+			"bun factory/scripts/harness-parity/validate.ts",
+		],
+		note: "operator-owned fast-forward integration; the maintenance tool never moves the checked-out branch, index or worktree and never pushes",
+	};
+	publication.verification = { proposal_verified: false };
+	const type = git(args.root, ["cat-file", "-t", proposalCommit]);
+	if (type.status !== 0 || type.stdout.trim() !== "commit") {
+		publication.ancillary_failure = `PROPOSAL_VERIFICATION_FAILED: ${type.stderr.trim() || type.stdout.trim() || "cat-file failed"}`;
+		// Truthful: the proposal identity stands; verification is ancillary and
+		// this is NOT an unchanged BLOCKED state.
+		return { emitted: emit("PROPOSAL_READY"), exitCode: 0 };
+	}
+	const pt = git(args.root, ["rev-parse", `${proposalCommit}^{tree}`]);
+	const verified = pt.status === 0 && pt.stdout.trim() === proposalTree;
+	publication.verification = {
+		proposal_verified: verified,
+		lineage_parent: baseCommit,
+		base_tree: baseTree,
+	};
+	if (!verified) {
+		publication.ancillary_failure =
+			"PROPOSAL_TREE_MISMATCH: the prepared proposal tree does not match the validated candidate tree";
+	}
+	return { emitted: emit("PROPOSAL_READY"), exitCode: 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -2014,6 +2383,17 @@ function commitCandidate(
 // ---------------------------------------------------------------------------
 
 function emitResult(args: Args, payload: EmittedReport, exitCode: number): number {
+	// Output destinations must never overwrite accepted canonical substrate files.
+	for (const [flag, path] of [
+		["--out", args.out],
+		["--summary-out", args.summaryOut],
+		["--run-log", args.runLog],
+	] as const) {
+		if (path && isInsideAcceptedSubstrate(args.root, path)) {
+			process.stderr.write(`refusing to write ${flag} into the accepted canonical substrate: ${path}\n`);
+			return 2;
+		}
+	}
 	const text = JSON.stringify(payload, null, 1) + "\n";
 	process.stdout.write(text);
 	const human = humanSummary(payload);

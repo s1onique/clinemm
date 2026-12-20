@@ -9,6 +9,10 @@
  * render-matrix.ts. Assertions are about outcomes derived from the contract
  * (states, dispositions, digests, bytes, exit codes), never fixture constants.
  *
+ * The disposable-repository fixture builders live in
+ * maintain-comparison.fixture.ts (extracted unchanged by ACT-CLINEMM-CHP-04-B-C1)
+ * so the C1 publication-integrity witnesses use the same fixture.
+ *
  * Targeted fixtures:
  *   1 identical pins -> NO_CHANGE, no redundant epoch, accepted bytes unchanged
  *   2 modified/add/remove candidate-bearing paths -> anchor mapping + discovery
@@ -24,527 +28,25 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { LEAF_CLASSES, type LeafClass, classifyLeaf } from "./classify";
-import { parseLsTreeLong, serialiseLeaves } from "./collect-source-inventory";
-
-const SCRIPT = join(import.meta.dir, "maintain-comparison.ts");
-const INVENTORY = "factory/inventories/harness-parity";
-const LEAVES = `${INVENTORY}/leaves`;
-const PROJECTIONS = "docs/upstream-parity";
-const ACT = "ACT-CLINEMM-CHP-04-B";
-
-const sha256 = (v: string | Buffer): string => createHash("sha256").update(v).digest("hex");
-
-function gitOut(repo: string, args: readonly string[]): string {
-	const r = spawnSync("git", ["-C", repo, ...args], {
-		encoding: "utf8",
-		env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
-	});
-	if ((r.status ?? 1) !== 0) throw new Error(`git ${args.join(" ")} failed: ${r.stderr}`);
-	return r.stdout;
-}
-
-function initRepo(dir: string): void {
-	mkdirSync(dir, { recursive: true });
-	gitOut(dir, ["init", "-q", "-b", "main"]);
-	gitOut(dir, ["config", "user.email", "fixture@example.test"]);
-	gitOut(dir, ["config", "user.name", "Fixture"]);
-}
-
-function commitAll(dir: string, message: string): string {
-	gitOut(dir, ["add", "-A"]);
-	gitOut(dir, ["commit", "-q", "-m", message]);
-	return gitOut(dir, ["rev-parse", "HEAD"]).trim();
-}
-
-function writeFiles(dir: string, files: Record<string, string>): void {
-	for (const [rel, content] of Object.entries(files)) {
-		const p = join(dir, rel);
-		mkdirSync(p.slice(0, p.lastIndexOf("/")), { recursive: true });
-		writeFileSync(p, content, "utf8");
-	}
-}
-
-interface BuiltLeaves {
-	readonly leavesFile: string;
-	readonly dirsFile: string;
-	readonly pendingFile: string;
-	readonly leafCount: number;
-	readonly pendingCount: number;
-	readonly dirCount: number;
-	readonly byClassification: Record<string, number>;
-	readonly objectId: (path: string) => string | null;
-}
-
-function buildLeaves(repo: string, commit: string, repository: "clinemm" | "opencode"): BuiltLeaves {
-	const raw = gitOut(repo, ["-c", "core.quotepath=false", "ls-tree", "-r", "-l", commit]);
-	const leaves = parseLsTreeLong(repository, raw);
-	const byClassification: Record<string, number> = {};
-	for (const c of LEAF_CLASSES) byClassification[c as LeafClass] = 0;
-	for (const l of leaves) byClassification[l.classification] = (byClassification[l.classification] ?? 0) + 1;
-	const dirsRaw = gitOut(repo, ["-c", "core.quotepath=false", "ls-tree", "-r", "-t", "-d", commit]);
-	const dirRows: string[] = [];
-	for (const line of dirsRaw.split("\n")) {
-		if (line.length === 0) continue;
-		const tab = line.indexOf("\t");
-		if (tab < 0) continue;
-		const [, objectType, objectId] = line.slice(0, tab).trim().split(/\s+/);
-		if (objectType !== "tree" || !objectId) continue;
-		dirRows.push(`${line.slice(tab + 1)}\t${objectId}`);
-	}
-	const pending = leaves.filter((l) => l.classification === "PENDING");
-	const byPath = new Map(leaves.map((l) => [l.path, l.objectId]));
-	return {
-		leavesFile: serialiseLeaves(leaves),
-		dirsFile: ["path\tobject_id", ...dirRows].join("\n") + "\n",
-		pendingFile: ["path\tpending_scope", ...pending.map((p) => `${p.path}\tNON_PRODUCT`)].join("\n") + "\n",
-		leafCount: leaves.length,
-		pendingCount: pending.length,
-		dirCount: dirRows.length,
-		byClassification,
-		objectId: (path: string) => byPath.get(path) ?? null,
-	};
-}
-
-interface Fixture {
-	readonly base: string;
-	readonly src: string;
-	readonly opencode: string;
-	readonly ws: string;
-	readonly c1: string;
-	readonly t1: string;
-	readonly o1: string;
-	readonly ot1: string;
-	readonly candDrift: string;
-	readonly candDriftTree: string;
-	readonly candBrq: string;
-	readonly candBrqTree: string;
-	readonly key1: string;
-	readonly baselineDigests: Record<string, string>;
-}
-
-const BASE_FILES: Record<string, string> = {
-	"apps/probe/registration.ts": "export const register = () => 'probe';\n",
-	"apps/probe/consumer.ts": "export const consume = () => 'probe-v1';\n",
-	"apps/probe/entry.ts": "import { register } from './registration';\nexport const entry = register();\n",
-	"apps/probe/coordinator.ts": "export const coordinator = () => 'direct-anchor';\n",
-	"apps/probe/activation-policy.ts": "export const policy = () => 'baseline-relative: no runtime selector';\n",
-	"apps/probe/removable.ts": "export const removable = () => 'probe';\n",
-	"README.md": "# fixture readme\n",
-};
-
-function makeSourceRepos(base: string) {
-	const src = join(base, "src");
-	initRepo(src);
-	writeFiles(src, BASE_FILES);
-	const c1 = commitAll(src, "c1 baseline");
-	const t1 = gitOut(src, ["rev-parse", `${c1}^{tree}`]).trim();
-
-	// BRQ-class candidate: ONLY the activation-policy dependency changes; the
-	// direct anchor (coordinator.ts) and every anchor blob are unchanged.
-	writeFileSync(
-		join(src, "apps/probe/activation-policy.ts"),
-		"export const policy = () => 'baseline-relative: gated selector added, default OFF';\n",
-		"utf8",
-	);
-	const candBrq = commitAll(src, "brq dependency change");
-	const candBrqTree = gitOut(src, ["rev-parse", `${candBrq}^{tree}`]).trim();
-
-	// Candidate with an anchored path changed, an anchor path removed, a new
-	// unanchored candidate-bearing file added and the activation-policy changed.
-	writeFileSync(join(src, "apps/probe/consumer.ts"), "export const consume = () => 'probe-v2';\n", "utf8");
-	gitOut(src, ["rm", "-q", "apps/probe/removable.ts"]);
-	writeFiles(src, {
-		"apps/probe/new-feature.ts": "export const feature = () => 'new-candidate-bearing-area';\n",
-		"apps/probe/test/new.test.ts": "export const t = 1;\n",
-	});
-	const candDrift = commitAll(src, "candidate drift");
-	const candDriftTree = gitOut(src, ["rev-parse", `${candDrift}^{tree}`]).trim();
-
-	const opencode = join(base, "opencode");
-	initRepo(opencode);
-	writeFiles(opencode, {
-		"packages/core/src/session/execution.ts": "export const execute = () => 'session';\n",
-		"README.md": "# opencode fixture\n",
-	});
-	const o1 = commitAll(opencode, "opencode stable");
-	const ot1 = gitOut(opencode, ["rev-parse", `${o1}^{tree}`]).trim();
-	gitOut(opencode, ["tag", "-a", "-m", "v2.6.6", "v2.6.6", o1]);
-	return { src, opencode, c1, t1, o1, ot1, candDrift, candDriftTree, candBrq, candBrqTree };
-}
-
-function capabilityCatalogue(
-	key1: string,
-	commit: string,
-	repo: string,
-	tree: string,
-	opencode: { commit: string; tree: string },
-	cmLeaves: BuiltLeaves,
-): Record<string, any> {
-	const oid = (p: string): string => cmLeaves.objectId(p) as string;
-	const emptySide = { availability: "UNKNOWN", evidence: null, anchors: [], negativeSearchScope: null };
-	return {
-		schema_version: 1,
-		document: "fixture catalogue",
-		act_id: ACT,
-		repositories: {
-			opencode: { commit: opencode.commit, tree: opencode.tree, ref: "v2.6.6" },
-			clinemm: { commit, tree, ref: "main" },
-		},
-		capabilities: [
-			{
-				id: "cm.probe.gated",
-				domain: "Probe",
-				label: "Gated probe capability",
-				origin: "CLINEMM_FIRST",
-				contract: null,
-				surfaces: [],
-				legacyStatus: "UNKNOWN",
-				gate: null,
-				harness: {
-					opencode: { ...emptySide },
-					clinemm: {
-						availability: "REACHABLE_GATED",
-						evidence: "STATIC_PRODUCTION_PATH",
-						anchors: [
-							{ snapshot: key1, path: "apps/probe/registration.ts", objectType: "blob", objectId: oid("apps/probe/registration.ts"), kind: "REGISTRATION" },
-							{ snapshot: key1, path: "apps/probe/consumer.ts", objectType: "blob", objectId: oid("apps/probe/consumer.ts"), kind: "CONSUMER" },
-							{ snapshot: key1, path: "apps/probe/entry.ts", objectType: "blob", objectId: oid("apps/probe/entry.ts"), kind: "ENTRYPOINT" },
-						],
-						negativeSearchScope: null,
-					},
-				},
-				comparison: "UNQUALIFIED",
-				intent: "KEEP",
-				aliases: [],
-				predecessor: null,
-				successor: null,
-				reviewedAt: null,
-				disposition: "UNQUALIFIED",
-			},
-			{
-				id: "cm.brq.probe",
-				domain: "Probe",
-				label: "BRQ baseline-relative probe",
-				origin: "CLINEMM_FIRST",
-				contract: {
-					actor: "operator",
-					precondition: "a bound baseline exists",
-					action: "gated admission is decided in apps/probe/activation-policy.ts",
-					observableResult: "a baseline-relative obligation is admitted or refused",
-					failureAuthority: "coordinator",
-				},
-				surfaces: [],
-				legacyStatus: "UNKNOWN",
-				gate: null,
-				harness: {
-					opencode: { ...emptySide },
-					clinemm: {
-						availability: "CODE_PRESENT_UNREACHABLE",
-						evidence: "STATIC_PRODUCTION_PATH",
-						anchors: [
-							{ snapshot: key1, path: "apps/probe/coordinator.ts", objectType: "blob", objectId: oid("apps/probe/coordinator.ts"), kind: "EFFECT" },
-						],
-						negativeSearchScope:
-							"bounded search over apps/probe/activation-policy.ts for a baseline-relative selector; none found at this pin",
-					},
-				},
-				comparison: "UNQUALIFIED",
-				intent: "KEEP",
-				aliases: [],
-				predecessor: null,
-				successor: null,
-				reviewedAt: null,
-				disposition: "UNQUALIFIED",
-			},
-			{
-				id: "cm.probe.removable",
-				domain: "Probe",
-				label: "Removable probe capability",
-				origin: "CLINEMM_FIRST",
-				contract: null,
-				surfaces: [],
-				legacyStatus: "UNKNOWN",
-				gate: null,
-				harness: {
-					opencode: { ...emptySide },
-					clinemm: {
-						availability: "CODE_PRESENT_UNREACHABLE",
-						evidence: "STATIC_PRODUCTION_PATH",
-						anchors: [
-							{ snapshot: key1, path: "apps/probe/removable.ts", objectType: "blob", objectId: oid("apps/probe/removable.ts"), kind: "EFFECT" },
-						],
-						negativeSearchScope: "bounded search over apps/probe for the removable probe path",
-					},
-				},
-				comparison: "UNQUALIFIED",
-				intent: "KEEP",
-				aliases: [],
-				predecessor: null,
-				successor: null,
-				reviewedAt: null,
-				disposition: "UNQUALIFIED",
-			},
-		],
-	};
-}
-
-function makeFixture(): Fixture {
-	const base = mkdtempSync(join(tmpdir(), "chp04b-maint-"));
-	const repos = makeSourceRepos(base);
-	const key1 = `clinemm-${repos.c1}`;
-	const cmLeaves = buildLeaves(repos.src, repos.c1, "clinemm");
-	const ocLeaves = buildLeaves(repos.opencode, repos.o1, "opencode");
-
-	const ws = join(base, "ws");
-	initRepo(ws);
-	writeFiles(ws, {
-		[`${LEAVES}/${key1}.leaves.tsv`]: cmLeaves.leavesFile,
-		[`${LEAVES}/${key1}.dirs.tsv`]: cmLeaves.dirsFile,
-		[`${LEAVES}/${key1}.pending.tsv`]: cmLeaves.pendingFile,
-		[`${LEAVES}/opencode-v2.6.6.leaves.tsv`]: ocLeaves.leavesFile,
-		[`${LEAVES}/opencode-v2.6.6.dirs.tsv`]: ocLeaves.dirsFile,
-		[`${LEAVES}/opencode-v2.6.6.pending.tsv`]: ocLeaves.pendingFile,
-	});
-	const catalogue = capabilityCatalogue(
-		key1,
-		repos.c1,
-		repos.src,
-		repos.t1,
-		{ commit: repos.o1, tree: repos.ot1 },
-		cmLeaves,
-	);
-	const repositories = {
-		clinemm: { repository: "s1onique/clinemm", ref: "main", ref_kind: "BRANCH", commit: repos.c1, tree: repos.t1, accounting: "REQUIRED_COMPLETE" },
-		opencode: { repository: "anomalyco/opencode", ref: "v2.6.6", ref_kind: "TAG", commit: repos.o1, tree: repos.ot1, accounting: "REQUIRED_COMPLETE" },
-	};
-	const snapshotOf = (key: string, repository: string, ref: string, commit: string, tree: string, built: BuiltLeaves, label: string) => ({
-		key,
-		repository,
-		ref,
-		commit,
-		tree,
-		leafCount: built.leafCount,
-		byClassification: built.byClassification,
-		pendingByRoot: {},
-		pendingCount: built.pendingCount,
-		contentReviewedCount: 0,
-		dirCount: built.dirCount,
-		dirsFile: `${LEAVES}/${key}.dirs.tsv`,
-		leavesFile: `${LEAVES}/${key}.leaves.tsv`,
-		coverageStatus: "EXAMINED_COMPLETE",
-		pendingLeavesFile: `${LEAVES}/${key}.pending.tsv`,
-		label,
-	});
-	void snapshotOf;
-	const inventory = {
-		schema_version: 1,
-		repositories,
-		snapshots: [
-			{
-				key: key1,
-				repository: "s1onique/clinemm",
-				ref: "main",
-				commit: repos.c1,
-				tree: repos.t1,
-				leafCount: cmLeaves.leafCount,
-				byClassification: cmLeaves.byClassification,
-				pendingByRoot: {},
-				pendingCount: cmLeaves.pendingCount,
-				contentReviewedCount: 0,
-				dirCount: cmLeaves.dirCount,
-				dirsFile: `${LEAVES}/${key1}.dirs.tsv`,
-				leavesFile: `${LEAVES}/${key1}.leaves.tsv`,
-				coverageStatus: "EXAMINED_COMPLETE",
-				pendingLeavesFile: `${LEAVES}/${key1}.pending.tsv`,
-			},
-			{
-				key: "opencode-v2.6.6",
-				repository: "anomalyco/opencode",
-				ref: "v2.6.6",
-				commit: repos.o1,
-				tree: repos.ot1,
-				leafCount: ocLeaves.leafCount,
-				byClassification: ocLeaves.byClassification,
-				pendingByRoot: {},
-				pendingCount: ocLeaves.pendingCount,
-				contentReviewedCount: 0,
-				dirCount: ocLeaves.dirCount,
-				dirsFile: `${LEAVES}/opencode-v2.6.6.dirs.tsv`,
-				leavesFile: `${LEAVES}/opencode-v2.6.6.leaves.tsv`,
-				coverageStatus: "EXAMINED_COMPLETE",
-				pendingLeavesFile: `${LEAVES}/opencode-v2.6.6.pending.tsv`,
-			},
-		],
-		superseded_comparison_pins: {},
-	};
-	const pins = { schema_version: 1, repositories, successor_comparison_pins: {} };
-	const coverage = {
-		schema_version: 1,
-		rows: [{ id: "probe", domain: "probe", repository: "clinemm", status: "PARTIAL", note: "fixture row" }],
-	};
-	writeFiles(ws, {
-		[`${INVENTORY}/capabilities.json`]: JSON.stringify(catalogue, null, "\t") + "\n",
-		[`${INVENTORY}/coverage.json`]: JSON.stringify(coverage, null, "\t") + "\n",
-		[`${INVENTORY}/pins.json`]: JSON.stringify(pins, null, "\t") + "\n",
-		[`${INVENTORY}/source-inventory.json`]: JSON.stringify(inventory, null, "\t") + "\n",
-		[`${PROJECTIONS}/chp-capability-matrix.md`]: "# baseline matrix\n",
-		[`${PROJECTIONS}/chp-capability-matrix.csv`]: "id\n",
-		[`${PROJECTIONS}/chp-decision-summary.md`]: "# baseline summary\n",
-		[`${PROJECTIONS}/chp-claim-cards.md`]: "# baseline cards\n",
-	});
-	commitAll(ws, "fixture baseline");
-	const baselineDigests: Record<string, string> = {
-		catalogue_sha256: sha256(readFileSync(join(ws, `${INVENTORY}/capabilities.json`))),
-		coverage_sha256: sha256(readFileSync(join(ws, `${INVENTORY}/coverage.json`))),
-		inventory_sha256: sha256(readFileSync(join(ws, `${INVENTORY}/source-inventory.json`))),
-		pins_sha256: sha256(readFileSync(join(ws, `${INVENTORY}/pins.json`))),
-	};
-	return { base, ws, key1, baselineDigests, ...repos };
-}
-
-interface CliResult {
-	readonly status: number;
-	readonly json: Record<string, any>;
-	readonly stdout: string;
-	readonly stderr: string;
-}
-
-function runCli(args: readonly string[]): CliResult {
-	const r = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
-	const stdout = r.stdout ?? "";
-	const stderr = r.stderr ?? "";
-	let json: Record<string, any> = {};
-	try {
-		json = JSON.parse(stdout) as Record<string, any>;
-	} catch {
-		json = {};
-	}
-	return { status: r.status ?? 1, json, stdout, stderr };
-}
-
-function wsSnapshot(ws: string): Record<string, string> {
-	const out: Record<string, string> = {};
-	const walk = (dir: string, prefix: string): void => {
-		if (!existsSync(dir)) return;
-		for (const e of readdirSync(dir, { withFileTypes: true })) {
-			const p = join(dir, e.name);
-			const rel = prefix ? `${prefix}/${e.name}` : e.name;
-			if (e.isDirectory()) walk(p, rel);
-			else out[rel] = sha256(readFileSync(p));
-		}
-	};
-	walk(join(ws, INVENTORY), INVENTORY);
-	walk(join(ws, PROJECTIONS), PROJECTIONS);
-	return out;
-}
-
-function makeReceipt(
-	f: Fixture,
-	over: {
-		candidateCommit?: string;
-		candidateTree?: string;
-		affected?: Record<string, any>[];
-		discovery_leads?: Record<string, any>[];
-		id_lineage?: Record<string, any>[];
-		baseline?: Record<string, any>;
-	} = {},
-): Record<string, any> {
-	const cand = over.candidateCommit ?? f.candDrift;
-	const tree = over.candidateTree ?? f.candDriftTree;
-	return {
-		schema_version: 1,
-		act_id: ACT,
-		reviewer: "fixture-operator",
-		reviewed_at: "2026-12-20T00:00:00Z",
-		baseline: {
-			clinemm_snapshot_key: f.key1,
-			clinemm_commit: f.c1,
-			clinemm_tree: f.t1,
-			...f.baselineDigests,
-			...(over.baseline ?? {}),
-		},
-		candidate: { clinemm_commit: cand, clinemm_tree: tree, snapshot_key: `clinemm-${cand}` },
-		affected: over.affected ?? [],
-		discovery_leads: over.discovery_leads ?? [],
-		id_lineage: over.id_lineage ?? [],
-	};
-}
-
-/** A complete, honest review of the drift candidate fixture. */
-function reviewedDriftReceipt(f: Fixture, candCommit = f.candDrift, candTree = f.candDriftTree): Record<string, any> {
-	const key = `clinemm-${candCommit}`;
-	const oid = (p: string): string => gitOut(f.src, ["rev-parse", `${candCommit}:${p}`]).trim();
-	return makeReceipt(f, {
-		candidateCommit: candCommit,
-		candidateTree: candTree,
-		affected: [
-			{
-				id: "cm.probe.gated",
-				disposition: "CHANGED_REVIEWED",
-				justification: "consumer anchor refreshed to the candidate blob; contract unchanged",
-				harness: {
-					clinemm: {
-						anchors: [
-							{ snapshot: key, path: "apps/probe/registration.ts", objectType: "blob", objectId: oid("apps/probe/registration.ts"), kind: "REGISTRATION" },
-							{ snapshot: key, path: "apps/probe/consumer.ts", objectType: "blob", objectId: oid("apps/probe/consumer.ts"), kind: "CONSUMER" },
-							{ snapshot: key, path: "apps/probe/entry.ts", objectType: "blob", objectId: oid("apps/probe/entry.ts"), kind: "ENTRYPOINT" },
-						],
-					},
-				},
-			},
-			{
-				id: "cm.brq.probe",
-				disposition: "CHANGED_REVIEWED",
-				justification:
-					"indirect dependency changed: activation-policy now carries a gated selector; direct anchor coordinator.ts unchanged; ordinary production invocation NOT established -> claim stays UNQUALIFIED",
-				harness: {
-					clinemm: {
-						negativeSearchScope:
-							"re-run at candidate pin: apps/probe/activation-policy.ts now contains a gated selector; no production caller of the coordinator admission method",
-					},
-				},
-				negative_search: { status: "RE_RUN", note: "perimeter re-run at candidate pin" },
-			},
-			{
-				id: "cm.probe.removable",
-				disposition: "STALE_UNQUALIFIED",
-				justification: "supporting anchor path removed at candidate; claim downgraded to UNKNOWN",
-				harness: {
-					clinemm: { availability: "UNKNOWN", evidence: null, anchors: [], negativeSearchScope: null },
-				},
-			},
-		],
-		discovery_leads: [
-			{ path: "apps/probe/activation-policy.ts", disposition: "REVIEWED_NO_NEW_ID", note: "linked to cm.brq.probe" },
-			{ path: "apps/probe/new-feature.ts", disposition: "REVIEWED_NO_NEW_ID", note: "no independent contract established" },
-		],
-	});
-}
-
-function detect(f: Fixture, extra: readonly string[] = []): CliResult {
-	return runCli([
-		"--mode",
-		"detect",
-		"--root",
-		f.ws,
-		"--clinemm-repo",
-		f.src,
-		"--opencode-repo",
-		f.opencode,
-		...extra,
-	]);
-}
-
-function writeJson(path: string, value: unknown): string {
-	writeFileSync(path, JSON.stringify(value, null, "\t") + "\n", "utf8");
-	return path;
-}
+import {
+	commitAll,
+	detect,
+	gitOut,
+	initRepo,
+	INVENTORY,
+	LEAVES,
+	makeFixture,
+	makeReceipt,
+	reviewedDriftReceipt,
+	runCli,
+	sha256,
+	stageArgs,
+	writeFiles,
+	wsSnapshot,
+	writeJson,
+} from "./maintain-comparison.fixture";
 
 describe("ACT-CLINEMM-CHP-04-B — read-only drift detection (fixture 1/2/3/4)", () => {
 	test("1. identical pins -> NO_CHANGE, no redundant epoch, accepted bytes unchanged", () => {
@@ -900,62 +402,76 @@ describe("ACT-CLINEMM-CHP-04-B — private staging, review and publication gate 
 		expect(p2.json.blocked_reasons.some((b: string) => b.startsWith("STALE_REVIEW"))).toBe(true);
 	});
 
-	test("8b. explicitly reviewed valid candidate is accepted once; repeat acceptance is refused", () => {
+	test("8b. reviewed valid candidate prepares ONE non-mutating proposal; operator-only fast-forward accepts it in the fixture; repeat is refused", () => {
 		const f = makeFixture();
 		const stageRoot = join(f.base, "stage-accept");
 		const receiptPath = writeJson(join(f.base, "receipt-accept.json"), reviewedDriftReceipt(f));
 		const st = stageArgs(f, stageRoot, ["--candidate-commit", f.candDrift, "--review", receiptPath]);
 		expect(st.json.publication_state).toBe("CANDIDATE_VALIDATED");
 		const headBefore = gitOut(f.ws, ["rev-parse", "HEAD"]).trim();
+		const headTreeBefore = gitOut(f.ws, ["rev-parse", "HEAD^{tree}"]).trim();
+		const indexBefore = sha256(gitOut(f.ws, ["ls-files", "-s"]));
+		const snapshotBefore = wsSnapshot(f.ws);
 		const priorLeaves = readFileSync(join(f.ws, `${LEAVES}/${f.key1}.leaves.tsv`), "utf8");
+		const sentinel = join(f.ws, "sentinel-untracked.txt");
+		writeFileSync(sentinel, "operator sentinel\n", "utf8");
+
+		const publishArgs = (authorize: boolean): string[] => [
+			"--mode", "publish", "--root", f.ws, "--clinemm-repo", f.src, "--opencode-repo", f.opencode,
+			"--stage-root", stageRoot, "--review", receiptPath, ...(authorize ? ["--authorize-publish"] : []),
+		];
 
 		// Without operator authorization: NOT_PUBLISHED, canonical subject unchanged.
-		const unauth = runCli([
-			"--mode",
-			"publish",
-			"--root",
-			f.ws,
-			"--clinemm-repo",
-			f.src,
-			"--opencode-repo",
-			f.opencode,
-			"--stage-root",
-			stageRoot,
-			"--review",
-			receiptPath,
-		]);
+		const unauth = runCli(publishArgs(false));
 		expect(unauth.status).toBe(0);
 		expect(unauth.json.publication_state).toBe("CANDIDATE_VALIDATED");
 		expect(unauth.json.publication.status).toBe("NOT_PUBLISHED");
 		expect(gitOut(f.ws, ["rev-parse", "HEAD"]).trim()).toBe(headBefore);
 
-		// Explicit operator authorization: one local commit accepted.
-		const pub = runCli([
-			"--mode",
-			"publish",
-			"--root",
-			f.ws,
-			"--clinemm-repo",
-			f.src,
-			"--opencode-repo",
-			f.opencode,
-			"--stage-root",
-			stageRoot,
-			"--review",
-			receiptPath,
-			"--authorize-publish",
-		]);
+		// Explicit operator authorization prepares ONE immutable proposal OBJECT.
+		// It is NOT an acceptance: branch, index, worktree and accepted bytes are untouched.
+		const pub = runCli(publishArgs(true));
 		expect(pub.status).toBe(0);
-		expect(pub.json.publication_state).toBe("ACCEPTED");
-		expect(pub.json.publication.status).toBe("PUBLISHED");
+		expect(pub.json.publication_state).toBe("PROPOSAL_READY");
+		expect(pub.json.publication.status).toBe("PROPOSAL_PREPARED");
+		expect(pub.json.publication.moved_branch).toBe(false);
+		expect(pub.json.publication.wrote_index_or_worktree).toBe(false);
+		expect(gitOut(f.ws, ["rev-parse", "HEAD"]).trim()).toBe(headBefore);
+		expect(gitOut(f.ws, ["rev-parse", "HEAD^{tree}"]).trim()).toBe(headTreeBefore);
+		expect(sha256(gitOut(f.ws, ["ls-files", "-s"]))).toBe(indexBefore);
+		expect(wsSnapshot(f.ws)).toEqual(snapshotBefore);
+		expect(existsSync(sentinel)).toBe(true);
+		const proposalCommit = String(pub.json.publication.proposal_commit);
+		const proposalTree = String(pub.json.publication.proposal_tree);
+		expect(pub.json.publication.base_commit).toBe(headBefore);
+		expect(gitOut(f.ws, ["cat-file", "-t", proposalCommit]).trim()).toBe("commit");
+		expect(gitOut(f.ws, ["rev-parse", `${proposalCommit}^{tree}`]).trim()).toBe(proposalTree);
+		expect(gitOut(f.ws, ["rev-parse", `${proposalCommit}^`]).trim()).toBe(headBefore);
+		// The proposal tree carries the exact staged candidate bytes.
+		const changed = pub.json.publication.files as string[];
+		expect(changed).toContain(`${INVENTORY}/capabilities.json`);
+		for (const rel of changed) {
+			expect(gitOut(f.ws, ["show", `${proposalCommit}:${rel}`])).toBe(readFileSync(join(stageRoot, rel), "utf8"));
+		}
+
+		// Repeating the authorized gate before integration yields the SAME deterministic
+		// proposal object and still moves no branch (no duplicate acceptance).
+		const again = runCli(publishArgs(true));
+		expect(again.status).toBe(0);
+		expect(again.json.publication_state).toBe("PROPOSAL_READY");
+		expect(again.json.publication.proposal_commit).toBe(proposalCommit);
+		expect(gitOut(f.ws, ["rev-parse", "HEAD"]).trim()).toBe(headBefore);
+
+		// Operator-owned integration (documented safe manual step, disposable fixture only):
+		// fast-forward only; it refuses on a dirty worktree or moved HEAD and never resets.
+		gitOut(f.ws, ["merge", "--ff-only", proposalCommit]);
 		const newHead = gitOut(f.ws, ["rev-parse", "HEAD"]).trim();
-		expect(newHead).not.toBe(headBefore);
+		expect(newHead).toBe(proposalCommit);
+		expect(gitOut(f.ws, ["rev-parse", `${newHead}^`]).trim()).toBe(headBefore);
 		expect(gitOut(f.ws, ["rev-list", "--count", `${headBefore}..${newHead}`]).trim()).toBe("1");
-		// The accepted successor and the conserved predecessor are both referenced.
 		const message = gitOut(f.ws, ["log", "-1", "--format=%B", newHead]);
 		expect(message).toContain(`clinemm-${f.candDrift}`);
 		expect(message).toContain(f.key1);
-		// Historical snapshot bytes are conserved; the new snapshot key exists.
 		expect(readFileSync(join(f.ws, `${LEAVES}/${f.key1}.leaves.tsv`), "utf8")).toBe(priorLeaves);
 		const inventory = JSON.parse(readFileSync(join(f.ws, `${INVENTORY}/source-inventory.json`), "utf8")) as Record<string, any>;
 		const keys = (inventory.snapshots as Record<string, any>[]).map((s) => String(s.key));
@@ -963,25 +479,12 @@ describe("ACT-CLINEMM-CHP-04-B — private staging, review and publication gate 
 		expect(keys).toContain(`clinemm-${f.candDrift}`);
 		expect(inventory.superseded_comparison_pins[f.key1]).toBeTruthy();
 		expect(gitOut(f.ws, ["status", "--porcelain", "--untracked-files=no"]).trim()).toBe("");
+		expect(existsSync(sentinel)).toBe(true);
 
-		// Repeat acceptance with the same (now stale) receipt is safely refused.
-		const again = runCli([
-			"--mode",
-			"publish",
-			"--root",
-			f.ws,
-			"--clinemm-repo",
-			f.src,
-			"--opencode-repo",
-			f.opencode,
-			"--stage-root",
-			stageRoot,
-			"--review",
-			receiptPath,
-			"--authorize-publish",
-		]);
-		expect(again.status).toBe(3);
-		expect(again.json.publication_state).toBe("BLOCKED");
+		// Repeat acceptance after integration with the now-stale receipt is refused.
+		const after = runCli(publishArgs(true));
+		expect(after.status).toBe(3);
+		expect(after.json.publication_state).toBe("BLOCKED");
 		expect(gitOut(f.ws, ["rev-parse", "HEAD"]).trim()).toBe(newHead);
 	});
 
@@ -1002,8 +505,10 @@ describe("ACT-CLINEMM-CHP-04-B — private staging, review and publication gate 
 		expect(existsSync(collideRoot)).toBe(false);
 		expect(wsSnapshot(f.ws)).toEqual(before);
 
-		// Advance once (reviewed + accepted), then advance again with a different
-		// candidate: every prior snapshot record and leaf manifest is conserved.
+		// Advance once (reviewed proposal prepared and then integrated by the
+		// operator — documented fast-forward — in this disposable fixture), then
+		// advance again with a different candidate: every prior snapshot record
+		// and leaf manifest is conserved.
 		const s1 = join(f.base, "stage-advance-1");
 		const r1 = writeJson(join(f.base, "receipt-advance-1.json"), reviewedDriftReceipt(f));
 		const st1 = stageArgs(f, s1, ["--candidate-commit", f.candDrift, "--review", r1]);
@@ -1023,7 +528,10 @@ describe("ACT-CLINEMM-CHP-04-B — private staging, review and publication gate 
 			r1,
 			"--authorize-publish",
 		]);
-		expect(pub1.json.publication_state).toBe("ACCEPTED");
+		expect(pub1.json.publication_state).toBe("PROPOSAL_READY");
+		const proposalCommit1 = String(pub1.json.publication.proposal_commit);
+		gitOut(f.ws, ["merge", "--ff-only", proposalCommit1]);
+		expect(gitOut(f.ws, ["rev-parse", "HEAD"]).trim()).toBe(proposalCommit1);
 		const priorLeaves = readFileSync(join(f.ws, `${LEAVES}/clinemm-${f.candDrift}.leaves.tsv`), "utf8");
 
 		// Second advancement (unreviewed): DRIFT_REVIEW_REQUIRED, append-only.

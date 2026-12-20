@@ -1,0 +1,45 @@
+{
+	"act_id": "ACT-CLINEMM-CHP-04-B-C1",
+	"captured_at_subject": "ENTRY_HEAD 2d3c2a0c296f1612dd134b412f9853717c6ec31e (pre-correction production seam)",
+	"witness": "W0-A publication failure conservation",
+	"probe": ".factory/evidence/ACT-CLINEMM-CHP-04-B-C1/w0-publication-probe.ts",
+	"mechanism": "PATH git shim fails deterministically on `git reset --hard` (the worktree synchronisation step of the incumbent commitCandidate) while forwarding every other git call to real git. Disposable fixture repository only; no host filesystem permission change; no real checkout touched.",
+	"cli_exit": 3,
+	"cli_publication_state": "BLOCKED",
+	"cli_blocked_reasons": [
+		"WORKTREE_SYNC_FAILED: INJECTED_WORKTREE_SYNC_FAILURE: reset --hard refused by test shim"
+	],
+	"cli_publication": { "status": "NOT_PUBLISHED" },
+	"candidate_commit": "2db03dc347a44a3b7516a33f6d2ebd43daaf5be7",
+	"accepted_epoch_before": {
+		"key": "clinemm-173f2e89ae3e046e4782566c51318c27dfffc9f1",
+		"commit": "173f2e89ae3e046e4782566c51318c27dfffc9f1",
+		"tree": "d56a90c47e466ac9a2116813a9780039425891ae"
+	},
+	"before": {
+		"head": "24d3b89fbb3a816d013b07dccd9a238417fae1cd",
+		"branch": "main",
+		"ref_main": "24d3b89fbb3a816d013b07dccd9a238417fae1cd",
+		"index_sha256": "94fa475399e82899d4edab063752db0e75d17c5c2a5d0e74175916f4a820a764",
+		"tracked_worktree_sha256": "2dcf7d2da66577891116e265f076cb46484744ed101c124fb0c91d5c5fbb71e9",
+		"status_porcelain": "?? sentinel-untracked-by-operator.txt",
+		"sentinel_exists": true,
+		"sentinel_sha256": "d4873a320a1ddaada54f372afaab3358b65a7a7f175f1cc40c141121595cfce0"
+	},
+	"after": {
+		"head": "d136105c09576bdbc5216f83603bf4670eafe600",
+		"branch": "main",
+		"ref_main": "d136105c09576bdbc5216f83603bf4670eafe600",
+		"index_sha256": "94fa475399e82899d4edab063752db0e75d17c5c2a5d0e74175916f4a820a764",
+		"tracked_worktree_sha256": "2dcf7d2da66577891116e265f076cb46484744ed101c124fb0c91d5c5fbb71e9",
+		"status_porcelain": "M  docs/upstream-parity/chp-capability-matrix.csv\nM  docs/upstream-parity/chp-capability-matrix.md\nM  docs/upstream-parity/chp-claim-cards.md\nM  docs/upstream-parity/chp-decision-summary.md\nM  factory/inventories/harness-parity/capabilities.json\nD  factory/inventories/harness-parity/leaves/clinemm-2db03dc347a44a3b7516a33f6d2ebd43daaf5be7.dirs.tsv\nD  factory/inventories/harness-parity/leaves/clinemm-2db03dc347a44a3b7516a33f6d2ebd43daaf5be7.leaves.tsv\nD  factory/inventories/harness-parity/leaves/clinemm-2db03dc347a44a3b7516a33f6d2ebd43daaf5be7.pending.tsv\nM  factory/inventories/harness-parity/pins.json\nM  factory/inventories/harness-parity/source-inventory.json\n?? sentinel-untracked-by-operator.txt",
+		"sentinel_exists": true,
+		"sentinel_sha256": "d4873a320a1ddaada54f372afaab3358b65a7a7f175f1cc40c141121595cfce0"
+	},
+	"head_advanced": true,
+	"ref_advanced": true,
+	"index_unchanged": true,
+	"worktree_unchanged": true,
+	"sentinel_preserved": true,
+	"disputed_mismatch": "BLOCKED reported while refs/heads/main + HEAD already advanced to the candidate commit; index and worktree not synchronized (status shows staged modifications and three deletions relative to the new HEAD). A failure during synchronisation produced BLOCKED after the branch had already advanced."
+}

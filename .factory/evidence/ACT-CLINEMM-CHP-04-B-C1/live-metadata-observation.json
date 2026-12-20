@@ -1,0 +1,21 @@
+{
+	"schema_version": 1,
+	"act_id": "ACT-CLINEMM-CHP-04-B-C1",
+	"retrieval_time": "2026-12-20T17:28:24.345Z",
+	"source": "https://api.github.com/repos/anomalyco/opencode/releases/latest",
+	"observation_status": "OBSERVED",
+	"reason": null,
+	"tag": "v2.6.6",
+	"commit": null,
+	"tree": null,
+	"prerelease": false,
+	"draft": false,
+	"metadata_only": true,
+	"metadata": {
+		"tag_name": "v2.6.6",
+		"draft": false,
+		"prerelease": false,
+		"target_commitish": "dev",
+		"published_at": "2026-12-20T07:28:46Z"
+	}
+}

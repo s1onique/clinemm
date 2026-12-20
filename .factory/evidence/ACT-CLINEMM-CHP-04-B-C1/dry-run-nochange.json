@@ -1,0 +1,1565 @@
+{
+ "schema_version": 1,
+ "act_id": "ACT-CLINEMM-CHP-04-B-C1",
+ "mode": "detect",
+ "dry_run": true,
+ "accepted_epoch": {
+  "clinemm_snapshot_key": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "clinemm_commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "clinemm_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+  "opencode_snapshot_key": "opencode-v2.6.6",
+  "opencode_tag": "v2.6.6",
+  "opencode_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "opencode_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+  "catalogue_sha256": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72",
+  "coverage_sha256": "f1c3247c0b3b6f8ed6627bd9facb68fff3301b6174b8a9cb46c910022788c7bf",
+  "inventory_sha256": "0b5a5f4b4b2a1a4647c49a3ceee074b1d9f311a0a88147b3969eb4e0203c7659",
+  "pins_sha256": "e1c9cf75fb909acc4879b1e16d5faaa675b9797d1e4b0cef00e6dd8cd1c216d5"
+ },
+ "candidate_epoch": {
+  "clinemm_commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "clinemm_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+  "proposed_snapshot_key": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "opencode_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "opencode_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2"
+ },
+ "release_observation": {
+  "outcome": "METADATA_UNAVAILABLE",
+  "accepted_stable_tag": "v2.6.6",
+  "accepted_stable_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "accepted_stable_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+  "admitted_stable_tag": null,
+  "admitted_stable_commit": null,
+  "admitted_stable_tree": null,
+  "verified_in_local_custody": false,
+  "acquisition_requirement": null,
+  "rejected_candidates": [],
+  "refused_advancement": null,
+  "custody": {
+   "repo": "/private/tmp/chp-opencode-stable",
+   "available": true,
+   "accepted_pin_verified": true,
+   "tag_ref_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c"
+  },
+  "retention": "RETAIN_EXISTING_STABLE_PIN_FRESHNESS_UNKNOWN",
+  "detail": [
+   "no release observation supplied (offline) or no admissible stable tag; stable pin retained"
+  ]
+ },
+ "freshness": {
+  "clinemm": "SAME_PIN",
+  "opencode": "METADATA_UNAVAILABLE"
+ },
+ "drift": {
+  "clinemm": {
+   "status": "SAME_PIN",
+   "old_commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+   "old_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+   "new_commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+   "new_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+   "old_leaf_count": 22852,
+   "new_leaf_count": 22852,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "renamed": 0,
+   "pending_count": 0,
+   "added_by_classification": {},
+   "changed_by_classification": {},
+   "removed_by_classification": {},
+   "changes": []
+  },
+  "opencode": {
+   "status": "SAME_PIN",
+   "old_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+   "old_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+   "new_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+   "new_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+   "old_leaf_count": 17965,
+   "new_leaf_count": 17965,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "renamed": 0,
+   "pending_count": 0,
+   "added_by_classification": {},
+   "changed_by_classification": {},
+   "removed_by_classification": {},
+   "changes": []
+  }
+ },
+ "affected_capabilities": [
+  {
+   "id": "surface.cli",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.tui",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.desktop",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.web",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.sdk",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.api",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.acp",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.ide",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.catalog",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.custom",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.local",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.auth",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.switch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.reasoning",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.cache",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.usage",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.warming",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.custom",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.plan",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.subagent",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.subagent.depth",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.parallel.sessions",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.skills",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.instructions",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.commands",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.plugin",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.local",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.remote",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.oauth",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.resources",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.attachments",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.references",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.compaction",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.compaction.background",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.compaction.objective",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.media",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.search",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.read",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.glob",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.grep",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.edit",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.write",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.patch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.shell",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.webfetch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.websearch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.browser",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.question",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.codemode",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.formatters",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "workspace.worktree",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "workspace.snapshot",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "workspace.diff",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.persistence",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.admission",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.lifecycle",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.recovery",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.background",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.background.result",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.history",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.automation",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.remote",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.permissions",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.managed",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.provider",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.directory",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.config",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.enterprise",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "obs.logs",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "obs.trace",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.themes",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.notifications",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.dictation",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.review",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.terminal",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.inbox",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.workspace.picker",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.updates",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.completion.elm",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.verification.twl",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.verification.formal",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.approval.revision",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.admission.durable",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.background.elm",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.continuation.cardinality",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.sandbox",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.capture.provider",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.capture.incident",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.qualification.cq",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.sdk.freshness",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.policy.shadow",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.semantic.navigation",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.instructions.provenance",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.resource.admission",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.verification.baseline",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.verification.verifiedexecution",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.discovery",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  }
+ ],
+ "discovery_leads": [],
+ "scopes": {
+  "unchanged": [
+   "surface.cli",
+   "surface.tui",
+   "surface.desktop",
+   "surface.web",
+   "surface.sdk",
+   "surface.api",
+   "surface.acp",
+   "surface.ide",
+   "provider.catalog",
+   "provider.custom",
+   "provider.local",
+   "provider.auth",
+   "provider.switch",
+   "provider.reasoning",
+   "provider.cache",
+   "provider.usage",
+   "provider.warming",
+   "agent.custom",
+   "agent.plan",
+   "agent.subagent",
+   "agent.subagent.depth",
+   "agent.parallel.sessions",
+   "agent.skills",
+   "agent.instructions",
+   "agent.commands",
+   "agent.plugin",
+   "agent.mcp.local",
+   "agent.mcp.remote",
+   "agent.mcp.oauth",
+   "agent.mcp.resources",
+   "context.attachments",
+   "context.references",
+   "context.compaction",
+   "context.compaction.background",
+   "context.compaction.objective",
+   "context.media",
+   "context.search",
+   "tool.read",
+   "tool.glob",
+   "tool.grep",
+   "tool.edit",
+   "tool.write",
+   "tool.patch",
+   "tool.shell",
+   "tool.webfetch",
+   "tool.websearch",
+   "tool.browser",
+   "tool.question",
+   "tool.codemode",
+   "tool.formatters",
+   "workspace.worktree",
+   "workspace.snapshot",
+   "workspace.diff",
+   "session.persistence",
+   "session.admission",
+   "session.lifecycle",
+   "session.recovery",
+   "session.background",
+   "session.background.result",
+   "session.history",
+   "session.automation",
+   "session.remote",
+   "policy.permissions",
+   "policy.managed",
+   "policy.provider",
+   "policy.directory",
+   "policy.config",
+   "policy.enterprise",
+   "obs.logs",
+   "obs.trace",
+   "ux.themes",
+   "ux.notifications",
+   "ux.dictation",
+   "ux.review",
+   "ux.terminal",
+   "ux.inbox",
+   "ux.workspace.picker",
+   "ux.updates",
+   "cm.completion.elm",
+   "cm.verification.twl",
+   "cm.verification.formal",
+   "cm.approval.revision",
+   "cm.admission.durable",
+   "cm.background.elm",
+   "cm.continuation.cardinality",
+   "cm.sandbox",
+   "cm.capture.provider",
+   "cm.capture.incident",
+   "cm.qualification.cq",
+   "cm.sdk.freshness",
+   "cm.policy.shadow",
+   "cm.semantic.navigation",
+   "cm.instructions.provenance",
+   "cm.resource.admission",
+   "cm.verification.baseline",
+   "cm.verification.verifiedexecution",
+   "provider.discovery"
+  ],
+  "review_required": [],
+  "stale_unqualified": [],
+  "unknown": []
+ },
+ "dispositions": {
+  "UNCHANGED_REBOUND": 97
+ },
+ "publication_state": "NO_CHANGE",
+ "blocked_reasons": [],
+ "reopen_requirements": [],
+ "content_reviewed_count": 0,
+ "pending_leaf_count": 0,
+ "unaccounted_leaf_count": 0
+}

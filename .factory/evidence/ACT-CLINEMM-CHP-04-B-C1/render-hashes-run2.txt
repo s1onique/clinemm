@@ -1,0 +1,4 @@
+3baac59f6ae8c3764b38b5be2cdf7e00fee74c770a7220cfe931f6bad8d638c8  docs/upstream-parity/chp-capability-matrix.md
+a1d037a75bad6cae642c60698a5eb051802e47f97f6004ef0b848e74606a59d1  docs/upstream-parity/chp-capability-matrix.csv
+7aff78f984c047de472e76e317ccfa821fbbdd0f3967f8fc94038aaf47573839  docs/upstream-parity/chp-decision-summary.md
+3ffb4d748f01f85df3ac33a90994dd698abd0d993e1bd23e3ddc1f9e0d85106f  docs/upstream-parity/chp-claim-cards.md

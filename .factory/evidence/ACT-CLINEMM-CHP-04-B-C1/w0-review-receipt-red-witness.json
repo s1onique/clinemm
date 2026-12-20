@@ -1,0 +1,88 @@
+{
+	"act_id": "ACT-CLINEMM-CHP-04-B-C1",
+	"captured_at_subject": "ENTRY_HEAD 2d3c2a0c296f1612dd134b412f9853717c6ec31e (pre-correction production seam)",
+	"witness": "W0-B review receipt integrity (incumbent behaviour)",
+	"probes": [
+		".factory/evidence/ACT-CLINEMM-CHP-04-B-C1/w0-review-probe.ts",
+		".factory/evidence/ACT-CLINEMM-CHP-04-B-C1/w0-review-probe2.ts"
+	],
+	"cases": [
+		{
+			"case": "b1-no-disposition-no-justification",
+			"input": "machine-flagged row cm.brq.probe addressed with negative_search only; no disposition, no justification",
+			"exit": 0,
+			"publication_state": "CANDIDATE_VALIDATED",
+			"blocked_reasons": [],
+			"finding": "RED: a flagged row satisfied coverage with no meaningful disposition and no justification"
+		},
+		{
+			"case": "b2-id-only-entry",
+			"exit": 3,
+			"publication_state": "BLOCKED",
+			"blocked_reasons": [
+				"UNHANDLED_NEGATIVE_SCOPE: cm.brq.probe (declare negative_search.status RE_RUN|STALE|NOT_AFFECTED or disposition STALE_UNQUALIFIED)"
+			],
+			"finding": "ID-only entry was rejected only indirectly by the negative-scope check, not by a receipt-contract check (covered-decision witness: see b1 and b7)"
+		},
+		{
+			"case": "b3-duplicate-contradictory-entries",
+			"exit": 3,
+			"publication_state": "BLOCKED",
+			"blocked_reasons": ["UNHANDLED_NEGATIVE_SCOPE: cm.brq.probe ..."],
+			"finding": "last-writer-wins observed: the appended duplicate replaced the complete entry"
+		},
+		{
+			"case": "b3b-duplicate-conflicting-both-complete",
+			"input": "two complete contradictory entries for cm.brq.probe (CHANGED_REVIEWED ... then UNCHANGED_REBOUND_CONSERVED)",
+			"exit": 0,
+			"publication_state": "CANDIDATE_VALIDATED",
+			"blocked_reasons": [],
+			"finding": "RED: duplicate contradictory entries accepted (last-writer-wins), contradiction unreported"
+		},
+		{
+			"case": "b4-unknown-id",
+			"exit": 3,
+			"publication_state": "BLOCKED",
+			"blocked_reasons": ["REVIEW_UNKNOWN_ID: cm.nope.does.not.exist"],
+			"finding": "verified existing behaviour: unknown ID rejected"
+		},
+		{
+			"case": "b5-no-reviewer-identity",
+			"exit": 0,
+			"publication_state": "CANDIDATE_VALIDATED",
+			"blocked_reasons": [],
+			"finding": "RED: receipt accepted with no explicit reviewer identity"
+		},
+		{
+			"case": "b6-stale-annotation-only",
+			"exit": 3,
+			"publication_state": "BLOCKED",
+			"blocked_reasons": [
+				"VALIDATION_FAILED:SIDE_IDENTITY:cm.probe.removable: clinemm anchor snapshot clinemm-2993175ae0bc57433700f53b0c3171e192b98028 is not the pinned identity (stable/dev misattribution)"
+			],
+			"finding": "annotation-only STALE on a decisive row was blocked indirectly by the incumbent validator SIDE_IDENTITY rule (covered-decision witness: b6b)"
+		},
+		{
+			"case": "b6b-stale-annotation-only-non-decisive-row",
+			"input": "row with availability UNKNOWN, evidence STRUCTURAL, retained anchor; receipt declares STALE_UNQUALIFIED with no harness downgrade",
+			"exit": 0,
+			"publication_state": "CANDIDATE_VALIDATED",
+			"blocked_reasons": [],
+			"stage_row_after_review": {
+				"availability": "UNKNOWN",
+				"evidence": "STRUCTURAL",
+				"anchor_count": 1,
+				"comparison": "UNQUALIFIED"
+			},
+			"finding": "RED: STALE_UNQUALIFIED accepted as an annotation only; the removed anchor was still asserted at the candidate"
+		},
+		{
+			"case": "b7-disposition-no-justification",
+			"exit": 0,
+			"publication_state": "CANDIDATE_VALIDATED",
+			"blocked_reasons": [],
+			"finding": "RED: CHANGED_REVIEWED accepted with an empty justification"
+		}
+	],
+	"stale_binding": "verified existing behaviour (maintain-comparison.test.ts fixture 8a): stale review receipt baseline digest and a changed baseline are refused"
+}

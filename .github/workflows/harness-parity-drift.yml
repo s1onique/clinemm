@@ -56,11 +56,34 @@ jobs:
 
             # Writes ONLY into the disposable runner temp directory. Never
             # modifies tracked files and has no --authorize-publish flag.
+            # Bounded, unauthenticated, READ-ONLY release metadata read from the
+            # single fixed canonical endpoint (anomalyco/opencode latest full
+            # release). No credentials, no arbitrary endpoint, no source fetch.
+            # A failed read leaves an observation file with a non-OBSERVED
+            # status, which the detector maps to METADATA_UNAVAILABLE with
+            # freshness UNKNOWN — the offline local drift report is retained and
+            # no fresh upstream is ever claimed.
+            - name: Read bounded public release metadata (read-only, no credentials)
+              run: |
+                  set +e
+                  bun factory/scripts/harness-parity/observe-release.ts \
+                    --out "${{ runner.temp }}/chp04b-release-observation.json"
+                  code=$?
+                  echo "observe-release exit=$code"
+                  exit 0
+
             - name: Read-only drift detection (no write, no publication)
               run: |
+                  OBS="${{ runner.temp }}/chp04b-release-observation.json"
+                  if [ -f "$OBS" ]; then
+                    OBS_ARG="--release-observation $OBS"
+                  else
+                    OBS_ARG=""
+                  fi
                   bun factory/scripts/harness-parity/maintain-comparison.ts \
                     --mode detect \
                     --root . \
+                    $OBS_ARG \
                     --summary-out "${{ runner.temp }}/chp04b-drift-summary.txt" \
                     --out "${{ runner.temp }}/chp04b-drift-report.json" \
                     --run-log "${{ runner.temp }}/chp04b-run-log.json"
@@ -74,5 +97,6 @@ jobs:
                       ${{ runner.temp }}/chp04b-drift-report.json
                       ${{ runner.temp }}/chp04b-drift-summary.txt
                       ${{ runner.temp }}/chp04b-run-log.json
+                      ${{ runner.temp }}/chp04b-release-observation.json
                   if-no-files-found: warn
                   retention-days: 14

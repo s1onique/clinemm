@@ -1,0 +1,7 @@
+{
+	"act_id": "ACT-CLINEMM-CHP-04-B-C1",
+	"source": "https://api.github.com/repos/anomalyco/opencode/releases/latest",
+	"observation_status": "OBSERVED",
+	"tag": "v2.6.6",
+	"out": ".factory/evidence/ACT-CLINEMM-CHP-04-B-C1/live-metadata-observation.json"
+}
