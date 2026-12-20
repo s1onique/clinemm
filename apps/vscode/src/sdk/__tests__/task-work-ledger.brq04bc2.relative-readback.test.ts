@@ -179,19 +179,19 @@ describe("ACT-CLINEMM-VE-BRQ-04-B-C2 — typed relative receipt readback integri
 
 	test("R02: missing comparisonRevision is refused", () => {
 		const snapshot = clone(validRelativeV4())
-		delete (relativeReceipt(snapshot).relativeBinding as Record<string, unknown>).comparisonRevision
+		delete (relativeReceipt(snapshot).relativeBinding as unknown as Record<string, unknown>).comparisonRevision
 		expect(snapshotValid(snapshot)).toBe(false)
 	})
 
 	test("R02: non-positive comparisonRevision is refused", () => {
 		const snapshot = clone(validRelativeV4())
-		;(relativeReceipt(snapshot).relativeBinding as Record<string, unknown>).comparisonRevision = 0
+		;(relativeReceipt(snapshot).relativeBinding as unknown as Record<string, unknown>).comparisonRevision = 0
 		expect(snapshotValid(snapshot)).toBe(false)
 	})
 
 	test("R02: empty evaluationOccurrenceId is refused", () => {
 		const snapshot = clone(validRelativeV4())
-		;(relativeReceipt(snapshot).relativeBinding as Record<string, unknown>).evaluationOccurrenceId = "   "
+		;(relativeReceipt(snapshot).relativeBinding as unknown as Record<string, unknown>).evaluationOccurrenceId = "   "
 		expect(snapshotValid(snapshot)).toBe(false)
 	})
 
@@ -221,13 +221,13 @@ describe("ACT-CLINEMM-VE-BRQ-04-B-C2 — typed relative receipt readback integri
 
 	test("R02: a binding whose itemId disagrees with its item is refused", () => {
 		const snapshot = clone(validRelativeV4())
-		;(relativeReceipt(snapshot).relativeBinding as Record<string, unknown>).itemId = "other-item"
+		;(relativeReceipt(snapshot).relativeBinding as unknown as Record<string, unknown>).itemId = "other-item"
 		expect(snapshotValid(snapshot)).toBe(false)
 	})
 
 	test("R02: a binding whose conditionId disagrees with its item/receipt is refused", () => {
 		const snapshot = clone(validRelativeV4())
-		;(relativeReceipt(snapshot).relativeBinding as Record<string, unknown>).conditionId = "cond:other"
+		;(relativeReceipt(snapshot).relativeBinding as unknown as Record<string, unknown>).conditionId = "cond:other"
 		expect(snapshotValid(snapshot)).toBe(false)
 	})
 
@@ -245,7 +245,7 @@ describe("ACT-CLINEMM-VE-BRQ-04-B-C2 — typed relative receipt readback integri
 
 	test("R03: the earlier incomplete synthetic v4 shape (no occurrence identity) is refused, not repaired", () => {
 		const snapshot = clone(validRelativeV4())
-		const binding = relativeReceipt(snapshot).relativeBinding as Record<string, unknown>
+		const binding = relativeReceipt(snapshot).relativeBinding as unknown as Record<string, unknown>
 		delete binding.comparisonRevision
 		delete binding.evaluationOccurrenceId
 		expect(snapshotValid(snapshot)).toBe(false)
