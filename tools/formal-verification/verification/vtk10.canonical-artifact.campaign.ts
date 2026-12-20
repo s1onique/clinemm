@@ -801,7 +801,11 @@ const l1ObservedPath = join(scratch, "l1-observed.log");
 const l1 = run(
 	dafnyWhich,
 	["run", "--target:js", join(proofBase, "vtk10.elm-obligation-eligibility.census.dfy")],
-	{ cwd: proofBase },
+	// The compiled Dafny census needs the proof-toolchain dependency context
+	// (`bignumber.js`) from the formal-verification project, so the cwd stays
+	// there; the census/spec/model files are addressed by absolute path and the
+	// Dafny `include`s resolve relative to the census file itself.
+	{ cwd: join(ROOT, "tools/formal-verification") },
 );
 writeFileSync(l1ObservedPath, `${l1.stdout}\n${l1.stderr}`, "utf8");
 requireTrue(l1.exit === 0, `L1 census run failed: ${l1.stderr}`);
