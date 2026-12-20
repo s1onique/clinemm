@@ -52,6 +52,25 @@
 			],
 			"@cline/core/cloud": [
 				"./node_modules/@cline/core/dist/cloud/index.d.ts"
+			],
+			// ACT-CLINEMM-LQA-01-C2: the same classic-resolution limitation applies to the
+			// `@cline/core/internal/*` subpaths (declared in @cline/core's `exports` map).
+			// Without these mappings the CommonJS mocha compile reports TS2307 for the
+			// built declarations that DO exist in `node_modules/@cline/core/dist`, exactly
+			// as it did for `@cline/shared/*` and `@cline/core/cloud` above. The mappings
+			// resolve the real shipped declarations; they are not stubs and `paths` never
+			// affects emit, so production module semantics are unchanged.
+			"@cline/core/internal/command-risk-internal": [
+				"./node_modules/@cline/core/dist/runtime/command-policy/command-risk-internal.d.ts"
+			],
+			"@cline/core/internal/parser-helper-runtime": [
+				"./node_modules/@cline/core/dist/runtime/command-policy/parser-helper/runtime.d.ts"
+			],
+			"@cline/core/internal/reformulation-classifier": [
+				"./node_modules/@cline/core/dist/runtime/command-policy/reformulation-classifier-internal.d.ts"
+			],
+			"@cline/core/internal/latency-trace": [
+				"./node_modules/@cline/core/dist/observability/latency/latency-trace-internal.d.ts"
 			]
 		},
 		"types": [
