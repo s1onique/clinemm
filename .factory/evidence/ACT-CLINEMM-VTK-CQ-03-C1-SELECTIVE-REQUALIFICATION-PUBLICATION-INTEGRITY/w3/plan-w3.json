@@ -1,0 +1,658 @@
+{
+  "schema": "cq03-selective-requalification-v1",
+  "policyVersion": "cq03-selective-policy-v1",
+  "evaluatedCommit": "b0108faa9bb9615b846db095f4d13f70e23db74e",
+  "evaluatedTree": "4388c5a50d54e464a9cd28f6a796d29199cb7b0a",
+  "execute": true,
+  "limit": 1,
+  "selected": [
+    "vtk-kernel.renewal-budget"
+  ],
+  "environment": {
+    "ok": true,
+    "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+    "reasons": []
+  },
+  "entries": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "applicability": "UNKNOWN",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-budget",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-budget",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-budget"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": true,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.renewal-budget"
+        },
+        {
+          "code": "SELECTION_RUN_SELECTED_UNKNOWN_UNDERSTOOD",
+          "detail": "vtk-kernel.renewal-budget"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "applicability": "UNKNOWN",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-classification",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-classification",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-classification"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.renewal-classification"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "applicability": "UNKNOWN",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-decision",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-decision",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-decision"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.renewal-decision"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "applicability": "CURRENT",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.editor-auto-approval",
+        "selectorKind": "kernel",
+        "selectorValue": "editor-auto-approval",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "editor-auto-approval"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.editor-auto-approval"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "applicability": "UNKNOWN",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.multi-target-aggregation",
+        "selectorKind": "kernel",
+        "selectorValue": "multi-target-aggregation",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "multi-target-aggregation"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [
+        "vtk-kernel.editor-auto-approval"
+      ],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.multi-target-aggregation"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-receipt-gate",
+        "selectorKind": "kernel",
+        "selectorValue": "local-receipt-gate",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-receipt-gate"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.local-receipt-gate"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-observed-subject",
+        "selectorKind": "kernel",
+        "selectorValue": "local-observed-subject",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-observed-subject"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.local-observed-subject"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "applicability": "STALE",
+      "scope": "vtk-rid-recovery-attribution",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "applicability": "STALE",
+      "scope": "vtk-toca-terminal-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-toca-terminal-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "applicability": "STALE",
+      "scope": "toca.committed-handoff-settlement",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.toca.committed-handoff-settlement"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "applicability": "STALE",
+      "scope": "vtk-08-completion-admission",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-08-completion-admission"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "applicability": "STALE",
+      "scope": "vtk-09-publication-fencing",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-09-publication-fencing"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "scope": "vtk-aa-01-auto-approval-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "applicability": "UNKNOWN",
+      "scope": "ACT_CLINEMM_VTK_10_02_ELM_OBLIGATION_ELIGIBILITY_QUALIFICATION",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_ACT_LOCAL_COMPILED_ARTIFACT",
+        "detail": "vtk10.elm-obligation-eligibility: ACT-local manifest binding with an uncommitted compiled consumer artifact that is not commit-bound; route is a bespoke adapter, not a gate-kernel receipt route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk10.elm-obligation-eligibility"
+        },
+        {
+          "code": "UNSUPPORTED_ACT_LOCAL_COMPILED_ARTIFACT",
+          "detail": "vtk10.elm-obligation-eligibility: ACT-local manifest binding with an uncommitted compiled consumer artifact that is not commit-bound; route is a bespoke adapter, not a gate-kernel receipt route"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk05.background-delivery-authority: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk05.background-delivery-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk01.feasibility-closure"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.cfp"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.ca-token-accounting"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.bwa-structured-join"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04a-reclamation-kernel"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    }
+  ]
+}

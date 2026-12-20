@@ -1,0 +1,10 @@
+{
+  "stage": "CANDIDATE_PREPARED",
+  "executed": true,
+  "subjectId": "vtk-kernel.renewal-budget",
+  "invocations": 1,
+  "acceptanceId": "ACC-CQ03-RENEWAL-BUDGET-4c934ed61388",
+  "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-03-C1-SELECTIVE-REQUALIFICATION-PUBLICATION-INTEGRITY/w3/vtk-kernel.renewal-budget.4c934ed61388.qualify-receipt.json",
+  "committedAcceptance": false,
+  "note": "candidate receipt and accepted index prepared in the working tree; CURRENT requires a re-evaluation of the COMMITTED snapshot"
+}

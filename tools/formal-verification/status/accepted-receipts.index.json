@@ -18,6 +18,25 @@
       "acceptedByAct": "ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE",
       "qualifiedSubjectCommit": "56ed97478cfc0a2a56cb1973c44075e720e795a1",
       "qualifiedSubjectTree": "6c4c3aa50894448f1a600b86eebb6704207cb3a5"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-RENEWAL-BUDGET-4c934ed61388",
+      "subjectId": "vtk-kernel.renewal-budget",
+      "qualificationScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "requestedScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-03-C1-SELECTIVE-REQUALIFICATION-PUBLICATION-INTEGRITY/w3/vtk-kernel.renewal-budget.4c934ed61388.qualify-receipt.json",
+      "receiptSha256": "4c6c5b12563394ddcc2fdf051508936e64d0134ae71d8cffa2f6b2128c1cdb64",
+      "requiredScopes": [
+        "BASE_PROOF_QUALIFICATION",
+        "EXECUTABLE_QUALIFICATION",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "aac51d2a01a1faf227148141b883c0523403582737005164a5564a1a1bfe533c",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "b0108faa9bb9615b846db095f4d13f70e23db74e",
+      "qualifiedSubjectTree": "4388c5a50d54e464a9cd28f6a796d29199cb7b0a",
+      "supersedesAcceptanceId": null
     }
   ]
 }
