@@ -30,7 +30,23 @@ const ELM_SRC = join(ROOT, "apps/vscode/elm/task-work-ledger/src")
 const ELM_BIN = process.env.ELM_BIN ?? join(ROOT, "apps/vscode/elm/completion-authority/vendor/elm")
 const ELM_HOME = process.env.ELM_HOME ?? join(process.env.HOME ?? "", ".elm")
 const NODE_BIN = process.env.NODE_BIN ?? "node"
-const OUT = process.argv[2] ?? ""
+// ACT-CLINEMM-VTK-CQ-05-C6: the positional output path is the first argument
+// that is NOT a flag (and not the value of `--commit`). A flag must never be
+// interpreted as an output path — the candidate-rebinding invocation passes
+// flags only, and must therefore write no witness file at all.
+const OUT = (() => {
+	const raw = process.argv.slice(2)
+	for (let i = 0; i < raw.length; i++) {
+		const a = raw[i]
+		if (a === "--commit") {
+			i++
+			continue
+		}
+		if (a.startsWith("--")) continue
+		return a
+	}
+	return ""
+})()
 
 const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("hex")
 
