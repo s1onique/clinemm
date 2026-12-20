@@ -1,0 +1,100 @@
+=== tools/formal-verification/verification/mutants/haa0208_m01.misattribution_unrelated.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m01.misattribution_unrelated.dfy(32,0): Error: a postcondition could not be proved on this return path
+   |
+32 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m01.misattribution_unrelated.dfy(31,50): Related location: this is the postcondition that could not be proved
+   |
+31 |   ensures ClassifyDecisionM([R_UnrelatedAdmit()]) == DecisionNotRecorded
+   |                                                   ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+mutant_exit=4
+=== tools/formal-verification/verification/mutants/haa0208_m02.outcome_as_admission.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m02.outcome_as_admission.dfy(24,0): Error: a postcondition could not be proved on this return path
+   |
+24 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m02.outcome_as_admission.dfy(23,42): Related location: this is the postcondition that could not be proved
+   |
+23 |   ensures ClassifyDecisionM([R_Result()]) == DecisionNotRecorded
+   |                                           ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+mutant_exit=4
+=== tools/formal-verification/verification/mutants/haa0208_m03.absence_as_denial.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m03.absence_as_denial.dfy(21,0): Error: a postcondition could not be proved on this return path
+   |
+21 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m03.absence_as_denial.dfy(19,46): Related location: this is the postcondition that could not be proved
+   |
+19 |   ensures ClassifyDecisionM([R_IntentOnly()]) != DecisionRecordedDenial
+   |                                               ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+mutant_exit=4
+=== tools/formal-verification/verification/mutants/haa0208_m04.arrival_order_conflict.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m04.arrival_order_conflict.dfy(22,0): Error: a postcondition could not be proved on this return path
+   |
+22 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m04.arrival_order_conflict.dfy(21,51): Related location: this is the postcondition that could not be proved
+   |
+21 |   ensures ClassifyDecisionM([R_Admit(), R_Deny()]) == ClassifyDecisionM([R_Deny(), R_Admit()])
+   |                                                    ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+mutant_exit=4
+=== tools/formal-verification/verification/mutants/haa0208_m05.authority_conferred.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m05.authority_conferred.dfy(31,0): Error: a postcondition could not be proved on this return path
+   |
+31 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m05.authority_conferred.dfy(27,40): Related location: this is the postcondition that could not be proved
+   |
+27 |   ensures ClassifyM(rs).durabilityClaim == DurabilityNotEstablished
+   |                                         ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+mutant_exit=4
+=== tools/formal-verification/verification/mutants/haa0208_m06.legacy_upgrade.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m06.legacy_upgrade.dfy(25,0): Error: a postcondition could not be proved on this return path
+   |
+25 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m06.legacy_upgrade.dfy(24,42): Related location: this is the postcondition that could not be proved
+   |
+24 |   ensures ClassifyDecisionM([R_Legacy()]) == DecisionNotRecorded
+   |                                           ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+mutant_exit=4
+=== tools/formal-verification/verification/mutants/haa0208_m07.readback_durability.dfy ===
+tools/formal-verification/verification/mutants/haa0208_m07.readback_durability.dfy(19,0): Error: a postcondition could not be proved on this return path
+   |
+19 | { }
+   | ^
+
+tools/formal-verification/verification/mutants/haa0208_m07.readback_durability.dfy(18,35): Related location: this is the postcondition that could not be proved
+   |
+18 |   ensures DurabilityM([R_Admit()]) == DurabilityNotEstablished
+   |                                    ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+mutant_exit=4
+=== lethal grep summary ===
+7

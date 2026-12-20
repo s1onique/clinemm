@@ -1,0 +1,2 @@
+isolated_test_owned_tmp=/tmp/haa0208_iso.niAH4Y/tmp
+isolated_test_owned_home=/tmp/haa0208_iso.niAH4Y/home

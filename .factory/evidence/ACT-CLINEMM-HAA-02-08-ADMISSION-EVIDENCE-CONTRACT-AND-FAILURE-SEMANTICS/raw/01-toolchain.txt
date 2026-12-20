@@ -1,0 +1,4 @@
+--- dafny version ---
+4.11.0
+--- z3 on PATH ---
+z3 NOT ON PATH; Dafny uses bundled/associated solver

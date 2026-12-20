@@ -1,0 +1,108 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-08",
+	"title": "Admission Evidence Contract and Failure Semantics",
+	"disposition": "D1_HAA02_08_ADMISSION_EVIDENCE_CONTRACT_QUALIFIED",
+	"boundedResult": "READ_ONLY_EVIDENCE_CONTRACT_FROZEN_AND_E0_E10_FORMAL_PROPERTIES_QUALIFIED",
+	"evidenceRoot": ".factory/evidence/ACT-CLINEMM-HAA-02-08-ADMISSION-EVIDENCE-CONTRACT-AND-FAILURE-SEMANTICS/",
+	"repository": {
+		"origin": "s1onique/clinemm",
+		"branch": "main",
+		"entryHead": "c2773deec56e18edc2ce8730bddb7e801120f1e5",
+		"entryTree": "7a6d79c63beda42e194658a366d34884074fd00b",
+		"subjectHead": "674548fce77cde089a8cca5d2bbe7269dbb087f3",
+		"subjectTree": "da08849a0029609967c9f8ff1865d9cfb9a5c84e",
+		"finalHead": "RECORDED_AFTER_EVIDENCE_COMMIT_NOT_SELF_REFERENTIAL",
+		"productionDelta": "NONE"
+	},
+	"predecessorCustody": "8 roots (HAA-02-07, 02-06, 02-04, 02-05-C1, 02-03, 02-02, 02-01, 01-C2) verified: 103 files OK, 0 MISMATCH, 0 MISSING (raw/05-predecessor-custody.log). Frozen roots unchanged; no fetch/recreate/backfill.",
+	"selectedSourceRouteAndCompositionLimits": "Incumbent Dafny 4.11.0 formal toolchain (tools/formal-verification, development-only, NOT a runtime dependency). Reconciled read-only with the HAA-02-07 manual approval route (agent-runtime.ts prepareToolExecution/executePreparedTool). Manual path only; automatic admission coverage and live host qualification are NOT claimed. No new verification stack; no unapproved dependency.",
+	"candidateEvidenceRecordInventory": "No incumbent persisted occurrence-correlated admission/denial decision fact at the selected cut. Persisted transcript (StoredMessageWithMetadata) carries toolCallId + tool-call/tool-result only (intent + outcome). toolExecutionInvoked/admissionRevalidation/executionDisposition/executionInvoked are in-memory only. V2 audit/approval capture records are on OTHER routes. Disposition: one minimal candidate read-only contract (not reuse of an existing sufficient record).",
+	"occurrenceAndRevisionCorrelation": "Occurrence identity grounded in the actual source namespace (toolCallId). The pure model does NOT assume global uniqueness or a persisted revision binding; unknown revision correspondence is retained as RevisionUnknown (never widens an approval). Provenance/attribution is an input premise, NOT independently validated production trust.",
+	"formalVerification": {
+		"tool": "dafny",
+		"toolVersion": "4.11.0",
+		"solver": "associated solver (z3 not on PATH)",
+		"modelFile": "tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy",
+		"gateFile": "tools/formal-verification/verification/haa0208.admission-evidence-properties.dfy",
+		"gateCommand": "dafny verify tools/formal-verification/verification/haa0208.admission-evidence-properties.dfy",
+		"gateExit": 0,
+		"gateResult": "33 verified, 0 errors",
+		"gateRaw": "raw/03-properties-verify.txt",
+		"modelCommand": "dafny verify tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy",
+		"modelExit": 0,
+		"modelResult": "21 verified, 0 errors",
+		"modelRaw": "raw/02-model-verify.txt",
+		"executed": true,
+		"evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF",
+		"assumptions": "attribution/readability/claim-kind/revision are premises; synthetic non-operational records only; ghost-only model is non-executable and connected to no controller/scheduler/adapter/tool.",
+		"nonClaims": "No implementation/production correspondence for the pure abstract model."
+	},
+	"e0E10Matrix": "E0..E10 all PROVEN in the properties gate (witness-matrix.json).",
+	"qualifiedInterpretationProperties": [
+		"attribution: unrelated records cannot establish a fact; positive decision requires an Attributed+readable record",
+		"decision/result separation: outcome (success or error) without an independent admission record stays outcome-only",
+		"unknown preservation: absent/ambiguous/revision-unknown/unavailable evidence never becomes a positive assertion (never denial)",
+		"conflict preservation: contradictory candidates -> explicit conflict; order-/payload-independent",
+		"legacy compatibility: legacy observations stay unclassified, not upgraded",
+		"evidence-order honesty: readback alone does not establish pre-effect persistence or crash durability",
+		"historical-only semantics: outputs are inert; no permission/action/retry/recovery",
+		"conservation: incumbent outcome/presentation semantics unchanged"
+	],
+	"adverseControls": {
+		"count": 7,
+		"allRejectedAsExpected": true,
+		"command": "dafny verify tools/formal-verification/verification/mutants/haa0208_m0*.dfy (each, isolated)",
+		"raw": "raw/04-adverse-controls.txt",
+		"mutants": [
+			"m01 misattribution_unrelated: REJECTED at M01_UnrelatedCannotEstablish",
+			"m02 outcome_as_admission: REJECTED at M02_OutcomeIsNotAdmission",
+			"m03 absence_as_denial: REJECTED at M03_AbsenceIsNotDenial",
+			"m04 arrival_order_conflict: REJECTED at M04_ConflictIsOrderIndependent",
+			"m05 authority_conferred: REJECTED at M05_HistoricalOnlyConfersNoAuthority",
+			"m06 legacy_upgrade: REJECTED at M06_LegacyNotUpgraded",
+			"m07 readback_durability: REJECTED at M07_ReadbackNoDurability"
+		]
+	},
+	"newTestExecution": "All new qualification execution ran with test-owned isolated HOME/TMPDIR (raw/00-fixture-isolation.txt); no ambient ~/.cline access; no host permission changed or unexpected access suppressed.",
+	"incumbentRegression": "Not re-run: selected scope is a test-only pure formal model under tools/formal-verification with production delta NONE; incumbent behavioural suites are not warranted. Mandatory gates run instead.",
+	"sdkArtifactFreshness": {
+		"status": "NOT_APPLICABLE",
+		"justification": "Pure abstract Dafny model consumes no compiled @cline/* SDK package; no compiled-artifact route is involved."
+	},
+	"gates": {
+		"repositoryHygiene": {
+			"command": "bun run verify:repository-hygiene",
+			"workingDirectory": "repo root",
+			"exit": 0,
+			"result": "PASS 21935 tracked paths, 0 ephemeral root fixtures (run at SUBJECT_HEAD)",
+			"rawLog": "raw/06-repository-hygiene.txt",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		},
+		"extensionTypecheck": {
+			"command": "apps/vscode && bunx tsc --noEmit",
+			"workingDirectory": "apps/vscode",
+			"exit": 0,
+			"result": "tsc_exit=0 (run at SUBJECT_HEAD)",
+			"rawLog": "raw/07-extension-typecheck.txt",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		}
+	},
+	"fixtureIsolation": "test-owned HOME/TMPDIR via mktemp -d; synthetic in-memory records; no ambient log/session/user data.",
+	"nonClaims": {
+		"productionCorrespondence": "NOT_QUALIFIED",
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"currentExecutionAuthority": "NOT_CONFERRED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"liveQualification": "NOT_EXECUTED",
+		"push": "NOT_PERFORMED"
+	},
+	"scopeNotes": {
+		"haa01I3": "PARTIAL_UNLESS_SEPARATELY_QUALIFIED",
+		"haa02A1Scope": "unchanged; no restoration/admission qualification this ACT",
+		"haa02A2A3": "UNCHANGED",
+		"haa02A4Scope": "unchanged"
+	}
+}

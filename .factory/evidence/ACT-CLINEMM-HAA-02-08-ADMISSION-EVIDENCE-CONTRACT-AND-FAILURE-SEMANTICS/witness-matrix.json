@@ -1,0 +1,53 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-08",
+	"title": "Admission Evidence Contract and Failure Semantics",
+	"evidenceClass": "PURE_ABSTRACT_SPECIFICATION (formal qualification; NO production correspondence)",
+	"entryHead": "c2773deec56e18edc2ce8730bddb7e801120f1e5",
+	"entryTree": "7a6d79c63beda42e194658a366d34884074fd00b",
+	"subjectHead": "674548fce77cde089a8cca5d2bbe7269dbb087f3",
+	"subjectTree": "da08849a0029609967c9f8ff1865d9cfb9a5c84e",
+	"tool": { "name": "dafny", "version": "4.11.0", "solver": "associated solver (z3 not on PATH)", "command": "dafny verify <file>" },
+	"modelFile": "tools/formal-verification/verification/haa0208.admission-evidence-contract.dfy",
+	"gateFile": "tools/formal-verification/verification/haa0208.admission-evidence-properties.dfy",
+	"matrix": [
+		{ "id": "E0", "input_condition": "Same selected identity, eligible verified historical decision fact", "expected": "Positive recorded decision only; no external effect / current authority", "lemma": "E0_VerifiedHistoricalDecision", "observes": ["decision == DecisionRecordedAdmission", "externalEffect == EffectNotEstablished", "currentAuthorization == AuthorizationNeverConferred"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E1", "input_condition": "Intent-only incomplete record", "expected": "No recorded admission; never infer never-admitted", "lemma": "E1_IntentOnlyIncomplete", "observes": ["decision == DecisionNotRecorded", "decision != DecisionRecordedAdmission", "decision != DecisionRecordedDenial"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E2", "input_condition": "Attributable admitted record; outcome absent", "expected": "Recorded admission, outcome unknown", "lemma": "E2_AdmittedOutcomeAbsent", "observes": ["decision == DecisionRecordedAdmission", "outcome == OutcomeNotRecorded"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E3", "input_condition": "Attributable denial observation", "expected": "Recorded denial; non-invocation only if independently recorded/qualified", "lemma": "E3_DenialObservation", "observes": ["decision == DecisionRecordedDenial", "invocation == InvocationNotRecorded (denial alone)", "invocation == InvocationNonInvocationRecorded when R_NonInvoked present"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E4", "input_condition": "Outcome only, including error", "expected": "Outcome recorded; no inferred admission/denial/effect", "lemma": "E4_OutcomeOnlyWithError", "observes": ["outcome == OutcomeRecorded (result & error)", "decision == DecisionNotRecorded", "invocation == InvocationNotRecorded", "externalEffect == EffectNotEstablished"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E5", "input_condition": "Different occurrence, ambiguous identity or revision uncertainty", "expected": "No positive misattribution; preserve uncertainty", "lemma": "E5_MisattributionAndUncertainty", "observes": ["Unrelated -> DecisionNotRecorded", "AmbiguousIdentity -> DecisionUnavailable", "RevisionUnknown -> DecisionUnavailable", "none yields DecisionRecordedAdmission"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E6", "input_condition": "Missing, incompatible, invalid or unavailable evidence", "expected": "Unknown/unavailable; never fabricate a decision", "lemma": "E6_MissingInvalidUnavailable", "observes": ["UnavailableEvidence -> DecisionUnavailable", "persistence == PersistenceUnavailable", "empty -> DecisionNotRecorded != DecisionRecordedAdmission"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E7", "input_condition": "Contradictory candidate records", "expected": "Explicit conflict/ambiguity; no arbitrary resolution", "lemma": "E7_ContradictoryNoArbitraryResolution", "observes": ["[admit,deny] -> DecisionConflicting", "[deny,admit] -> DecisionConflicting (order-independent)", "payload variation -> DecisionConflicting", "positive + unresolved -> DecisionConflicting"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E8", "input_condition": "Historical decision plus a later observation", "expected": "Preserve facts separately; no retrospective current-authorization claim", "lemma": "E8_HistoricalPlusLaterObservation", "observes": ["decision == DecisionRecordedAdmission", "outcome == OutcomeRecorded", "currentAuthorization == AuthorizationNeverConferred", "externalEffect == EffectNotEstablished"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E9", "input_condition": "Ordinary readable record but unknown write acknowledgment or ordering", "expected": "Historical readback only; durability/order claim unestablished", "lemma": "E9_ReadableAckUnknown", "observes": ["R_Admit -> PersistenceAckUnknown", "durabilityClaim == DurabilityNotEstablished", "R_AckAdmit -> PersistenceAckEstablished but durabilityClaim STILL DurabilityNotEstablished"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" },
+		{ "id": "E10", "input_condition": "Equivalent legacy observations from HAA-02-07", "expected": "Inability to distinguish admission evidence remains correctly represented", "lemma": "E10_LegacyIndistinguishable", "observes": ["two legacy records differing only in payload classify identically", "R_Legacy -> DecisionNotRecorded, not admission/denial"], "status": "PROVEN", "evidenceClass": "PURE_ABSTRACT_FORMAL_PROOF" }
+	],
+	"generalProperties": [
+		{ "lemma": "HistoricalOnly_ConfersNoAuthority", "property": "for all rs: durabilityClaim==NotEstablished, currentAuthorization==NeverConferred, externalEffect==NotEstablished, retryPosture==NoRetryRecommended", "status": "PROVEN" },
+		{ "lemma": "Attribution_UnrelatedCannotEstablish", "property": "all-Unrelated records -> NotRecorded for decision/invocation/outcome", "status": "PROVEN" },
+		{ "lemma": "Attribution_PositiveDecisionRequiresAttributed", "property": "positive decision implies an Attributed+readable admission/denial record", "status": "PROVEN" },
+		{ "lemma": "DecisionResultSeparation_OutcomeOnlyStaysOutcome", "property": "outcome-only records -> decision/invocation NotRecorded", "status": "PROVEN" },
+		{ "lemma": "UnknownPreservation_AbsenceIsNotDenial", "property": "empty evidence -> NotRecorded (never denial), persistence Unavailable", "status": "PROVEN" }
+	],
+	"adverseControls": [
+		{ "id": "M01", "mutation": "misattribution: unrelated record accepted as positive", "expected": "REJECTED at M01_UnrelatedCannotEstablish", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" },
+		{ "id": "M02", "mutation": "outcome-as-admission", "expected": "REJECTED at M02_OutcomeIsNotAdmission", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" },
+		{ "id": "M03", "mutation": "absence-as-denial (unknown preservation)", "expected": "REJECTED at M03_AbsenceIsNotDenial", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" },
+		{ "id": "M04", "mutation": "arrival-order conflict resolution", "expected": "REJECTED at M04_ConflictIsOrderIndependent", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" },
+		{ "id": "M05", "mutation": "authority/effect/durability/retry conferred", "expected": "REJECTED at M05_HistoricalOnlyConfersNoAuthority", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" },
+		{ "id": "M06", "mutation": "legacy observation upgraded to admission", "expected": "REJECTED at M06_LegacyNotUpgraded", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" },
+		{ "id": "M07", "mutation": "readback establishes crash durability", "expected": "REJECTED at M07_ReadbackNoDurability", "observed": "1 error, postcondition failure", "status": "REJECTED_AS_EXPECTED" }
+	],
+	"nonClaims": {
+		"productionCorrespondence": "NOT_QUALIFIED",
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"currentExecutionAuthority": "NOT_CONFERRED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"liveQualification": "NOT_EXECUTED",
+		"push": "NOT_PERFORMED"
+	}
+}
+

@@ -1,0 +1,6 @@
+entry_head=c2773deec56e18edc2ce8730bddb7e801120f1e5
+entry_tree=7a6d79c63beda42e194658a366d34884074fd00b
+subject_head=674548fce77cde089a8cca5d2bbe7269dbb087f3
+subject_tree=da08849a0029609967c9f8ff1865d9cfb9a5c84e
+branch=main
+origin=git@github.com:s1onique/clinemm.git
