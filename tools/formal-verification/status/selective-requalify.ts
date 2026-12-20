@@ -1300,6 +1300,68 @@ export function preflightPinnedEnvironment(repoRoot: string, timeoutMs = 120_000
 }
 
 /**
+ * ACT-CLINEMM-VTK-CQ-05-C1 — effective-environment preflight for the canonical
+ * compiled-artifact route. It observes the ACTUAL pinned toolchain that the
+ * canonical campaign uses (not a nix devShell): the repository-tracked Elm
+ * 0.19.2 compiler, Dafny 4.11.0, the pinned Z3 4.16.0 exposed by the pinned Dafny
+ * wrapper, plus node and bun. A missing or drifted effective tool is a typed
+ * refusal (never a silent rename), so an unready route cannot run.
+ */
+export function preflightCanonicalEnvironment(repoRoot: string, timeoutMs = 120_000): EnvironmentPreflight {
+	const reasons: TypedReason[] = [];
+	const sh = (cmd: string, args: readonly string[]) =>
+		spawnSync(cmd, [...args], { cwd: repoRoot, encoding: "utf8", timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 });
+	const elmBin = join(repoRoot, "apps/vscode/elm/completion-authority/vendor/elm");
+	let elmVersion: string | null = null;
+	if (existsSync(elmBin)) {
+		const r = sh(elmBin, ["--version"]);
+		if (r.status === 0) elmVersion = (r.stdout ?? "").trim();
+	}
+	if (elmVersion !== "0.19.2") {
+		reasons.push({ code: "CANONICAL_ELM_COMPILER_MISMATCH", detail: `${elmVersion ?? "absent"}!=0.19.2` });
+	}
+	const dafnyWhich = (sh("which", ["dafny"]).stdout ?? "").trim();
+	let dafnyVersion: string | null = null;
+	let solverVersion: string | null = null;
+	if (dafnyWhich.length > 0) {
+		const r = sh(dafnyWhich, ["--version"]);
+		if (r.status === 0) dafnyVersion = (r.stdout ?? "").trim();
+		const dafnyPath = (sh("readlink", ["-f", dafnyWhich]).stdout ?? "").trim() || dafnyWhich;
+		if (existsSync(dafnyPath)) {
+			const wrapper = readFileSync(dafnyPath, "utf8");
+			const m = /\/nix\/store\/[A-Za-z0-9._+-]*z3[A-Za-z0-9._+-]*\/bin/.exec(wrapper);
+			if (m !== null) {
+				const z3 = join(m[0], "z3");
+				if (existsSync(z3)) {
+					const z = sh(z3, ["--version"]);
+					const mm = /Z3 version (\d+\.\d+\.\d+)/.exec(z.stdout ?? "");
+					if (mm !== null) solverVersion = mm[1];
+				}
+			}
+		}
+	}
+	if (dafnyVersion !== GATE_PINNED_DAFNY_VERSION) {
+		reasons.push({
+			code: "CANONICAL_DAFNY_MISMATCH",
+			detail: `${dafnyVersion ?? "absent"}!=${GATE_PINNED_DAFNY_VERSION}`,
+		});
+	}
+	if (solverVersion !== GATE_PINNED_SOLVER_VERSION) {
+		reasons.push({
+			code: "CANONICAL_SOLVER_MISMATCH",
+			detail: `${solverVersion ?? "absent"}!=${GATE_PINNED_SOLVER_VERSION}`,
+		});
+	}
+	if (sh("node", ["--version"]).status !== 0) reasons.push({ code: "CANONICAL_NODE_UNAVAILABLE" });
+	if (sh("bun", ["--version"]).status !== 0) reasons.push({ code: "CANONICAL_BUN_UNAVAILABLE" });
+	return {
+		ok: reasons.length === 0,
+		selectedEnvironment: "single-host-effective-toolchain",
+		reasons,
+	};
+}
+
+/**
  * Drift probe: proves the executed subject is the exact committed subject with
  * a clean TRACKED tree. Untracked foreign residue may remain (it is reported by
  * the status authority separately, never promoted into proof).
@@ -1620,8 +1682,17 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		observer: SUPPRESSED_OBSERVER,
 		registrations: io.registrations,
 	});
+	const selectedRoute =
+		parsed.execute && parsed.selected.length > 0
+			? supportedRouteRoster(registrations).find((r) => r.subjectId === parsed.selected[0]) ?? null
+			: null;
 	const environment =
-		io.environment ?? (parsed.execute ? preflightPinnedEnvironment(repoRoot) : UNRUN_ENVIRONMENT_PREFLIGHT);
+		io.environment ??
+		(parsed.execute
+			? selectedRoute?.selectorKind === "canonical-artifact"
+				? preflightCanonicalEnvironment(repoRoot)
+				: preflightPinnedEnvironment(repoRoot)
+			: UNRUN_ENVIRONMENT_PREFLIGHT);
 	const plan = buildSelectivePlan(report, {
 		selected: parsed.selected,
 		execute: parsed.execute,
