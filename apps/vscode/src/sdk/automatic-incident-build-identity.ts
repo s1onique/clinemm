@@ -50,6 +50,8 @@ export interface BuildProvenance {
 	readonly sourceTree?: string
 	readonly extensionVersion?: string
 	readonly buildTimestamp?: string
+	/** UTC instant captured once at the entry to the build orchestrator. */
+	readonly buildStartedAt?: string
 	readonly buildId?: string
 	readonly bundledExtensionSha256?: string
 	/** The exact source package manifest bound into the packaged build. */

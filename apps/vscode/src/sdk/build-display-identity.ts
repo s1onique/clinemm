@@ -2,7 +2,7 @@
  * ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01
  *
  * The exact installed/running build identity displayed in the composer
- * footer, e.g. `4.1.26-5c056ea5f`.
+ * footer, e.g. `4.1.26-5c056ea5f (Dec 20 00:37)`.
  *
  * SOURCE OF TRUTH
  * ---------------
@@ -13,10 +13,11 @@
  *
  *   - the installed/running extension version (`ExtensionRegistryInfo.version`,
  *     cross-checked against the installed package manifest), and
- *   - the first nine lowercase hex characters of a VALIDATED full source HEAD.
+ *   - the first nine lowercase hex characters of a VALIDATED full source HEAD;
+ *   - optionally, the build start instant recorded in packaged provenance.
  *
  * It is NEVER derived from workspace git HEAD, VS Code version, a model id,
- * a remote origin HEAD, a timestamp, or an arbitrary compiled-in SHA.
+ * a remote origin HEAD, a runtime timestamp, or an arbitrary compiled-in SHA.
  *
  * HONESTY CONTRACT
  * ----------------
@@ -51,9 +52,9 @@ import {
  * older snapshot without them is compatible (the webview defers rendering).
  */
 export interface BuildDisplayIdentity {
-	/** `4.1.26-5c056ea5f` when verified, `4.1.26` when only the version is known. */
+	/** Verified version/SHA, optionally followed by the GMT build start time. */
 	readonly label?: string
-	/** Concise reason the label carries no commit (e.g. "Build commit unavailable"). */
+	/** Full identity with GMT clarification, or a reason verification is unavailable. */
 	readonly tooltip?: string
 }
 
@@ -85,6 +86,22 @@ export function formatVerifiedBuildLabel(version: string, sourceShort: string): 
 }
 
 /**
+ * Format a canonical UTC build-start timestamp. Reject absent, malformed,
+ * non-UTC and impossible dates rather than guess or use the runtime clock.
+ */
+export function formatBuildStartedAt(value: unknown): string | undefined {
+	if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)) {
+		return undefined
+	}
+	const date = new Date(value)
+	if (!Number.isFinite(date.getTime()) || date.toISOString() !== value.replace(/Z$/, ".000Z")) {
+		return undefined
+	}
+	const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" })
+	return `${month} ${date.getUTCDate()} ${value.slice(11, 16)}`
+}
+
+/**
  * Compute the build display identity from the packaged provenance and manifest
  * at `extensionPath`. Performs the (bounded) file reads; call via the cached
  * activation resolver, not per render.
@@ -110,7 +127,13 @@ export async function computeBuildDisplayIdentity(extensionPath: string | undefi
 	if (verification === "VERIFIED") {
 		const sourceShort = extractValidatedSourceShort(provenance?.sourceHead)
 		if (sourceShort) {
-			return { label: formatVerifiedBuildLabel(version, sourceShort) }
+			const baseLabel = formatVerifiedBuildLabel(version, sourceShort)
+			const started = formatBuildStartedAt(provenance?.buildStartedAt)
+			if (started) {
+				const label = `${baseLabel} (${started})`
+				return { label, tooltip: `${baseLabel} — build started ${started} GMT` }
+			}
+			return { label: baseLabel }
 		}
 		return { label: version, tooltip: "Build commit unavailable" }
 	}

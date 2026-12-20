@@ -849,6 +849,7 @@ def write_build_provenance(
     source_package_bytes: int,
     bundled_extension_sha256: str,
     source_tree: str,
+    build_started_at: Optional[str] = None,
     vtk_qualification: Optional[dict] = None,
 ) -> Path:
     """Write the existing build-provenance artifact into the staged extension.
@@ -907,6 +908,8 @@ def write_build_provenance(
             LIVE_RUNTIME_QUALIFICATION_SCOPE: "NOT_CLAIMED",
         },
     }
+    if build_started_at is not None:
+        provenance["buildStartedAt"] = build_started_at
     if vtk_qualification is not None:
         provenance["vtkQualification"] = {
             "stage": vtk_qualification.get("stage"),
@@ -2995,6 +2998,9 @@ def build_dogfood_vsix(
      17. D11 (optional) — installs and verifies the listing (DOGFOOD08).
      18. D12 — tears down the worktree and tempdir (DOGFOOD09).
     """
+    # Capture once at build entry, before dependency installation, compilation,
+    # qualification or packaging. Never derive this from the finished artifact.
+    build_started_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     if run_cmd is None:
         run_cmd = _default_run
     if run_visible is None:
@@ -3184,6 +3190,7 @@ def build_dogfood_vsix(
             source_package_bytes=source_pkg.stat().st_size,
             bundled_extension_sha256=compute_sha256(compiled_bundle),
             source_tree=source_tree,
+            build_started_at=build_started_at,
             vtk_qualification=vtk_qualification,
         )
 
@@ -3221,6 +3228,7 @@ def build_dogfood_vsix(
             "source_tree": source_tree,
             "source_version": source_version,
             "dogfood_version": dogfood_version,
+            "build_started_at": build_started_at,
             "artifact": str(final_path),
             "sha256": compute_sha256(final_path),
             "bytes": final_path.stat().st_size,

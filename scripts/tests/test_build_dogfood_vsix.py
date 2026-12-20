@@ -76,6 +76,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 from typing import Optional
@@ -725,8 +726,10 @@ class TestVersionProvenanceIdentity(unittest.TestCase):
                 source_package_bytes=source_pkg.stat().st_size,
                 bundled_extension_sha256=compute_sha256(bundle),
                 source_tree="07074d15eacce79a3d1adbca659dd216ec23ff5d",
+                build_started_at="2026-12-20T00:37:42Z",
             )
             provenance = json.loads(output.read_text())
+            self.assertEqual(provenance["buildStartedAt"], "2026-12-20T00:37:42Z")
             self.assertEqual(
                 provenance["sourceHead"],
                 "b5f1f9f54a915e19cd59f8d7cb8a2b7c938de3ea",
@@ -744,6 +747,57 @@ class TestVersionProvenanceIdentity(unittest.TestCase):
             self.assertEqual(
                 provenance["bundledExtensionSha256"], compute_sha256(bundle)
             )
+
+    def test_orchestrator_preserves_entry_timestamp_until_packaging(self) -> None:
+        """Exercise the actual orchestration/writer, stubbing expensive build stages."""
+        import build_dogfood_vsix_lib as lib
+        import time
+
+        started = time.struct_time((2026, 12, 20, 0, 37, 42, 6, 354, 0))
+        later = time.struct_time((2026, 12, 20, 2, 0, 0, 6, 354, 0))
+        head = "b5f1f9f54a915e19cd59f8d7cb8a2b7c938de3ea"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _write_package_json(repo / "apps" / "vscode", version="4.1.26")
+
+            def fake_run(argv, cwd):
+                if argv[:2] == ["git", "status"]:
+                    self.assertGreaterEqual(clock.call_count, 1)
+                    clock.return_value = later
+                    return ""
+                if argv[:2] == ["git", "rev-parse"]:
+                    return head[:9] if any(a.startswith("--short") for a in argv) else head
+                return ""
+
+            def fake_visible(argv, cwd):
+                if argv[:3] == ["git", "worktree", "add"]:
+                    apps = Path(argv[4]) / "apps" / "vscode"
+                    _write_package_json(apps, version="4.1.26")
+                    (apps / "dist").mkdir()
+                    (apps / "dist" / "extension.js").write_bytes(b"compiled")
+
+            def inspect_package(stage_apps, *_args, **_kwargs):
+                provenance = json.loads((stage_apps / "build-provenance.json").read_text())
+                self.assertEqual(provenance["buildStartedAt"], "2026-12-20T00:37:42Z")
+                self.assertEqual(clock.call_count, 1)
+                raise BuildError("stop after inspecting staged provenance")
+
+            with (
+                patch.object(lib.time, "gmtime", return_value=started) as clock,
+                patch.object(lib, "run_canonical_build"),
+                patch.object(lib, "build_elm_kernel", return_value=None),
+                patch.object(lib, "stage_elm_kernel_runtime_asset"),
+                patch.object(lib, "vsce_package", side_effect=inspect_package),
+            ):
+                with self.assertRaisesRegex(BuildError, "stop after inspecting staged provenance"):
+                    build_dogfood_vsix(
+                        repo=repo,
+                        output_dir=Path(tmp) / "out",
+                        run_cmd=fake_run,
+                        run_visible=fake_visible,
+                        vtk_qualifier=_stub_vtk_qualification,
+                    )
 
     def test_build_provenance_records_the_source_qualification(self) -> None:
         """ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01.
@@ -770,6 +824,7 @@ class TestVersionProvenanceIdentity(unittest.TestCase):
                 source_tree="07074d15eacce79a3d1adbca659dd216ec23ff5d",
             )
             provenance = json.loads(output.read_text())
+            self.assertNotIn("buildStartedAt", provenance)
             self.assertEqual(provenance["sourceQualification"], "SOURCE_QUALIFIED")
             self.assertEqual(
                 provenance["sourceQualificationGate"],

@@ -232,7 +232,6 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		const [intendedCursorPosition, setIntendedCursorPosition] = useState<number | null>(null)
 		const contextMenuContainerRef = useRef<HTMLDivElement>(null)
 
-
 		const [pendingInsertions, setPendingInsertions] = useState<string[]>([])
 		const _shiftHoldTimerRef = useRef<NodeJS.Timeout | null>(null)
 		const [showUnsupportedFileError, setShowUnsupportedFileError] = useState(false)
@@ -1715,7 +1714,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					 * extension, not the remote execution target.
 					 */}
 					{buildDisplayIdentity?.label ? (
-						<div className="flex items-center shrink-0 min-w-0 pl-2 ml-auto">
+						<div className="flex items-center shrink-0 min-w-0 max-w-[60%] pl-2 ml-auto">
 							<span
 								className="text-xs min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
 								data-testid="build-identity-label"

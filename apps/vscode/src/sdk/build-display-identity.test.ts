@@ -12,6 +12,7 @@ import { version as manifestVersion } from "../../package.json"
 import {
 	computeBuildDisplayIdentity,
 	extractValidatedSourceShort,
+	formatBuildStartedAt,
 	formatVerifiedBuildLabel,
 	getBuildDisplayIdentity,
 	initializeBuildDisplayIdentity,
@@ -26,6 +27,7 @@ const HEAD_B = "abcdef1230000000000000000000000000000000"
 
 async function writeFixture(opts: {
 	sourceHead?: string
+	buildStartedAt?: unknown
 	extensionVersion?: string
 	bundledExtensionSha256?: string
 	packageVersion?: string
@@ -44,6 +46,7 @@ async function writeFixture(opts: {
 			JSON.stringify({
 				schemaVersion: 1,
 				sourceHead: opts.sourceHead,
+				buildStartedAt: opts.buildStartedAt,
 				extensionVersion: opts.extensionVersion ?? VERSION,
 				bundledExtensionSha256: opts.bundledExtensionSha256 ?? BUNDLE_SHA,
 			}),
@@ -77,6 +80,18 @@ describe("formatVerifiedBuildLabel", () => {
 	})
 })
 
+describe("formatBuildStartedAt", () => {
+	it("formats midnight in English and GMT, not the viewer timezone", () => {
+		expect(formatBuildStartedAt("2026-12-20T00:37:42Z")).toBe("Dec 20 00:37")
+		expect(formatBuildStartedAt("2027-01-02T23:59:00Z")).toBe("Jan 2 23:59")
+	})
+	it("rejects malformed, impossible and non-UTC timestamps", () => {
+		for (const value of [undefined, 123, "invalid", "2026-02-30T00:37:42Z", "2026-12-20T00:37:42+03:00"]) {
+			expect(formatBuildStartedAt(value)).toBeUndefined()
+		}
+	})
+})
+
 describe("build display identity", () => {
 	afterEach(() => resetBuildDisplayIdentityCacheForTests())
 
@@ -89,6 +104,28 @@ describe("build display identity", () => {
 		expect(b.label).toBe(`${VERSION}-abcdef123`)
 		expect(a.label).not.toBe(b.label)
 		expect(a.tooltip).toBeUndefined()
+	})
+
+	it("appends the recorded build start to the verified label, with GMT in the tooltip", async () => {
+		const dir = await writeFixture({ sourceHead: HEAD_A, buildStartedAt: "2026-12-20T00:37:42Z" })
+		const id = await computeBuildDisplayIdentity(dir)
+		const base = formatVerifiedBuildLabel(VERSION, "5c056ea5f")
+		expect(id.label).toBe(`${base} (Dec 20 00:37)`)
+		expect(id.tooltip).toBe(`${base} — build started Dec 20 00:37 GMT`)
+	})
+
+	it("invalid timestamp preserves the verified version and SHA", async () => {
+		const dir = await writeFixture({ sourceHead: HEAD_A, buildStartedAt: "2026-02-30T00:37:42Z" })
+		expect((await computeBuildDisplayIdentity(dir)).label).toBe(formatVerifiedBuildLabel(VERSION, "5c056ea5f"))
+	})
+
+	it("does not display a timestamp when build provenance mismatches", async () => {
+		const dir = await writeFixture({
+			sourceHead: HEAD_A,
+			buildStartedAt: "2026-12-20T00:37:42Z",
+			bundledExtensionSha256: "deadbeef",
+		})
+		expect(await computeBuildDisplayIdentity(dir)).toEqual({ label: VERSION, tooltip: "Build provenance mismatch" })
 	})
 
 	it("V02: missing provenance shows version only with an honest tooltip", async () => {
@@ -121,10 +158,10 @@ describe("build display identity", () => {
 	})
 
 	it("V07: activation resolver reads/verifies once and is cached across calls", async () => {
-		const dir = await writeFixture({ sourceHead: HEAD_A })
+		const dir = await writeFixture({ sourceHead: HEAD_A, buildStartedAt: "2026-12-20T00:37:42Z" })
 		await initializeBuildDisplayIdentity(dir)
 		const first = await getBuildDisplayIdentity()
-		expect(first.label).toBe(`${VERSION}-5c056ea5f`)
+		expect(first.label).toBe(`${VERSION}-5c056ea5f (Dec 20 00:37)`)
 		// Mutate the on-disk provenance to a different head: a cached activation
 		// identity must keep returning the originally-resolved value.
 		await writeFile(
@@ -132,14 +169,15 @@ describe("build display identity", () => {
 			JSON.stringify({
 				schemaVersion: 1,
 				sourceHead: HEAD_B,
+				buildStartedAt: "2026-12-20T04:00:00Z",
 				extensionVersion: VERSION,
 				bundledExtensionSha256: BUNDLE_SHA,
 			}),
 		)
 		const second = await getBuildDisplayIdentity()
 		const third = await getBuildDisplayIdentity()
-		expect(second.label).toBe(`${VERSION}-5c056ea5f`)
-		expect(third.label).toBe(`${VERSION}-5c056ea5f`)
+		expect(second.label).toBe(`${VERSION}-5c056ea5f (Dec 20 00:37)`)
+		expect(third.label).toBe(`${VERSION}-5c056ea5f (Dec 20 00:37)`)
 	})
 
 	it("ordinary package version contract is unchanged (ExtensionRegistryInfo.version)", () => {
