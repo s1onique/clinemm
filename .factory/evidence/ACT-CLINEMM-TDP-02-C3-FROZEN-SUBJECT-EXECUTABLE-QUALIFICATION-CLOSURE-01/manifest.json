@@ -1,0 +1,117 @@
+{
+  "actId": "ACT-CLINEMM-TDP-02-C3-FROZEN-SUBJECT-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "terminalDisposition": "D1 TDP02_C3_FROZEN_SUBJECT_SOURCE_QUALIFIED",
+  "entryHead": "8ee1847d2a389078eb33bc2240fbf0756d3597ac",
+  "entryTree": "ad5596f3371591bf3c666e6509e7585a0e9818ee",
+  "subjectHead": "8c186f269a6866984eb89f85f58e01552ab3e78e",
+  "subjectTree": "61916cfdbdc4e3f5f2c10f3ee024786ddf413554",
+  "productionRuntimeDelta": "NONE",
+  "dafny": {
+    "version": "4.11.0",
+    "verified": 40,
+    "errors": 0,
+    "exit": 0
+  },
+  "correspondenceHarness": {
+    "rows": 11,
+    "allRowsPass": true,
+    "exit": 0
+  },
+  "tests": {
+    "files": 7,
+    "passed": 51
+  },
+  "gates": {
+    "typecheckExit": 0,
+    "lintExit": 0,
+    "hygieneExit": 0,
+    "diffCheckExit": 0
+  },
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 8969,
+      "sha256": "0a512477f8a1e1f0f15fe663466c00ecaf9ec502afe0cafd51e7618fd4a3ec92"
+    },
+    {
+      "path": "receipts/c2-manifest-verification.log",
+      "bytes": 372,
+      "sha256": "5f5b9632010a4d01ec206546f293780976d57018e783c6c41460fcf29fe4b742"
+    },
+    {
+      "path": "receipts/dafny-verify.log",
+      "bytes": 60,
+      "sha256": "72fa53e4ad448ae9b8ec972c5c3e50b47d27489158ac18cc62f5650554609325"
+    },
+    {
+      "path": "receipts/exit-c2-sums.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "receipts/exit-formal-harness.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "receipts/exit-vitest.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "receipts/extension-typecheck.log",
+      "bytes": 1965,
+      "sha256": "1b8803a755576c8520039f3e3bfe734cf657db22bdbe6f6824378ae1a9fbddb8"
+    },
+    {
+      "path": "receipts/frozen-production-blob-inventory.txt",
+      "bytes": 2490,
+      "sha256": "e35abb96c8ec8831440b2bb88d7f1d2134699ed1dc8a8e9f77aaf8677f5d5ba3"
+    },
+    {
+      "path": "receipts/git-diff-check.txt",
+      "bytes": 18,
+      "sha256": "fc81ad274059f2c11e11919bd7917d3cb983ca6112ed1485c747dd6f55350b02"
+    },
+    {
+      "path": "receipts/git-stash-list.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "receipts/git-status.txt",
+      "bytes": 95,
+      "sha256": "dd594e084f2506ac8b5e0636ccd7b43fcb9fdabe3818cfa28a927f870ea56808"
+    },
+    {
+      "path": "receipts/repository-hygiene.log",
+      "bytes": 161,
+      "sha256": "7b7a9d44d2e1790d16a91732d880f6ac4730731a15681d84abcf53ce11af9ebd"
+    },
+    {
+      "path": "receipts/scoped-lint.log",
+      "bytes": 43,
+      "sha256": "80c6531fb2d616de773c0f5f0bed0e29ca710206bedb8beb27dc11240ff490bf"
+    },
+    {
+      "path": "receipts/subject-head-tree.txt",
+      "bytes": 82,
+      "sha256": "fd2ce29a77e5347b10666a51e66d7fb8a08e30d5d1bf27c970a6f755e57e0574"
+    },
+    {
+      "path": "receipts/tdp02c1-formal-verify.out",
+      "bytes": 12697,
+      "sha256": "f26e2c3e919498f5d486d28c773d4373f23e6802df0273522d09e3d9d18894b3"
+    },
+    {
+      "path": "receipts/tdp02c1-formal-verify.rerun.out",
+      "bytes": 12697,
+      "sha256": "f26e2c3e919498f5d486d28c773d4373f23e6802df0273522d09e3d9d18894b3"
+    },
+    {
+      "path": "receipts/vitest-new-and-regression.log",
+      "bytes": 22766,
+      "sha256": "8fdc2f775a16df9a7e09ae324b6e08fe66a24c95f6873a1b711a06f97e31afd0"
+    }
+  ]
+}

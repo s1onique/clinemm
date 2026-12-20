@@ -1,0 +1,12 @@
+REPORT.md: OK
+manifest.txt: OK
+receipts/correspondence-exit.txt: OK
+receipts/correspondence.json: OK
+receipts/correspondence.stderr: OK
+receipts/dafny-verify.txt: OK
+receipts/diff-check.txt: OK
+receipts/extension-typecheck.txt: OK
+receipts/focused-tests.txt: OK
+receipts/regression-tel03-tdp01.txt: OK
+receipts/repository-hygiene.txt: OK
+receipts/subject-identity.txt: OK
