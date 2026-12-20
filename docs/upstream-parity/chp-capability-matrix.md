@@ -81,20 +81,20 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `session.automation` | Lifecycle | Scheduled/workflow automation | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `session.remote` | Lifecycle | Remote server access | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `policy.permissions` | Authority | Allow/ask/deny tool permissions | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
-| `policy.managed` | Authority | Centrally managed configuration/policy | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `policy.provider` | Authority | Provider allow/deny policies | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `policy.directory` | Authority | Directory-scoped access controls | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `policy.config` | Authority | Configuration discovery and precedence | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `policy.enterprise` | Authority | Enterprise SSO and gateway configuration | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `obs.logs` | Observability | Logs and diagnostics export | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `obs.trace` | Observability | Performance traces and profiling | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `policy.managed` | Authority | Centrally managed configuration/policy | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | ADOPT |
+| `policy.provider` | Authority | Provider allow/deny policies | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (2 anchors) | OPENCODE_ONLY | ADOPT |
+| `policy.directory` | Authority | Directory-scoped access controls | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
+| `policy.config` | Authority | Configuration discovery and precedence | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `policy.enterprise` | Authority | Enterprise SSO and gateway configuration | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `obs.logs` | Observability | Logs and diagnostics export | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `obs.trace` | Observability | Performance traces and profiling | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `ux.themes` | UX | Themes | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
-| `ux.notifications` | UX | Notifications | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
-| `ux.dictation` | UX | Voice dictation | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (4 anchors) | OPENCODE_ONLY | ADAPT |
+| `ux.notifications` | UX | Notifications | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | ADOPT |
+| `ux.dictation` | UX | Voice dictation | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | ADAPT |
 | `ux.review` | UX | Native review and annotations | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `ux.terminal` | UX | Integrated terminal surface | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `ux.inbox` | UX | Inbox for pending interactions | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
-| `ux.workspace.picker` | UX | Project and workspace switching | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (3 anchors) | OPENCODE_ONLY | ADOPT |
+| `ux.workspace.picker` | UX | Project and workspace switching | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | ADOPT |
 | `ux.updates` | UX | Client auto-update | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.completion.elm` | Verification | Mandatory Elm completion decision on selected VS Code path | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (7 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.verification.twl` | Verification | Task work-ledger with host-owned qualification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
@@ -103,14 +103,14 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `cm.admission.durable` | Lifecycle | Durable job lifecycle persistence boundary | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.background.elm` | Authority | Elm-backed background notification consumption | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.continuation.cardinality` | Lifecycle | Continuation-cardinality authority | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (6 anchors) | PARTIAL_OVERLAP | KEEP |
-| `cm.sandbox` | Authority | Host sandbox selection and macOS Seatbelt boundary | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `cm.capture.provider` | Observability | Provider-request capture and summary export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `cm.capture.incident` | Observability | Incident capture and export | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.sandbox` | Authority | Host sandbox selection and macOS Seatbelt boundary | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | CLINEMM_ONLY | KEEP |
+| `cm.capture.provider` | Observability | Provider-request capture and summary export | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | CLINEMM_ONLY | KEEP |
+| `cm.capture.incident` | Observability | Incident capture and export | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.qualification.cq` | Verification | Continuous qualification substrate | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.sdk.freshness` | Verification | SDK artifact freshness verification | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.policy.shadow` | Context | HEP compaction policy observation / shadow | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | CLINEMM_ONLY | KEEP |
 | `cm.semantic.navigation` | Tools | Editor-backed semantic navigation | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (2 anchors) | CLINEMM_ONLY | KEEP |
-| `cm.instructions.provenance` | Authority | Instruction provenance binding | UNKNOWN / null (0 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
+| `cm.instructions.provenance` | Authority | Instruction provenance binding | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.resource.admission` | Authority | Resource admission control | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.verification.baseline` | Verification | Baseline-relative qualification decision relation (pure) and typed relative receipt representation | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | CODE_PRESENT_UNREACHABLE / STATIC_PRODUCTION_PATH (5 anchors) | UNQUALIFIED | KEEP |
 | `cm.verification.verifiedexecution` | Verification | Verified Execution: host-verifiable engineering qualification requirement | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (6 anchors) | CLINEMM_ONLY | KEEP |
@@ -561,52 +561,52 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `policy.managed`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/policies.mdx (blob e34e78ed52ca, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/managed-policy.ts (blob 9a9571d4c511, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/remote-config (tree a96a5a8d7d1a, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/managed-policy.ts (blob 9a9571d4c511, POLICY_DECISION); opencode-v2.6.6:packages/core/src/config/discovery.ts (blob 302a3a77d5c0, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/config/plugin/policy.ts (blob 7fccd1e3f2b8, CONSUMER); opencode-v2.6.6:packages/core/src/config/normalize.ts (blob 59391d856374, POLICY_DECISION)
+- ClineMM: clinemm-current:sdk/packages/core/src/remote-config/integration.ts (blob 18ac31ded8c3, EFFECT); clinemm-current:apps/cli/src/utils/enterprise.ts (blob 7baf666e4773, CONSUMER); clinemm-current:apps/vscode/src/core/storage/remote-config/sdk-refresh.ts (blob b9a02a7e3493, ACTIVATION)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_HOSTED_REMOTE_CONFIG_VS_OS_MANAGED_POLICY
 
 ### `policy.provider`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/policies.mdx (blob e34e78ed52ca, DOC_READ_HEADING_INDEX); opencode-v2.6.6:specs/v2/provider-policy.md (blob f41119df7972, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/policy-host (tree 2e84379d719c, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/managed-policy.ts (blob 9a9571d4c511, POLICY_DECISION); opencode-v2.6.6:packages/core/src/config/normalize.ts (blob 59391d856374, POLICY_DECISION); opencode-v2.6.6:packages/core/src/config/plugin/policy.ts (blob 7fccd1e3f2b8, CONSUMER); opencode-v2.6.6:packages/core/src/config/discovery.ts (blob 302a3a77d5c0, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/context/summary-acceptance.ts (blob aae908ed5271, NEGATIVE_SEARCH); clinemm-current:sdk/packages/llms/src/providers/routing/provider-options.ts (blob c349f9d57b85, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_OPENCODE_ONLY_PROVIDER_USE_POLICY_NO_CLINEMM_PROVIDER_AUTHORITY
 
 ### `policy.directory`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/permissions.mdx (blob 69f652cfa307, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/file-access.ts (blob 336871eb9806, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/editor-path-authority.ts (blob c4655719aa27, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/file-access.ts (blob 336871eb9806, POLICY_DECISION); opencode-v2.6.6:packages/core/src/permission/policy.ts (blob 5f837d2bcf22, POLICY_DECISION); opencode-v2.6.6:packages/core/src/permission.ts (blob 97925518efec, CONSUMER); opencode-v2.6.6:packages/core/src/instance.ts (blob 2dfe424b6039, ACTIVATION); opencode-v2.6.6:packages/core/src/config/normalize.ts (blob 59391d856374, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/editor-path-authority.ts (blob c4655719aa27, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/editor-auto-approval-policy.ts (blob fe8b9a58dcd7, CONSUMER); clinemm-current:apps/vscode/src/sdk/sdk-interaction-coordinator.ts (blob ca70a1d9a15f, CONSUMER); clinemm-current:apps/vscode/src/sdk/code-intelligence-tool.ts (blob 4c5b2ea074ad, CONSUMER); clinemm-current:apps/vscode/src/shared/AutoApprovalSettings.ts (blob 9a8a2b7517ac, CONFIG_DEFAULT); clinemm-current:apps/vscode/src/sdk/vscode-runtime-builder.ts (blob 43381b55bc2a, REGISTRATION)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_HOST_PATH_AUTHORITY_EXTERNAL_DIR_VS_EDIT_CONTAINMENT
 
 ### `policy.config`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/config.mdx (blob c78936d37df8, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/config/discovery.ts (blob 302a3a77d5c0, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/settings/settings-service.ts (blob 4fe2fffbeddf, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/config/discovery.ts (blob 302a3a77d5c0, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/config/normalize.ts (blob 59391d856374, POLICY_DECISION); opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/settings/settings-service.ts (blob 4fe2fffbeddf, EFFECT); clinemm-current:sdk/packages/core/src/settings/index.ts (blob faf8f69858b9, REGISTRATION); clinemm-current:sdk/packages/core/src/cline-core/runtime-services.ts (blob 13e9211fe391, CONSUMER); clinemm-current:apps/vscode/src/core/controller/file/refreshSkills.ts (blob 4efc8c66e7ca, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_CONFIG_DISCOVERY_PRECEDENCE_VS_TYPED_SETTINGS_SERVICE
 
 ### `policy.enterprise`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/enterprise.mdx (blob de475b44f4b6, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/identity.ts (blob d390dda9169d, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/auth (tree 81853f0d0a08, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/identity.ts (blob d390dda9169d, EFFECT); opencode-v2.6.6:packages/core/src/config/integration.ts (blob decce86753d7, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/config/discovery.ts (blob 302a3a77d5c0, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/auth/provider-auth-registry.ts (blob eb90ffec9e9b, EFFECT); clinemm-current:apps/vscode/src/sdk/auth-service.ts (blob 6861c65c6528, EFFECT); clinemm-current:apps/cli/src/utils/enterprise.ts (blob 7baf666e4773, CONSUMER); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_IDENTITY_INTEGRATION_VS_PROVIDER_AUTH_AND_ENTERPRISE_REMOTE_CONFIG
 
 ### `obs.logs`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/troubleshooting.mdx (blob 6cb375a3a5b9, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/features/export-logs (tree 0cdc942bae7a, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/automatic-incident-export.ts (blob 888af1a71a7d, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/export-logs/src/lib.rs (blob b5adf0a1d8cb, EFFECT); opencode-v2.6.6:packages/desktop/features/export-logs/src/redact/secrets.rs (blob 810d11277b36, POLICY_DECISION); opencode-v2.6.6:packages/desktop/features/export-logs/Cargo.toml (blob c30ee35e16ab, REGISTRATION); opencode-v2.6.6:packages/core/src/event-logger.ts (blob b187b26dfab4, EFFECT)
+- ClineMM: clinemm-current:apps/vscode/src/shared/services/Logger.ts (blob cbed5019ca2d, EFFECT); clinemm-current:apps/vscode/src/sdk/automatic-incident-export.ts (blob 888af1a71a7d, EFFECT); clinemm-current:apps/vscode/src/sdk/incident-evidence-inventory.ts (blob c8ff40759d68, CONSUMER); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_LOG_EMISSION_AND_REDACTED_DIAGNOSTIC_EXPORT
 
 ### `obs.trace`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/troubleshooting.mdx (blob 6cb375a3a5b9, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/desktop/features/diag (tree 5fa98a2c2dbf, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/model-behavior-trace-runtime.ts (blob 5f9c684fe87b, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/diag/src/capture/mod.rs (blob 88d5342d35b3, EFFECT); opencode-v2.6.6:packages/desktop/features/diag/src/lib.rs (blob bd1b54200bb7, REGISTRATION); opencode-v2.6.6:packages/desktop/features/diag/Cargo.toml (blob 6106b8581e6b, REGISTRATION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/model-behavior-trace-runtime.ts (blob 5f9c684fe87b, EFFECT); clinemm-current:apps/vscode/package.json (blob 7d5af2685a6e, REGISTRATION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, CONFIG_DEFAULT); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_BOUNDED_TRACE_CAPTURE_AND_READBACK
 
 ### `ux.themes`
 
@@ -618,16 +618,16 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `ux.notifications`
 
 - OpenCode: opencode-v2.6.6:packages/desktop/features/notifications/src/lib.rs (blob 69dbfcd95ebb, EFFECT); opencode-v2.6.6:packages/desktop/features/notifications/src/actions.rs (blob ffeddbf92c44, REGISTRATION); opencode-v2.6.6:packages/desktop/features/notifications/src/host.rs (blob 302930118117, POLICY_DECISION)
-- ClineMM: clinemm-current:apps/vscode/src/sdk/background-notify-coordinator.ts (blob 6a1e69468b9d, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/examples/desktop-app/webview/lib/desktop-notifications.ts (blob e219428a3004, EFFECT); clinemm-current:apps/examples/desktop-app/src-tauri/src/main.rs (blob bc6380efda95, REGISTRATION); clinemm-current:apps/examples/desktop-app/webview/app/page.tsx (blob ff522cd6246b, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C7_NOTIFICATIONS_OPENCODE_OS_NATIVE_ACTIONABLE_NO_CLINEMM_NATIVE_COMPLETION_DELIVERY_LOCATED
+- Disposition: CHP02C8_W0_CORRECTED_NOTIFICATIONS_PARTIAL_OVERLAP_CLINEMM_BETA_DESKTOP_NATIVE_DELIVERY
 
 ### `ux.dictation`
 
 - OpenCode: opencode-v2.6.6:packages/desktop/features/dictation/src/lib.rs (blob d5a2eee55f2e, EFFECT); opencode-v2.6.6:packages/desktop/features/dictation/src/machine.rs (blob 767b675c7a88, POLICY_DECISION); opencode-v2.6.6:packages/desktop/features/dictation/src/delivery.rs (blob c355d6cfc625, EFFECT); opencode-v2.6.6:packages/desktop/features/dictation/src/view.rs (blob 93eeb579f3f8, CONSUMER); opencode-v2.6.6:packages/desktop/features/dictation/Cargo.toml (blob fc791c82057f, REGISTRATION)
-- ClineMM: clinemm-current:sdk/packages/llms/src/transcription.ts (blob 871da8c5a35f, EFFECT); clinemm-current:sdk/packages/llms/src/index.ts (blob c4048d0936e4, REGISTRATION); clinemm-current:apps/cline-hub/src/webview/src/components/ai-elements/speech-input.tsx (blob b9ee55599c5c, COMPONENT_UNWIRED); clinemm-current:apps/vscode/webview-ui/src/components/chat/ChatView.tsx (blob 069b52b02a2f, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:sdk/packages/llms/src/transcription.ts (blob 871da8c5a35f, EFFECT); clinemm-current:sdk/packages/llms/src/index.ts (blob c4048d0936e4, REGISTRATION); clinemm-current:apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx (blob 45c6c83f379b, EFFECT); clinemm-current:apps/examples/desktop-app/webview/components/views/settings/voice-input-view.tsx (blob 212c54a89288, CONFIG_DEFAULT); clinemm-current:apps/examples/desktop-app/webview/app/page.tsx (blob ff522cd6246b, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C7_DICTATION_OPENCODE_COMPOSER_MIC_HEX_TRANSCRIPTION_NO_CLINEMM_WIRED_OPERATOR_DICTATION
+- Disposition: CHP02C8_W0_CORRECTED_DICTATION_PARTIAL_OVERLAP_CLINEMM_BETA_DESKTOP_GATED_COMPOSER_MIC
 
 ### `ux.review`
 
@@ -653,9 +653,9 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 ### `ux.workspace.picker`
 
 - OpenCode: opencode-v2.6.6:packages/desktop/features/projects/src/home.rs (blob 3810481ef343, EFFECT); opencode-v2.6.6:packages/desktop/features/projects/src/remote_picker/view.rs (blob bf75b4dd3e67, CONSUMER); opencode-v2.6.6:packages/desktop/features/projects/Cargo.toml (blob ae3ad7f6bee6, REGISTRATION)
-- ClineMM: clinemm-current:apps/cli/src/commands/program.ts (blob b0940495a6ce, CONFIG_DEFAULT); clinemm-current:apps/cli/src/tui/components/status-bar.tsx (blob 0fd86d7ca1dd, CONSUMER); clinemm-current:apps/cli/src/tui/root.tsx (blob 43fbfef5aae1, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/examples/desktop-app/webview/app/page.tsx (blob ff522cd6246b, ACTIVATION); clinemm-current:apps/examples/desktop-app/webview/components/views/chat/workspace-selector.tsx (blob fd6118ee1d0d, EFFECT); clinemm-current:apps/examples/desktop-app/sidecar/workspace-picker.ts (blob fa18a081a455, EFFECT); clinemm-current:apps/examples/desktop-app/webview/components/views/chat/welcome-chat.tsx (blob fa46887437ec, CONSUMER); clinemm-current:apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx (blob 45c6c83f379b, CONSUMER)
 - Contract normalized: YES
-- Disposition: CHP02C7_WORKSPACE_PICKER_OPENCODE_PROJECT_HOME_VS_CLINEMM_HOST_WORKSPACE_AND_CLI_CWD
+- Disposition: CHP02C8_W0_CORRECTED_WORKSPACE_PICKER_PARTIAL_OVERLAP_CLINEMM_BETA_DESKTOP_WORKSPACE_SELECTOR
 
 ### `ux.updates`
 
@@ -715,24 +715,24 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `cm.sandbox`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:apps/vscode/src/sdk/sandbox-policy.ts (blob 0df4e7c7dd0f, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/permission/policy.ts (blob 5f837d2bcf22, NEGATIVE_SEARCH); opencode-v2.6.6:packages/desktop/apps/browser-engine/src/bin/opencode_browser_engine_helper.rs (blob dd3064014c9a, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/sandbox-policy.ts (blob 0df4e7c7dd0f, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/command-job-manager.ts (blob cfb3d6fb9164, CONSUMER); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, CONFIG_DEFAULT)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_CLINEMM_ONLY_HOST_SANDBOX_SELECTOR_NO_OPENCODE_OS_SANDBOX
 
 ### `cm.capture.provider`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:apps/vscode/src/sdk/provider-request-capture-export.ts (blob cff2a6cdd235, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/http-recorder/src/http/recorder.ts (blob bc215638ae07, NEGATIVE_SEARCH)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/provider-request-capture-export.ts (blob cff2a6cdd235, EFFECT); clinemm-current:sdk/packages/llms/src/providers/provider-request-capture.ts (blob 26972822f7fb, EFFECT); clinemm-current:apps/vscode/src/sdk/incident-evidence-inventory.ts (blob c8ff40759d68, CONSUMER); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, CONFIG_DEFAULT)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_CLINEMM_ONLY_PROVIDER_REQUEST_CAPTURE_NO_OPENCODE_EQUIVALENT_LOCATED
 
 ### `cm.capture.incident`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:apps/vscode/src/sdk/automatic-incident-export.ts (blob 888af1a71a7d, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/desktop/features/export-logs/src/lib.rs (blob b5adf0a1d8cb, EFFECT); opencode-v2.6.6:packages/desktop/features/export-logs/src/redact/secrets.rs (blob 810d11277b36, POLICY_DECISION); opencode-v2.6.6:packages/desktop/features/export-logs/Cargo.toml (blob c30ee35e16ab, REGISTRATION)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/automatic-incident-export.ts (blob 888af1a71a7d, EFFECT); clinemm-current:apps/vscode/src/sdk/automatic-incident-export-runtime.ts (blob da37bc1c115c, CONSUMER); clinemm-current:apps/vscode/src/sdk/incident-evidence-inventory.ts (blob c8ff40759d68, CONSUMER); clinemm-current:apps/vscode/src/extension.ts (blob 6c64d429c6ae, ENTRYPOINT)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_INCIDENT_ARCHIVE_VS_ON_DEMAND_DEBUG_LOG_BUNDLE
 
 ### `cm.qualification.cq`
 
@@ -764,10 +764,10 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `cm.instructions.provenance`
 
-- OpenCode: UNMAPPED
-- ClineMM: clinemm:sdk/packages/agents/src/agent-runtime.instruction-provenance-request-binding.ag04c1.test.ts (blob 1bd8b33609c6, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/instruction-discovery.ts (blob ea384f200027, EFFECT); opencode-v2.6.6:packages/core/src/session/instructions.ts (blob 8d4293779a01, CONSUMER); opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/core/src/instructions/index.ts (blob c9c5b59f4944, REGISTRATION)
+- ClineMM: clinemm-current:sdk/packages/core/src/extensions/config/instruction-document-provenance.ts (blob 22bb0a2a6bbd, EFFECT); clinemm-current:sdk/packages/core/src/extensions/config/user-instruction-plugin.ts (blob d581bfdc5b98, REGISTRATION); clinemm-current:sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts (blob f1798074c1c7, CONSUMER); clinemm-current:sdk/packages/shared/src/runtime/instruction-provenance.ts (blob 125a0ba10619, EFFECT); clinemm-current:sdk/packages/llms/src/providers/provider-request-capture.ts (blob 26972822f7fb, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C8_REVIEWED_PARTIAL_OVERLAP_REQUEST_BOUND_INSTRUCTION_PROVENANCE_VS_COMPOSITION_ONLY
 
 ### `cm.resource.admission`
 

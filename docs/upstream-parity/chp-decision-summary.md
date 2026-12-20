@@ -12,16 +12,18 @@ speed/cost claim (assigned to CHP-03).
 
 - none
 
-## ClineMM stronger/only (bounded, evidenced) (6)
+## ClineMM stronger/only (bounded, evidenced) (8)
 
 - `cm.completion.elm` (CLINEMM_ONLY, KEEP)
 - `cm.verification.formal` (CLINEMM_ONLY, KEEP)
 - `cm.background.elm` (CLINEMM_ONLY, KEEP)
+- `cm.sandbox` (CLINEMM_ONLY, KEEP)
+- `cm.capture.provider` (CLINEMM_ONLY, KEEP)
 - `cm.policy.shadow` (CLINEMM_ONLY, KEEP)
 - `cm.semantic.navigation` (CLINEMM_ONLY, KEEP)
 - `cm.verification.verifiedexecution` (CLINEMM_ONLY, KEEP)
 
-## OpenCode stronger/only (bounded, evidenced) (10)
+## OpenCode stronger/only (bounded, evidenced) (8)
 
 - `provider.warming` (OPENCODE_ONLY, ADOPT)
 - `agent.subagent.depth` (OPENCODE_ONLY, ADOPT)
@@ -30,11 +32,9 @@ speed/cost claim (assigned to CHP-03).
 - `tool.browser` (OPENCODE_ONLY, ADAPT)
 - `tool.codemode` (OPENCODE_ONLY, ADAPT)
 - `tool.formatters` (OPENCODE_ONLY, ADAPT)
-- `ux.notifications` (OPENCODE_ONLY, ADOPT)
-- `ux.dictation` (OPENCODE_ONLY, ADAPT)
-- `ux.workspace.picker` (OPENCODE_ONLY, ADOPT)
+- `policy.provider` (OPENCODE_ONLY, ADOPT)
 
-## Partial / different semantics (69)
+## Partial / different semantics (80)
 
 - `surface.cli` (PARTIAL_OVERLAP, KEEP)
 - `surface.tui` (PARTIAL_OVERLAP, KEEP)
@@ -92,36 +92,36 @@ speed/cost claim (assigned to CHP-03).
 - `session.automation` (PARTIAL_OVERLAP, KEEP)
 - `session.remote` (PARTIAL_OVERLAP, KEEP)
 - `policy.permissions` (PARTIAL_OVERLAP, KEEP)
+- `policy.managed` (PARTIAL_OVERLAP, ADOPT)
+- `policy.directory` (PARTIAL_OVERLAP, KEEP)
+- `policy.config` (PARTIAL_OVERLAP, KEEP)
+- `policy.enterprise` (PARTIAL_OVERLAP, KEEP)
+- `obs.logs` (PARTIAL_OVERLAP, KEEP)
+- `obs.trace` (PARTIAL_OVERLAP, KEEP)
 - `ux.themes` (PARTIAL_OVERLAP, KEEP)
+- `ux.notifications` (PARTIAL_OVERLAP, ADOPT)
+- `ux.dictation` (PARTIAL_OVERLAP, ADAPT)
 - `ux.review` (PARTIAL_OVERLAP, KEEP)
 - `ux.terminal` (PARTIAL_OVERLAP, KEEP)
 - `ux.inbox` (PARTIAL_OVERLAP, KEEP)
+- `ux.workspace.picker` (PARTIAL_OVERLAP, ADOPT)
 - `ux.updates` (PARTIAL_OVERLAP, KEEP)
 - `cm.verification.twl` (PARTIAL_OVERLAP, KEEP)
 - `cm.approval.revision` (PARTIAL_OVERLAP, KEEP)
 - `cm.admission.durable` (PARTIAL_OVERLAP, KEEP)
 - `cm.continuation.cardinality` (PARTIAL_OVERLAP, KEEP)
+- `cm.capture.incident` (PARTIAL_OVERLAP, KEEP)
 - `cm.qualification.cq` (PARTIAL_OVERLAP, KEEP)
 - `cm.sdk.freshness` (PARTIAL_OVERLAP, KEEP)
+- `cm.instructions.provenance` (PARTIAL_OVERLAP, KEEP)
 - `cm.resource.admission` (PARTIAL_OVERLAP, KEEP)
 - `provider.discovery` (PARTIAL_OVERLAP, KEEP)
 
-## Unresolved / not comparable (12)
+## Unresolved / not comparable (1)
 
-- `policy.managed` (UNQUALIFIED, UNREVIEWED)
-- `policy.provider` (UNQUALIFIED, UNREVIEWED)
-- `policy.directory` (UNQUALIFIED, UNREVIEWED)
-- `policy.config` (UNQUALIFIED, UNREVIEWED)
-- `policy.enterprise` (UNQUALIFIED, UNREVIEWED)
-- `obs.logs` (UNQUALIFIED, UNREVIEWED)
-- `obs.trace` (UNQUALIFIED, UNREVIEWED)
-- `cm.sandbox` (UNQUALIFIED, UNREVIEWED)
-- `cm.capture.provider` (UNQUALIFIED, UNREVIEWED)
-- `cm.capture.incident` (UNQUALIFIED, UNREVIEWED)
-- `cm.instructions.provenance` (UNQUALIFIED, UNREVIEWED)
 - `cm.verification.baseline` (UNQUALIFIED, KEEP)
 
-## Intent: adoption candidates (ADOPT/ADAPT) (11)
+## Intent: adoption candidates (ADOPT/ADAPT) (13)
 
 - `provider.warming` (OPENCODE_ONLY, ADOPT)
 - `agent.subagent.depth` (OPENCODE_ONLY, ADOPT)
@@ -131,27 +131,19 @@ speed/cost claim (assigned to CHP-03).
 - `tool.browser` (OPENCODE_ONLY, ADAPT)
 - `tool.codemode` (OPENCODE_ONLY, ADAPT)
 - `tool.formatters` (OPENCODE_ONLY, ADAPT)
-- `ux.notifications` (OPENCODE_ONLY, ADOPT)
-- `ux.dictation` (OPENCODE_ONLY, ADAPT)
-- `ux.workspace.picker` (OPENCODE_ONLY, ADOPT)
+- `policy.managed` (PARTIAL_OVERLAP, ADOPT)
+- `policy.provider` (OPENCODE_ONLY, ADOPT)
+- `ux.notifications` (PARTIAL_OVERLAP, ADOPT)
+- `ux.dictation` (PARTIAL_OVERLAP, ADAPT)
+- `ux.workspace.picker` (PARTIAL_OVERLAP, ADOPT)
 
 ## Intent: intentionally omitted (0)
 
 - none
 
-## Intent: unreviewed (11)
+## Intent: unreviewed (0)
 
-- `policy.managed` (UNQUALIFIED, UNREVIEWED)
-- `policy.provider` (UNQUALIFIED, UNREVIEWED)
-- `policy.directory` (UNQUALIFIED, UNREVIEWED)
-- `policy.config` (UNQUALIFIED, UNREVIEWED)
-- `policy.enterprise` (UNQUALIFIED, UNREVIEWED)
-- `obs.logs` (UNQUALIFIED, UNREVIEWED)
-- `obs.trace` (UNQUALIFIED, UNREVIEWED)
-- `cm.sandbox` (UNQUALIFIED, UNREVIEWED)
-- `cm.capture.provider` (UNQUALIFIED, UNREVIEWED)
-- `cm.capture.incident` (UNQUALIFIED, UNREVIEWED)
-- `cm.instructions.provenance` (UNQUALIFIED, UNREVIEWED)
+- none
 
 ## Coverage note
 
