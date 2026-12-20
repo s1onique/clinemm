@@ -1,0 +1,20 @@
+ACT-CLINEMM-VE-BRQ-04-C3-C2 — artifact/source identity
+
+COMPILED ELM ARTIFACT (task-work-ledger)
+sha256  79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+bytes   256124
+buildInputDigest "buildInputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f"
+artifactDigest   "artifactDigest": "sha256:79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf"
+
+Elm sources unchanged by C3-C2 (last Elm change a2fbab5de, C2); artifact identity matches the current build inputs (buildInputDigest 04bf014f…), so no rebuild was required; the compiled suite ran against this artifact.
+
+FROZEN SOURCE IDENTITIES (verified byte-exact at entry and at final)
+7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8  tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy
+f6b06482bf7b331bb5d90afe060776a21405a050e42f1df15c73415f6bed04a5  tools/formal-verification/verification/brq02.execution-harness.dfy
+d3ed6960fe0a7e69c991309487832dba78cfea97e0cb3ca00eb3396b6a721507  tools/formal-verification/verification/brq02.formal-verify.ts
+1b10d05e78976c2837000ec36de881f8bbfa3e9757ffaf08bc036198c28cac9f  tools/formal-verification/verification/brq04a.correspondence.ts
+cc4496babf2824dafa4e1b2a2c53982b6b318a2f67a34cd8ba03f963d3a2367e  apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts
+
+TOOLCHAIN
+bun 1.3.14 (/opt/homebrew/bin/bun); node v26.0.0 (/opt/homebrew/bin/node); elm 0.19.2 (vendor binary apps/vscode/elm/completion-authority/vendor/elm, sha256 3e65ac3e…); elm-test 0.19.2-1 (pnpm snapshot, ELM_TEST_BIN); ELM_HOME=/tmp/elm-home (writable, registry.dat + packages); dafny 4.11.0 (/run/current-system/sw/bin/dafny).
+The system elm on PATH was 0.19.1 (needs network all-packages fetch); the project requires 0.19.2 — the vendored 0.19.2 compiler was used for the compiled Elm suite. No certificate bypass, no package integrity change.

@@ -1,0 +1,46 @@
+(node:84922) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:84945) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S02 composed assurance and evidence compatibility > S02: an unsupported applicable assurance requirement refuses fail-closed with ZERO settlement while the adjacent admitted host-verification control settles
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S02 composed assurance and evidence compatibility > S02: an unsupported applicable assurance requirement refuses fail-closed with ZERO settlement while the adjacent admitted host-verification control settles
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S02 composed assurance and evidence compatibility > S02: contradictory retained observations cannot establish a baseline, an altered retained artifact refuses with ZERO effect, and the owned environment identity is a bounded compatibility identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S03 composed competing/duplicate consumption > S03: at most ONE committed relative receipt for the authorized pending request; duplicate consumption has ZERO effect; a SEPARATE valid request remains eligible; durable readback conserves
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S03 composed competing/duplicate consumption > S03: at most ONE committed relative receipt for the authorized pending request; duplicate consumption has ZERO effect; a SEPARATE valid request remains eligible; durable readback conserves
+BRQ04C3C2_S03 {"firstTransition":"session-brq04c3c2-s03:5:consume_verification","revisionAfterFirst":5,"itemState":"verified","receiptCardinality":1}
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S03 composed competing/duplicate consumption > S03: at most ONE committed relative receipt for the authorized pending request; duplicate consumption has ZERO effect; a SEPARATE valid request remains eligible; durable readback conserves
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S06 composed inventory and additive policy conservation > S06: an AUTHORIZED additive candidate case settles PASS under the additive policy; the required inventory is conserved and absolute semantics remain distinct
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts > ACT-CLINEMM-VE-BRQ-04-C3-C2 — S06 composed inventory and additive policy conservation > S06: an UNAUTHORIZED additional case and a DROPPED required case are refused at the owning admission boundary with NO settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts (5 tests) 3992ms
+     ✓ S02: an unsupported applicable assurance requirement refuses fail-closed with ZERO settlement while the adjacent admitted host-verification control settles  1155ms
+     ✓ S02: contradictory retained observations cannot establish a baseline, an altered retained artifact refuses with ZERO effect, and the owned environment identity is a bounded compatibility identity  904ms
+     ✓ S03: at most ONE committed relative receipt for the authorized pending request; duplicate consumption has ZERO effect; a SEPARATE valid request remains eligible; durable readback conserves  797ms
+     ✓ S06: an AUTHORIZED additive candidate case settles PASS under the additive policy; the required inventory is conserved and absolute semantics remain distinct  561ms
+     ✓ S06: an UNAUTHORIZED additional case and a DROPPED required case are refused at the owning admission boundary with NO settlement  574ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  18:04:31
+   Duration  7.25s (transform 2.24s, setup 2.90s, import 248ms, tests 3.99s, environment 0ms)
+
