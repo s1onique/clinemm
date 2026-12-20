@@ -43,6 +43,11 @@ mk id state deps blockers app =
     , pendingRequestRevision = Nothing
     , receipts = []
     , assuranceRequirement = RequireHostVerification
+    -- ACT-CLINEMM-VTK-CQ-05-C6: the WorkItem record gained the additive
+    -- `criterion` field (VE-BRQ-04-B). The eligibility closure NEVER reads it
+    -- (the record projection excludes it and the mechanical projection check
+    -- enforces that), so the witness supplies the incumbent absolute default.
+    , criterion = AbsoluteCriterion
     , attestations = []
     , childItemIds = []
     , withdrawalReason = Nothing
