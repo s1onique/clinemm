@@ -17,8 +17,8 @@
 			"remote_url": "git@github.com:s1onique/clinemm.git",
 			"ref": "main",
 			"ref_kind": "BRANCH",
-			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
-			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
 			"accounting": "REQUIRED_COMPLETE"
 		},
 		"opencode": {
@@ -126,6 +126,47 @@
 			"leavesFile": "factory/inventories/harness-parity/leaves/opencode-dev.leaves.tsv",
 			"coverageStatus": "EXAMINED_COMPLETE",
 			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/opencode-dev.pending.tsv"
+		},
+		{
+			"key": "clinemm-current",
+			"repository": "s1onique/clinemm",
+			"ref": "main",
+			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+			"leafCount": 22316,
+			"byClassification": {
+				"EXAMINED_CANDIDATE_BEARING": 3815,
+				"GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 48,
+				"TEST_OR_EVIDENCE": 16320,
+				"DOCUMENTATION": 433,
+				"ASSET": 154,
+				"VENDOR": 0,
+				"BUILD_OR_DISTRIBUTION": 220,
+				"LEGACY": 0,
+				"OUT_OF_SCOPE": 1326,
+				"PENDING": 0
+			},
+			"pendingByRoot": {},
+			"pendingCount": 0,
+			"contentReviewedCount": 11,
+			"dirCount": 3241,
+			"dirsFile": "factory/inventories/harness-parity/leaves/clinemm-current.dirs.tsv",
+			"leavesFile": "factory/inventories/harness-parity/leaves/clinemm-current.leaves.tsv",
+			"coverageStatus": "EXAMINED_COMPLETE",
+			"pendingLeavesFile": "factory/inventories/harness-parity/leaves/clinemm-current.pending.tsv"
 		}
-	]
+	],
+	"superseded_comparison_pins": {
+		"clinemm": {
+			"repository": "s1onique/clinemm",
+			"remote_url": "git@github.com:s1onique/clinemm.git",
+			"ref": "main",
+			"ref_kind": "BRANCH",
+			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
+			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"accounting": "REQUIRED_COMPLETE",
+			"superseded_by": "clinemm-current",
+			"note": "CHP-01/CHP-02 historical comparison pin. Its snapshot, leaves and evidence are preserved unchanged; it is no longer the active comparison identity for the clinemm side."
+		}
+	}
 }

@@ -110,6 +110,25 @@ const IMPLEMENTATION_ROLES = new Set<string>([
 /** Source-anchor roles that evidence positive activation/presence. */
 const ACTIVATION_ROLES = new Set<string>(["REGISTRATION", "CONFIG_DEFAULT", "ACTIVATION", "ENTRYPOINT"]);
 
+/**
+ * CHP-02-C1 (P1): a positive availability claim must rest on the actual
+ * production chain, not on a role label alone. A REGISTRATION or CONFIG_DEFAULT
+ * anchor says only that something is declared; at least one anchor must show
+ * the consumer / decision / effect / persistence seam that the registration
+ * feeds. These roles are the downstream half of that chain.
+ */
+const PRODUCTION_CHAIN_ROLES = new Set<string>([
+	"CONSUMER",
+	"POLICY_DECISION",
+	"EFFECT",
+	"STATE_PERSISTENCE",
+	"ACTIVATION",
+	"ENTRYPOINT",
+]);
+
+const isProductionChainAnchor = (a: Anchor): boolean =>
+	a.objectType === "blob" && PRODUCTION_CHAIN_ROLES.has(a.kind);
+
 const OID = /^[0-9a-f]{40}$/;
 
 const isImplementationAnchor = (a: Anchor): boolean => a.objectType === "blob" && IMPLEMENTATION_ROLES.has(a.kind);
@@ -245,9 +264,11 @@ export interface CoverageDocument {
 
 export interface GateObservation {
 	readonly default: string;
+	/** CHP-02-C1 (G1/G2): complete identity provenance. All four are required. */
 	readonly side?: string;
 	readonly profile?: string;
 	readonly pin?: string;
+	/** Repository-relative path of the pinned source that states the default. */
 	readonly source?: string;
 }
 
@@ -257,8 +278,13 @@ export interface ValidationInput {
 	readonly coverage: CoverageDocument;
 	/** snapshot key -> classified leaves, in pinned-tree order. */
 	readonly leaves: Record<string, readonly LeafIndexEntry[]>;
-	/** flag name -> observed default, optionally bound to side/profile/pin. */
-	readonly gateObservations?: Record<string, string | GateObservation>;
+	/**
+	 * flag name -> observed default. A bare string (legacy, unbound) is
+	 * discovery-only and never authority; a bound observation, or several bound
+	 * observations disambiguated by side/profile/pin identity, is required for a
+	 * concrete gate default claim (CHP-02-C1 G1/G2).
+	 */
+	readonly gateObservations?: Record<string, string | GateObservation | readonly GateObservation[]>;
 	/** snapshot key -> path -> blob text, only where locally resolvable. */
 	readonly blobText?: Record<string, Record<string, string>>;
 	/** snapshot key -> directory entries (tree anchors resolve here). */
@@ -460,6 +486,15 @@ export function validate(input: ValidationInput): ValidationResult {
 				if (!state.anchors.some(isActivationAnchor)) {
 					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: ${state.availability} without a positive activation anchor`);
 				}
+				// P1: a role label alone is not a demonstrated consumer/activation
+				// path. Presence needs at least one downstream production-chain
+				// anchor in addition to the registration/declaration anchor.
+				if (!state.anchors.some(isProductionChainAnchor)) {
+					fail(
+						"EVIDENCE_ANCHOR_BINDING",
+						`${cap.id}/${sideName}: ${state.availability} rests on registration/declaration alone (no consumer, decision, effect or persistence anchor in the production chain)`,
+					);
+				}
 				if (!["STATIC_PRODUCTION_PATH", "TEST_EXECUTED", "REAL_PRODUCTION_SEAM", "LIVE"].includes(state.evidence ?? "")) {
 					fail("EVIDENCE_ANCHOR_BINDING", `${cap.id}/${sideName}: ${state.availability} on evidence ${state.evidence}`);
 				}
@@ -560,26 +595,61 @@ export function validate(input: ValidationInput): ValidationResult {
 		}
 
 		// A declared feature-gate default is side-, profile- and pin-specific and
-		// fails closed without a matching, source-bound observation (PV3).
+		// fails closed without a complete, source-bound observation (PV3 + the
+		// CHP-02-C1 G1/G2 evidence-integrity corrections):
+		//   - a bare string observation is unbound (discovery only), never authority;
+		//   - the declared pin must be the pinned comparison commit of that side;
+		//   - the observation must carry side + profile + pin + a source anchor that
+		//     resolves to a tracked leaf at that pinned snapshot;
+		//   - several observations for one flag are disambiguated by actual
+		//     identity (side/profile/pin), never by global string equality.
 		if (cap.gate) {
 			const g = cap.gate;
-			if (!g.side || !g.profile || !g.pin) {
-				fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} must bind side, profile and pin`);
-			}
-			const raw = gateObservations?.[g.flag];
-			if (raw === undefined) {
-				fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} declared ${g.defaultAtPin} but no source-bound observation exists`);
-			} else if (typeof raw === "string") {
-				if (raw !== g.defaultAtPin) {
-					fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} declared ${g.defaultAtPin} but observed ${raw}`);
-				}
+			const gateFail = (message: string) => fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} ${message}`);
+			if (!g.side || !g.profile || !g.pin || !OID.test(g.pin)) {
+				gateFail("must bind side, profile and a well-formed pin");
 			} else {
-				if (raw.default !== g.defaultAtPin) {
-					fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} declared ${g.defaultAtPin} but observed ${raw.default}`);
+				const pinned = catalogue.repositories[g.side];
+				if (!pinned || pinned.commit !== g.pin) {
+					gateFail(`declares commit ${g.pin} which is not the pinned ${g.side} comparison commit`);
 				}
-				if (raw.side && g.side && raw.side !== g.side) fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} observation side ${raw.side} != ${g.side}`);
-				if (raw.profile && g.profile && raw.profile !== g.profile) fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} observation profile ${raw.profile} != ${g.profile}`);
-				if (raw.pin && g.pin && raw.pin !== g.pin) fail("GATE_DEFAULT", `${cap.id}: gate ${g.flag} observation pin ${raw.pin} != ${g.pin}`);
+				const raw = gateObservations?.[g.flag];
+				if (raw === undefined) {
+					gateFail(`declared ${g.defaultAtPin} but no source-bound observation exists`);
+				} else if (typeof raw === "string") {
+					gateFail(`observation is an unbound string (${raw === g.defaultAtPin ? "matching" : "mismatched"}) and is discovery-only, not authority for a concrete default`);
+				} else {
+					const candidates: readonly GateObservation[] = Array.isArray(raw)
+						? (raw as readonly GateObservation[])
+						: [raw as GateObservation];
+					const matching = candidates.filter(
+						(o) => o.side === g.side && o.profile === g.profile && o.pin === g.pin,
+					);
+					if (matching.length === 0) {
+						gateFail(`has no observation bound to side=${g.side} profile=${g.profile} pin=${g.pin} (incomplete or mismatched identity provenance)`);
+					} else if (matching.length > 1) {
+						gateFail(`has ${matching.length} observations for the same identity (ambiguous provenance)`);
+					} else {
+						const obs = matching[0]!;
+						if (obs.default !== g.defaultAtPin) {
+							gateFail(`declared ${g.defaultAtPin} but observed ${obs.default}`);
+						}
+						const source = obs.source;
+						if (!source || source.trim().length === 0) {
+							gateFail(`observation carries no pinned source anchor`);
+						} else {
+							const snap = inventory.snapshots.find(
+								(s) => snapshotRepository(s, inventory.repositories) === g.side && s.commit === g.pin,
+							);
+							const rows = snap ? leaves[snap.key] : undefined;
+							if (!snap || !rows) {
+								gateFail(`source anchor ${source} has no resolvable pinned snapshot for ${g.side}@${g.pin}`);
+							} else if (!rows.some((r) => r.path === source)) {
+								gateFail(`source anchor ${source} does not resolve to a tracked leaf at the pinned tree`);
+							}
+						}
+					}
+				}
 			}
 		}
 	}

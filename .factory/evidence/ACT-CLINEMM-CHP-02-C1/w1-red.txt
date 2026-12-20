@@ -1,0 +1,132 @@
+bun test v1.4.4 (38afee6c8)
+
+validate.chp02c1.test.ts:
+106 | describe("CHP-02-C1 W1 — G1: a bare string observation is not gate provenance", () => {
+107 | 	test("G1 RED: a matching string observation is refused for a concrete default claim", () => {
+108 | 		const input = baseInput();
+109 | 		(cap(input) as unknown as { gate: unknown }).gate = concreteGate();
+110 | 		(input as unknown as { gateObservations?: unknown }).gateObservations = { CLINEMM_FEATURE_X: "ON" };
+111 | 		expect(codes(input)).toContain("GATE_DEFAULT");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "GATE_DEFAULT"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:111:24)
+✗ CHP-02-C1 W1 — G1: a bare string observation is not gate provenance > G1 RED: a matching string observation is refused for a concrete default claim [0.74ms]
+118 | 		const input = baseInput();
+119 | 		(cap(input) as unknown as { gate: unknown }).gate = concreteGate(OTHER_COMMIT);
+120 | 		(input as unknown as { gateObservations?: unknown }).gateObservations = {
+121 | 			CLINEMM_FEATURE_X: { default: "ON", side: "clinemm", profile: "dogfood", pin: OTHER_COMMIT, source: CLINEMM_PATH },
+122 | 		};
+123 | 		expect(codes(input)).toContain("GATE_DEFAULT");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "GATE_DEFAULT"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:123:24)
+✗ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: a gate declaring an unrelated commit is refused even with a full observation [0.07ms]
+125 | 
+126 | 	test("G2 RED: an observation carrying only `default` is refused as incomplete provenance", () => {
+127 | 		const input = baseInput();
+128 | 		(cap(input) as unknown as { gate: unknown }).gate = concreteGate();
+129 | 		(input as unknown as { gateObservations?: unknown }).gateObservations = { CLINEMM_FEATURE_X: { default: "ON" } };
+130 | 		expect(codes(input)).toContain("GATE_DEFAULT");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "GATE_DEFAULT"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:130:24)
+✗ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation carrying only `default` is refused as incomplete provenance [0.05ms]
+134 | 		const input = baseInput();
+135 | 		(cap(input) as unknown as { gate: unknown }).gate = concreteGate();
+136 | 		(input as unknown as { gateObservations?: unknown }).gateObservations = {
+137 | 			CLINEMM_FEATURE_X: { default: "ON", side: "clinemm", profile: "dogfood", pin: COMMIT },
+138 | 		};
+139 | 		expect(codes(input)).toContain("GATE_DEFAULT");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "GATE_DEFAULT"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:139:24)
+✗ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation missing the pinned source anchor is refused [0.04ms]
+143 | 		const input = baseInput();
+144 | 		(cap(input) as unknown as { gate: unknown }).gate = concreteGate();
+145 | 		(input as unknown as { gateObservations?: unknown }).gateObservations = {
+146 | 			CLINEMM_FEATURE_X: { default: "ON", side: "clinemm", profile: "dogfood", pin: COMMIT, source: "apps/vscode/src/sdk/does-not-exist.ts" },
+147 | 		};
+148 | 		expect(codes(input)).toContain("GATE_DEFAULT");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "GATE_DEFAULT"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:148:24)
+✗ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation whose source anchor does not resolve at the pinned tree is refused [0.04ms]
+✓ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation for a different profile is not authority for this profile [0.03ms]
+✓ CHP-02-C1 W1 — G positive controls > POS-G1 GREEN: a fully bound observation with a resolvable source anchor is accepted [0.03ms]
+175 | 			CLINEMM_FEATURE_X: [
+176 | 				{ default: "OFF", side: "clinemm", profile: "production", pin: COMMIT, source: CLINEMM_PATH },
+177 | 				{ default: "ON", side: "clinemm", profile: "dogfood", pin: COMMIT, source: CLINEMM_PATH },
+178 | 			],
+179 | 		};
+180 | 		expect(validate(input).failures).toEqual([]);
+                                         ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   {
++     "code": "GATE_DEFAULT",
++     "message": "surface.cli: gate CLINEMM_FEATURE_X declared ON but observed undefined",
++   },
++ ]
+
+- Expected  - 1
++ Received  + 6
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:180:36)
+✗ CHP-02-C1 W1 — G positive controls > POS-G2 GREEN: two profiles of the same flag are disambiguated by side/profile/pin identity [0.14ms]
+✓ CHP-02-C1 W1 — G positive controls > POS-G3 GREEN: conflicting observations for the same identity fail closed [0.10ms]
+198 | 		const input = baseInput();
+199 | 		const cl = cap(input).harness.clinemm as unknown as { availability: string; evidence: string; anchors: unknown[] };
+200 | 		cl.availability = "REACHABLE_DEFAULT";
+201 | 		cl.evidence = "STATIC_PRODUCTION_PATH";
+202 | 		cl.anchors = [{ snapshot: "clinemm", path: CLINEMM_PATH, objectType: "blob", objectId: OID_B, kind: "REGISTRATION" }];
+203 | 		expect(codes(input)).toContain("EVIDENCE_ANCHOR_BINDING");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "EVIDENCE_ANCHOR_BINDING"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:203:24)
+✗ CHP-02-C1 W1 — P1: presence cannot rest on a role label alone > P1 RED: REACHABLE_DEFAULT on a lonely REGISTRATION anchor is refused [0.12ms]
+210 | 		cl.evidence = "STATIC_PRODUCTION_PATH";
+211 | 		cl.anchors = [
+212 | 			{ snapshot: "clinemm", path: CLINEMM_PATH, objectType: "blob", objectId: OID_B, kind: "REGISTRATION" },
+213 | 			{ snapshot: "clinemm", path: CLINEMM_POLICY_PATH, objectType: "blob", objectId: OID_B, kind: "CONFIG_DEFAULT" },
+214 | 		];
+215 | 		expect(codes(input)).toContain("EVIDENCE_ANCHOR_BINDING");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "EVIDENCE_ANCHOR_BINDING"
+Received: []
+
+      at <anonymous> (/private/tmp/chp02c1-red/validate.chp02c1.test.ts:215:24)
+✗ CHP-02-C1 W1 — P1: presence cannot rest on a role label alone > P1 RED: REACHABLE_GATED with registration and config-default only (no consumer path) is refused [0.11ms]
+✓ CHP-02-C1 W1 — P1: presence cannot rest on a role label alone > POS-P1 GREEN: registration plus a consumer/decision anchor on distinct source paths is accepted [0.09ms]
+
+ 4 pass
+ 8 fail
+ 12 expect() calls
+Ran 12 tests across 1 file. [10.00ms]

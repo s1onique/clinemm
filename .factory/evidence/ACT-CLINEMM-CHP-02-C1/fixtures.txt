@@ -1,0 +1,48 @@
+bun test v1.4.4 (38afee6c8)
+
+factory/scripts/harness-parity/validate.chp02c1.test.ts:
+✓ CHP-02-C1 W1 — G1: a bare string observation is not gate provenance > G1 RED: a matching string observation is refused for a concrete default claim [0.61ms]
+✓ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: a gate declaring an unrelated commit is refused even with a full observation [0.05ms]
+✓ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation carrying only `default` is refused as incomplete provenance [0.02ms]
+✓ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation missing the pinned source anchor is refused [0.02ms]
+✓ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation whose source anchor does not resolve at the pinned tree is refused [0.03ms]
+✓ CHP-02-C1 W1 — G2: a concrete default needs complete identity provenance > G2 RED: an observation for a different profile is not authority for this profile [0.05ms]
+✓ CHP-02-C1 W1 — G positive controls > POS-G1 GREEN: a fully bound observation with a resolvable source anchor is accepted [0.04ms]
+✓ CHP-02-C1 W1 — G positive controls > POS-G2 GREEN: two profiles of the same flag are disambiguated by side/profile/pin identity [0.03ms]
+✓ CHP-02-C1 W1 — G positive controls > POS-G3 GREEN: conflicting observations for the same identity fail closed [0.07ms]
+✓ CHP-02-C1 W1 — P1: presence cannot rest on a role label alone > P1 RED: REACHABLE_DEFAULT on a lonely REGISTRATION anchor is refused [0.04ms]
+✓ CHP-02-C1 W1 — P1: presence cannot rest on a role label alone > P1 RED: REACHABLE_GATED with registration and config-default only (no consumer path) is refused [0.05ms]
+✓ CHP-02-C1 W1 — P1: presence cannot rest on a role label alone > POS-P1 GREEN: registration plus a consumer/decision anchor on distinct source paths is accepted [0.19ms]
+
+factory/scripts/harness-parity/validate.test.ts:
+✓ CHP-01 validator fixtures > GREEN: the baseline fixture validates [0.11ms]
+✓ CHP-01 validator fixtures > RED: invalid/missing anchor is refused [0.06ms]
+✓ CHP-01 validator fixtures > RED: anchor with a stale blob id is refused [0.04ms]
+✓ CHP-01 validator fixtures > RED: duplicate capability id is refused [0.07ms]
+✓ CHP-01 validator fixtures > RED: feature-flag default flip is refused [0.03ms]
+✓ CHP-01 validator fixtures > RED: deleted feature (path gone at the pin) is refused [0.02ms]
+✓ CHP-01 validator fixtures > RED: renamed source path is refused [0.02ms]
+✓ CHP-01 validator fixtures > RED: new unclassified file is PENDING and breaks an EXAMINED_COMPLETE claim [0.52ms]
+✓ CHP-01 validator fixtures > RED: a documentation-only anchor cannot assert availability [0.08ms]
+✓ CHP-01 validator fixtures > RED: UNKNOWN reported as ABSENT is refused; UNKNOWN itself is accepted [0.05ms]
+✓ CHP-01 validator fixtures > RED: a stronger comparison without a contract is refused [0.03ms]
+✓ CHP-01 validator fixtures > RED: alias that is also a canonical id is refused [0.06ms]
+
+factory/scripts/harness-parity/validate.chp02.test.ts:
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > GREEN: the baseline unresolved fixture validates [0.07ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > PV1 RED: CLINEMM_ONLY with UNKNOWN sides, structural labels and no negative-search scope is refused [0.06ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > PV2 RED: OpenCode side anchor pointing at the ClineMM snapshot is refused [0.02ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > PV2 RED: ClineMM side anchor pointing at the OpenCode snapshot is refused [0.01ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > PV3 RED: a declared gate default with no source-bound observation is refused [0.02ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > PV4 RED: catalogue omitting a required repository identity fails closed [0.02ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > POS1 GREEN: a legitimate two-sided EQUIVALENT comparison is accepted [0.04ms]
+✓ CHP-02 promotion-validator fixtures (PV1–PV4 + positives) > POS2 GREEN: known presence one side + bounded negative search other is accepted [0.03ms]
+✓ CHP-02 promotion-validator — gate provenance + JSON path > POS3 GREEN: a declared gate with a matching side/profile/pin-bound observation is accepted [0.03ms]
+✓ CHP-02 promotion-validator — gate provenance + JSON path > POS4 GREEN: an honest unresolved candidate with an unmapped side is accepted [0.02ms]
+✓ CHP-02 promotion-validator — gate provenance + JSON path > JSON path: loadRepositoryDocuments surfaces a missing repository identity [1.51ms]
+✓ CHP-02 promotion-validator — gate provenance + JSON path > JSON path: loadRepositoryDocuments surfaces an unobserved declared gate [7.57ms]
+
+ 36 pass
+ 0 fail
+ 47 expect() calls
+Ran 36 tests across 3 files. [65.00ms]

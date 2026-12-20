@@ -89,8 +89,8 @@ function baseInput(): ValidationInput {
 				opencode: { commit: COMMIT, tree: TREE, accounting: "REQUIRED_COMPLETE" },
 			},
 			snapshots: [
-				{ key: "opencode", commit: COMMIT, tree: TREE, leafCount: 1, byClassification: { EXAMINED_CANDIDATE_BEARING: 1 }, pendingCount: 0, coverageStatus: "EXAMINED_COMPLETE" },
-				{ key: "clinemm", commit: COMMIT, tree: TREE, leafCount: 1, byClassification: { EXAMINED_CANDIDATE_BEARING: 1 }, pendingCount: 0, coverageStatus: "EXAMINED_COMPLETE" },
+				{ key: "opencode", commit: COMMIT, tree: TREE, leafCount: 2, byClassification: { EXAMINED_CANDIDATE_BEARING: 2 }, pendingCount: 0, coverageStatus: "EXAMINED_COMPLETE" },
+				{ key: "clinemm", commit: COMMIT, tree: TREE, leafCount: 2, byClassification: { EXAMINED_CANDIDATE_BEARING: 2 }, pendingCount: 0, coverageStatus: "EXAMINED_COMPLETE" },
 			],
 		},
 		catalogue: {
@@ -105,9 +105,11 @@ function baseInput(): ValidationInput {
 		leaves: {
 			opencode: [
 				{ path: "packages/cli/src/index.ts", mode: "100644", objectType: "blob", objectId: OID_A, sizeBytes: 10, classification: "EXAMINED_CANDIDATE_BEARING", ruleId: "opencode.product-root" },
+				{ path: "packages/cli/src/consumer.ts", mode: "100644", objectType: "blob", objectId: OID_A, sizeBytes: 10, classification: "EXAMINED_CANDIDATE_BEARING", ruleId: "opencode.product-root" },
 			],
 			clinemm: [
 				{ path: "apps/cli/src/index.ts", mode: "100644", objectType: "blob", objectId: OID_B, sizeBytes: 10, classification: "EXAMINED_CANDIDATE_BEARING", ruleId: "clinemm.product-root" },
+				{ path: "apps/cli/src/consumer.ts", mode: "100644", objectType: "blob", objectId: OID_B, sizeBytes: 10, classification: "EXAMINED_CANDIDATE_BEARING", ruleId: "clinemm.product-root" },
 			],
 		},
 	};
@@ -173,11 +175,13 @@ describe("CHP-02 promotion-validator fixtures (PV1–PV4 + positives)", () => {
 		(record.harness.opencode as unknown as { evidence: string }).evidence = "STATIC_PRODUCTION_PATH";
 		(record.harness.opencode as unknown as { anchors: unknown[] }).anchors = [
 			{ snapshot: "opencode", path: "packages/cli/src/index.ts", objectType: "blob", objectId: OID_A, kind: "REGISTRATION" },
+			{ snapshot: "opencode", path: "packages/cli/src/consumer.ts", objectType: "blob", objectId: OID_A, kind: "CONSUMER" },
 		];
 		(record.harness.clinemm as unknown as { availability: string }).availability = "REACHABLE_DEFAULT";
 		(record.harness.clinemm as unknown as { evidence: string }).evidence = "STATIC_PRODUCTION_PATH";
 		(record.harness.clinemm as unknown as { anchors: unknown[] }).anchors = [
 			{ snapshot: "clinemm", path: "apps/cli/src/index.ts", objectType: "blob", objectId: OID_B, kind: "REGISTRATION" },
+			{ snapshot: "clinemm", path: "apps/cli/src/consumer.ts", objectType: "blob", objectId: OID_B, kind: "CONSUMER" },
 		];
 		const result = validate(input);
 		expect(result.failures).toEqual([]);
@@ -193,6 +197,7 @@ describe("CHP-02 promotion-validator fixtures (PV1–PV4 + positives)", () => {
 		(record.harness.clinemm as unknown as { evidence: string }).evidence = "STATIC_PRODUCTION_PATH";
 		(record.harness.clinemm as unknown as { anchors: unknown[] }).anchors = [
 			{ snapshot: "clinemm", path: "apps/cli/src/index.ts", objectType: "blob", objectId: OID_B, kind: "REGISTRATION" },
+			{ snapshot: "clinemm", path: "apps/cli/src/consumer.ts", objectType: "blob", objectId: OID_B, kind: "CONSUMER" },
 		];
 		(record.harness.opencode as unknown as { availability: string }).availability = "ABSENT_WITHIN_DECLARED_SCOPE";
 		(record.harness.opencode as unknown as { evidence: string }).evidence = "STATIC_PRODUCTION_PATH";
@@ -218,7 +223,7 @@ describe("CHP-02 promotion-validator — gate provenance + JSON path", () => {
 			pin: COMMIT,
 		};
 		(input as unknown as { gateObservations?: unknown }).gateObservations = {
-			CLINEMM_FEATURE_X: { default: "ON", side: "clinemm", profile: "dogfood", pin: COMMIT },
+			CLINEMM_FEATURE_X: { default: "ON", side: "clinemm", profile: "dogfood", pin: COMMIT, source: "apps/cli/src/index.ts" },
 		};
 		const result = validate(input);
 		expect(result.failures).toEqual([]);

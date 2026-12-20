@@ -12,19 +12,28 @@ speed/cost claim (assigned to CHP-03).
 
 - none
 
-## ClineMM stronger/only (bounded, evidenced) (0)
+## ClineMM stronger/only (bounded, evidenced) (4)
 
-- none
+- `cm.completion.elm` (CLINEMM_ONLY, KEEP)
+- `cm.verification.formal` (CLINEMM_ONLY, KEEP)
+- `cm.qualification.cq` (CLINEMM_ONLY, KEEP)
+- `cm.verification.baseline` (CLINEMM_ONLY, KEEP)
 
 ## OpenCode stronger/only (bounded, evidenced) (0)
 
 - none
 
-## Partial / different semantics (1)
+## Partial / different semantics (7)
 
+- `context.compaction.objective` (PARTIAL_OVERLAP, KEEP)
 - `policy.permissions` (PARTIAL_OVERLAP, KEEP)
+- `cm.verification.twl` (PARTIAL_OVERLAP, KEEP)
+- `cm.approval.revision` (PARTIAL_OVERLAP, KEEP)
+- `cm.admission.durable` (PARTIAL_OVERLAP, KEEP)
+- `cm.continuation.cardinality` (PARTIAL_OVERLAP, KEEP)
+- `cm.resource.admission` (PARTIAL_OVERLAP, KEEP)
 
-## Unresolved / not comparable (93)
+## Unresolved / not comparable (84)
 
 - `surface.cli` (UNQUALIFIED, UNREVIEWED)
 - `surface.tui` (UNQUALIFIED, UNREVIEWED)
@@ -60,7 +69,6 @@ speed/cost claim (assigned to CHP-03).
 - `context.references` (UNQUALIFIED, UNREVIEWED)
 - `context.compaction` (UNQUALIFIED, UNREVIEWED)
 - `context.compaction.background` (UNQUALIFIED, UNREVIEWED)
-- `context.compaction.objective` (UNQUALIFIED, UNREVIEWED)
 - `context.media` (UNQUALIFIED, UNREVIEWED)
 - `context.search` (UNQUALIFIED, UNREVIEWED)
 - `tool.read` (UNQUALIFIED, UNREVIEWED)
@@ -103,22 +111,14 @@ speed/cost claim (assigned to CHP-03).
 - `ux.inbox` (UNQUALIFIED, UNREVIEWED)
 - `ux.workspace.picker` (UNQUALIFIED, UNREVIEWED)
 - `ux.updates` (UNQUALIFIED, UNREVIEWED)
-- `cm.completion.elm` (UNQUALIFIED, UNREVIEWED)
-- `cm.verification.twl` (UNQUALIFIED, UNREVIEWED)
-- `cm.verification.formal` (UNQUALIFIED, UNREVIEWED)
-- `cm.approval.revision` (UNQUALIFIED, UNREVIEWED)
-- `cm.admission.durable` (UNQUALIFIED, UNREVIEWED)
 - `cm.background.elm` (UNQUALIFIED, UNREVIEWED)
-- `cm.continuation.cardinality` (UNQUALIFIED, UNREVIEWED)
 - `cm.sandbox` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.provider` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.incident` (UNQUALIFIED, UNREVIEWED)
-- `cm.qualification.cq` (UNQUALIFIED, UNREVIEWED)
-- `cm.sdk.freshness` (UNQUALIFIED, UNREVIEWED)
+- `cm.sdk.freshness` (UNQUALIFIED, DEFER)
 - `cm.policy.shadow` (UNQUALIFIED, UNREVIEWED)
 - `cm.semantic.navigation` (UNQUALIFIED, UNREVIEWED)
 - `cm.instructions.provenance` (UNQUALIFIED, UNREVIEWED)
-- `cm.resource.admission` (UNQUALIFIED, UNREVIEWED)
 
 ## Intent: adoption candidates (ADOPT/ADAPT) (0)
 
@@ -128,7 +128,7 @@ speed/cost claim (assigned to CHP-03).
 
 - none
 
-## Intent: unreviewed (93)
+## Intent: unreviewed (83)
 
 - `surface.cli` (UNQUALIFIED, UNREVIEWED)
 - `surface.tui` (UNQUALIFIED, UNREVIEWED)
@@ -164,7 +164,6 @@ speed/cost claim (assigned to CHP-03).
 - `context.references` (UNQUALIFIED, UNREVIEWED)
 - `context.compaction` (UNQUALIFIED, UNREVIEWED)
 - `context.compaction.background` (UNQUALIFIED, UNREVIEWED)
-- `context.compaction.objective` (UNQUALIFIED, UNREVIEWED)
 - `context.media` (UNQUALIFIED, UNREVIEWED)
 - `context.search` (UNQUALIFIED, UNREVIEWED)
 - `tool.read` (UNQUALIFIED, UNREVIEWED)
@@ -207,25 +206,16 @@ speed/cost claim (assigned to CHP-03).
 - `ux.inbox` (UNQUALIFIED, UNREVIEWED)
 - `ux.workspace.picker` (UNQUALIFIED, UNREVIEWED)
 - `ux.updates` (UNQUALIFIED, UNREVIEWED)
-- `cm.completion.elm` (UNQUALIFIED, UNREVIEWED)
-- `cm.verification.twl` (UNQUALIFIED, UNREVIEWED)
-- `cm.verification.formal` (UNQUALIFIED, UNREVIEWED)
-- `cm.approval.revision` (UNQUALIFIED, UNREVIEWED)
-- `cm.admission.durable` (UNQUALIFIED, UNREVIEWED)
 - `cm.background.elm` (UNQUALIFIED, UNREVIEWED)
-- `cm.continuation.cardinality` (UNQUALIFIED, UNREVIEWED)
 - `cm.sandbox` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.provider` (UNQUALIFIED, UNREVIEWED)
 - `cm.capture.incident` (UNQUALIFIED, UNREVIEWED)
-- `cm.qualification.cq` (UNQUALIFIED, UNREVIEWED)
-- `cm.sdk.freshness` (UNQUALIFIED, UNREVIEWED)
 - `cm.policy.shadow` (UNQUALIFIED, UNREVIEWED)
 - `cm.semantic.navigation` (UNQUALIFIED, UNREVIEWED)
 - `cm.instructions.provenance` (UNQUALIFIED, UNREVIEWED)
-- `cm.resource.admission` (UNQUALIFIED, UNREVIEWED)
 
 ## Coverage note
 
-94 tracked candidate records. Semantic qualification is partial:
+95 tracked candidate records. Semantic qualification is partial:
 a record marked UNQUALIFIED is a documented evidence gap, not an absence claim.
 OpenCode dev source is tracked separately and is not a stable-comparison authority.

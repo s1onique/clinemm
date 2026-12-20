@@ -1,0 +1,5 @@
+render1 == render2 (byte-identical): yes
+811efb10d24da658c8346f4299dd2bb3923c522acdbfd8031561c92526b7519b  docs/upstream-parity/chp-capability-matrix.md
+80e8cc97886ec6f4ac72e22e57c01accea5c23b11a754c4b6256de49a86132aa  docs/upstream-parity/chp-capability-matrix.csv
+2ce3836308805c5e0f2827610dc8811453341f360e2b18ae6fece62d9b059ffc  docs/upstream-parity/chp-decision-summary.md
+1a7b60c8b7cd35210749dd4953fb41979deb606e73c2d2d6d8469b522af6827b  docs/upstream-parity/chp-claim-cards.md

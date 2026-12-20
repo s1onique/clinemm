@@ -30,8 +30,8 @@
 			"ref": "v2.6.6"
 		},
 		"clinemm": {
-			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
-			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
 			"ref": "main"
 		}
 	},
@@ -1947,56 +1947,107 @@
 			"domain": "Context",
 			"label": "Objective/next-move preservation in compaction",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the host that compacts a working context",
+				"precondition": "a session transcript exceeds the working-context budget and must be compacted",
+				"action": "the host replaces working context with a compacted sidecar while preserving the canonical transcript and required facts",
+				"observableResult": "downstream turns read compacted working context, saved messages remain intact, and the facts the policy requires to survive are still available to the consumer",
+				"failureAuthority": "the host compaction owner; a rolling summary is not proof of preservation or of consumer availability",
+				"commonDimensions": [
+					"compaction produces a derived working context rather than rewriting the canonical transcript",
+					"a background/automatic path exists alongside the manual path",
+					"the consumer of the working context is a separate seam from the summariser"
+				],
+				"differingDimensions": [
+					"ClineMM: the VS Code SdkCompactionCoordinator persists the compacted sidecar without replacing the canonical transcript; hep-compaction-shadow observes the compaction policy; a Dafny model of compaction fact conservation exists as FORMAL_MODEL only, with no runtime-evidence claim here",
+					"OpenCode: SessionCompaction/SessionContext layer nodes and a background compaction module implement automatic and manual compaction with its own context assembly"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/compaction.mdx",
-							"objectType": "blob",
-							"objectId": "afaf458f67ffcdfe0965f6caea70770dabfb025b",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/session/compaction.ts",
 							"objectType": "blob",
 							"objectId": "d9f068fc122bae1575e3666ec7324ea4d73632cc",
-							"kind": "STRUCTURAL"
+							"kind": "ACTIVATION",
+							"lineRange": [
+								1140,
+								1150
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/compaction-background.ts",
+							"objectType": "blob",
+							"objectId": "511d58d91809061d15504d519defa547c250cda4",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/context.ts",
+							"objectType": "blob",
+							"objectId": "97e16f9081556f4746991329f7fd296315884a0a",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								349,
+								355
+							]
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/agents/src/agent-runtime.ts",
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-compaction-coordinator.ts",
 							"objectType": "blob",
-							"objectId": "634872152c588a79d0102ec1bce587827b069327",
-							"kind": "STRUCTURAL"
+							"objectId": "ea2c7bcf1b60bd2e5afb8941857f48173f5a2c67",
+							"kind": "ACTIVATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-compaction.ts",
+							"objectType": "blob",
+							"objectId": "816d96449b338c00535dcace4c5f417efab28862",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/hep-compaction-shadow.ts",
+							"objectType": "blob",
+							"objectId": "76424291510c30315cde079d824a38118634aeae",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
+							"objectType": "blob",
+							"objectId": "b647e1d5a60ba0f183f3b7e2904676e5132cb5e1",
+							"kind": "FORMAL_MODEL"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a required fact must remain available to a downstream consumer after compaction; distinguish policy observation from enforced preservation.",
 				"origin": "opencode-first"
 			}
 		},
@@ -2299,17 +2350,17 @@
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/tools.mdx",
+							"path": "packages/core/src/tool/plugin/edit.ts",
 							"objectType": "blob",
-							"objectId": "ac7ff8be09be6a9d102731384c52f95051bd3fd2",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "390acaeef506e9bdb76ae36665ee25aac3a5387c",
+							"kind": "CONSUMER"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/file-mutation.ts",
+							"path": "packages/core/src/tool/plugin/patch.ts",
 							"objectType": "blob",
-							"objectId": "ea920cb964140f4725e81aa12afd6984de352053",
-							"kind": "STRUCTURAL"
+							"objectId": "963b691b2d50a015cb358878678695e7d2e6117e",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
@@ -2319,11 +2370,18 @@
 					"evidence": "STRUCTURAL",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/runtime/tools",
-							"objectType": "tree",
-							"objectId": "5e2a09ba3e3c694fd0d3b7054e776b981f4fd9f4",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
+							"objectType": "blob",
+							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+							"objectType": "blob",
+							"objectId": "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
@@ -2334,10 +2392,10 @@
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_UNRESOLVED_REOPEN_REVISION_SAFE_EDITING",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "Reopen: establish the preimage/revision guard that each editor mutation path enforces before writing, on both sides, before any comparison is asserted. Located owners only: OpenCode tool/plugin/edit.ts and tool/plugin/patch.ts (a grep for stale/version/revision/preimage found no staleness guard in edit.ts, which is NOT evidence of absence), ClineMM editor-path-authority.ts and editor-auto-approval-policy.ts (these anchor edit-path authority, not the mutation preimage). Absent/stale/concurrent change semantics and patch/fuzzy-match semantics remain unestablished on both sides.",
 				"origin": "opencode-first"
 			}
 		},
@@ -3499,13 +3557,14 @@
 				"observableResult": "the governed tool call proceeds, prompts the operator for approval, or is refused",
 				"failureAuthority": "the host permission policy: deny is authoritative; ask requires an operator reply or an unattended ruleset; model hints never downgrade host authority",
 				"commonDimensions": [
-					"host-owned permission decision gates a tool invocation before it executes",
-					"allow/ask/deny outcome classes with deny authoritative",
-					"rules are evaluated server-side by the harness, not by the model"
+					"a host-owned permission decision gates a governed tool invocation before its effect",
+					"allow / ask / deny outcome classes, with deny authoritative",
+					"rules are evaluated by the harness, not by the model",
+					"the gate sits on the wired default path at the pinned trees (OpenCode: tool leaves call permission.assert and Permission.node is in the instance layer graph; ClineMM: SdkController.startNewSession builds toolPolicies from AutoApprovalSettings when no host override is supplied)"
 				],
 				"differingDimensions": [
-					"OpenCode: declarative composable Ruleset of {action, resource, effect} with wildcard matching, a managed-policy overlay and a separate Unattended ruleset for work nobody is present to answer",
-					"ClineMM: an adapter (AutoApprovalSettings -> CommandHostAuthorization) forcing governed tools to requestToolApproval and routing command tools through the host evaluateCommandPolicy; the model requires_approval hint is advisory and may only escalate"
+					"OpenCode: a declarative composable Policy (rules / override / fallback) over Ruleset{action,resource,effect} with Wildcard matching; evaluate() falls back to effect ask when no rule matches and evaluateAll combines resources under the deny>ask>allow lattice; an Unattended ruleset settles asks nobody is present to answer; a ManagedPolicy overlay and a V1-config permission migration path feed the effective ruleset (packages/core/src/config/normalize.ts)",
+					"ClineMM (VS Code extension host): an adapter maps AutoApprovalSettings onto SDK toolPolicies, forcing requestToolApproval for governed tools and routing command tools through the canonical host evaluateCommandPolicy (per-command resolution plus lattice aggregation; the model requires_approval hint is advisory escalation only); edit auto-approval goes through classifyEditTarget / evaluateEditAutoApprovalForRequest (editor-path-authority.ts)"
 				]
 			},
 			"surfaces": [],
@@ -3518,24 +3577,58 @@
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/v1/config/permission.ts",
+							"path": "packages/core/src/permission/policy.ts",
 							"objectType": "blob",
-							"objectId": "fe761a54b0401b4eba77db0ed8fec4dfae17269c",
-							"kind": "CONFIG_DEFAULT"
+							"objectId": "5f837d2bcf22815061cb85b21c4f5d24f7b9e1f4",
+							"kind": "POLICY_DECISION",
+							"lineRange": [
+								133,
+								151
+							]
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/permission.ts",
 							"objectType": "blob",
 							"objectId": "97925518efec398397d221ca31d3616d1620fdc5",
-							"kind": "POLICY_DECISION"
+							"kind": "CONSUMER",
+							"lineRange": [
+								349,
+								400
+							]
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/permission/policy.ts",
+							"path": "packages/core/src/tool/plugin/read.ts",
 							"objectType": "blob",
-							"objectId": "5f837d2bcf22815061cb85b21c4f5d24f7b9e1f4",
-							"kind": "POLICY_DECISION"
+							"objectId": "9c8d8e8c75464812b10ae5917e8fb657823112b2",
+							"kind": "CONSUMER",
+							"lineRange": [
+								79,
+								90
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/config/normalize.ts",
+							"objectType": "blob",
+							"objectId": "59391d856374c619d01938d35ecfa7c5edd1a48e",
+							"kind": "CONFIG_DEFAULT",
+							"lineRange": [
+								196,
+								205
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/instance.ts",
+							"objectType": "blob",
+							"objectId": "2dfe424b6039d86b5958fc48a806f388dc8b764d",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								109,
+								109
+							]
 						}
 					],
 					"negativeSearchScope": null
@@ -3545,18 +3638,59 @@
 					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
 							"objectType": "blob",
 							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
-							"kind": "REGISTRATION"
+							"kind": "REGISTRATION",
+							"lineRange": [
+								56,
+								83
+							]
 						},
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts",
+							"objectType": "blob",
+							"objectId": "28e33be0bfa7eac391f93a030b3c62480929fc0c",
+							"kind": "CONSUMER",
+							"lineRange": [
+								598,
+								601
+							]
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/editor-path-authority.ts",
 							"objectType": "blob",
 							"objectId": "c4655719aa27427850a194b3122c7789100cf1c0",
-							"kind": "POLICY_DECISION"
+							"kind": "POLICY_DECISION",
+							"lineRange": [
+								104,
+								120
+							]
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/runtime/command-policy/command-policy.ts",
+							"objectType": "blob",
+							"objectId": "082a249a41e600b1838ae5f2ecb38032e733e53f",
+							"kind": "POLICY_DECISION",
+							"lineRange": [
+								80,
+								120
+							]
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/shared/AutoApprovalSettings.ts",
+							"objectType": "blob",
+							"objectId": "9a8a2b7517ac04ad8316b1e5d178467162819f48",
+							"kind": "CONFIG_DEFAULT",
+							"lineRange": [
+								28,
+								44
+							]
 						}
 					],
 					"negativeSearchScope": null
@@ -3568,10 +3702,10 @@
 			"predecessor": null,
 			"successor": null,
 			"reviewedAt": "2026-12-20",
-			"disposition": "CHP02_REVIEWED_PARTIAL_OVERLAP",
+			"disposition": "CHP02C1_REVIEWED_PARTIAL_OVERLAP_STATIC_SOURCE_VSCODE_HOST_PATH",
 			"seed_provenance": {
 				"origin": "opencode-first",
-				"next_action": "CHP-03: executable witness for rule-evaluation parity/divergence (unattended ruleset, managed-policy overlay, requires_approval escalation)."
+				"next_action": "CHP-03 witness: rule-evaluation parity/divergence (OpenCode ask-by-default + Unattended ruleset vs ClineMM requestToolApproval adapter; requires_approval escalation). No live or executed-test claim yet."
 			}
 		},
 		{
@@ -4392,41 +4526,79 @@
 			"domain": "Verification",
 			"label": "Mandatory Elm completion decision on selected VS Code path",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the VS Code extension host on the selected completion path",
+				"precondition": "a task reaches a candidate completion with terminal observations and pending work",
+				"action": "a pure Elm completion-authority kernel computes the hold reasons for the task",
+				"observableResult": "completion is authorized only when computeHoldReasons is empty; otherwise a HoldCompletion effect is raised and TaskCompletionCommitted is rejected with TaskCompletionCommittedWhileHeld",
+				"failureAuthority": "the host completion authority kernel: an active run, an unconsumed owned terminal observation or an unfinished background job holds completion; no model statement authorizes completion on its own",
+				"differingDimensions": [
+					"ClineMM: an executable Elm kernel separates completion authority (before commit) from presentation authority (after commit), carries an explicit Violation/HoldReason vocabulary and unconsumedOwnedTerminalCount accounting; OpenCode: no completion-qualification gate exists in the declared perimeter - a turn ends when the model and its tools end"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
-				},
-				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/interaction-settlement.ts",
+							"objectType": "blob",
+							"objectId": "be3748bcea2df5093d1acd2a2c420e69e14156af",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "packages/core/src/session (63 modules: inbox, execution, run-coordinator, background, subagent-completion, interaction-settlement, compaction), packages/core/src/tool and packages/core/src/database at v2.6.6 searched for a task-completion qualification gate keyed to executable evidence or to a model attestation (aliases: completion authority, verified execution, evidence gate, attestation, qualification). No such gate exists in the perimeter; the only settlement mechanism is InteractionSettlement, which cancels pending forms and rejects pending permission requests when a session is deleted or moves - it settles interactions, not task completion. Source-qualified absence, not an absence from missing names or docs."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/completion-authority/src/Authority.elm",
+							"objectType": "blob",
+							"objectId": "9f5d5229c265985470d72b7df2427e8989880802",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/completion-authority/src/Domain.elm",
+							"objectType": "blob",
+							"objectId": "b907a49a721b2637e996ac8e826bd4b9d7354048",
+							"kind": "STRUCTURAL"
+						},
+						{
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime.ts",
 							"objectType": "blob",
 							"objectId": "edc0f06c2acee3a3b2aee82aa8f8537cf1ec880b",
-							"kind": "STRUCTURAL"
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "7baaa2ff0965e7a66779b7ba81e581ce1933bd4e",
+							"kind": "ACTIVATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: a task with an unconsumed terminal observation or a running background job must be held; compare with OpenCode turn end.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4435,41 +4607,121 @@
 			"domain": "Verification",
 			"label": "Task work-ledger with host-owned qualification",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the host and the agent, with the host owning obligation qualification",
+				"precondition": "outstanding work items exist that constrain admission or completion",
+				"action": "the ledger records, transitions and qualifies work obligations",
+				"observableResult": "obligations that are open constrain tool admission, model composition or completion; settled obligations no longer do",
+				"failureAuthority": "the host ledger; a todo list or a queue row is not a completion-affecting obligation",
+				"commonDimensions": [
+					"outstanding work is persisted with an identity and a lifecycle rather than held only in model context",
+					"restart/recovery reads the persisted records back",
+					"consumers consult the persisted state before admitting further work"
+				],
+				"differingDimensions": [
+					"ClineMM: an Elm task-work-ledger (Transition/Codec) plus host modules (activation-policy, before-tool-admission, before-model-composition, committed-subject-qualification) treat obligations as completion-affecting and qualification-bearing",
+					"OpenCode: SessionInbox (durable drizzle-backed inbox queue) and Job/recovery outstanding items persist pending inputs and background jobs for delivery and restart, not host-qualified completion obligations"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/inbox.ts",
+							"objectType": "blob",
+							"objectId": "aac3277953885cbab94fb8144d6452252dcfbb2f",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								332,
+								332
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job.ts",
+							"objectType": "blob",
+							"objectId": "a53f89edfb60bce121dcea71d20af61869f7cae6",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								1112,
+								1112
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job/recovery.ts",
+							"objectType": "blob",
+							"objectId": "973d75bb024677480f9141f9c74daf304d0849f7",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/background.ts",
+							"objectType": "blob",
+							"objectId": "06aeaba6e16344e3ba8c587a8414e969cb17ef3c",
+							"kind": "CONSUMER"
+						}
+					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode/src/sdk/task-work-ledger",
-							"objectType": "tree",
-							"objectId": "7e34cd157efe944c4800481bf3b21bc3a109d2f3",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+							"objectType": "blob",
+							"objectId": "6d5e79fbc0838c557170ab5075cc6483a8e49426",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+							"objectType": "blob",
+							"objectId": "f369357dd1bb1126004c4fe8b49b1f61a46f6f29",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
+							"objectType": "blob",
+							"objectId": "d08a3a63057ae461b70e9a440ae1899d5f923021",
+							"kind": "ACTIVATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts",
+							"objectType": "blob",
+							"objectId": "af8ed036cfafcd5c75d2fb08821890ed4edd0e57",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts",
+							"objectType": "blob",
+							"objectId": "a33778c9a7e9b5302d327b2fdc85ceeb53107c90",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: an open obligation must block admission/composition; restart read-back conservation.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4478,41 +4730,80 @@
 			"domain": "Verification",
 			"label": "Dafny models and executable correspondence/adversarial packaging gate",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the ClineMM verification gate on a selected production route",
+				"precondition": "a selected production route claims an executable guarantee that is modelled in Dafny",
+				"action": "the gate checks the model, its correspondence to production code and the declared adversarial packaging",
+				"observableResult": "a route is qualified only when the model, the correspondence binding and the mutant/coverage obligations are satisfied; otherwise the gate withholds qualification",
+				"failureAuthority": "the verification gate; a Dafny file or a proof of abstract state alone never establishes runtime enforcement",
+				"differingDimensions": [
+					"ClineMM: Dafny models (for example tools/formal-verification/verification/aa01.auto-approval-authority.dfy) plus an executable correspondence/mutant packaging gate (aa01c3c4.correspondence.ts, gate/vtk-qualify.ts, gate/kernels.ts) bind a model to a selected production route",
+					"OpenCode: no formal model and no correspondence gate were found in the declared perimeter"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
-				},
-				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "tools/formal-verification",
-							"objectType": "tree",
-							"objectId": "ecbe73087cbee7d308212614fc54856a0760f7e1",
-							"kind": "STRUCTURAL"
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/test/fixtures/recordings/meta-video/generates-a-video.json",
+							"objectType": "blob",
+							"objectId": "6e7baa61d1f8c8bdc6c8c749acbed054bfaaaec1",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "packages/, packages/cli-rs and packages/tui-rs at v2.6.6 searched for Dafny models, .dfy artifacts or any executable formal-verification gate (aliases: dafny, formal model, proof, correspondence, mutant). The single hit is a recorded provider-response fixture, not a formal model. Scoped absence within that perimeter only."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/gate/vtk-qualify.ts",
+							"objectType": "blob",
+							"objectId": "8972a657af7d9803f05609de1032cc15f1b529ba",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/gate/kernels.ts",
+							"objectType": "blob",
+							"objectId": "d63d92957af258aa739148efcdeaa759caec25d9",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
+							"objectType": "blob",
+							"objectId": "4c2561382c907965db4025454133c8b325ba52a6",
+							"kind": "FORMAL_MODEL"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/verification/aa01c3c4.correspondence.ts",
+							"objectType": "blob",
+							"objectId": "005a44e393c95c11c1ddd63788f567584e6b142d",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE_FORMAL_MODEL",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: run the gate against an unsatisfied correspondence obligation; evidence class stays FORMAL_MODEL/STATIC_PRODUCTION_PATH until executed.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4521,41 +4812,111 @@
 			"domain": "Authority",
 			"label": "Revision-bound tool approval identity",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the host that publishes an actionable approval for one tool invocation",
+				"precondition": "a governed tool invocation requires operator approval",
+				"action": "the host binds the approval to the exact invocation occurrence and validates the response against the live pending owner before settlement",
+				"observableResult": "only a response bound to the still-live occurrence settles it; decline, stop and stale identities leave the invocation refused or unresolved",
+				"failureAuthority": "the host approval authority; a model hint or a replayed identity never settles an approval",
+				"commonDimensions": [
+					"an approval is bound to a specific tool-invocation identity, not to the tool name",
+					"the host validates the response against live pending state before any settlement",
+					"decline and stop semantics are host-owned and distinct from approval"
+				],
+				"differingDimensions": [
+					"ClineMM: an opaque occurrence-bound identity composed of sessionId, epoch, messageTs and toolCallId is minted by the host and validated before ANY settlement; messageTs comes from a monotonic minter so a settled occurrence can never be re-issued the same identity, and the pending record is cleared on settlement/teardown so a stale identity is inert",
+					"OpenCode: a permission request is identified by sessionID/agent plus a tool source {messageID, id}; replies carry allow/ask/deny/reject and a location close cancels outstanding requests"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/permission.ts",
+							"objectType": "blob",
+							"objectId": "97925518efec398397d221ca31d3616d1620fdc5",
+							"kind": "POLICY_DECISION",
+							"lineRange": [
+								349,
+								400
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/tool/plugin/read.ts",
+							"objectType": "blob",
+							"objectId": "9c8d8e8c75464812b10ae5917e8fb657823112b2",
+							"kind": "CONSUMER",
+							"lineRange": [
+								79,
+								90
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/instance.ts",
+							"objectType": "blob",
+							"objectId": "2dfe424b6039d86b5958fc48a806f388dc8b764d",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								109,
+								109
+							]
+						}
+					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/approval-request-identity.ts",
 							"objectType": "blob",
 							"objectId": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/tool-approval-denial.ts",
+							"objectType": "blob",
+							"objectId": "6ce950ae601817a5a02e7c5798f97249e51bd220",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/session-auto-approval.ts",
+							"objectType": "blob",
+							"objectId": "2251c3ca4c4a2bb563cc4edab509b738a8a76f1f",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+							"objectType": "blob",
+							"objectId": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: replay an approval response after settlement; decline and stop during a pending approval.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4564,41 +4925,107 @@
 			"domain": "Lifecycle",
 			"label": "Durable job lifecycle persistence boundary",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the host that admits background work and owns its lifecycle records",
+				"precondition": "background work is admitted and may outlive the observation that started it",
+				"action": "admission and terminal outcome are persisted and read back so a restart reconciles outstanding work",
+				"observableResult": "the host can tell which work was admitted, which reached a terminal state and which terminal results remain unconsumed after restart",
+				"failureAuthority": "the host; durable admission is not an exactly-once effect guarantee, and an indeterminate transport outcome stays uncertain",
+				"commonDimensions": [
+					"admitted work is persisted with an identity and a lifecycle, and read back on restart",
+					"terminal outcome and its consumption obligation are tracked separately from the running state",
+					"external effect uncertainty is not collapsed into success"
+				],
+				"differingDimensions": [
+					"ClineMM: a host-owned durable job lifecycle store reconciles job lifecycle accounting with the observation obligation (the defect repaired was a FIFO reclaim that could destroy a terminal job whose observation obligation was still open) and folds consumed terminals out of the running count",
+					"OpenCode: a durable drizzle-backed session inbox (with migrations including inbox_wake_on_restart) and job recovery outstanding items persist pending inputs and background jobs for delivery and restart"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/inbox.ts",
+							"objectType": "blob",
+							"objectId": "aac3277953885cbab94fb8144d6452252dcfbb2f",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								332,
+								332
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job/recovery.ts",
+							"objectType": "blob",
+							"objectId": "973d75bb024677480f9141f9c74daf304d0849f7",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/job.ts",
+							"objectType": "blob",
+							"objectId": "a53f89edfb60bce121dcea71d20af61869f7cae6",
+							"kind": "STATE_PERSISTENCE",
+							"lineRange": [
+								1112,
+								1112
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/background.ts",
+							"objectType": "blob",
+							"objectId": "06aeaba6e16344e3ba8c587a8414e969cb17ef3c",
+							"kind": "CONSUMER"
+						}
+					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
 							"objectType": "blob",
 							"objectId": "9643b75dc12f567658211962d955c21d1604e5e4",
-							"kind": "STRUCTURAL"
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/background-notify-authority/src/Policy.elm",
+							"objectType": "blob",
+							"objectId": "c0f50d0a1deb5e1396581f57a570b9709a7db9a7",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "7baaa2ff0965e7a66779b7ba81e581ce1933bd4e",
+							"kind": "ACTIVATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: restart with one unconsumed terminal and one running job; indeterminate external effect must not be reported as success.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4650,41 +5077,103 @@
 			"domain": "Lifecycle",
 			"label": "Continuation-cardinality authority",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the host that owns an episode/session and its continuations",
+				"precondition": "an episode is running or has reached a candidate settlement while continuations or pending interactions exist",
+				"action": "the host decides who may finalize the episode and whether a further continuation is owed",
+				"observableResult": "exactly one settlement is accepted for an episode and any owed continuation is scheduled or refused",
+				"failureAuthority": "the host; a model or tool turn completing is not whole-task completion",
+				"commonDimensions": [
+					"a single owner serializes execution per task/session key",
+					"settlement of an episode is an explicit, once-only host decision",
+					"stop/interrupt semantics are distinct from settlement"
+				],
+				"differingDimensions": [
+					"ClineMM: an Elm completion-continuation-control kernel plus continuation-cardinality-authority.ts compute completion authority before commit and presentation authority after commit, with scheduledContinuationCount and hold reasons",
+					"OpenCode: an Effect SessionRunCoordinator serializes runs per key with doorbell/peek/poke, interrupt/awaitIdle and draining settlement windows; InteractionSettlement cancels pending forms/permissions on session delete or move"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/run-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "f6cc4f0281716b1864786ce7236e314e6edcdc2a",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/execution.ts",
+							"objectType": "blob",
+							"objectId": "c01fcfb2ae69a037c47001a3ec9e0570eb22eed2",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								416,
+								420
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/interaction-settlement.ts",
+							"objectType": "blob",
+							"objectId": "be3748bcea2df5093d1acd2a2c420e69e14156af",
+							"kind": "CONSUMER"
+						}
+					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/continuation-cardinality-authority.ts",
 							"objectType": "blob",
 							"objectId": "5d5e8c5698b15fb9352768884ca76739b49f4027",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/completion-continuation-control/src/Policy.elm",
+							"objectType": "blob",
+							"objectId": "73023ae90a4a3b8700c7788c57e40126803d89af",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/completion-authority/src/Authority.elm",
+							"objectType": "blob",
+							"objectId": "9f5d5229c265985470d72b7df2427e8989880802",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/completion-authority-elm-authority-runtime-host.ts",
+							"objectType": "blob",
+							"objectId": "7baaa2ff0965e7a66779b7ba81e581ce1933bd4e",
+							"kind": "ACTIVATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: two settlement attempts for one episode; a stop during settlement; a pending continuation at completion.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4822,41 +5311,87 @@
 			"domain": "Verification",
 			"label": "Continuous qualification substrate",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the ClineMM qualification substrate",
+				"precondition": "a source change or an accepted receipt exists for a registered route",
+				"action": "freshness status is computed and the necessary requalification is selected",
+				"observableResult": "stale evidence is reported as not-fresh and only the affected routes are selected for requalification",
+				"failureAuthority": "the qualification substrate; CI passing is not runtime completion authority",
+				"differingDimensions": [
+					"ClineMM: registrations plus a freshness-status computation, an accepted-receipt index and a selective requalification selector bind evidence freshness to source identity",
+					"OpenCode: no evidence-freshness/selective-requalification substrate was found in the declared perimeter"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
-				},
-				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "factory/scripts",
-							"objectType": "tree",
-							"objectId": "c6cb7ece7ab6454fecc15468c5ffcee1b00b45ef",
-							"kind": "STRUCTURAL"
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/discovery.ts",
+							"objectType": "blob",
+							"objectId": "bd74338bf2a2098ca01c3256f7dd837e5bda956b",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "packages/core/src at v2.6.6 searched for an evidence-freshness or selective-requalification substrate (aliases: requalif, qualification, freshness, stale evidence, invalidate). The single hit covers provider-discovery freshness, unrelated to qualification evidence. Scoped absence within that perimeter only."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/status/freshness-status.ts",
+							"objectType": "blob",
+							"objectId": "dad363eee70a03e8db7588a456166b3c1f5cd185",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/status/selective-requalify.ts",
+							"objectType": "blob",
+							"objectId": "a178672ce51c325c4dbc0b0fda7bd32d0ae60998",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/status/registrations.ts",
+							"objectType": "blob",
+							"objectId": "9ae99cf53520ee357ebe3b48d0614b86e878f6f4",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/status/ci-qualification.ts",
+							"objectType": "blob",
+							"objectId": "c323c6ecd9fa4350e36a13af90b34d516a2cdef5",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "tools/formal-verification/status/accepted-receipts.index.json",
+							"objectType": "blob",
+							"objectId": "dd433b78e593c72c6018ecd86a7ac15a3553995a",
+							"kind": "STATE_PERSISTENCE"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: change a registered source file and observe the selected requalification set.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -4872,34 +5407,26 @@
 			"harness": {
 				"opencode": {
 					"availability": "UNKNOWN",
-					"evidence": null,
+					"evidence": "STRUCTURAL",
 					"anchors": [],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
 					"availability": "UNKNOWN",
 					"evidence": "STRUCTURAL",
-					"anchors": [
-						{
-							"snapshot": "clinemm",
-							"path": "factory/scripts/sdk-artifact-freshness.ts",
-							"objectType": "blob",
-							"objectId": "40c2b5f06e7458433808fc3ce0e381e723078f83",
-							"kind": "STRUCTURAL"
-						}
-					],
+					"anchors": [],
 					"negativeSearchScope": null
 				}
 			},
 			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"intent": "DEFER",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_UNRESOLVED_REOPEN_SDK_ARTIFACT_FRESHNESS",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "Reopen: locate the actual product source seam that establishes source-to-compiled/loadable SDK artifact identity at the pinned tree (the only freshness material found is under .factory/evidence HAA/HAA-02 raw captures, which is Factory evidence, not a product module). Then decide availability and comparison. No claim is made in either direction.",
 				"origin": "clinemm-first"
 			}
 		},
@@ -5037,42 +5564,179 @@
 			"domain": "Authority",
 			"label": "Resource admission control",
 			"origin": "CLINEMM_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "the host that admits task-scoped inference work and accounts for it",
+				"precondition": "a task may issue model requests whose volume must be bounded and accounted",
+				"action": "the host admits or refuses work against a task-scoped envelope and records usage",
+				"observableResult": "work beyond the envelope is refused; model/provider requests, cache usage and cost are reported separately from useful work",
+				"failureAuthority": "the operator-owned host envelope; a task, a prompt or a model response can never supply or raise it",
+				"commonDimensions": [
+					"admission of model work is bounded by a host-owned limit, not by the model",
+					"token/cache usage and cost accounting are separated from the admission decision",
+					"operator configuration governs the bound rather than in-task input"
+				],
+				"differingDimensions": [
+					"ClineMM: operator resource limits are read only from the operator process environment (nothing in a task, prompt or model response can supply or raise them) and are now DEFAULT ON for the logical-request dimension, with a finite default envelope per task resolved through the dogfood feature profile/activation seam",
+					"OpenCode: a UsageLimits layer node plus packages/ai cost and cache-policy modules account for provider usage and caching; their admission bound is not the same operator-owned task envelope"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/instance.ts",
+							"objectType": "blob",
+							"objectId": "2dfe424b6039d86b5958fc48a806f388dc8b764d",
+							"kind": "ACTIVATION",
+							"lineRange": [
+								121,
+								121
+							]
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/cost.ts",
+							"objectType": "blob",
+							"objectId": "8e7d5b7f4916b5b73167043015bd58eeb5e855b1",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/cache-policy.ts",
+							"objectType": "blob",
+							"objectId": "8ca0ad0177f08079f827defbac5f32df869c169d",
+							"kind": "POLICY_DECISION"
+						}
+					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/agents/src/resource-admission.ts",
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/operator-resource-limits.ts",
 							"objectType": "blob",
-							"objectId": "b2e14e8d7cb9e71610ded37040f0b23ead2c19c3",
-							"kind": "STRUCTURAL"
+							"objectId": "9cd8b28ebf9365c21067e7c352d50cd8edba2921",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/dogfood-feature-activation.ts",
+							"objectType": "blob",
+							"objectId": "2f9ce83ac57dd97f0647ae47d9bd6c0bb0f7455b",
+							"kind": "ACTIVATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+							"objectType": "blob",
+							"objectId": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+							"kind": "REGISTRATION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_PARTIAL_OVERLAP_STATIC_SOURCE",
 			"seed_provenance": {
-				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
+				"next_action": "CHP-03 witness: exceed the task envelope; an in-task or model-supplied value must not raise it.",
 				"origin": "clinemm-first"
+			}
+		},
+		{
+			"id": "cm.verification.baseline",
+			"domain": "Verification",
+			"label": "Baseline-relative verification of pre-existing failures",
+			"origin": "CLINEMM_FIRST",
+			"contract": {
+				"actor": "the host verification path on a selected route",
+				"precondition": "a check that fails globally may already have failed before the change under review",
+				"action": "the host classifies a failure against a bound baseline observation and coverage instead of treating every globally failing check as a new failure",
+				"observableResult": "a pre-existing failure is classified as baseline-relative with the baseline identity and coverage that bound it; a new failure is not excused",
+				"failureAuthority": "the host baseline binding; diagnostics classify, they do not settle completion",
+				"differingDimensions": [
+					"ClineMM: task-work-ledger baseline-relative-decision/observation modules plus the Elm codec bind a failure to a baseline observation and coverage",
+					"OpenCode: no baseline-relative verification authority was found in the declared perimeter"
+				]
+			},
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/context-usage.ts",
+							"objectType": "blob",
+							"objectId": "25f1a204f823d7f2ec5ba078bd95da8735c0ff65",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "packages/core/src and packages/cli/src at v2.6.6 searched for baseline-relative verification (aliases: baseline, pre-existing failure, baseline binding, coverage). \"baseline\" matches only context-usage accounting (session/context-usage.ts, context-usage-classify.ts), codemode snapshot baselines (codemode/snapshots.ts, codemode/repl.ts) and migrations; none of these classifies a check failure against a bound baseline. Scoped absence within that perimeter only."
+				},
+				"clinemm": {
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/task-work-ledger/baseline-relative-decision.ts",
+							"objectType": "blob",
+							"objectId": "c58eb6a6b7a35f9ebbdcfa18aedb3c8b14a1426f",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/task-work-ledger/baseline-relative-observation.ts",
+							"objectType": "blob",
+							"objectId": "9310936bfbbbe914e4ffb2d204a6d10b3ceed8af",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+							"objectType": "blob",
+							"objectId": "f369357dd1bb1126004c4fe8b49b1f61a46f6f29",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
+							"objectType": "blob",
+							"objectId": "d08a3a63057ae461b70e9a440ae1899d5f923021",
+							"kind": "ACTIVATION"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "CLINEMM_ONLY",
+			"intent": "KEEP",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C1_COMPARED_CLINEMM_ONLY_STATIC_SOURCE_NEW_CANDIDATE",
+			"seed_provenance": {
+				"origin": "chp02c1-new",
+				"next_action": "CHP-03 witness: a globally failing check that also failed at the bound baseline must classify as baseline-relative, while a new failure is not excused."
 			}
 		}
 	]

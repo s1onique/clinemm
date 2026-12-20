@@ -10,8 +10,8 @@
 			"remote_url": "git@github.com:s1onique/clinemm.git",
 			"ref": "main",
 			"ref_kind": "BRANCH",
-			"commit": "b78983823caa3f4e56b88c8546b12292c261c82c",
-			"tree": "a6d30518e78cae3373389773d48508249c3bcab6",
+			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
 			"accounting": "REQUIRED_COMPLETE"
 		},
 		"opencode": {
@@ -54,6 +54,19 @@
 			"commit": "455fb95cc3813430fecfe50dea4879d2a79eb3e4",
 			"tree": "c1828b0a5e88ebca0cfc0ed68295e40d53d80e26",
 			"reconciliation": "ANCESTOR_OF_ENTRY_HEAD"
+		}
+	},
+	"successor_comparison_pins": {
+		"clinemm-current": {
+			"repository": "s1onique/clinemm",
+			"ref": "main",
+			"ref_kind": "BRANCH",
+			"commit": "20a7e05108e92839a271618815cb31de9ea8c14a",
+			"tree": "05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9",
+			"act_id": "ACT-CLINEMM-CHP-02-C1",
+			"accounting": "REQUIRED_COMPLETE",
+			"supersedes": "b78983823caa3f4e56b88c8546b12292c261c82c",
+			"note": "Successor comparison snapshot. The historical CHP-01 pin stays declared in source-inventory.superseded_comparison_pins."
 		}
 	}
 }

@@ -66,56 +66,56 @@
 			"domain": "lifecycle, persistence, recovery, cancellation, event delivery and background work",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "sdk/packages/core and apps/vscode/src/sdk leaf-accounted. Existing ClineMM ACT evidence is cited only as discovery provenance, never re-laundered. || CHP-02: deferred. Deferred: durable admission, recovery, cancellation, background delivery contracts."
+			"note": "sdk/packages/core and apps/vscode/src/sdk leaf-accounted. Existing ClineMM ACT evidence is cited only as discovery provenance, never re-laundered. || CHP-02: deferred. Deferred: durable admission, recovery, cancellation, background delivery contracts. || CHP-02-C1: examined cm.completion.elm (Elm completion authority), cm.continuation.cardinality, cm.verification.twl and cm.admission.durable at the selected production seams. Reopen: cm.sdk.freshness source seam not established."
 		},
 		{
 			"id": "lifecycle.opencode",
 			"domain": "lifecycle, persistence, recovery, cancellation, event delivery and background work",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/core/src/session tree and specs/v2 specification documents leaf-accounted. Specifications are comparison inputs, never proof of availability. || CHP-02: deferred. Deferred: session run-coordinator, background jobs, recovery, specs/v2 correspondence to shipped code."
+			"note": "packages/core/src/session tree and specs/v2 specification documents leaf-accounted. Specifications are comparison inputs, never proof of availability. || CHP-02: deferred. Deferred: session run-coordinator, background jobs, recovery, specs/v2 correspondence to shipped code. || CHP-02-C1: examined session/run-coordinator.ts, session/execution.ts node, session/inbox.ts node, job.ts node, job/recovery.ts, session/interaction-settlement.ts and session/background.ts. No task-completion qualification gate found within the declared perimeter."
 		},
 		{
 			"id": "economics.clinemm",
 			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted. || CHP-02: deferred. Deferred: compaction preservation, instruction provenance, token/cache accounting."
+			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted. || CHP-02: deferred. Deferred: compaction preservation, instruction provenance, token/cache accounting. || CHP-02-C1: examined operator-resource-limits.ts (operator-environment-only envelope, DEFAULT ON logical-request dimension via dogfood profile/activation). Cost/usage export paths remain unexamined."
 		},
 		{
 			"id": "economics.opencode",
 			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted. || CHP-02: deferred. Deferred: compaction, instruction discovery, token/cache accounting."
+			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted. || CHP-02: deferred. Deferred: compaction, instruction discovery, token/cache accounting. || CHP-02-C1: cited packages/ai cost.ts and cache-policy.ts plus UsageLimits.node for the accounting dimension only; no economic measurement performed (reserved for CHP-03)."
 		},
 		{
 			"id": "authority.clinemm",
 			"domain": "permissions, managed policy, configuration, sandbox and trust boundaries",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "apps/vscode/src/sdk policy modules and tools/ host helpers leaf-accounted; docs/upstream-parity holds one existing ClineMM authority map (read as discovery provenance, not re-qualified). || CHP-02: reviewed apps/vscode/src/sdk/sdk-tool-policies.ts + editor-path-authority.ts; qualified policy.permissions (PARTIAL_OVERLAP) against opencode permission.ts. Remaining deferred: managed policy, provider/directory/config scoping, and executable witnesses (CHP-03)."
+			"note": "apps/vscode/src/sdk policy modules and tools/ host helpers leaf-accounted; docs/upstream-parity holds one existing ClineMM authority map (read as discovery provenance, not re-qualified). || CHP-02: reviewed apps/vscode/src/sdk/sdk-tool-policies.ts + editor-path-authority.ts; qualified policy.permissions (PARTIAL_OVERLAP) against opencode permission.ts. Remaining deferred: managed policy, provider/directory/config scoping, and executable witnesses (CHP-03). || CHP-02-C1: examined policy.permissions (adapter/consumer/default anchors corrected, toolPolicies built at sdk-session-lifecycle.ts:598-601), cm.approval.revision (occurrence-bound approval identity), cm.resource.admission (operator resource limits). Remaining authority scope unexamined."
 		},
 		{
 			"id": "authority.opencode",
 			"domain": "permissions, managed policy, configuration, sandbox and trust boundaries",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/core/src/permission and managed-policy modules leaf-accounted; the specs/v2 managed-policy specification is a comparison input only. || CHP-02: reviewed packages/core/src/permission.ts + permission/policy.ts + v1/config/permission.ts; qualified policy.permissions (PARTIAL_OVERLAP) against clinemm sdk-tool-policies.ts. Remaining deferred: policy.managed, policy.provider, policy.directory, policy.config, policy.enterprise, and executable rule-evaluation witnesses (CHP-03)."
+			"note": "packages/core/src/permission and managed-policy modules leaf-accounted; the specs/v2 managed-policy specification is a comparison input only. || CHP-02: reviewed packages/core/src/permission.ts + permission/policy.ts + v1/config/permission.ts; qualified policy.permissions (PARTIAL_OVERLAP) against clinemm sdk-tool-policies.ts. Remaining deferred: policy.managed, policy.provider, policy.directory, policy.config, policy.enterprise, and executable rule-evaluation witnesses (CHP-03). || CHP-02-C1: examined permission.ts + permission/policy.ts + config/normalize.ts + instance.ts Permission.node (ask-by-default, deny>ask>allow lattice, Unattended ruleset) and the approval identity carried by Permission.invocation. Managed-policy overlay and enterprise scope remain unexamined."
 		},
 		{
 			"id": "workspace.clinemm",
 			"domain": "workspace/storage/editing/versioning, snapshots/worktrees/checkpoints, file/diff/search",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "tools/ and sdk/packages leaf-accounted. Worktree and checkpoint semantics are CHP-02 work. || CHP-02: deferred. Deferred: editing/revision safety, worktrees, checkpoints/undo, search."
+			"note": "tools/ and sdk/packages leaf-accounted. Worktree and checkpoint semantics are CHP-02 work. || CHP-02: deferred. Deferred: editing/revision safety, worktrees, checkpoints/undo, search. || CHP-02-C1: located editor-path-authority.ts / editor-auto-approval-policy.ts as edit-path authority owners; revision-safe editing preimage semantics NOT established (tool.edit left UNQUALIFIED)."
 		},
 		{
 			"id": "workspace.opencode",
 			"domain": "workspace/storage/editing/versioning, snapshots/worktrees/checkpoints, file/diff/search",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/core snapshot/session/diff/search modules and packages/data leaf-accounted. || CHP-02: deferred. Deferred: snapshots/session/diff/search, file-mutation semantics."
+			"note": "packages/core snapshot/session/diff/search modules and packages/data leaf-accounted. || CHP-02: deferred. Deferred: snapshots/session/diff/search, file-mutation semantics. || CHP-02-C1: located tool/plugin/edit.ts and tool/plugin/patch.ts as mutation owners; staleness/preimage and patch-match semantics NOT established (tool.edit left UNQUALIFIED)."
 		},
 		{
 			"id": "observability.clinemm",
