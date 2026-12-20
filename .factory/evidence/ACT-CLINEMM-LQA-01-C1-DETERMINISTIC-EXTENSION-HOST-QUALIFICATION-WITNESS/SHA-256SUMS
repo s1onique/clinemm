@@ -5,9 +5,11 @@ fa826d2a96f44224b6269d3e9681ab12e55c4a6a3c5566beb2cc5f227ad5e90a  ./gate-receipt
 fb2620bf2a9e8823b5fdf76e8326b383b6cfaec822f7e8ec47b8c03f9e8da0e2  ./operator-run-sheet.md
 a25160f7e542e473ce56f26f46f550af8ed6625c23c8b5a7611c2343ddc87436  ./raw/extension-test-compile.log
 b440088faef2d8475b153724ac6cdde14091716f980e038e419f64ccf349b6fa  ./raw/extension-test-mocha-typecheck.log
+2b6c646827ea6a1346efaa5d010fc5eeb7ad89a73ae1803bec8ad6d2a435cebe  ./raw/extension-typecheck-final2.log
 418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  ./raw/extension-typecheck.log
 3d9ddcac82cbef02f6e15956c62dead8fca4024a4094cd800015e4b51afebf75  ./raw/lqa01c1-synthetic-controls.log
 0cf56bc6ad1e162e3a442d71380d896dbe49d66170773e6db843c044ceb4387e  ./raw/repository-hygiene-final.log
+03cd7022be60c2e650d21c12dfa9dd97c98e2617932e81a45078c924b468d9f1  ./raw/repository-hygiene-final2.log
 8466ba509d869df44e0f7eecb6d950273b4b8526dbcdd088021b0421057fb872  ./raw/repository-hygiene.log
 3dd3e0de88abc7adfcc9d0d52cf7d75b0332f4e47590f5e79fa19b06513f7eb3  ./scenario-oracle-manifest.json
 14d5b7e685957be3ca24122fdde0f3b13578895f5b4fa8fb9329c88e8383f2ab  ./source-seam-map.md
