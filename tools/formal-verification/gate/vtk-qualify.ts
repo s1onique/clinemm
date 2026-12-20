@@ -3117,6 +3117,35 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 	} catch {
 		lemmascript = "unavailable"
 	}
+	// ACT-CLINEMM-VTK-CQ-02 — additive, development-only receipt extension. Purely
+	// additional fields; no gate semantic/acceptance change. Historical receipts
+	// written before this delta keep their meaning and are explicitly legacy.
+	const dafnyVersion = toolVersion(["dafny", "--version"])
+	const nodeVersion = toolVersion(["node", "--version"])
+	const z3Path = process.env.VTK_Z3_PATH ?? "unresolved"
+	const z3Version = process.env.VTK_Z3_VERSION ?? "unrecorded"
+	const runnerIdentities: Record<string, string> = {}
+	for (const p of ["tools/formal-verification/gate/vtk-qualify.ts", "tools/formal-verification/gate/kernels.ts"]) {
+		runnerIdentities[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
+	}
+	const declarationSources = [...new Set(OVERLAYS.flatMap((o) => o.declarationSources ?? []))].sort()
+	const declarationClosureIdentities: Record<string, string> = {}
+	for (const p of declarationSources) {
+		declarationClosureIdentities[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
+	}
+	let pinnedNixpkgsRev = "unavailable"
+	let flakeLockSha = "unavailable"
+	try {
+		const flakeLockPath = join(TOOL, "flake.lock")
+		if (existsSync(flakeLockPath)) {
+			flakeLockSha = sha256(read(flakeLockPath))
+			const lock = JSON.parse(read(flakeLockPath)) as { nodes?: Record<string, { locked?: { rev?: string } }> }
+			pinnedNixpkgsRev = lock.nodes?.nixpkgs?.locked?.rev ?? "unavailable"
+		}
+	} catch {
+		pinnedNixpkgsRev = "unavailable"
+		flakeLockSha = "unavailable"
+	}
 	return {
 		scope,
 		verdict,
@@ -3126,12 +3155,30 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 		production_source_sha256: sha256(productionSources.map((p) => `${p}:${productionSizes[p]}`).join("\n")),
 		production_sources: productionSizes,
 		generated_by: "tools/formal-verification/gate/vtk-qualify.ts",
-		dafny: toolVersion(["dafny", "--version"]),
-		z3_path: process.env.VTK_Z3_PATH ?? "unresolved",
-		node: toolVersion(["node", "--version"]),
+		schema_version: "vtk-gate-receipt-v2",
+		fingerprint_algorithm: "sha256-whole-file-v1",
+		dafny: dafnyVersion,
+		z3_path: z3Path,
+		node: nodeVersion,
 		bun: bunVersion,
 		lemmascript,
 		lockfile_sha256: existsSync(join(TOOL, "package-lock.json")) ? sha256(read(join(TOOL, "package-lock.json"))) : "unavailable",
+		runner_identities: runnerIdentities,
+		declaration_closure_identities: declarationClosureIdentities,
+		effective_tool_identities: {
+			dafny: dafnyVersion,
+			z3_path: z3Path,
+			z3_version: z3Version,
+			node: nodeVersion,
+			bun: bunVersion,
+			lemmascript,
+			solver: { kind: "z3", path: z3Path, version: z3Version },
+			environment: { nixpkgs_rev: pinnedNixpkgsRev, flake_lock_sha256: flakeLockSha },
+		},
+		input_classes: {
+			committed_source: [...new Set([...productionSources, ...declarationSources])],
+			build_artifact: [] as string[],
+		},
 		...extra,
 	}
 }
