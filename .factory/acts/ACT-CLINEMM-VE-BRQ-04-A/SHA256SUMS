@@ -1,0 +1,16 @@
+87a3008ac202fb69a40e860da4169ab15c7012afa4c01e4733a50a71ece9c287  ./BRQ04-BC-HANDOFF.md
+13f880fcb0dc12fe2922b202447d7da4dfee4cbed3001133b34a00f92387145b  ./BRQ04A-MODEL-TO-PRODUCTION-MAP.md
+29a8f29c25a654987b8673574d083b3d1344dad0b4f89f55dd48cde594b68e13  ./BRQ04A-ROW-ROSTER.md
+a0be2383817670edd9cd4be8f83a0a3e3b104ba8b4fcf2b0904ea87e6132a027  ./brq02-formal-verify-receipt.txt
+786449062db49c07835d5362b77128f6daebcf5a34f8be0f0f794b2f504ddb95  ./brq02-formal-verify.console.log
+5e58c30e761f13f4b917889f4c351937eb4affe94800a0b0937ad9bc60a26960  ./brq02-formal-verify.log
+2cfc6a0759520301f66f7815a479d9fe192a328594d01541f9206159ebb8919a  ./brq03-c1-tests.log
+3c0b5e91d7af7d50ef1d89bf2bbbaa49a6e54cef3e21a89ab8f189c335bc16e3  ./brq04a-correspondence-receipt.txt
+412172564715effd50f76ac0e3fd9fe32a05c878d1229f2e65fe6c05d4db7fa6  ./brq04a-correspondence.log
+53115ba6b27acd7d18fd8ac94cc254c4775b4ecce60336a0b9b054fde2151c57  ./brq04a-decision-tests.log
+08dd9052d604c13be5ddf76754759a815519a573806018fe034d9599e37421de  ./gate-extension-typecheck.txt
+0e144d1087e289a63c92e4b835fbfb93a5350c8f3780c1628da1f6ca86668472  ./gate-repository-hygiene.txt
+2a9a0cf712b0ebe9bf27e6b9dfffd2f51b4c5e2f67981fb8e86e43b07d13f0c4  ./incumbent-csq02a-tests.log
+4f66760fd9cc20843d4cf97fbe047d8aec717ab204f207c4764364f5d9d1525f  ./probe/brq04a.paired-mapping.json
+e0579412459be10e5dca582173b12155b2e2d9ddd974033f69a9cffd7cfd40d5  ./probe/brq04a.paired-mapping.probe.ts
+3885e264eda2e9f2859d9617719bdc80c1a2301e94a9148272dad70be09385e6  ./terminal.md

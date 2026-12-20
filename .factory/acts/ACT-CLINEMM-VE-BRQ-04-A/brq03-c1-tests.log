@@ -1,0 +1,33 @@
+(node:86568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03.test.ts (19 tests) 16567ms
+     ✓ P01/P02 a genuine completed FALLING baseline and a distinct failing candidate are admitted as EVIDENCE; the absolute route still refuses both  1219ms
+     ✓ P01 clean pair: two distinct all-pass revisions admit as evidence while the clean absolute receipt stays valid  880ms
+     ✓ repair, replacement and shifted signature are distinguished per case, not by aggregate count  1297ms
+     ✓ missing, skipped and unauthorized additive cases refuse; an AUTHORIZED additive passing case is admitted  1260ms
+     ✓ nested describe + parameterized cases keep structural identity; duplicate logical keys refuse  726ms
+     ✓ a module-level import error produces a non-pass manifest with NO report and is refused as runner failure, not test failure  740ms
+     ✓ two real observations of the SAME committed source agree exactly; a contradictory repeat refuses  1383ms
+     ✓ an unbound, tampered or mismatched binding never yields an authorized pair  1033ms
+     ✓ an old evaluation cannot settle a superseded comparison, and a new authorized comparison has a fresh evaluation identity  1136ms
+     ✓ G01/G12 real clean pair: canonical bindings conserved, authorize<launch<capture<admission, no credit or settlement  826ms
+     ✓ G03 binding guards: changed/unbound canonical binding fields refuse; the authoritative original still admits  825ms
+     ✓ G04 retained evidence: changed or missing manifest/structured artifact refuses; restored bytes admit  834ms
+     ✓ G05 returned snapshots, inventories, authorizations, launch views and handoffs cannot mutate authority state  821ms
+     ✓ G06/NEG-ORIGINAL-P10 a candidate executed BEFORE authorization cannot be captured or admitted as the authorized occurrence  1012ms
+     ✓ G07 exact occurrence: fresh launch/job correlates to its authorization; a reused or foreign occurrence refuses  838ms
+     ✓ G08 prior candidate no longer admits; same-source successor needs and gets a fresh occurrence  994ms
+     ✓ G10 a mismatched required assurance refuses authorization and leaves no current authorization  738ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  11:41:50
+   Duration  20.71s (transform 2.62s, setup 3.97s, import 112ms, tests 16.57s, environment 0ms)
+
+BRQ03_TEST_EXIT=0

@@ -1,0 +1,92 @@
+{
+  "actId": "ACT-CLINEMM-VE-BRQ-04-A",
+  "evidenceClass": "REAL_PRODUCTION_SEAM_SYNTHETIC_REAL",
+  "assurance": "LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION",
+  "note": "Pure decision relation mapping witness. No settlement, no credit, no host obligation binding/assurance/currentness. Classification is INDETERMINATE because the stability premise is not established by the producer.",
+  "results": [
+    {
+      "scenario": "clean_candidate",
+      "candidateCommit": "e31d6fd60a91c926ee74a921727997cd4deb24dc",
+      "classification": "INDETERMINATE",
+      "credit": "NOT_ISSUED",
+      "predicateEvaluation": {
+        "broComparable": false,
+        "broMatchesScopeAuth": true,
+        "broInventoryConserved": true,
+        "baselineTerminalConsistent": true,
+        "subjectTerminalConsistent": true
+      },
+      "missingPremises": [
+        "stability premise NOT established by producer (single observation is not a nondeterminism-absence proof); mapped to unknown => Comparable=false",
+        "host obligation binding (task/session/item/request) NOT supplied by producer; sessionId/obligationId placeholders + requestRevision=0",
+        "numeric assurance level NOT supplied; assurance satisfaction cannot be evaluated",
+        "current stored comparison authorization state + obligation kind NOT supplied by producer (no settlement authority)",
+        "host absolute evidence relation NOT claimed; relative classification never grants absolute credit"
+      ],
+      "rawComparisonObservable": "PASS_RAW",
+      "pairedCases": 2,
+      "rawCounts": {
+        "knownEqual": 0,
+        "knownDifferent": 0,
+        "unknown": 0,
+        "subjectFailures": 0
+      }
+    },
+    {
+      "scenario": "preserved_failing_candidate",
+      "candidateCommit": "42a2315b1ede73a386b1130d352f4a162d738365",
+      "classification": "INDETERMINATE",
+      "credit": "NOT_ISSUED",
+      "predicateEvaluation": {
+        "broComparable": false,
+        "broMatchesScopeAuth": true,
+        "broInventoryConserved": true,
+        "baselineTerminalConsistent": true,
+        "subjectTerminalConsistent": true
+      },
+      "missingPremises": [
+        "stability premise NOT established by producer (single observation is not a nondeterminism-absence proof); mapped to unknown => Comparable=false",
+        "host obligation binding (task/session/item/request) NOT supplied by producer; sessionId/obligationId placeholders + requestRevision=0",
+        "numeric assurance level NOT supplied; assurance satisfaction cannot be evaluated",
+        "current stored comparison authorization state + obligation kind NOT supplied by producer (no settlement authority)",
+        "host absolute evidence relation NOT claimed; relative classification never grants absolute credit"
+      ],
+      "rawComparisonObservable": "BASELINE_PRESERVED_RAW",
+      "pairedCases": 2,
+      "rawCounts": {
+        "knownEqual": 1,
+        "knownDifferent": 0,
+        "unknown": 0,
+        "subjectFailures": 1
+      }
+    },
+    {
+      "scenario": "new_failure_candidate",
+      "candidateCommit": "0b63765f0270dc8f2ad728d2fbd7c3131b302159",
+      "classification": "INDETERMINATE",
+      "credit": "NOT_ISSUED",
+      "predicateEvaluation": {
+        "broComparable": false,
+        "broMatchesScopeAuth": true,
+        "broInventoryConserved": true,
+        "baselineTerminalConsistent": true,
+        "subjectTerminalConsistent": true
+      },
+      "missingPremises": [
+        "stability premise NOT established by producer (single observation is not a nondeterminism-absence proof); mapped to unknown => Comparable=false",
+        "host obligation binding (task/session/item/request) NOT supplied by producer; sessionId/obligationId placeholders + requestRevision=0",
+        "numeric assurance level NOT supplied; assurance satisfaction cannot be evaluated",
+        "current stored comparison authorization state + obligation kind NOT supplied by producer (no settlement authority)",
+        "host absolute evidence relation NOT claimed; relative classification never grants absolute credit"
+      ],
+      "rawComparisonObservable": "REGRESSION_RAW",
+      "pairedCases": 2,
+      "rawCounts": {
+        "knownEqual": 0,
+        "knownDifferent": 1,
+        "unknown": 0,
+        "subjectFailures": 1
+      }
+    }
+  ]
+}
