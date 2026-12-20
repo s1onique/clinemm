@@ -1,0 +1,42 @@
+{
+  "before": {
+    "commit": "b0108faa9bb9615b846db095f4d13f70e23db74e",
+    "tree": "4388c5a50d54e464a9cd28f6a796d29199cb7b0a",
+    "applicability": {
+      "CURRENT": 1,
+      "STALE": 6,
+      "UNKNOWN": 13,
+      "NOT_QUALIFIED": 1
+    }
+  },
+  "after": {
+    "commit": "e7bd8c7007ca04590a2b7176ee069149d9d118b1",
+    "tree": "e43b5357302a8ceb6700d020e0c94722b499b167",
+    "applicability": {
+      "CURRENT": 2,
+      "STALE": 6,
+      "UNKNOWN": 12,
+      "NOT_QUALIFIED": 1
+    }
+  },
+  "changedSubjects": [
+    {
+      "subject": "vtk-kernel.renewal-budget",
+      "before": {
+        "status": "UNKNOWN",
+        "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "reasons": [
+          "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+          "TOOLCHAIN_IDENTITY_INCOMPLETE"
+        ],
+        "readiness": "REGISTERED"
+      },
+      "after": {
+        "status": "CURRENT",
+        "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "reasons": [],
+        "readiness": "REGISTERED"
+      }
+    }
+  ]
+}

@@ -62,6 +62,30 @@ const REPO_ROOT = resolve(import.meta.dir, "../../..");
 const base = new GitSnapshot(REPO_ROOT, "HEAD");
 const baseReport = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
 
+/**
+ * ACT-CLINEMM-VTK-CQ-03-C1 fixture adjustment (documented).
+ *
+ * `vtk-kernel.renewal-budget` now carries a GENUINE accepted successor
+ * (ACC-CQ03-RENEWAL-BUDGET-4c934ed61388) in the committed accepted-receipt
+ * index, so its live baseline is that successor receipt rather than the legacy
+ * VTK-07 receipt family. The Q05/C01/C02/C07/IT1 controls are about the LEGACY
+ * receipt family (incomplete binding must never be CURRENT), so they evaluate
+ * the SAME live committed snapshot with the successor acceptance removed from
+ * the EVALUATED index only. Nothing is mutated: the real committed index is
+ * read and the override lives in memory. Assertion strength is unchanged.
+ */
+const LEGACY_INDEX_OVERRIDE: SnapshotOverride = (() => {
+	const text = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	if (text === null) return {};
+	const parsed = JSON.parse(text) as { schema: string; entries: Array<{ subjectId?: unknown }> };
+	const kept = parsed.entries.filter((e) => e.subjectId !== "vtk-kernel.renewal-budget");
+	return { replaceText: `${JSON.stringify({ schema: parsed.schema, entries: kept }, null, 2)}\n` };
+})();
+const legacyBaseReport = evaluateStatus(
+	new FixtureSnapshot(base, { [ACCEPTED_RECEIPT_INDEX_PATH]: LEGACY_INDEX_OVERRIDE }),
+	{ observer: SUPPRESSED_OBSERVER },
+);
+
 function subject(report: StatusReport, id: string): SubjectObservation {
 	const s = report.subjects.find((x) => x.subjectId === id);
 	if (s === undefined) throw new Error(`missing subject ${id}`);
@@ -369,7 +393,7 @@ test("Q05 an observer/host tool version is NOT a source or toolchain change", ()
 		recordedToolPath: { path: "/run/current-system/sw/bin/z3", observed: "absent" },
 		probeErrors: [],
 	};
-	const report = runOver({}, { observer });
+	const report = runOver({ [ACCEPTED_RECEIPT_INDEX_PATH]: LEGACY_INDEX_OVERRIDE }, { observer });
 	const s = subject(report, KERNEL);
 	expect(s.sourceFreshness.status).toBe("INCOMPLETE");
 	expect(s.sourceFreshness.status).not.toBe("CHANGED");
@@ -442,7 +466,7 @@ test("Q10 incomplete legacy binding (unrecorded required runners) is never CURRE
 // ---------------------------------------------------------------- C01–C12
 
 test("C01 legacy accepted scope with incomplete runner/tool binding is never CURRENT", () => {
-	const s = subject(baseReport, KERNEL);
+	const s = subject(legacyBaseReport, KERNEL);
 	expect(s.historicalAssurance.disposition).toBe("QUALIFIED");
 	expect(s.baseline.valid).toBe(true);
 	expect(s.sourceFreshness.status).toBe("INCOMPLETE");
@@ -462,7 +486,7 @@ test("C02 historical absolute tool path absent -> source preserved, no semantic 
 		recordedToolPath: { path: "/run/current-system/sw/bin/z3", observed: "absent" },
 		probeErrors: [],
 	};
-	const report = runOver({}, { observer });
+	const report = runOver({ [ACCEPTED_RECEIPT_INDEX_PATH]: LEGACY_INDEX_OVERRIDE }, { observer });
 	const s = subject(report, KERNEL);
 	expect(s.sourceFreshness.status).toBe("INCOMPLETE");
 	expect(s.sourceFreshness.status).not.toBe("CHANGED");
@@ -534,7 +558,10 @@ test("C06 source mismatch plus unrelated missing input preserves both typed reas
 });
 
 test("C07 malformed receipt and duplicate registration never yield CURRENT", () => {
-	const malformed = runOver({ [GATE_KERNEL_RECEIPT]: { replaceText: "{ not json" } });
+	const malformed = runOver({
+		[ACCEPTED_RECEIPT_INDEX_PATH]: LEGACY_INDEX_OVERRIDE,
+		[GATE_KERNEL_RECEIPT]: { replaceText: "{ not json" },
+	});
 	const s = subject(malformed, KERNEL);
 	expect(s.baseline.valid).toBe(false);
 	expect(reasonCodes(s)).toContain("RECEIPT_PARSE_ERROR");
@@ -636,7 +663,7 @@ test("C12 optional strict mode fails required non-CURRENT selection; read-only i
 // ---------------------------------------------------------------- IT1–IT5
 
 test("IT1 real gate-kernel receipt family: historical retained, legacy binding incomplete", () => {
-	const s = subject(baseReport, KERNEL);
+	const s = subject(legacyBaseReport, KERNEL);
 	expect(s.historicalAssurance.disposition).toBe("QUALIFIED");
 	expect(s.historicalAssurance.receiptIdentity).not.toBeNull();
 	expect(s.baseline.valid).toBe(true);

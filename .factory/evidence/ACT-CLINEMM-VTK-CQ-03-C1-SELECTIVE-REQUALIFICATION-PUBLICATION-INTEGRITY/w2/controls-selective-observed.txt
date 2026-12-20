@@ -1,0 +1,14 @@
+# cmd: /opt/homebrew/bin/bun test tools/formal-verification/status/selective-requalify.test.ts
+# HEAD: e7bd8c7007ca04590a2b7176ee069149d9d118b1
+[0m[32m✓[0m[0m[1m CQ03-C1-Q2 exact-subject conservation qualifies only with a complete receipt and input correspondence[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q3 distinct successor generations get distinct identities/paths and conserve prior evidence[0m [0m[2m[0.43ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q4 destination/index conflict and publication failure refuse without claiming success[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q5 real CLI blocked/unsupported request is a non-success exit with zero runs and writes[0m [0m[2m[[1m2001.77ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q6 multi-selection or excessive limit is rejected before invocation; read-only roster plan is retained[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q7 successful single-subject candidate path runs once and reports its exact stage[0m [0m[2m[0.44ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q8 CURRENT selection is REUSE with zero runner calls and no evidence or index change[0m [0m[2m[0.11ms[0m[2m][0m
+
+[0m[32m 17 pass[0m
+[0m[2m 0 fail[0m
+ 190 expect() calls
+Ran 17 tests across 1 file. [0m[2m[[1m2.10s[0m[2m][0m
