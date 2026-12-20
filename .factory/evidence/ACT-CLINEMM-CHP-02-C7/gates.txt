@@ -1,0 +1,24 @@
+ACT-CLINEMM-CHP-02-C7 — gate results (actual)
+bound committed subject: bfe0c30f68b750587d61c06fe17cc6310cb7ecda
+subject tree: 54f45fd4f07e05733a7d053add3e7bd536d3316f
+
+=== 1. bun test factory/scripts/harness-parity/ ===
+36 pass / 0 fail / 47 expect() calls / 3 files (predecessor 36 conserved)
+
+=== 2. bun factory/scripts/harness-parity/validate.ts ===
+result PASS  capabilities 97  coverageRows 22  failureCount 0  failures []
+snapshots: clinemm 22220, opencode-v2.6.6 17965, opencode-dev 17789, clinemm-current 22316
+
+=== 3. render determinism ===
+render-matrix.ts run twice: stdout identical; all four projection hashes identical
+13f100fc0e6d65387127fd9527676616ceb70e09effe464ac9709021b2d7dece  docs/upstream-parity/chp-capability-matrix.md
+696a8d458f44ac3e0bf4ebd1dbca45b39e526ff269f5d3690c94e4039c917df5  docs/upstream-parity/chp-capability-matrix.csv
+fc1925f3db7a53a0aa17f06598b81532a1e882574ccaad7844d23f707409bc08  docs/upstream-parity/chp-decision-summary.md
+7d44989f0171a6cdb2fa2912f5a61bfa3523f27c97ef27b48b39560c26bb7542  docs/upstream-parity/chp-claim-cards.md
+
+=== 4. host gates (canonical existing commands) ===
+repository-hygiene: bun factory/scripts/check-repository-hygiene.ts -> exit 0
+  repository-root hygiene gate PASS: 22726 tracked paths, 0 ephemeral root fixtures
+extension-typecheck: apps/vscode bun run check-types (protos && tsc --noEmit && check-types:compat && check-types:webview) -> exit 0
+  EXTENSION_TYPECHECK_EXIT=0
+Note: gate success is repository hygiene / typecheck only; it is NOT runtime feature qualification.

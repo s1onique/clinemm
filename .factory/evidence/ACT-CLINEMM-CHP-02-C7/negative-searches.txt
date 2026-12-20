@@ -1,0 +1,34 @@
+ACT-CLINEMM-CHP-02-C7 — negative-search receipts for the three OPENCODE_ONLY claims
+
+Thirteen rows are PARTIAL_OVERLAP (positive overlap on both sides) and require no absence proof.
+Three rows are OPENCODE_ONLY; each carries a bound negativeSearchScope in capabilities.json.
+All searches ran at pin clinemm-current 20a7e051 (committed objects) and preserve exit semantics.
+
+=== 1. ux.notifications — ClineMM native completion notification delivery ===
+scope: apps/vscode/src, apps/cli/src, apps/cline-hub/src at 20a7e051.
+command A: git grep -nE 'show(Information|Warning|ErrorMessage)' 20a7e051 -- apps/vscode/src apps/cli/src --include='*.ts' (tests excluded)
+result A: exit 0, 94 hits, all command/diagnostic/confirmation surfaces (e.g. extension.ts L1510+ diagnostic commands, dev/commands/tasks.ts, SdkController viewLatestCheckpointChanges L7485/L7492 and deleteAllTaskHistory L7837/L7868).
+command B: git grep -nE 'consumeTerminal|enqueueTerminalWake' 20a7e051 -- apps/vscode/src (tests excluded)
+result B: exit 0, coordinator admission + in-session wake prompt dispatch only (dev/verify-clinemm/NOTIFICATION-PATH.md steps 9/12, extension.ts L675/L896, SdkController L5032).
+result: no OS/native completion notification DELIVERY located; VS Code notification capability is host-owned and not counted. Absence is scoped to delivery, not authority (C3).
+
+=== 2. ux.dictation — ClineMM wired operator dictation ===
+scope: apps/vscode/webview-ui/src, apps/cli/src/tui, apps/cline-hub/src at 20a7e051.
+command A: git grep -nEi 'transcrib|dictat|microphone|voice' 20a7e051 -- apps/vscode/webview-ui/src apps/cli/src/tui apps/cline-hub/src --include='*.ts' --include='*.tsx'
+result A: exit 0; only cline-hub ai-elements components (mic-selector.tsx, speech-input.tsx, voice-selector.tsx); no hits in VS Code webview or CLI TUI.
+command B: git grep -nE 'SpeechInput|speech-input|MicSelector' 20a7e051 -- apps/cline-hub/src/webview/src
+result B: exit 0 with NO hits outside ai-elements/ (zero importers).
+result: no wired microphone/composer dictation initiation located; transcription utility present (sdk/packages/llms/src/transcription.ts). Absence is scoped to wired operator dictation.
+
+=== 3. ux.workspace.picker — ClineMM in-product project/workspace picker ===
+scope: apps/vscode, apps/cli, apps/cline-hub, sdk at 20a7e051.
+command A: git grep -nEi 'recentProjects|projectPicker|workspacePicker|WorkspaceSelect|switchProject|projectList' 20a7e051 -- apps/vscode apps/cli apps/cline-hub sdk --include='*.ts' --include='*.tsx' (tests excluded)
+result A: exit 1 = ZERO MATCHES (git grep exit 1 is zero matches, not an error).
+command B: git grep -nE 'workspace|/cwd|directory' 20a7e051 -- apps/cli/src/tui (tests excluded)
+result B: exit 0; only status-bar workspaceName/branch, checkpoint-restore mode, autocomplete workspaceRoot.
+result: no in-product picker; workspace-selection UI exists only in apps/examples/desktop-app (example). VS Code host folder switch and CLI --cwd are delegation/path flags, not a bundled picker.
+
+=== observed-only exploratory checks (not absence proofs) ===
+- git grep -lEi 'tauri|electron' 20a7e051 -- apps sdk: hits in apps/examples/desktop-app and apps/examples/menubar plus docs/doctor.ts; used to locate ClineMM desktop sources, not to claim absence.
+- OpenCode exploratory greps were bounded to the seeded packages and always returned matches (exit 0); no unsupported absence claim was made from them.
+- C1 successor manifest note: the six FAILED C1 entries are documented superseded canonical-substrate files, not negative searches.

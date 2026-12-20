@@ -1,0 +1,13 @@
+{
+ "result": "PASS",
+ "capabilities": 97,
+ "coverageRows": 22,
+ "snapshots": {
+  "clinemm": 22220,
+  "opencode-v2.6.6": 17965,
+  "opencode-dev": 17789,
+  "clinemm-current": 22316
+ },
+ "failureCount": 0,
+ "failures": []
+}

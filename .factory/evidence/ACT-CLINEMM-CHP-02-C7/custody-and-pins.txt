@@ -1,0 +1,70 @@
+ACT-CLINEMM-CHP-02-C7 — W0 custody, pins, predecessor manifests (actual observed values)
+
+=== canonical checkout (session workspace) ===
+workdir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin:  git@github.com:s1onique/clinemm.git (fetch/push)
+branch:  main, tracking origin/main
+ENTRY_HEAD = 69866403878d9fd36e1a00c34820fa346f80c268
+ENTRY_TREE = 93da815d6ef4113661412d4a78123ca46be05fbc
+worktree at ENTRY: clean (git status --porcelain empty)
+active git operation: none (.git has no MERGE_HEAD/REBASE/CHERRY_PICK/BISECT/REVERT markers)
+stashes: none in this checkout (git stash list empty)
+
+=== custody discovery note (initial read vs synced state) ===
+At the first W0 read (17:11) this workspace was at 159cb99bc (pre-C6): C6 objects (4c9b152f,
+94ba0435) were absent from this object DB, the C6 evidence root did not exist, and the canonical
+baseline matched C5 (intent KEEP 54 / UNREVIEWED 36 / ADAPT 4). During W0 investigation the
+workspace was fast-forwarded by an external pull to 698664038 (reflog: 'pull: Fast-forward';
+.git/FETCH_HEAD 17:13 lists 698664038 for origin/main). After the fast-forward the workspace holds
+the C6 evidence tree and the C6 canonical baseline and is the checkout used for C7. No
+pull/rebase/stash-pop/prune/install was performed by this ACT.
+
+The sibling checkout /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm (C6 recorded
+workdir) is READ-ONLY to this sandbox (touch and leamas ledger lock open fail with 'Operation not
+permitted'); it was read only, never modified. It holds the two protected stashes:
+  stash@{0} cb839fdfc7e47df720c924c98b9ec6a744b0226d  On main: daf01-wip
+  stash@{1} 7e501263a5a52a1793458e4d273ab29f9622461d  WIP on main: DURABLE-JOB-OBSERVATION-01-CORRECTION-02
+Not popped, applied or dropped.
+
+=== history resolution (no fresh ancestry floor) ===
+C6 reported ENTRY 6a57788c1 / tree 12d0f148f04441674c616b3fd2414c961ee32ac7,
+           SUBJECT 4c9b152f5c0db7892eb6eded320ca69a8efafaa8 / tree caeb82180e5074ff0e02efbbf028695012702230,
+           FINAL 94ba04351cb27bc4429d2dcf67022e930bb5a26d / tree fe1ad719fee5ec50fcb818a44a4dd978843b3513.
+Workspace object DB: 6a57788c1 exists; 4c9b152f and 94ba0435 do not (external rebase).
+Sibling checkout object DB still holds 4c9b152f and 94ba0435 as reflog-only commits (pull --rebase
+rewrote them to 81bf1e6f8 / 698664038 onto 159cb99b). Workspace ENTRY 698664038 / tree 93da815d is the
+rebased C6 FINAL and the binding ancestry; the reported ids are conserved here as evidence only.
+
+=== predecessor evidence manifests (shasum -a 256 -c SHA256SUMS at ENTRY) ===
+ACT-CLINEMM-CHP-02-C6  16/16 OK
+ACT-CLINEMM-CHP-02-C5  17/17 OK
+ACT-CLINEMM-CHP-02-C4  14/14 OK
+ACT-CLINEMM-CHP-02-C3  13/13 OK
+ACT-CLINEMM-CHP-02-C2  11/11 OK
+ACT-CLINEMM-CHP-02     6/6  OK
+ACT-CLINEMM-CHP-01     12/12 OK
+ACT-CLINEMM-CHP-02-C1 10/16 OK; 6 FAILED = documented superseded canonical-substrate references
+  (factory/inventories/harness-parity/{capabilities,coverage}.json and the four docs/upstream-parity
+  projections, intentionally superseded by later cohorts incl. C7). C1 report/receipts verify OK.
+Predecessor evidence bytes preserved; no predecessor file modified by C7.
+
+=== comparison pins (committed objects only) ===
+clinemm-current  commit 20a7e05108e92839a271618815cb31de9ea8c14a  tree 05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9
+clinemm          commit b78983823caa3f4e56b88c8546b12292c261c82c  tree a6d30518e78cae3373389773d48508249c3bcab6  (historical, conserved)
+opencode-v2.6.6 commit bd15a6c20e7fc1af357e209f5627f184e644c40c  tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+opencode-dev     285ae0a4e7d11efa8591fed211fa4183957a5802  OBSERVED ONLY, not used for any claim.
+OpenCode bare snapshot /private/tmp/chp-opencode-stable: bd15a6c2 commit, ^{tree}=2ecf21f6... MATCH.
+All OpenCode reads used the pinned commit object; no upstream script/build/plugin/server ran.
+No comparison-pin advance was made.
+
+=== C7 subject binding ===
+SUBJECT_HEAD = bfe0c30f68b750587d61c06fe17cc6310cb7ecda
+SUBJECT_TREE = 54f45fd4f07e05733a7d053add3e7bd536d3316f
+Committed paths (ACT-only substrate, no production source):
+  factory/inventories/harness-parity/capabilities.json
+  factory/inventories/harness-parity/coverage.json
+  docs/upstream-parity/chp-capability-matrix.md
+  docs/upstream-parity/chp-capability-matrix.csv
+  docs/upstream-parity/chp-decision-summary.md
+  docs/upstream-parity/chp-claim-cards.md
+PRODUCTION_DELTA=NONE
