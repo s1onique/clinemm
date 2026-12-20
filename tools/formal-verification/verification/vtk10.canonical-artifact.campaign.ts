@@ -38,6 +38,12 @@ import {
 	VTK10_CANONICAL_SCOPE,
 	VTK10_UNCOMMITTED_ARTIFACT,
 } from "../status/registrations.ts";
+import {
+	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
+	parseExternalDependencyCommitment,
+	verifyExternalDependencyContents,
+	verifyResolverCorrespondence,
+} from "../status/external-dependency-commitment.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -125,6 +131,25 @@ const dirty = gitText(["status", "--porcelain", "--untracked-files=no"]).trim();
 requireTrue(dirty.length === 0, `tracked worktree is dirty; refusing to bind a canonical artifact to a dirty subject`);
 
 const recordedInputs = recordedClosure(commit);
+
+// ---------------------------------------------------------------------------
+// 0b. ACT-CLINEMM-VTK-CQ-05-C2 (P0-A) — EXTERNAL DEPENDENCY CONTENT COMMITMENT.
+// The committed repository-owned commitment pins the exact external Elm package
+// content. Resolver correspondence (elm.json) and the actual ELM_HOME package
+// content are verified; any drift/missing/unexpected content halts the campaign.
+// ---------------------------------------------------------------------------
+const commitmentText = gitText(["show", `${commit}:${ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH}`]);
+const commitmentSha256 = sha256Hex(commitmentText);
+const parsedCommitment = parseExternalDependencyCommitment(commitmentText);
+requireTrue(
+	parsedCommitment.commitment !== null,
+	`external dependency commitment invalid: ${JSON.stringify(parsedCommitment.reasons)}`,
+);
+const externalCommitment = parsedCommitment.commitment;
+requireTrue(externalCommitment !== null, "external dependency commitment unresolved");
+const elmJsonText = gitText(["show", `${commit}:apps/vscode/elm/task-work-ledger/elm.json`]);
+const resolverCheck = verifyResolverCorrespondence(elmJsonText, externalCommitment);
+requireTrue(resolverCheck.ok, `resolver drift vs external dependency commitment: ${JSON.stringify(resolverCheck.reasons)}`);
 const buildClosureFingerprint = closureFingerprint(recordedInputs, VTK10_CANONICAL_BUILD_INPUTS);
 const proofConsumerClosureFingerprint = closureFingerprint(recordedInputs, VTK10_CANONICAL_PROOF_CONSUMER_INPUTS);
 
@@ -199,6 +224,43 @@ function writableElmHomeSource(): string {
 	throw new Error("CQ05C1_CAMPAIGN_HALT: no Elm package cache available (ELM_HOME)");
 }
 
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C2 (P0-A) — materialize an ELM_HOME containing EXACTLY
+ * the committed external dependency set, verified against the repository-owned
+ * content commitment, into a disposable build context. The source cache content
+ * is verified first; only the committed package versions (+ the resolver cache
+ * metadata registry.dat/lock, declared exclusions) are copied; the materialized
+ * home is re-verified. Any missing/differing/unexpected content halts.
+ */
+function materializeVerifiedElmHome(ctx: string): string {
+	const src = writableElmHomeSource();
+	const srcPackages = join(src, "0.19.2", "packages");
+	const verifySrc = verifyExternalDependencyContents(srcPackages, externalCommitment);
+	requireTrue(
+		verifySrc.ok,
+		`source ELM_HOME external dependency content not committed: ${JSON.stringify(verifySrc.reasons)}`,
+	);
+	const elmHome = join(ctx, "elm-home");
+	const dstPackages = join(elmHome, "0.19.2", "packages");
+	mkdirSync(dstPackages, { recursive: true });
+	for (const p of externalCommitment.packages) {
+		const to = join(dstPackages, p.name, p.version);
+		mkdirSync(dirname(to), { recursive: true });
+		cpSync(join(srcPackages, p.name, p.version), to, { recursive: true });
+	}
+	for (const meta of ["registry.dat", "lock"]) {
+		const from = join(srcPackages, meta);
+		if (existsSync(from)) cpSync(from, join(dstPackages, meta));
+	}
+	const verifyDst = verifyExternalDependencyContents(dstPackages, externalCommitment);
+	requireTrue(
+		verifyDst.ok,
+		`materialized ELM_HOME external dependency content not committed: ${JSON.stringify(verifyDst.reasons)}`,
+	);
+	run("chmod", ["-R", "u+w", elmHome]);
+	return elmHome;
+}
+
 interface BuildWitness {
 	readonly exit: number;
 	readonly sizeBytes: number;
@@ -218,11 +280,9 @@ function independentBuild(label: string): BuildWitness {
 	requireTrue(archive.status === 0 && archive.stdout !== null, `git archive failed for ${label}`);
 	const extracted = spawnSync("tar", ["-x", "-C", ctx], { input: archive.stdout as Buffer });
 	requireTrue(extracted.status === 0, `tar extract failed for ${label}`);
-	// Independent writable ELM_HOME copy.
-	const elmHome = join(ctx, "elm-home");
-	cpSync(writableElmHomeSource(), elmHome, { recursive: true });
+	// Independent writable ELM_HOME containing EXACTLY the verified committed set.
+	const elmHome = materializeVerifiedElmHome(ctx);
 	chmodSync(elmHome, 0o755);
-	run("chmod", ["-R", "u+w", elmHome]);
 	const projectDir = join(ctx, ELM_PROJECT);
 	requireTrue(!existsSync(join(projectDir, "vendor", "task-work-ledger.js")), "preexisting built bundle in the clean context");
 	requireTrue(!existsSync(join(projectDir, "elm-stuff")), "preexisting elm-stuff in the clean context");
@@ -407,6 +467,15 @@ const descriptor = {
 	buildArguments: "elm make src/Main.elm --output=vendor/task-work-ledger.js",
 	buildClosureFingerprint,
 	proofConsumerClosureFingerprint,
+	externalDependencyCommitment: {
+		schema: externalCommitment.schema,
+		path: ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
+		commitmentSha256,
+		setFingerprint: parsedCommitment.setFingerprint,
+		packages: externalCommitment.packages,
+		exclusions: externalCommitment.exclusions,
+		verified: true,
+	},
 	environment,
 	recordedInputs,
 	evidence: {
