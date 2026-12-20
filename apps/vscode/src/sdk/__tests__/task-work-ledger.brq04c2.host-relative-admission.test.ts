@@ -648,31 +648,40 @@ describe("ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation
 // A07 — defaults OFF in every profile and no public model-facing ingress
 // ---------------------------------------------------------------------------
 describe("ACT-CLINEMM-VE-BRQ-04-C2 — A07 profile defaults and ingress", () => {
-	test("A07: dogfood default ON (C3 promotion); stable/default/unset OFF; explicit override wins in either direction", () => {
-		// ACT-CLINEMM-VE-BRQ-04-C3 W4: the operator authorized promoting the
-		// qualified settlement slice to the DOGFOOD profile default. Stable,
-		// default, unset and other profiles stay OFF; an explicit override wins.
+	test("A07: dogfood default ON (C3-C2 promotion); stable/default/unset OFF; explicit override wins in either direction", () => {
+		// ACT-CLINEMM-VE-BRQ-04-C3-C2 W3: after the composed settlement source
+		// qualification closed (D1), the DOGFOOD-only default is restored through
+		// the incumbent registry. Stable, default, unset and other profiles stay
+		// OFF; an explicit override wins in either direction.
 		expect(resolveBaselineRelativeAdmissionMandate({}).enabled).toBe(false)
 		expect(resolveBaselineRelativeAdmissionMandate({}).authority).toBe("SDK_DEFAULT")
-		// ACT-CLINEMM-VE-BRQ-04-C3-C1 CONTAINMENT: the composed authority was only
-		// PARTIALLY qualified, so the route is OFF in EVERY profile — dogfood
-		// included — until the settlement authority integrity closure lands. Only an
-		// explicit operator opt-in reaches it.
-		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).enabled).toBe(false)
-		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).authority).toBe("SDK_DEFAULT")
 		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "stable" }).enabled).toBe(false)
+
+		// DOGFOOD DEFAULT ON, without any explicit operator enable.
+		const dogfood = resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" })
+		expect(dogfood.enabled).toBe(true)
+		expect(dogfood.authority).toBe("DOGFOOD_PROFILE_DEFAULT")
+		// default / unset / other profiles stay OFF.
+		for (const profile of [undefined, "default", "other-profile"]) {
+			const env = profile === undefined ? {} : { CLINEMM_RUNTIME_PROFILE: profile }
+			expect(resolveBaselineRelativeAdmissionMandate(env).enabled).toBe(false)
+			expect(resolveBaselineRelativeAdmissionMandate(env).authority).toBe("SDK_DEFAULT")
+		}
 
 		const definition = getDogfoodFeatureDefinition(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never)
 		expect(definition).toBeDefined()
-		expect(definition?.classification).toBe("EXPLICIT_OPT_IN")
+		expect(definition?.classification).toBe("DOGFOOD_DEFAULT_ON_QUALIFIED")
 		expect(definition?.stableDefault).toBe(false)
-		expect(definition?.dogfoodDefault).toBe(false)
-		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "dogfood")).toBe(false)
+		expect(definition?.dogfoodDefault).toBe(true)
+		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "dogfood")).toBe(true)
 		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "stable")).toBe(false)
 
 		const explicit = resolveBaselineRelativeAdmissionMandate({ [ADMISSION_ENV]: "1" })
 		expect(explicit.enabled).toBe(true)
 		expect(explicit.authority).toBe("EXPLICIT_ENVIRONMENT_OVERRIDE")
+		expect(
+			resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "stable", [ADMISSION_ENV]: "1" }).enabled,
+		).toBe(true)
 		expect(
 			resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood", [ADMISSION_ENV]: "1" }).enabled,
 		).toBe(true)

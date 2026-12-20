@@ -814,11 +814,12 @@ describe("ACT-CLINEMM-VE-BRQ-04-C3 — Q12 profile matrix (dogfood ON / operator
 		delete process.env[ADMISSION_ENV]
 		process.env.CLINEMM_RUNTIME_PROFILE = "dogfood"
 		try {
-			// C3-C1 CONTAINMENT: the unqualified composed route is OFF in EVERY profile,
-			// dogfood included. Only an explicit operator opt-in reaches it.
-			const contained = resolveBaselineRelativeAdmissionMandate()
-			expect(contained.enabled).toBe(false)
-			expect(contained.authority).toBe("SDK_DEFAULT")
+			// C3-C2 W3 PROMOTION: after the composed settlement source qualification
+			// closed (D1), the qualified route is the DOGFOOD profile default — no
+			// explicit operator enable is required. Other profiles stay OFF.
+			const dogfoodDefault = resolveBaselineRelativeAdmissionMandate()
+			expect(dogfoodDefault.enabled).toBe(true)
+			expect(dogfoodDefault.authority).toBe("DOGFOOD_PROFILE_DEFAULT")
 			process.env[ADMISSION_ENV] = "1"
 			expect(resolveBaselineRelativeAdmissionMandate().authority).toBe("EXPLICIT_ENVIRONMENT_OVERRIDE")
 
