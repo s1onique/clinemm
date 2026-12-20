@@ -9,4 +9,5 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/05-exten
 1b5df95660fd4d0a1fd1a2a66533823a0b5124e25abf854713d8da62d0c1db24  ./raw/06-dogfood-feature-conservation.log
 dd36f1d60cc87067985b3a6c8684279d008c1b19575f3c3e78cf40b01fb644a0  ./raw/07-conservation-aa02-haa-shell.log
 037f60e9ba00b836eff5a8d980fecb02ca48b1118d5914a5e48027e949a93b83  ./raw/08-hygiene.log
+b91535c9afecae80ee7603612fc5bac7a4ad0843ea2b1e9cebb186a1bff3a4f4  ./raw/09-repository-hygiene.log
 0e34a941cc973443a4e8fb474c140947379cbe36a8ad8889a6c26ec92fbd0781  ./terminal-report.md
