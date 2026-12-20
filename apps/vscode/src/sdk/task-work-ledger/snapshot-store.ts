@@ -83,8 +83,26 @@ export interface TWLSnapshotStore {
  */
 export const TWL_SNAPSHOT_SCHEMA_VERSION = 3
 
-/** Schema versions this host will attempt to adopt (v2 is upgraded by the kernel). */
-export const TWL_SNAPSHOT_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3]
+/**
+ * Schema versions this host will attempt to adopt (v2 is upgraded by the kernel).
+ *
+ * ACT-CLINEMM-VE-BRQ-04-B-C3 (R07 — RED/GREEN): v4 is the RELATIVE-CAPABLE
+ * schema (see `contracts.TWL_SUPPORTED_SCHEMA_VERSIONS`, the readback validator,
+ * and `Transition.upgradeSnapshot`, which adopts v3 and v4 verbatim and upgrades
+ * v2). The incumbent `[2, 3]` allow-list was a v2/v3-only reader left behind
+ * INSIDE the current build: a complete, valid v4 relative snapshot that
+ * `contracts.snapshotValid` ACCEPTS was refused by this durable sidecar reader
+ * with `schema_unsupported`, so a historical relative record could never be
+ * re-adopted after a restart — the recovery route could not read back what the
+ * current kernel emits.
+ *
+ * The list now matches the incumbent supported-version set. This widens nothing
+ * else: v4 must still carry COHERENT relative state (the readback validator and
+ * the kernel refuse anything else), a v2/v3 snapshot must still carry NO
+ * relative state, and a genuine pre-B v2/v3-only consumer still refuses v4
+ * (ACT-CLINEMM-VE-BRQ-04-B-C1 C01).
+ */
+export const TWL_SNAPSHOT_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3, 4]
 
 export function twlSnapshotPath(sessionsDir: string, sessionId: string): string {
 	return join(sessionsDir, `${sessionId}.work-ledger.json`)

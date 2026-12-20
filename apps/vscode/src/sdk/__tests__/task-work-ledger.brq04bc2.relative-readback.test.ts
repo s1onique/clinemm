@@ -17,7 +17,7 @@
  */
 
 import fs from "node:fs"
-import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { describe, expect, test } from "vitest"
 import { snapshotValid } from "../task-work-ledger/contracts"
 import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
@@ -252,15 +252,22 @@ describe("ACT-CLINEMM-VE-BRQ-04-B-C2 — typed relative receipt readback integri
 	})
 
 	test("R03: the preserved predecessor B-C1 relative-snapshot-v4.json fixture is refused", () => {
-		const fixturePath = path.resolve(
-			process.cwd(),
-			"../../.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C1/c01/relative-snapshot-v4.json",
+		// ACT-CLINEMM-VE-BRQ-04-B-C3 (W1 defect): the predecessor fixture is a
+		// MANDATORY input. It was previously resolved against `process.cwd()`
+		// (launch-directory dependent) and treated as a PASSING SKIP when absent
+		// — a silent success that qualified nothing.
+		//
+		// The fixture is now resolved from this module's own location (repository
+		// relative, independent of the test runner's working directory) and its
+		// ABSENCE is an explicit FAILURE, never a passing skip.
+		const fixtureUrl = new URL(
+			"../../../../../.factory/acts/ACT-CLINEMM-VE-BRQ-04-B-C1/c01/relative-snapshot-v4.json",
+			import.meta.url,
 		)
-		if (!fs.existsSync(fixturePath)) {
-			expect(true).toBe(true)
-			return
-		}
+		const fixturePath = fileURLToPath(fixtureUrl)
+		expect(fs.existsSync(fixturePath), `mandatory predecessor fixture is missing: ${fixturePath}`).toBe(true)
 		const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8")) as TWLSnapshotJson
+		expect(fixture.schemaVersion).toBe(4)
 		expect(snapshotValid(fixture)).toBe(false)
 	})
 })

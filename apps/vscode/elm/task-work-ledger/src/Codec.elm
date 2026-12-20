@@ -2341,10 +2341,22 @@ decodeItemSpec =
 
 decodeItemSpecs : Decoder (List ItemSpec)
 decodeItemSpecs =
-    Decode.oneOf
-        [ Decode.field "items" (Decode.list decodeItemSpec)
-        , Decode.succeed []
-        ]
+    -- ACT-CLINEMM-VE-BRQ-04-B-C3 (R08 — RED/GREEN): PRESENCE IS NOT VALIDITY.
+    --
+    -- `Decode.oneOf [ field "items" (list decodeItemSpec), succeed [] ]` conflated
+    -- an ABSENT optional field with a PRESENT but REFUSED item spec: when
+    -- `decodeItemSpec` failed (e.g. the production ingress refusal of a
+    -- `baseline_relative` criterion in `decodeAdmittedCriterion`), `oneOf` fell
+    -- through to `succeed []`, so the host-facing initialize/breakdown
+    -- SILENTLY SUCCEEDED with an empty item list instead of failing closed —
+    -- the refused proposal was dropped and the transition was committed.
+    --
+    -- `decodeOptionalField` decides PRESENCE first and validates the VALUE only
+    -- when the field is present (the incumbent pattern used for every other
+    -- optional-but-validated field): an absent field still yields `[]`, while a
+    -- present, refused or malformed spec now fails the WHOLE decode closed.
+    decodeOptionalField "items" (Decode.list decodeItemSpec)
+        |> Decode.map (Maybe.withDefault [])
 
 
 decodeDisposition : Decoder QuantumDisposition
