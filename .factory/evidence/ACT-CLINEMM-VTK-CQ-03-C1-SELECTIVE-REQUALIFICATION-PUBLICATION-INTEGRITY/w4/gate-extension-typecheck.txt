@@ -1,0 +1,18 @@
+CMD: bun run -F clinemm check-types (apps/vscode)
+HEAD: 7e05eacdac7e0346883f0bfef8d3e9ab5645f6c7
+DATE: 2026-12-20T06:39:20Z
+--- raw (ANSI-stripped tail) ---
+│ - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+│ - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+│ Generated Host Bridge client files at:
+│ - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+│ - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+│ - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+│ $ biome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched
+│ Formatted 345 files in 49ms. Fixed 1 file.
+│ $ bunx tsc --project tsconfig.vscode-compat.json --noEmit
+│ $ cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit
+└─ Done in 41.26 s
+TYPECHECK_EXIT=0
+--- exit ---
+TYPECHECK_EXIT=0
