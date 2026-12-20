@@ -1,0 +1,26 @@
+{
+ "changedInputNegativeControl": {
+  "evaluatedCommit": "e6226d64dcd3988bc95c1b291a566afadeb26ad3",
+  "applicability": "STALE",
+  "reasons": [
+   "INPUT_CHANGED:apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+  ],
+  "freshness": "CHANGED",
+  "changed": [
+   "apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+  ],
+  "selectionSource": "ACCEPTED_INDEX_ENTRY",
+  "selectedReceiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE/w3/qualify-receipt.json",
+  "baselineValid": true
+ },
+ "unrelatedInputReuseControl": {
+  "evaluatedCommit": "e6226d64dcd3988bc95c1b291a566afadeb26ad3",
+  "applicability": "CURRENT",
+  "reasons": [],
+  "freshness": "MATCHED",
+  "changed": [],
+  "selectionSource": "ACCEPTED_INDEX_ENTRY",
+  "selectedReceiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE/w3/qualify-receipt.json",
+  "baselineValid": true
+ }
+}

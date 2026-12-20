@@ -1,0 +1,47 @@
+CMD: bun test tools/formal-verification/status/freshness-status.test.ts
+HEAD: e6226d64dcd3988bc95c1b291a566afadeb26ad3
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/freshness-status.test.ts:
+[0m[32m✓[0m[0m[1m Q01 unchanged complete binding is CURRENT (synthetic new-schema kernel)[0m [0m[2m[1.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q02 unrelated input change leaves every subject unaffected[0m [0m[2m[1.36ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q03 a changed production source input invalidates applicability (STALE)[0m [0m[2m[1.14ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q04 a changed proof/correspondence input invalidates applicability (STALE)[0m [0m[2m[0.92ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q05 an observer/host tool version is NOT a source or toolchain change[0m [0m[2m[0.86ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q06 a deleted/missing recorded input invalidates identity (CHANGED, not hidden)[0m [0m[2m[0.82ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q07 invalid receipt verdict -> no STALE claim without a valid baseline (UNKNOWN)[0m [0m[2m[0.78ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q08 an absent registered dependency -> UNKNOWN (never CURRENT)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q09 a dependency cycle -> UNKNOWN with explicit cycle diagnostic[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q10 incomplete legacy binding (unrecorded required runners) is never CURRENT[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C01 legacy accepted scope with incomplete runner/tool binding is never CURRENT[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C02 historical absolute tool path absent -> source preserved, no semantic change claim[0m [0m[2m[0.79ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C03 a bound toolchain input change is surfaced despite unavailable executables[0m [0m[2m[0.81ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C04 manifest hashes match but acceptance evidence missing / wrong scope is not CURRENT[0m [0m[2m[2.88ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C05 VTK-10 source matches but compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[0.87ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C06 source mismatch plus unrelated missing input preserves both typed reasons[0m [0m[2m[0.78ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C07 malformed receipt and duplicate registration never yield CURRENT[0m [0m[2m[0.60ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C08 changed object type and deletion/rename invalidate identity (no path alias)[0m [0m[2m[1.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C09 new or removed roster subject is discovered and reconciled[0m [0m[2m[8.55ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C10 a pinned snapshot is immune to later HEAD moves and dirty working bytes[0m [0m[2m[[1m116.64ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C11 a receipt-supplied command string is never executed; only registered metadata is reported[0m [0m[2m[1.32ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C12 optional strict mode fails required non-CURRENT selection; read-only inventory remains useful[0m [0m[2m[2.94ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT1 real gate-kernel receipt family: historical retained, legacy binding incomplete[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrecorded required[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT3 real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT4 live inventory reconciles the 21-subject CQ-01 census[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT5 deterministic result over one pinned snapshot[0m [0m[2m[1.89ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-01 complete matching, independently validated toolchain and environment may be CURRENT[0m [0m[2m[0.32ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)[0m [0m[2m[0.17ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-03 confirmed load-bearing identity change with another unknown observation conserves the change[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-04 relocated historical tool path with agreeing effective identity is no semantic mismatch[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is never CURRENT[0m [0m[2m[0.86ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-06 registration/policy snapshot mismatch declines applicability for the mixed subject[0m [0m[2m[0.71ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-07 committed readiness prerequisites are REGISTERED, never confirmed execution readiness[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-08 a new valid accepted receipt is selected deterministically without mutating history[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-09 invalid, ambiguous or incomplete successor evidence yields no new CURRENT[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-10 unrelated snapshot change reuses the accepted scope; a relevant change is detected[0m [0m[2m[0.09ms[0m[2m][0m
+
+[0m[32m 37 pass[0m
+[0m[2m 0 fail[0m
+ 252 expect() calls
+Ran 37 tests across 1 file. [0m[2m[[1m1.82s[0m[2m][0m

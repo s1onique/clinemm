@@ -1,0 +1,13 @@
+CQ-02 qualification freshness status (cq02c1-freshness-status-v2) policy=cq02c1-status-policy-v1
+evaluated commit=e6226d64dcd3988bc95c1b291a566afadeb26ad3 tree=33a4d4f6174fb3a2b315d80de1528d714075e802
+
+SUBJECT | historical | freshness/completeness | readiness | applicability | action
+vtk-kernel.editor-auto-approval | QUALIFIED | MATCHED/COMPLETE_WHOLE_FILE | REGISTERED | CURRENT | REUSE
+
+subjects=1 inspectedInputs=6 elapsedMs=1687
+historical Q/P/NQ/U=1/0/0/0
+freshness M/C/I=1/0/0
+readiness REG/BLK/UNK=1/0/0
+applicability C/S/U/NQ=1/0/0/0
+binding complete/legacy/none=1/0/0
+reconciliation census=21 current=21 added=0 removed=0

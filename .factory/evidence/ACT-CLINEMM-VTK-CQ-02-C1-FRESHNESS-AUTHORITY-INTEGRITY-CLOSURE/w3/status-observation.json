@@ -1,0 +1,226 @@
+{
+  "schema": "cq02c1-freshness-status-v2",
+  "policyVersion": "cq02c1-status-policy-v1",
+  "evaluatedCommit": "e6226d64dcd3988bc95c1b291a566afadeb26ad3",
+  "evaluatedTree": "33a4d4f6174fb3a2b315d80de1528d714075e802",
+  "registrationPolicy": {
+    "established": true,
+    "source": "LIVE_ROSTER",
+    "sources": [
+      {
+        "path": "tools/formal-verification/status/freshness-status.ts",
+        "liveSha256": "d04317bead985c3628e58beed7891df1035eaa0aa8568250f137b18f67035ba9",
+        "snapshotSha256": "d04317bead985c3628e58beed7891df1035eaa0aa8568250f137b18f67035ba9",
+        "match": true
+      },
+      {
+        "path": "tools/formal-verification/status/registrations.ts",
+        "liveSha256": "62ff9c2e38fb74cf5da8175c3980a794ed8d3c121cbeab20fab1d56b696b1fa6",
+        "snapshotSha256": "62ff9c2e38fb74cf5da8175c3980a794ed8d3c121cbeab20fab1d56b696b1fa6",
+        "match": true
+      },
+      {
+        "path": "tools/formal-verification/gate/kernels.ts",
+        "liveSha256": "18d0cdccb09b5e9c76490179166767df055433e4d835ba7a345555e5050a7b09",
+        "snapshotSha256": "18d0cdccb09b5e9c76490179166767df055433e4d835ba7a345555e5050a7b09",
+        "match": true
+      }
+    ],
+    "reasons": []
+  },
+  "summary": {
+    "policyVersion": "cq02c1-status-policy-v1",
+    "evaluatedCommit": "e6226d64dcd3988bc95c1b291a566afadeb26ad3",
+    "evaluatedTree": "33a4d4f6174fb3a2b315d80de1528d714075e802",
+    "subjectCount": 1,
+    "historical": {
+      "QUALIFIED": 1,
+      "PARTIAL": 0,
+      "NOT_QUALIFIED": 0,
+      "UNKNOWN": 0
+    },
+    "sourceFreshness": {
+      "MATCHED": 1,
+      "CHANGED": 0,
+      "INCOMPLETE": 0
+    },
+    "readiness": {
+      "REGISTERED": 1,
+      "BLOCKED": 0,
+      "UNKNOWN": 0
+    },
+    "applicability": {
+      "CURRENT": 1,
+      "STALE": 0,
+      "UNKNOWN": 0,
+      "NOT_QUALIFIED": 0
+    },
+    "bindingCompleteness": {
+      "COMPLETE_WHOLE_FILE": 1,
+      "LEGACY_PARTIAL": 0,
+      "NONE": 0
+    },
+    "inspectedInputs": 6,
+    "elapsedMs": 1687
+  },
+  "baselineReconciliation": {
+    "censusSubjectCount": 21,
+    "currentSubjectCount": 21,
+    "added": [],
+    "removed": []
+  },
+  "subjects": [
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "family": "VTK-04",
+      "kind": "GATE_KERNEL",
+      "declaredScope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "GATE_PROOF+EXECUTABLE+COMPOSED",
+        "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+        "receiptIdentity": "b66afb3e1ee0a1d99701f0427df5bcacd8ba372c6bd15d0c60f8b8c7234d43ef",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01"
+      },
+      "baseline": {
+        "valid": true,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json",
+        "selectedReceiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE/w3/qualify-receipt.json",
+        "receiptIdentity": "b66afb3e1ee0a1d99701f0427df5bcacd8ba372c6bd15d0c60f8b8c7234d43ef",
+        "recordedSchemaVersion": "vtk-gate-receipt-v2",
+        "selection": {
+          "source": "ACCEPTED_INDEX_ENTRY",
+          "acceptanceId": "ACC-CQ02C1-EDITOR-AUTO-APPROVAL-001",
+          "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-02-C1-FRESHNESS-AUTHORITY-INTEGRITY-CLOSURE/w3/qualify-receipt.json",
+          "requiredScopes": [
+            "BASE_PROOF_QUALIFICATION",
+            "EXECUTABLE_QUALIFICATION",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "inputFingerprint": "aad2360292ed390ba0aeba0a7b56f0af953b3547360f088b1af2cf092bfa30b0",
+          "reasons": []
+        },
+        "reasons": [],
+        "scopeExclusions": [
+          "FINAL_COMPOSED_QUALIFICATION:composition:SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'editor-auto-approval' does not include vtk07.multi-target-authorization; composition is NOT QUALIFIED by "
+        ]
+      },
+      "sourceFreshness": {
+        "status": "MATCHED",
+        "completeness": "COMPLETE_WHOLE_FILE",
+        "evaluatedCommit": "e6226d64dcd3988bc95c1b291a566afadeb26ad3",
+        "matched": [
+          "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+          "tools/formal-verification/gate/kernels.ts",
+          "tools/formal-verification/gate/vtk-qualify.ts",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+          "tools/formal-verification/verification/vtk04.editor-auto-approval.annotated-source.ts"
+        ],
+        "changed": [],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [],
+        "requiredInputCount": 6,
+        "recordedInputCount": 6,
+        "reasons": []
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": "4.16.0",
+            "required": "4.16.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "pinned_environment_lock",
+            "recorded": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+            "required": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "node",
+            "recorded": "v22.22.3",
+            "required": "major 22",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": "0.6.21",
+            "required": "0.6.21",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "recordedSchemaVersion": "vtk-gate-receipt-v2"
+      },
+      "readiness": {
+        "status": "REGISTERED",
+        "executionReadiness": "NOT_ESTABLISHED",
+        "basis": "COMMITTED_REGISTRATION_PREREQUISITES",
+        "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+        "registeredEntry": "tools/formal-verification/qualify.sh --kernel editor-auto-approval",
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "READINESS_REGISTRATION_PREREQUISITES_PRESENT",
+            "detail": "pinned-nix-flake:tools/formal-verification/flake.lock"
+          },
+          {
+            "code": "SELECTED_ENVIRONMENT_EXECUTION_NOT_ESTABLISHED"
+          }
+        ]
+      },
+      "artifactBinding": [],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "CURRENT",
+        "policyVersion": "cq02c1-status-policy-v1",
+        "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+        "reasons": []
+      },
+      "action": {
+        "class": "REUSE",
+        "detail": null
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    }
+  ]
+}
