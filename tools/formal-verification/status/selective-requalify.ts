@@ -505,6 +505,15 @@ export interface ExecuteDeps {
 	 */
 	readonly evidenceRoot: string;
 	/**
+	 * CQ-04 — acceptance ownership recorded in a successor entry. Defaults to the
+	 * incumbent CQ-03 ACT identity; a CI invocation supplies its OWN producing
+	 * occurrence (never a fictional ACT) so candidate ownership is independently
+	 * verifiable.
+	 */
+	readonly acceptedByAct?: string;
+	/** CQ-04 — acceptance-id prefix for a successor entry (default "ACC-CQ03"). */
+	readonly acceptanceIdPrefix?: string;
+	/**
 	 * F2 — non-colliding receipt destination derived from the ACTUAL evidence
 	 * identity (`subjectId`, `evidenceToken`), never a fixed per-kernel filename.
 	 */
@@ -552,9 +561,9 @@ export function successorEvidenceIdentity(input: {
 	).slice(0, 12);
 }
 
-function successorAcceptanceId(subjectId: string, evidenceToken: string): string {
+function successorAcceptanceId(subjectId: string, evidenceToken: string, prefix = "ACC-CQ03"): string {
 	const kernel = subjectId.startsWith("vtk-kernel.") ? subjectId.slice("vtk-kernel.".length) : subjectId;
-	return `ACC-CQ03-${kernel.toUpperCase().replace(/[^A-Z0-9]+/g, "-")}-${evidenceToken}`;
+	return `${prefix}-${kernel.toUpperCase().replace(/[^A-Z0-9]+/g, "-")}-${evidenceToken}`;
 }
 
 /**
@@ -605,6 +614,10 @@ interface CandidateInput {
 	readonly registration: Registration;
 	readonly snapshot: Snapshot;
 	readonly registrations: readonly Registration[];
+	/** CQ-04 — acceptance ownership recorded in the successor entry. */
+	readonly acceptedByAct: string;
+	/** CQ-04 — acceptance-id prefix for the successor entry. */
+	readonly acceptanceIdPrefix: string;
 }
 
 interface CandidateResult {
@@ -660,7 +673,7 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 		}
 	}
 
-	const newId = successorAcceptanceId(input.subjectId, input.evidenceToken);
+	const newId = successorAcceptanceId(input.subjectId, input.evidenceToken, input.acceptanceIdPrefix);
 	const superseded = priorEntries.find(
 		(e) => e.subjectId === input.subjectId && e.acceptanceState === "ACCEPTED",
 	);
@@ -674,7 +687,7 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 		requiredScopes: binding.requiredScopes,
 		inputFingerprint: fingerprint,
 		acceptanceState: "ACCEPTED",
-		acceptedByAct: SELECTIVE_ACCEPTED_BY_ACT,
+		acceptedByAct: input.acceptedByAct,
 		qualifiedSubjectCommit: commit,
 		qualifiedSubjectTree: tree,
 		supersedesAcceptanceId: superseded?.acceptanceId ?? null,
@@ -1022,6 +1035,8 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			registration: reg,
 			snapshot: deps.snapshot,
 			registrations: deps.registrations,
+			acceptedByAct: deps.acceptedByAct ?? SELECTIVE_ACCEPTED_BY_ACT,
+			acceptanceIdPrefix: deps.acceptanceIdPrefix ?? "ACC-CQ03",
 		});
 
 		if (!candidate.validated || candidate.indexText === null) {

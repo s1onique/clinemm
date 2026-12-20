@@ -1,0 +1,25 @@
+CQ-04 CI qualification (cq04-ci-qualification-v1) policy=cq04-ci-policy-v1 mode=prepare-candidate
+ref=HEAD commit=41272f754ec9fa147f8927b76677fc4d37885b46 tree=b7e93549b36ea0b14e2c39c63d8b465bf036c0b3
+required=vtk-kernel.renewal-budget scope=RENEWAL_BUDGET_PROOF_RECEIPT freshness=PASS stage=REUSE_CURRENT exit=0
+report-only subjects=21
+  - vtk-kernel.renewal-budget: CURRENT
+  - vtk-kernel.renewal-classification: UNKNOWN
+  - vtk-kernel.renewal-decision: UNKNOWN
+  - vtk-kernel.editor-auto-approval: CURRENT (conservation-control)
+  - vtk-kernel.multi-target-aggregation: UNKNOWN
+  - vtk-kernel.local-receipt-gate: UNKNOWN
+  - vtk-kernel.local-observed-subject: UNKNOWN
+  - vtk-target.vtk-rid-recovery-attribution: STALE (unsupported)
+  - vtk-target.vtk-toca-terminal-authority: STALE (unsupported)
+  - vtk-target.toca.committed-handoff-settlement: STALE (unsupported)
+  - vtk-target.vtk-08-completion-admission: STALE (unsupported)
+  - vtk-target.vtk-09-publication-fencing: STALE (unsupported)
+  - vtk-target.vtk-aa-01-auto-approval-authority: STALE (unsupported)
+  - vtk10.elm-obligation-eligibility: UNKNOWN (unsupported)
+  - vtk05.background-delivery-authority: NOT_QUALIFIED (unsupported)
+  - vtk01.feasibility-closure: UNKNOWN (unsupported)
+  - vtk-family.cfp: UNKNOWN (unsupported)
+  - vtk-family.ca-token-accounting: UNKNOWN (unsupported)
+  - vtk-family.bwa-structured-join: UNKNOWN (unsupported)
+  - vtk-family.vcc04a-reclamation-kernel: UNKNOWN (unsupported)
+  - vtk-family.vcc04b-completion-intent-lifecycle: UNKNOWN (unsupported)

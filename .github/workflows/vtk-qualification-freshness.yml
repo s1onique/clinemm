@@ -1,0 +1,131 @@
+name: vtk-qualification-freshness
+# Factory ACT: ACT-CLINEMM-VTK-CQ-04-FAIL-CLOSED-CONTINUOUS-QUALIFICATION-CI-INTEGRATION
+#
+# Purpose: automatically detect qualification freshness for the FROZEN mandatory
+# scope (vtk-kernel.renewal-budget / RENEWAL_BUDGET_PROOF_RECEIPT) on the actual
+# revision this workflow evaluates, reuse CURRENT evidence WITHOUT rerunning
+# proofs, and give a truthful FAIL-CLOSED CI verdict. CI never turns a candidate
+# artifact into committed acceptance by implication.
+#
+# The freshness decision is NOT re-implemented here: it is delegated to the
+# incumbent development-only status authority + CI decision entrypoint
+#   tools/formal-verification/status/ci-qualification.ts
+# which emits a versioned structured outcome (cq04-ci-qualification-v1) that the
+# workflow consumes. Exit 0 is never assumed to mean CURRENT; a candidate
+# preparation success NEVER satisfies the required freshness check.
+#
+# Two DISTINCT outcomes:
+#   1. qualification-freshness  -> REQUIRED check. It exits 0 ONLY when the status
+#      authority establishes committed CURRENT for the mandatory exact scope.
+#   2. qualification-candidate  -> BOUNDED single-subject candidate preparation,
+#      TRUSTED CONTEXT ONLY. It emits reviewable candidate evidence as a
+#      workflow artifact (transport, never proof acceptance). It performs NO
+#      commit, push, merge, acceptance or branch change.
+#
+# Triggers (automatic detection; NO narrow path filter — the cheap status check
+# runs on every applicable event so a hand-maintained dependency list cannot go
+# stale for load-bearing inputs, registration/policy or receipt/index changes):
+#   - pull_request: branches: [main]   (evaluates the generated merge commit)
+#   - push: branches: [main]           (evaluates the pushed commit)
+#   - workflow_dispatch                (explicit manual read-only diagnosis)
+#
+# Permissions (least privilege): contents: read only. No write token, no PR
+# write, no package, no secrets in proof output/artifacts.
+
+on:
+    pull_request:
+        branches:
+            - main
+    push:
+        branches:
+            - main
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    qualification-freshness:
+        name: Required qualification freshness (vtk-kernel.renewal-budget)
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - name: Checkout evaluated revision (full history for provenance)
+              uses: actions/checkout@v4
+              with:
+                  # Full history is REQUIRED: shallow/incomplete history cannot
+                  # establish provenance and can never promote UNKNOWN to CURRENT.
+                  fetch-depth: 0
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            - name: Record actual resolved evaluated revision
+              id: revision
+              run: |
+                  echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+                  echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+            # The required check: fails closed (non-zero) unless the mandatory
+            # exact scope is committed CURRENT on this evaluated revision.
+            - name: Run fail-closed qualification freshness check
+              run: |
+                  bun tools/formal-verification/status/ci-qualification.ts \
+                    --mode check \
+                    --ref HEAD \
+                    --out "${{ runner.temp }}/cq04-outcome.json"
+
+            - name: Upload structured CI outcome (transport only)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cq04-outcome-${{ github.run_id }}
+                  path: ${{ runner.temp }}/cq04-outcome.json
+                  if-no-files-found: warn
+                  retention-days: 7
+
+    qualification-candidate:
+        name: Bounded candidate preparation (trusted context only)
+        # TRUSTED ELIGIBLE CONTEXT ONLY. Untrusted contribution code (a
+        # pull_request, especially from a fork) must not execute qualification or
+        # publish authority. Restrict to pushes to main or an operator-dispatched
+        # run on main.
+        if: >-
+            (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        steps:
+            - name: Checkout evaluated revision (full history for provenance)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            # ONE bounded attempt, single selected mandatory subject, no retry.
+            # Candidate output goes to a disposable invocation-scoped directory
+            # (never to a tracked repository file, never to a sealed ACT root).
+            - name: Run bounded single-subject candidate preparation
+              run: |
+                  bun tools/formal-verification/status/ci-qualification.ts \
+                    --mode prepare-candidate \
+                    --ref HEAD \
+                    --candidate-out "${{ runner.temp }}/cq04-candidate" \
+                    --out "${{ runner.temp }}/cq04-candidate-outcome.json"
+
+            - name: Upload candidate artifact (reviewable evidence — NOT committed acceptance)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cq04-candidate-${{ github.run_id }}
+                  path: |
+                      ${{ runner.temp }}/cq04-candidate
+                      ${{ runner.temp }}/cq04-candidate-outcome.json
+                  if-no-files-found: warn
+                  retention-days: 7
