@@ -574,7 +574,17 @@ let rootDependencyContext: ReturnType<typeof createDisposableNodeModules>;
 		// consumer checkout must carry the whole `sdk/packages/core` package
 		// too (still a clean extraction of the SAME committed execution tree —
 		// nothing from the canonical working tree is read or written).
-		["archive", "--format=tar", commit, "--", "apps/vscode", "sdk/packages/core"],
+		[
+			"archive",
+			"--format=tar",
+			commit,
+			"--",
+			"apps/vscode",
+			"sdk/packages/core",
+			// the core package tsconfig extends this shared base; the vitest
+			// transform loads it relative to the extracted source tree
+			"sdk/packages/tsconfig.base.json",
+		],
 		{
 			cwd: ROOT,
 			maxBuffer: 1024 * 1024 * 1024,
