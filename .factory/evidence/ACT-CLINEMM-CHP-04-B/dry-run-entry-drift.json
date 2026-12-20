@@ -1,0 +1,3064 @@
+{
+ "schema_version": 1,
+ "act_id": "ACT-CLINEMM-CHP-04-B",
+ "mode": "detect",
+ "dry_run": true,
+ "accepted_epoch": {
+  "clinemm_snapshot_key": "clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "clinemm_commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+  "clinemm_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+  "opencode_snapshot_key": "opencode-v2.6.6",
+  "opencode_tag": "v2.6.6",
+  "opencode_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "opencode_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+  "catalogue_sha256": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72",
+  "coverage_sha256": "f1c3247c0b3b6f8ed6627bd9facb68fff3301b6174b8a9cb46c910022788c7bf",
+  "inventory_sha256": "0b5a5f4b4b2a1a4647c49a3ceee074b1d9f311a0a88147b3969eb4e0203c7659",
+  "pins_sha256": "e1c9cf75fb909acc4879b1e16d5faaa675b9797d1e4b0cef00e6dd8cd1c216d5"
+ },
+ "candidate_epoch": {
+  "clinemm_commit": "88f059d8a166ad4e1e0639c1a276a8eaced86ede",
+  "clinemm_tree": "1243da70df332a5c26b3e379dc44245260c006f7",
+  "proposed_snapshot_key": "clinemm-88f059d8a166ad4e1e0639c1a276a8eaced86ede",
+  "opencode_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "opencode_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2"
+ },
+ "release_observation": {
+  "outcome": "METADATA_UNAVAILABLE",
+  "accepted_stable_tag": "v2.6.6",
+  "accepted_stable_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "accepted_stable_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+  "admitted_stable_tag": null,
+  "admitted_stable_commit": null,
+  "admitted_stable_tree": null,
+  "verified_in_local_custody": false,
+  "acquisition_requirement": null,
+  "rejected_candidates": [],
+  "refused_advancement": null,
+  "custody": {
+   "repo": "/private/tmp/chp-opencode-stable",
+   "available": true,
+   "accepted_pin_verified": true,
+   "tag_ref_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c"
+  },
+  "retention": "RETAIN_EXISTING_STABLE_PIN_FRESHNESS_UNKNOWN",
+  "detail": [
+   "no release observation supplied (offline) or no admissible stable tag; stable pin retained"
+  ]
+ },
+ "freshness": {
+  "clinemm": "DIFFERENT_PIN",
+  "opencode": "METADATA_UNAVAILABLE"
+ },
+ "drift": {
+  "clinemm": {
+   "status": "DRIFT",
+   "old_commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+   "old_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+   "new_commit": "88f059d8a166ad4e1e0639c1a276a8eaced86ede",
+   "new_tree": "1243da70df332a5c26b3e379dc44245260c006f7",
+   "old_leaf_count": 22852,
+   "new_leaf_count": 22927,
+   "added": 75,
+   "changed": 13,
+   "removed": 0,
+   "renamed": 0,
+   "pending_count": 0,
+   "added_by_classification": {
+    "EXAMINED_CANDIDATE_BEARING": 3,
+    "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 3,
+    "TEST_OR_EVIDENCE": 69
+   },
+   "changed_by_classification": {
+    "DOCUMENTATION": 3,
+    "EXAMINED_CANDIDATE_BEARING": 4,
+    "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 4,
+    "TEST_OR_EVIDENCE": 2
+   },
+   "removed_by_classification": {},
+   "changes": [
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/CLOSURE-MATRIX.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "669abbbf786c1570bea330e3133b0c9049a8900a",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/PROFILE-MATRIX.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "1472fbcb290cd1408097228a73af8c97e781f99a",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/SETTLEMENT-BOUNDARY.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "c11f40ede4ad0e3e9950cf67045522edbb9688ad",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/SHA256SUMS",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "e937e8f819ae9c8bebaef70cff74d5b9d946aba6",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/artifact-identity.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "cb9286e9588032f8979dd33a68056f6dc9892f3e",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/first-settlement-receipts.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "9033e1b72df11f531973b5aed362661b7a993a34",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-canonical-target.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "2b171b7b4b7581a3743ba1b52a9c3ccb776237ac",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-composed-controls-first-run.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "5e7023cd46a91dfacd841eafe2409faba20b6cab",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-csq02a.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "3057557c07713712468c4fd5422ed3a64b34ea18",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-elm-suite.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "b0394ba9c466d6bc951a47007bb0b9aa71663da8",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-extension-typecheck.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-repository-hygiene.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "a298a1ab49ae7839dd7d0e3a1b98a42484a21916",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/raw-ts-suites.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "c13d9c5f9d9c81e145c0034d07ad770aec3d9bd5",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/acts/ACT-CLINEMM-VE-BRQ-04-C3-C2/terminal.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "89129701ecdd48c96f19102bc3f70f1f45121ccc",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-acts",
+     "productBearing": false,
+     "reviewDomain": ".factory/acts"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/SHA256SUMS",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "18e6efec004754e9fb787be5cef9471c33dc17a4",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/case-manifest.json",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "2a527a1d40edcc8cb2a48e4b8a9dc40b1ea4efc1",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/comparison-ledger.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "832b452887f23eea39282995aeaea365c030e378",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/custody-and-pins.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "55f22f8c0413d733308f2006a86ba5f1236ba234",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/decision-brief-and-handoff.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "dd6c5d9b7a58840905b71d3f8ec4eb8a132e0a14",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/gate-extension-typecheck.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "25c3fd9d53d28a93efdabaa079a70d6272b94611",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/gate-repository-hygiene.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "535446cb5c0fcd3b4389575a4b5fd8268096d2b4",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/gate-subject.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "9bc7bcdb42cfd511a3b09b07b393be44fb3aa506",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/harness-parity-tests.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "c342a8f1065015a21095e99e64e1d33c6d728304",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/readiness-and-admission-map.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "38eb4d3dcf79f0af68f0cd29f42d3410e0cb4a14",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/render-hashes-run1.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "3a115310431d85b8dfe28e92dae93c3407629ea9",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/render-hashes-run2.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "3a115310431d85b8dfe28e92dae93c3407629ea9",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/render-run1.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "f9f61af49de78404407e760bd508c83493a8352f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/render-run2.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "f9f61af49de78404407e760bd508c83493a8352f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/report.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "4624b2e612755005be83583b0043a62b2dd453a7",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/validate-result.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "56a150c4efe60e96e8fbd255d9ddc6f37cd683a5",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/w0-brq-contract-before-after.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "32a38904bd0ee71598a80bc6fda0cdfe2a0accba",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/w0-brq-field-changes.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "6d12ee71a2b5937aa8b7c436a5795122e4b92917",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-03/w0-provider-policy-scope.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "2fb8a7b208e2e7a9f59316f24692fd213b72982e",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/SHA256SUMS",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "e61c3ea476add96baa9e1703b53b72f2b1e48573",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/custody-and-pins.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "4d312a8d9751512fd7d70b047341b2eb39a6591f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/drift-ledger.json",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "4fff176e1ef3d9ee069b4ea3a0183fc4200ecf09",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/epoch-receipt.json",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "0d79adcd1d080f8b8a8bdd8bd3902db2184a9fe5",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/gate-extension-typecheck.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "3892c9b4d86cfc6a102ae8b3c546c1d03a8ebbb6",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/gate-repository-hygiene.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "9395eab535d101a5ccbb0488e276b3bafd02316f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/gate-subject.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "6c3dd9378f169a63cf93dfad0e931ba0818c5909",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/green-repeat-advance.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "a2f8b0d53416c951638b18d5d7383bba0917cc24",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/harness-parity-tests.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "4e23df86d2720030d80deb62feb894a2ff99ade1",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/leaf-drift.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "bde863699061c3d85432f0e24287562f20e309e0",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/maintenance-handoff.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "718617a9734feda85b30389cc7a793b3c6f6e24b",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/negative-searches.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "bc82ba0e671c1878ec4085972cf9eef407dd46a9",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/operator-decision-brief.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "d972ca5583e4fe1acd37d07fb8104659216f6d5b",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/priority-review.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "509cc841351ca3565d1a5300c27e406973d85070",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/red-repeat-advance.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "ba07078995c9f33e26af3b624a401f50d3b2f48b",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/render-hashes-run1.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "d779f0a5fd4c234d0c873b430eef0574e528924e",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/render-hashes-run2.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "d779f0a5fd4c234d0c873b430eef0574e528924e",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/render-run1.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "f9f61af49de78404407e760bd508c83493a8352f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/render-run2.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "f9f61af49de78404407e760bd508c83493a8352f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/report.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "076370be48c944a4b0d4a91d6d5f97fb709ba385",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-CHP-04-A/validate-result.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "23a0ccc7f876d05261ec2b99d52fde7b892702a5",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w0/hosted-red-and-intake.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "deace74a94c2230456e460cb7549bb5905a8d091",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w1/correction.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "0d37393561a26bb55248cd68a4365600c8b9f8f3",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/b01-space-path-observation.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "b63b64a01415bc2fcab7f9030372d6de8128e7e6",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/b03-admitted-wrapper-probe.json",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "6e714d1c7fe6acf913022c70b18118a2c7e497f0",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/b03-bootstrap-and-probe.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "a99bf7df37f3bde4d552c04276fb350304a06c53",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/b03-bootstrap-local.env.txt",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "295067a44f1fcd4608b2f4664b9c9e71437856ba",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/controls-b01-b03.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "a40ae4d797f4c5e628d26452fc5b470234356e78",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/gate-extension-typecheck.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "5c37ed3f097592e741339c47b5fdc1b68f212a94",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/gate-repository-hygiene.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "778d67f13c92a6628a688643a9eaed11c6ee9917",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/test-ci-runner-admission.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "406539d0532d921fbd8946b0b953b0a7078604fc",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/test-ci-runner-bootstrap.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "5971a1d54c636b6616923bff622cf0953bacaef2",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w2/test-ci-unattended-qualification.log",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "2480cf32acd6fb4014949fec30abf35c57f2e888",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w3/operator-handoff.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "ce4dbf25825f430482108c5db364c9c80b69d65f",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C2-C1-HOSTED-BOOTSTRAP-FIX-FORWARD/w4/terminal-report.md",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "a6ff463cf65589bbbe72d1e0a31ddee7d7d077b6",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "clinemm.factory-evidence",
+     "productBearing": false,
+     "reviewDomain": ".factory/evidence"
+    },
+    {
+     "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "2a7688bf75b082fa12eb4297e91e2c6478b80039",
+     "objectId": "2acd0f1998935f5c3cb0ea9076d585e39c046396",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "shared.test-or-evidence",
+     "productBearing": true,
+     "reviewDomain": "apps/vscode"
+    },
+    {
+     "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.brq04c3.relative-settlement.test.ts",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "0245b087c0fa0ff172c9328586987e7506310da5",
+     "objectId": "93e641776feebee8b8033164bd73b421fbef4a21",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "shared.test-or-evidence",
+     "productBearing": true,
+     "reviewDomain": "apps/vscode"
+    },
+    {
+     "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.brq04c3c2.composed-controls.test.ts",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "7fdaf18691dc682a8695eda00a77f1177f242066",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "TEST_OR_EVIDENCE",
+     "ruleId": "shared.test-or-evidence",
+     "productBearing": true,
+     "reviewDomain": "apps/vscode"
+    },
+    {
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "objectId": "0e69f2c845e906a296753f0b5882a7794de7af20",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.product-root",
+     "productBearing": true,
+     "reviewDomain": "apps/vscode"
+    },
+    {
+     "path": "docs/upstream-parity/chp-capability-matrix.csv",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "75bdc0dfab4648570a5e92bc91a852113ae55882",
+     "objectId": "1efc554eac62ade279af59554dc214c34aa72d6d",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "DOCUMENTATION",
+     "ruleId": "clinemm.docs-tree",
+     "productBearing": false,
+     "reviewDomain": "docs/upstream-parity"
+    },
+    {
+     "path": "docs/upstream-parity/chp-capability-matrix.md",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "0ea2951268a9b77acc8b0e5528a3a42671ac0499",
+     "objectId": "e791c4daa5f250965837f828d3b950ea63e960fb",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "DOCUMENTATION",
+     "ruleId": "clinemm.docs-tree",
+     "productBearing": false,
+     "reviewDomain": "docs/upstream-parity"
+    },
+    {
+     "path": "docs/upstream-parity/chp-claim-cards.md",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "6314f8bf93348a950ab7a0a7e47af73b38350a97",
+     "objectId": "b8e9524c5b45b8321a00101b610835791e9251bf",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "DOCUMENTATION",
+     "ruleId": "clinemm.docs-tree",
+     "productBearing": false,
+     "reviewDomain": "docs/upstream-parity"
+    },
+    {
+     "path": "factory/inventories/harness-parity/capabilities.json",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "c1155c3f0b107966297f46187a86f65956df4059",
+     "objectId": "4b607156b3f38cc45f2c54bf56390d42e262dd7c",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/inventories/harness-parity/coverage.json",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "45e600c278ffbdfe0aac85ae0bfe727d7c2f769d",
+     "objectId": "22a43d64975a3d78977262e59e0acb7a7f2130de",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.dirs.tsv",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "42666d7e3ea21f7a8d825f627292fad93f7e1376",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.leaves.tsv",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "3d29d00294270a92fdf2c3a9aa306a1d5b89dba8",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.pending.tsv",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "a3c8d4ece3dca6738ad0e5a017fbdc64ef90ed1e",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/inventories/harness-parity/pins.json",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "77283ef231fc8bb8227f2264582af39751422436",
+     "objectId": "79466eadfbe5beeff7699fff1b0b5918e82da33a",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/inventories/harness-parity/source-inventory.json",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "e7a389dbbc499da71ce6adeca983a6103c812ed8",
+     "objectId": "e030b874958675beb34fc3bf5b50c01a59a1ef62",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+     "ruleId": "clinemm.factory-generated-inventory",
+     "productBearing": true,
+     "reviewDomain": "factory/inventories"
+    },
+    {
+     "path": "factory/scripts/harness-parity/advance-comparison-snapshot.test.ts",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "72e3be46e507cfd6998ae512daf498fbab7a3989",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.factory-tooling",
+     "productBearing": true,
+     "reviewDomain": "factory/scripts"
+    },
+    {
+     "path": "factory/scripts/harness-parity/advance-comparison-snapshot.ts",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": "498e337adf0a3a207d158abed06676545b712169",
+     "objectId": "e4a7680bd42496db15ca06f16adc860cd60fa547",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.factory-tooling",
+     "productBearing": true,
+     "reviewDomain": "factory/scripts"
+    },
+    {
+     "path": "tools/formal-verification/status/ci-admitted-command.sh",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100755",
+     "previousObjectId": "a6a7c3b0e8b3a65e3fb79a741ce6e60f1236b404",
+     "objectId": "f18df0f579487d2d5d497854e69ecc93317c4a0a",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.host-tooling",
+     "productBearing": true,
+     "reviewDomain": "tools/formal-verification"
+    },
+    {
+     "path": "tools/formal-verification/status/ci-nix-env.sh",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100755",
+     "previousObjectId": null,
+     "objectId": "097f4a7e1df984038058180d35aa8d266965505a",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.host-tooling",
+     "productBearing": true,
+     "reviewDomain": "tools/formal-verification"
+    },
+    {
+     "path": "tools/formal-verification/status/ci-runner-bootstrap.sh",
+     "status": "CHANGED",
+     "objectType": "blob",
+     "mode": "100755",
+     "previousObjectId": "2a54a40704b3129da0cba107883be154165c9a23",
+     "objectId": "b8015403db55f04195d96f25b45a7f99015d3c8a",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": true,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.host-tooling",
+     "productBearing": true,
+     "reviewDomain": "tools/formal-verification"
+    },
+    {
+     "path": "tools/formal-verification/status/ci-runner-bootstrap.test.ts",
+     "status": "ADDED",
+     "objectType": "blob",
+     "mode": "100644",
+     "previousObjectId": null,
+     "objectId": "76b5682dcf587f1088bf873cc7e44371880dea37",
+     "modeChanged": false,
+     "typeChanged": false,
+     "identityChanged": false,
+     "classification": "EXAMINED_CANDIDATE_BEARING",
+     "ruleId": "clinemm.host-tooling",
+     "productBearing": true,
+     "reviewDomain": "tools/formal-verification"
+    }
+   ]
+  },
+  "opencode": {
+   "status": "SAME_PIN",
+   "old_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+   "old_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+   "new_commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+   "new_tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+   "old_leaf_count": 17965,
+   "new_leaf_count": 17965,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "renamed": 0,
+   "pending_count": 0,
+   "added_by_classification": {},
+   "changed_by_classification": {},
+   "removed_by_classification": {},
+   "changes": []
+  }
+ },
+ "affected_capabilities": [
+  {
+   "id": "surface.cli",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.tui",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.desktop",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "surface.web",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.sdk",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.api",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.acp",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "surface.ide",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "provider.catalog",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.custom",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.local",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.auth",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.switch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.reasoning",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.cache",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.usage",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "provider.warming",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src",
+    "NEGATIVE_SCOPE_CHANGED:clinemm:apps/vscode/src"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [
+     "clinemm:apps/vscode/src"
+    ],
+    "contract_text": [
+     "clinemm:apps/vscode/src"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "agent.custom",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src/sdk"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode/src/sdk"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "agent.plan",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.subagent",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.subagent.depth",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "NEGATIVE_SCOPE_CHANGED:clinemm:apps/vscode/src"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [
+     "clinemm:apps/vscode/src"
+    ],
+    "contract_text": []
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "agent.parallel.sessions",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.skills",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.instructions",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.commands",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.plugin",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.local",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.remote",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.oauth",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "agent.mcp.resources",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.attachments",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.references",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.compaction",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.compaction.background",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src/sdk",
+    "NEGATIVE_SCOPE_CHANGED:clinemm:apps/vscode/src/sdk"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [
+     "clinemm:apps/vscode/src/sdk"
+    ],
+    "contract_text": [
+     "clinemm:apps/vscode/src/sdk"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "context.compaction.objective",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.media",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "context.search",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.read",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.glob",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.grep",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.edit",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.write",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.patch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.shell",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.webfetch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.websearch",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.browser",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "NEGATIVE_SCOPE_CHANGED:clinemm:apps/vscode/src"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [
+     "clinemm:apps/vscode/src"
+    ],
+    "contract_text": []
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "tool.question",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.codemode",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "tool.formatters",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "NEGATIVE_SCOPE_CHANGED:clinemm:apps/vscode/src/sdk"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [
+     "clinemm:apps/vscode/src/sdk"
+    ],
+    "contract_text": []
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "workspace.worktree",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "workspace.snapshot",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "workspace.diff",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.persistence",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.admission",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.lifecycle",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.recovery",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.background",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.background.result",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.history",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.automation",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "session.remote",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.permissions",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.managed",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.provider",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.directory",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.config",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "policy.enterprise",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "obs.logs",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "obs.trace",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:CONFIG_DEFAULT",
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "CONFIG_DEFAULT",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "ux.themes",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.notifications",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src"
+   ],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode/src"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "ux.dictation",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.review",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.terminal",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.inbox",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.workspace.picker",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "ux.updates",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.completion.elm",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.verification.twl",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.verification.formal",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.approval.revision",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.admission.durable",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.background.elm",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.continuation.cardinality",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.sandbox",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:CONFIG_DEFAULT",
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "CONFIG_DEFAULT",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "cm.capture.provider",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:CONFIG_DEFAULT",
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "CONFIG_DEFAULT",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "cm.capture.incident",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.qualification.cq",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.sdk.freshness",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.policy.shadow",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:CONFIG_DEFAULT",
+    "CONTRACT_TEXT_DEPENDENCY_CHANGED:clinemm:dogfood-feature-profile.ts"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "CONFIG_DEFAULT",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": [
+     "clinemm:dogfood-feature-profile.ts"
+    ]
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "cm.semantic.navigation",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.instructions.provenance",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  },
+  {
+   "id": "cm.resource.admission",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:REGISTRATION"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "REGISTRATION",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "cm.verification.baseline",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:CONFIG_DEFAULT",
+    "NEGATIVE_SCOPE_CHANGED:clinemm:apps/vscode/src"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "CONFIG_DEFAULT",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [
+     "clinemm:apps/vscode/src"
+    ],
+    "contract_text": []
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "cm.verification.verifiedexecution",
+   "disposition": "CHANGED_REVIEW_REQUIRED",
+   "reasons": [
+    "ANCHOR_CHANGED:clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts:REGISTRATION"
+   ],
+   "changed_direct_anchors": [
+    {
+     "side": "clinemm",
+     "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+     "kind": "REGISTRATION",
+     "previous_object_id": "dd18407deff9df0754edd55b1963fdecdee7129a",
+     "object_id": null
+    }
+   ],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [
+     "clinemm:apps/vscode/src/sdk/dogfood-feature-profile.ts"
+    ],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": "review the changed anchor/dependency and record a new or conserved claim in a review receipt"
+  },
+  {
+   "id": "provider.discovery",
+   "disposition": "UNCHANGED_REBOUND",
+   "reasons": [],
+   "changed_direct_anchors": [],
+   "changed_dependencies": {
+    "gate_default": [],
+    "registration": [],
+    "consumer": [],
+    "negative_scope": [],
+    "contract_text": []
+   },
+   "reopen_requirement": null
+  }
+ ],
+ "discovery_leads": [
+  "factory/scripts/harness-parity/advance-comparison-snapshot.test.ts",
+  "factory/scripts/harness-parity/advance-comparison-snapshot.ts",
+  "tools/formal-verification/status/ci-admitted-command.sh",
+  "tools/formal-verification/status/ci-nix-env.sh",
+  "tools/formal-verification/status/ci-runner-bootstrap.sh",
+  "tools/formal-verification/status/ci-runner-bootstrap.test.ts"
+ ],
+ "scopes": {
+  "unchanged": [
+   "surface.cli",
+   "surface.tui",
+   "surface.web",
+   "surface.sdk",
+   "surface.api",
+   "surface.acp",
+   "provider.catalog",
+   "provider.custom",
+   "provider.local",
+   "provider.auth",
+   "provider.switch",
+   "provider.reasoning",
+   "provider.cache",
+   "provider.usage",
+   "agent.plan",
+   "agent.subagent",
+   "agent.parallel.sessions",
+   "agent.skills",
+   "agent.instructions",
+   "agent.commands",
+   "agent.plugin",
+   "agent.mcp.local",
+   "agent.mcp.remote",
+   "agent.mcp.oauth",
+   "agent.mcp.resources",
+   "context.attachments",
+   "context.references",
+   "context.compaction",
+   "context.compaction.objective",
+   "context.media",
+   "context.search",
+   "tool.read",
+   "tool.glob",
+   "tool.grep",
+   "tool.edit",
+   "tool.write",
+   "tool.patch",
+   "tool.shell",
+   "tool.webfetch",
+   "tool.websearch",
+   "tool.question",
+   "tool.codemode",
+   "workspace.worktree",
+   "workspace.snapshot",
+   "workspace.diff",
+   "session.persistence",
+   "session.admission",
+   "session.lifecycle",
+   "session.recovery",
+   "session.background",
+   "session.background.result",
+   "session.history",
+   "session.automation",
+   "session.remote",
+   "policy.permissions",
+   "policy.managed",
+   "policy.provider",
+   "policy.directory",
+   "policy.config",
+   "policy.enterprise",
+   "obs.logs",
+   "ux.themes",
+   "ux.dictation",
+   "ux.review",
+   "ux.terminal",
+   "ux.inbox",
+   "ux.workspace.picker",
+   "ux.updates",
+   "cm.completion.elm",
+   "cm.verification.twl",
+   "cm.verification.formal",
+   "cm.approval.revision",
+   "cm.admission.durable",
+   "cm.background.elm",
+   "cm.continuation.cardinality",
+   "cm.capture.incident",
+   "cm.qualification.cq",
+   "cm.sdk.freshness",
+   "cm.semantic.navigation",
+   "cm.instructions.provenance",
+   "provider.discovery"
+  ],
+  "review_required": [
+   "surface.desktop",
+   "surface.ide",
+   "provider.warming",
+   "agent.custom",
+   "agent.subagent.depth",
+   "context.compaction.background",
+   "tool.browser",
+   "tool.formatters",
+   "obs.trace",
+   "ux.notifications",
+   "cm.sandbox",
+   "cm.capture.provider",
+   "cm.policy.shadow",
+   "cm.resource.admission",
+   "cm.verification.baseline",
+   "cm.verification.verifiedexecution"
+  ],
+  "stale_unqualified": [],
+  "unknown": []
+ },
+ "dispositions": {
+  "CHANGED_REVIEW_REQUIRED": 16,
+  "DISCOVERY_REVIEW_REQUIRED": 6,
+  "UNCHANGED_REBOUND": 81
+ },
+ "publication_state": "DRIFT_REVIEW_REQUIRED",
+ "blocked_reasons": [],
+ "reopen_requirements": [
+  "surface.desktop: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "surface.ide: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "provider.warming: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "agent.custom: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "agent.subagent.depth: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "context.compaction.background: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "tool.browser: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "tool.formatters: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "obs.trace: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "ux.notifications: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "cm.sandbox: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "cm.capture.provider: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "cm.policy.shadow: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "cm.resource.admission: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "cm.verification.baseline: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "cm.verification.verifiedexecution: review the changed anchor/dependency and record a new or conserved claim in a review receipt",
+  "discovery leads require review: factory/scripts/harness-parity/advance-comparison-snapshot.test.ts, factory/scripts/harness-parity/advance-comparison-snapshot.ts, tools/formal-verification/status/ci-admitted-command.sh, tools/formal-verification/status/ci-nix-env.sh, tools/formal-verification/status/ci-runner-bootstrap.sh, tools/formal-verification/status/ci-runner-bootstrap.test.ts"
+ ],
+ "content_reviewed_count": 0,
+ "pending_leaf_count": 0,
+ "unaccounted_leaf_count": 0
+}

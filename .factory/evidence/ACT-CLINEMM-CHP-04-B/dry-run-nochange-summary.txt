@@ -1,0 +1,11 @@
+ACT-CLINEMM-CHP-04-B — comparison drift report (detect, read-only)
+publication_state=NO_CHANGE
+accepted: clinemm 2767b0f3797b/1709f3ccda1f key=clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c
+candidate: clinemm 2767b0f3797b/1709f3ccda1f key=clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c
+clinemm drift: added=0 changed=0 removed=0 renamed=0 pending=0 unaccounted=0
+opencode drift: status=SAME_PIN added=0 changed=0 removed=0
+release observation: METADATA_UNAVAILABLE (stable pin v2.6.6 retained; retention=RETAIN_EXISTING_STABLE_PIN_FRESHNESS_UNKNOWN)
+freshness: clinemm=SAME_PIN opencode=METADATA_UNAVAILABLE
+dispositions: {"UNCHANGED_REBOUND":97}
+discovery leads: none
+NOT a parity, equivalence or runtime claim; drift detection does not adjudicate semantics.

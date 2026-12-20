@@ -1,0 +1,47 @@
+ACT-CLINEMM-CHP-04-B — W0 custody and comparison-epoch binding (actual observed values)
+
+=== canonical checkout ===
+workdir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+origin:  git@github.com:s1onique/clinemm.git (fetch/push); upstream https://github.com/cline/cline.git
+branch:  main
+ENTRY_HEAD = 88f059d8a166ad4e1e0639c1a276a8eaced86ede
+ENTRY_TREE = 1243da70df332a5c26b3e379dc44245260c006f7
+worktree at ENTRY: clean tracked/staged (git status --porcelain empty)
+active git operation: none (no merge/rebase/cherry-pick/bisect markers)
+protected stashes present (untouched, never popped):
+  stash@{0}: On main: daf01-wip
+  stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+No pull, fetch, rebase, stash pop, prune, worktree prune, install, push, release, packaging, VSIX or hosted activation performed.
+
+=== predecessor custody and evidence manifests (verified) ===
+CHP-04-A ENTRY   2767b0f3797b2278df961dd3edd9eeefcbe8f62c / 1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a  (object resolves, tree matches)
+CHP-04-A SUBJECT c9c56d69f9d5bcbbd8b2189f0bf79027fbd9c81c / b498ad94affbeccc1a39d6b962d8a6d02d3a9c17  (per CHP-03 custody; object resolves)
+CHP-04-A FINAL   d58400a095ba5bb6cb7edadc67c262c19b161ec1 / f48e1688c6dbcfa07a560df32a6a9e998e845c8e  (object resolves, tree matches)
+CHP-03 SUBJECT   93fb91c528e9b69926fca649f7273cb06f27b760 / 53a692532025bac44ac0c73e589ff3dd5fcddac5  (object resolves, tree matches)
+CHP-03 FINAL     88f059d8a166ad4e1e0639c1a276a8eaced86ede / 1243da70df332a5c26b3e379dc44245260c006f7  (object resolves, tree matches = ENTRY)
+CHP-04-A evidence root .factory/evidence/ACT-CLINEMM-CHP-04-A/: shasum -a 256 -c SHA256SUMS -> 20/20 OK
+CHP-03   evidence root .factory/evidence/ACT-CLINEMM-CHP-03/:   shasum -a 256 -c SHA256SUMS -> 18/18 OK
+Predecessor evidence bytes unchanged by this ACT.
+
+=== accepted comparison epoch (verified from canonical JSON, not report prose) ===
+clinemm: commit 2767b0f3797b2278df961dd3edd9eeefcbe8f62c / tree 1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a
+  snapshot key: clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c (22852 leaves)
+opencode stable: ref v2.6.6 commit bd15a6c20e7fc1af357e209f5627f184e644c40c / tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+  snapshot key: opencode-v2.6.6 (17965 leaves)
+historical conserved snapshots: clinemm (b7898382/a6d30518, 22220), clinemm-current (20a7e051/05bc7738, 22316), opencode-dev (285ae0a4/1e736a21, 17789, observed only)
+superseded_comparison_pins keys: clinemm, clinemm-current
+successor_comparison_pins keys: clinemm-current, clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c
+capabilities.json sha256 b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72
+coverage.json     sha256 f1c3247c0b3b6f8ed6627bd9facb68fff3301b6174b8a9cb46c910022788c7bf
+canonical counts: 97 IDs; UNQUALIFIED 1, PARTIAL_OVERLAP 80, CLINEMM_ONLY 8, OPENCODE_ONLY 8;
+  intent KEEP 84, ADOPT 7, ADAPT 6, UNREVIEWED 0; coverage rows 22 (20 PARTIAL, 2 EXAMINED)
+CHP-03 deferred execution: 9 planned / 0 executed comparative cases; zero executable promotions (unchanged).
+
+=== OpenCode stable object custody ===
+preserved bare snapshot /private/tmp/chp-opencode-stable present (bare; refs/tags/v2.6.6 only; shallow)
+  git cat-file -t bd15a6c20e7fc1af357e209f5627f184e644c40c = commit
+  git rev-parse bd15a6c20e7fc1af357e209f5627f184e644c40c^{tree} = 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+opencode-dev 285ae0a4e7d11efa8591fed211fa4183957a5802 observed only; never stable authority.
+No upstream fetch, hook, install, plugin or release-metadata network call performed.
+Release observation for this ACT: offline (no observation file supplied) -> METADATA_UNAVAILABLE,
+stable pin v2.6.6 retained, freshness UNKNOWN. This is distinct from "no change".

@@ -1,0 +1,23 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+factory/scripts/harness-parity/maintain-comparison.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — read-only drift detection (fixture 1/2/3/4)[2m >[0m[1m 1. identical pins -> NO_CHANGE, no redundant epoch, accepted bytes unchanged[0m [0m[2m[[1m365.63ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — read-only drift detection (fixture 1/2/3/4)[2m >[0m[1m 2. modified/add/remove candidate-bearing paths -> anchor mapping and discovery lead[0m [0m[2m[[1m341.57ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — read-only drift detection (fixture 1/2/3/4)[2m >[0m[1m 3. BRQ class: indirect dependency changes with unchanged direct anchor -> review required[0m [0m[2m[[1m371.37ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — read-only drift detection (fixture 1/2/3/4)[2m >[0m[1m 4. negative-scope change -> re-run/review or stale; a review omitting it is blocked[0m [0m[2m[[1m440.95ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — read-only drift detection (fixture 1/2/3/4)[2m >[0m[1m 10. read-only invocation never changes accepted canonical files even when drift exists[0m [0m[2m[[1m455.44ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — stable-release observation (fixture 5)[2m >[0m[1m 5a. offline / metadata unavailable is distinct from same-pin and retains the stable pin[0m [0m[2m[[1m291.56ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — stable-release observation (fixture 5)[2m >[0m[1m 5b. observed new stable without local verified object is PENDING with acquisition requirement[0m [0m[2m[[1m308.07ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — stable-release observation (fixture 5)[2m >[0m[1m 5c. dev/prerelease tags are excluded from stable[0m [0m[2m[[1m459.54ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — stable-release observation (fixture 5)[2m >[0m[1m 5d. existing tag pointing at a different object is a TAG_IDENTITY_CONFLICT and blocks[0m [0m[2m[[1m380.12ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — stable-release observation (fixture 5)[2m >[0m[1m 5e. latest admissible stable resolving to the accepted identity is SAME_VERIFIED_STABLE[0m [0m[2m[[1m306.82ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — private staging, review and publication gate (6/7/8/9)[2m >[0m[1m 9. deterministic report and four candidate projections; content-reviewed count truthful[0m [0m[2m[[1m737.45ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — private staging, review and publication gate (6/7/8/9)[2m >[0m[1m 7. staged validation failure leaves accepted epoch and all canonical bytes intact[0m [0m[2m[[1m452.45ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — private staging, review and publication gate (6/7/8/9)[2m >[0m[1m 8a. stale review receipt and changed baseline are refused[0m [0m[2m[[1m801.38ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — private staging, review and publication gate (6/7/8/9)[2m >[0m[1m 8b. explicitly reviewed valid candidate is accepted once; repeat acceptance is refused[0m [0m[2m[[1m1006.63ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-CHP-04-B — private staging, review and publication gate (6/7/8/9)[2m >[0m[1m 6. repeated immutable advancement conserves history; key collision refused before writes[0m [0m[2m[[1m942.42ms[0m[2m][0m
+
+[0m[32m 15 pass[0m
+[0m[2m 0 fail[0m
+ 130 expect() calls
+Ran 15 tests across 1 file. [0m[2m[[1m7.72s[0m[2m][0m
