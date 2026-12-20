@@ -1,0 +1,5 @@
+# extension-typecheck gate at HEAD 0d7fc43d4b186b3d5986f7bd5c42442a6d3c9123
+# command: (cd apps/vscode && bun run check-types)
+[0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
+EXIT=0
