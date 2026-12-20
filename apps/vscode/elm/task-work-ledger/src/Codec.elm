@@ -259,10 +259,24 @@ encodeWorkItem item =
         ]
 
 
+-- ACT-CLINEMM-VE-BRQ-04-B-C1: the EFFECTIVE durable schema version of a model.
+-- A model carrying ANY baseline-relative state MUST be emitted as the
+-- relative-capable schema (v4); an all-absolute model keeps its existing
+-- version (v3, or whatever it carried) so ordinary users' legacy records are
+-- never gratuitously rewritten into a new schema.
+effectiveSchemaVersion : Model -> Int
+effectiveSchemaVersion model =
+    if relativeStateShouldBeV4 model then
+        max model.schemaVersion relativeSchemaVersion
+
+    else
+        model.schemaVersion
+
+
 encodeModel : Model -> Value
 encodeModel model =
     Encode.object
-        [ ( "schemaVersion", Encode.int model.schemaVersion )
+        [ ( "schemaVersion", Encode.int (effectiveSchemaVersion model) )
         , ( "sessionId", Encode.string model.sessionId )
         , ( "taskId", Encode.string model.taskId )
         , ( "revision", Encode.int model.revision )
@@ -624,7 +638,7 @@ encodeProjection model =
                 )
     in
     Encode.object
-        [ ( "schemaVersion", Encode.int model.schemaVersion )
+        [ ( "schemaVersion", Encode.int (effectiveSchemaVersion model) )
         , ( "sessionId", Encode.string model.sessionId )
         , ( "taskId", Encode.string model.taskId )
         , ( "revision", Encode.int model.revision )
@@ -1755,7 +1769,16 @@ decodeWholeModel whole =
                     case result of
                         Ok model ->
                             if List.all allocationCoherent model.items then
-                                Decode.succeed model
+                                if legacyVersionCarriesRelativeState model then
+                                    Decode.fail
+                                        ("a legacy schema version ("
+                                            ++ String.fromInt model.schemaVersion
+                                            ++ ") must not admit baseline-relative criterion/result/binding state; a relative-capable snapshot must be schema version "
+                                            ++ String.fromInt relativeSchemaVersion
+                                        )
+
+                                else
+                                    Decode.succeed model
 
                             else
                                 Decode.fail
@@ -1766,6 +1789,22 @@ decodeWholeModel whole =
                         Err message ->
                             Decode.fail message
                 )
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-B-C1 — LEGACY VERSION MUST NEVER ADMIT RELATIVE STATE.
+
+A snapshot whose `schemaVersion` is BELOW the relative-capable schema (i.e. a
+legacy v2/v3 record) must carry NO baseline-relative criterion/result/binding.
+If it does, the record is a relative-capable snapshot MISLABELLED with a legacy
+version — exactly the shape an older v3 reader accepts while silently dropping
+the relative meaning. It is refused at decode, never normalised.
+
+A genuine legacy record simply has no relative fields (they decode as
+`AbsoluteCriterion` / `Nothing`), so this check never fires for real legacy data.
+-}
+legacyVersionCarriesRelativeState : Model -> Bool
+legacyVersionCarriesRelativeState model =
+    (model.schemaVersion < relativeSchemaVersion) && relativeStateShouldBeV4 model
 
 
 {-| ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).

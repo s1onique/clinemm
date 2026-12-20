@@ -9,7 +9,7 @@
 
 import type { CommandJobManager } from "../command-job-manager"
 import type { TWLAllocationShadowContext, HepTwlAllocationShadowObservation as TWLAllocationShadowObservation } from "../hep-twl-allocation-shadow"
-import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
+import type { TWLEffectJson, TWLProjectionJson, TWLRelativeBindingJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import type { TWLHostVerificationDeps, TWLInadmissibleCondition, TWLMalformedCondition } from "./host-verification"
 import type { TWLAuthorizedLocalCheck } from "./local-working-copy-qualification"
 import type { ProgressSensitiveRenewalPolicy } from "./renewal-policy"
@@ -98,8 +98,32 @@ export type TWLQualificationStatus =
 	| typeof TWL_QUALIFICATION_STATUS_UNPROVEN
 	| typeof TWL_QUALIFICATION_STATUS_SATISFIED
 
-/** Schema versions this host can safely adopt (v2 is upgraded deterministically). */
-export const TWL_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3]
+/**
+ * ACT-CLINEMM-VE-BRQ-04-B / -C1: the verification-criterion vocabulary and the
+ * relative-capable schema version.
+ *
+ * `absolute` is the incumbent meaning. `baseline_relative` is a SEPARATE
+ * criterion whose typed result/binding may only live in the relative-capable
+ * snapshot schema (v4). A legacy v2/v3 snapshot must never carry relative
+ * state; the host validator refuses it, matching the Elm codec.
+ */
+export const TWL_CRITERION_ABSOLUTE = "absolute"
+export const TWL_CRITERION_BASELINE_RELATIVE = "baseline_relative"
+/** Relative-capable snapshot schema (v4). v2/v3 stay legacy (absolute only). */
+export const TWL_RELATIVE_CAPABLE_SCHEMA_VERSION = 4
+/** The relative results that are CREDITABLE (eligible) — PARITY with Elm. */
+export const TWL_RELATIVE_ELIGIBLE_RESULTS: readonly string[] = ["pass", "baseline_preserved"]
+/** All recognised relative results (eligible + diagnostic-only). */
+export const TWL_RELATIVE_RESULTS: readonly string[] = ["pass", "baseline_preserved", "regression", "indeterminate"]
+
+/**
+ * Schema versions this host can safely adopt (v2 is upgraded deterministically).
+ *
+ * v2/v3 are the LEGACY (absolute-only) schemas; v4 is the RELATIVE-CAPABLE
+ * schema. An older v2/v3-only consumer refuses v4 (unknown version), so no
+ * cross-version silent semantic erasure can occur.
+ */
+export const TWL_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3, 4]
 
 export interface TWLItemSpecInput {
 	itemId: string
@@ -556,6 +580,37 @@ function allocationFieldsCoherent(item: TWLWorkItemJson): boolean {
 	return renewalCount === expiryCount
 }
 
+/** ACT-CLINEMM-VE-BRQ-04-B / -C1: an absent item criterion is legacy `absolute`. */
+function itemCriterionOf(item: TWLWorkItemJson): string {
+	return item.criterion === undefined ? TWL_CRITERION_ABSOLUTE : item.criterion
+}
+
+/** ACT-CLINEMM-VE-BRQ-04-B / -C1: an absent receipt criterion is legacy `absolute`. */
+function receiptCriterionOf(receipt: TWLWorkItemJson["receipts"][number]): string {
+	return receipt.criterion === undefined ? TWL_CRITERION_ABSOLUTE : receipt.criterion
+}
+
+/**
+ * ACT-CLINEMM-VE-BRQ-04-B / -C1: structural well-formedness of a relative
+ * binding — PARITY with `Domain.relativeBindingWellFormed`. Shape only; the
+ * effect-time re-authentication of the binding is BRQ-04-C.
+ */
+function relativeBindingWellFormed(binding: TWLRelativeBindingJson | null | undefined): boolean {
+	if (!binding || typeof binding !== "object") return false
+	const nonEmpty = (value: unknown): boolean => typeof value === "string" && value.trim().length > 0
+	if (!nonEmpty(binding.taskId)) return false
+	if (!nonEmpty(binding.sessionId)) return false
+	if (!nonEmpty(binding.itemId)) return false
+	if (!nonEmpty(binding.conditionId)) return false
+	if (!Number.isInteger(binding.requestRevision) || binding.requestRevision < 1) return false
+	if (!nonEmpty(binding.candidateIdentity)) return false
+	if (!nonEmpty(binding.baselineIdentity)) return false
+	if (!Number.isInteger(binding.comparisonEpoch) || binding.comparisonEpoch < 0) return false
+	if (!nonEmpty(binding.policyRevision)) return false
+	if (!nonEmpty(binding.assuranceClass)) return false
+	return true
+}
+
 export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 	if (!TWL_SUPPORTED_SCHEMA_VERSIONS.includes(snapshot.schemaVersion)) return false
 	if (!Number.isInteger(snapshot.revision) || snapshot.revision < 1) return false
@@ -683,6 +738,49 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 				if (item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION) return false
 				if (snapshot.completionPolicy !== TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED) return false
 				if (item.attestations.length === 0) return false
+			}
+		}
+	}
+	// ACT-CLINEMM-VE-BRQ-04-B / -C1: CRITERION / RELATIVE-STATE REPRESENTATION
+	// CONSERVATION AT THE ADOPTION BOUNDARY.
+	//
+	// A legacy (v2/v3) snapshot MUST NOT carry baseline-relative state: that is
+	// exactly the shape an older v3 reader accepts while silently dropping the
+	// relative criterion/result/binding, erasing the distinction. Conversely,
+	// the relative-capable schema (v4) requires each receipt's
+	// criterion/result/binding to be mutually consistent — the same rule the
+	// Elm codec's `validateReceipt` enforces.
+	if (snapshot.schemaVersion < TWL_RELATIVE_CAPABLE_SCHEMA_VERSION) {
+		for (const item of snapshot.items) {
+			if (itemCriterionOf(item) !== TWL_CRITERION_ABSOLUTE) return false
+			for (const receipt of item.receipts) {
+				if (receiptCriterionOf(receipt) !== TWL_CRITERION_ABSOLUTE) return false
+				if (receipt.relativeResult != null || receipt.relativeBinding != null) return false
+			}
+		}
+	} else {
+		for (const item of snapshot.items) {
+			const itemCriterion = itemCriterionOf(item)
+			if (itemCriterion !== TWL_CRITERION_ABSOLUTE && itemCriterion !== TWL_CRITERION_BASELINE_RELATIVE) return false
+			for (const receipt of item.receipts) {
+				const receiptCriterion = receiptCriterionOf(receipt)
+				if (receiptCriterion !== TWL_CRITERION_ABSOLUTE && receiptCriterion !== TWL_CRITERION_BASELINE_RELATIVE) {
+					return false
+				}
+				if (receiptCriterion === TWL_CRITERION_ABSOLUTE) {
+					// An absolute receipt must carry NO relative result/binding.
+					if (receipt.relativeResult != null || receipt.relativeBinding != null) return false
+				} else {
+					// A baseline-relative receipt must carry an ELIGIBLE result and a
+					// well-formed binding, consistent with its item/receipt identity.
+					if (typeof receipt.relativeResult !== "string") return false
+					if (!TWL_RELATIVE_ELIGIBLE_RESULTS.includes(receipt.relativeResult)) return false
+					if (!relativeBindingWellFormed(receipt.relativeBinding)) return false
+					const binding = receipt.relativeBinding as TWLRelativeBindingJson
+					if (binding.itemId !== item.itemId) return false
+					if (binding.conditionId !== item.conditionId) return false
+					if (binding.conditionId !== receipt.conditionId) return false
+				}
 			}
 		}
 	}

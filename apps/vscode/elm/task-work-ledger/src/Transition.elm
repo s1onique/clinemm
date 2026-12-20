@@ -845,8 +845,9 @@ restoreSnapshot snapshot model =
 
 {-| Deterministic predecessor-snapshot compatibility.
 
-v3 is the current schema and is adopted verbatim. A v2 snapshot is upgraded
-without changing any engineering fact that the ledger already conserved:
+v3 (legacy, absolute criterion only) and v4 (relative-capable) are the current
+schemas and are adopted verbatim. A v2 snapshot is upgraded without changing any
+engineering fact that the ledger already conserved:
 
   - every item keeps its state, receipts, evidence references, checkpoints,
     charged rounds and revision identities;
@@ -857,13 +858,31 @@ without changing any engineering fact that the ledger already conserved:
   - the ledger becomes `HostVerificationOnly`, so attestation is unavailable
     until the HOST establishes a policy that authorizes it.
 
+ACT-CLINEMM-VE-BRQ-04-B-C1: v4 is the relative-capable schema (a snapshot that
+carries any baseline-relative criterion/result/binding). It is adopted verbatim.
+A v2/v3 (legacy) snapshot is NOT allowed to smuggle relative state — the Codec
+already refuses that at decode, and this transition does not widen it.
+
 Any other version is unsupported and fails closed — an ambiguous snapshot is
-never reinterpreted.
+never reinterpreted. This is what makes an older v2/v3-only reader refuse a
+newly-emitted v4 relative-capable snapshot (`SnapshotSchemaUnsupported`) instead
+of accepting it and silently dropping the relative meaning.
 -}
 upgradeSnapshot : Model -> Maybe Model
 upgradeSnapshot snapshot =
-    if snapshot.schemaVersion == schemaVersion then
+    if snapshot.schemaVersion == relativeSchemaVersion then
         Just snapshot
+
+    else if snapshot.schemaVersion == schemaVersion then
+        -- ACT-CLINEMM-VE-BRQ-04-B-C1: a LEGACY (v3) snapshot must never carry
+        -- baseline-relative state. Such a record is a relative-capable snapshot
+        -- mislabelled with the legacy version; it is refused rather than
+        -- accepted with the relative meaning silently dropped.
+        if relativeStateShouldBeV4 snapshot then
+            Nothing
+
+        else
+            Just snapshot
 
     else if snapshot.schemaVersion == 2 then
         Just

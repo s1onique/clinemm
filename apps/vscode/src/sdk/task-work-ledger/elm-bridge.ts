@@ -88,6 +88,27 @@ export interface TWLSnapshotJson {
 	allocationHistoryComplete?: boolean
 }
 
+/**
+ * ACT-CLINEMM-VE-BRQ-04-B / -C1: THE MINIMUM AUDITABLE RELATIVE BINDING SHAPE
+ * as emitted by the kernel (`Codec.encodeRelativeBinding`).
+ *
+ * A persisted binding is HISTORICAL DATA, never a recoverable live
+ * authorization. The host-side validation (BRQ-04-C) re-authenticates it at
+ * effect time; this interface only describes the durable wire shape.
+ */
+export interface TWLRelativeBindingJson {
+	taskId: string
+	sessionId: string
+	itemId: string
+	conditionId: string
+	requestRevision: number
+	candidateIdentity: string
+	baselineIdentity: string
+	comparisonEpoch: number
+	policyRevision: string
+	assuranceClass: string
+}
+
 export interface TWLWorkItemJson {
 	itemId: string
 	parentItemId: string | null
@@ -117,12 +138,28 @@ export interface TWLWorkItemJson {
 		revision: number
 		conditionId: string
 		requestRevision: number
+		/**
+		 * ACT-CLINEMM-VE-BRQ-04-B / -C1: WHICH verification criterion this
+		 * receipt answers. Absent on a genuine legacy (v2/v3) receipt, which
+		 * decodes as `absolute`. A `baseline_relative` receipt MUST carry an
+		 * eligible `relativeResult` and a `relativeBinding`, and can only live
+		 * in the relative-capable schema (v4).
+		 */
+		criterion?: string
+		relativeResult?: string | null
+		relativeBinding?: TWLRelativeBindingJson | null
 	}>
 	childItemIds: string[]
 	withdrawalReason: string | null
 	yieldCount: number
 	/** How this item's completion is ALLOWED to be established. */
 	assuranceRequirement: string
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-B / -C1: WHAT must be established for this item.
+	 * Absent on a genuine legacy (v2/v3) item, which decodes as `absolute`. A
+	 * `baseline_relative` item can only live in the relative-capable schema (v4).
+	 */
+	criterion?: string
 	/** Durable model attestations for a semantic obligation. */
 	attestations: Array<{
 		attestationId: string

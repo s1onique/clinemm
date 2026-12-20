@@ -54,6 +54,8 @@ module Domain exposing
     , CancelPayload
     , RoundPayload
     , schemaVersion
+    , relativeSchemaVersion
+    , relativeStateShouldBeV4
     , maxBreakdownFanout
     , emptyModel
     , initialQuantumLimit
@@ -148,6 +150,55 @@ never silently converted into a semantic attestation.
 schemaVersion : Int
 schemaVersion =
     3
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-B-C1 — THE EXPLICIT RELATIVE-CAPABLE SNAPSHOT SCHEMA.
+
+`schemaVersion` (v3) stays the LEGACY schema: absolute criterion only, no typed
+relative result/binding. A snapshot that carries ANY baseline-relative state is
+emitted with this DISTINCT schema version (v4), so an older reader that only
+knows v2/v3 fails closed (`SnapshotSchemaUnsupported`) rather than accepting the
+record and silently dropping the relative criterion/result/binding.
+
+The empirically observed compatibility boundary (pre-B compiled reader,
+ACT-CLINEMM-VE-BRQ-04-B-C1 / C01): a pre-B v3 reader decoded a relative-shaped
+v3 record, ignored the additive `criterion`/`relativeResult`/`relativeBinding`
+fields (`Decode.map7` receipt decoder), and read the receipt back as an ordinary
+absolute `verified`/`host_observation` receipt — erasing the semantic
+distinction. A relative-capable record therefore MUST NOT be encoded as v3.
+
+Forward compatibility: a v4 reader understands v2 (upgraded), v3 (legacy,
+absolute only) and v4 (relative-capable). Backward: an old v2/v3 reader refuses
+v4 (unsupported version), so no cross-version silent semantic erasure occurs.
+-}
+relativeSchemaVersion : Int
+relativeSchemaVersion =
+    4
+
+
+{-| Whether ANY work item in the model carries baseline-relative state: a
+relative criterion on the item, or a relative criterion / relative result /
+relative binding on any receipt. This is the predicate that decides whether a
+snapshot must be encoded as the relative-capable schema (v4) or may stay legacy
+(v3), and the predicate a legacy-version reader uses to REFUSE relative state
+smuggled under an old version.
+-}
+relativeStateShouldBeV4 : Model -> Bool
+relativeStateShouldBeV4 model =
+    List.any itemRelativeState model.items
+
+
+itemRelativeState : WorkItem -> Bool
+itemRelativeState item =
+    (item.criterion == BaselineRelativeCriterion)
+        || List.any receiptRelativeState item.receipts
+
+
+receiptRelativeState : Receipt -> Bool
+receiptRelativeState receipt =
+    (receipt.criterion == BaselineRelativeCriterion)
+        || (receipt.relativeResult /= Nothing)
+        || (receipt.relativeBinding /= Nothing)
 
 
 {-| A breakdown may not fan out without bound (S4 bounded decomposition).
