@@ -27,6 +27,8 @@ import type {
 } from "../hep-twl-allocation-shadow"
 import { resolveBaselineRelativeAdmissionMandate } from "./activation-policy"
 import { advisoryCandidateFor, isOpenTwlState } from "./allocation-advisory"
+import type { BroAuthoritySnapshot, BroPairedEvidenceHandoff } from "./baseline-relative-observation"
+import { type BroSideRepeatEvidence, decideBroRelativeSettlement } from "./baseline-relative-settlement"
 import {
 	effectRequiresPersistence,
 	operationIdentityArguments,
@@ -818,6 +820,174 @@ export class TaskWorkLedgerCoordinator {
 					return {
 						kind: "refused",
 						violation: "relative_admission_disabled",
+						model: snapshot,
+						projection: this.projection,
+					}
+				}
+				return null
+			},
+		)
+	}
+
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C3 — THE HOST-OWNED BASELINE-RELATIVE SETTLEMENT
+	 * ROUTE.
+	 *
+	 * The ONLY path that may commit a typed relative verification receipt for an
+	 * authorized pending `baseline_relative` obligation. Like admission it is
+	 * gated at the host owner, re-evaluated INSIDE the serialized chain, and
+	 * NOT reachable through any model-facing route. It commits the existing
+	 * typed v4 relative criterion/result/binding through the compiled Elm
+	 * `consume_verification` transition — no parallel engine, no absolute
+	 * reinterpretation.
+	 *
+	 * The DECISION is derived by the pure `decideBroRelativeSettlement` over the
+	 * frozen `classifyBroPair` / `admitBroCredit` relations. The EFFECT-TIME
+	 * currentness pre-check then re-reads the observation-authority snapshot and
+	 * the committed item against the exact snapshot the transition applies to, so
+	 * a superseded comparison, an advanced baseline epoch, a changed request or a
+	 * disabled policy refuses with NO effect. Only an ELIGIBLE result issues a
+	 * receipt; REGRESSION / INDETERMINATE / insufficient assurance refuse.
+	 */
+	async settleBaselineRelativeObligation(input: {
+		readonly itemId: string
+		readonly receiptId: string
+		readonly handoff: BroPairedEvidenceHandoff
+		readonly baselineRepeat: BroSideRepeatEvidence
+		readonly candidateRepeat: BroSideRepeatEvidence
+		readonly authority: { snapshot(): BroAuthoritySnapshot }
+	}): Promise<TWLOpOutcome> {
+		const refuseSettlement = (violation: string): TWLOpOutcome => ({
+			kind: "refused",
+			violation,
+			model: this.committed,
+			projection: this.projection,
+		})
+		if (!resolveBaselineRelativeAdmissionMandate().enabled) return refuseSettlement("relative_settlement_disabled")
+		try {
+			await this.kernel.requireRelativeAdmissionCapability()
+		} catch {
+			return refuseSettlement("relative_settlement_capability_mismatch")
+		}
+		const item = this.committed.items.find((candidate) => candidate.itemId === input.itemId)
+		if (item === undefined) return refuseSettlement(`unknown_item:${input.itemId}`)
+		if (item.criterion !== TWL_CRITERION_BASELINE_RELATIVE) return refuseSettlement(`not_relative_obligation:${input.itemId}`)
+		if (item.state !== "awaiting_verification") return refuseSettlement(`verification_request_required:${input.itemId}`)
+		const requestRevision = item.pendingRequestRevision
+		if (requestRevision === null || requestRevision === undefined) {
+			return refuseSettlement(`verification_request_identity_missing:${input.itemId}`)
+		}
+		const conditionId = item.conditionId
+		const decision = decideBroRelativeSettlement({
+			handoff: input.handoff,
+			taskId: this.committed.taskId,
+			sessionId: this.committed.sessionId,
+			itemId: input.itemId,
+			conditionId,
+			requestRevision,
+			assuranceRequirement: item.assuranceRequirement,
+			baselineRepeat: input.baselineRepeat,
+			candidateRepeat: input.candidateRepeat,
+		})
+		if (decision.kind !== "eligible" || decision.relativeResult === null || decision.relativeBinding === null) {
+			return refuseSettlement(`relative_settlement_ineligible:${decision.detail}`)
+		}
+		const relativeResult = decision.relativeResult
+		const relativeBinding = decision.relativeBinding
+		const expectedBinding = relativeBinding
+		return this.runBaselineRelativeConsume({
+			itemId: input.itemId,
+			receiptId: input.receiptId,
+			conditionId,
+			requestRevision,
+			relativeResult,
+			relativeBinding,
+			handoff: input.handoff,
+			authority: input.authority,
+			expectedBinding,
+		})
+	}
+
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C3 — the serialized consume transition with the
+	 * EFFECT-TIME currentness guard for a relative settlement. Kept separate so
+	 * the guard reads the exact snapshot the kernel transition applies to.
+	 */
+	private runBaselineRelativeConsume(input: {
+		readonly itemId: string
+		readonly receiptId: string
+		readonly conditionId: string
+		readonly requestRevision: number
+		readonly relativeResult: "pass" | "baseline_preserved"
+		readonly relativeBinding: import("./elm-bridge").TWLRelativeBindingJson
+		readonly handoff: BroPairedEvidenceHandoff
+		readonly authority: { snapshot(): BroAuthoritySnapshot }
+		readonly expectedBinding: import("./elm-bridge").TWLRelativeBindingJson
+	}): Promise<TWLOpOutcome> {
+		return this.run(
+			{
+				tag: "consume_verification",
+				itemId: input.itemId,
+				receiptId: input.receiptId,
+				source: "host_observation",
+				verdict: "verified",
+				conditionId: input.conditionId,
+				requestRevision: input.requestRevision,
+				criterion: TWL_CRITERION_BASELINE_RELATIVE,
+				relativeResult: input.relativeResult,
+				relativeBinding: input.relativeBinding,
+			},
+			false,
+			(snapshot) => {
+				if (!resolveBaselineRelativeAdmissionMandate().enabled) {
+					return {
+						kind: "refused",
+						violation: "relative_settlement_disabled",
+						model: snapshot,
+						projection: this.projection,
+					}
+				}
+				const live = snapshot.items.find((candidate) => candidate.itemId === input.itemId)
+				if (
+					live === undefined ||
+					live.criterion !== TWL_CRITERION_BASELINE_RELATIVE ||
+					live.state !== "awaiting_verification" ||
+					live.conditionId !== input.conditionId ||
+					live.pendingRequestRevision !== input.requestRevision
+				) {
+					return {
+						kind: "refused",
+						violation: `relative_settlement_request_stale:${input.itemId}`,
+						model: snapshot,
+						projection: this.projection,
+					}
+				}
+				const authorityState = input.authority.snapshot()
+				const current =
+					authorityState.epoch === input.handoff.epoch &&
+					authorityState.baselineObservationId === input.handoff.baselineObservationId &&
+					authorityState.currentAuthorizationRevision === input.handoff.authorizationRevision &&
+					authorityState.currentEvaluationId === input.handoff.evaluationId &&
+					!authorityState.supersededEvaluationIds.includes(input.handoff.evaluationId) &&
+					authorityState.admittedPairEventSequences.includes(input.handoff.admissionEventSequence)
+				if (!current) {
+					return {
+						kind: "refused",
+						violation: `relative_settlement_authority_stale:${input.handoff.evaluationId}`,
+						model: snapshot,
+						projection: this.projection,
+					}
+				}
+				if (
+					input.expectedBinding.taskId !== snapshot.taskId ||
+					input.expectedBinding.sessionId !== snapshot.sessionId ||
+					input.expectedBinding.itemId !== live.itemId ||
+					input.expectedBinding.conditionId !== live.conditionId ||
+					input.expectedBinding.requestRevision !== live.pendingRequestRevision
+				) {
+					return {
+						kind: "refused",
+						violation: `relative_settlement_binding_stale:${input.itemId}`,
 						model: snapshot,
 						projection: this.projection,
 					}

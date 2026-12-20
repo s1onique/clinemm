@@ -648,18 +648,24 @@ describe("ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation
 // A07 — defaults OFF in every profile and no public model-facing ingress
 // ---------------------------------------------------------------------------
 describe("ACT-CLINEMM-VE-BRQ-04-C2 — A07 profile defaults and ingress", () => {
-	test("A07: every profile default is OFF; only an explicit fixture opt-in enables it", () => {
+	test("A07: dogfood default ON (C3 promotion); stable/default/unset OFF; explicit override wins in either direction", () => {
+		// ACT-CLINEMM-VE-BRQ-04-C3 W4: the operator authorized promoting the
+		// qualified settlement slice to the DOGFOOD profile default. Stable,
+		// default, unset and other profiles stay OFF; an explicit override wins.
 		expect(resolveBaselineRelativeAdmissionMandate({}).enabled).toBe(false)
 		expect(resolveBaselineRelativeAdmissionMandate({}).authority).toBe("SDK_DEFAULT")
-		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).enabled).toBe(false)
+		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).enabled).toBe(true)
+		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood" }).authority).toBe(
+			"DOGFOOD_PROFILE_DEFAULT",
+		)
 		expect(resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "stable" }).enabled).toBe(false)
 
 		const definition = getDogfoodFeatureDefinition(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never)
 		expect(definition).toBeDefined()
-		expect(definition?.classification).toBe("EXPLICIT_OPT_IN")
+		expect(definition?.classification).toBe("DOGFOOD_DEFAULT_ON_QUALIFIED")
 		expect(definition?.stableDefault).toBe(false)
-		expect(definition?.dogfoodDefault).toBe(false)
-		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "dogfood")).toBe(false)
+		expect(definition?.dogfoodDefault).toBe(true)
+		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "dogfood")).toBe(true)
 		expect(isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID as never, {}, "stable")).toBe(false)
 
 		const explicit = resolveBaselineRelativeAdmissionMandate({ [ADMISSION_ENV]: "1" })
@@ -668,6 +674,10 @@ describe("ACT-CLINEMM-VE-BRQ-04-C2 — A07 profile defaults and ingress", () => 
 		expect(
 			resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood", [ADMISSION_ENV]: "1" }).enabled,
 		).toBe(true)
+		// Explicit operator opt-out wins even under dogfood.
+		expect(
+			resolveBaselineRelativeAdmissionMandate({ CLINEMM_RUNTIME_PROFILE: "dogfood", [ADMISSION_ENV]: "0" }).enabled,
+		).toBe(false)
 		expect(resolveBaselineRelativeAdmissionMandate({ [ADMISSION_ENV]: "0" }).enabled).toBe(false)
 	})
 

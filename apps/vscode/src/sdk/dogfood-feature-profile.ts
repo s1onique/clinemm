@@ -966,32 +966,33 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 	},
 	{
 		id: "twl-baseline-relative-admission",
-		label: "TWL host-owned baseline-relative obligation admission (authority-bearing, C2)",
-		// ACT-CLINEMM-VE-BRQ-04-C2 — HOST-OWNED RELATIVE OBLIGATION ADMISSION.
+		label: "TWL host-owned baseline-relative obligation admission + settlement (authority-bearing, C3)",
+		// ACT-CLINEMM-VE-BRQ-04-C3 — OPERATOR-AUTHORIZED DOGFOOD DEFAULT ON.
 		//
-		// This is the activation switch for the NARROW host-owned admission
-		// route that commits ONE pending baseline-relative obligation through
-		// the real Elm kernel. It is AUTHORITY-BEARING: committing a relative
-		// obligation creates durable engineering state that a later (separate)
-		// settlement slice may act on.
+		// This is the activation switch for the NARROW host-owned baseline-relative
+		// route that commits ONE pending baseline-relative obligation AND settles
+		// it with a typed relative verification receipt through the real compiled
+		// Elm kernel. It is AUTHORITY-BEARING.
 		//
-		// REQUIRES SEPARATE OPERATOR AUTHORITY (EXPLICIT_OPT_IN, justified
-		// exclusion): the ACT that delivered it (BRQ-04-C2) mandates OFF in
-		// EVERY profile, INCLUDING dogfood, during C2. Dogfood-default ON is
-		// authorized only for the LATER settlement slice, and only upon its
-		// own D1. The exclusion is the explicit operator requirement, not a
-		// convenience: no profile default may make this reachable without the
-		// operator's own isolated-fixture opt-in
-		// (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=1`).
-		classification: "EXPLICIT_OPT_IN",
+		// DOGFOOD DEFAULT ON (operator-authorized by BRQ-04-C3 W4, upon the
+		// qualified settlement slice): the dogfood profile makes the qualified
+		// relative settlement route REACHABLE with no feature environment
+		// variable. ENABLING makes the capability REACHABLE, never AUTHORITATIVE:
+		// a relative settlement still requires SEPARATE host-owned obligation
+		// authorization and the bounded repeat-consistency / assurance policy, and
+		// an absolute obligation is never converted. The stable profile stays OFF.
+		//
+		// An explicit operator override wins in either direction
+		// (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=0` is the immediate disable).
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
 		behaviour: "CHANGES",
 		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION",
 		stableDefault: false,
-		dogfoodDefault: false,
+		dogfoodDefault: true,
 		dogfoodOnly: false,
 		justification:
-			"ACT-CLINEMM-VE-BRQ-04-C2: REQUIRES SEPARATE OPERATOR AUTHORITY — default OFF in every profile, INCLUDING dogfood, for the C2 narrow admission slice. The route commits a durable pending baseline-relative obligation through the host coordinator and the real compiled Elm kernel; it issues NO relative credit and NO settlement. Reaching it requires the operator's own explicit isolated-fixture opt-in (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=1`); the ordinary model/tool/webview-facing ingress keeps refusing a baseline-relative criterion unchanged, and the generic initialize/breakdown path is untouched. Dogfood-only default ON remains authorized only for the later successfully qualified settlement slice, never upon admission alone. An explicit operator override still wins in either direction.",
+			"ACT-CLINEMM-VE-BRQ-04-C3 W4: ENABLED AS THE DOGFOOD PROFILE DEFAULT BY EXPLICIT OPERATOR AUTHORITY, AS A QUALIFIED CAPABILITY. Basis: the C3 authoritative relative settlement slice closed the real host-owned settlement route (C2 admission -> incumbent request_verification -> bounded repeat-consistent canonical observations -> frozen classifyBroPair/admitBroCredit -> effect-time currentness settlement -> typed v4 relative receipt). Enabling the profile makes the route REACHABLE only; it does NOT widen what it decides. A relative obligation still requires separate host-owned obligation authorization, the explicit bounded repeat-consistency policy (>= 2 independently executed agreeing observations per side) and the explicit assurance mapping (LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION satisfies host_verification only); REGRESSION/INDETERMINATE and insufficient assurance refuse; an absolute obligation is never converted to relative; the ordinary model/tool/webview-facing ingress keeps refusing a baseline-relative criterion and the generic initialize/breakdown path is untouched. The stable, default, unset and other profiles stay OFF, so the public install gains nothing. An explicit operator override still wins in either direction (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=0` disables).",
 	},
 ] as const
 
