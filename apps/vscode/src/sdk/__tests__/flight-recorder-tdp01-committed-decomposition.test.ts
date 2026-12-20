@@ -27,6 +27,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { writeAutomaticIncidentZip } from "@/sdk/automatic-incident-export"
 import { prepareAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
+import { classifyCommittedDecompositionSchema, presentScopedIdentities } from "@/sdk/task-work-ledger/committed-decomposition"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
@@ -76,6 +77,11 @@ afterEach(() => {
 	else process.env.CLINEMM_TASK_WORK_LEDGER = envSnapshot.CLINEMM_TASK_WORK_LEDGER
 	rmSync(root, { recursive: true, force: true })
 })
+
+/** The deterministic v2 scoped alias for one raw identifier in a snapshot scope. */
+function presentedIn(sessionId: string, taskId: string, rawIds: readonly string[]): Map<string, string> {
+	return new Map(presentScopedIdentities(rawIds, `${sessionId}\u0000${taskId}`).presented)
+}
 
 const BUILD_IDENTITY = {
 	schemaVersion: 1 as const,
@@ -200,16 +206,23 @@ describe("TDP-01 — the committed decomposition reaches the incident pack", () 
 
 		// THE GRAPH IS DISTINGUISHABLE FROM AN INCUMBENT SUMMARY: root, the
 		// pending nodes and the zero-round node are all visible, with edges.
+		// Model-authored identifiers are presented as scoped aliases under the
+		// v2 contract; only the host-owned fixed `root` id is verbatim.
+		const aliases = presentedIn(committedModel.sessionId, committedModel.taskId, ["finding-a", "finding-b"])
+		const findingA = aliases.get("finding-a") ?? ""
+		const findingB = aliases.get("finding-b") ?? ""
 		const nodes = graph.nodes as Array<Record<string, unknown>>
-		expect(nodes.map((node) => node.itemId)).toEqual(expect.arrayContaining(["root", "finding-a", "finding-b"]))
+		expect(nodes.map((node) => node.itemId)).toEqual(expect.arrayContaining(["root", findingA, findingB]))
+		expect(JSON.stringify(graph)).not.toContain("finding-a")
+		expect(JSON.stringify(graph)).not.toContain("finding-b")
 		expect(nodes.find((node) => node.itemId === "root")?.state).toBe("in_progress")
-		expect(nodes.find((node) => node.itemId === "finding-a")?.chargedRoundCount).toBe(0)
+		expect(nodes.find((node) => node.itemId === findingA)?.chargedRoundCount).toBe(0)
 		const edges = graph.edges as Array<Record<string, unknown>>
 		expect(edges).toEqual(
 			expect.arrayContaining([
-				expect.objectContaining({ kind: "parent_child", from: "root", to: "finding-a" }),
-				expect.objectContaining({ kind: "parent_child", from: "root", to: "finding-b" }),
-				expect.objectContaining({ kind: "dependency", from: "finding-b", to: "finding-a" }),
+				expect.objectContaining({ kind: "parent_child", from: "root", to: findingA }),
+				expect.objectContaining({ kind: "parent_child", from: "root", to: findingB }),
+				expect.objectContaining({ kind: "dependency", from: findingB, to: findingA }),
 			]),
 		)
 		expect(graph.rootItemId).toBe("root")
@@ -290,7 +303,8 @@ describe("TDP-01 — the committed decomposition reaches the incident pack", () 
 		expect(graph.origin).toBe("retained")
 		expect(graph.ledger).toEqual(expect.objectContaining({ revision: disposedRevision }))
 		const nodes = graph.nodes as Array<Record<string, unknown>>
-		expect(nodes.map((node) => node.itemId)).toEqual(expect.arrayContaining(["root", "child-r"]))
+		const childR = presentedIn(sessionId, sessionId, ["child-r"]).get("child-r") ?? ""
+		expect(nodes.map((node) => node.itemId)).toEqual(expect.arrayContaining(["root", childR]))
 	})
 
 	it("reports an explicit absence — never an empty graph — when no ledger was observed", async () => {
@@ -317,6 +331,57 @@ describe("TDP-01 — the committed decomposition reaches the incident pack", () 
 		expect(source).toBeDefined()
 		expect(source?.availability).not.toBe("AVAILABLE")
 		expect(source?.selectedRecordCount).toBe(0)
+	})
+
+	it("C1: default incident export aliases model ids, bounds the subrecord and conserves partitions", async () => {
+		const sessionId = "SESSION-TDP01-C1-CANARY"
+		const canaryId = "private-canary-token-12345"
+		const attached = await attach(sessionId)
+		await attached.call({ operation: "select", itemId: "root", expectedRevision: await modelToken(attached) })
+		await feedTaskWorkLedgerRuntimeRound(sessionId, 1, "run-tdp01-c1")
+		const decomposition = await attached.call({
+			operation: "propose_breakdown",
+			expectedRevision: await modelToken(attached),
+			items: [{ itemId: canaryId, title: "SECRET model-authored title" }],
+		})
+		expect(decomposition.ok).toBe(true)
+		const model = attached.binding.coordinator.model()
+		const record = await captureAndExport(sessionId)
+		const graph = record.committedDecomposition as Record<string, unknown>
+		expect(graph.schemaVersion).toBe(2)
+		expect(classifyCommittedDecompositionSchema(graph)).toBe("v2")
+		expect(classifyCommittedDecompositionSchema({ schemaVersion: 1 })).toBe("legacy_v1")
+		const serializedGraph = JSON.stringify(graph)
+		expect(serializedGraph).not.toContain(canaryId)
+		expect(serializedGraph).not.toContain("SECRET model-authored title")
+		expect(graph.textCapture).toMatchObject({ enabled: false, includedFields: [] })
+		const limits = graph.limits as { maxBytes: number }
+		expect(Buffer.byteLength(serializedGraph, "utf8")).toBeLessThanOrEqual(limits.maxBytes)
+		const nodesObserved = graph.nodesObserved as number
+		const nodesUniqueObserved = graph.nodesUniqueObserved as number
+		const nodesEmitted = graph.nodesEmitted as number
+		const duplicateNodeRecords = graph.duplicateNodeRecords as number
+		const malformedNodeRecords = graph.malformedNodeRecords as number
+		const omitted = graph.omitted as { nodeCount: number; edgeCount: number }
+		expect(nodesObserved).toBe(nodesUniqueObserved + duplicateNodeRecords + malformedNodeRecords)
+		expect(nodesUniqueObserved).toBe(nodesEmitted + omitted.nodeCount)
+		const edgesObserved = graph.edgesObserved as number
+		const edgesEmitted = graph.edgesEmitted as number
+		expect(edgesObserved).toBe(edgesEmitted + omitted.edgeCount)
+		expect(graph.coverage).toMatchObject({ graph: "complete", complete: true })
+		// The incumbent TEL-03 allocation breakdown is a LEGACY field: it may
+		// still carry raw model labels. The C1 fix bounds the NEW subrecord only;
+		// no archive-wide anonymity is claimed. This audit distinguishes the two
+		// surfaces on the actual default incident export.
+		const legacyBreakdown = JSON.stringify((record.committed as Record<string, unknown>).breakdown)
+		expect(legacyBreakdown).toContain(canaryId)
+		expect(JSON.stringify(record.committed)).toContain(canaryId)
+		expect(Object.keys(record)).toContain("committedDecomposition")
+		expect(serializedGraph).not.toContain(canaryId)
+		// Same committed revision and canonical allocation totals are conserved.
+		const canonical = projectTerminalTelemetry(model)
+		expect((record.committed as Record<string, unknown>).chargedRounds).toBe(canonical.chargedRounds.total)
+		expect(graph.allocationCoverage).toBe(canonical.allocation.coverage)
 	})
 
 	it("binds the decomposition identity to the LEDGER's own identity", async () => {

@@ -12,12 +12,29 @@
 
 import { describe, expect, it } from "vitest"
 import {
-	projectCommittedDecomposition,
+	presentScopedIdentities,
+	projectCommittedDecomposition as projectCommittedDecompositionNullable,
 	TWL_COMMITTED_DECOMPOSITION_SCHEMA_VERSION,
+	type TWLCommittedDecomposition,
 	type TWLCommittedDecompositionOptions,
 } from "./committed-decomposition"
 import type { TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { projectTerminalTelemetry } from "./terminal-telemetry-projection"
+
+/** The v2 projection fails closed (null) when the minimum envelope cannot fit. */
+function mustProject(input: TWLSnapshotJson, opts: TWLCommittedDecompositionOptions = options()): TWLCommittedDecomposition {
+	const record = projectCommittedDecompositionNullable(input, opts)
+	if (record === null) throw new Error("expected a bounded decomposition record, got fail-closed null")
+	return record
+}
+
+/** Non-null test view over the bounded projection. */
+const projectCommittedDecomposition = mustProject
+
+/** The deterministic v2 scoped alias for a raw identifier in this fixture scope. */
+function presentedId(raw: string, sessionId = "session-tdp01", taskId = "session-tdp01"): string {
+	return presentScopedIdentities([raw], `${sessionId}\u0000${taskId}`).presented.get(raw) ?? ""
+}
 
 function item(itemId: string, overrides: Partial<TWLWorkItemJson> = {}): TWLWorkItemJson {
 	return {
@@ -54,7 +71,7 @@ function snapshot(overrides: Partial<TWLSnapshotJson> = {}): TWLSnapshotJson {
 		revision: 7,
 		status: { kind: "active" },
 		parent: { objective: "SECRET objective text", completionCondition: null },
-		items: [item("root", { state: "active", updatedRevision: 7 })],
+		items: [item("root", { state: "in_progress", updatedRevision: 7 })],
 		activeItemId: "root",
 		quantum: { roundsUsed: 3, roundLimit: 8 },
 		suspended: false,
@@ -84,7 +101,7 @@ function phaseOrientedSnapshot(): TWLSnapshotJson {
 			}),
 			item("phase-1", { state: "decomposed", parentItemId: "root", childItemIds: ["phase-2"] }),
 			item("phase-2", { state: "decomposed", parentItemId: "phase-1", childItemIds: ["phase-3"] }),
-			item("phase-3", { state: "active", parentItemId: "phase-2", chargedRoundIds: ["r1", "r2"] }),
+			item("phase-3", { state: "in_progress", parentItemId: "phase-2", chargedRoundIds: ["r1", "r2"] }),
 		],
 		activeItemId: "phase-3",
 	})
@@ -102,7 +119,7 @@ function findingOrientedSnapshot(): TWLSnapshotJson {
 			}),
 			item("phase-1", { state: "decomposed", parentItemId: "root" }),
 			item("phase-2", { state: "decomposed", parentItemId: "root" }),
-			item("phase-3", { state: "active", parentItemId: "root", chargedRoundIds: ["r1", "r2"] }),
+			item("phase-3", { state: "in_progress", parentItemId: "root", chargedRoundIds: ["r1", "r2"] }),
 		],
 		activeItemId: "phase-3",
 	})
@@ -121,21 +138,18 @@ describe("ACT-CLINEMM-TDP-01 — the incumbent projection cannot see topology (W
 		const phaseGraph = projectCommittedDecomposition(phaseOrientedSnapshot(), options())
 		const findingGraph = projectCommittedDecomposition(findingOrientedSnapshot(), options())
 		expect(phaseGraph.edgesObserved).toBe(findingGraph.edgesObserved)
-		expect(phaseGraph.edges.map((edge) => `${edge.from}>${edge.to}`)).toEqual([
-			"phase-1>phase-2",
-			"phase-2>phase-3",
-			"root>phase-1",
-		])
-		expect(findingGraph.edges.map((edge) => `${edge.from}>${edge.to}`)).toEqual([
-			"root>phase-1",
-			"root>phase-2",
-			"root>phase-3",
-		])
+		const rootOutgoing = (graph: TWLCommittedDecomposition): number =>
+			graph.edges.filter((edge) => edge.from === "root").length
+		expect(rootOutgoing(phaseGraph)).toBe(1)
+		expect(rootOutgoing(findingGraph)).toBe(3)
+		const phaseShape = phaseGraph.nodes.map((node) => node.childCount).sort()
+		const findingShape = findingGraph.nodes.map((node) => node.childCount).sort()
+		expect(phaseShape).not.toEqual(findingShape)
 		// Both put 2 charged rounds on a child, yet the SHAPE differs.
 		const phaseRounds = phaseGraph.nodes.reduce((sum, node) => sum + node.chargedRoundCount, 0)
 		const findingRounds = findingGraph.nodes.reduce((sum, node) => sum + node.chargedRoundCount, 0)
 		expect(phaseRounds).toBe(findingRounds)
-		expect(phaseGraph.nodes.find((node) => node.itemId === "phase-2")?.childCount).toBe(1)
+		expect(phaseGraph.nodes.find((node) => node.itemId === presentedId("phase-2"))?.childCount).toBe(1)
 		expect(findingGraph.nodes.find((node) => node.itemId === "root")?.childCount).toBe(3)
 	})
 })
@@ -158,12 +172,13 @@ describe("ACT-CLINEMM-TDP-01 — determinism and input immutability", () => {
 
 	it("emits nodes, edges and unresolved references in deterministic order", () => {
 		const graph = projectCommittedDecomposition(phaseOrientedSnapshot(), options())
-		expect(graph.nodes.map((node) => node.itemId)).toEqual(["phase-1", "phase-2", "phase-3", "root"])
-		expect(graph.edges.map((edge) => `${edge.kind}:${edge.from}>${edge.to}`)).toEqual([
-			"parent_child:phase-1>phase-2",
-			"parent_child:phase-2>phase-3",
-			"parent_child:root>phase-1",
-		])
+		const p1 = presentedId("phase-1")
+		const p2 = presentedId("phase-2")
+		const p3 = presentedId("phase-3")
+		expect(graph.nodes.map((node) => node.itemId)).toEqual([p1, p2, p3, "root"].sort())
+		expect(graph.edges.map((edge) => `${edge.kind}:${edge.from}>${edge.to}`)).toEqual(
+			[`parent_child:${p1}>${p2}`, `parent_child:${p2}>${p3}`, `parent_child:root>${p1}`].sort(),
+		)
 	})
 })
 
@@ -217,7 +232,7 @@ describe("ACT-CLINEMM-TDP-01 — authority, progress and allocation provenance",
 						updatedRevision: 6,
 					}),
 					item("active-node", {
-						state: "active",
+						state: "in_progress",
 						parentItemId: "root",
 						chargedRoundIds: ["r1", "r2", "r3"],
 						checkpoint: {
@@ -252,8 +267,8 @@ describe("ACT-CLINEMM-TDP-01 — authority, progress and allocation provenance",
 			}),
 			options(),
 		)
-		const pending = graph.nodes.find((node) => node.itemId === "pending-node")
-		const active = graph.nodes.find((node) => node.itemId === "active-node")
+		const pending = graph.nodes.find((node) => node.itemId === presentedId("pending-node"))
+		const active = graph.nodes.find((node) => node.itemId === presentedId("active-node"))
 		const root = graph.nodes.find((node) => node.itemId === "root")
 		expect(root).toBeDefined()
 		expect(pending).toMatchObject({
@@ -280,15 +295,15 @@ describe("ACT-CLINEMM-TDP-01 — authority, progress and allocation provenance",
 			renewalPending: true,
 		})
 		expect(graph.rootItemId).toBe("root")
-		expect(graph.activeItemId).toBe("active-node")
-		expect(graph.quantum).toEqual({ roundsUsed: 3, roundLimit: 8, ownerItemId: "active-node" })
+		expect(graph.activeItemId).toBe(presentedId("active-node"))
+		expect(graph.quantum).toEqual({ roundsUsed: 3, roundLimit: 8, ownerItemId: presentedId("active-node") })
 	})
 
 	it("reports an unknown allocation counter as null, never as zero", () => {
 		const legacy = snapshot({
 			allocationTracking: undefined,
 			allocationHistoryComplete: undefined,
-			items: [item("root", { state: "active" })],
+			items: [item("root", { state: "in_progress" })],
 		})
 		const graph = projectCommittedDecomposition(legacy, options())
 		expect(graph.allocationCoverage).toBe("unavailable")
@@ -327,13 +342,16 @@ describe("ACT-CLINEMM-TDP-01 — truncation is deterministic, bounded and explic
 		const graph = projectCommittedDecomposition(input, options({ maxNodes: 3 }))
 		expect(graph.nodesEmitted).toBe(3)
 		expect(graph.nodesObserved).toBe(7)
-		expect(graph.nodes.map((node) => node.itemId)).toEqual(["n00", "n01", "n02"])
+		const ordered = ["n00", "n01", "n02", "n03", "n04", "n05", "root"]
+			.map((raw) => (raw === "root" ? "root" : presentedId(raw)))
+			.sort()
+		expect(graph.nodes.map((node) => node.itemId)).toEqual(ordered.slice(0, 3))
 		// The omitted nodes are listed (bounded) and the graph is explicitly
 		// truncated, never a smaller-looking complete graph.
 		expect(graph.coverage.graph).toBe("truncated")
 		expect(graph.coverage.complete).toBe(false)
 		expect(graph.omitted.nodeCount).toBe(4)
-		expect(graph.omitted.nodeIds).toEqual(["n03", "n04", "n05", "root"])
+		expect(graph.omitted.nodeIds).toEqual(ordered.slice(3))
 		expect(graph.reasonCodes).toContain("node_limit_reached")
 		// The total observed edge count is conserved; the links touching omitted
 		// nodes are reported as omitted, not silently dropped.
@@ -352,12 +370,15 @@ describe("ACT-CLINEMM-TDP-01 — truncation is deterministic, bounded and explic
 		expect(graph.coverage.graph).toBe("truncated")
 	})
 
-	it("bounds bytes deterministically and reports the byte limit", () => {
-		const graph = projectCommittedDecomposition(manyNodes(6), options({ maxBytes: 1024 }))
-		expect(graph.coverage.graph).toBe("truncated")
+	it("fails closed below the mandatory envelope and bounds a larger record by exact UTF-8 bytes", () => {
+		const input = manyNodes(30)
+		expect(projectCommittedDecompositionNullable(input, options({ maxBytes: 1024 }))).toBeNull()
+		const graph = mustProject(input, options({ maxBytes: 4096 }))
+		expect(Buffer.byteLength(JSON.stringify(graph), "utf8")).toBeLessThanOrEqual(4096)
+		expect(graph.limits.maxBytes).toBe(4096)
+		expect(graph.coverage.graph).not.toBe("complete")
 		expect(graph.reasonCodes).toContain("byte_limit_reached")
 		expect(graph.omitted.nodeCount).toBeGreaterThan(0)
-		expect(JSON.stringify(graph.nodes).length + JSON.stringify(graph.edges).length).toBeLessThanOrEqual(1400)
 	})
 
 	it("bounds unresolved references and reports the truncation", () => {
@@ -413,7 +434,7 @@ describe("ACT-CLINEMM-TDP-01 — privacy: structural default, bounded opt-in, sa
 			includedFields: [],
 		})
 		expect(graph.objective).toBeUndefined()
-		const nodeA = graph.nodes.find((node) => node.itemId === "node-a")
+		const nodeA = graph.nodes.find((node) => node.itemId === presentedId("node-a"))
 		expect(nodeA?.title).toBeUndefined()
 		expect(nodeA?.checkpointSummary).toBeUndefined()
 		expect(nodeA?.nextAction).toBeUndefined()
@@ -429,7 +450,7 @@ describe("ACT-CLINEMM-TDP-01 — privacy: structural default, bounded opt-in, sa
 		const longTitle = `T${"x".repeat(600)}`
 		const graph = projectCommittedDecomposition(
 			snapshot({
-				items: [item("root", { state: "active", title: longTitle, blockers: ["blocker one"] })],
+				items: [item("root", { state: "in_progress", title: longTitle, blockers: ["blocker one"] })],
 			}),
 			options({ textCapture: true }),
 		)
@@ -492,7 +513,7 @@ describe("ACT-CLINEMM-TDP-01 — privacy: structural default, bounded opt-in, sa
 		const unsafeTarget = `dep-${"z".repeat(300)}__CANARY__`
 		const graph = projectCommittedDecomposition(
 			snapshot({
-				items: [item("root", { state: "active", dependencies: [unsafeTarget] })],
+				items: [item("root", { state: "in_progress", dependencies: [unsafeTarget] })],
 			}),
 			options(),
 		)
@@ -536,15 +557,17 @@ describe("ACT-CLINEMM-TDP-01 — unresolved references and explicit unavailabili
 		}
 		expect(graph.edges).toHaveLength(0)
 		expect(graph.unresolvedReferences.map((ref) => `${ref.kind}:${ref.target}`)).toEqual([
-			"active:missing-active",
-			"child:missing-child",
-			"dependency:missing-dep",
-			"parent:missing-parent",
+			`active:${presentedId("missing-active")}`,
+			`child:${presentedId("missing-child")}`,
+			`dependency:${presentedId("missing-dep")}`,
+			`parent:${presentedId("missing-parent")}`,
 		])
+		expect(graph.coverage.complete).toBe(false)
+		expect(graph.coverage.graph).toBe("invalid")
 	})
 
 	it("reports the absence of a root obligation explicitly", () => {
-		const graph = projectCommittedDecomposition(snapshot({ items: [item("some-item", { state: "active" })] }), options())
+		const graph = projectCommittedDecomposition(snapshot({ items: [item("some-item", { state: "in_progress" })] }), options())
 		expect(graph.rootItemId).toBeNull()
 		expect(graph.reasonCodes).toContain("root_obligation_missing")
 	})
@@ -561,12 +584,16 @@ describe("ACT-CLINEMM-TDP-01 — unresolved references and explicit unavailabili
 
 	it("reports duplicate item identities instead of silently merging them", () => {
 		const graph = projectCommittedDecomposition(
-			snapshot({ items: [item("root", { state: "active" }), item("root", { state: "verified" })] }),
+			snapshot({ items: [item("root", { state: "in_progress" }), item("root", { state: "verified" })] }),
 			options(),
 		)
 		expect(graph.reasonCodes).toContain("duplicate_item_identity")
 		expect(graph.nodesObserved).toBe(2)
 		expect(graph.nodes).toHaveLength(1)
-		expect(graph.nodes[0]?.state).toBe("active")
+		expect(graph.nodes[0]?.state).toBe("in_progress")
+		expect(graph.nodesUniqueObserved).toBe(1)
+		expect(graph.duplicateNodeRecords).toBe(1)
+		expect(graph.coverage.complete).toBe(false)
+		expect(graph.coverage.graph).toBe("invalid")
 	})
 })

@@ -67,6 +67,7 @@ import {
 } from "./allocation-evidence"
 import {
 	projectCommittedDecomposition,
+	TWL_COMMITTED_DECOMPOSITION_BUDGET_UNAVAILABLE_REASON,
 	type TWLCommittedDecomposition,
 	type TWLCommittedDecompositionOrigin,
 } from "./committed-decomposition"
@@ -2059,8 +2060,10 @@ export function captureTwlAllocationEvidenceForSession(input: {
 		committedDecompositionUnavailableReason = TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_UNAVAILABLE
 	} else {
 		try {
-			committedDecomposition = projectCommittedDecomposition(snapshot, { capturedAt, origin: snapshotOrigin })
-			committedDecompositionUnavailableReason = undefined
+			const projected = projectCommittedDecomposition(snapshot, { capturedAt, origin: snapshotOrigin })
+			committedDecomposition = projected
+			committedDecompositionUnavailableReason =
+				projected === null ? TWL_COMMITTED_DECOMPOSITION_BUDGET_UNAVAILABLE_REASON : undefined
 		} catch {
 			committedDecomposition = null
 			committedDecompositionUnavailableReason = TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_PROJECTION_FAILED
