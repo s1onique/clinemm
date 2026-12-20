@@ -68,6 +68,23 @@ export const TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES: readonly string[] = [
 	"semantic_attestation",
 ]
 
+/**
+ * ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED RELATIVE-ADMISSION CAPABILITY.
+ *
+ * A SEPARATE declaration from the authority vocabulary above. The compiled
+ * kernel reports it (`Codec.admissionVocabulary`) ONLY when its own compiled
+ * decoder accepts the `admit_relative_obligation` operation and yields the
+ * `AdmitRelativeObligation` message carrying a `BaselineRelativeCriterion`
+ * item. A stale or unrelated artifact — one built from a source tree without
+ * that operation — cannot report it.
+ *
+ * It is deliberately NOT added to `TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES`:
+ * requiring it of EVERY operation would change incumbent behaviour for
+ * ordinary absolute work. It is required ONLY by the relative-admission path,
+ * where the host refuses an artifact that cannot declare it (fail closed).
+ */
+export const TWL_KERNEL_REQUIRED_RELATIVE_ADMISSION_CAPABILITY = "baseline_relative_admission"
+
 /** The provenance schema this module understands. */
 export const TWL_KERNEL_PROVENANCE_SCHEMA_VERSION = 1
 
@@ -232,22 +249,16 @@ function resolveSourceDirectories(rootDir: string): string[] {
 		)
 	}
 	const declared =
-		parsed !== null && typeof parsed === "object"
-			? (parsed as Record<string, unknown>)["source-directories"]
-			: undefined
+		parsed !== null && typeof parsed === "object" ? (parsed as Record<string, unknown>)["source-directories"] : undefined
 	if (!Array.isArray(declared) || declared.length === 0) {
-		throw new Error(
-			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no source-directories`,
-		)
+		throw new Error(`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no source-directories`)
 	}
 	const directories = declared
 		.filter((entry): entry is string => typeof entry === "string")
 		.map(normalizeSourceDirectory)
 		.filter((entry) => entry.length > 0 && entry !== ".")
 	if (directories.length === 0) {
-		throw new Error(
-			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no usable source-directories`,
-		)
+		throw new Error(`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no usable source-directories`)
 	}
 	return directories
 }

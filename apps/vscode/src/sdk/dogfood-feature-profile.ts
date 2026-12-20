@@ -964,6 +964,35 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		justification:
 			"ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01 — ENABLED AS THE DOGFOOD PROFILE DEFAULT BY EXPLICIT OPERATOR AUTHORITY, AS A QUALIFIED CAPABILITY. Basis: the C3 source qualification (ACT-CLINEMM-ALS-04-C3, RED/GREEN) closed F13/F14/F15/F16 at the production seam and left a REDUCED operation set only — `definition` and `references` are retained, while `hover` is refused (`unavailable` / `hover_not_authorized`) before any provider dispatch with zero dispatch and no payload. The operator explicitly authorizes dogfood activation of that reduced set so that the actual built-in TS/JS provider witness (S08) can be acquired under ordinary dogfood selection without a second environment variable; S08 remains NOT_EXECUTED until real evidence arrives, and this classification asserts no S08 qualification. The qualified operating mode is preserved verbatim and NOTHING in it is widened by the profile: `authorityImpact` stays SECURITY_OR_AUTHORITY; the tool still answers only inside an explicitly task/session-authorized workspace under the incumbent read/ignore/deny policy, under editor workspace trust, under realpath containment for the source and EVERY disclosed target, with bounded results, the 5 s deadline and the one in-flight lane; a missing read policy still fails closed (`read_authority_unavailable`, zero dispatch); the coherent dispatch/publication authority gate, session authority identity/revocation and cancellation are untouched; and the operator override still wins in either direction (`CLINEMM_CODE_INTELLIGENCE=0` is the immediate disable override during dogfood, `=1` the explicit enable). The stable profile remains OFF, so the public install gains no new tool and no new read capability.",
 	},
+	{
+		id: "twl-baseline-relative-admission",
+		label: "TWL host-owned baseline-relative obligation admission (authority-bearing, C2)",
+		// ACT-CLINEMM-VE-BRQ-04-C2 — HOST-OWNED RELATIVE OBLIGATION ADMISSION.
+		//
+		// This is the activation switch for the NARROW host-owned admission
+		// route that commits ONE pending baseline-relative obligation through
+		// the real Elm kernel. It is AUTHORITY-BEARING: committing a relative
+		// obligation creates durable engineering state that a later (separate)
+		// settlement slice may act on.
+		//
+		// REQUIRES SEPARATE OPERATOR AUTHORITY (EXPLICIT_OPT_IN, justified
+		// exclusion): the ACT that delivered it (BRQ-04-C2) mandates OFF in
+		// EVERY profile, INCLUDING dogfood, during C2. Dogfood-default ON is
+		// authorized only for the LATER settlement slice, and only upon its
+		// own D1. The exclusion is the explicit operator requirement, not a
+		// convenience: no profile default may make this reachable without the
+		// operator's own isolated-fixture opt-in
+		// (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=1`).
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-VE-BRQ-04-C2: REQUIRES SEPARATE OPERATOR AUTHORITY — default OFF in every profile, INCLUDING dogfood, for the C2 narrow admission slice. The route commits a durable pending baseline-relative obligation through the host coordinator and the real compiled Elm kernel; it issues NO relative credit and NO settlement. Reaching it requires the operator's own explicit isolated-fixture opt-in (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=1`); the ordinary model/tool/webview-facing ingress keeps refusing a baseline-relative criterion unchanged, and the generic initialize/breakdown path is untouched. Dogfood-only default ON remains authorized only for the later successfully qualified settlement slice, never upon admission alone. An explicit operator override still wins in either direction.",
+	},
 ] as const
 
 /**

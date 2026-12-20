@@ -32,7 +32,7 @@ completion merely because children were created, no quantum expiration treated
 as completion, and no new execution authority from persisted state.
 -}
 
-import Codec exposing (assuranceVocabulary)
+import Codec exposing (admissionVocabulary, assuranceVocabulary)
 import Domain exposing (..)
 
 
@@ -115,7 +115,7 @@ step msg model =
         -- work-ledger authority — which is exactly what a compatibility probe
         -- must not do.
         DeclareProtocolCapabilities ->
-            Ok ( model, DeclaredProtocolCapabilities assuranceVocabulary )
+            Ok ( model, DeclaredProtocolCapabilities (assuranceVocabulary ++ admissionVocabulary) )
 
         Cancel payload ->
             cancel payload model
@@ -139,6 +139,16 @@ step msg model =
         -- This is the only path by which a granted credit can be taken back.
         InvalidateQualificationEvidence payload ->
             invalidateQualificationEvidence payload model
+
+        -- ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED BASELINE-RELATIVE OBLIGATION
+        -- ADMISSION.
+        --
+        -- This is the ONE production route by which a baseline-relative
+        -- obligation can enter committed ledger state. It is deliberately NOT
+        -- reachable through the ordinary initialization / breakdown decoder, and
+        -- there is no model-facing operation that maps to it.
+        AdmitRelativeObligation payload ->
+            admitRelativeObligation payload model
 
 
 
@@ -274,6 +284,68 @@ invalidateQualificationEvidence payload model =
                                             )
                         )
                     |> Result.map (\next -> advance "invalidate_qualification_evidence" next)
+            )
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED BASELINE-RELATIVE OBLIGATION
+ADMISSION.
+
+THE ONE PRODUCTION ROUTE by which a baseline-relative obligation can enter
+committed ledger state. It is deliberately NOT reachable through the ordinary
+production initialization / breakdown decoder (which keeps refusing a
+baseline-relative criterion — the previously qualified default-off barrier) and
+there is no model-facing operation that maps to it.
+
+WHAT IT DOES
+
+It commits ONE new PENDING obligation under `payload.parentItemId`, with the
+`BaselineRelativeCriterion` fixed from the admitted spec and the incumbent
+child-parent link conventions (`childItemIds` / `parentItemId`), reusing the
+incumbent `breakdown` machinery for every structural validation:
+
+  - duplicate identity (`DuplicateItemId`) — an existing item (in particular an
+    ABSOLUTE obligation) is never relabelled, only a NEW identity may be
+    admitted;
+  - dependency resolution / self-dependency / cycle rules are unchanged;
+  - executable-assurance admissibility (`AssuranceRequirementNotAdmissible`) is
+    unchanged — admission never reduces assurance;
+  - an unknown parent refuses (`UnknownItem`) and a DISPOSED parent refuses
+    (`ImplicitScopeExpansion`): out-of-scope admission has no effect.
+
+WHAT IT REFUSES
+
+  - a STALE admission (`expectRevision` mismatch) refuses (`StaleRevision`);
+  - a FOREIGN lifecycle identity refuses (`SessionMismatch` / `TaskMismatch`),
+    so an admission formed for another ledger can never land here;
+  - a non-relative criterion refuses (`RelativeAdmissionRequiresRelativeCriterion`)
+    so this route can neither relabel an absolute obligation nor act as a second
+    absolute ingress.
+
+WHAT IT CANNOT DO
+
+It creates NO receipt, grants NO relative credit, satisfies NO absolute
+requirement and marks NOTHING verified. A `relative` obligation admitted here is
+`Pending` with `pendingRequestRevision = Nothing` — the honest absence of a
+verification request. Settlement remains a separate authority this ACT does not
+grant.
+-}
+admitRelativeObligation : AdmitRelativeObligationPayload -> Model -> Result Violation ( Model, Effect )
+admitRelativeObligation payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                if payload.sessionId /= m.sessionId then
+                    Err (SessionMismatch payload.sessionId m.sessionId)
+
+                else if payload.taskId /= m.taskId then
+                    Err (TaskMismatch payload.taskId m.taskId)
+
+                else if payload.item.criterion /= BaselineRelativeCriterion then
+                    Err (RelativeAdmissionRequiresRelativeCriterion payload.item.itemId)
+
+                else
+                    breakdown "admit_relative_obligation" payload.parentItemId [ payload.item ] payload.expectRevision m
             )
 
 
@@ -2320,6 +2392,12 @@ violationName violation =
 
         RelativeCriterionNotAdmitted _ ->
             "relative_criterion_not_admitted"
+
+        TaskMismatch _ _ ->
+            "task_mismatch"
+
+        RelativeAdmissionRequiresRelativeCriterion _ ->
+            "relative_admission_requires_relative_criterion"
 
 
 holdReasonName : HoldReason -> String

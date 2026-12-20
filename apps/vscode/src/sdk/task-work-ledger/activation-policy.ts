@@ -409,6 +409,91 @@ export function readExecutableQualificationEnvironmentOverride(env: NodeJS.Proce
 }
 
 /**
+ * ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED RELATIVE-ADMISSION ACTIVATION
+ * GATE.
+ *
+ * This is a SEPARATE operator switch from ledger enablement, semantic
+ * attestation and the executable-qualification requirement. It gates ONE
+ * narrow thing: whether the host coordinator may commit a pending
+ * BASELINE-RELATIVE obligation through the compiled kernel's
+ * `admit_relative_obligation` operation.
+ *
+ * DEFAULT OFF IN EVERY PROFILE, INCLUDING DOGFOOD, during C2. The registry
+ * entry (`twl-baseline-relative-admission`, classification EXPLICIT_OPT_IN)
+ * carries the same declaration, so there is exactly ONE authority for the
+ * default and this resolver consults it rather than duplicating a boolean.
+ * Dogfood-default ON is authorized only for a later, separately qualified
+ * settlement slice.
+ *
+ * Reaching the route therefore requires the operator's OWN explicit act
+ * (`CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION=1`). An explicit `=0` (or any
+ * uninterpretable value) is an explicit DISABLE, exactly as the incumbent
+ * switches read it.
+ */
+export const TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID = "twl-baseline-relative-admission"
+
+/** The explicit environment override for host-owned relative admission. */
+export function readBaselineRelativeAdmissionEnvironmentOverride(env: NodeJS.ProcessEnv = process.env): boolean | undefined {
+	return readBooleanOverride(env.CLINEMM_TWL_BASELINE_RELATIVE_ADMISSION)
+}
+
+/** Where a relative-admission decision came from. */
+export type TWLRelativeAdmissionActivationAuthority = "EXPLICIT_ENVIRONMENT_OVERRIDE" | "DOGFOOD_PROFILE_DEFAULT" | "SDK_DEFAULT"
+
+/** The resolved relative-admission mandate for one activation. */
+export interface TWLRelativeAdmissionMandate {
+	/** Whether host-owned relative admission is reachable for this activation. */
+	readonly enabled: boolean
+	/** WHICH source established that. */
+	readonly authority: TWLRelativeAdmissionActivationAuthority
+	/** A disclosure of the decision, for logs and refusals. */
+	readonly detail: string
+}
+
+/**
+ * Resolve whether host-owned relative admission is reachable, and from which
+ * source. PRECEDENCE (frozen): an explicit operator override wins over any
+ * profile default in either direction; the profile default then comes from the
+ * registry (OFF in both stable and dogfood during C2).
+ */
+export function resolveBaselineRelativeAdmissionMandate(env: NodeJS.ProcessEnv = process.env): TWLRelativeAdmissionMandate {
+	const override = readBaselineRelativeAdmissionEnvironmentOverride(env)
+	if (override === true) {
+		return {
+			enabled: true,
+			authority: "EXPLICIT_ENVIRONMENT_OVERRIDE",
+			detail: "the operator explicitly enabled host-owned baseline-relative obligation admission",
+		}
+	}
+	if (override === false) {
+		return {
+			enabled: false,
+			authority: "EXPLICIT_ENVIRONMENT_OVERRIDE",
+			detail: "the operator explicitly disabled host-owned baseline-relative obligation admission",
+		}
+	}
+	// The registered default is OFF for BOTH profiles during C2. It is still
+	// read THROUGH the registry so a future, separately authorized default
+	// change happens in exactly one place and never as an inline boolean here.
+	const profileDefault =
+		resolveClineMmRuntimeProfile(env) === "dogfood"
+			? isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID, env, "dogfood")
+			: isDogfoodFeatureEnabled(TWL_BASELINE_RELATIVE_ADMISSION_FEATURE_ID, env, "stable")
+	if (profileDefault === true) {
+		return {
+			enabled: true,
+			authority: "DOGFOOD_PROFILE_DEFAULT",
+			detail: "the active runtime profile default enabled host-owned baseline-relative obligation admission",
+		}
+	}
+	return {
+		enabled: false,
+		authority: "SDK_DEFAULT",
+		detail: "host-owned baseline-relative obligation admission is OFF in every profile; an explicit operator opt-in is required",
+	}
+}
+
+/**
  * ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01) — THE THREE
  * ACTIVATION SOURCES, AS A CLOSED UNION.
  *

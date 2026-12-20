@@ -40,6 +40,7 @@ module Domain exposing
     , ItemSpec
     , InitPayload
     , BreakdownPayload
+    , AdmitRelativeObligationPayload
     , SelectPayload
     , ObservePayload
     , CheckpointPayload
@@ -918,6 +919,18 @@ type Msg
     -- a constant would describe what the SOURCE intended, while the artifact
     -- under admission is what the host will actually run.
     | DeclareProtocolCapabilities
+    -- ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED BASELINE-RELATIVE OBLIGATION
+    -- ADMISSION.
+    --
+    -- A HOST-to-KERNEL transition that commits ONE new, separately authorized
+    -- PENDING baseline-relative obligation under an existing parent. It is
+    -- deliberately NOT reachable through the ordinary production
+    -- initialization / breakdown decoder (which keeps refusing a relative
+    -- criterion), and there is no model-facing operation that maps to it.
+    --
+    -- The kernel admits the obligation only; it mints no receipt, grants no
+    -- relative credit and marks nothing verified.
+    | AdmitRelativeObligation AdmitRelativeObligationPayload
 
 
 type alias InitPayload =
@@ -941,6 +954,37 @@ type alias BreakdownPayload =
     { expectRevision : Int
     , parentItemId : String
     , items : List ItemSpec
+    }
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED BASELINE-RELATIVE OBLIGATION
+ADMISSION PAYLOAD.
+
+The HOST binds the exact lifecycle identity it owns:
+
+  - `sessionId` / `taskId` — the committed ledger identity the admission must
+    belong to; a foreign identity is refused by the transition (`SessionMismatch`
+    / `TaskMismatch`), so an admission can never be posted against another
+    ledger;
+  - `expectRevision` — the exact committed ledger revision the admission was
+    formed against; a stale admission is refused (`StaleRevision`);
+  - `parentItemId` — the parent the new obligation belongs to;
+  - `item` — the ONE obligation to admit. Its criterion MUST be
+    `BaselineRelativeCriterion`: this route is the host-owned relative
+    admission and nothing else, so it can neither relabel an absolute
+    obligation nor be used as an alternative absolute ingress.
+
+The admission creates a NEW PENDING obligation with NO verification request
+(`pendingRequestRevision = Nothing`, the honest absence) and NO receipt. It
+mints no relative credit, satisfies no absolute requirement and marks nothing
+verified.
+-}
+type alias AdmitRelativeObligationPayload =
+    { expectRevision : Int
+    , parentItemId : String
+    , sessionId : String
+    , taskId : String
+    , item : ItemSpec
     }
 
 
@@ -1167,6 +1211,14 @@ type Violation
     -- A baseline-relative criterion was proposed under a task that has not been
     -- structurally authorized for it.
     | RelativeCriterionNotAdmitted String
+    -- ACT-CLINEMM-VE-BRQ-04-C2: the admission carries a DIFFERENT task identity
+    -- than the committed ledger it is posted against.
+    | TaskMismatch String String
+    -- ACT-CLINEMM-VE-BRQ-04-C2: the host-owned relative admission route admits
+    -- ONLY a baseline-relative obligation; any other criterion is refused so the
+    -- route can neither relabel an absolute obligation nor act as a second
+    -- absolute ingress.
+    | RelativeAdmissionRequiresRelativeCriterion String
 
 
 

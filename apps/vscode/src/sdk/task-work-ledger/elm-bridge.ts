@@ -17,7 +17,11 @@
  * There is deliberately NO TypeScript re-implementation of any transition here.
  */
 
-import { TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES, validateTaskWorkLedgerKernelIntegrity } from "./kernel-integrity"
+import {
+	TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES,
+	TWL_KERNEL_REQUIRED_RELATIVE_ADMISSION_CAPABILITY,
+	validateTaskWorkLedgerKernelIntegrity,
+} from "./kernel-integrity"
 
 /** Canonical snapshot as emitted by `Codec.encodeModel`. */
 export interface TWLSnapshotJson {
@@ -563,6 +567,32 @@ export class TaskWorkLedgerKernel {
 	 */
 	async probeAuthorityCapabilities(): Promise<readonly string[]> {
 		await this.ensureAuthoritySemantics()
+		return this.declaredCapabilities
+	}
+
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C2 — FAIL-CLOSED RELATIVE-ADMISSION CAPABILITY CHECK.
+	 *
+	 * A host expecting to commit a baseline-relative obligation must not treat a
+	 * stale or mismatched kernel artifact as supporting it. The kernel reports
+	 * `baseline_relative_admission` ONLY from its compiled decoder actually
+	 * accepting the `admit_relative_obligation` operation (`Codec.admissionVocabulary`),
+	 * so an artifact built from a source tree without that operation cannot
+	 * declare it. This awaits the SAME memoised probe every authority-bearing
+	 * operation awaits (never a second probe) and throws a classified
+	 * LOAD-class refusal when the running artifact cannot admit relative work.
+	 *
+	 * This is deliberately NOT part of `ensureAuthoritySemantics`: requiring it
+	 * of every operation would change incumbent absolute behaviour.
+	 */
+	async requireRelativeAdmissionCapability(): Promise<readonly string[]> {
+		await this.ensureAuthoritySemantics()
+		if (!this.declaredCapabilities.includes(TWL_KERNEL_REQUIRED_RELATIVE_ADMISSION_CAPABILITY)) {
+			throw new TWLKernelUnavailableError(
+				`generated kernel refused (relative_admission_capability_mismatch): the compiled kernel does not declare ${TWL_KERNEL_REQUIRED_RELATIVE_ADMISSION_CAPABILITY} — declared vocabulary [${this.declaredCapabilities.join(", ")}]`,
+				"relative_admission_capability_mismatch",
+			)
+		}
 		return this.declaredCapabilities
 	}
 

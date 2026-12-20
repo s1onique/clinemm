@@ -6,6 +6,7 @@ module Codec exposing
     , encodeProjection
     , violationLabel
     , assuranceVocabulary
+    , admissionVocabulary
     )
 
 {-| Wire codec for the Task Work Ledger kernel.
@@ -586,6 +587,12 @@ violationLabel violation =
         RelativeCriterionNotAdmitted itemId ->
             "relative_criterion_not_admitted:" ++ itemId
 
+        TaskMismatch expected actual ->
+            "task_mismatch:" ++ expected ++ ":" ++ actual
+
+        RelativeAdmissionRequiresRelativeCriterion itemId ->
+            "relative_admission_requires_relative_criterion:" ++ itemId
+
         TerminalLedgerFrozen disposition ->
             "terminal_ledger_frozen:" ++ disposition
 
@@ -885,6 +892,55 @@ assuranceVocabulary =
                 Nothing
         )
         candidates
+
+
+{-| ACT-CLINEMM-VE-BRQ-04-C2 — THE KERNEL-OWNED RELATIVE-ADMISSION CAPABILITY
+DECLARATION.
+
+This is the SECOND half of the authority-semantic probe, and it answers a
+DIFFERENT question from `assuranceVocabulary`: can THIS compiled artifact
+admit a host-owned baseline-relative obligation AT ALL?
+
+It is derived from the COMPILED DECODER, never from a constant: the probe
+round-trips a complete `admit_relative_obligation` operation through the real
+inbound `decoder` and reports the capability ONLY when that decoder yields the
+`AdmitRelativeObligation` message carrying a `BaselineRelativeCriterion` item.
+An artifact built from a source tree whose decoder has no such operation (a
+stale or unrelated build) therefore cannot report it, and the host refuses to
+treat that artifact as relative-admission capable.
+
+The probe is side-effect-free: it decodes one JSON value in memory and touches
+no model, no state and no oracle.
+-}
+admissionVocabulary : List String
+admissionVocabulary =
+    let
+        probe =
+            Encode.object
+                [ ( "tag", Encode.string "admit_relative_obligation" )
+                , ( "expectRevision", Encode.int 1 )
+                , ( "parentItemId", Encode.string "root" )
+                , ( "sessionId", Encode.string "capability-probe-session" )
+                , ( "taskId", Encode.string "capability-probe-task" )
+                , ( "item"
+                  , Encode.object
+                        [ ( "itemId", Encode.string "capability-probe-item" )
+                        , ( "title", Encode.string "capability probe" )
+                        , ( "criterion", Encode.string "baseline_relative" )
+                        ]
+                  )
+                ]
+    in
+    case Decode.decodeValue decoder probe of
+        Ok (AdmitRelativeObligation payload) ->
+            if payload.item.criterion == BaselineRelativeCriterion then
+                [ "baseline_relative_admission" ]
+
+            else
+                []
+
+        _ ->
+            []
 
 
 {-| Decode the item's assurance requirement. ABSENT is the LEGACY
@@ -2339,6 +2395,36 @@ decodeItemSpec =
         decodeAdmittedCriterion
 
 
+{-| ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED RELATIVE ADMISSION ITEM DECODER.
+
+This is the ONLY decoder that admits a `baseline_relative` criterion, and it is
+reachable ONLY through the host-owned `admit_relative_obligation` operation
+below. The ordinary production initialization/breakdown path keeps using
+`decodeItemSpec` (through `decodeAdmittedCriterion`), so the previously
+qualified refusal of a relative criterion there is unchanged.
+
+Presence and value are decided separately: an ABSENT criterion decodes as the
+incumbent `AbsoluteCriterion` and the transition refuses it on this route
+(`RelativeAdmissionRequiresRelativeCriterion`), while a PRESENT but unknown
+value fails the whole decode closed.
+-}
+decodeRelativeAdmissionItemSpec : Decoder ItemSpec
+decodeRelativeAdmissionItemSpec =
+    Decode.map8 ItemSpec
+        (Decode.field "itemId" Decode.string)
+        (Decode.maybe (Decode.field "parentItemId" Decode.string))
+        (Decode.field "title" Decode.string)
+        (Decode.oneOf
+            [ Decode.field "dependencies" decodeStringList
+            , Decode.succeed []
+            ]
+        )
+        (Decode.maybe (Decode.field "verificationCondition" Decode.string))
+        (Decode.maybe (Decode.field "nextAction" Decode.string))
+        decodeOptionalAssurance
+        decodeOptionalCriterion
+
+
 decodeItemSpecs : Decoder (List ItemSpec)
 decodeItemSpecs =
     -- ACT-CLINEMM-VE-BRQ-04-B-C3 (R08 — RED/GREEN): PRESENCE IS NOT VALIDITY.
@@ -2637,6 +2723,23 @@ decoder =
                     -- because it declares nothing about the ledger.
                     "declare_protocol_capabilities" ->
                         Decode.succeed DeclareProtocolCapabilities
+
+                    -- ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED BASELINE-RELATIVE
+                    -- OBLIGATION ADMISSION.
+                    --
+                    -- Deliberately a SEPARATE operation from initialize /
+                    -- propose_breakdown / decompose_item: those keep refusing a
+                    -- baseline-relative criterion (`decodeAdmittedCriterion`), so the
+                    -- previously qualified default-off ingress barrier is unchanged.
+                    -- This operation is posted only by the host coordinator.
+                    "admit_relative_obligation" ->
+                        Decode.map5 AdmitRelativeObligationPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "parentItemId" Decode.string)
+                            (Decode.field "sessionId" Decode.string)
+                            (Decode.field "taskId" Decode.string)
+                            (Decode.field "item" decodeRelativeAdmissionItemSpec)
+                            |> Decode.map AdmitRelativeObligation
 
                     other ->
                         Decode.fail ("unknown task work ledger operation: " ++ other)

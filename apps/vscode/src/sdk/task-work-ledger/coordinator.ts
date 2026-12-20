@@ -25,6 +25,7 @@ import type {
 	TWLAllocationShadowContext,
 	HepTwlAllocationShadowObservation as TWLAllocationShadowObservation,
 } from "../hep-twl-allocation-shadow"
+import { resolveBaselineRelativeAdmissionMandate } from "./activation-policy"
 import { advisoryCandidateFor, isOpenTwlState } from "./allocation-advisory"
 import {
 	effectRequiresPersistence,
@@ -34,6 +35,7 @@ import {
 	specToWire,
 	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
 	TWL_ASSURANCE_HOST_VERIFICATION,
+	TWL_CRITERION_BASELINE_RELATIVE,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_QUALIFICATION_NONE,
 	type TWLAmbiguousOutcome,
@@ -737,6 +739,92 @@ export class TaskWorkLedgerCoordinator {
 		const refused = this.admissionRefusal(items)
 		if (refused !== null) return Promise.resolve(refused)
 		return this.run({ tag: "decompose_item", itemId, items: this.wireSpecs(items) })
+	}
+
+	/**
+	 * ACT-CLINEMM-VE-BRQ-04-C2 — THE HOST-OWNED BASELINE-RELATIVE OBLIGATION
+	 * ADMISSION ROUTE.
+	 *
+	 * This is the ONLY path that may commit a pending `baseline_relative`
+	 * obligation. It is deliberately NOT reachable through the model-facing
+	 * tool surface (`ledger-tool.ts` exposes no operation that maps to it), and
+	 * the generic `initialize` / `propose_breakdown` / `decompose_item` ingress
+	 * keeps refusing a relative criterion unchanged.
+	 *
+	 * Everything except the criterion is the incumbent breakdown semantics: the
+	 * kernel's `admit_relative_obligation` transition delegates to the SAME
+	 * `breakdown` machinery, so duplicate identity, dependency, cycle,
+	 * parent/disposed-scope and assurance-admissibility invariants are the
+	 * kernel's own. The new obligation is committed PENDING with
+	 * `pendingRequestRevision = null` (an honest absence: no request exists
+	 * yet). No receipt, verification credit or settlement is produced.
+	 *
+	 * AUTHORIZATION is enforced HERE, at the host owner boundary, not by any
+	 * caller-declared role or wire field:
+	 *
+	 *   - the effective activation policy must be enabled (default OFF in every
+	 *     profile, including dogfood; an isolated fixture must opt in
+	 *     explicitly);
+	 *   - the RUNNING compiled kernel must declare the relative-admission
+	 *     capability (fail closed for a stale/mismatched artifact);
+	 *   - the activation policy is re-evaluated INSIDE the serialized chain
+	 *     against the exact committed snapshot the transition applies to, so a
+	 *     mid-flight disable refuses;
+	 *   - the item spec passes the incumbent host admission scan.
+	 *
+	 * `sessionId` / `taskId` come from the committed host lifecycle and
+	 * `expectRevision` from the committed revision (`run` supplies it), so a
+	 * foreign or stale admission refuses in the kernel.
+	 */
+	async admitBaselineRelativeObligation(parentItemId: string, spec: TWLItemSpecInput): Promise<TWLOpOutcome> {
+		const mandate = resolveBaselineRelativeAdmissionMandate()
+		if (!mandate.enabled) {
+			return {
+				kind: "refused",
+				violation: "relative_admission_disabled",
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
+		const refused = this.admissionRefusal([spec])
+		if (refused !== null) return refused
+		try {
+			await this.kernel.requireRelativeAdmissionCapability()
+		} catch {
+			return {
+				kind: "refused",
+				violation: "relative_admission_capability_mismatch",
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
+		const policy = this.committed.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY
+		const wire = {
+			...wireSpecForHost(spec, policy),
+			criterion: TWL_CRITERION_BASELINE_RELATIVE,
+		}
+		return this.run(
+			{
+				tag: "admit_relative_obligation",
+				parentItemId,
+				sessionId: this.committed.sessionId,
+				taskId: this.committed.taskId,
+				item: wire,
+			},
+			false,
+			(snapshot) => {
+				const currentMandate = resolveBaselineRelativeAdmissionMandate()
+				if (!currentMandate.enabled) {
+					return {
+						kind: "refused",
+						violation: "relative_admission_disabled",
+						model: snapshot,
+						projection: this.projection,
+					}
+				}
+				return null
+			},
+		)
 	}
 
 	// -- verification admission ---------------------------------------------
