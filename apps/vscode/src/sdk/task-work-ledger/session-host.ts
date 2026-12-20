@@ -59,10 +59,17 @@ import {
 	TWL_ALLOCATION_ABSENCE_ENABLED_NO_EVENTS,
 	TWL_ALLOCATION_ABSENCE_POSITIVELY_DISABLED,
 	TWL_ALLOCATION_ABSENCE_UNOBSERVED,
+	TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_PROJECTION_FAILED,
+	TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_UNAVAILABLE,
 	TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING,
 	type TwlAllocationAbsence,
 	type TwlAllocationEvidence,
 } from "./allocation-evidence"
+import {
+	projectCommittedDecomposition,
+	type TWLCommittedDecomposition,
+	type TWLCommittedDecompositionOrigin,
+} from "./committed-decomposition"
 import { decideCompletionHoldDeadEndTermination } from "./completion-hold-dead-end"
 import type { TWLOpOutcome, TWLQualificationRequirement } from "./contracts"
 import {
@@ -2010,15 +2017,29 @@ export function captureTwlAllocationEvidenceForSession(input: {
 	const capturedAt = input.capturedAt ?? new Date().toISOString()
 	// The COMMITTED snapshot: the live binding's own committed model, or the
 	// snapshot the disposal captured for a session whose binding is gone.
+	//
+	// ACT-CLINEMM-TDP-01: the ORIGIN of that one snapshot is recorded at the
+	// boundary, so a reader can tell a LIVE capture from a RETAINED one and
+	// from an explicit unavailability. ONE read serves both the incumbent
+	// TEL-03 accounting and the committed decomposition projection, so the two
+	// can never describe mixed revisions.
 	let snapshot: TWLSnapshotJson | undefined
+	let snapshotOrigin: TWLCommittedDecompositionOrigin = "unavailable"
 	let runtimeObservations: TWLTaskWorkLedgerRuntimeObservations | null = null
 	try {
 		const binding = registry.get(sessionId)
-		snapshot = binding ? binding.coordinator.model() : lastCommittedSnapshots.get(sessionId)
+		if (binding) {
+			snapshot = binding.coordinator.model()
+			snapshotOrigin = "live"
+		} else {
+			snapshot = lastCommittedSnapshots.get(sessionId)
+			snapshotOrigin = snapshot !== undefined ? "retained" : "unavailable"
+		}
 	} catch {
 		// A malformed sidecar captures nothing. That is the fail-closed
 		// direction: no snapshot means `unavailable`, never zeros.
 		snapshot = undefined
+		snapshotOrigin = "unavailable"
 	}
 	try {
 		runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? lastRuntimeObservations.get(sessionId) ?? null
@@ -2027,6 +2048,24 @@ export function captureTwlAllocationEvidenceForSession(input: {
 	}
 	const availability = resolveTerminalTelemetryAvailability({ enabled: true, snapshot })
 	const report = buildTerminalTelemetryReport(availability)
+	// ACT-CLINEMM-TDP-01: the committed decomposition is projected from the
+	// SAME immutable snapshot object read above — never a second coordinator
+	// read — and a projection failure is an EXPLICIT unavailability, never an
+	// empty graph and never an exception that could change a task's outcome.
+	let committedDecomposition: TWLCommittedDecomposition | null
+	let committedDecompositionUnavailableReason: string | undefined
+	if (snapshot === undefined) {
+		committedDecomposition = null
+		committedDecompositionUnavailableReason = TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_UNAVAILABLE
+	} else {
+		try {
+			committedDecomposition = projectCommittedDecomposition(snapshot, { capturedAt, origin: snapshotOrigin })
+			committedDecompositionUnavailableReason = undefined
+		} catch {
+			committedDecomposition = null
+			committedDecompositionUnavailableReason = TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_PROJECTION_FAILED
+		}
+	}
 	// The IDENTITY is the LEDGER's own: it is taken from the committed
 	// snapshot when there is one, so a consumer can compare it against its
 	// subject and detect a mismatch. It is never taken from the caller's
@@ -2054,6 +2093,8 @@ export function captureTwlAllocationEvidenceForSession(input: {
 		...(runtimeObservations === null
 			? { runtimeObservationsUnavailableReason: TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING }
 			: {}),
+		committedDecomposition,
+		...(committedDecompositionUnavailableReason !== undefined ? { committedDecompositionUnavailableReason } : {}),
 	})
 }
 

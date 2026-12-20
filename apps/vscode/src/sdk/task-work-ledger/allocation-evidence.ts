@@ -33,6 +33,7 @@
  * and they are never folded into the committed counters.
  */
 
+import type { TWLCommittedDecomposition } from "./committed-decomposition"
 import type { TWLTerminalTelemetry, TWLTerminalTelemetryAllocationBreakdown } from "./terminal-telemetry-projection"
 
 /**
@@ -148,12 +149,50 @@ export interface TwlAllocationEvidence {
 	 * observations over the binding's lifetime, never committed accounting.
 	 */
 	readonly ownerlessRoundClassificationCaveat: string
+	/**
+	 * ACT-CLINEMM-TDP-01 — the COMMITTED DECOMPOSITION projection of the SAME
+	 * immutable snapshot this record was captured from.
+	 *
+	 * It is OPTIONAL for backward compatibility: a v1 record (and any caller
+	 * that supplies no snapshot) carries no decomposition at all. When the
+	 * snapshot was unavailable, or the projection failed, this member is
+	 * `null` and `committedDecompositionUnavailableReason` states WHY — an
+	 * unavailable graph is never an empty graph.
+	 */
+	readonly committedDecomposition?: TWLCommittedDecomposition | null
+	/** Why the committed decomposition is absent, when it is. */
+	readonly committedDecompositionUnavailableReason?: string
 }
 
 /**
  * The evidence schema version.
+ *
+ * v2 (ACT-CLINEMM-TDP-01-COMMITTED-DECOMPOSITION-EVIDENCE-01) adds the
+ * OPTIONAL `committedDecomposition` member: a versioned, bounded, structural
+ * projection of the SAME immutable committed snapshot the record was already
+ * captured from. A v1 record remains READABLE: it simply carries no
+ * `committedDecomposition`, and consumers treat its decomposition coverage as
+ * `unavailable` rather than as an empty graph.
  */
-export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 1
+export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 2
+
+/** The legacy schema version that predates the committed decomposition. */
+export const TWL_ALLOCATION_EVIDENCE_LEGACY_SCHEMA_VERSION = 1
+
+/**
+ * The reason recorded when the committed decomposition could not be projected.
+ *
+ * An unavailable decomposition is an EXPLICIT absence with a reason, never an
+ * empty graph.
+ */
+export const TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_UNAVAILABLE =
+	"no committed ledger snapshot was available at the capture boundary, so no committed decomposition could be projected"
+
+/**
+ * The reason recorded when the decomposition projection itself failed.
+ */
+export const TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_PROJECTION_FAILED =
+	"the committed decomposition projection failed at the capture boundary; no graph was emitted rather than a fabricated one"
 
 /**
  * The ownerless-round classification caveat, stated once.
@@ -257,6 +296,14 @@ export function buildTwlAllocationEvidence(input: {
 	readonly runtimeObservations: TwlAllocationEvidenceRuntimeObservations | null
 	readonly runtimeObservationsUnavailableReason?: string
 	readonly committedUnavailableReason?: string
+	/**
+	 * ACT-CLINEMM-TDP-01 — the ALREADY-COMPUTED committed decomposition
+	 * projection of the same snapshot, or `null` when it could not be
+	 * established. The builder never reads the ledger: it carries the value
+	 * verbatim, exactly like the canonical projection it is handed.
+	 */
+	readonly committedDecomposition?: TWLCommittedDecomposition | null
+	readonly committedDecompositionUnavailableReason?: string
 }): TwlAllocationEvidence {
 	const projection = input.projection
 	const committed: TwlAllocationEvidenceCommitted | null =
@@ -288,5 +335,12 @@ export function buildTwlAllocationEvidence(input: {
 			? { runtimeObservationsUnavailableReason: input.runtimeObservationsUnavailableReason }
 			: {}),
 		ownerlessRoundClassificationCaveat: TWL_ALLOCATION_EVIDENCE_OWNERLESS_CAVEAT,
+		// ACT-CLINEMM-TDP-01: carried verbatim when the caller supplied it (or
+		// an explicit `null`); omitted only for a caller that has no
+		// decomposition input at all (legacy-compatible).
+		...(input.committedDecomposition !== undefined ? { committedDecomposition: input.committedDecomposition } : {}),
+		...(input.committedDecompositionUnavailableReason
+			? { committedDecompositionUnavailableReason: input.committedDecompositionUnavailableReason }
+			: {}),
 	}
 }
