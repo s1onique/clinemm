@@ -83,6 +83,7 @@ import {
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
+import type { TwlEvolutionTimelineWindow } from "./evolution-timeline"
 import { consumeExecutableQualificationEvidence } from "./executable-qualification-consumer"
 import {
 	computeSubjectIdentity,
@@ -1107,6 +1108,71 @@ export function retainedTerminalTelemetryRevisionForTesting(sessionId: string): 
 /** Drop every retained captured snapshot (session deletion / test isolation). */
 export function forgetRetainedTerminalTelemetrySnapshots(): void {
 	lastCommittedSnapshots.clear()
+}
+
+/**
+ * ACT-CLINEMM-TDP-02 — the LAST bounded evolution timeline observed for a
+ * session whose binding has since been disposed.
+ *
+ * Same retention discipline as the committed snapshot: disposal captures the
+ * frozen window BEFORE the binding is released, so a post-disposal capture (a
+ * cancelled/failed run's incident bundle) still has the timeline that was
+ * observed, without re-asking a disposed coordinator. It is BOUNDED (the same
+ * limit as the retained snapshots) and invalidated when a NEW binding opens for
+ * the session, so it can never shadow a live binding's own timeline.
+ */
+const lastEvolutionTimelines = new Map<string, TwlEvolutionTimelineWindow>()
+
+/** Capture (or evict) the retained evolution timeline for a session, bounded. */
+function retainLastEvolutionTimeline(sessionId: string, window: TwlEvolutionTimelineWindow | undefined): void {
+	if (window === undefined) {
+		lastEvolutionTimelines.delete(sessionId)
+		return
+	}
+	lastEvolutionTimelines.delete(sessionId)
+	lastEvolutionTimelines.set(sessionId, window)
+	while (lastEvolutionTimelines.size > TWL_LAST_COMMITTED_SNAPSHOT_LIMIT) {
+		const oldest = lastEvolutionTimelines.keys().next()
+		if (oldest.done === true) break
+		lastEvolutionTimelines.delete(oldest.value)
+	}
+}
+
+/** Testing/diagnostics: the retained evolution timeline for a session, if any. */
+export function retainedEvolutionTimelineForTesting(sessionId: string): TwlEvolutionTimelineWindow | undefined {
+	return lastEvolutionTimelines.get(sessionId)
+}
+
+/** Drop every retained evolution timeline (session deletion / test isolation). */
+export function forgetRetainedEvolutionTimelines(): void {
+	lastEvolutionTimelines.clear()
+}
+
+/**
+ * ACT-CLINEMM-TDP-02 — capture the committed-evolution timeline for a session.
+ *
+ * The window is tied to the SAME committed snapshot cut the allocation evidence
+ * uses: the live binding's frozen window when the binding is alive, or the
+ * disposal-retained window when it is gone. Never a second coordinator read,
+ * never throws (a diagnostic capture must not change a task outcome).
+ *
+ * A session with no timeline is `undefined` — an explicit unavailability, never
+ * an empty timeline tied to a fictitious snapshot.
+ */
+export function captureTwlEvolutionTimelineForSession(input: {
+	readonly sessionId: string
+}): TwlEvolutionTimelineWindow | undefined {
+	const sessionId = input.sessionId.trim()
+	if (sessionId.length === 0) return undefined
+	try {
+		const binding = registry.get(sessionId)
+		if (binding !== undefined) {
+			return binding.coordinator.evolutionTimelineWindow("live")
+		}
+		return lastEvolutionTimelines.get(sessionId)
+	} catch {
+		return lastEvolutionTimelines.get(sessionId)
+	}
 }
 
 /**
@@ -3695,6 +3761,16 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// with no observed window retains nothing, and the capture seam then
 	// reports an explicit unavailability rather than a zero.
 	retainLastRuntimeObservations(sessionId, runtimeObservations)
+	// ACT-CLINEMM-TDP-02: CAPTURE THE EVOLUTION TIMELINE WINDOW BEFORE DISPOSAL.
+	// Same reason the committed snapshot is retained: a cancelled/failed run
+	// publishes its incident bundle after disposal, when the coordinator is gone.
+	// The window is tied to the retained snapshot's revision cut. A read that
+	// throws captures nothing (fail-closed: unavailable, never an empty window).
+	try {
+		retainLastEvolutionTimeline(sessionId, binding.coordinator.evolutionTimelineWindow("retained"))
+	} catch {
+		retainLastEvolutionTimeline(sessionId, undefined)
+	}
 	try {
 		// A ledger that already reached a truthful terminal completion has nothing
 		// left to hold: disposal must not turn a completed task into a held one.

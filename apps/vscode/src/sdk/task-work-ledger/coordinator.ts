@@ -63,6 +63,12 @@ import {
 	type TWLStepResult,
 } from "./elm-bridge"
 import {
+	classifyTwlOperationFamily,
+	createTwlEvolutionTimelineRecorder,
+	type TwlEvolutionTimelineRecorder,
+	type TwlEvolutionTimelineWindow,
+} from "./evolution-timeline"
+import {
 	classifyArtifactAdmissibility,
 	classifyVerificationCondition,
 	contractForItem,
@@ -276,7 +282,61 @@ export class TaskWorkLedgerCoordinator {
 		 * executable-required obligation.
 		 */
 		private readonly executableVerification: TWLExecutableVerificationAuthority | undefined,
-	) {}
+	) {
+		// ACT-CLINEMM-TDP-02: the strictly-observational committed-evolution
+		// timeline for THIS binding. It holds no authority and every recording
+		// is failure-isolated (see `observeTimeline`).
+		this.evolutionTimeline = createTwlEvolutionTimelineRecorder({
+			sessionId: committed.sessionId,
+			taskId: committed.taskId,
+		})
+	}
+
+	/**
+	 * ACT-CLINEMM-TDP-02: the bounded committed-evolution observer.
+	 *
+	 * It is a SINK, not a decision: it never alters a transition and its return
+	 * values are ignored. Recording is wrapped so a throwing observer can never
+	 * change a transition outcome.
+	 */
+	private readonly evolutionTimeline: TwlEvolutionTimelineRecorder
+
+	/**
+	 * ACT-CLINEMM-TDP-02: run one timeline observation, FAILURE-ISOLATED.
+	 *
+	 * Any diagnostic/truncation error is swallowed so it can neither invalidate
+	 * a successful commit nor hide an existing failure. On a throw the observer
+	 * is marked failed through a bounded safe path so coverage reports the gap
+	 * rather than claiming completeness.
+	 */
+	private observeTimeline(observe: (recorder: TwlEvolutionTimelineRecorder) => void): void {
+		try {
+			observe(this.evolutionTimeline)
+		} catch {
+			try {
+				this.evolutionTimeline.markObserverFailed("timeline_observer_threw")
+			} catch {
+				/* an observer failure must never affect authority */
+			}
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TDP-02: freeze the bounded timeline window at a capture cut.
+	 *
+	 * Returns the immutable window; it never throws and never reads a second
+	 * coordinator snapshot (the caller already holds the committed revision).
+	 */
+	evolutionTimelineWindow(snapshotOrigin: "live" | "retained" | "unavailable" = "live"): TwlEvolutionTimelineWindow {
+		try {
+			return this.evolutionTimeline.freeze({
+				snapshotRevision: snapshotOrigin === "unavailable" ? null : this.committed.revision,
+				snapshotOrigin,
+			})
+		} catch {
+			return this.evolutionTimeline.freeze({ snapshotRevision: null, snapshotOrigin: "unavailable" })
+		}
+	}
 
 	/** Serializes operations: exactly one may be in flight at a time. */
 	private tail: Promise<unknown> = Promise.resolve()
@@ -621,6 +681,11 @@ export class TaskWorkLedgerCoordinator {
 			)
 			// Adopting durable state establishes the engineering baseline.
 			restored.engineeringRevision = step.model.revision
+			// ACT-CLINEMM-TDP-02: a RESTORE is NOT a new historical commit. It
+			// establishes the current committed revision only — it must never
+			// manufacture an initial breakdown or prior transitions. Recorded
+			// as a distinct `baseline_loaded` event, never counted as a commit.
+			restored.observeTimeline((recorder) => recorder.recordBaselineLoaded({ revision: step.model.revision }))
 			return restored
 		}
 
@@ -1026,7 +1091,7 @@ export class TaskWorkLedgerCoordinator {
 					return { kind: "refused", violation, model: snapshot, projection: this.projection }
 				}
 				const evidence = resolved.evidence
-				const current=
+				const current =
 					authorityState.epoch === evidence.handoff.epoch &&
 					authorityState.baselineObservationId === evidence.handoff.baselineObservationId &&
 					authorityState.currentAuthorizationRevision === evidence.handoff.authorizationRevision &&
@@ -2956,6 +3021,16 @@ export class TaskWorkLedgerCoordinator {
 		}
 
 		if (step.refused !== undefined || step.effect.kind === "refuse_transition") {
+			// ACT-CLINEMM-TDP-02: a typed kernel REFUSAL is correlated to this
+			// attempt but is NEVER a committed transition. Strictly observational.
+			this.observeTimeline((recorder) =>
+				recorder.recordNonCommitted({
+					eventClass: "refused",
+					family: classifyTwlOperationFamily(String(operation.tag)),
+					beforeRevision: base.revision,
+					afterRevision: base.revision,
+				}),
+			)
 			return {
 				kind: "refused",
 				violation: step.refused ?? (step.effect.kind === "refuse_transition" ? step.effect.violation : "unknown"),
@@ -2965,6 +3040,16 @@ export class TaskWorkLedgerCoordinator {
 		}
 
 		if (!effectRequiresPersistence(step.effect)) {
+			// ACT-CLINEMM-TDP-02: a no-persistence outcome is NOT a durable
+			// transition and proves nothing about an ambiguous write. Observational.
+			this.observeTimeline((recorder) =>
+				recorder.recordNonCommitted({
+					eventClass: "not_persisted",
+					family: classifyTwlOperationFamily(String(operation.tag)),
+					beforeRevision: base.revision,
+					afterRevision: base.revision,
+				}),
+			)
 			return {
 				kind: "not_persisted",
 				model: step.model,
@@ -3048,6 +3133,9 @@ export class TaskWorkLedgerCoordinator {
 				: step.effect.kind === "yield_to_parent" || step.effect.kind === "authorize_parent_completion"
 					? candidate.lastTransitionId
 					: null
+		// Hoisted so the committed transition identity is visible to the
+		// observational timeline AFTER the acknowledgement is validated.
+		let acknowledgedTransitionId: string | null = null
 		try {
 			const ack = this.store.write(candidate)
 			if (ack.sessionId !== candidate.sessionId || ack.taskId !== candidate.taskId || ack.revision !== candidate.revision) {
@@ -3068,13 +3156,31 @@ export class TaskWorkLedgerCoordinator {
 				)
 				return false
 			}
+			acknowledgedTransitionId = ack.transitionId
 		} catch (error) {
 			this.markAmbiguous(error instanceof Error ? error.message : String(error), candidate, advancesEngineering, operation)
 			return false
 		}
+		const previousRevision = this.committed.revision
 		this.committed = candidate
 		this.projection = step.projection
 		if (advancesEngineering) this.engineeringRevision = candidate.revision
+		// ACT-CLINEMM-TDP-02: CERTIFIED ACKNOWLEDGED COMMIT.
+		//
+		// Recorded ONLY here, AFTER the acknowledgement matched the candidate's
+		// identity/revision/transition. The transition identity is the ack's own
+		// committed transition id; the before/after revisions are the exact
+		// committed publication endpoints. Strictly observational and
+		// failure-isolated — a sink error can never invert this `true`.
+		this.observeTimeline((recorder) =>
+			recorder.recordCommitted({
+				reconciled: false,
+				transitionId: acknowledgedTransitionId,
+				beforeRevision: previousRevision,
+				afterRevision: candidate.revision,
+				family: classifyTwlOperationFamily(operation?.tag),
+			}),
+		)
 		return true
 	}
 
@@ -3152,6 +3258,19 @@ export class TaskWorkLedgerCoordinator {
 		this.owedOperation = this.ambiguousOperation
 		// A NEW ambiguity episode starts with a fresh automatic budget.
 		this.recoveryAttempts = 0
+		// ACT-CLINEMM-TDP-02: an UNRESOLVED commit attempt. This is NOT a commit
+		// — it is a bounded unresolved observation that a later reconciliation
+		// may prove applied (as ONE commit) or not applied (as zero). The
+		// before/after endpoint is the candidate's predicted revision; the
+		// unresolved status is what keeps it from counting as committed.
+		this.observeTimeline((recorder) =>
+			recorder.recordNonCommitted({
+				eventClass: "commit_unresolved",
+				family: classifyTwlOperationFamily(operation?.tag),
+				beforeRevision: this.committed.revision,
+				afterRevision: candidate.revision,
+			}),
+		)
 	}
 
 	private clearAmbiguous(): void {
@@ -3536,6 +3655,17 @@ export class TaskWorkLedgerCoordinator {
 			// PROVEN here — the exact previously committed snapshot is durable,
 			// so the interrupted candidate provably did NOT land.
 			this.ambiguousOutcome = "not_applied"
+			// ACT-CLINEMM-TDP-02: reconciliation proved NON-APPLICATION. This is
+			// NOT a commit and never creates one; a later independently
+			// acknowledged re-drive may. Strictly observational.
+			this.observeTimeline((recorder) =>
+				recorder.recordNonCommitted({
+					eventClass: "reconciliation_not_applied",
+					family: classifyTwlOperationFamily(this.ambiguousOperation?.tag),
+					beforeRevision: previous.revision,
+					afterRevision: previous.revision,
+				}),
+			)
 			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.9):
 			// the debt has now SURVIVED a reconciliation. The outcome is
 			// proven, but the owed mutation is NOT settled: only the request
@@ -3588,6 +3718,20 @@ export class TaskWorkLedgerCoordinator {
 		// Keep the engineering baseline consistent with what was actually adopted:
 		// an accounting-only candidate must not move it.
 		if (this.ambiguousAdvancesEngineering) this.engineeringRevision = step.model.revision
+		// ACT-CLINEMM-TDP-02: CERTIFIED RECONCILED COMMIT — exactly ONE commit,
+		// attributed to the lost-ack candidate's own committed transition id.
+		// It is NOT a second commit of a previously acknowledged event (the
+		// lost acknowledgement meant no commit was ever published). Recorded
+		// AFTER the exact-candidate adoption is proven; failure-isolated.
+		this.observeTimeline((recorder) =>
+			recorder.recordCommitted({
+				reconciled: true,
+				transitionId: durable.lastTransitionId,
+				beforeRevision: previous.revision,
+				afterRevision: durable.revision,
+				family: classifyTwlOperationFamily(this.ambiguousOperation?.tag),
+			}),
+		)
 		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the outcome is PROVEN
 		// here — the exact attempted candidate IS durable, so the interrupted
 		// operation DID reach the disk and MUST NOT be replayed.
