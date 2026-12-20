@@ -747,18 +747,24 @@ test("C1-03 confirmed load-bearing identity change with another unknown observat
 			}),
 		},
 	});
+	const files = { ...changed.files, "synth/contract.md": undefined as unknown as string };
+	delete files["synth/contract.md"];
 	const s = subject(
-		evaluateStatus(changed.snapshot, {
+		evaluateStatus(new MemSnapshot(files), {
 			observer: SUPPRESSED_OBSERVER,
 			registrations: [changed.registration],
 		}),
 		"synth.kernel",
 	);
+	// The confirmed change is conserved AND outranks the unknowns at the reason
+	// level; the unknowns remain visible on the components/inputs axes.
 	expect(s.toolchain.status).toBe("CHANGED");
 	expect(s.toolchain.components.find((c) => c.name === "pinned_environment_lock")?.status).toBe("CHANGED");
+	expect(s.toolchain.components.find((c) => c.name === "solver")?.status).toBe("INCOMPLETE");
 	expect(s.sourceFreshness.status).toBe("CHANGED");
+	expect(s.sourceFreshness.missing).toContain("synth/contract.md");
 	expect(reasonCodes(s)).toContain("TOOLCHAIN_INPUT_CHANGED");
-	expect(reasonCodes(s)).toContain("TOOLCHAIN_IDENTITY_INCOMPLETE");
+	expect(reasonCodes(s)).toContain("INPUT_MISSING");
 	expect(s.applicability.status).toBe("STALE");
 	expect(s.applicability.status).not.toBe("CURRENT");
 });
