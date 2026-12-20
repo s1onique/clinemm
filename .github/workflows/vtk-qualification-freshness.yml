@@ -31,6 +31,52 @@ name: vtk-qualification-freshness
 #
 # Permissions (least privilege): contents: read only. No write token, no PR
 # write, no package, no secrets in proof output/artifacts.
+#
+# ACT-CLINEMM-VTK-CQ-06 — UNATTENDED CONTINUOUS QUALIFICATION ACTIVATION
+#
+# The CQ-04 required check and its frozen mandatory scope (vtk-kernel.renewal-budget
+# / RENEWAL_BUDGET_PROOF_RECEIPT) are UNCHANGED. CQ-06 adds the ONE enrolled
+# automation scope (vtk10.elm-obligation-eligibility /
+# VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION) with the deterministic action
+# table implemented in tools/formal-verification/status/ci-unattended-qualification.ts:
+#
+#   CURRENT                                   -> REUSE_CURRENT (0 invocations, no publication)
+#   supported STALE / understood UNKNOWN      -> ONE registered selective invocation per
+#                                                run (candidate ONLY; never acceptance by exit 0)
+#   unsupported / failed / unavailable        -> typed non-success, prior receipt conserved
+#   candidate validated + authorized publish  -> authoritative publication (separate job),
+#                                                then EXPLICIT post-publication re-observation
+#                                                of committed CURRENT at the resulting ref
+#
+# Trust / permission model (never weakened):
+#   - every job inherits contents: read (top-level);
+#   - ONLY the dedicated publication job declares contents: write, and that job
+#     runs ONLY in trusted context (push to main / authorized dispatch on main)
+#     after a validated candidate artifact of THIS run;
+#   - a pull_request (especially a fork) never executes qualification and never
+#     publishes; candidate code is never executed in the publication context;
+#   - third-party actions are unchanged (repository standard);
+#   - no force push, no branch-protection bypass, no secret is referenced.
+#
+# ONE-TIME OPERATOR AUTHORIZATION: the repository variable
+#   CQ06_UNATTENDED_ACTIVATION = "authorized"
+# enables the enrolled candidate + publication jobs. Until the operator sets it,
+# this workflow is inert for automation (read-only checks still run).
+#
+# Required-check semantics: the `qualification-freshness` job remains the CQ-04
+# required check for the renewal-budget scope. The enrolled VTK-10 check
+# (`qualification-enrolled-check`) is an operational report by default; making it
+# a REQUIRED branch-protection check is a one-time operator decision. Both checks
+# qualify the EXACT revision this workflow evaluates (push: the pushed commit;
+# pull_request: the merge commit).
+#
+# Post-publication: the publication job re-resolves the ACTUAL remote commit/tree
+# and re-observes committed CURRENT itself; it never relies on a publication-
+# triggered workflow run (a GITHUB_TOKEN push does not trigger workflows). A
+# receipt-only commit is classified evidence-only by the CLI and never launches
+# a new qualification attempt (loop prevention).
+#
+# Bounded: one invocation, one publication commit attempt, no retry, no fallback.
 
 on:
     pull_request:
@@ -43,6 +89,10 @@ on:
 
 permissions:
     contents: read
+
+concurrency:
+    group: vtk-qualification-freshness-${{ github.ref }}
+    cancel-in-progress: false
 
 jobs:
     qualification-freshness:
@@ -127,5 +177,181 @@ jobs:
                   path: |
                       ${{ runner.temp }}/cq04-candidate
                       ${{ runner.temp }}/cq04-candidate-outcome.json
+                  if-no-files-found: warn
+                  retention-days: 7
+
+    # -----------------------------------------------------------------------
+    # CQ-06 — ENROLLED unattended automation scope (VTK-10 canonical compiled
+    # artifact). READ-ONLY check: fresh evaluation of the exact revision this
+    # workflow evaluates. Current status is an operational report; the one-time
+    # operator decision makes it a required branch-protection check if desired.
+    # -----------------------------------------------------------------------
+    qualification-enrolled-check:
+        name: Enrolled qualification freshness (vtk10.elm-obligation-eligibility)
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - name: Checkout evaluated revision (full history for provenance)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            - name: Record actual resolved evaluated revision
+              id: revision
+              run: |
+                  echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+                  echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+            # Deterministic action table + fail-closed verdict for the enrolled
+            # scope. Exit 0 ONLY when the enrolled exact scope is committed CURRENT.
+            - name: Evaluate enrolled qualification freshness (read-only)
+              run: |
+                  bun tools/formal-verification/status/ci-qualification.ts \
+                    --mode check \
+                    --subject vtk10.elm-obligation-eligibility \
+                    --ref HEAD \
+                    --out "${{ runner.temp }}/cq06-enrolled-check.json"
+
+            - name: Upload enrolled evaluation outcome (transport only)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cq06-enrolled-check-${{ github.run_id }}
+                  path: ${{ runner.temp }}/cq06-enrolled-check.json
+                  if-no-files-found: warn
+                  retention-days: 7
+
+    # -----------------------------------------------------------------------
+    # CQ-06 — enrolled candidate preparation. TRUSTED CONTEXT ONLY and only in
+    # an operator-authorized activation. ONE bounded registered selective
+    # invocation per run/subject, no retry. Produces a reviewable CANDIDATE
+    # artifact (manifest + receipt bytes + raw evidence + candidate index); the
+    # candidate is NEVER acceptance by itself.
+    # -----------------------------------------------------------------------
+    qualification-enrolled-candidate:
+        name: Enrolled bounded candidate preparation (trusted + authorized only)
+        if: >-
+            ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) &&
+            vars.CQ06_UNATTENDED_ACTIVATION == 'authorized'
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        outputs:
+            prepared: ${{ steps.candidate-artifact.outputs.prepared }}
+        steps:
+            - name: Checkout evaluated revision (full history for provenance)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            # Invocation-owned evidence root derived from the trusted run
+            # identity + exact subject (never a historical ACT-specific path).
+            - name: Derive invocation-owned evidence root
+              id: run-root
+              run: |
+                  echo "run_root=.factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+            # ONE bounded attempt, single enrolled subject, no retry. A CURRENT
+            # observation is REUSE_CURRENT (0 invocations, no candidate bytes); a
+            # receipt-only commit is evidence-only and never launches a new attempt.
+            - name: Run bounded single-subject candidate preparation
+              env:
+                  CANONICAL_EVIDENCE_DIR: ${{ steps.run-root.outputs.run_root }}
+              run: |
+                  bun tools/formal-verification/status/ci-qualification.ts \
+                    --mode prepare-candidate \
+                    --subject vtk10.elm-obligation-eligibility \
+                    --ref HEAD \
+                    --candidate-out "${{ runner.temp }}/cq06-candidate" \
+                    --out "${{ runner.temp }}/cq06-candidate-outcome.json"
+
+            - name: Record candidate artifact presence
+              id: candidate-artifact
+              if: always()
+              run: |
+                  if [ -f "${{ runner.temp }}/cq06-candidate/cq06-candidate-manifest.json" ]; then
+                    echo "prepared=true" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "prepared=false" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Upload candidate artifact (reviewable evidence — NOT committed acceptance)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cq06-candidate-${{ github.run_id }}
+                  path: |
+                      ${{ runner.temp }}/cq06-candidate
+                      ${{ runner.temp }}/cq06-candidate-outcome.json
+                  if-no-files-found: warn
+                  retention-days: 7
+
+    # -----------------------------------------------------------------------
+    # CQ-06 — AUTHORITATIVE PUBLICATION. The ONLY job with contents: write.
+    # Trusted context only; runs only when THIS run prepared a validated
+    # candidate and the activation is operator-authorized. It re-validates the
+    # candidate independently, commits ONLY the new run-owned evidence + the
+    # exact selected index successor over a non-force compare-and-update push,
+    # then EXPLICITLY re-observes committed CURRENT at the resulting remote ref.
+    # Candidate code is never executed here (only repo-owned CLI + git port).
+    # -----------------------------------------------------------------------
+    qualification-enrolled-publication:
+        name: Authorized publication and post-publication verification
+        needs:
+            - qualification-enrolled-candidate
+        if: >-
+            needs.qualification-enrolled-candidate.result == 'success' &&
+            needs.qualification-enrolled-candidate.outputs.prepared == 'true' &&
+            ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) &&
+            vars.CQ06_UNATTENDED_ACTIVATION == 'authorized'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: write
+        steps:
+            - name: Checkout destination branch with credentials (full history)
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+                  ref: main
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            - name: Download candidate artifact of THIS run
+              uses: actions/download-artifact@v4
+              with:
+                  name: cq06-candidate-${{ github.run_id }}
+                  path: ${{ runner.temp }}/cq06-candidate
+
+            - name: Independently validate and publish (compare-and-update) + re-observe CURRENT
+              env:
+                  CQ06_UNATTENDED_ACTIVATION: ${{ vars.CQ06_UNATTENDED_ACTIVATION }}
+              run: |
+                  bun tools/formal-verification/status/ci-qualification.ts \
+                    --mode publish-candidate \
+                    --candidate-dir "${{ runner.temp }}/cq06-candidate" \
+                    --branch main \
+                    --out "${{ runner.temp }}/cq06-publication-outcome.json"
+
+            - name: Upload publication outcome (transport only)
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cq06-publication-${{ github.run_id }}
+                  path: ${{ runner.temp }}/cq06-publication-outcome.json
                   if-no-files-found: warn
                   retention-days: 7

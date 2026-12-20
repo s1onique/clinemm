@@ -873,10 +873,19 @@ test("CI10 workflow contract: least privilege, trusted candidate context, bounde
 	expect(pushTrig.branches).toEqual(["main"]);
 	expect(pushTrig.paths).toBeUndefined();
 
-	// least privilege: contents read only, no write anywhere, no secrets
+	// least privilege: top-level contents read only; NO job but the dedicated
+	// CQ-06 publication job may hold write, and no secret is referenced.
 	expect(wf.permissions).toEqual({ contents: "read" });
-	expect(raw).not.toMatch(/contents:\s*write/);
 	expect(raw).not.toMatch(/\bsecrets\./);
+	const jobsWithPermissions = Object.entries(wf.jobs).filter(
+		([, j]) => (j as { permissions?: Record<string, string> }).permissions !== undefined,
+	);
+	expect(jobsWithPermissions.map(([name]) => name)).toEqual(["qualification-enrolled-publication"]);
+	expect((jobsWithPermissions[0]?.[1] as { permissions?: Record<string, string> }).permissions).toEqual({
+		contents: "write",
+	});
+	// no broader write scopes anywhere (no package, id-token, actions write)
+	expect(raw).not.toMatch(/(packages|id-token|actions|pull-requests|deployments|checks):\s*write/);
 
 	// both jobs bounded by finite timeouts
 	for (const job of Object.values(wf.jobs)) {

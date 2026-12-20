@@ -46,6 +46,7 @@ import {
 	gitAcceptedIndexCustodyProbe,
 	gitContextConservationProbe,
 	gitDriftProbe,
+	preflightCanonicalEnvironment,
 	preflightPinnedEnvironment,
 	spawnQualificationRunner,
 	supportedRouteRoster,
@@ -55,6 +56,29 @@ import {
 	type QualificationRunner,
 	type SubjectRunOutcome,
 } from "./selective-requalify.ts";
+import {
+	CI_CANDIDATE_INDEX_FILE,
+	CI_CANDIDATE_MANIFEST_FILE,
+	CI_CANDIDATE_MANIFEST_SCHEMA,
+	CI_PUBLICATION_BRANCH,
+	CI_PUBLICATION_OUTCOME_SCHEMA,
+	CI_UNATTENDED_POLICY_VERSION,
+	ciPublicationRefusal,
+	ciRunEvidenceRoot,
+	createGitPublicationPort,
+	decideUnattendedAction,
+	detectEvidenceOnlyCommit,
+	enrolledScopeFor,
+	parseCiCandidateManifest,
+	publishCiCandidate,
+	resolveEnrolledScope,
+	type CiCandidateEvidenceFile,
+	type CiCandidateManifest,
+	type CiPublicationGitPort,
+	type CiPublicationOutcome,
+	type EvidenceOnlyCommitObservation,
+	type UnattendedActionDecision,
+} from "./ci-unattended-qualification.ts";
 
 export const CI_OUTCOME_SCHEMA = "cq04-ci-qualification-v1";
 export const CI_POLICY_VERSION = "cq04-ci-policy-v1";
@@ -85,7 +109,7 @@ export type CiStage =
 	| "BLOCKED"
 	| "FAILED";
 
-export type CiMode = "check" | "prepare-candidate";
+export type CiMode = "check" | "prepare-candidate" | "publish-candidate";
 
 export interface MandatoryPolicyResolution {
 	readonly ok: boolean;
@@ -217,6 +241,10 @@ export interface CiCandidateOutcome {
 	readonly candidateAccepted: boolean;
 	readonly reasons: readonly TypedReason[];
 	readonly stagedFiles: readonly string[];
+	/** CQ-06 — candidate manifest path (only for an enrolled CI candidate). */
+	readonly manifestPath?: string | null;
+	/** CQ-06 — exact allowed publication change set (new evidence + index). */
+	readonly changeSetPaths?: readonly string[];
 }
 
 /** The versioned structured CI outcome consumed by the workflow. */
@@ -241,6 +269,28 @@ export interface CiOutcome {
 	readonly exit: number;
 	readonly reasonCodes: readonly string[];
 	readonly committedAcceptance: false;
+	/**
+	 * CQ-06 — enrolled unattended automation observation (additive). `null` for
+	 * the incumbent CQ-04 mandatory-subject evaluation; populated when the run
+	 * evaluates an ENROLLED scope (initial scope: VTK-10 canonical compiled
+	 * artifact). The incumbent CQ-04 verdict fields stay untouched.
+	 */
+	readonly enrolled?: CiEnrolledOutcome;
+}
+
+/** CQ-06 — enrolled-scope observation + deterministic action-table decision. */
+export interface CiEnrolledOutcome {
+	readonly subjectId: string;
+	readonly qualificationScope: string;
+	readonly resolved: boolean;
+	readonly observedApplicability: string | null;
+	readonly observedScope: string | null;
+	readonly action: UnattendedActionDecision["action"];
+	readonly reasons: readonly TypedReason[];
+	readonly evidenceOnlyCommit: boolean;
+	readonly manifestPath: string | null;
+	readonly receiptPath: string | null;
+	readonly changeSetPaths: readonly string[];
 }
 
 /**
@@ -377,6 +427,15 @@ export interface CiCliIo {
 	readonly indexCustodyProbe?: ExecuteDeps["indexCustodyProbe"];
 	readonly candidateOutDir?: string;
 	readonly shallow?: boolean;
+	/** CQ-06 — injectable evidence-only change observation (controls). */
+	readonly evidenceOnly?: EvidenceOnlyCommitObservation;
+	/** CQ-06 — injectable publication git port + commit snapshots (controls). */
+	readonly gitPort?: CiPublicationGitPort;
+	readonly snapshotForCommit?: (commit: string) => Snapshot | null;
+	/** CQ-06 — trusted publication environment override (controls). */
+	readonly environment_vars?: Readonly<Record<string, string | undefined>>;
+	/** CQ-06 — injectable raw phase evidence reader (repo-relative path). */
+	readonly rawEvidenceSource?: (path: string) => string | null;
 }
 
 interface ParsedCiArgs {
@@ -385,6 +444,9 @@ interface ParsedCiArgs {
 	out: string | null;
 	human: boolean;
 	candidateOut: string | null;
+	subject: string | null;
+	candidateDir: string | null;
+	branch: string;
 	error: string | null;
 }
 
@@ -395,6 +457,9 @@ function parseCiArgs(argv: readonly string[]): ParsedCiArgs {
 		out: null,
 		human: false,
 		candidateOut: null,
+		subject: null,
+		candidateDir: null,
+		branch: CI_PUBLICATION_BRANCH,
 		error: null,
 	};
 	for (let i = 0; i < argv.length; i += 1) {
@@ -402,13 +467,16 @@ function parseCiArgs(argv: readonly string[]): ParsedCiArgs {
 		if (a === "--ref") out.ref = argv[++i] ?? "";
 		else if (a === "--mode") {
 			const v = argv[++i] ?? "";
-			if (v !== "check" && v !== "prepare-candidate") {
-				return { ...out, error: `--mode must be check|prepare-candidate (got ${JSON.stringify(v)})` };
+			if (v !== "check" && v !== "prepare-candidate" && v !== "publish-candidate") {
+				return { ...out, error: `--mode must be check|prepare-candidate|publish-candidate (got ${JSON.stringify(v)})` };
 			}
 			out.mode = v;
 		} else if (a === "--out") out.out = argv[++i] ?? null;
 		else if (a === "--human") out.human = true;
 		else if (a === "--candidate-out") out.candidateOut = argv[++i] ?? null;
+		else if (a === "--subject") out.subject = argv[++i] ?? null;
+		else if (a === "--candidate-dir") out.candidateDir = argv[++i] ?? null;
+		else if (a === "--branch") out.branch = argv[++i] ?? "";
 		else return { ...out, error: `unknown argument: ${a}` };
 	}
 	return out;
@@ -503,6 +571,16 @@ export function runCiCli(argv: readonly string[], io: CiCliIo = {}): number {
 	}
 
 	const registrations = io.registrations ?? buildRegistrations();
+	if (parsed.mode === "publish-candidate") {
+		return runPublishCandidate({ parsed, io, repoRoot, registrations, write });
+	}
+	if (parsed.subject !== null) {
+		const report = evaluateStatus(snapshot, {
+			observer: SUPPRESSED_OBSERVER,
+			registrations: io.registrations,
+		});
+		return runEnrolledCli({ parsed, io, repoRoot, snapshot, registrations, report, write, emit });
+	}
 	const report = evaluateStatus(snapshot, {
 		observer: SUPPRESSED_OBSERVER,
 		registrations: io.registrations,
@@ -676,16 +754,466 @@ if (typeof import.meta !== "undefined" && (import.meta as { main?: boolean }).ma
 	process.exit(runCiCli(process.argv.slice(2)));
 }
 
+// ---------------------------------------------------------------------------
+// CQ-06 — enrolled unattended automation CLI seams
+// ---------------------------------------------------------------------------
+
+function emitJson(value: unknown, write: (s: string) => void, outPath: string | null): void {
+	const json = `${JSON.stringify(value, null, 2)}\n`;
+	if (outPath !== null) {
+		try {
+			writeFileSync(outPath, json, "utf8");
+		} catch {
+			/* best-effort artifact; stdout still carries the outcome */
+		}
+	}
+	write(json);
+}
+
+/** CQ-06 — observed-vs-action verdict for an ENROLLED subject (check mode). */
+function enrolledVerdict(input: {
+	readonly resolution: { readonly ok: boolean; readonly scope: string; readonly reasons: readonly TypedReason[] };
+	readonly observedApplicability: string | null;
+	readonly observedScope: string | null;
+	readonly reasons: readonly TypedReason[];
+}): CiFreshnessVerdict {
+	const reasons: TypedReason[] = [...input.resolution.reasons, ...input.reasons];
+	if (!input.resolution.ok) {
+		return { verdict: "FAIL", applicability: input.observedApplicability, observedScope: input.observedScope, reasons };
+	}
+	if (input.observedApplicability !== "CURRENT") {
+		reasons.push({
+			code: "CI_ENROLLED_NOT_CURRENT",
+			detail: `${input.resolution.scope}:${String(input.observedApplicability)}`,
+		});
+	}
+	if (input.observedScope !== input.resolution.scope) {
+		reasons.push({
+			code: "CI_ENROLLED_SCOPE_MISMATCH",
+			detail: `${String(input.observedScope)}!=${input.resolution.scope}`,
+		});
+	}
+	const pass = reasons.length === 0;
+	return {
+		verdict: pass ? "PASS" : "FAIL",
+		applicability: input.observedApplicability,
+		observedScope: input.observedScope,
+		reasons: pass ? [] : reasons,
+	};
+}
+
+/** CQ-06 — read a repo-relative file only when confined inside the run root. */
+function readConfinedRepoFile(repoRoot: string, repoRelative: string, runRoot: string): string | null {
+	const normalized = repoRelative.replace(/^\.\//, "");
+	if (!normalized.startsWith(`${runRoot}/`)) return null;
+	const abs = join(repoRoot, normalized);
+	try {
+		return existsSync(abs) ? readFileSync(abs, "utf8") : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * CQ-06 — ENROLLED-subject CLI (`--subject <enrolled-id>`). `--mode check` is a
+ * read-only freshness observation; `--mode prepare-candidate` drives the ONE
+ * bounded registered selective invocation when the deterministic action table
+ * says RUN_SELECTIVE_CANDIDATE. Everything else is a typed non-success.
+ */
+function runEnrolledCli(input: {
+	readonly parsed: ParsedCiArgs;
+	readonly io: CiCliIo;
+	readonly repoRoot: string;
+	readonly snapshot: Snapshot;
+	readonly registrations: readonly Registration[];
+	readonly report: StatusReport;
+	readonly write: (s: string) => void;
+	readonly emit: (outcome: CiOutcome) => void;
+}): number {
+	const { parsed, io, repoRoot, snapshot, registrations, report, emit } = input;
+	const subjectId = parsed.subject as string;
+	const enrolled = enrolledScopeFor(subjectId);
+	const resolution = resolveEnrolledScope(subjectId, registrations, supportedRouteRoster(registrations));
+	const commit = snapshot.commit as string;
+	const tree = snapshot.tree as string;
+	const shallow = io.shallow ?? detectShallowHistory(repoRoot);
+	const evidenceOnly = io.evidenceOnly ?? detectEvidenceOnlyCommit(repoRoot, commit);
+	const reportOnly = buildReportOnlyRoster(report, registrations);
+	const bindingKind = resolution.registration?.binding?.kind ?? null;
+	const environment: EnvironmentPreflight =
+		io.environment ??
+		(bindingKind === "canonical-compiled-artifact"
+			? preflightCanonicalEnvironment(repoRoot)
+			: preflightPinnedEnvironment(repoRoot));
+	const plan = buildSelectivePlan(report, {
+		selected: [subjectId],
+		execute: true,
+		limit: 1,
+		environment,
+		registrations,
+	});
+	const entry = plan.entries.find((e) => e.subjectId === subjectId) ?? null;
+	const decision = decideUnattendedAction(entry);
+	const reasons: TypedReason[] = [...resolution.reasons, ...decision.reasons];
+	let action = decision.action;
+	if (!resolution.ok) {
+		action = "TYPED_NON_SUCCESS";
+	}
+	if (shallow && action === "RUN_SELECTIVE_CANDIDATE") {
+		action = "TYPED_NON_SUCCESS";
+		reasons.push({ code: "CI_SHALLOW_HISTORY_INCOMPLETE", detail: "shallow git history refused" });
+	}
+	if (evidenceOnly.evidenceOnly && action === "RUN_SELECTIVE_CANDIDATE") {
+		// Loop prevention: a receipt-only publication commit never launches a new
+		// qualification attempt; it is reported truthfully instead.
+		action = "TYPED_NON_SUCCESS";
+		reasons.push({ code: "CI_EVIDENCE_ONLY_COMMIT_SKIPPED", detail: subjectId });
+	}
+	const observed = report.subjects.find((s) => s.subjectId === subjectId);
+	const observedApplicability = observed?.applicability.status ?? null;
+	const observedScope = observed?.applicability.scope ?? null;
+	const enrolledOutcome: CiEnrolledOutcome = {
+		subjectId,
+		qualificationScope: enrolled?.qualificationScope ?? resolution.scope,
+		resolved: resolution.ok,
+		observedApplicability,
+		observedScope,
+		action,
+		reasons,
+		evidenceOnlyCommit: evidenceOnly.evidenceOnly,
+		manifestPath: null,
+		receiptPath: null,
+		changeSetPaths: [],
+	};
+	const reasonCodes = [...new Set(reasons.map((r) => r.code))];
+	const mandatoryPolicy = resolveMandatoryPolicy(registrations);
+	const mandatory = {
+		subjectId: CI_MANDATORY_SUBJECT_ID,
+		scope: CI_MANDATORY_QUALIFICATION_SCOPE,
+		resolved: mandatoryPolicy.ok,
+		reasons: mandatoryPolicy.reasons,
+	};
+
+	if (parsed.mode === "check") {
+		const verdict = enrolledVerdict({
+			resolution,
+			observedApplicability,
+			observedScope,
+			reasons,
+		});
+		const pass = verdict.verdict === "PASS";
+		const stage: CiStage = !resolution.ok ? "BLOCKED" : pass ? "REUSE_CURRENT" : "FAILED";
+		const exit = !resolution.ok
+			? SELECTIVE_EXIT_BLOCKED
+			: pass
+				? SELECTIVE_EXIT_OK
+				: SELECTIVE_EXIT_QUALIFICATION_FAILURE;
+		emit({
+			schema: CI_OUTCOME_SCHEMA,
+			policyVersion: CI_POLICY_VERSION,
+			mode: parsed.mode,
+			ref: parsed.ref,
+			evaluatedCommit: commit,
+			evaluatedTree: tree,
+			shallow,
+			mandatory,
+			freshness: verdict,
+			reportOnly,
+			candidate: null,
+			stage,
+			exit,
+			reasonCodes: [...new Set([...reasonCodes, ...verdict.reasons.map((r) => r.code)])],
+			committedAcceptance: false,
+			enrolled: enrolledOutcome,
+		});
+		return exit;
+	}
+	return runEnrolledPrepare({ parsed, io, repoRoot, snapshot, registrations, report, environment, runIdentityInput: { env: io.environment_vars ?? process.env, commit, tree }, subjectId, enrolledOutcome, observedApplicability, observedScope, reasons, reasonCodes, mandatory, reportOnly, action, emit });
+}
+
+/** CQ-06 — prepare-candidate branch for an ENROLLED subject (one invocation max). */
+function runEnrolledPrepare(input: {
+	readonly parsed: ParsedCiArgs;
+	readonly io: CiCliIo;
+	readonly repoRoot: string;
+	readonly snapshot: Snapshot;
+	readonly registrations: readonly Registration[];
+	readonly report: StatusReport;
+	readonly environment: EnvironmentPreflight;
+	readonly runIdentityInput: { readonly env: Readonly<Record<string, string | undefined>>; readonly commit: string; readonly tree: string };
+	readonly subjectId: string;
+	readonly enrolledOutcome: CiEnrolledOutcome;
+	readonly observedApplicability: string | null;
+	readonly observedScope: string | null;
+	readonly reasons: readonly TypedReason[];
+	readonly reasonCodes: readonly string[];
+	readonly mandatory: CiOutcome["mandatory"];
+	readonly reportOnly: readonly CiReportOnlyRow[];
+	readonly action: CiEnrolledOutcome["action"];
+	readonly emit: (outcome: CiOutcome) => void;
+}): number {
+	const { parsed, io, repoRoot, snapshot, registrations, report, subjectId, enrolledOutcome, emit } = input;
+	const base = {
+		schema: CI_OUTCOME_SCHEMA,
+		policyVersion: CI_POLICY_VERSION,
+		mode: parsed.mode,
+		ref: parsed.ref,
+		evaluatedCommit: input.runIdentityInput.commit,
+		evaluatedTree: input.runIdentityInput.tree,
+		shallow: false,
+		mandatory: input.mandatory,
+		freshness: {
+			verdict: "FAIL" as const,
+			applicability: input.observedApplicability,
+			observedScope: input.observedScope,
+			reasons: input.reasons,
+		},
+		reportOnly: input.reportOnly,
+		committedAcceptance: false as const,
+	};
+	if (input.action !== "RUN_SELECTIVE_CANDIDATE") {
+		const isReuse = input.action === "REUSE_CURRENT";
+		emit({
+			...base,
+			candidate: null,
+			stage: isReuse ? "REUSE_CURRENT" : "BLOCKED",
+			exit: isReuse ? SELECTIVE_EXIT_OK : SELECTIVE_EXIT_BLOCKED,
+			reasonCodes: input.reasonCodes,
+			enrolled: enrolledOutcome,
+		});
+		return isReuse ? SELECTIVE_EXIT_OK : SELECTIVE_EXIT_BLOCKED;
+	}
+	const runIdentity = deriveCiRunIdentity(input.runIdentityInput);
+	const runRoot = ciRunEvidenceRoot(runIdentity);
+	if (runRoot === null) {
+		emit({
+			...base,
+			candidate: null,
+			stage: "BLOCKED",
+			exit: SELECTIVE_EXIT_BLOCKED,
+			reasonCodes: [...new Set([...input.reasonCodes, "CI_RUN_IDENTITY_INVALID"])],
+			enrolled: {
+				...enrolledOutcome,
+				action: "TYPED_NON_SUCCESS",
+				reasons: [...input.reasons, { code: "CI_RUN_IDENTITY_INVALID" }],
+			},
+		});
+		return SELECTIVE_EXIT_BLOCKED;
+	}
+	const outDir = io.candidateOutDir ?? parsed.candidateOut ?? mkdtempSync(join(tmpdir(), "cq06-ci-"));
+	const runner = io.runner ?? spawnQualificationRunner({ repoRoot, env: { CANONICAL_EVIDENCE_DIR: runRoot } });
+	const prep = prepareCiCandidate({
+		report,
+		snapshot,
+		registrations,
+		runIdentity,
+		candidateOutDir: outDir,
+		environment: input.environment,
+		runner,
+		clock: io.clock ?? (() => new Date().toISOString()),
+		driftProbe: io.driftProbe ?? (() => gitDriftProbe(repoRoot, input.runIdentityInput.commit, input.runIdentityInput.tree)),
+		postRunContextProbe:
+			io.postRunContextProbe ??
+			((recorded, required) => gitContextConservationProbe(repoRoot, snapshot, required, recorded)),
+		indexCustodyProbe: io.indexCustodyProbe ?? (() => gitAcceptedIndexCustodyProbe(repoRoot, snapshot)),
+		subjectId,
+		evidenceRoot: runRoot,
+		rawEvidenceSource: io.rawEvidenceSource ?? ((p) => readConfinedRepoFile(repoRoot, p, runRoot)),
+	});
+	const finalReasons = [...input.reasons, ...prep.candidate.reasons];
+	emit({
+		...base,
+		freshness: {
+			verdict: "FAIL",
+			applicability: input.observedApplicability,
+			observedScope: input.observedScope,
+			reasons: finalReasons,
+		},
+		candidate: prep.candidate,
+		stage: prep.stage,
+		exit: prep.exit,
+		reasonCodes: [...new Set(finalReasons.map((r) => r.code))],
+		enrolled: {
+			...enrolledOutcome,
+			action: prep.stage === "CANDIDATE_PREPARED" ? "PUBLICATION_FOLLOWS" : "TYPED_NON_SUCCESS",
+			manifestPath: prep.candidate.manifestPath ?? null,
+			receiptPath: prep.candidate.receiptPath ?? null,
+			changeSetPaths: prep.candidate.changeSetPaths ?? [],
+		},
+	});
+	return prep.exit;
+}
+
+
+
+
+/** CQ-06 — trusted publication CLI (`--mode publish-candidate --candidate-dir`). */
+function runPublishCandidate(input: {
+	readonly parsed: ParsedCiArgs;
+	readonly io: CiCliIo;
+	readonly repoRoot: string;
+	readonly registrations: readonly Registration[];
+	readonly write: (s: string) => void;
+}): number {
+	const { parsed, io, repoRoot, registrations, write } = input;
+	const emitPub = (o: CiPublicationOutcome): number => {
+		emitJson(o, write, parsed.out);
+		return o.exit;
+	};
+	if (parsed.candidateDir === null) {
+		return emitPub(
+			ciPublicationRefusal({
+				stage: "INVALID_ARGUMENTS",
+				exit: SELECTIVE_EXIT_INVALID_ARGUMENTS,
+				reasons: [{ code: "CI_PUBLICATION_CANDIDATE_DIR_REQUIRED" }],
+			}),
+		);
+	}
+	const manifestPath = join(parsed.candidateDir, CI_CANDIDATE_MANIFEST_FILE);
+	if (!existsSync(manifestPath)) {
+		return emitPub(
+			ciPublicationRefusal({
+				stage: "CANDIDATE_REFUSED",
+				reasons: [{ code: "CI_MANIFEST_MISSING", detail: manifestPath }],
+			}),
+		);
+	}
+	const manifestText = readFileSync(manifestPath, "utf8");
+	const parsedManifest = parseCiCandidateManifest(manifestText);
+	if (!parsedManifest.ok || parsedManifest.manifest === null) {
+		return emitPub(ciPublicationRefusal({ stage: "CANDIDATE_REFUSED", reasons: parsedManifest.reasons }));
+	}
+	const m = parsedManifest.manifest;
+	const readCandidateFile = (repoRelative: string): string | null => {
+		const phys = join(parsed.candidateDir as string, basename(repoRelative));
+		try {
+			return existsSync(phys) ? readFileSync(phys, "utf8") : null;
+		} catch {
+			return null;
+		}
+	};
+	const receiptText = readCandidateFile(m.receiptPath);
+	if (receiptText === null) {
+		return emitPub(
+			ciPublicationRefusal({
+				subjectId: m.subjectId,
+				stage: "CANDIDATE_REFUSED",
+				reasons: [{ code: "CI_PUBLICATION_RECEIPT_MISSING", detail: m.receiptPath }],
+			}),
+		);
+	}
+	const candidateIndexText = readCandidateFile(CI_CANDIDATE_INDEX_FILE);
+	if (candidateIndexText === null) {
+		return emitPub(
+			ciPublicationRefusal({
+				subjectId: m.subjectId,
+				stage: "CANDIDATE_REFUSED",
+				reasons: [{ code: "CI_PUBLICATION_INDEX_MISSING", detail: CI_CANDIDATE_INDEX_FILE }],
+			}),
+		);
+	}
+	const evidenceTexts: Record<string, string> = {};
+	for (const e of m.evidenceFiles) {
+		const text = readCandidateFile(e.path);
+		if (text !== null) evidenceTexts[e.path] = text;
+	}
+	const git = io.gitPort ?? createGitPublicationPort(repoRoot);
+	const snapshotFor =
+		io.snapshotForCommit ?? ((commit: string): Snapshot | null => new GitSnapshot(repoRoot, commit));
+	const outcome = publishCiCandidate({
+		manifestText,
+		receiptText,
+		candidateIndexText,
+		evidenceTexts,
+		environment: io.environment_vars ?? process.env,
+		registrations,
+		git,
+		snapshotFor,
+		branch: parsed.branch,
+	});
+	return emitPub(outcome);
+}
 
 /** Classify a completed candidate run into the CI candidate stage vocabulary. */
+/**
+ * CQ-06 — build the candidate manifest from the ACTUAL prepared candidate bytes.
+ * Returns null when the manifest cannot be established (no successor, no run,
+ * candidate index absent, or an evidence file that the manifest cannot bind):
+ * a candidate without a complete manifest can never be published.
+ */
+function buildCandidateManifest(input: {
+	readonly subjectId: string;
+	readonly snapshot: Snapshot;
+	readonly registration: Registration | null;
+	readonly runIdentity: CiRunIdentity;
+	readonly outcome: SubjectRunOutcome;
+	readonly sink: CiCandidateSink;
+}): CiCandidateManifest | null {
+	const { outcome, sink, runIdentity, subjectId } = input;
+	const commit = input.snapshot.commit;
+	const tree = input.snapshot.tree;
+	if (commit === null || tree === null) return null;
+	if (outcome.successor === null || outcome.run === null || outcome.run.receiptText === null) return null;
+	const receiptText = outcome.run.receiptText;
+	const candidateIndexText = sink.readFileIfExists(ACCEPTED_RECEIPT_INDEX_PATH);
+	if (candidateIndexText === null) return null;
+	const evidenceFiles: CiCandidateEvidenceFile[] = [];
+	if (input.registration?.binding?.kind === "canonical-compiled-artifact") {
+		let rawArtifacts: unknown;
+		try {
+			const parsedReceipt = JSON.parse(receiptText) as {
+				evidence?: { rawArtifacts?: unknown };
+			};
+			rawArtifacts = parsedReceipt.evidence?.rawArtifacts;
+		} catch {
+			return null;
+		}
+		if (Array.isArray(rawArtifacts)) {
+			for (const raw of rawArtifacts) {
+				const p = (raw as { path?: unknown } | null)?.path;
+				if (typeof p !== "string") return null;
+				const text = sink.readFileIfExists(p);
+				if (text === null) return null;
+				evidenceFiles.push({
+					path: p,
+					sha256: sha256Hex(text),
+					byteSize: Buffer.byteLength(text, "utf8"),
+				});
+			}
+		}
+	}
+	return {
+		schema: CI_CANDIDATE_MANIFEST_SCHEMA,
+		policyVersion: CI_UNATTENDED_POLICY_VERSION,
+		subjectId,
+		qualificationScope: outcome.successor.qualificationScope,
+		executionCommit: commit,
+		executionTree: tree,
+		runSource: runIdentity.source,
+		runId: runIdentity.runId,
+		runAttempt: runIdentity.runAttempt,
+		acceptanceId: outcome.successor.acceptanceId,
+		acceptedByAct: outcome.successor.acceptedByAct,
+		receiptPath: outcome.successor.receiptPath,
+		receiptSha256: outcome.successor.receiptSha256,
+		receiptByteSize: Buffer.byteLength(receiptText, "utf8"),
+		candidateIndexSha256: sha256Hex(candidateIndexText),
+		evidenceFiles,
+	};
+}
+
 function classifyCandidate(input: {
 	readonly outcome: SubjectRunOutcome | null;
 	readonly invoked: number;
 	readonly sink: CiCandidateSink;
 	readonly runIdentity: CiRunIdentity;
 	readonly staged: readonly string[];
+	readonly subjectId?: string;
+	readonly manifestPath?: string | null;
+	readonly changeSetPaths?: readonly string[];
 }): CiCandidatePrepResult {
 	const { outcome, sink, runIdentity, staged } = input;
+	const subjectId = input.subjectId ?? CI_MANDATORY_SUBJECT_ID;
 	if (outcome !== null && outcome.acceptance === "ACCEPTED" && outcome.published) {
 		return {
 			stage: "CANDIDATE_PREPARED",
@@ -699,8 +1227,10 @@ function classifyCandidate(input: {
 				candidateIndexPath: sink.candidateIndexPhysicalPath,
 				evidenceIdentity: outcome.successor?.receiptSha256 ?? null,
 				candidateAccepted: true,
-				reasons: [{ code: "CI_CANDIDATE_PREPARED_NOT_COMMITTED", detail: CI_MANDATORY_SUBJECT_ID }],
+				reasons: [{ code: "CI_CANDIDATE_PREPARED_NOT_COMMITTED", detail: subjectId }],
 				stagedFiles: staged,
+				manifestPath: input.manifestPath ?? null,
+				changeSetPaths: input.changeSetPaths ?? [],
 			},
 		};
 	}
@@ -761,15 +1291,22 @@ export function prepareCiCandidate(input: {
 	readonly driftProbe?: () => DriftProbeResult;
 	readonly postRunContextProbe?: ExecuteDeps["postRunContextProbe"];
 	readonly indexCustodyProbe?: ExecuteDeps["indexCustodyProbe"];
+	/** CQ-06 — the selected subject (defaults to the frozen CQ-04 mandatory one). */
+	readonly subjectId?: string;
+	/** CQ-06 — invocation-owned evidence root (defaults to the CQ-04 staging root). */
+	readonly evidenceRoot?: string;
+	/** CQ-06 — read raw phase evidence written by the trusted candidate run. */
+	readonly rawEvidenceSource?: (path: string) => string | null;
 }): CiCandidatePrepResult {
+	const subjectId = input.subjectId ?? CI_MANDATORY_SUBJECT_ID;
 	const plan = buildSelectivePlan(input.report, {
-		selected: [CI_MANDATORY_SUBJECT_ID],
+		selected: [subjectId],
 		execute: true,
 		limit: 1,
 		environment: input.environment,
 		registrations: input.registrations,
 	});
-	const entry = plan.entries.find((e) => e.subjectId === CI_MANDATORY_SUBJECT_ID) ?? null;
+	const entry = plan.entries.find((e) => e.subjectId === subjectId) ?? null;
 
 	if (entry !== null && entry.selectionAction === "REUSE") {
 		return {
@@ -784,8 +1321,10 @@ export function prepareCiCandidate(input: {
 				candidateIndexPath: null,
 				evidenceIdentity: null,
 				candidateAccepted: false,
-				reasons: [{ code: "CI_CANDIDATE_REUSE_CURRENT", detail: CI_MANDATORY_SUBJECT_ID }],
+				reasons: [{ code: "CI_CANDIDATE_REUSE_CURRENT", detail: subjectId }],
 				stagedFiles: [],
+				manifestPath: null,
+				changeSetPaths: [],
 			},
 		};
 	}
@@ -804,15 +1343,32 @@ export function prepareCiCandidate(input: {
 				candidateAccepted: false,
 				reasons:
 					entry === null
-						? [{ code: "CI_MANDATORY_NOT_IN_PLAN", detail: CI_MANDATORY_SUBJECT_ID }]
+						? [{ code: "CI_MANDATORY_NOT_IN_PLAN", detail: subjectId }]
 						: entry.reasons,
 				stagedFiles: [],
+				manifestPath: null,
+				changeSetPaths: [],
 			},
 		};
 	}
 
-	const candidateRoot = `${CI_CANDIDATE_STAGING_ROOT}/${input.runIdentity.token}`;
+	const candidateRoot = input.evidenceRoot ?? `${CI_CANDIDATE_STAGING_ROOT}/${input.runIdentity.token}`;
 	const sink = createCiCandidateSink(input.candidateOutDir);
+	// Raw phase evidence: read from the run-owned evidence root, mirror the
+	// bytes into the disposable candidate directory so the artifact carries them.
+	const readRaw = (path: string): string | null => {
+		const staged = sink.readFileIfExists(path);
+		if (staged !== null) return staged;
+		const live = input.rawEvidenceSource ? input.rawEvidenceSource(path) : null;
+		if (live !== null) {
+			try {
+				sink.writeFile(path, live);
+			} catch {
+				/* mirror failure leaves the candidate invalid, never authoritative */
+			}
+		}
+		return live;
+	};
 	const deps: ExecuteDeps = {
 		snapshot: input.snapshot,
 		registrations: input.registrations,
@@ -821,17 +1377,48 @@ export function prepareCiCandidate(input: {
 		evidenceRoot: candidateRoot,
 		acceptedByAct: input.runIdentity.acceptedByAct,
 		acceptanceIdPrefix: CI_CANDIDATE_ACCEPTANCE_PREFIX,
-		receiptPathFor: (subjectId: string, evidenceToken: string): string =>
-			`${candidateRoot}/${subjectId}.${evidenceToken}.qualify-receipt.json`,
+		receiptPathFor: (subject: string, evidenceToken: string): string =>
+			`${candidateRoot}/${subject}.${evidenceToken}.qualify-receipt.json`,
 		driftProbe: input.driftProbe,
 		postRunContextProbe: input.postRunContextProbe,
 		indexCustodyProbe: input.indexCustodyProbe,
-		readFileIfExists: sink.readFileIfExists,
+		readFileIfExists: readRaw,
 		writeFile: sink.writeFile,
 	};
 	const result = executeSelectivePlan(plan, deps);
-	const outcome = result.outcomes.find((o) => o.subjectId === CI_MANDATORY_SUBJECT_ID) ?? null;
+	const outcome = result.outcomes.find((o) => o.subjectId === subjectId) ?? null;
+	const registration = input.registrations.find((r) => r.subjectId === subjectId) ?? null;
+	let manifestPath: string | null = null;
+	let changeSetPaths: readonly string[] = [];
+	if (outcome !== null && outcome.successor !== null && outcome.run !== null) {
+		const manifest = buildCandidateManifest({
+			subjectId,
+			snapshot: input.snapshot,
+			registration,
+			runIdentity: input.runIdentity,
+			outcome,
+			sink,
+		});
+		if (manifest !== null) {
+			sink.writeFile(CI_CANDIDATE_MANIFEST_FILE, `${JSON.stringify(manifest, null, 2)}\n`);
+			manifestPath = join(input.candidateOutDir, CI_CANDIDATE_MANIFEST_FILE);
+			changeSetPaths = [
+				manifest.receiptPath,
+				...manifest.evidenceFiles.map((e) => e.path),
+				ACCEPTED_RECEIPT_INDEX_PATH,
+			];
+		}
+	}
 	const staged = sink.stagedFiles();
-	return classifyCandidate({ outcome, invoked: result.invocationCount, sink, input, staged });
+	return classifyCandidate({
+		outcome,
+		invoked: result.invocationCount,
+		sink,
+		runIdentity: input.runIdentity,
+		staged,
+		subjectId,
+		manifestPath,
+		changeSetPaths,
+	});
 }
 
