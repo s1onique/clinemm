@@ -287,6 +287,7 @@ import {
 	taskWorkLedgerProgressForSession,
 } from "./task-work-ledger/session-host"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
+import { resolvePauseCauseForWriter } from "./turn-abort-origin"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { emitV2Capture, resolveCapturePathForProfileEffective } from "./v2-capture"
 import { createWorkspaceFileReadExecutor } from "./vscode-file-read-executor"
@@ -2495,7 +2496,18 @@ export class Controller {
 		// relativization (getWorkspaceRoot never rejects — it falls back internally).
 		void this.getWorkspaceRoot()
 		// Authoritative UI-mode tracker, sharing the one id/seq/epoch authority.
-		this.turnStateTracker = new TurnStateTracker(this.messageTranslatorState.getMinter())
+		//
+		// ACT-CLINEMM-OPD-01: the tracker's optional pause-cause resolver is
+		// wired to the host's OWN applied-stop evidence reader
+		// (`resolvePauseCauseForWriter`), which reads the retained
+		// abnormal-terminal snapshot of the ACTIVE session at the moment of
+		// the committed write. A writer identity that alone establishes an
+		// operator interruption short-circuits; every other `resumable`
+		// transition either resolves an APPLIED stagnation stop or degrades
+		// explicitly to `unavailable`.
+		this.turnStateTracker = new TurnStateTracker(this.messageTranslatorState.getMinter(), (writerId) =>
+			resolvePauseCauseForWriter(writerId, this.sessions.getActiveSession()?.sessionId),
+		)
 		// ACT-CLINEMM-TASK-HEADER-TELEMETRY01-A-CORRECTION01:
 		// Canonical terminal-phase observer: every transition the
 		// turn-state tracker publishes is forwarded to the telemetry

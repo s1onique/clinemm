@@ -1,4 +1,5 @@
 import type { TurnPhase, TurnState } from "@shared/ExtensionMessage"
+import { classifyPauseCauseFromWriter, type PauseCauseResolver, type PauseReasonProjection } from "@shared/pause-reason"
 import {
 	recordTurnStateWriterProvenance,
 	type TurnStateWriterIdentity,
@@ -85,7 +86,29 @@ export class TurnStateTracker {
 	 */
 	private committedEpoch: number | undefined
 
-	constructor(private readonly minter: MessageIdMinter) {
+	/**
+	 * ACT-CLINEMM-OPD-01 — THE AUTHORITATIVE PAUSE REASON of the CURRENTLY
+	 * COMMITTED `resumable` phase.
+	 *
+	 * It is replaced in the SAME mutation as the phase (exactly like the
+	 * committed writer identity and the committed epoch), so a consumer can
+	 * never observe a `resumable` phase paired with a STALE cause, and ANY
+	 * later phase transition clears it.
+	 */
+	private pauseReason: PauseReasonProjection | undefined
+
+	constructor(
+		private readonly minter: MessageIdMinter,
+		/**
+		 * ACT-CLINEMM-OPD-01: the HOST-side applied-stop evidence resolver.
+		 *
+		 * Consulted ONLY for a writer whose identity alone does not establish
+		 * the cause (i.e. a runtime interruption). Absent, or returning
+		 * `undefined`, degrades EXPLICITLY to the unavailable cause — never a
+		 * guessed category.
+		 */
+		private readonly resolvePauseCause?: PauseCauseResolver,
+	) {
 		this.seq = minter.nextSeq()
 	}
 
@@ -174,6 +197,19 @@ export class TurnStateTracker {
 		// phase, so a consumer can never observe a phase paired with a
 		// STALE epoch.
 		this.committedEpoch = identity.epoch
+		// ACT-CLINEMM-OPD-01 — THE PAUSE CAUSE TRAVELS WITH THE COMMITTED
+		// PHASE. It is derived from the accepted/applied authoritative
+		// transition and stamped with the SAME committed identity (seq,
+		// writerId, taskId, epoch) in the SAME mutation, so:
+		//   - a `resumable` phase is never published without its cause
+		//     (absent/ambiguous -> explicit `unavailable`);
+		//   - ANY later phase transition clears it (resume, completion,
+		//     failure, idle, a new execution episode) — no stale pause
+		//     explanation can survive;
+		//   - the writer identity alone establishes an operator
+		//     interruption; every other writer must supply APPLIED stop
+		//     evidence or degrade to `unavailable`.
+		this.pauseReason = phase === "resumable" ? this.buildPauseReason(identity) : undefined
 
 		// ACT-CLINEMM-EXTENSION-HOST-SESSION-EVENT-HOTLOOP01:
 		// Record the EH2 discriminator witness BEFORE the diagnostic
@@ -229,6 +265,32 @@ export class TurnStateTracker {
 	}
 
 	/**
+	 * ACT-CLINEMM-OPD-01 — build the authoritative pause reason for ONE
+	 * committed `resumable` transition.
+	 *
+	 * The committed writer identity is the first authority: an
+	 * operator-interruption writer establishes the cause on its own. Every
+	 * other writer must be resolved from APPLIED stop evidence; an absent or
+	 * ambiguous resolution degrades EXPLICITLY to `unavailable`.
+	 *
+	 * The identity is stamped HERE from the committed mutation, never from a
+	 * later read, so the cause can never be attributed to a foreign
+	 * transition.
+	 */
+	private buildPauseReason(identity: TurnStateWriterIdentity): PauseReasonProjection {
+		const fromWriter = classifyPauseCauseFromWriter(identity.writerId)
+		const resolution = fromWriter !== undefined ? { cause: fromWriter } : this.resolvePauseCause?.(identity.writerId)
+		return {
+			cause: resolution?.cause ?? "unavailable",
+			seq: this.seq,
+			writerId: identity.writerId,
+			...(identity.taskId !== undefined ? { taskId: identity.taskId } : {}),
+			...(identity.epoch !== undefined ? { epoch: identity.epoch } : {}),
+			...(resolution?.detail !== undefined ? { detail: resolution.detail } : {}),
+		}
+	}
+
+	/**
 	 * Subscribe to phase transitions. The listener is invoked synchronously
 	 * after every `set()` call, including no-op transitions (the same
 	 * phase value passed twice still notifies). Subscribers should
@@ -259,7 +321,12 @@ export class TurnStateTracker {
 
 	/** Current immutable snapshot for inclusion in the state payload. */
 	get(): TurnState {
-		return { phase: this.phase, anchorTs: this.anchorTs, seq: this.seq }
+		return {
+			phase: this.phase,
+			anchorTs: this.anchorTs,
+			seq: this.seq,
+			...(this.pauseReason !== undefined ? { pauseReason: this.pauseReason } : {}),
+		}
 	}
 
 	get currentPhase(): TurnPhase {

@@ -66,7 +66,9 @@ describe("ACT-CLINEMM-TASK-HEADER-TELEMETRY01-A / TaskHeaderTelemetry", () => {
 			["awaiting_followup", "Your turn"],
 			["completed", "Complete"],
 			["error", "Error"],
-			["resumable", "Paused"],
+			// ACT-CLINEMM-OPD-01: a resumable state with no authoritative
+			// pause cause degrades explicitly to the unavailable label.
+			["resumable", "Paused — reason unavailable"],
 		] as const) {
 			const { unmount } = render(<TaskHeaderTelemetry telemetry={telemetry()} turnState={ts(phase)} />)
 			expect(screen.getByTestId("task-header-state").textContent).toContain(expected)

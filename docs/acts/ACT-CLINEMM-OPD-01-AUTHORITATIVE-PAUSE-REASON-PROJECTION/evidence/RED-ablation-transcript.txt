@@ -1,0 +1,94 @@
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+ ❯ src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts (3 tests | 3 failed) 7ms
+     × R2: an APPLIED stagnation stop projects 'Paused due to stagnation' on BOTH surfaces, with the budgets distinct 5ms
+     × R1: an accepted operator interruption projects 'Paused manually' with NO fabricated stagnation detail 0ms
+     × R3: an abort REQUEST that was never applied does NOT label the state as confirmed stagnation 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts > ACT-CLINEMM-OPD-01 — authoritative pause reason projection > R2: an APPLIED stagnation stop projects 'Paused due to stagnation' on BOTH surfaces, with the budgets distinct
+AssertionError: expected undefined to be 'execution_stagnation_exhausted' // Object.is equality
+
+- Expected:
+"execution_stagnation_exhausted"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts:155:40
+    153|   // THE CAUSE reached the committed wire state, stamped with the SAME
+    154|   // committed transition identity.
+    155|   expect(turnState.pauseReason?.cause).toBe("execution_stagnation_exha…
+       |                                        ^
+    156|   expect(turnState.pauseReason?.seq).toBe(turnState.seq)
+    157|   expect(turnState.pauseReason?.taskId).toBe(TASK_ID)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts > ACT-CLINEMM-OPD-01 — authoritative pause reason projection > R1: an accepted operator interruption projects 'Paused manually' with NO fabricated stagnation detail
+AssertionError: expected undefined to be 'operator_interruption' // Object.is equality
+
+- Expected:
+"operator_interruption"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts:189:40
+    187|   const turnState = commitResumable(tracker, OPERATOR_CANCEL_WRITER)
+    188|
+    189|   expect(turnState.pauseReason?.cause).toBe("operator_interruption")
+       |                                        ^
+    190|   expect(taskHeaderPresentationStateLabel(undefined, turnState).label)…
+    191|   expect(pauseReasonPresentation(turnState.pauseReason)).toEqual({ lab…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts > ACT-CLINEMM-OPD-01 — authoritative pause reason projection > R3: an abort REQUEST that was never applied does NOT label the state as confirmed stagnation
+AssertionError: expected undefined to be 'unavailable' // Object.is equality
+
+- Expected:
+"unavailable"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts:202:40
+    200|   const turnState = commitResumable(tracker, INTERRUPTED_WRITER)
+    201|
+    202|   expect(turnState.pauseReason?.cause).toBe("unavailable")
+       |                                        ^
+    203|   expect(taskHeaderPresentationStateLabel(undefined, turnState).label)…
+    204|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  20:45:50
+   Duration  2.66s (transform 1.79s, setup 2.56s, import 26ms, tests 7ms, environment 0ms)
+

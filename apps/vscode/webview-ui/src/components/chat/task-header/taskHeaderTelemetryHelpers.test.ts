@@ -179,8 +179,17 @@ describe("ACT-CLINEMM-TASKHEADER-CANONICAL-PROJECTION-MIGRATION01 / taskHeaderPr
 	it("THCP05 (helper): when projection is undefined, falls back to legacy turnState.phase", () => {
 		// Hub/Remote host: no projection. The helper must produce the
 		// exact same legacy projection as `taskHeaderStateLabel`.
+		//
+		// ACT-CLINEMM-OPD-01: a LEGACY resumable state carries no
+		// authoritative pause cause, so the label degrades EXPLICITLY to
+		// "Paused — reason unavailable" — it is never presented as a
+		// confirmed manual pause or a confirmed stagnation stop.
 		const st = { phase: "resumable" as const, seq: 4 }
-		expect(taskHeaderPresentationStateLabel(undefined, st)).toEqual({ label: "Paused", glyph: "\u21bb", live: false })
+		expect(taskHeaderPresentationStateLabel(undefined, st)).toEqual({
+			label: "Paused — reason unavailable",
+			glyph: "\u21bb",
+			live: false,
+		})
 	})
 
 	it("THCP05b (helper): both undefined returns Unknown (no chat-tail fallback)", () => {

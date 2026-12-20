@@ -7,6 +7,7 @@ import { RemoteConfigFields } from "@shared/storage/state-keys"
 import type { Environment } from "../config"
 import { AutoApprovalSettings } from "./AutoApprovalSettings"
 import { ApiConfiguration } from "./api"
+import type { PauseReasonProjection } from "./pause-reason"
 
 /**
  * ACT-CLINEMM-MODEL-PROFILES-PRODUCTION-WIRING01:
@@ -882,6 +883,21 @@ export interface TurnState {
 	anchorTs?: number
 	/** Monotonic; the webview keeps the highest-seq TurnState and ignores older ones. */
 	seq: number
+	/**
+	 * ACT-CLINEMM-OPD-01 — AUTHORITATIVE PAUSE REASON PROJECTION.
+	 *
+	 * Present ONLY when the committed phase is `resumable`, and cleared by
+	 * ANY later phase transition (resume, completion, failure, idle, a new
+	 * execution episode), because it is replaced in the SAME mutation as
+	 * the phase. It carries the authoritative cause of THIS committed
+	 * interruption, stamped with the SAME `seq` (and `epoch`/`taskId` when
+	 * the committed writer supplied them), so a consumer never correlates
+	 * a cause with a phase by timestamp or by "the latest snapshot".
+	 *
+	 * Additive and optional: a legacy host or a legacy snapshot without it
+	 * degrades explicitly to "Paused — reason unavailable".
+	 */
+	pauseReason?: PauseReasonProjection
 }
 
 /**

@@ -65,6 +65,7 @@ import type {
 	TurnPhase,
 	TurnState,
 } from "@shared/ExtensionMessage"
+import { pauseReasonPresentation } from "@shared/pause-reason"
 // ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: the SHARED pure label
 // mapping. The webview and the MCP control seam both read it, so there
 // is exactly ONE phase -> label vocabulary. It is aliased because this
@@ -242,10 +243,25 @@ export function taskHeaderPresentationStateLabel(
 	taskHeaderPresentation: TaskHeaderPresentationProjection | undefined,
 	turnState: TurnState | undefined,
 ): StateLabelProjection {
-	if (taskHeaderPresentation) {
-		return stateLabel(taskHeaderPresentation.phase)
+	const phase = taskHeaderPresentation?.phase ?? turnState?.phase
+	// ACT-CLINEMM-OPD-01 — THE AUTHORITATIVE PAUSE REASON on the TaskHeader.
+	//
+	// The header previously rendered ONLY the `resumable` phase label
+	// ("Paused"), so an explicit operator pause, an applied execution-
+	// stagnation stop and an interruption whose cause was never retained
+	// looked identical. The label now comes from the SAME shared mapping the
+	// resume panel uses (`pauseReasonPresentation`), and ONLY when the
+	// resolved phase is `resumable` — completion, failure, in-flight work, a
+	// pending approval and a background-work wait are never reclassified as
+	// paused. An absent projection degrades explicitly to
+	// "Paused — reason unavailable".
+	//
+	// When the projection is absent (Hub/Remote / pre-observation) the
+	// legacy `turnState.phase` remains the phase source, exactly as before.
+	if (phase === "resumable") {
+		return { ...stateLabel(phase), label: pauseReasonPresentation(turnState?.pauseReason).label }
 	}
-	return stateLabel(turnState?.phase)
+	return stateLabel(phase)
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { ClineMessage } from "@shared/ExtensionMessage"
+import { pauseReasonPresentation } from "@shared/pause-reason"
 import {
 	isPostTerminalAuthorityDiagnosticEnabled,
 	recordPostTerminalAuthoritySnapshot,
@@ -221,26 +222,50 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({ task, messages, ch
 
 	const opacity = canInteract || isStreaming ? 1 : 0.5
 
+	// ACT-CLINEMM-OPD-01 — THE AUTHORITATIVE PAUSE REASON on the resume panel.
+	//
+	// Rendered ONLY when the committed phase is `resumable`: completion,
+	// failure, in-flight work, a pending approval and a background-work wait
+	// are never reclassified as paused. The label comes from the SAME shared
+	// mapping the TaskHeader uses (`pauseReasonPresentation`), so the two
+	// surfaces cannot disagree about the same selected state. The detail line
+	// is bounded and shows only the fields the authoritative applied-stop
+	// evidence actually carried.
+	//
+	// RESUME CONSERVATION: this is a pure presentation projection computed
+	// during render. It adds no state, no side effect, no counter and no
+	// write; the Resume Task action, its authorization and its dispatch are
+	// unchanged.
+	const pauseReason = turnState?.phase === "resumable" ? pauseReasonPresentation(turnState.pauseReason) : undefined
+
 	return (
-		<div className="flex px-3.5" style={{ opacity }}>
-			{primaryText && primaryAction && (
-				<VSCodeButton
-					appearance="primary"
-					className={secondaryText ? "flex-1 mr-[6px]" : "flex-2"}
-					disabled={!canInteract}
-					onClick={() => handleActionClick(createActionInvocation(primaryAction, getDraftSnapshot))}>
-					{primaryText}
-				</VSCodeButton>
+		<div className="flex flex-col">
+			{pauseReason && (
+				<div className="px-3.5 pb-1 text-xs" data-pause-reason={turnState?.pauseReason?.cause ?? "unavailable"}>
+					<div className="font-medium text-description">{pauseReason.label}</div>
+					{pauseReason.detail && <div className="text-description">{pauseReason.detail}</div>}
+				</div>
 			)}
-			{secondaryText && secondaryAction && (
-				<VSCodeButton
-					appearance="secondary"
-					className={primaryText ? "flex-1" : "flex-2"}
-					disabled={!canInteract}
-					onClick={() => handleActionClick(createActionInvocation(secondaryAction, getDraftSnapshot))}>
-					{secondaryText}
-				</VSCodeButton>
-			)}
+			<div className="flex px-3.5" style={{ opacity }}>
+				{primaryText && primaryAction && (
+					<VSCodeButton
+						appearance="primary"
+						className={secondaryText ? "flex-1 mr-[6px]" : "flex-2"}
+						disabled={!canInteract}
+						onClick={() => handleActionClick(createActionInvocation(primaryAction, getDraftSnapshot))}>
+						{primaryText}
+					</VSCodeButton>
+				)}
+				{secondaryText && secondaryAction && (
+					<VSCodeButton
+						appearance="secondary"
+						className={primaryText ? "flex-1" : "flex-2"}
+						disabled={!canInteract}
+						onClick={() => handleActionClick(createActionInvocation(secondaryAction, getDraftSnapshot))}>
+						{secondaryText}
+					</VSCodeButton>
+				)}
+			</div>
 		</div>
 	)
 }
