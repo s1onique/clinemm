@@ -1,0 +1,19 @@
+=== minimized source-inventory scan (counts/codePoints only; NO payloads, NO session ids, NO command text) ===
+Candidate audit producer: apps/vscode/src/sdk/v2-capture.ts (emitV2Capture; opt-in JSONL; emits {correlationId,commandDigest,codePoint,scope,data}; NO ts field, NO toolCallId on decision chain)
+
+Scan of .factory/evidence/**/*.jsonl for codePoint-shaped records:
+  REAL-EMITTER-SHAPE (no ts) records: 56974 across 4 files
+    codePoints: {'capture.attach.v1': 15, 'approval.entry.v2': 7049, 'approval.sdk-controller.entry.v2': 4516, 'approval.authorization.v2': 4634, 'approval.sdk-controller.authorization.v2': 4516, 'approval.sdk-controller.input-shape.v2': 3333, 'extensionRoot.resolve.v2': 4592, 'parserHelper.acquire-invoke.v2': 9184, 'hostDecision.compose.v2': 4592, 'approval.terminal.v2': 7049, 'parserResult.validate.v2': 4536, 'approval.ui.branch.v2': 48, 'approval.ui.published.v2': 48, 'approval.noncommand.decision.v1': 1229, 'activity.publication.v1': 1633}
+  SYNTHETIC-FIXTURE-SHAPE (has ts) records: 140 across 140 files
+    codePoints: {'capture.attach.v1': 140}
+  real-emitter-shape files (basenames only):
+   - .factory/evidence/ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01/factory-approval-20260830T232112Z/v2-capture.jsonl
+   - .factory/evidence/ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01/r5-authz-20260830T221021Z/v2-capture.jsonl
+   - .factory/evidence/ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01/r5-live-20260830T214025Z/v2-capture.jsonl
+   - .factory/evidence/ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02/factory-input-shape-20260831T065552Z/v2-capture.jsonl
+
+=== reader check: production passive reader of v2-capture JSONL? ===
+  emitter is write-only observability (emitV2Capture -> appendFileSync); no production module parses/reads the v2-capture JSONL.
+
+=== occurrence-identity check: decision-chain codePoints ===
+  approval.entry.v2 data = {toolName,isCommand}; hostDecision.compose.v2 data = {finalDecision,finalSource}; approval.terminal.v2 data = {} (source: sdk-interaction-coordinator.ts:446-467, SdkController.ts:1086-1092)

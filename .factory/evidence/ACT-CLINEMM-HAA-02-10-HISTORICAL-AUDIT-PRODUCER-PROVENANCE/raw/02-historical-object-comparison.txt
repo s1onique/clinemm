@@ -1,0 +1,16 @@
+=== HAA-02-09 historical hint vs actual branch (no ancestry gate; comparison limitation recorded) ===
+hint ENTRY_HEAD  9e09ba956dd823d59a03d9699800672a7042fb2f
+hint SUBJECT_HEAD 4bba69afa00b5e38804b1bd70e8872cfbff4ed74 / tree 521d2b46ce619aec2407ea57999ece4439785420
+hint FINAL_HEAD 1c7ea4feb93a89a55fec57556841ee9528372479 / tree 6c2fdffc127cfe3ee4bd0fe4c9b7296131cbef1e
+--- actual branch tip (HAA-02-09 evidence commit) ---
+actual HEAD 53b7c01fdc912edebe08d9c0ed74878f5cb667b9 / tree d415125c1f0be22d2ca6ac69020afe9c2f9772c2
+actual HAA-02-09 subject parent fd0584bda3ae915465145e735609bf332dd4b151 / tree 744a8d74caa632a6a1a6742263e167d9a27e5292
+--- hint objects present in store? ---
+9e09ba956dd823d59a03d9699800672a7042fb2f: commit
+4bba69afa00b5e38804b1bd70e8872cfbff4ed74: commit
+1c7ea4feb93a89a55fec57556841ee9528372479: commit
+--- ancestry: hint FINAL_HEAD ancestor of HEAD? ---
+ANCESTOR_NO
+--- tree equality HEAD vs hint FINAL tree? ---
+TREE_DIFFERS
+NOTE: branch appears reconstructed/rebased after HAA-02-09; predecessor bytes verified via its own SHA256SUMS (raw/01); no ancestry gate invented.

@@ -1,0 +1,73 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-10",
+	"title": "Historical Audit Producer Provenance",
+	"subjectHead": "53b7c01fdc912edebe08d9c0ed74878f5cb667b9",
+	"subjectTree": "d415125c1f0be22d2ca6ac69020afe9c2f9772c2",
+	"eligibilityDecision": "INELIGIBLE_NO_EXISTING_PASSIVE_HISTORICAL_ADMISSION_DECISION_SOURCE",
+	"w2Execution": "NOT_EXECUTED",
+	"note": "No eligible source (see source-inventory.md). Per the ACT, witnesses are NOT_EXECUTED on the ineligible route; source-only facts are retained under REAL_SOURCE/STRUCTURAL. No synthetic substitute source, no generated decision trace, no runtime instrumentation.",
+	"sourceProvenance": {
+		"candidateAuditProducer": "apps/vscode/src/sdk/v2-capture.ts (emitV2Capture) — REAL_SOURCE, write-only diagnostic observability",
+		"decisionChainEmitSites": "sdk-interaction-coordinator.ts:446-467 (approval.entry.v2 / approval.terminal.v2); SdkController.ts:1086-1092 (hostDecision.compose.v2)",
+		"admissionDecisionLocation": "AgentRuntime agent-runtime.ts:13728-13755 — in-memory toolExecutionInvoked / admissionRevalidation; never emitted to any audit sink (HAA-02-01 SI-04)"
+	},
+	"rows": [
+		{
+			"id": "H0",
+			"obligation": "Establish artifact custody, source identity, actual event meaning and selected passive reader.",
+			"status": "NOT_EXECUTED",
+			"retainedSourceFact": "Producer is REAL_SOURCE (emitV2Capture). Decision chain observes composed host POLICY decision (allow/ask/deny); NOT the runtime admission. No passive read-only reader exists (write-only observability). Only real-emitter-shaped artifacts are live/factory captures (not test-owned, embed real session ids); test-owned captures are fixture-shaped (ts, only capture.attach.v1).",
+			"evidenceClass": "REAL_SOURCE/STRUCTURAL",
+			"selectedPassiveReader": "NONE_ELIGIBLE"
+		},
+		{
+			"id": "H1",
+			"obligation": "Establish attributable historical fact for one selected occurrence with actual identity scope and explicit revision/identity limitations.",
+			"status": "NOT_EXECUTED",
+			"retainedSourceFact": "Decision-chain records carry correlationId (per-request short ULID, 10 chars) + commandDigest (sha256(toolInput)[0..12]) — NO toolCallId, NO session id, NO revision binding. Occurrence attribution not establishable without chronology/text-equality/guessed revision correspondence.",
+			"evidenceClass": "REAL_SOURCE/STRUCTURAL"
+		},
+		{
+			"id": "H2",
+			"obligation": "Distinguish a decision observation from an approval request, invocation observation, result, settlement or display record; no inference of external effect/current permission.",
+			"status": "NOT_EXECUTED",
+			"retainedSourceFact": "hostDecision.compose.v2 is a composed host policy decision observation (approval-request scope), distinct from approval request (approval.entry.v2), invocation (never emitted), result (tool-result, transcript class C2) and settlement (in-memory). It confers no external-effect or current-permission semantics.",
+			"evidenceClass": "REAL_SOURCE/STRUCTURAL"
+		},
+		{
+			"id": "H3",
+			"obligation": "Check existing passive readback against the original artifact, preserving missing or ambiguous evidence.",
+			"status": "NOT_EXECUTED",
+			"retainedSourceFact": "No passive read-only reader exists for the audit JSONL, so no readback witness was exercised. The incumbent qualified reader (readPersistedMessagesFile) reads the transcript class (C2) which carries no admission-decision fact. Absent record is not proof of denial/non-invocation/non-effect.",
+			"evidenceClass": "REAL_SOURCE/STRUCTURAL"
+		},
+		{
+			"id": "H4",
+			"obligation": "Verify whether any record-specific acknowledgment is actually observable; no borrowing from another record/session/aggregate write acknowledgment.",
+			"status": "NOT_EXECUTED",
+			"retainedSourceFact": "No record-specific acknowledgment is observable: emitV2Capture returns void; safeAppend swallows write failure; appendFileSync with no fsync/rename. No pre-effect ordering and no crash durability can be claimed (DurabilityNotEstablished).",
+			"evidenceClass": "REAL_SOURCE/STRUCTURAL"
+		},
+		{
+			"id": "H5",
+			"obligation": "Verify no modification, replay, retry, recovery, task continuation or operational behavior; historical evidence remains descriptive only.",
+			"status": "NOT_EXECUTED",
+			"retainedSourceFact": "No operational behavior was exercised or implied. No artifact was modified; no historical evidence was used as current operational permission. Production delta NONE; operational delta NONE.",
+			"evidenceClass": "REAL_SOURCE/STRUCTURAL"
+		}
+	],
+	"nonClaims": {
+		"qualifiedDurableAdmissionFromAuditRecord": "NOT_CLAIMED",
+		"historicalObservationSupportsRetryOrExecutionDecision": "FALSE",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"currentExecutionAuthority": "NOT_CONFERRED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"liveQualification": "NOT_EXECUTED",
+		"formalVerificationExecution": "NOT_EXECUTED",
+		"productionDelta": "NONE",
+		"operationalDelta": "NONE",
+		"push": "NOT_PERFORMED"
+	}
+}

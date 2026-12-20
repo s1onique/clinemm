@@ -1,0 +1,19 @@
+ACT_ID=ACT-CLINEMM-HAA-02-10
+REPO=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+ORIGIN=git@github.com:s1onique/clinemm.git
+BRANCH=main
+ENTRY_HEAD=53b7c01fdc912edebe08d9c0ed74878f5cb667b9
+ENTRY_TREE=d415125c1f0be22d2ca6ac69020afe9c2f9772c2
+--- status --short --branch ---
+## main...origin/main
+?? .factory/evidence/ACT-CLINEMM-HAA-02-10-HISTORICAL-AUDIT-PRODUCER-PROVENANCE/
+--- stash list ---
+--- worktrees ---
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review 53b7c01fd [main]
+--- active git operation markers ---
+ABSENT .git/MERGE_HEAD
+ABSENT .git/CHERRY_PICK_HEAD
+ABSENT .git/REVERT_HEAD
+ABSENT .git/BISECT_LOG
+ABSENT .git/rebase-merge
+ABSENT .git/rebase-apply
