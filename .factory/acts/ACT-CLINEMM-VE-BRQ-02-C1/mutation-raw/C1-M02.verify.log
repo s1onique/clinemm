@@ -1,0 +1,12 @@
+C1-M02.dfy(1978,0): Error: a postcondition could not be proved on this return path
+     |
+1978 | {
+     | ^
+
+C1-M02.dfy(1976,4): Related location: this is the postcondition that could not be proved
+     |
+1976 |     == Admitted(0, content, ComparisonAuthorized(auth))
+     |     ^^
+
+
+Dafny program verifier finished with 126 verified, 1 error

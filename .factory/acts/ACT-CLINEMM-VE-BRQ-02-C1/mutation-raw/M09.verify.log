@@ -1,0 +1,72 @@
+M09.dfy(609,28): Error: assertion might not hold
+    |
+609 |     assert SpecIndeterminate(b, s, a, required, admitsNewCases);
+    |                             ^
+
+M09.dfy(369,49): Related location: this proposition could not be proved
+    |
+369 |   !Admissible(b, s, a, required, admitsNewCases) ||
+    |                                                  ^^
+
+M09.dfy(652,2): Error: a postcondition could not be proved on this return path
+    |
+652 |   {
+    |   ^
+
+M09.dfy(634,52): Related location: this is the postcondition that could not be proved
+    |
+634 |     ==> Classify(b, s, a, required, admitsNewCases) == RPass
+    |                                                     ^^
+
+M09.dfy(701,2): Error: a postcondition could not be proved on this return path
+    |
+701 |   {
+    |   ^
+
+M09.dfy(681,52): Related location: this is the postcondition that could not be proved
+    |
+681 |     ==> Classify(b, s, a, required, admitsNewCases) == RBaselinePreserved
+    |                                                     ^^
+
+M09.dfy(737,2): Error: a postcondition could not be proved on this return path
+    |
+737 |   if Classify(b, s, a, required, admitsNewCases) == RRegression {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+M09.dfy(725,52): Related location: this is the postcondition that could not be proved
+    |
+725 |     ==> Classify(b, s, a, required, admitsNewCases) == RRegression
+    |                                                     ^^
+
+M09.dfy(1235,6): Error: assertion might not hold
+     |
+1235 |       assert Classify(b, s, a, required, admitsNewCases) == RRegression;
+     |       ^^^^^^
+
+M09.dfy(1876,4): Error: assertion might not hold
+     |
+1876 |     assert Classify(b2, s, a, required, admitsNewCases) == RPass;
+     |     ^^^^^^
+
+M09.dfy(1882,4): Error: assertion might not hold
+     |
+1882 |     assert Classify(b2, s, a, required, admitsNewCases) == RRegression;
+     |     ^^^^^^
+
+M09.dfy(1885,4): Error: assertion might not hold
+     |
+1885 |     assert Classify(b2, s, a, required, admitsNewCases) == RBaselinePreserved;
+     |     ^^^^^^
+
+M09.dfy(2110,2): Error: assertion might not hold
+     |
+2110 |   assert Classify(b, s, a, required, true) == RPass;
+     |   ^^^^^^
+
+M09.dfy(2126,2): Error: assertion might not hold
+     |
+2126 |   assert Classify(b, s, a, required, true) == RRegression;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 119 verified, 10 errors

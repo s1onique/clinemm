@@ -1,0 +1,27 @@
+C1-M03B.dfy(1960,4): Error: assertion might not hold
+     |
+1960 |     assert ctx.state.comparison == ComparisonAuthorized(a);
+     |     ^^^^^^
+
+C1-M03B.dfy(2048,2): Error: assertion might not hold
+     |
+2048 |   assert !CurrentComparisonMatches(ctx);
+     |   ^^^^^^
+
+C1-M03B.dfy(2090,2): Error: assertion might not hold
+     |
+2090 |   assert AuthAuthority(ctx) == ctx.authorization.auth;
+     |   ^^^^^^
+
+C1-M03B.dfy(2247,2): Error: assertion might not hold
+     |
+2247 |   assert AuthAuthority(ctx) == ctx.authorization.auth;
+     |   ^^^^^^
+
+C1-M03B.dfy(2277,2): Error: assertion might not hold
+     |
+2277 |   assert AuthAuthority(ctx) == ctx.authorization.auth;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 122 verified, 5 errors

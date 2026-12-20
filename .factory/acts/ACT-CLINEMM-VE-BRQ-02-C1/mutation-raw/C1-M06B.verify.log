@@ -1,0 +1,12 @@
+C1-M06B.dfy(2271,28): Error: assertion might not hold
+     |
+2271 |   assert RelativeCreditGuard(ctx);
+     |                             ^
+
+C1-M06B.dfy(1534,2): Related location: this proposition could not be proved
+     |
+1534 |   false
+     |   ^^^^^
+
+
+Dafny program verifier finished with 126 verified, 1 error

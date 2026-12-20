@@ -1,0 +1,42 @@
+M04.dfy(609,32): Error: assertion might not hold
+    |
+609 |     assert SpecBaselinePreserved(b, s, a, required, admitsNewCases);
+    |                                 ^
+
+M04.dfy(351,47): Related location: this proposition could not be proved
+    |
+351 |   SubjectFails(s.cases) && SubjectAllHistorical(b.cases, s.cases)
+    |                                                ^
+
+M04.dfy(302,2): Related location: this proposition could not be proved
+    |
+302 |   forall i | 0 <= i < |s| ::
+    |   ^^^^^^
+
+M04.dfy(696,4): Error: assertion might not hold
+    |
+696 |     assert !SubjectHasUnknownEquivalence(b.cases, s.cases);
+    |     ^^^^^^
+
+M04.dfy(741,2): Error: a postcondition could not be proved on this return path
+    |
+741 |   if Classify(b, s, a, required, admitsNewCases) == RRegression {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+M04.dfy(733,52): Related location: this is the postcondition that could not be proved
+    |
+733 |     ==> Classify(b, s, a, required, admitsNewCases) == RIndeterminate
+    |                                                     ^^
+
+M04.dfy(1237,6): Error: assertion might not hold
+     |
+1237 |       assert Classify(b, s, a, required, admitsNewCases) == RIndeterminate;
+     |       ^^^^^^
+
+M04.dfy(1883,4): Error: assertion might not hold
+     |
+1883 |     assert Classify(b2, s, a, required, admitsNewCases) == RIndeterminate;
+     |     ^^^^^^
+
+
+Dafny program verifier finished with 122 verified, 5 errors

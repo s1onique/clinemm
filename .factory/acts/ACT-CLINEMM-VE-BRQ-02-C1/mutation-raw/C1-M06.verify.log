@@ -1,0 +1,272 @@
+C1-M06.dfy(1624,0): Error: a postcondition could not be proved on this return path
+     |
+1624 | {
+     | ^
+
+C1-M06.dfy(1615,23): Related location: this is the postcondition that could not be proved
+     |
+1615 |     (ctx.authorization.present && ctx.authorization.committed &&
+     |                        ^^^^^^^
+
+C1-M06.dfy(1624,0): Error: a postcondition could not be proved on this return path
+     |
+1624 | {
+     | ^
+
+C1-M06.dfy(1615,52): Related location: this is the postcondition that could not be proved
+     |
+1615 |     (ctx.authorization.present && ctx.authorization.committed &&
+     |                                                     ^^^^^^^^^
+
+C1-M06.dfy(1624,0): Error: a postcondition could not be proved on this return path
+     |
+1624 | {
+     | ^
+
+C1-M06.dfy(1616,12): Related location: this is the postcondition that could not be proved
+     |
+1616 |      Derived(ctx) &&
+     |             ^
+
+C1-M06.dfy(1482,19): Related location: this proposition could not be proved
+     |
+1482 |   ctx.claim.result == DerivedResult(ctx)
+     |                    ^^
+
+C1-M06.dfy(1624,0): Error: a postcondition could not be proved on this return path
+     |
+1624 | {
+     | ^
+
+C1-M06.dfy(1617,17): Related location: this is the postcondition that could not be proved
+     |
+1617 |      EpochCurrent(ctx) &&
+     |                  ^
+
+C1-M06.dfy(1508,26): Related location: this proposition could not be proved
+     |
+1508 |   CurrentComparisonMatches(ctx) && EpochAndBaselineCurrent(ctx)
+     |                           ^
+
+C1-M06.dfy(1492,12): Related location: this proposition could not be proved
+     |
+1492 |   ctx.state.Admitted? &&
+     |             ^^^^^^^^^
+
+C1-M06.dfy(1624,0): Error: a postcondition could not be proved on this return path
+     |
+1624 | {
+     | ^
+
+C1-M06.dfy(1617,17): Related location: this is the postcondition that could not be proved
+     |
+1617 |      EpochCurrent(ctx) &&
+     |                  ^
+
+C1-M06.dfy(1508,26): Related location: this proposition could not be proved
+     |
+1508 |   CurrentComparisonMatches(ctx) && EpochAndBaselineCurrent(ctx)
+     |                           ^
+
+C1-M06.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M06.dfy(1634,2): Error: assertion might not hold
+     |
+1634 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(1644,2): Error: assertion might not hold
+     |
+1644 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(1654,2): Error: assertion might not hold
+     |
+1654 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(1771,2): Error: assertion might not hold
+     |
+1771 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(1918,2): Error: assertion might not hold
+     |
+1918 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(1927,2): Error: assertion might not hold
+     |
+1927 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(1949,35): Error: assertion might not hold
+     |
+1949 |     assert CurrentComparisonMatches(ctx);
+     |                                    ^
+
+C1-M06.dfy(1492,12): Related location: this proposition could not be proved
+     |
+1492 |   ctx.state.Admitted? &&
+     |             ^^^^^^^^^
+
+C1-M06.dfy(1949,35): Error: assertion might not hold
+     |
+1949 |     assert CurrentComparisonMatches(ctx);
+     |                                    ^
+
+C1-M06.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M06.dfy(1949,35): Error: assertion might not hold
+     |
+1949 |     assert CurrentComparisonMatches(ctx);
+     |                                    ^
+
+C1-M06.dfy(1494,25): Related location: this proposition could not be proved
+     |
+1494 |   ctx.authorization.auth == ctx.state.comparison.auth
+     |                          ^^
+
+C1-M06.dfy(1950,34): Error: assertion might not hold
+     |
+1950 |     assert EpochAndBaselineCurrent(ctx);
+     |                                   ^
+
+C1-M06.dfy(1502,26): Related location: this proposition could not be proved
+     |
+1502 |   ComparisonAuthWellFormed(ctx.state.baseline, ctx.state.epoch, ctx.authorization.auth)
+     |                           ^
+
+C1-M06.dfy(1327,39): Related location: this proposition could not be proved
+     |
+1327 |   |auth.required| > 0 && RequiredUnique(auth.required) &&
+     |                                        ^
+
+C1-M06.dfy(140,2): Related location: this proposition could not be proved
+    |
+140 |   forall i, j | 0 <= i < j < |required| :: required[i] != required[j]
+    |   ^^^^^^
+
+C1-M06.dfy(1954,18): Error: assertion might not hold
+     |
+1954 |     assert Derived(ctx);
+     |                   ^
+
+C1-M06.dfy(1482,19): Related location: this proposition could not be proved
+     |
+1482 |   ctx.claim.result == DerivedResult(ctx)
+     |                    ^^
+
+C1-M06.dfy(2042,2): Error: assertion might not hold
+     |
+2042 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M06.dfy(2081,33): Error: assertion might not hold
+     |
+2081 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M06.dfy(1492,12): Related location: this proposition could not be proved
+     |
+1492 |   ctx.state.Admitted? &&
+     |             ^^^^^^^^^
+
+C1-M06.dfy(2081,33): Error: assertion might not hold
+     |
+2081 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M06.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M06.dfy(2081,33): Error: assertion might not hold
+     |
+2081 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M06.dfy(1494,25): Related location: this proposition could not be proved
+     |
+1494 |   ctx.authorization.auth == ctx.state.comparison.auth
+     |                          ^^
+
+C1-M06.dfy(2083,16): Error: assertion might not hold
+     |
+2083 |   assert Derived(ctx);
+     |                 ^
+
+C1-M06.dfy(1482,19): Related location: this proposition could not be proved
+     |
+1482 |   ctx.claim.result == DerivedResult(ctx)
+     |                    ^^
+
+C1-M06.dfy(2084,23): Error: assertion might not hold
+     |
+2084 |   assert EligibleResult(ctx.claim.result);
+     |                        ^
+
+C1-M06.dfy(1530,13): Related location: this proposition could not be proved
+     |
+1530 |   r == RPass || r == RBaselinePreserved
+     |              ^^
+
+C1-M06.dfy(2238,33): Error: assertion might not hold
+     |
+2238 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M06.dfy(1492,12): Related location: this proposition could not be proved
+     |
+1492 |   ctx.state.Admitted? &&
+     |             ^^^^^^^^^
+
+C1-M06.dfy(2238,33): Error: assertion might not hold
+     |
+2238 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M06.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M06.dfy(2238,33): Error: assertion might not hold
+     |
+2238 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M06.dfy(1494,25): Related location: this proposition could not be proved
+     |
+1494 |   ctx.authorization.auth == ctx.state.comparison.auth
+     |                          ^^
+
+C1-M06.dfy(2240,16): Error: assertion might not hold
+     |
+2240 |   assert Derived(ctx);
+     |                 ^
+
+C1-M06.dfy(1482,19): Related location: this proposition could not be proved
+     |
+1482 |   ctx.claim.result == DerivedResult(ctx)
+     |                    ^^
+
+C1-M06.dfy(2241,23): Error: assertion might not hold
+     |
+2241 |   assert EligibleResult(ctx.claim.result);
+     |                        ^
+
+C1-M06.dfy(1530,13): Related location: this proposition could not be proved
+     |
+1530 |   r == RPass || r == RBaselinePreserved
+     |              ^^
+
+
+Dafny program verifier finished with 116 verified, 27 errors

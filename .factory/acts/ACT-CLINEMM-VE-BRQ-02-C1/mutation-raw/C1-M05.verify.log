@@ -1,0 +1,12 @@
+C1-M05.dfy(2198,2): Error: assertion might not hold
+     |
+2198 |   assert !TerminalConsistent(s.terminal, s.cases);
+     |   ^^^^^^
+
+C1-M05.dfy(2212,2): Error: assertion might not hold
+     |
+2212 |   assert !TerminalConsistent(s.terminal, s.cases);
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 125 verified, 2 errors

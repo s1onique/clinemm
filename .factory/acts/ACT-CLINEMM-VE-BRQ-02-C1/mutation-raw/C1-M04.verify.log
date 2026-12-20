@@ -1,0 +1,12 @@
+C1-M04.dfy(2068,19): Error: assertion might not hold
+     |
+2068 |   assert InRequired(required, b.cases[i].caseId);
+     |                    ^
+
+C1-M04.dfy(144,2): Related location: this proposition could not be proved
+    |
+144 |   exists i | 0 <= i < |required| :: required[i] == c
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 126 verified, 1 error

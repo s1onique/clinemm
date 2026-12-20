@@ -1,0 +1,107 @@
+M01.dfy(616,32): Error: assertion might not hold
+    |
+616 |     assert SpecBaselinePreserved(b, s, a, required, admitsNewCases);
+    |                                 ^
+
+M01.dfy(358,47): Related location: this proposition could not be proved
+    |
+358 |   SubjectFails(s.cases) && SubjectAllHistorical(b.cases, s.cases)
+    |                                                ^
+
+M01.dfy(302,2): Related location: this proposition could not be proved
+    |
+302 |   forall i | 0 <= i < |s| ::
+    |   ^^^^^^
+
+M01.dfy(618,25): Error: assertion might not hold
+    |
+618 |     assert SpecRegression(b, s, a, required, admitsNewCases);
+    |                          ^
+
+M01.dfy(369,24): Related location: this proposition could not be proved
+    |
+369 |   SubjectHasNovelFailure(b.cases, s.cases) &&
+    |                         ^
+
+M01.dfy(297,2): Related location: this proposition could not be proved
+    |
+297 |   exists i | 0 <= i < |s| ::
+    |   ^^^^^^
+
+M01.dfy(704,4): Error: assertion might not hold
+    |
+704 |     assert !SubjectHasNovelFailure(b.cases, s.cases);
+    |     ^^^^^^
+
+M01.dfy(712,2): Error: a postcondition could not be proved on this return path
+    |
+712 |   {
+    |   ^
+
+M01.dfy(692,52): Related location: this is the postcondition that could not be proved
+    |
+692 |     ==> Classify(b, s, a, required, admitsNewCases) == RBaselinePreserved
+    |                                                     ^^
+
+M01.dfy(748,2): Error: a postcondition could not be proved on this return path
+    |
+748 |   if Classify(b, s, a, required, admitsNewCases) == RRegression {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+M01.dfy(736,52): Related location: this is the postcondition that could not be proved
+    |
+736 |     ==> Classify(b, s, a, required, admitsNewCases) == RRegression
+    |                                                     ^^
+
+M01.dfy(751,33): Error: assertion might not hold
+    |
+751 |     assert SubjectHasNovelFailure(b.cases, s.cases);
+    |                                  ^
+
+M01.dfy(297,2): Related location: this proposition could not be proved
+    |
+297 |   exists i | 0 <= i < |s| ::
+    |   ^^^^^^
+
+M01.dfy(1144,0): Error: a postcondition could not be proved on this return path
+     |
+1144 | {
+     | ^
+
+M01.dfy(1143,4): Related location: this is the postcondition that could not be proved
+     |
+1143 |     == Classify(b, s, a, required, admitsNewCases)
+     |     ^^
+
+M01.dfy(1246,6): Error: assertion might not hold
+     |
+1246 |       assert Classify(b, s, a, required, admitsNewCases) == RRegression;
+     |       ^^^^^^
+
+M01.dfy(1893,4): Error: assertion might not hold
+     |
+1893 |     assert Classify(b2, s, a, required, admitsNewCases) == RRegression;
+     |     ^^^^^^
+
+M01.dfy(1894,4): Error: assertion might not hold
+     |
+1894 |     assert Classify(b, s, a, required, admitsNewCases) == RRegression;
+     |     ^^^^^^
+
+M01.dfy(1896,4): Error: assertion might not hold
+     |
+1896 |     assert Classify(b2, s, a, required, admitsNewCases) == RBaselinePreserved;
+     |     ^^^^^^
+
+M01.dfy(1897,4): Error: assertion might not hold
+     |
+1897 |     assert Classify(b, s, a, required, admitsNewCases) == RBaselinePreserved;
+     |     ^^^^^^
+
+M01.dfy(2137,2): Error: assertion might not hold
+     |
+2137 |   assert Classify(b, s, a, required, true) == RRegression;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 121 verified, 13 errors

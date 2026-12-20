@@ -1,0 +1,12 @@
+C1-M03.dfy(1955,46): Error: a postcondition could not be proved on this return path
+     |
+1955 |   if AdmitCredit(ctx) == CNonRegressionCredit {
+     |                                               ^
+
+C1-M03.dfy(1949,24): Related location: this is the postcondition that could not be proved
+     |
+1949 |      ctx.baseline.obsId == ctx.authorization.auth.baselineObsId &&
+     |                         ^^
+
+
+Dafny program verifier finished with 126 verified, 1 error

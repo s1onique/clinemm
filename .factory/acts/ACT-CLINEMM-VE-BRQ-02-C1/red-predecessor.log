@@ -1,0 +1,31 @@
+# ACT-CLINEMM-VE-BRQ-02-C1 W0 RED reproduction log (literal predecessor model bytes)
+PREDECESSOR_MODEL=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/brq02.baseline-relative-qualification.dfy
+PREDECESSOR_MODEL_SHA256=145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3
+EXPECTED_PREDECESSOR_SHA256=145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3
+COMPILE_EXIT=3 ARTIFACT_SHA256=c4c83586e4d8b46eef860b90160d3d08bab99708480b90f93f7f48295fcfa372 EXECUTE_EXIT=0 ROWS=12
+RED_ROWS_OBSERVED=12
+PREDICTED_RED_EQUALITY=EXACT
+# RAW COMPILE OUTPUT (tail)
+Dafny program verifier finished with 6 verified, 0 errors
+Error: Unable to start node.js (node): An error occurred trying to start process 'node' with working directory '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-22yo9j/brq02c1-red-6o1shQ'. No such file or directory
+# RAW EXECUTED PREDECESSOR MODEL ROWS
+RA1-classify-clean-pair|PASS
+RA1-credit-with-nocomparisonauth|NON_REGRESSION_CREDIT
+RA2-authorize-distinct-candidate|ADMITTED(e0,noauth)
+RA2-authorize-baseline-identity|ADMITTED(e0,bound)
+RA3-classify-clean-pair|PASS
+RA3-credit-stored-binding-disagrees|NON_REGRESSION_CREDIT
+RB1-reduced-required-expanded-omitted-B|PASS
+RB1b-closed-inventory-reduced-required|INDETERMINATE
+RB2-expansion-true|REGRESSION
+RB2-expansion-false|INDETERMINATE
+RC1a-fail-with-success-exit|BASELINE_PRESERVED
+RC1b-clean-with-fail-exit|PASS
+# RECEIPT
+BRQ02C1_RED_REPRODUCTION=PASS
+PREDECESSOR_MODEL_SHA256=145f49038348c795fcc51d2989f7bbab9f529ece4430f6e02da1aa9a82b2ced3
+PREDECESSOR_BYTES_CONSERVED=TRUE
+RED_ROWS=12
+PREDICTED_RED_EQUALITY=EXACT
+ARTIFACT_SHA256=c4c83586e4d8b46eef860b90160d3d08bab99708480b90f93f7f48295fcfa372
+CLASSIFICATION=EXECUTED_PREDECESSOR_MODEL

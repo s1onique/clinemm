@@ -1,0 +1,22 @@
+M06.dfy(1631,0): Error: a postcondition could not be proved on this return path
+     |
+1631 | {
+     | ^
+
+M06.dfy(1622,23): Related location: this is the postcondition that could not be proved
+     |
+1622 |     (ctx.authorization.present && ctx.authorization.committed &&
+     |                        ^^^^^^^
+
+M06.dfy(1631,0): Error: a postcondition could not be proved on this return path
+     |
+1631 | {
+     | ^
+
+M06.dfy(1622,52): Related location: this is the postcondition that could not be proved
+     |
+1622 |     (ctx.authorization.present && ctx.authorization.committed &&
+     |                                                     ^^^^^^^^^
+
+
+Dafny program verifier finished with 126 verified, 2 errors

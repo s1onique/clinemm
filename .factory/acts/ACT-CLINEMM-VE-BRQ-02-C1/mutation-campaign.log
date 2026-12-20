@@ -1,0 +1,1638 @@
+# ACT-CLINEMM-VE-BRQ-02 mutation campaign log
+SUBJECT_MODEL_SHA256=7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8
+EXPECTED_MODEL_SHA256=7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8
+DAFNY=dafny CWD=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+ARMS=19 IDS=19
+POSITIVE_CONTROL_BEFORE=CLEAN verified=127 errors=0
+EXPECTED_SEMANTIC_REJECTION M01 id=M01 exit=4 expected=BRQ_P04_NovelFailureRegression matched=BRQ_P04_NovelFailureRegression reason=semantic failure at expected 'BRQ_P04_NovelFailureRegression' failed=[BRQ_P01_ClassificationCorrespondence,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P04_NovelFailureRegression,BRQ_P08_PermutationInvariance,BRQ_P08_NewFailureNotPreserved,PermutationInvarianceBaseline,C1_P03_NewFailingAdditiveCaseRegression] mutant_sha256=1d4612c57b28f20f909c7aa107214082b39e8cb66f26d64a7de5f50e7549dc43
+EXPECTED_SEMANTIC_REJECTION M02 id=M02 exit=4 expected=BRQ_P02_PassCharacterisation matched=BRQ_P02_PassCharacterisation reason=semantic failure at expected 'BRQ_P02_PassCharacterisation' failed=[BRQ_P02_PassCharacterisation,C1_P03_BaselineInventoryAuthoritative] mutant_sha256=a53727eec32e5a77e03695b4aa8a0680bb067849f06fd850f90dcc81aa0dbdd6
+EXPECTED_SEMANTIC_REJECTION M03 id=M03 exit=4 expected=BRQ_P08_DuplicateRejectedSubject matched=BRQ_P08_DuplicateRejectedSubject reason=semantic failure at expected 'BRQ_P08_DuplicateRejectedSubject' failed=[BRQ_P01_ClassificationPartition,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P08_DuplicateRejectedSubject,BRQ_P08_DuplicateRejectedBaseline,C1_P04_IncompleteOrDuplicateIndeterminate] mutant_sha256=894b86df38e6bc0fb462e9652f99791ebe7e1ef960e11d45689280284206e91c
+EXPECTED_SEMANTIC_REJECTION M04 id=M04 exit=4 expected=BRQ_P03_BaselinePreservedCharacterisation matched=BRQ_P03_BaselinePreservedCharacterisation reason=semantic failure at expected 'BRQ_P03_BaselinePreservedCharacterisation' failed=[BRQ_P01_ClassificationCorrespondence,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P04_NovelFailureRegression,BRQ_P08_NewFailureNotPreserved,PermutationInvarianceBaseline] mutant_sha256=d13256b68ecf027b9bdaad91bffccc74e8e3fdcdc6a88fcc3047f960584ad7f5
+EXPECTED_SEMANTIC_REJECTION M05 id=M05 exit=4 expected=BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit matched=BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit reason=semantic failure at expected 'BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit' failed=[BRQ_P05_AbsoluteCreditConservation,BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit,C1_P06_AbsoluteNonInterference,C1_P06_NoRelativeEvidenceGrantsAbsolute] mutant_sha256=8ebd290a06461fa3e3213ebf54b1652667d1c81136aaf5a788c2f7497cd6cdf3
+EXPECTED_SEMANTIC_REJECTION M06 id=M06 exit=4 expected=BRQ_P06_RelativeCreditNecessaryPremises matched=BRQ_P06_RelativeCreditNecessaryPremises reason=semantic failure at expected 'BRQ_P06_RelativeCreditNecessaryPremises' failed=[BRQ_P06_RelativeCreditNecessaryPremises] mutant_sha256=567dc952dc17ec94ff7edb66feb126dfaffd741a288abf1609658d55ae4c1500
+EXPECTED_SEMANTIC_REJECTION M07 id=M07 exit=4 expected=BRQ_P07_StaleEpochPrecludesRelativeCredit matched=BRQ_P07_StaleEpochPrecludesRelativeCredit reason=semantic failure at expected 'BRQ_P07_StaleEpochPrecludesRelativeCredit' failed=[BRQ_P06_RelativeCreditNecessaryPremises,BRQ_P07_StaleEpochPrecludesRelativeCredit,C1_P01_NoCurrentComparisonNoCredit,C1_P01_BadEpochOrBaselineNoCredit,C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec] mutant_sha256=f2b018900098ef912980b933eca67dd030e40c10afa50c1f6cc38657a4939a91
+EXPECTED_SEMANTIC_REJECTION M08 id=M08 exit=4 expected=BRQ_P07_CandidateVerdictCannotChangeState matched=BRQ_P07_CandidateVerdictCannotChangeState reason=semantic failure at expected 'BRQ_P07_CandidateVerdictCannotChangeState' failed=[BRQ_P07_CandidateVerdictCannotChangeState,BRQ_P07_EpochProgress,C1_P02_CandidateVerdictCannotAuthorizeOrAdvance] mutant_sha256=8dee3b2a9f98bf8576a8392b2de3e58c917f934bcd00fa8c2f65ae4df89a6047
+EXPECTED_SEMANTIC_REJECTION M09 id=M09 exit=4 expected=BRQ_P01_ClassificationCorrespondence matched=BRQ_P01_ClassificationCorrespondence reason=semantic failure at expected 'BRQ_P01_ClassificationCorrespondence' failed=[BRQ_P01_ClassificationCorrespondence,BRQ_P02_PassCharacterisation,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P04_NovelFailureRegression,BRQ_P08_NewFailureNotPreserved,PermutationInvarianceBaseline,C1_P03_AdditivePassingExtensionAdmitted,C1_P03_NewFailingAdditiveCaseRegression] mutant_sha256=635a774a9709d269f3a9cfdd84172f730b2a5c7a35c76028cf6b4b7a2d767dc4
+EXPECTED_SEMANTIC_REJECTION C1-M01 id=C1-M01 exit=4 expected=C1_P01_NoCurrentComparisonNoCredit matched=C1_P01_NoCurrentComparisonNoCredit reason=semantic failure at expected 'C1_P01_NoCurrentComparisonNoCredit' failed=[C1_P01_NoCurrentComparisonNoCredit,C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec] mutant_sha256=0403ab066f4a1ec49bde47bf4ebde0974b9d39684dac52773ef5ce1eadc3184a
+EXPECTED_SEMANTIC_REJECTION C1-M02 id=C1-M02 exit=4 expected=C1_P02_EstablishThenAuthorizeDistinctCandidate matched=C1_P02_EstablishThenAuthorizeDistinctCandidate reason=semantic failure at expected 'C1_P02_EstablishThenAuthorizeDistinctCandidate' failed=[C1_P02_EstablishThenAuthorizeDistinctCandidate] mutant_sha256=23968e8be42a9000be69e103ec2f2066e88ae4a10885e833569b6cf4ce36d2f3
+EXPECTED_SEMANTIC_REJECTION C1-M03 id=C1-M03 exit=4 expected=C1_P01_CreditableReferencesStoredAuthority matched=C1_P01_CreditableReferencesStoredAuthority reason=semantic failure at expected 'C1_P01_CreditableReferencesStoredAuthority' failed=[C1_P01_CreditableReferencesStoredAuthority] mutant_sha256=2fd213fdb8ef71366bf8d11feed4984dbce90edc2a6c53ea98a23afd62676a5e
+EXPECTED_SEMANTIC_REJECTION C1-M03B id=C1-M03B exit=4 expected=C1_P02_SupersededAuthorizationRefused matched=C1_P02_SupersededAuthorizationRefused reason=semantic failure at expected 'C1_P02_SupersededAuthorizationRefused' failed=[C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec,C1_P06_AuthorizedFactsGiveCredit] mutant_sha256=ac8f5da35e0792917242337e587a8bda8b0781cd83976f1bb994ead8644effd9
+EXPECTED_SEMANTIC_REJECTION C1-M04 id=C1-M04 exit=4 expected=C1_P03_BaselineInventoryAuthoritative matched=C1_P03_BaselineInventoryAuthoritative reason=semantic failure at expected 'C1_P03_BaselineInventoryAuthoritative' failed=[C1_P03_BaselineInventoryAuthoritative] mutant_sha256=6f226d4a3d639409e78212fb8b3cb504beb08ad409e2d0e85b56a95a5fad0494
+EXPECTED_SEMANTIC_REJECTION C1-M04B id=C1-M04B exit=4 expected=C1_P01_CreditableReferencesStoredAuthority matched=C1_P01_CreditableReferencesStoredAuthority reason=semantic failure at expected 'C1_P01_CreditableReferencesStoredAuthority' failed=[C1_P01_CreditableReferencesStoredAuthority,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec] mutant_sha256=116440cd69df5299bc3d974fc393405448758518860107a8405f9d40d06353f3
+EXPECTED_SEMANTIC_REJECTION C1-M05 id=C1-M05 exit=4 expected=C1_P04_ExitResultMismatchIndeterminate matched=C1_P04_ExitResultMismatchIndeterminate reason=semantic failure at expected 'C1_P04_ExitResultMismatchIndeterminate' failed=[C1_P04_ExitResultMismatchIndeterminate,C1_P04_CleanExitMismatchIndeterminate] mutant_sha256=2dd782a5d8d29551a87527283d6a0484d20edf5e94e4043e3486547ff66c60c3
+EXPECTED_SEMANTIC_REJECTION C1-M06 id=C1-M06 exit=4 expected=C1_P01_NoCurrentComparisonNoCredit matched=C1_P01_NoCurrentComparisonNoCredit reason=semantic failure at expected 'C1_P01_NoCurrentComparisonNoCredit' failed=[BRQ_P06_RelativeCreditNecessaryPremises,BRQ_P06_UnboundClaimRefused,BRQ_P06_RegressionNoCredit,BRQ_P06_IndeterminateNoCredit,BRQ_P07_StaleEpochPrecludesRelativeCredit,C1_P01_NoCurrentComparisonNoCredit,C1_P01_BadEpochOrBaselineNoCredit,C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec] mutant_sha256=bf32dbe9634b460e58817ee9f5d5d902a203b54174343ff04f72e596c3581c0a
+EXPECTED_SEMANTIC_REJECTION C1-M06B id=C1-M06B exit=4 expected=C1_P06_AuthorizedFactsGiveCredit matched=C1_P06_AuthorizedFactsGiveCredit reason=semantic failure at expected 'C1_P06_AuthorizedFactsGiveCredit' failed=[C1_P06_AuthorizedFactsGiveCredit] mutant_sha256=c1a0128adfe20efde3b110af4adf2c04b85814863a83b46188ec18fd3050faaf
+EXPECTED_SEMANTIC_REJECTION C1-M06C id=C1-M06C exit=4 expected=BRQ_P05_AbsoluteCreditConservation matched=BRQ_P05_AbsoluteCreditConservation reason=semantic failure at expected 'BRQ_P05_AbsoluteCreditConservation' failed=[BRQ_P05_AbsoluteCreditConservation,BRQ_P05_ValidAbsoluteReceiptSufficient,C1_P06_AbsoluteNonInterference,C1_P06_NoRelativeEvidenceGrantsAbsolute] mutant_sha256=4ce804710fe3a1efc569e4bcafbd22afcf05fcdb6ed287aee1fe2b034c127ba4
+POSITIVE_CONTROL_AFTER=CLEAN verified=127 errors=0
+--- BRQ02_MUTATION_CAMPAIGN --- PASS ids=19/19 arms=19/19 failures=0
+# CAMPAIGN RESULT JSON
+{
+  "subjectSha256": "7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8",
+  "idsPassed": 19,
+  "armsPassed": 19,
+  "positiveBefore": {
+    "ok": true,
+    "detail": "verified=127 errors=0"
+  },
+  "positiveAfter": {
+    "ok": true,
+    "detail": "verified=127 errors=0"
+  },
+  "results": [
+    {
+      "id": "M01",
+      "arm": "M01",
+      "property": "P03/P04 — failure totals only; a same-count or reduced-count replacement is NOT a regression",
+      "expected": "BRQ_P04_NovelFailureRegression",
+      "matchedExpected": "BRQ_P04_NovelFailureRegression",
+      "mutantSha256": "1d4612c57b28f20f909c7aa107214082b39e8cb66f26d64a7de5f50e7549dc43",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P04_NovelFailureRegression'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P01_ClassificationCorrespondence",
+        "BRQ_P03_BaselinePreservedCharacterisation",
+        "BRQ_P04_NovelFailureRegression",
+        "BRQ_P08_PermutationInvariance",
+        "BRQ_P08_NewFailureNotPreserved",
+        "PermutationInvarianceBaseline",
+        "C1_P03_NewFailingAdditiveCaseRegression"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P04_NovelFailureRegression'",
+        "failedDeclarations": [
+          "BRQ_P01_ClassificationCorrespondence",
+          "BRQ_P03_BaselinePreservedCharacterisation",
+          "BRQ_P04_NovelFailureRegression",
+          "BRQ_P08_PermutationInvariance",
+          "BRQ_P08_NewFailureNotPreserved",
+          "PermutationInvarianceBaseline",
+          "C1_P03_NewFailingAdditiveCaseRegression"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 358,
+            "column": 47,
+            "declaration": "SpecBaselinePreserved",
+            "message": "this proposition could not be proved",
+            "raw": "M01.dfy(358,47): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 302,
+            "column": 2,
+            "declaration": "SubjectAllHistorical",
+            "message": "this proposition could not be proved",
+            "raw": "M01.dfy(302,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 369,
+            "column": 24,
+            "declaration": "SpecRegression",
+            "message": "this proposition could not be proved",
+            "raw": "M01.dfy(369,24): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 297,
+            "column": 2,
+            "declaration": "SubjectHasNovelFailure",
+            "message": "this proposition could not be proved",
+            "raw": "M01.dfy(297,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 692,
+            "column": 52,
+            "declaration": "BRQ_P03_BaselinePreservedCharacterisation",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M01.dfy(692,52): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 736,
+            "column": 52,
+            "declaration": "BRQ_P04_NovelFailureRegression",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M01.dfy(736,52): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 297,
+            "column": 2,
+            "declaration": "SubjectHasNovelFailure",
+            "message": "this proposition could not be proved",
+            "raw": "M01.dfy(297,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M01.dfy",
+            "line": 1143,
+            "column": 4,
+            "declaration": "BRQ_P08_PermutationInvariance",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M01.dfy(1143,4): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 121,
+          "errors": 13,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M02",
+      "arm": "M02",
+      "property": "P01/P02/P03 — coverage ignored: empty scope, unexecuted/skipped required cases and out-of-scope cases pass",
+      "expected": "BRQ_P02_PassCharacterisation",
+      "matchedExpected": "BRQ_P02_PassCharacterisation",
+      "mutantSha256": "a53727eec32e5a77e03695b4aa8a0680bb067849f06fd850f90dcc81aa0dbdd6",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P02_PassCharacterisation'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P02_PassCharacterisation",
+        "C1_P03_BaselineInventoryAuthoritative"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P02_PassCharacterisation'",
+        "failedDeclarations": [
+          "BRQ_P02_PassCharacterisation",
+          "C1_P03_BaselineInventoryAuthoritative"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M02.dfy",
+            "line": 136,
+            "column": 2,
+            "declaration": "AllExecuted",
+            "message": "this proposition could not be proved",
+            "raw": "M02.dfy(136,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M02.dfy",
+            "line": 144,
+            "column": 2,
+            "declaration": "InRequired",
+            "message": "this proposition could not be proved",
+            "raw": "M02.dfy(144,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M02.dfy",
+            "line": 132,
+            "column": 2,
+            "declaration": "ExecutedId",
+            "message": "this proposition could not be proved",
+            "raw": "M02.dfy(132,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M02.dfy",
+            "line": 132,
+            "column": 2,
+            "declaration": "ExecutedId",
+            "message": "this proposition could not be proved",
+            "raw": "M02.dfy(132,2): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 125,
+          "errors": 5,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M03",
+      "arm": "M03",
+      "property": "P08 — duplicate case keys normalised to valid instead of rejected",
+      "expected": "BRQ_P08_DuplicateRejectedSubject",
+      "matchedExpected": "BRQ_P08_DuplicateRejectedSubject",
+      "mutantSha256": "894b86df38e6bc0fb462e9652f99791ebe7e1ef960e11d45689280284206e91c",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P08_DuplicateRejectedSubject'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P01_ClassificationPartition",
+        "BRQ_P03_BaselinePreservedCharacterisation",
+        "BRQ_P08_DuplicateRejectedSubject",
+        "BRQ_P08_DuplicateRejectedBaseline",
+        "C1_P04_IncompleteOrDuplicateIndeterminate"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P08_DuplicateRejectedSubject'",
+        "failedDeclarations": [
+          "BRQ_P01_ClassificationPartition",
+          "BRQ_P03_BaselinePreservedCharacterisation",
+          "BRQ_P08_DuplicateRejectedSubject",
+          "BRQ_P08_DuplicateRejectedBaseline",
+          "C1_P04_IncompleteOrDuplicateIndeterminate"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M03.dfy",
+            "line": 120,
+            "column": 2,
+            "declaration": "UniqueIds",
+            "message": "this proposition could not be proved",
+            "raw": "M03.dfy(120,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M03.dfy",
+            "line": 120,
+            "column": 2,
+            "declaration": "UniqueIds",
+            "message": "this proposition could not be proved",
+            "raw": "M03.dfy(120,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M03.dfy",
+            "line": 120,
+            "column": 2,
+            "declaration": "UniqueIds",
+            "message": "this proposition could not be proved",
+            "raw": "M03.dfy(120,2): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 122,
+          "errors": 6,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M04",
+      "arm": "M04",
+      "property": "P03/P04 — unknown necessary equivalence turned into a historical match (RBaselinePreserved)",
+      "expected": "BRQ_P03_BaselinePreservedCharacterisation",
+      "matchedExpected": "BRQ_P03_BaselinePreservedCharacterisation",
+      "mutantSha256": "d13256b68ecf027b9bdaad91bffccc74e8e3fdcdc6a88fcc3047f960584ad7f5",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P03_BaselinePreservedCharacterisation'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P01_ClassificationCorrespondence",
+        "BRQ_P03_BaselinePreservedCharacterisation",
+        "BRQ_P04_NovelFailureRegression",
+        "BRQ_P08_NewFailureNotPreserved",
+        "PermutationInvarianceBaseline"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P03_BaselinePreservedCharacterisation'",
+        "failedDeclarations": [
+          "BRQ_P01_ClassificationCorrespondence",
+          "BRQ_P03_BaselinePreservedCharacterisation",
+          "BRQ_P04_NovelFailureRegression",
+          "BRQ_P08_NewFailureNotPreserved",
+          "PermutationInvarianceBaseline"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M04.dfy",
+            "line": 351,
+            "column": 47,
+            "declaration": "SpecBaselinePreserved",
+            "message": "this proposition could not be proved",
+            "raw": "M04.dfy(351,47): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M04.dfy",
+            "line": 302,
+            "column": 2,
+            "declaration": "SubjectAllHistorical",
+            "message": "this proposition could not be proved",
+            "raw": "M04.dfy(302,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M04.dfy",
+            "line": 733,
+            "column": 52,
+            "declaration": "BRQ_P04_NovelFailureRegression",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M04.dfy(733,52): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 122,
+          "errors": 5,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M05",
+      "arm": "M05",
+      "property": "P05 — BRQ PASS / BASELINE_PRESERVED accepted as absolute credit (absolute non-interference broken)",
+      "expected": "BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit",
+      "matchedExpected": "BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit",
+      "mutantSha256": "8ebd290a06461fa3e3213ebf54b1652667d1c81136aaf5a788c2f7497cd6cdf3",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P05_AbsoluteCreditConservation",
+        "BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit",
+        "C1_P06_AbsoluteNonInterference",
+        "C1_P06_NoRelativeEvidenceGrantsAbsolute"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit'",
+        "failedDeclarations": [
+          "BRQ_P05_AbsoluteCreditConservation",
+          "BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit",
+          "C1_P06_AbsoluteNonInterference",
+          "C1_P06_NoRelativeEvidenceGrantsAbsolute"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M05.dfy",
+            "line": 1589,
+            "column": 28,
+            "declaration": "BRQ_P05_AbsoluteCreditConservation",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M05.dfy(1589,28): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M05.dfy",
+            "line": 1608,
+            "column": 27,
+            "declaration": "BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M05.dfy(1608,27): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M05.dfy",
+            "line": 2290,
+            "column": 28,
+            "declaration": "C1_P06_AbsoluteNonInterference",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M05.dfy(2290,28): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M05.dfy",
+            "line": 2298,
+            "column": 44,
+            "declaration": "C1_P06_NoRelativeEvidenceGrantsAbsolute",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M05.dfy(2298,44): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 123,
+          "errors": 4,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M06",
+      "arm": "M06",
+      "property": "P06 — explicit relative authorization premise dropped from the credit guard",
+      "expected": "BRQ_P06_RelativeCreditNecessaryPremises",
+      "matchedExpected": "BRQ_P06_RelativeCreditNecessaryPremises",
+      "mutantSha256": "567dc952dc17ec94ff7edb66feb126dfaffd741a288abf1609658d55ae4c1500",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P06_RelativeCreditNecessaryPremises'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P06_RelativeCreditNecessaryPremises"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P06_RelativeCreditNecessaryPremises'",
+        "failedDeclarations": [
+          "BRQ_P06_RelativeCreditNecessaryPremises"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M06.dfy",
+            "line": 1622,
+            "column": 23,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M06.dfy(1622,23): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M06.dfy",
+            "line": 1622,
+            "column": 52,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M06.dfy(1622,52): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 126,
+          "errors": 2,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M07",
+      "arm": "M07",
+      "property": "P06/P07 — current-epoch premise dropped from the credit guard (stale epoch would be creditable)",
+      "expected": "BRQ_P07_StaleEpochPrecludesRelativeCredit",
+      "matchedExpected": "BRQ_P07_StaleEpochPrecludesRelativeCredit",
+      "mutantSha256": "f2b018900098ef912980b933eca67dd030e40c10afa50c1f6cc38657a4939a91",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P07_StaleEpochPrecludesRelativeCredit'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P06_RelativeCreditNecessaryPremises",
+        "BRQ_P07_StaleEpochPrecludesRelativeCredit",
+        "C1_P01_NoCurrentComparisonNoCredit",
+        "C1_P01_BadEpochOrBaselineNoCredit",
+        "C1_P01_CreditableReferencesStoredAuthority",
+        "C1_P02_SupersededAuthorizationRefused",
+        "C1_P03_CreditRequiresAuthorizedInventory",
+        "C1_P06_CreditImpliesIndependentSpec"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P07_StaleEpochPrecludesRelativeCredit'",
+        "failedDeclarations": [
+          "BRQ_P06_RelativeCreditNecessaryPremises",
+          "BRQ_P07_StaleEpochPrecludesRelativeCredit",
+          "C1_P01_NoCurrentComparisonNoCredit",
+          "C1_P01_BadEpochOrBaselineNoCredit",
+          "C1_P01_CreditableReferencesStoredAuthority",
+          "C1_P02_SupersededAuthorizationRefused",
+          "C1_P03_CreditRequiresAuthorizedInventory",
+          "C1_P06_CreditImpliesIndependentSpec"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1624,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M07.dfy(1624,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1508,
+            "column": 26,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1508,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1624,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M07.dfy(1624,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1508,
+            "column": 26,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1508,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1624,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M07.dfy(1624,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1508,
+            "column": 26,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1508,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1624,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M07.dfy(1624,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1508,
+            "column": 58,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1508,58): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1501,
+            "column": 18,
+            "declaration": "EpochAndBaselineCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1501,18): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1624,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M07.dfy(1624,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1508,
+            "column": 58,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1508,58): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1502,
+            "column": 26,
+            "declaration": "EpochAndBaselineCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1502,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1321,
+            "column": 20,
+            "declaration": "ComparisonAuthWellFormed",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1321,20): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1501,
+            "column": 18,
+            "declaration": "EpochAndBaselineCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1501,18): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1502,
+            "column": 26,
+            "declaration": "EpochAndBaselineCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1502,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1324,
+            "column": 29,
+            "declaration": "ComparisonAuthWellFormed",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1324,29): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M07.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "M07.dfy(1494,25): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 119,
+          "errors": 20,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M08",
+      "arm": "M08",
+      "property": "P07 — candidate PASS advances/establishes the baseline epoch (authorized-only lifecycle broken)",
+      "expected": "BRQ_P07_CandidateVerdictCannotChangeState",
+      "matchedExpected": "BRQ_P07_CandidateVerdictCannotChangeState",
+      "mutantSha256": "8dee3b2a9f98bf8576a8392b2de3e58c917f934bcd00fa8c2f65ae4df89a6047",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P07_CandidateVerdictCannotChangeState'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P07_CandidateVerdictCannotChangeState",
+        "BRQ_P07_EpochProgress",
+        "C1_P02_CandidateVerdictCannotAuthorizeOrAdvance"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P07_CandidateVerdictCannotChangeState'",
+        "failedDeclarations": [
+          "BRQ_P07_CandidateVerdictCannotChangeState",
+          "BRQ_P07_EpochProgress",
+          "C1_P02_CandidateVerdictCannotAuthorizeOrAdvance"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M08.dfy",
+            "line": 1738,
+            "column": 7,
+            "declaration": "BRQ_P07_EpochProgress",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M08.dfy(1738,7): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M08.dfy",
+            "line": 2004,
+            "column": 51,
+            "declaration": "C1_P02_CandidateVerdictCannotAuthorizeOrAdvance",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M08.dfy(2004,51): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 124,
+          "errors": 3,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "M09",
+      "arm": "M09",
+      "property": "P01/P02/P03/P04 — non-vacuity: every pair classified INDETERMINATE (positive and converse obligations unreachable)",
+      "expected": "BRQ_P01_ClassificationCorrespondence",
+      "matchedExpected": "BRQ_P01_ClassificationCorrespondence",
+      "mutantSha256": "635a774a9709d269f3a9cfdd84172f730b2a5c7a35c76028cf6b4b7a2d767dc4",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P01_ClassificationCorrespondence'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P01_ClassificationCorrespondence",
+        "BRQ_P02_PassCharacterisation",
+        "BRQ_P03_BaselinePreservedCharacterisation",
+        "BRQ_P04_NovelFailureRegression",
+        "BRQ_P08_NewFailureNotPreserved",
+        "PermutationInvarianceBaseline",
+        "C1_P03_AdditivePassingExtensionAdmitted",
+        "C1_P03_NewFailingAdditiveCaseRegression"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P01_ClassificationCorrespondence'",
+        "failedDeclarations": [
+          "BRQ_P01_ClassificationCorrespondence",
+          "BRQ_P02_PassCharacterisation",
+          "BRQ_P03_BaselinePreservedCharacterisation",
+          "BRQ_P04_NovelFailureRegression",
+          "BRQ_P08_NewFailureNotPreserved",
+          "PermutationInvarianceBaseline",
+          "C1_P03_AdditivePassingExtensionAdmitted",
+          "C1_P03_NewFailingAdditiveCaseRegression"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "M09.dfy",
+            "line": 369,
+            "column": 49,
+            "declaration": "SpecIndeterminate",
+            "message": "this proposition could not be proved",
+            "raw": "M09.dfy(369,49): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M09.dfy",
+            "line": 634,
+            "column": 52,
+            "declaration": "BRQ_P02_PassCharacterisation",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M09.dfy(634,52): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M09.dfy",
+            "line": 681,
+            "column": 52,
+            "declaration": "BRQ_P03_BaselinePreservedCharacterisation",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M09.dfy(681,52): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "M09.dfy",
+            "line": 725,
+            "column": 52,
+            "declaration": "BRQ_P04_NovelFailureRegression",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "M09.dfy(725,52): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 119,
+          "errors": 10,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M01",
+      "arm": "C1-M01",
+      "property": "C1-P01 — current comparison binding guard dropped: a stale/absent stored comparison would be creditable",
+      "expected": "C1_P01_NoCurrentComparisonNoCredit",
+      "matchedExpected": "C1_P01_NoCurrentComparisonNoCredit",
+      "mutantSha256": "0403ab066f4a1ec49bde47bf4ebde0974b9d39684dac52773ef5ce1eadc3184a",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P01_NoCurrentComparisonNoCredit'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P01_NoCurrentComparisonNoCredit",
+        "C1_P01_CreditableReferencesStoredAuthority",
+        "C1_P02_SupersededAuthorizationRefused",
+        "C1_P03_CreditRequiresAuthorizedInventory",
+        "C1_P06_CreditImpliesIndependentSpec"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P01_NoCurrentComparisonNoCredit'",
+        "failedDeclarations": [
+          "C1_P01_NoCurrentComparisonNoCredit",
+          "C1_P01_CreditableReferencesStoredAuthority",
+          "C1_P02_SupersededAuthorizationRefused",
+          "C1_P03_CreditRequiresAuthorizedInventory",
+          "C1_P06_CreditImpliesIndependentSpec"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M01.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M01.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M01.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M01.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M01.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M01.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M01.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M01.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M01.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M01.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M01.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M01.dfy(1494,25): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 122,
+          "errors": 8,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M02",
+      "arm": "C1-M02",
+      "property": "C1-P02 — wrong candidate-vs-baseline comparison restored (authorize requires candidate == baseline)",
+      "expected": "C1_P02_EstablishThenAuthorizeDistinctCandidate",
+      "matchedExpected": "C1_P02_EstablishThenAuthorizeDistinctCandidate",
+      "mutantSha256": "23968e8be42a9000be69e103ec2f2066e88ae4a10885e833569b6cf4ce36d2f3",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P02_EstablishThenAuthorizeDistinctCandidate'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P02_EstablishThenAuthorizeDistinctCandidate"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P02_EstablishThenAuthorizeDistinctCandidate'",
+        "failedDeclarations": [
+          "C1_P02_EstablishThenAuthorizeDistinctCandidate"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M02.dfy",
+            "line": 1976,
+            "column": 4,
+            "declaration": "C1_P02_EstablishThenAuthorizeDistinctCandidate",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M02.dfy(1976,4): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 126,
+          "errors": 1,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M03",
+      "arm": "C1-M03",
+      "property": "C1-P01 — immutable baseline observation identity ignored (same source substitutes for the established observation)",
+      "expected": "C1_P01_CreditableReferencesStoredAuthority",
+      "matchedExpected": "C1_P01_CreditableReferencesStoredAuthority",
+      "mutantSha256": "2fd213fdb8ef71366bf8d11feed4984dbce90edc2a6c53ea98a23afd62676a5e",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P01_CreditableReferencesStoredAuthority'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P01_CreditableReferencesStoredAuthority"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P01_CreditableReferencesStoredAuthority'",
+        "failedDeclarations": [
+          "C1_P01_CreditableReferencesStoredAuthority"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M03.dfy",
+            "line": 1949,
+            "column": 24,
+            "declaration": "C1_P01_CreditableReferencesStoredAuthority",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M03.dfy(1949,24): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 126,
+          "errors": 1,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M03B",
+      "arm": "C1-M03B",
+      "property": "C1-P02 — current comparison revision ignored (stored comparison identity compared by scope only)",
+      "expected": "C1_P02_SupersededAuthorizationRefused",
+      "matchedExpected": "C1_P02_SupersededAuthorizationRefused",
+      "mutantSha256": "ac8f5da35e0792917242337e587a8bda8b0781cd83976f1bb994ead8644effd9",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P02_SupersededAuthorizationRefused'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P01_CreditableReferencesStoredAuthority",
+        "C1_P02_SupersededAuthorizationRefused",
+        "C1_P03_CreditRequiresAuthorizedInventory",
+        "C1_P06_CreditImpliesIndependentSpec",
+        "C1_P06_AuthorizedFactsGiveCredit"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P02_SupersededAuthorizationRefused'",
+        "failedDeclarations": [
+          "C1_P01_CreditableReferencesStoredAuthority",
+          "C1_P02_SupersededAuthorizationRefused",
+          "C1_P03_CreditRequiresAuthorizedInventory",
+          "C1_P06_CreditImpliesIndependentSpec",
+          "C1_P06_AuthorizedFactsGiveCredit"
+        ],
+        "related": [],
+        "summary": {
+          "verified": 122,
+          "errors": 5,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M04",
+      "arm": "C1-M04",
+      "property": "C1-P03 — independent required-case selection allowed (baseline-authoritative inventory conjunct dropped)",
+      "expected": "C1_P03_BaselineInventoryAuthoritative",
+      "matchedExpected": "C1_P03_BaselineInventoryAuthoritative",
+      "mutantSha256": "6f226d4a3d639409e78212fb8b3cb504beb08ad409e2d0e85b56a95a5fad0494",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P03_BaselineInventoryAuthoritative'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P03_BaselineInventoryAuthoritative"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P03_BaselineInventoryAuthoritative'",
+        "failedDeclarations": [
+          "C1_P03_BaselineInventoryAuthoritative"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M04.dfy",
+            "line": 144,
+            "column": 2,
+            "declaration": "InRequired",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M04.dfy(144,2): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 126,
+          "errors": 1,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M04B",
+      "arm": "C1-M04B",
+      "property": "C1-P03 — authorized expansion policy ignored (derived result always uses admitsNewCases=true)",
+      "expected": "C1_P01_CreditableReferencesStoredAuthority",
+      "matchedExpected": "C1_P01_CreditableReferencesStoredAuthority",
+      "mutantSha256": "116440cd69df5299bc3d974fc393405448758518860107a8405f9d40d06353f3",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P01_CreditableReferencesStoredAuthority'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P01_CreditableReferencesStoredAuthority",
+        "C1_P03_CreditRequiresAuthorizedInventory",
+        "C1_P06_CreditImpliesIndependentSpec"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P01_CreditableReferencesStoredAuthority'",
+        "failedDeclarations": [
+          "C1_P01_CreditableReferencesStoredAuthority",
+          "C1_P03_CreditRequiresAuthorizedInventory",
+          "C1_P06_CreditImpliesIndependentSpec"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M04B.dfy",
+            "line": 1950,
+            "column": 22,
+            "declaration": "C1_P01_CreditableReferencesStoredAuthority",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M04B.dfy(1950,22): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 124,
+          "errors": 3,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M05",
+      "arm": "C1-M05",
+      "property": "C1-P04 — terminal/result consistency removed (any TermExit accepted, contradiction admitted)",
+      "expected": "C1_P04_ExitResultMismatchIndeterminate",
+      "matchedExpected": "C1_P04_ExitResultMismatchIndeterminate",
+      "mutantSha256": "2dd782a5d8d29551a87527283d6a0484d20edf5e94e4043e3486547ff66c60c3",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P04_ExitResultMismatchIndeterminate'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P04_ExitResultMismatchIndeterminate",
+        "C1_P04_CleanExitMismatchIndeterminate"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P04_ExitResultMismatchIndeterminate'",
+        "failedDeclarations": [
+          "C1_P04_ExitResultMismatchIndeterminate",
+          "C1_P04_CleanExitMismatchIndeterminate"
+        ],
+        "related": [],
+        "summary": {
+          "verified": 125,
+          "errors": 2,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M06",
+      "arm": "C1-M06",
+      "property": "C1-P06 — authorize everything: the entire relative credit guard bypassed",
+      "expected": "C1_P01_NoCurrentComparisonNoCredit",
+      "matchedExpected": "C1_P01_NoCurrentComparisonNoCredit",
+      "mutantSha256": "bf32dbe9634b460e58817ee9f5d5d902a203b54174343ff04f72e596c3581c0a",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P01_NoCurrentComparisonNoCredit'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P06_RelativeCreditNecessaryPremises",
+        "BRQ_P06_UnboundClaimRefused",
+        "BRQ_P06_RegressionNoCredit",
+        "BRQ_P06_IndeterminateNoCredit",
+        "BRQ_P07_StaleEpochPrecludesRelativeCredit",
+        "C1_P01_NoCurrentComparisonNoCredit",
+        "C1_P01_BadEpochOrBaselineNoCredit",
+        "C1_P01_CreditableReferencesStoredAuthority",
+        "C1_P02_SupersededAuthorizationRefused",
+        "C1_P03_CreditRequiresAuthorizedInventory",
+        "C1_P06_CreditImpliesIndependentSpec"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P01_NoCurrentComparisonNoCredit'",
+        "failedDeclarations": [
+          "BRQ_P06_RelativeCreditNecessaryPremises",
+          "BRQ_P06_UnboundClaimRefused",
+          "BRQ_P06_RegressionNoCredit",
+          "BRQ_P06_IndeterminateNoCredit",
+          "BRQ_P07_StaleEpochPrecludesRelativeCredit",
+          "C1_P01_NoCurrentComparisonNoCredit",
+          "C1_P01_BadEpochOrBaselineNoCredit",
+          "C1_P01_CreditableReferencesStoredAuthority",
+          "C1_P02_SupersededAuthorizationRefused",
+          "C1_P03_CreditRequiresAuthorizedInventory",
+          "C1_P06_CreditImpliesIndependentSpec"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1615,
+            "column": 23,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06.dfy(1615,23): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1615,
+            "column": 52,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06.dfy(1615,52): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1616,
+            "column": 12,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06.dfy(1616,12): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1482,
+            "column": 19,
+            "declaration": "Derived",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1482,19): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1617,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06.dfy(1617,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1508,
+            "column": 26,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1508,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1617,
+            "column": 17,
+            "declaration": "BRQ_P06_RelativeCreditNecessaryPremises",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06.dfy(1617,17): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1508,
+            "column": 26,
+            "declaration": "EpochCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1508,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1502,
+            "column": 26,
+            "declaration": "EpochAndBaselineCurrent",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1502,26): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1327,
+            "column": 39,
+            "declaration": "ComparisonAuthWellFormed",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1327,39): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 140,
+            "column": 2,
+            "declaration": "RequiredUnique",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(140,2): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1482,
+            "column": 19,
+            "declaration": "Derived",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1482,19): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1482,
+            "column": 19,
+            "declaration": "Derived",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1482,19): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1530,
+            "column": 13,
+            "declaration": "EligibleResult",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1530,13): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1492,
+            "column": 12,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1492,12): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1493,
+            "column": 23,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1493,23): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1494,
+            "column": 25,
+            "declaration": "CurrentComparisonMatches",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1494,25): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1482,
+            "column": 19,
+            "declaration": "Derived",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1482,19): Related location: this proposition could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06.dfy",
+            "line": 1530,
+            "column": 13,
+            "declaration": "EligibleResult",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06.dfy(1530,13): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 116,
+          "errors": 27,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M06B",
+      "arm": "C1-M06B",
+      "property": "C1-P06 — refuse everything: non-vacuity broken (no admitted authorized comparison can receive credit)",
+      "expected": "C1_P06_AuthorizedFactsGiveCredit",
+      "matchedExpected": "C1_P06_AuthorizedFactsGiveCredit",
+      "mutantSha256": "c1a0128adfe20efde3b110af4adf2c04b85814863a83b46188ec18fd3050faaf",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'C1_P06_AuthorizedFactsGiveCredit'",
+      "exit": 4,
+      "failedDeclarations": [
+        "C1_P06_AuthorizedFactsGiveCredit"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'C1_P06_AuthorizedFactsGiveCredit'",
+        "failedDeclarations": [
+          "C1_P06_AuthorizedFactsGiveCredit"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M06B.dfy",
+            "line": 1534,
+            "column": 2,
+            "declaration": "RelativeCreditGuard",
+            "message": "this proposition could not be proved",
+            "raw": "C1-M06B.dfy(1534,2): Related location: this proposition could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 126,
+          "errors": 1,
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "id": "C1-M06C",
+      "arm": "C1-M06C",
+      "property": "C1-P06 — absolute-credit non-interference weakened (absolute branch depends on a relative input)",
+      "expected": "BRQ_P05_AbsoluteCreditConservation",
+      "matchedExpected": "BRQ_P05_AbsoluteCreditConservation",
+      "mutantSha256": "4ce804710fe3a1efc569e4bcafbd22afcf05fcdb6ed287aee1fe2b034c127ba4",
+      "verdict": "EXPECTED_SEMANTIC_REJECTION",
+      "accepted": true,
+      "reason": "semantic failure at expected 'BRQ_P05_AbsoluteCreditConservation'",
+      "exit": 4,
+      "failedDeclarations": [
+        "BRQ_P05_AbsoluteCreditConservation",
+        "BRQ_P05_ValidAbsoluteReceiptSufficient",
+        "C1_P06_AbsoluteNonInterference",
+        "C1_P06_NoRelativeEvidenceGrantsAbsolute"
+      ],
+      "classification": {
+        "verdict": "EXPECTED_SEMANTIC_REJECTION",
+        "reason": "semantic failure at expected 'BRQ_P05_AbsoluteCreditConservation'",
+        "failedDeclarations": [
+          "BRQ_P05_AbsoluteCreditConservation",
+          "BRQ_P05_ValidAbsoluteReceiptSufficient",
+          "C1_P06_AbsoluteNonInterference",
+          "C1_P06_NoRelativeEvidenceGrantsAbsolute"
+        ],
+        "related": [
+          {
+            "kind": "related",
+            "file": "C1-M06C.dfy",
+            "line": 1587,
+            "column": 28,
+            "declaration": "BRQ_P05_AbsoluteCreditConservation",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06C.dfy(1587,28): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06C.dfy",
+            "line": 1597,
+            "column": 27,
+            "declaration": "BRQ_P05_ValidAbsoluteReceiptSufficient",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06C.dfy(1597,27): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06C.dfy",
+            "line": 2288,
+            "column": 28,
+            "declaration": "C1_P06_AbsoluteNonInterference",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06C.dfy(2288,28): Related location: this is the postcondition that could not be proved"
+          },
+          {
+            "kind": "related",
+            "file": "C1-M06C.dfy",
+            "line": 2296,
+            "column": 44,
+            "declaration": "C1_P06_NoRelativeEvidenceGrantsAbsolute",
+            "message": "this is the postcondition that could not be proved",
+            "raw": "C1-M06C.dfy(2296,44): Related location: this is the postcondition that could not be proved"
+          }
+        ],
+        "summary": {
+          "verified": 123,
+          "errors": 4,
+          "timeouts": 0
+        }
+      }
+    }
+  ]
+}
+# RECEIPT
+BRQ02_MUTATION_CAMPAIGN=PASS
+MUTATION_ID_COUNT=19/19
+MUTATION_ARM_COUNT=19/19
+SUBJECT_MODEL_SHA256=7ae0539e52e68c453c89c118adbea8c32d5bc7cb0e75687a8e0a0b616a98a1c8
+POSITIVE_BEFORE=CLEAN
+POSITIVE_AFTER=CLEAN
+POSITIVE_VERIFIED=127
+CLASSIFIER=vtk_rid.mutation-classifier.strict
+M01=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P04_NovelFailureRegression failed=[BRQ_P01_ClassificationCorrespondence,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P04_NovelFailureRegression,BRQ_P08_PermutationInvariance,BRQ_P08_NewFailureNotPreserved,PermutationInvarianceBaseline,C1_P03_NewFailingAdditiveCaseRegression]
+M02=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P02_PassCharacterisation failed=[BRQ_P02_PassCharacterisation,C1_P03_BaselineInventoryAuthoritative]
+M03=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P08_DuplicateRejectedSubject failed=[BRQ_P01_ClassificationPartition,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P08_DuplicateRejectedSubject,BRQ_P08_DuplicateRejectedBaseline,C1_P04_IncompleteOrDuplicateIndeterminate]
+M04=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P03_BaselinePreservedCharacterisation failed=[BRQ_P01_ClassificationCorrespondence,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P04_NovelFailureRegression,BRQ_P08_NewFailureNotPreserved,PermutationInvarianceBaseline]
+M05=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit failed=[BRQ_P05_AbsoluteCreditConservation,BRQ_P05_RelativeResultNeverGrantsAbsoluteCredit,C1_P06_AbsoluteNonInterference,C1_P06_NoRelativeEvidenceGrantsAbsolute]
+M06=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P06_RelativeCreditNecessaryPremises failed=[BRQ_P06_RelativeCreditNecessaryPremises]
+M07=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P07_StaleEpochPrecludesRelativeCredit failed=[BRQ_P06_RelativeCreditNecessaryPremises,BRQ_P07_StaleEpochPrecludesRelativeCredit,C1_P01_NoCurrentComparisonNoCredit,C1_P01_BadEpochOrBaselineNoCredit,C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec]
+M08=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P07_CandidateVerdictCannotChangeState failed=[BRQ_P07_CandidateVerdictCannotChangeState,BRQ_P07_EpochProgress,C1_P02_CandidateVerdictCannotAuthorizeOrAdvance]
+M09=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P01_ClassificationCorrespondence failed=[BRQ_P01_ClassificationCorrespondence,BRQ_P02_PassCharacterisation,BRQ_P03_BaselinePreservedCharacterisation,BRQ_P04_NovelFailureRegression,BRQ_P08_NewFailureNotPreserved,PermutationInvarianceBaseline,C1_P03_AdditivePassingExtensionAdmitted,C1_P03_NewFailingAdditiveCaseRegression]
+C1-M01=EXPECTED_SEMANTIC_REJECTION expected=C1_P01_NoCurrentComparisonNoCredit failed=[C1_P01_NoCurrentComparisonNoCredit,C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec]
+C1-M02=EXPECTED_SEMANTIC_REJECTION expected=C1_P02_EstablishThenAuthorizeDistinctCandidate failed=[C1_P02_EstablishThenAuthorizeDistinctCandidate]
+C1-M03=EXPECTED_SEMANTIC_REJECTION expected=C1_P01_CreditableReferencesStoredAuthority failed=[C1_P01_CreditableReferencesStoredAuthority]
+C1-M03B=EXPECTED_SEMANTIC_REJECTION expected=C1_P02_SupersededAuthorizationRefused failed=[C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec,C1_P06_AuthorizedFactsGiveCredit]
+C1-M04=EXPECTED_SEMANTIC_REJECTION expected=C1_P03_BaselineInventoryAuthoritative failed=[C1_P03_BaselineInventoryAuthoritative]
+C1-M04B=EXPECTED_SEMANTIC_REJECTION expected=C1_P01_CreditableReferencesStoredAuthority failed=[C1_P01_CreditableReferencesStoredAuthority,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec]
+C1-M05=EXPECTED_SEMANTIC_REJECTION expected=C1_P04_ExitResultMismatchIndeterminate failed=[C1_P04_ExitResultMismatchIndeterminate,C1_P04_CleanExitMismatchIndeterminate]
+C1-M06=EXPECTED_SEMANTIC_REJECTION expected=C1_P01_NoCurrentComparisonNoCredit failed=[BRQ_P06_RelativeCreditNecessaryPremises,BRQ_P06_UnboundClaimRefused,BRQ_P06_RegressionNoCredit,BRQ_P06_IndeterminateNoCredit,BRQ_P07_StaleEpochPrecludesRelativeCredit,C1_P01_NoCurrentComparisonNoCredit,C1_P01_BadEpochOrBaselineNoCredit,C1_P01_CreditableReferencesStoredAuthority,C1_P02_SupersededAuthorizationRefused,C1_P03_CreditRequiresAuthorizedInventory,C1_P06_CreditImpliesIndependentSpec]
+C1-M06B=EXPECTED_SEMANTIC_REJECTION expected=C1_P06_AuthorizedFactsGiveCredit failed=[C1_P06_AuthorizedFactsGiveCredit]
+C1-M06C=EXPECTED_SEMANTIC_REJECTION expected=BRQ_P05_AbsoluteCreditConservation failed=[BRQ_P05_AbsoluteCreditConservation,BRQ_P05_ValidAbsoluteReceiptSufficient,C1_P06_AbsoluteNonInterference,C1_P06_NoRelativeEvidenceGrantsAbsolute]
+GATE=tools/formal-verification/verification/brq02.mutants.ts
+CLASSIFICATION=EXECUTED_FORMAL_MODEL

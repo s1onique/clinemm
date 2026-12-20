@@ -1,0 +1,72 @@
+C1-M01.dfy(1926,2): Error: assertion might not hold
+     |
+1926 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M01.dfy(1957,35): Error: assertion might not hold
+     |
+1957 |     assert CurrentComparisonMatches(ctx);
+     |                                    ^
+
+C1-M01.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M01.dfy(1957,35): Error: assertion might not hold
+     |
+1957 |     assert CurrentComparisonMatches(ctx);
+     |                                    ^
+
+C1-M01.dfy(1494,25): Related location: this proposition could not be proved
+     |
+1494 |   ctx.authorization.auth == ctx.state.comparison.auth
+     |                          ^^
+
+C1-M01.dfy(2050,2): Error: assertion might not hold
+     |
+2050 |   assert !RelativeCreditGuard(ctx);
+     |   ^^^^^^
+
+C1-M01.dfy(2089,33): Error: assertion might not hold
+     |
+2089 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M01.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M01.dfy(2089,33): Error: assertion might not hold
+     |
+2089 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M01.dfy(1494,25): Related location: this proposition could not be proved
+     |
+1494 |   ctx.authorization.auth == ctx.state.comparison.auth
+     |                          ^^
+
+C1-M01.dfy(2246,33): Error: assertion might not hold
+     |
+2246 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M01.dfy(1493,23): Related location: this proposition could not be proved
+     |
+1493 |   ctx.state.comparison.ComparisonAuthorized? &&
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+
+C1-M01.dfy(2246,33): Error: assertion might not hold
+     |
+2246 |   assert CurrentComparisonMatches(ctx);
+     |                                  ^
+
+C1-M01.dfy(1494,25): Related location: this proposition could not be proved
+     |
+1494 |   ctx.authorization.auth == ctx.state.comparison.auth
+     |                          ^^
+
+
+Dafny program verifier finished with 122 verified, 8 errors
