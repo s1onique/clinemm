@@ -1,0 +1,30 @@
+# ACT-CLINEMM-VTK-CQ-05-C3 — TERMINAL REPORT
+
+ACT_ID=ACT-CLINEMM-VTK-CQ-05-C3-FAIL-CLOSED-CANONICAL-ACCEPTANCE
+TERMINAL_DISPOSITION=D2 CQ05_C3_CANONICAL_ACCEPTANCE_PARTIAL
+ENTRY_HEAD/TREE=62ee00558a0516fb66d37b69b21b7ce3ceb40629 / a179694715963b510cf1dacc0527aaa0cfaa7a7b
+SUBJECT_HEAD/TREE=459b2abd9e1d81b33bba78995a2dc8e620eb5905 / f8612690a552a2bb2c1040889291f657322cf30b (source/test repair commit; no genuine campaign)
+FINAL_HEAD/TREE=see git commit receipt for this evidence commit (not predicted)
+PREDECESSOR_AND_PROTECTED_CUSTODY=Predecessor C2 a0c7f590 / source 8a1a6518 present; C1 receipt sha256 1ef6fbc1... byte-unchanged; accepted index byte-unchanged; protected stash stash@{0} preserved; no tracked dirt at entry.
+COMMITTED_BUILD_PROOF_CONSUMER_CLOSURE=PARTIAL. Verifier implementation (external-dependency-commitment.ts) + commitment added to VTK10_CANONICAL_BUILD_INPUTS; material-only materialization + registry.dat separately with recorded identity; L2 uses verified home. Elm source membership NOT made mechanically dynamic.
+EXTERNAL_DEPENDENCY_BINDING_AND_EFFECTIVE_PREFLIGHT=Preflight now verifies committed commitment + resolver correspondence + effective content digests (fail closed); materialFileCount verified. No implicit repin.
+COMPILER_CACHE_CONSERVATION_AND_MINIMAL_BUILD_PROBE=Campaign materializes only material files (no artifacts.dat); canonical vendor untouched (no campaign run). REAL isolated build probe NOT EXECUTED.
+STRICT_V2_ACCEPTANCE_AND_FROZEN_PHASE_PRODUCER_CONTRACT=Strict v2 parser + frozen phase census implemented and tested (C3-04a..f). Emitter switched to v2 schema; raw evidence-identity binding deferred to C4.
+V1_REFUSAL_AND_ACTUAL_STATUS_REASONS=Actual committed status: UNKNOWN; reasons include CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED, DESCRIPTOR_V1_DECLINED_FOR_SCOPE, DESCRIPTOR_SCHEMA_MISMATCH, DESCRIPTOR_REQUIRED_INPUT_UNRECORDED, KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE, INPUT_CHANGED. v1 cannot yield CURRENT.
+C3_CONTROLS_EXPECTED/EXECUTED/PASS/FAIL/NOT_EXECUTED=6/5(PARTIAL)/3(+2 partial)/0/1(C3-06 control not authored)
+PARENT_E01_E12_REMAINING_OBLIGATIONS=E01(partial)/E02(partial)/E03(partial)/E04(partial)/E06(fixture)/E08(partial)/E11(partial); E05,E07,E09(control),E10,E12 remain; genuine full campaign remains C4.
+INCUMBENT_REGRESSIONS=84 pass / 2 fail; the 2 (C05, IT3 legacy manifest) are PRE-EXISTING (reproduced 38/2 at parent 62ee0055). C2's 5 + C3's 10 pass.
+SELECTIVE_EXECUTION_HOLD_AND_ROUTE_SCOPE=Scoped CANONICAL_SELECTIVE_EXECUTION_HOLD blocks launching the canonical (still consumer-writing) route; plan-only and single-subject constraints conserved; qualified kernel/CI policy unchanged.
+FINAL_CURRENT/STALE/UNKNOWN/NOT_QUALIFIED=UNKNOWN (no CURRENT; no STALE — baseline invalid)
+HISTORICAL_RECEIPT/INDEX_AND_CANONICAL_VENDOR_CONSERVATION=byte-unchanged (not modified)
+GENUINE_FULL_CAMPAIGN=NOT_EXECUTED (by design)
+SUCCESSOR_PUBLICATION=NONE
+PRODUCTION_BEHAVIOR/DEFAULT_GATE_SEMANTIC/CI_MANDATORY_SCOPE_DELTA=0/0/0
+NEW_RUNTIME_AUTHORITIES/DEPENDENCIES/VERIFICATION_FRAMEWORKS=0/0/0
+GATES_AND_HOST_RECEIPTS=repository-hygiene PASS (22345 tracked paths, 0 ephemeral root fixtures); extension-typecheck exit 0 (bun run check-types) on committed 459b2abd.
+EVIDENCE_ROOT=.factory/evidence/ACT-CLINEMM-VTK-CQ-05-C3-FAIL-CLOSED-CANONICAL-ACCEPTANCE
+WORK_LEDGER_OUTSTANDING=children repository-hygiene + extension-typecheck host verification; root semantic attestation.
+CQ04_HOSTED_CI_DISPOSITION=UNCHANGED
+CQ05_C4_ADMISSION=GO only after C4 delivers a genuine v2 descriptor; do NOT advance with a false CURRENT (none present).
+NEXT_ACT_RECOMMENDATION=CQ-05-C4: disposable real loader/consumer execution, complete the v2 producer (raw evidence identities), author/execute remaining E01–E12 real controls including the minimal isolated build probe and the C3-06 selective control, then one genuine selective qualification + committed CURRENT + zero-invocation repeat.
+EXACT_REOPEN_CONDITION=Complete W1 (real isolated build probe; mechanically dynamic Elm source membership) and author/execute the C3-06 selective plan-only control; deliver a genuine committed v2 descriptor so the real subject can be re-evaluated.

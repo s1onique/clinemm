@@ -1,0 +1,132 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/selective-requalify.test.ts:
+[0m[32m✓[0m[0m[1m CQ03-C04 CURRENT control is deterministic REUSE with zero invocations and no mutation[0m [0m[2m[1.60ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C05 registered STALE and ready runs exactly one supported invocation[0m [0m[2m[1.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C06 dry run / unsupported / not-ready route invokes nothing[0m [0m[2m[0.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C07 missing dependency or policy mismatch is an explained refusal[0m [0m[2m[1.11ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C08 runner failure / incomplete verdict produces no new acceptance[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C09 input/environment/subject drift or cancellation yields a typed failure[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C10 accepted successor publication is coherent, exact and conserves prior evidence[0m [0m[2m[0.34ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C11 repeated run after CURRENT is REUSE with no new run or duplicate entry[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C12 unrelated committed input change does not invalidate freshness[0m [0m[2m[0.71ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q1 post-run subject/context mismatch refuses publication and conserves the raw run[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q2 exact-subject conservation qualifies only with a complete receipt and input correspondence[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q3 distinct successor generations get distinct identities/paths and conserve prior evidence[0m [0m[2m[0.34ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q4 destination/index conflict and publication failure refuse without claiming success[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q5 real CLI blocked/unsupported request is a non-success exit with zero runs and writes[0m [0m[2m[[1m2089.11ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q6 multi-selection or excessive limit is rejected before invocation; read-only roster plan is retained[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q7 successful single-subject candidate path runs once and reports its exact stage[0m [0m[2m[0.36ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C1-Q8 CURRENT selection is REUSE with zero runner calls and no evidence or index change[0m [0m[2m[0.09ms[0m[2m][0m
+[0m
+tools/formal-verification/status/ci-qualification.test.ts:
+[0m[32m✓[0m[0m[1m CI01 mandatory committed CURRENT -> freshness PASS, zero gate invocations, no receipt/index writes[0m [0m[2m[1.41ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI02 mandatory supported STALE -> required FAIL, one bounded candidate run, no committed-acceptance claim[0m [0m[2m[1.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI03 mandatory understood legacy UNKNOWN -> same bounded candidate behavior without mislabelling as STALE[0m [0m[2m[0.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing/ambiguous/scope-changed/unsupported mandatory policy fails closed[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing Git provenance / environment / shallow history fail closed with zero invocations[0m [0m[2m[0.41ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI05 candidate prepared but not committed -> preparation success distinct from required FAIL; evidence preserved[0m [0m[2m[0.54ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 candidate timeout and nonzero exit -> FAILED, no accepted receipt, required check fails[0m [0m[2m[0.34ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 drift and custody conflict -> no accepted receipt, prior evidence conserved[0m [0m[2m[0.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI07 result bound to evaluated commit/tree; unrelated evidence-only revision still reuses[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate is run-owned, confined to staging, supersedes prior, preserves other entries[0m [0m[2m[0.69ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate sink refuses escaping destinations and confines basenames[0m [0m[2m[0.34ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI09 mandatory scope exists in real registrations; no auto-enrollment; conservation control visible[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI10 workflow contract: least privilege, trusted candidate context, bounded, no commit/push[0m [0m[2m[6.57ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI11 committed successor is CURRENT with zero repeat invocations; candidate-only stays not CURRENT[0m [0m[2m[0.31ms[0m[2m][0m
+[0m
+tools/formal-verification/status/external-dependency-commitment.test.ts:
+[0m[32m✓[0m[0m[1m P0-A 01 the committed repository commitment parses strictly and is self-consistent[0m [0m[2m[[1m35.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m P0-A 02 malformed/duplicate/invalid-digest commitments are refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m P0-A 03 changed pinned package content prevents reuse (content mismatch)[0m [0m[2m[1.17ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m P0-A 04 missing package and unexpected version are detected[0m [0m[2m[0.99ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m P0-A 05 resolver drift is detected against elm.json[0m [0m[2m[0.05ms[0m[2m][0m
+[0m
+tools/formal-verification/status/canonical-v2-acceptance.test.ts:
+[0m[32m✓[0m[0m[1m C3-04a complete positive v2 fixture is accepted by the strict parser[0m [0m[2m[0.46ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-04b the committed C1 v1 receipt is declined (v1 cannot yield CURRENT)[0m [0m[2m[[1m12.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-04c an incomplete v2 descriptor (missing L2 phase) is declined[0m [0m[2m[0.14ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-04d self-declared theorem totals cannot hide a missing formal group[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-04e a tampered closure fingerprint is caught by independent recomputation[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-04f a tampered external dependency set fingerprint is refused[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-01 a changed dependency commitment can never be matched or CURRENT[0m [0m[2m[[1m2032.40ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-02 a changed proof input invalidates the canonical binding (never CURRENT)[0m [0m[2m[1.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-03 material-file count mismatch is detected[0m [0m[2m[1.11ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C3-05 unrelated input change conserves the canonical subject status[0m [0m[2m[1.81ms[0m[2m][0m
+[0m
+tools/formal-verification/status/freshness-status.test.ts:
+[0m[32m✓[0m[0m[1m Q01 unchanged complete binding is CURRENT (synthetic new-schema kernel)[0m [0m[2m[0.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q02 unrelated input change leaves every subject unaffected[0m [0m[2m[1.29ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q03 a changed production source input invalidates applicability (STALE)[0m [0m[2m[0.86ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q04 a changed proof/correspondence input invalidates applicability (STALE)[0m [0m[2m[0.75ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q05 an observer/host tool version is NOT a source or toolchain change[0m [0m[2m[0.79ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q06 a deleted/missing recorded input invalidates identity (CHANGED, not hidden)[0m [0m[2m[0.74ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q07 invalid receipt verdict -> no STALE claim without a valid baseline (UNKNOWN)[0m [0m[2m[0.81ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q08 an absent registered dependency -> UNKNOWN (never CURRENT)[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q09 a dependency cycle -> UNKNOWN with explicit cycle diagnostic[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m Q10 incomplete legacy binding (unrecorded required runners) is never CURRENT[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C01 legacy accepted scope with incomplete runner/tool binding is never CURRENT[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C02 historical absolute tool path absent -> source preserved, no semantic change claim[0m [0m[2m[0.88ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C03 a bound toolchain input change is surfaced despite unavailable executables[0m [0m[2m[0.83ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C04 legacy manifest: hashes match but acceptance evidence missing / wrong scope is not CURRENT[0m [0m[2m[8.50ms[0m[2m][0m
+[0m[1m616 |[0m 		{
+[0m[1m617 |[0m 			observeUncommittedArtifact: (p) => (p === VTK10_UNCOMMITTED_ARTIFACT ? recordedSha : [0m[33mnull[0m),
+[0m[1m618 |[0m 		},
+[0m[1m619 |[0m 	)[0m[2m;[0m
+[0m[1m620 |[0m 	[0m[35mconst[0m s = subject(report, VTK10_LEGACY_SUBJECT)[0m[2m;[0m
+[0m[1m621 |[0m 	expect(s.sourceFreshness.status)[0m[3m[1m.toBe[0m([0m[32m"INCOMPLETE"[0m)[0m[2m;[0m
+                                        [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCOMPLETE[0m[32m"[0m
+Received: [0m[31m"[0m[31mCHANGED[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m621[0m[2m:[33m35[0m[2m)[0m
+[0m[31m✗[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[1.40ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C06 source mismatch plus unrelated missing input preserves both typed reasons[0m [0m[2m[0.76ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C07 malformed receipt and duplicate registration never yield CURRENT[0m [0m[2m[0.63ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C08 changed object type and deletion/rename invalidate identity (no path alias)[0m [0m[2m[1.50ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C09 new or removed roster subject is discovered and reconciled[0m [0m[2m[8.22ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C10 a pinned snapshot is immune to later HEAD moves and dirty working bytes[0m [0m[2m[[1m116.80ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C11 a receipt-supplied command string is never executed; only registered metadata is reported[0m [0m[2m[1.40ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C12 optional strict mode fails required non-CURRENT selection; read-only inventory remains useful[0m [0m[2m[2.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT1 real gate-kernel receipt family: historical retained, legacy binding incomplete[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrecorded required[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[1m768 |[0m 
+[0m[1m769 |[0m test([0m[32m"IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence"[0m, () => {
+[0m[1m770 |[0m 	[0m[35mconst[0m s = subject(legacyReport({}), VTK10_LEGACY_SUBJECT)[0m[2m;[0m
+[0m[1m771 |[0m 	expect(s.historicalAssurance.disposition)[0m[3m[1m.toBe[0m([0m[32m"QUALIFIED"[0m)[0m[2m;[0m
+[0m[1m772 |[0m 	expect(s.baseline.valid)[0m[3m[1m.toBe[0m([0m[33mtrue[0m)[0m[2m;[0m
+[0m[1m773 |[0m 	expect(s.sourceFreshness.status)[0m[3m[1m.toBe[0m([0m[32m"INCOMPLETE"[0m)[0m[2m;[0m
+                                        [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCOMPLETE[0m[32m"[0m
+Received: [0m[31m"[0m[31mCHANGED[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m773[0m[2m:[33m35[0m[2m)[0m
+[0m[31m✗[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[1.01ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT4 live inventory reconciles the 21-subject CQ-01 census[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT5 deterministic result over one pinned snapshot[0m [0m[2m[1.74ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-01 complete matching, independently validated toolchain and environment may be CURRENT[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)[0m [0m[2m[0.18ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-03 confirmed load-bearing identity change with another unknown observation conserves the change[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-04 relocated historical tool path with agreeing effective identity is no semantic mismatch[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is never CURRENT[0m [0m[2m[0.80ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-06 registration/policy snapshot mismatch declines applicability for the mixed subject[0m [0m[2m[0.80ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-07 committed readiness prerequisites are REGISTERED, never confirmed execution readiness[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-08 a new valid accepted receipt is selected deterministically without mutating history[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-09 invalid, ambiguous or incomplete successor evidence yields no new CURRENT[0m [0m[2m[0.26ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-10 unrelated snapshot change reuses the accepted scope; a relevant change is detected[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C01 exact registration-required scope set (W1.1) — RED before repair[0m [0m[2m[0.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C02 execution-subject provenance (W1.3) — resolved commit/tree + input binding[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C03 requested/declared scope correspondence (W1.2) — scoped exclusion does not enlarge claims[0m [0m[2m[0.15ms[0m[2m][0m
+
+[0m[2m2 tests failed:[0m
+[0m[31m✗[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[1.40ms[0m[2m][0m
+[0m[31m✗[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[1.01ms[0m[2m][0m
+
+[0m[32m 84 pass[0m
+[0m[31m 2 fail[0m
+ 671 expect() calls
+Ran 86 tests across 5 files. [0m[2m[[1m6.67s[0m[2m][0m

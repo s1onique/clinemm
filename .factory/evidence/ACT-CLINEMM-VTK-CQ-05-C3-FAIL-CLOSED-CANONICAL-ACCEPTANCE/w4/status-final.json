@@ -1,0 +1,335 @@
+{
+  "schema": "cq02c1-freshness-status-v2",
+  "policyVersion": "cq02c1-status-policy-v1",
+  "evaluatedCommit": "459b2abd9e1d81b33bba78995a2dc8e620eb5905",
+  "evaluatedTree": "f8612690a552a2bb2c1040889291f657322cf30b",
+  "registrationPolicy": {
+    "established": true,
+    "source": "LIVE_ROSTER",
+    "sources": [
+      {
+        "path": "tools/formal-verification/status/freshness-status.ts",
+        "liveSha256": "a94510f5c370f0991f0830adec363a336984bafd3f8fc4ee54269c14dff95d57",
+        "snapshotSha256": "a94510f5c370f0991f0830adec363a336984bafd3f8fc4ee54269c14dff95d57",
+        "match": true
+      },
+      {
+        "path": "tools/formal-verification/status/registrations.ts",
+        "liveSha256": "30d7c6901cebe568c710b748207c81443d24191786fd3b08c558ea8806570c44",
+        "snapshotSha256": "30d7c6901cebe568c710b748207c81443d24191786fd3b08c558ea8806570c44",
+        "match": true
+      },
+      {
+        "path": "tools/formal-verification/gate/kernels.ts",
+        "liveSha256": "18d0cdccb09b5e9c76490179166767df055433e4d835ba7a345555e5050a7b09",
+        "snapshotSha256": "18d0cdccb09b5e9c76490179166767df055433e4d835ba7a345555e5050a7b09",
+        "match": true
+      }
+    ],
+    "reasons": []
+  },
+  "summary": {
+    "policyVersion": "cq02c1-status-policy-v1",
+    "evaluatedCommit": "459b2abd9e1d81b33bba78995a2dc8e620eb5905",
+    "evaluatedTree": "f8612690a552a2bb2c1040889291f657322cf30b",
+    "subjectCount": 1,
+    "historical": {
+      "QUALIFIED": 1,
+      "PARTIAL": 0,
+      "NOT_QUALIFIED": 0,
+      "UNKNOWN": 0
+    },
+    "sourceFreshness": {
+      "MATCHED": 0,
+      "CHANGED": 1,
+      "INCOMPLETE": 0
+    },
+    "readiness": {
+      "REGISTERED": 1,
+      "BLOCKED": 0,
+      "UNKNOWN": 0
+    },
+    "applicability": {
+      "CURRENT": 0,
+      "STALE": 0,
+      "UNKNOWN": 1,
+      "NOT_QUALIFIED": 0
+    },
+    "bindingCompleteness": {
+      "COMPLETE_WHOLE_FILE": 0,
+      "LEGACY_PARTIAL": 1,
+      "NONE": 0
+    },
+    "inspectedInputs": 34,
+    "elapsedMs": 2178
+  },
+  "baselineReconciliation": {
+    "censusSubjectCount": 21,
+    "currentSubjectCount": 21,
+    "added": [],
+    "removed": []
+  },
+  "subjects": [
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "family": "VTK-10",
+      "kind": "ACT_LOCAL_QUALIFICATION",
+      "declaredScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "historicalAssurance": {
+        "disposition": "QUALIFIED",
+        "earnedLevel": "V3",
+        "scope": "VTK10_ELM_OBLIGATION_ELIGIBILITY_V3_QUALIFIED",
+        "receiptIdentity": "1ef6fbc1df512fe6b271ec98ecdcd7dd2dc0ac5c127a0764258cab03f2efb23d",
+        "evidenceRoot": ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION"
+      },
+      "baseline": {
+        "valid": false,
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE/w3/canonical-compiled-artifact.descriptor.json",
+        "selectedReceiptPath": null,
+        "receiptIdentity": "1ef6fbc1df512fe6b271ec98ecdcd7dd2dc0ac5c127a0764258cab03f2efb23d",
+        "recordedSchemaVersion": "cq05c1-canonical-compiled-artifact-descriptor-v1",
+        "selection": {
+          "source": "REFUSED",
+          "acceptanceId": "ACC-CQ03-VTK10-ELM-OBLIGATION-ELIGIBILITY-32618eefc79b",
+          "receiptPath": ".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE/w3/vtk10.elm-obligation-eligibility.32618eefc79b.qualify-receipt.json",
+          "requiredScopes": [
+            "BUILD_REPRODUCIBILITY",
+            "PROOF_CONSUMER_CORRESPONDENCE",
+            "EXACT_ARTIFACT_CONSUMER_CORRESPONDENCE"
+          ],
+          "qualifiedSubjectCommit": "029a0a5a6ac991ffa1669e044d6fe0b2552937d4",
+          "qualifiedSubjectTree": "8974a3f2811769859de24e4b8993d6ead0d77d74",
+          "inputFingerprint": "efd788ab02bec0be119ace72692adc7ee02994feb5f33edc3c9d49df4ca8f9d7",
+          "reasons": [
+            {
+              "code": "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED",
+              "detail": "vtk10.elm-obligation-eligibility"
+            }
+          ]
+        },
+        "reasons": [
+          {
+            "code": "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED",
+            "detail": "vtk10.elm-obligation-eligibility"
+          },
+          {
+            "code": "DESCRIPTOR_V1_DECLINED_FOR_SCOPE",
+            "detail": "cq05c1-canonical-compiled-artifact-descriptor-v1"
+          },
+          {
+            "code": "DESCRIPTOR_SCHEMA_MISMATCH",
+            "detail": "cq05c1-canonical-compiled-artifact-descriptor-v1"
+          },
+          {
+            "code": "DESCRIPTOR_REQUIRED_INPUT_UNRECORDED",
+            "detail": "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json"
+          },
+          {
+            "code": "DESCRIPTOR_REQUIRED_INPUT_UNRECORDED",
+            "detail": "tools/formal-verification/status/external-dependency-commitment.ts"
+          }
+        ],
+        "scopeExclusions": []
+      },
+      "sourceFreshness": {
+        "status": "CHANGED",
+        "completeness": "LEGACY_PARTIAL",
+        "evaluatedCommit": "459b2abd9e1d81b33bba78995a2dc8e620eb5905",
+        "matched": [
+          ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w2/verification.log",
+          ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt",
+          ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/terminal-report.md",
+          "apps/vscode/elm/completion-authority/vendor/elm",
+          "apps/vscode/elm/completion-authority/vendor/elm.sha256",
+          "apps/vscode/elm/completion-authority/vendor/elm.version",
+          "apps/vscode/elm/task-work-ledger/elm.json",
+          "apps/vscode/elm/task-work-ledger/kernel-protocol.txt",
+          "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+          "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs",
+          "apps/vscode/elm/task-work-ledger/src/Main.elm",
+          "apps/vscode/elm/task-work-ledger/vendor/elm.version",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts",
+          "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
+          "apps/vscode/src/sdk/task-work-ledger/coordinator.ts",
+          "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts",
+          "apps/vscode/src/sdk/task-work-ledger/kernel-path.ts",
+          "scripts/elm_toolchain.sh",
+          "tools/formal-verification/package-lock.json",
+          "tools/formal-verification/package.json",
+          "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
+          "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts",
+          "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy",
+          "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy",
+          "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm"
+        ],
+        "changed": [
+          "apps/vscode/elm/task-work-ledger/src/Codec.elm",
+          "apps/vscode/elm/task-work-ledger/src/Domain.elm",
+          "apps/vscode/elm/task-work-ledger/src/Transition.elm",
+          "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts",
+          "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts"
+        ],
+        "missing": [],
+        "unobservable": [],
+        "unrecordedRequired": [
+          "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json",
+          "tools/formal-verification/status/external-dependency-commitment.ts"
+        ],
+        "requiredInputCount": 36,
+        "recordedInputCount": 34,
+        "reasons": [
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "apps/vscode/elm/task-work-ledger/src/Codec.elm,apps/vscode/elm/task-work-ledger/src/Domain.elm,apps/vscode/elm/task-work-ledger/src/Transition.elm,apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts,tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json,tools/formal-verification/status/external-dependency-commitment.ts"
+          }
+        ]
+      },
+      "toolchain": {
+        "status": "MATCHED",
+        "components": [
+          {
+            "name": "dafny",
+            "recorded": "4.11.0",
+            "required": "4.11.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "solver",
+            "recorded": "4.16.0",
+            "required": "4.16.0",
+            "observed": null,
+            "status": "MATCHED"
+          },
+          {
+            "name": "pinned_environment",
+            "recorded": null,
+            "required": "8c91a71d13451abc40eb9dae8910f972f979852f",
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "no selected qualification environment registered for this subject"
+          },
+          {
+            "name": "pinned_environment_lock",
+            "recorded": null,
+            "required": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+            "observed": null,
+            "status": "NOT_APPLICABLE"
+          },
+          {
+            "name": "node",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE"
+          },
+          {
+            "name": "lemmascript",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE"
+          },
+          {
+            "name": "historical_tool_path",
+            "recorded": null,
+            "required": null,
+            "observed": null,
+            "status": "NOT_APPLICABLE",
+            "note": "path-only identity; relocation or absence is NOT treated as a semantic toolchain change"
+          }
+        ],
+        "selectedEnvironment": null,
+        "recordedSchemaVersion": "cq05c1-canonical-compiled-artifact-descriptor-v1"
+      },
+      "readiness": {
+        "status": "REGISTERED",
+        "executionReadiness": "NOT_ESTABLISHED",
+        "basis": "COMMITTED_REGISTRATION_PREREQUISITES",
+        "selectedEnvironment": null,
+        "registeredEntry": "bun tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts",
+        "missingPrerequisites": [],
+        "reasons": [
+          {
+            "code": "READINESS_REGISTRATION_PREREQUISITES_PRESENT",
+            "detail": "environment-unregistered"
+          },
+          {
+            "code": "SELECTED_ENVIRONMENT_EXECUTION_NOT_ESTABLISHED"
+          }
+        ]
+      },
+      "artifactBinding": [
+        {
+          "path": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+          "recordedSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+          "commitBound": false,
+          "workingTreeObservation": "not-observed",
+          "scope": "CANONICAL_COMPILED_ARTIFACT_DERIVATION",
+          "note": "canonical compiled artifact is bound as a committed DERIVATION (descriptor + reproducible build); it does NOT claim a local, installed or executing artifact identity (NOT_OBSERVED unless separately observed)"
+        }
+      ],
+      "dependencies": [],
+      "dependencyStatuses": {},
+      "applicability": {
+        "status": "UNKNOWN",
+        "policyVersion": "cq02c1-status-policy-v1",
+        "scope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+        "reasons": [
+          {
+            "code": "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED",
+            "detail": "vtk10.elm-obligation-eligibility"
+          },
+          {
+            "code": "DESCRIPTOR_V1_DECLINED_FOR_SCOPE",
+            "detail": "cq05c1-canonical-compiled-artifact-descriptor-v1"
+          },
+          {
+            "code": "DESCRIPTOR_SCHEMA_MISMATCH",
+            "detail": "cq05c1-canonical-compiled-artifact-descriptor-v1"
+          },
+          {
+            "code": "DESCRIPTOR_REQUIRED_INPUT_UNRECORDED",
+            "detail": "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json"
+          },
+          {
+            "code": "DESCRIPTOR_REQUIRED_INPUT_UNRECORDED",
+            "detail": "tools/formal-verification/status/external-dependency-commitment.ts"
+          },
+          {
+            "code": "KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE"
+          },
+          {
+            "code": "INPUT_CHANGED",
+            "detail": "apps/vscode/elm/task-work-ledger/src/Codec.elm,apps/vscode/elm/task-work-ledger/src/Domain.elm,apps/vscode/elm/task-work-ledger/src/Transition.elm,apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts,tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts"
+          },
+          {
+            "code": "LEGACY_UNRECORDED_REQUIRED_INPUTS",
+            "detail": "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json,tools/formal-verification/status/external-dependency-commitment.ts"
+          }
+        ]
+      },
+      "action": {
+        "class": "ACQUIRE_EVIDENCE",
+        "detail": "bun tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts"
+      },
+      "observerEnvironment": {
+        "dafny": null,
+        "node": null,
+        "bun": null,
+        "recordedToolPath": null,
+        "probeErrors": [
+          "observer-host-suppressed"
+        ]
+      }
+    }
+  ]
+}
