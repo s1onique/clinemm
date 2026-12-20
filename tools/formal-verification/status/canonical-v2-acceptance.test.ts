@@ -23,6 +23,12 @@ import {
 	type SubjectObservation,
 } from "./freshness-status.ts";
 import {
+	type CanonicalArtifactObservation,
+	deriveElmSourceMembership,
+	VTK10_CANONICAL_RAW_EVIDENCE_PHASES,
+	VTK10_ELM_PROJECT_ROOT,
+} from "./canonical-artifact-binding.ts";
+import {
 	buildRegistrations,
 	VTK10_CANONICAL_BUILD_INPUTS,
 	VTK10_CANONICAL_DESCRIPTOR_SCHEMA,
@@ -64,8 +70,51 @@ function rec(): Record<string, string> {
 	for (const r of binding.requiredInputs) out[r.path] = h(r.path);
 	return out;
 }
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C4 — SYNTHETIC fixture observation. It stands in for the
+ * independent observation of a real committed subject: every digest it reports is
+ * the fixture's own recorded digest (fixture context only). The GENUINE committed
+ * observation is exercised by the real selective qualification run, never here.
+ */
+function fixtureObservation(desc: Record<string, unknown>): CanonicalArtifactObservation {
+	const recorded = (desc.recordedInputs ?? {}) as Record<string, string>;
+	const evidence = ((desc.evidence ?? {}) as { rawArtifacts?: { path: string; sha256: string }[] }).rawArtifacts ?? [];
+	const evidenceByPath = new Map(evidence.map((e) => [e.path, e.sha256] as const));
+	const pkgs = [
+		{ name: "elm/core", version: "1.0.5", materialFileCount: 31, contentDigest: `sha256:${h("core")}` },
+	];
+	const commitmentText = JSON.stringify({
+		schema: ELM_EXTERNAL_DEPENDENCY_COMMITMENT_SCHEMA,
+		elmVersion: "0.19.2",
+		resolvedFrom: "apps/vscode/elm/task-work-ledger/elm.json",
+		digestAlgorithm: "declared",
+		packages: pkgs,
+		exclusions: [{ pattern: "docs.json", reason: "not read by elm make" }],
+	});
+	const parsedCommitment = parseExternalDependencyCommitment(commitmentText);
+	const elmJsonText = JSON.stringify({ dependencies: { direct: { "elm/core": "1.0.5" }, indirect: {} } });
+	return {
+		subjectCommit: String(desc.qualifiedSubjectCommit),
+		subjectTree: String(desc.qualifiedSubjectTree),
+		readCommittedSha256: (p) => recorded[p] ?? null,
+		elmSourceMembership: deriveElmSourceMembership({
+			elmJsonText: base.readText(`${VTK10_ELM_PROJECT_ROOT}/elm.json`),
+			listBlobPaths: (prefix) => base.listBlobPaths(prefix),
+		}),
+		committedCommitment: {
+			text: commitmentText,
+			commitment: parsedCommitment.commitment,
+			setFingerprint: parsedCommitment.setFingerprint,
+			reasons: parsedCommitment.reasons,
+		},
+		elmJsonText,
+		selectedIndexEntry: null,
+		readEvidenceSha256: (p) => evidenceByPath.get(p) ?? null,
+	};
+}
+
 function parse(desc: Record<string, unknown>) {
-	return parseCanonicalArtifactReceipt(JSON.stringify(desc), binding, VTK10);
+	return parseCanonicalArtifactReceipt(JSON.stringify(desc), binding, VTK10, fixtureObservation(desc));
 }
 
 /** A COMPLETE, self-consistent v2 descriptor fixture (fixture context only). */
@@ -155,6 +204,12 @@ function v2Descriptor(): Record<string, unknown> {
 			l3: { tests: 5, passed: 5, failed: 0, pass: true, exactArtifactSha256: artifactSha },
 			adverse: { expected: 12, executed: 12, semanticKilled: 12, survived: 0, invalid: 0, pass: true },
 			sourceBinding: { expected: 5, executed: 5, rejected: 5, notRejected: 0, invalid: 0, pass: true },
+			rawArtifacts: VTK10_CANONICAL_RAW_EVIDENCE_PHASES.map((phase) => ({
+				phase,
+				path: `.factory/evidence/ACT-CLINEMM-VTK-CQ-05-C4-FIXTURE/w3/${phase.replace(":", "-")}.log`,
+				sha256: h(`raw:${phase}`),
+				byteSize: 1,
+			})),
 		},
 	};
 }
@@ -243,7 +298,12 @@ test("C3-02 a changed proof input invalidates the canonical binding (never CURRE
 	const proofPath = VTK10_CANONICAL_PROOF_CONSUMER_INPUTS[0].path;
 	const report = runOver({ [proofPath]: { replaceText: "mutated-proof\n" } });
 	const s = subject(report, VTK10);
-	expect(s.sourceFreshness.changed).toContain(proofPath);
+	// ACT-CLINEMM-VTK-CQ-05-C4 — the historical v1 baseline records no complete
+	// closure, so a changed proof input surfaces as changed OR as an unrecorded
+	// required input. Either way it is NEVER matched and NEVER CURRENT.
+	const affected = [...s.sourceFreshness.changed, ...s.sourceFreshness.unrecordedRequired];
+	expect(affected).toContain(proofPath);
+	expect(s.sourceFreshness.matched).not.toContain(proofPath);
 	expect(s.applicability.status).not.toBe("CURRENT");
 });
 

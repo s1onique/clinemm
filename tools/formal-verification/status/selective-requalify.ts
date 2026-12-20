@@ -38,6 +38,7 @@ import {
 	type TypedReason,
 } from "./freshness-status.ts";
 import { KERNELS } from "../gate/kernels.ts";
+import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
 	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
 	parseExternalDependencyCommitment,
@@ -702,6 +703,12 @@ interface CandidateInput {
 	readonly acceptedByAct: string;
 	/** CQ-04 — acceptance-id prefix for the successor entry. */
 	readonly acceptanceIdPrefix: string;
+	/**
+	 * ACT-CLINEMM-VTK-CQ-05-C4 — raw phase evidence bytes produced by the candidate
+	 * run (path -> text), read from the working tree and overlaid on the candidate
+	 * snapshot so the status authority observes them exactly as they will be committed.
+	 */
+	readonly evidenceTexts?: Readonly<Record<string, string>>;
 }
 
 interface CandidateResult {
@@ -724,12 +731,27 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 		...input.binding,
 		receiptPath: input.receiptPath,
 	};
+	const evidenceOverrides: Record<string, SnapshotOverride> = {};
+	for (const [path, text] of Object.entries(input.evidenceTexts ?? {})) {
+		evidenceOverrides[path] = { replaceText: text };
+	}
+	const evidenceObservedSnapshot = new FixtureSnapshot(input.snapshot, evidenceOverrides);
+	const canonicalObservation =
+		input.binding.kind === "canonical-compiled-artifact"
+			? buildCanonicalObservation(evidenceObservedSnapshot, {
+					selectedIndexEntry: {
+						qualifiedSubjectCommit: input.snapshot.commit,
+						qualifiedSubjectTree: input.snapshot.tree,
+					},
+				})
+			: null;
 	const parsed =
 		input.binding.kind === "canonical-compiled-artifact"
 			? parseCanonicalArtifactReceipt(
 					input.receiptText,
 					binding as CanonicalCompiledArtifactBinding,
 					input.subjectId,
+					canonicalObservation,
 				)
 			: parseGateKernelReceipt(input.receiptText, binding as GateKernelBinding);
 	if (!parsed.acceptanceValid) {
@@ -795,6 +817,7 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 	const indexText = `${JSON.stringify({ schema, entries: nextEntries }, null, 2)}\n`;
 
 	const overrides: Record<string, SnapshotOverride> = {
+		...evidenceOverrides,
 		[input.receiptPath]: { replaceText: input.receiptText },
 		[ACCEPTED_RECEIPT_INDEX_PATH]: { replaceText: indexText },
 	};
@@ -1128,6 +1151,25 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			continue;
 		}
 
+		// ACT-CLINEMM-VTK-CQ-05-C4 — read the candidate run's raw phase evidence
+		// from the working tree so the candidate snapshot observes exactly the bytes
+		// that the commit handoff will publish.
+		const evidenceTexts: Record<string, string> = {};
+		if (reg.binding.kind === "canonical-compiled-artifact") {
+			try {
+				const parsedReceipt = JSON.parse(run.receiptText) as {
+					evidence?: { rawArtifacts?: { path?: unknown }[] };
+				};
+				const rawArtifacts = parsedReceipt.evidence?.rawArtifacts ?? [];
+				for (const raw of rawArtifacts) {
+					if (typeof raw?.path !== "string") continue;
+					const text = deps.readFileIfExists ? deps.readFileIfExists(raw.path) : null;
+					if (text !== null) evidenceTexts[raw.path] = text;
+				}
+			} catch {
+				// unparseable candidate receipt is refused by the status authority below
+			}
+		}
 		const candidate = validateCandidate({
 			subjectId: entry.subjectId,
 			receiptText: run.receiptText,
@@ -1139,6 +1181,7 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 			registrations: deps.registrations,
 			acceptedByAct: deps.acceptedByAct ?? SELECTIVE_ACCEPTED_BY_ACT,
 			acceptanceIdPrefix: deps.acceptanceIdPrefix ?? "ACC-CQ03",
+			evidenceTexts,
 		});
 
 		if (!candidate.validated || candidate.indexText === null) {
@@ -1824,7 +1867,14 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		return SELECTIVE_EXIT_BLOCKED;
 	}
 
-	const runner = io.runner ?? spawnQualificationRunner({ repoRoot });
+	const runner =
+		io.runner ??
+		spawnQualificationRunner({
+			repoRoot,
+			// ACT-CLINEMM-VTK-CQ-05-C4 — raw phase evidence is written INSIDE the
+			// confined ACT-owned receipt directory, never in the canonical outputs.
+			env: { CANONICAL_EVIDENCE_DIR: relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/") },
+		});
 	// Repo-relative destination INSIDE the confined ACT-owned evidence root; a
 	// non-colliding filename derived from the actual evidence identity.
 	const receiptDirRel = relative(resolve(repoRoot), resolve(receiptDir)).split(sep).join("/");

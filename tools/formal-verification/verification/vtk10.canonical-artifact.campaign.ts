@@ -26,7 +26,18 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, mkdtempSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+	chmodSync,
+	cpSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +56,11 @@ import {
 	verifyExternalDependencyContents,
 	verifyResolverCorrespondence,
 } from "../status/external-dependency-commitment.ts";
+import {
+	deriveElmSourceMembership,
+	requiredBuildInputPaths,
+	VTK10_CANONICAL_RAW_EVIDENCE_PHASES,
+} from "../status/canonical-artifact-binding.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -92,11 +108,32 @@ function committedBlobSha256(commit: string, path: string): string {
 	return sha256Hex(r.stdout as Buffer);
 }
 
-/** Whole-file sha256 of the blob at the subject, for a map of required inputs. */
-function recordedClosure(commit: string): Record<string, string> {
+/** Committed blob paths under `prefix` at the exact execution subject. */
+function gitListBlobPaths(commit: string, prefix: string): string[] {
+	const r = spawnSync("git", ["ls-tree", "-r", "--name-only", "-z", commit, "--", prefix.replace(/\/$/, "")], {
+		cwd: ROOT,
+		maxBuffer: 256 * 1024 * 1024,
+	});
+	requireTrue(r.status === 0 && r.stdout !== null, `git ls-tree failed for ${prefix}`);
+	return (r.stdout as Buffer)
+		.toString("utf8")
+		.split("\u0000")
+		.filter((p) => p.length > 0)
+		.sort();
+}
+
+/**
+ * Whole-file sha256 of the blob at the subject, for the COMPLETE required closure:
+ * the static registration roster PLUS the dynamically derived Elm source
+ * membership from the immutable Git tree.
+ */
+function recordedClosure(commit: string, elmMembership: readonly string[]): Record<string, string> {
 	const out: Record<string, string> = {};
 	for (const input of VTK10_CANONICAL_REQUIRED_INPUTS) {
 		out[input.path] = committedBlobSha256(commit, input.path);
+	}
+	for (const member of elmMembership) {
+		out[member] = committedBlobSha256(commit, member);
 	}
 	return out;
 }
@@ -131,7 +168,22 @@ const tree = gitText(["rev-parse", "HEAD^{tree}"]).trim();
 const dirty = gitText(["status", "--porcelain", "--untracked-files=no"]).trim();
 requireTrue(dirty.length === 0, `tracked worktree is dirty; refusing to bind a canonical artifact to a dirty subject`);
 
-const recordedInputs = recordedClosure(commit);
+// ACT-CLINEMM-VTK-CQ-05-C4 — DYNAMIC ELM SOURCE MEMBERSHIP. The required source
+// membership is derived from the COMMITTED `elm.json` source-directories and the
+// immutable Git tree, so an added or deleted `.elm` file changes the closure.
+const elmJsonText = gitText(["show", `${commit}:apps/vscode/elm/task-work-ledger/elm.json`]);
+const elmMembership = deriveElmSourceMembership({
+	elmJsonText,
+	listBlobPaths: (prefix) => gitListBlobPaths(commit, prefix),
+});
+requireTrue(
+	elmMembership !== null && elmMembership.length > 0,
+	`cannot derive the committed Elm source membership (${String(elmMembership)})`,
+);
+const membershipPaths = elmMembership as readonly string[];
+const requiredBuildPaths = requiredBuildInputPaths(membershipPaths);
+requireTrue(requiredBuildPaths !== null, "cannot establish the build closure path set");
+const recordedInputs = recordedClosure(commit, membershipPaths);
 
 // ---------------------------------------------------------------------------
 // 0b. ACT-CLINEMM-VTK-CQ-05-C2 (P0-A) — EXTERNAL DEPENDENCY CONTENT COMMITMENT.
@@ -152,10 +204,12 @@ let lastResolverMetadata: { registryDatSha256: string | null; registryDatPresent
 	registryDatSha256: null,
 	registryDatPresent: false,
 };
-const elmJsonText = gitText(["show", `${commit}:apps/vscode/elm/task-work-ledger/elm.json`]);
 const resolverCheck = verifyResolverCorrespondence(elmJsonText, externalCommitment);
 requireTrue(resolverCheck.ok, `resolver drift vs external dependency commitment: ${JSON.stringify(resolverCheck.reasons)}`);
-const buildClosureFingerprint = closureFingerprint(recordedInputs, VTK10_CANONICAL_BUILD_INPUTS);
+const buildClosureFingerprint = closureFingerprint(
+	recordedInputs,
+	(requiredBuildPaths as readonly string[]).map((path) => ({ path })),
+);
 const proofConsumerClosureFingerprint = closureFingerprint(recordedInputs, VTK10_CANONICAL_PROOF_CONSUMER_INPUTS);
 
 // ---------------------------------------------------------------------------
@@ -286,6 +340,8 @@ interface BuildWitness {
 	readonly buildInputDigest: string;
 	readonly metadataBytes: string;
 	readonly bytes: Buffer;
+	/** Disposable build context project dir (holds the produced vendor outputs). */
+	readonly projectDir: string;
 }
 
 function independentBuild(label: string): BuildWitness {
@@ -320,6 +376,7 @@ function independentBuild(label: string): BuildWitness {
 		buildInputDigest: metadata.buildInputDigest ?? "",
 		metadataBytes: metadataText,
 		bytes,
+		projectDir,
 	};
 }
 
@@ -337,28 +394,138 @@ requireTrue(
 	build1.metadataBytes.includes(compilerIdentity),
 	"the build metadata compiler identity does not match the observed compiler binary",
 );
+recordRawEvidence(
+	"build-1",
+	"build-1.metadata.json",
+	`BUILD_1_EXIT=${build1.exit}\nBUILD_1_SHA256=${build1.sha256}\nBUILD_1_SIZE=${build1.sizeBytes}\n${build1.metadataBytes}\n`,
+);
+recordRawEvidence(
+	"build-2",
+	"build-2.metadata.json",
+	`BUILD_2_EXIT=${build2.exit}\nBUILD_2_SHA256=${build2.sha256}\nBUILD_2_SIZE=${build2.sizeBytes}\n${build2.metadataBytes}\n`,
+);
 
-// Place the EXACT freshly built bytes at the production consumer path so the L3
-// integrity-gated consumer correspondence is on the exact built artifact. The
-// consumer path is a gitignored build-output destination (never a committed file).
-const consumerDir = resolve(ROOT, ELM_PROJECT, "vendor");
-mkdirSync(consumerDir, { recursive: true });
-const consumerArtifact = resolve(ROOT, VTK10_UNCOMMITTED_ARTIFACT);
+// ACT-CLINEMM-VTK-CQ-05-C4 — DISPOSABLE PRODUCTION-CONSUMER CHECKOUT.
+//
+// The predecessor campaign wrote the built bytes into the CANONICAL checkout's
+// gitignored vendor directory. That made the qualification itself mutate the
+// canonical tree, so the canonical checkout's installed/executing artifact could
+// never stay untouched. Every write now stays inside an ACT-owned disposable
+// consumer context extracted from the SAME committed execution tree; the
+// canonical checkout and its vendor outputs are read-only to this campaign.
+const consumerRoot = mkdtempSync(join(tmpdir(), "cq05c4-consumer-"));
+{
+	const archive = spawnSync("git", ["archive", "--format=tar", commit, "--", "apps/vscode"], {
+		cwd: ROOT,
+		maxBuffer: 1024 * 1024 * 1024,
+	});
+	requireTrue(archive.status === 0 && archive.stdout !== null, "consumer git archive failed");
+	const extracted = spawnSync("tar", ["-x", "-C", consumerRoot], { input: archive.stdout as Buffer });
+	requireTrue(extracted.status === 0, "consumer tar extract failed");
+	// Consume the workspace dependency tree read-only through a symlink; nothing
+	// is written into the canonical node_modules by this campaign.
+	symlinkSync(resolve(ROOT, "apps/vscode/node_modules"), resolve(consumerRoot, "apps/vscode/node_modules"));
+	const consumerVendorDir = resolve(consumerRoot, ELM_PROJECT, "vendor");
+	rmSync(consumerVendorDir, { recursive: true, force: true });
+	mkdirSync(consumerVendorDir, { recursive: true });
+	// The exact vendor outputs produced by build 1 (artifact + sidecars + metadata).
+	cpSync(resolve(build1.projectDir, "vendor"), consumerVendorDir, { recursive: true });
+}
+const consumerArtifact = resolve(consumerRoot, VTK10_UNCOMMITTED_ARTIFACT);
 const consumerSidecar = `${consumerArtifact}.sha256`;
 const consumerMetadata = `${consumerArtifact}.build.json`;
-writeFileSync(consumerArtifact, build1.bytes);
-writeFileSync(consumerSidecar, `${build1.sha256}\n`);
-writeFileSync(consumerMetadata, build1.metadataBytes);
 const exactArtifactSha256 = sha256Hex(readFileSync(consumerArtifact));
 requireTrue(exactArtifactSha256 === build1.sha256, "consumer-path artifact is not the exact built bytes");
+requireTrue(readFileSync(consumerMetadata, "utf8") === build1.metadataBytes, "consumer metadata is not the build metadata");
+requireTrue(readFileSync(consumerSidecar, "utf8").trim() === build1.sha256, "consumer sidecar is not the built digest");
+
+// ACT-CLINEMM-VTK-CQ-05-C4 — LOADER-PATH CORRESPONDENCE. Drive the REAL
+// integrity-gated production loader on the exact built bytes at its production
+// path inside the disposable consumer checkout. A refusal, or admitted bytes
+// whose digest differs from the built digest, halts the campaign.
+const loaderProbe = run(
+	"bun",
+	[
+		"-e",
+		`const { createHash } = await import("node:crypto");
+const { readFileSync } = await import("node:fs");
+const { loadTaskWorkLedgerKernel } = await import(${JSON.stringify(
+			join(consumerRoot, "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts"),
+		)});
+const kernelPath = ${JSON.stringify(consumerArtifact)};
+const bytes = readFileSync(kernelPath);
+const digest = createHash("sha256").update(bytes).digest("hex");
+loadTaskWorkLedgerKernel(kernelPath);
+console.log(JSON.stringify({ kernelPath, productionPath: ${JSON.stringify(VTK10_UNCOMMITTED_ARTIFACT)}, sizeBytes: bytes.length, sha256: digest, admitted: true }));`,
+	],
+	{ cwd: join(consumerRoot, "apps/vscode") },
+);
+requireTrue(loaderProbe.exit === 0, `production loader refused the exact built artifact: ${loaderProbe.stderr}`);
+const loaderLine = loaderProbe.stdout
+	.trim()
+	.split("\n")
+	.filter((l) => l.trim().startsWith("{"))
+	.pop();
+requireTrue(loaderLine !== undefined, "production loader probe produced no observation");
+const loaderObservation = JSON.parse(loaderLine as string) as {
+	kernelPath: string;
+	productionPath: string;
+	sizeBytes: number;
+	sha256: string;
+	admitted: boolean;
+};
+requireTrue(loaderObservation.admitted === true, "production loader did not admit the artifact");
+requireTrue(loaderObservation.sha256 === build1.sha256, "loader admitted bytes differ from the built bytes");
+requireTrue(loaderObservation.sizeBytes === build1.sizeBytes, "loader admitted size differs from the built size");
+recordRawEvidence(
+	"loader-correspondence",
+	"loader-correspondence.json",
+	`${JSON.stringify(
+		{
+			consumerRoot,
+			productionPath: loaderObservation.productionPath,
+			consumerKernelPath: loaderObservation.kernelPath,
+			sizeBytes: loaderObservation.sizeBytes,
+			sha256: loaderObservation.sha256,
+			metadataSha256: sha256Hex(build1.metadataBytes),
+			sidecarDigest: build1.sha256,
+			admitted: loaderObservation.admitted,
+		},
+		null,
+		2,
+	)}\n`,
+);
 
 const VERIF = "tools/formal-verification/verification";
 const scratch = mkdtempSync(join(tmpdir(), "cq05c1-campaign-"));
 
 // ---------------------------------------------------------------------------
+// 2b. ACT-CLINEMM-VTK-CQ-05-C4 — ACT-OWNED RAW PHASE EVIDENCE.
+// Every required phase binds a unique raw evidence artifact inside an ACT-owned
+// committed evidence directory; the descriptor records its exact path, digest
+// and byte size so the status authority can independently re-observe it.
+// ---------------------------------------------------------------------------
+const evidenceDirRel = (process.env.CANONICAL_EVIDENCE_DIR ?? "").trim();
+requireTrue(evidenceDirRel.length > 0, "CANONICAL_EVIDENCE_DIR is required for ACT-owned raw phase evidence");
+requireTrue(
+	evidenceDirRel.startsWith(".factory/evidence/ACT-"),
+	`CANONICAL_EVIDENCE_DIR must be an ACT-owned evidence directory: ${evidenceDirRel}`,
+);
+const evidenceDirAbs = resolve(ROOT, evidenceDirRel);
+mkdirSync(evidenceDirAbs, { recursive: true });
+const rawEvidence: { phase: string; path: string; sha256: string; byteSize: number }[] = [];
+function recordRawEvidence(phase: string, fileName: string, content: string): void {
+	const rel = `${evidenceDirRel}/${fileName}`;
+	writeFileSync(resolve(ROOT, rel), content, "utf8");
+	const buf = Buffer.from(content, "utf8");
+	rawEvidence.push({ phase, path: rel, sha256: sha256Hex(buf), byteSize: buf.length });
+}
+
+// ---------------------------------------------------------------------------
 // 3. Source-binding adapter --check (byte-identical regeneration).
 // ---------------------------------------------------------------------------
 const adapter = run("bun", [`${VERIF}/vtk10.elm-eligibility.adapter.ts`, "--check"]);
+recordRawEvidence("adapter", "adapter.log", `exit=${String(adapter.exit)}\n${adapter.stdout}\n${adapter.stderr}`);
 requireTrue(adapter.exit === 0, `adapter --check failed: ${adapter.stderr}`);
 requireTrue(/byte-identically/.test(adapter.stdout), "adapter --check did not report a byte-identical regeneration");
 
@@ -370,6 +537,7 @@ for (const name of ["model", "spec", "census"]) {
 	const file = `${VERIF}/vtk10.elm-obligation-eligibility.${name}.dfy`;
 	const v = run(dafnyWhich, ["verify", file]);
 	const text = `${v.stdout}\n${v.stderr}`;
+	recordRawEvidence(`theorems:${name}`, `theorems-${name}.log`, `exit=${String(v.exit)}\n${text}`);
 	const m = /Dafny program verifier finished with (\d+) verified, (\d+) errors/.exec(text);
 	requireTrue(v.exit === 0 && m !== null, `dafny verify failed for ${name}: ${text}`);
 	theoremCounts.push({ file: `${name}.dfy`, verified: Number(m[1]), errors: Number(m[2]) });
@@ -401,6 +569,11 @@ const l1ObservedCount = toInt(/L1_OBSERVED=(\d+)/, l1Check.stdout);
 const l1Problems = toInt(/L1_PROBLEMS=(\d+)/, l1Check.stdout, 1);
 const l1Pass = l1Check.exit === 0 && /L1_CENSUS=PASS/.test(l1Check.stdout) && l1Problems === 0;
 const l1Mismatches = toInt(/CENSUS_MISMATCHES=(\d+)/, l1.stdout, 0);
+recordRawEvidence(
+	"l1",
+	"l1-census.log",
+	`L1_RUN_EXIT=${String(l1.exit)}\nL1_CHECK_EXIT=${String(l1Check.exit)}\n${l1.stdout}\n${l1.stderr}\n${l1Check.stdout}\n${l1Check.stderr}`,
+);
 
 // ---------------------------------------------------------------------------
 // 6. L2 — actual source-bound Elm pure-decision correspondence (70/70).
@@ -437,6 +610,11 @@ const l2Expected = toInt(/L1_EXPECTED=(\d+)/, l2Check.stdout);
 const l2ObservedCount = toInt(/L1_OBSERVED=(\d+)/, l2Check.stdout);
 const l2Problems = toInt(/L1_PROBLEMS=(\d+)/, l2Check.stdout, 1);
 const l2Pass = l2Check.exit === 0 && /L1_CENSUS=PASS/.test(l2Check.stdout) && l2Problems === 0;
+recordRawEvidence(
+	"l2",
+	"l2-witness.log",
+	`L2_RUN_EXIT=${String(l2.exit)}\nL2_CHECK_EXIT=${String(l2Check.exit)}\n${l2.stdout}\n${l2.stderr}\n${l2Check.stdout}\n${l2Check.stderr}`,
+);
 
 // ---------------------------------------------------------------------------
 // 7. L3 — production-consumer correspondence on the EXACT built bytes.
@@ -450,12 +628,13 @@ const l3 = run(
 		"src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts",
 		"src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts",
 	],
-	{ cwd: join(ROOT, "apps/vscode") },
+	{ cwd: join(consumerRoot, "apps/vscode") },
 );
 const l3Text = `${l3.stdout}\n${l3.stderr}`.replace(/\u001b\[[0-9;]*m/g, "");
 const l3Passed = toInt(/Tests\s+(\d+) passed/i, l3Text, -1);
 const l3Failed = toInt(/Tests\s+.*?(\d+) failed/i, l3Text, 0);
 const l3Pass = l3.exit === 0 && l3Passed > 0 && l3Failed === 0;
+recordRawEvidence("l3", "l3-consumer.log", `L3_EXIT=${String(l3.exit)}\n${l3Text}`);
 
 // ---------------------------------------------------------------------------
 // 8. Adverse and source-binding controls (disposable mkdtemp copies only).
@@ -474,6 +653,15 @@ const sbRejected = toInt(/W4_SOURCE_CONTROLS_REJECTED=(\d+)/, adverseText);
 const sbNotRejected = toInt(/W4_SOURCE_CONTROLS_NOT_REJECTED=(\d+)/, adverseText, 1);
 const sbInvalid = toInt(/W4_SOURCE_CONTROLS_INVALID=(\d+)/, adverseText, 1);
 const sbPass = /W4_SOURCE_BINDING=PASS/.test(adverseText);
+recordRawEvidence("adverse", "adverse.log", `ADVERSE_EXIT=${String(adverse.exit)}\n${adverseText}`);
+recordRawEvidence(
+	"source-binding",
+	"source-binding.log",
+	`ADVERSE_EXIT=${String(adverse.exit)}\n${adverseText
+		.split("\n")
+		.filter((line) => /W4_SOURCE|SOURCE_CONTROLS|source-binding/i.test(line))
+		.join("\n")}\n`,
+);
 
 const descriptor = {
 	schema: VTK10_CANONICAL_DESCRIPTOR_SCHEMA_V2,
@@ -514,6 +702,7 @@ const descriptor = {
 			byteEqual,
 			metadataEqual: build1.metadataBytes === build2.metadataBytes,
 		},
+		rawArtifacts: rawEvidence,
 		adapter: { exit: adapter.exit, byteIdentical: true },
 		theorems: {
 			expected: 10,

@@ -70,7 +70,17 @@ import {
 	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_SCHEMA,
 	type ExternalDependencyPackage,
 	externalDependencySetFingerprint,
+	verifyResolverCorrespondence,
 } from "./external-dependency-commitment.ts";
+
+import {
+	buildCanonicalObservation,
+	type CanonicalArtifactObservation,
+	proofConsumerInputPaths,
+	requiredBuildInputPaths,
+	VTK10_CANONICAL_RAW_EVIDENCE_PHASES,
+	VTK10_CANONICAL_RAW_EVIDENCE_ROOT_PREFIX,
+} from "./canonical-artifact-binding.ts";
 
 export const CQ02_STATUS_SCHEMA = "cq02c1-freshness-status-v2";
 export const CQ02_STATUS_POLICY_VERSION = "cq02c1-status-policy-v1";
@@ -140,6 +150,12 @@ export interface Snapshot {
 	 * a new CURRENT is then declined rather than trusting unverified metadata.
 	 */
 	subjectProvenance?(commit: string): SubjectProvenance | null;
+	/**
+	 * ACT-CLINEMM-VTK-CQ-05-C4 — committed blob-path listing under a prefix. Used
+	 * to derive the exact Elm source membership from the COMMITTED tree. Absent
+	 * for synthetic fixtures: an unobservable membership refuses, never shrinks.
+	 */
+	listBlobPaths?(prefix: string): readonly string[] | null;
 }
 
 export interface HostToolObservation {
@@ -260,6 +276,18 @@ export class GitSnapshot implements Snapshot {
 		return e.objectType === "blob" && e.bytes !== null ? e.bytes.toString("utf8") : null;
 	}
 
+	/** Committed blob paths under `prefix` at this snapshot's exact commit. */
+	listBlobPaths(prefix: string): readonly string[] | null {
+		if (this.commit === null) return null;
+		const r = git(this.repoRoot, ["ls-tree", "-r", "--name-only", "-z", this.commit, "--", prefix.replace(/\/$/, "")]);
+		if (!r.ok) return null;
+		const paths = r.stdout
+			.toString("utf8")
+			.split("\u0000")
+			.filter((p) => p.length > 0);
+		return paths.sort();
+	}
+
 	/**
 	 * W1.3 — local Git object resolution of an immutable execution subject. The
 	 * recorded commit must be an exact 40-hex commit id that resolves through
@@ -369,6 +397,19 @@ export class FixtureSnapshot implements Snapshot {
 	 */
 	subjectProvenance(commit: string): SubjectProvenance | null {
 		return this.base?.subjectProvenance ? this.base.subjectProvenance(commit) : null;
+	}
+
+	/** Listing over the base snapshot plus visible in-memory path overrides. */
+	listBlobPaths(prefix: string): readonly string[] | null {
+		const basePaths = this.base?.listBlobPaths ? this.base.listBlobPaths(prefix) : null;
+		if (basePaths === null) return null;
+		const out = new Set(basePaths);
+		for (const [path, o] of Object.entries(this.overrides)) {
+			if (!path.startsWith(prefix)) continue;
+			if (o.delete === true || o.typeChangeTo !== undefined) out.delete(path);
+			else out.add(path);
+		}
+		return [...out].sort();
 	}
 }
 
@@ -1026,6 +1067,7 @@ export function parseCanonicalArtifactReceipt(
 	descriptorText: string,
 	binding: CanonicalCompiledArtifactBinding,
 	subjectId: string,
+	observation?: CanonicalArtifactObservation | null,
 ): ParsedBaseline {
 	let json: unknown;
 	try {
@@ -1182,6 +1224,198 @@ export function parseCanonicalArtifactReceipt(
 					if (edc.setFingerprint !== recomputed) {
 						reasons.push({ code: "DESCRIPTOR_EXTERNAL_SET_FINGERPRINT_MISMATCH" });
 					}
+				}
+			}
+		}
+	}
+	if (isV2) {
+		// ACT-CLINEMM-VTK-CQ-05-C4 — INDEPENDENT BINDING. The descriptor's own
+		// numbers are never trusted: the execution subject, the committed Elm source
+		// membership, the committed whole-file digests, the committed dependency
+		// commitment and the raw phase evidence are observed independently.
+		if (observation === undefined || observation === null) {
+			reasons.push({ code: "DESCRIPTOR_INDEPENDENT_OBSERVATION_UNAVAILABLE" });
+		} else {
+			const descCommit = String(obj.qualifiedSubjectCommit);
+			const descTree = String(obj.qualifiedSubjectTree);
+			if (observation.subjectCommit === null || descCommit !== observation.subjectCommit) {
+				reasons.push({
+					code: "DESCRIPTOR_SUBJECT_COMMIT_NOT_OBSERVED",
+					detail: `${descCommit}!=${observation.subjectCommit ?? "unresolved"}`,
+				});
+			}
+			if (observation.subjectTree === null || descTree !== observation.subjectTree) {
+				reasons.push({
+					code: "DESCRIPTOR_SUBJECT_TREE_NOT_OBSERVED",
+					detail: `${descTree}!=${observation.subjectTree ?? "unresolved"}`,
+				});
+			}
+			const idx = observation.selectedIndexEntry;
+			if (idx !== null && (idx.qualifiedSubjectCommit !== descCommit || idx.qualifiedSubjectTree !== descTree)) {
+				reasons.push({ code: "DESCRIPTOR_INDEX_SUBJECT_MISMATCH" });
+			}
+			const membership = observation.elmSourceMembership;
+			if (membership === null || membership.length === 0) {
+				reasons.push({ code: "DESCRIPTOR_ELM_MEMBERSHIP_UNOBSERVABLE" });
+			} else {
+				for (const member of membership) {
+					if (!(member in recordedInputs)) {
+						reasons.push({ code: "DESCRIPTOR_ELM_SOURCE_MEMBER_UNRECORDED", detail: member });
+					}
+				}
+			}
+			const observed: Record<string, string> = {};
+			const buildPaths = requiredBuildInputPaths(membership);
+			const proofPaths = proofConsumerInputPaths();
+			const requiredSet = new Set<string>([
+				...binding.requiredInputs.map((r) => r.path),
+				...(membership ?? []),
+				...proofPaths,
+			]);
+			for (const p of [...requiredSet].sort()) {
+				const sha = observation.readCommittedSha256(p);
+				if (sha === null) {
+					reasons.push({ code: "DESCRIPTOR_REQUIRED_INPUT_UNOBSERVABLE", detail: p });
+					continue;
+				}
+				observed[p] = sha;
+				if (recordedInputs[p] !== sha) {
+					reasons.push({ code: "DESCRIPTOR_INPUT_NOT_COMMITTED", detail: p });
+				}
+			}
+			const recomputeObserved = (paths: readonly string[] | null): string | null => {
+				if (paths === null) return null;
+				const lines: string[] = [];
+				for (const p of paths) {
+					const sha = observed[p];
+					if (sha === undefined) return null;
+					lines.push(`${p}:${sha}`);
+				}
+				return `sha256:${sha256Hex(lines.join("\n"))}`;
+			};
+			const buildFpObserved = recomputeObserved(buildPaths);
+			const proofFpObserved = recomputeObserved(proofPaths);
+			if (buildFpObserved === null || obj.buildClosureFingerprint !== buildFpObserved) {
+				reasons.push({ code: "DESCRIPTOR_BUILD_CLOSURE_NOT_COMMITTED" });
+			}
+			if (proofFpObserved === null || obj.proofConsumerClosureFingerprint !== proofFpObserved) {
+				reasons.push({ code: "DESCRIPTOR_PROOF_CONSUMER_CLOSURE_NOT_COMMITTED" });
+			}
+		}
+	}
+	if (isV2 && observation !== undefined && observation !== null) {
+		// External dependency commitment: independently parsed COMMITTED commitment.
+		const obsCommit = observation.committedCommitment;
+		if (obsCommit === null || obsCommit.commitment === null) {
+			reasons.push({
+				code: "DESCRIPTOR_EXTERNAL_COMMITMENT_UNOBSERVABLE",
+				detail: obsCommit === null ? "absent" : obsCommit.reasons.map((r) => r.code).join(","),
+			});
+		} else {
+			const committedCommitment = obsCommit.commitment;
+			const committedSha = observation.readCommittedSha256(ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH);
+			const edcObj = asObj(obj.externalDependencyCommitment);
+			if (committedSha === null || edcObj === null || edcObj.commitmentSha256 !== committedSha) {
+				reasons.push({ code: "DESCRIPTOR_EXTERNAL_COMMITMENT_NOT_OBSERVED" });
+			}
+			if (edcObj !== null) {
+				const claimed = Array.isArray(edcObj.packages) ? edcObj.packages : [];
+				const claimedMap = new Map<string, { materialFileCount: unknown; contentDigest: unknown }>();
+				for (const rawPkg of claimed) {
+					const p = asObj(rawPkg);
+					if (p === null) continue;
+					claimedMap.set(`${String(p.name)}@${String(p.version)}`, {
+						materialFileCount: p.materialFileCount,
+						contentDigest: p.contentDigest,
+					});
+				}
+				const committedMap = new Map(
+					committedCommitment.packages.map((p) => [
+						`${p.name}@${p.version}`,
+						{ materialFileCount: p.materialFileCount, contentDigest: p.contentDigest },
+					]),
+				);
+				if (claimedMap.size !== committedMap.size) {
+					reasons.push({ code: "DESCRIPTOR_EXTERNAL_PACKAGE_SET_MISMATCH" });
+				}
+				for (const [key, committedPkg] of committedMap) {
+					const claimedPkg = claimedMap.get(key);
+					if (claimedPkg === undefined) {
+						reasons.push({ code: "DESCRIPTOR_EXTERNAL_PACKAGE_NOT_COMMITTED", detail: key });
+						continue;
+					}
+					if (
+						claimedPkg.materialFileCount !== committedPkg.materialFileCount ||
+						claimedPkg.contentDigest !== committedPkg.contentDigest
+					) {
+						reasons.push({ code: "DESCRIPTOR_EXTERNAL_PACKAGE_DIFFERS_FROM_COMMITMENT", detail: key });
+					}
+				}
+				if (edcObj.setFingerprint !== obsCommit.setFingerprint) {
+					reasons.push({ code: "DESCRIPTOR_EXTERNAL_SET_FINGERPRINT_NOT_COMMITTED" });
+				}
+			}
+			if (observation.elmJsonText === null) {
+				reasons.push({ code: "DESCRIPTOR_RESOLVER_ELM_JSON_UNOBSERVABLE" });
+			} else {
+				const resolver = verifyResolverCorrespondence(observation.elmJsonText, committedCommitment);
+				if (!resolver.ok) {
+					reasons.push({
+						code: "DESCRIPTOR_RESOLVER_CORRESPONDENCE_MISMATCH",
+						detail: resolver.reasons.map((r) => r.code).join(","),
+					});
+				}
+			}
+		}
+	}
+	if (isV2 && observation !== undefined && observation !== null) {
+		// Raw phase evidence: exact phase membership, uniqueness, ACT-owned committed bytes.
+		const evObj = asObj(obj.evidence);
+		const rawArtifacts = evObj === null ? null : evObj.rawArtifacts;
+		if (evObj === null || !Array.isArray(rawArtifacts)) {
+			reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_MISSING" });
+		} else {
+			const seenPhases = new Set<string>();
+			for (const rawEntry of rawArtifacts) {
+				const entry = asObj(rawEntry);
+				if (entry === null) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_ENTRY_INVALID" });
+					continue;
+				}
+				const phase = str(entry.phase);
+				const path = str(entry.path);
+				const digest = entry.sha256;
+				const byteSize = num(entry.byteSize);
+				if (phase === null || !(VTK10_CANONICAL_RAW_EVIDENCE_PHASES as readonly string[]).includes(phase)) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_PHASE_UNKNOWN", detail: String(phase) });
+					continue;
+				}
+				if (seenPhases.has(phase)) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_PHASE_DUPLICATE", detail: phase });
+					continue;
+				}
+				seenPhases.add(phase);
+				if (
+					path === null ||
+					!path.startsWith(VTK10_CANONICAL_RAW_EVIDENCE_ROOT_PREFIX) ||
+					path.includes("..") ||
+					!path.startsWith(`${VTK10_CANONICAL_RAW_EVIDENCE_ROOT_PREFIX}ACT-`)
+				) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_PATH_OUTSIDE_ACT_ROOT", detail: String(path) });
+					continue;
+				}
+				if (!isWholeFileSha256(digest) || byteSize === null || byteSize <= 0) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_IDENTITY_INVALID", detail: phase });
+					continue;
+				}
+				const observedDigest = observation.readEvidenceSha256(path);
+				if (observedDigest === null || observedDigest !== digest) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_NOT_OBSERVED", detail: `${phase}:${path}` });
+				}
+			}
+			for (const phase of VTK10_CANONICAL_RAW_EVIDENCE_PHASES) {
+				if (!seenPhases.has(phase)) {
+					reasons.push({ code: "DESCRIPTOR_RAW_EVIDENCE_PHASE_MISSING", detail: phase });
 				}
 			}
 		}
@@ -1994,8 +2228,16 @@ function parseBindingReceipt(
 				receiptIdentity: cReceiptIdentity,
 			};
 		}
+		const observation = buildCanonicalObservation(snapshot, {
+			selectedIndexEntry: selected
+				? {
+						qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
+						qualifiedSubjectTree: selection.qualifiedSubjectTree,
+					}
+				: null,
+		});
 		return {
-			parsed: parseCanonicalArtifactReceipt(cText, effective, reg.subjectId),
+			parsed: parseCanonicalArtifactReceipt(cText, effective, reg.subjectId, observation),
 			receiptIdentity: cReceiptIdentity,
 		};
 	}

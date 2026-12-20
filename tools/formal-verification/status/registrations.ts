@@ -588,6 +588,13 @@ export const VTK10_CANONICAL_FROZEN_PHASES = {
  */
 export const VTK10_CANONICAL_EXTERNAL_VERIFIER_PATH =
 	"tools/formal-verification/status/external-dependency-commitment.ts";
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C4 — the independent binding module (dynamic Elm source
+ * membership derivation, observation builder). Part of the committed closure so
+ * a change to it invalidates the canonical binding.
+ */
+export const VTK10_CANONICAL_INDEPENDENT_BINDING_PATH =
+	"tools/formal-verification/status/canonical-artifact-binding.ts";
 export const VTK10_CANONICAL_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-VTK-CQ-05-C1-CANONICAL-COMPILED-ARTIFACT-FRESHNESS-AND-SELECTIVE-ROUTE-CLOSURE";
 export const VTK10_CANONICAL_DESCRIPTOR_PATH = `${VTK10_CANONICAL_EVIDENCE_ROOT}/w3/canonical-compiled-artifact.descriptor.json`;
@@ -620,6 +627,7 @@ export const VTK10_CANONICAL_BUILD_INPUTS: readonly RequiredInput[] = [
 	{ path: "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs", role: "build-contract" },
 	{ path: "scripts/elm_toolchain.sh", role: "toolchain-resolver" },
 	{ path: VTK10_CANONICAL_EXTERNAL_VERIFIER_PATH, role: "external-dependency-verifier" },
+	{ path: VTK10_CANONICAL_INDEPENDENT_BINDING_PATH, role: "independent-binding-recipe" },
 	{ path: "apps/vscode/elm/task-work-ledger/src/Codec.elm", role: "elm-source" },
 	{ path: "apps/vscode/elm/task-work-ledger/src/Domain.elm", role: "elm-source" },
 	{ path: "apps/vscode/elm/task-work-ledger/src/Main.elm", role: "elm-source" },
