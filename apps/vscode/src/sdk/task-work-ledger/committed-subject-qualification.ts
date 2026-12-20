@@ -705,7 +705,7 @@ export type CommittedSubjectCheckDefinitionResult =
 	| { readonly kind: "refused"; readonly cause: CommittedSubjectCheckDefinitionRefusal; readonly detail: string }
 
 /** Deterministic serialization, so a digest never depends on key order. */
-function canonicalJson(value: unknown): string {
+export function canonicalJson(value: unknown): string {
 	if (value === null || typeof value !== "object") return JSON.stringify(value)
 	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`
 	const record = value as Record<string, unknown>
@@ -1286,6 +1286,16 @@ function isUsableInvocationIdentity(identity: string): boolean {
 function checkDefinitionDigestOf(check: CommittedSubjectCheckDefinition): string {
 	const { definitionDigest: _ignored, ...rest } = check
 	return computeCheckDefinitionDigest(rest)
+}
+
+/**
+ * ACT-CLINEMM-VE-BRQ-03: additive read-only projection of a check definition's
+ * identity, so a separately typed evidence-admission path can re-derive the digest
+ * from the SAME rule the producer uses instead of restating it. No behaviour of the
+ * absolute qualification route changes.
+ */
+export function computeCommittedSubjectCheckDefinitionDigest(check: CommittedSubjectCheckDefinition): string {
+	return checkDefinitionDigestOf(check)
 }
 
 /** SHA-256 of a file's bytes, or `null` when it cannot be read. */
@@ -1883,7 +1893,7 @@ function refusedValidation(
  * execution?" — never "was that execution authorized". Authorization is the
  * consumer's correlation check, and it is deliberately separate.
  */
-function inspectEvidenceManifestShape(manifest: CommittedSubjectEvidenceManifest): string | null {
+export function inspectEvidenceManifestShape(manifest: CommittedSubjectEvidenceManifest): string | null {
 	if (manifest.schema !== "clinemm.committed-subject-qualification.evidence.v1") return `schema=${String(manifest.schema)}`
 	if (manifest.producerIdentity !== CSQ_PRODUCER_IDENTITY) return `producer=${String(manifest.producerIdentity)}`
 	if (!isUsableInvocationIdentity(manifest.qualificationInvocationId)) return "invocation identity unusable"
