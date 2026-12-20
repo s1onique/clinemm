@@ -1,0 +1,14 @@
+ACT-CLINEMM-TDP-02-C2 evidence manifest
+SUBJECT_HEAD=17eb73c9011e6cff37b90dc9d78e6eaa5ac9f9b7
+SUBJECT_TREE=5f95c53a928638cf24b82413d1de6e78892dc065
+files:
+- REPORT.md (terminal report; D2 partial)
+- SHA256SUMS
+- receipts/focused-tests.txt (34 passed, exit 0)
+- receipts/regression-tel03-tdp01.txt (23 passed, exit 0)
+- receipts/extension-typecheck.txt (tsc exit 0)
+- receipts/repository-hygiene.txt (PASS, exit 0)
+- receipts/dafny-verify.txt (Dafny 4.11.0, 40 verified, 0 errors)
+- receipts/correspondence.json + correspondence-exit.txt + correspondence.stderr (11 rows, exit 0)
+- receipts/diff-check.txt (exit 0)
+- receipts/subject-identity.txt

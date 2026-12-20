@@ -1,0 +1,36 @@
+(node:97418) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/task-work-ledger/committed-decomposition.tdp01-c1.test.ts (16 tests) 30ms
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts > TEL-03 W1 — the TWL allocation telemetry is in the consolidated export pack > captures the committed expiry and the subsequent renewal into the exported pack
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > captures the committed graph, preserves the canonical TEL-03 accounting and isolates model text
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts (1 test) 101ms
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > keeps the capture immutable after the ledger advances
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > captures a RETAINED snapshot after disposal with the origin stated
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > C1: default incident export aliases model ids, bounds the subrecord and conserves partitions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > binds the decomposition identity to the LEDGER's own identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts (6 tests) 311ms
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  21:13:39
+   Duration  4.49s (transform 7.13s, setup 10.36s, import 1.36s, tests 443ms, environment 0ms)
+
+REGRESSION_EXIT=0
