@@ -26,15 +26,15 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `surface.api` | Surface | Server API | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `surface.acp` | Surface | Agent Client Protocol adapter | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `surface.ide` | Surface | IDE integration | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.catalog` | Model | Model and provider catalogue | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.custom` | Model | Custom gateway/endpoint | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.local` | Model | Local model deployment support | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.auth` | Model | Provider authentication | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.switch` | Model | Model selection and switching | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.reasoning` | Model | Reasoning effort/configuration | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.cache` | Model | Prompt caching and cache options | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.usage` | Model | Usage and cost accounting | UNKNOWN / STRUCTURAL (1 anchor) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
-| `provider.warming` | Model | Model cache warming | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / null (0 anchors) | UNQUALIFIED | UNREVIEWED |
+| `provider.catalog` | Model | Model and provider catalogue | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.custom` | Model | Custom gateway/endpoint | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.local` | Model | Local model deployment support | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.auth` | Model | Provider authentication | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.switch` | Model | Model selection and switching | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (2 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.reasoning` | Model | Reasoning effort/configuration | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.cache` | Model | Prompt caching and cache options | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (5 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.usage` | Model | Usage and cost accounting | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
+| `provider.warming` | Model | Model cache warming | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | OPENCODE_ONLY | ADOPT |
 | `agent.custom` | Agent | Custom agents | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.plan` | Agent | Plan/build modes | UNKNOWN / STRUCTURAL (2 anchors) | UNKNOWN / STRUCTURAL (1 anchor) | UNQUALIFIED | UNREVIEWED |
 | `agent.subagent` | Agent | Subagent lifecycle | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (4 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
@@ -114,6 +114,7 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 | `cm.resource.admission` | Authority | Resource admission control | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH (3 anchors) | PARTIAL_OVERLAP | KEEP |
 | `cm.verification.baseline` | Verification | Baseline-relative qualification decision relation (pure) and typed relative receipt representation | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | CODE_PRESENT_UNREACHABLE / STATIC_PRODUCTION_PATH (5 anchors) | UNQUALIFIED | KEEP |
 | `cm.verification.verifiedexecution` | Verification | Verified Execution: host-verifiable engineering qualification requirement | ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH (1 anchor) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (6 anchors) | CLINEMM_ONLY | KEEP |
+| `provider.discovery` | Model | Endpoint model-list discovery | REACHABLE_GATED / STATIC_PRODUCTION_PATH (3 anchors) | REACHABLE_GATED / STATIC_PRODUCTION_PATH (4 anchors) | PARTIAL_OVERLAP | KEEP |
 
 ## Anchor index
 
@@ -175,66 +176,66 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 
 ### `provider.catalog`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/models-dev.ts (blob 8642915e6775, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/llms/src/catalog (tree fff77b4517b8, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/models-dev.ts (blob 8642915e6775, EFFECT); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, ENTRYPOINT); opencode-v2.6.6:packages/schema/src/provider.ts (blob 26655194eaa3, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/builtins.ts (blob bc2dc4b332e1, CONFIG_DEFAULT); clinemm-current:sdk/packages/llms/src/providers/model-registry.ts (blob 638a450c3d05, CONSUMER); clinemm-current:sdk/packages/llms/src/catalog/catalog-live.ts (blob ebfe37236bf8, EFFECT); clinemm-current:sdk/packages/llms/src/catalog/model-id-aliases.ts (blob 0f82ade242cc, POLICY_DECISION); clinemm-current:sdk/packages/llms/src/catalog/model-filters.ts (blob 4cb7a001801c, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_CATALOG_GENERATION_FETCH_AND_SELECTION_FILTER
 
 ### `provider.custom`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/providers.mdx (blob 780b7997f864, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/llms/src/providers.ts (blob 2b83ef0a3b33, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, ENTRYPOINT); opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, CONSUMER); opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/config.ts (blob 9eae50332ba3, CONFIG_DEFAULT); clinemm-current:sdk/packages/llms/src/providers/factory-registry.ts (blob bfd7b045327d, REGISTRATION); clinemm-current:sdk/packages/llms/src/providers/compat.ts (blob 3a4565377772, EFFECT); clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts (blob d020fdf943d2, STATE_PERSISTENCE)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_CUSTOM_ENDPOINT_AND_OVERLAY_CONTRACT
 
 ### `provider.local`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/llms/src/providers (tree 72225ed3f1b4, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/provider.ts (blob b81ee2915b0e, ENTRYPOINT); opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, CONSUMER); opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/builtins.ts (blob bc2dc4b332e1, CONFIG_DEFAULT); clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts (blob 402c3d39c8a4, EFFECT); clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts (blob d020fdf943d2, STATE_PERSISTENCE)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_LOCAL_ENDPOINT_ROUTE_AND_MODEL_SOURCE
 
 ### `provider.auth`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/providers.mdx (blob 780b7997f864, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/credential.ts (blob c790e9a1d3c6, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/core/src/auth (tree 81853f0d0a08, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/credential.ts (blob c790e9a1d3c6, STATE_PERSISTENCE); opencode-v2.6.6:packages/core/src/credential/sql.ts (blob f479a113aca4, STATE_PERSISTENCE); opencode-v2.6.6:packages/schema/src/provider.ts (blob 26655194eaa3, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/core/src/auth/provider-auth-registry.ts (blob eb90ffec9e9b, ENTRYPOINT); clinemm-current:sdk/packages/core/src/services/storage/provider-settings-manager.ts (blob e201c5145a2e, STATE_PERSISTENCE); clinemm-current:sdk/packages/llms/src/providers/config.ts (blob 9eae50332ba3, CONFIG_DEFAULT)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_CREDENTIAL_STORE_REFRESH_AND_PROVIDER_BINDING
 
 ### `provider.switch`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts (blob 6ca195a2eea3, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/model-resolver.ts (blob 5a95ca485dc6, POLICY_DECISION); opencode-v2.6.6:packages/core/src/session/session.ts (blob c35e29997b34, EFFECT); opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts (blob 6ca195a2eea3, ENTRYPOINT); clinemm-current:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts (blob 6ca195a2eea3, EFFECT)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_SESSION_SELECTION_SWITCH_AND_INFLIGHT_POLICY
 
 ### `provider.reasoning`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/ai/src/effort-updates.ts (blob 2c722ce18c01, STRUCTURAL)
-- ClineMM: clinemm:sdk/packages/llms/src/providers (tree 72225ed3f1b4, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/variant.ts (blob f3cc2fe9e8e4, POLICY_DECISION); opencode-v2.6.6:packages/ai/src/effort-updates.ts (blob 2c722ce18c01, EFFECT); opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/config.ts (blob 9eae50332ba3, CONFIG_DEFAULT); clinemm-current:sdk/packages/llms/src/providers/compat.ts (blob 3a4565377772, EFFECT); clinemm-current:sdk/packages/llms/src/providers/model-facts.ts (blob 26b1678cbb04, POLICY_DECISION)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_REASONING_CONTROLS_VARIANTS_AND_EFFORT_MAPPING
 
 ### `provider.cache`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/models.mdx (blob deac757a5e2d, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/ai/src/cache-policy.ts (blob 8ca0ad0177f0, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/cache-usage-evidence-source.ts (blob 763fb5b15442, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/ai/src/cache-policy.ts (blob 8ca0ad0177f0, POLICY_DECISION); opencode-v2.6.6:packages/ai/src/protocols/utils/cache.ts (blob 18a4b8cd8b04, EFFECT); opencode-v2.6.6:packages/schema/src/provider.ts (blob 26655194eaa3, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/config.ts (blob 9eae50332ba3, CONFIG_DEFAULT); clinemm-current:sdk/packages/llms/src/providers/routing/anthropic-compatible.ts (blob 9a097133239d, EFFECT); clinemm-current:sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts (blob e2a1087e1203, EFFECT); clinemm-current:sdk/packages/llms/src/providers/model-capabilities.ts (blob 2108be06e766, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/cache-economics-export.ts (blob 5594dd9641be, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_CACHE_PLACEMENT_TTL_AND_READBACK
 
 ### `provider.usage`
 
-- OpenCode: opencode-v2.6.6:packages/ai/src/cost.ts (blob 8e7d5b7f4916, STRUCTURAL)
-- ClineMM: clinemm:apps/vscode/src/sdk/cache-economics-export.ts (blob 5594dd9641be, STRUCTURAL)
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/ai/src/schema/events.ts (blob 2ba932fe3f33, POLICY_DECISION); opencode-v2.6.6:packages/ai/src/cost.ts (blob 8e7d5b7f4916, EFFECT); opencode-v2.6.6:packages/core/src/models-dev.ts (blob 8642915e6775, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/ai-sdk.ts (blob 2b9699f0d217, EFFECT); clinemm-current:sdk/packages/llms/src/providers/usage-observability-capture.ts (blob 61aeaf5537d3, STATE_PERSISTENCE); clinemm-current:sdk/packages/llms/src/providers/billing.ts (blob 7e058e8b0db1, CONFIG_DEFAULT); clinemm-current:apps/vscode/src/sdk/cache-usage-evidence-source.ts (blob 763fb5b15442, STATE_PERSISTENCE)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_USAGE_NORMALIZATION_PRICING_AND_AVAILABILITY_CLASSES
 
 ### `provider.warming`
 
-- OpenCode: opencode-v2.6.6:services/site/src/docs/content/warming.mdx (blob a5a7dbd5f0d4, DOC_READ_HEADING_INDEX); opencode-v2.6.6:packages/core/src/config.ts (blob 9cab84ec1187, STRUCTURAL)
-- ClineMM: UNMAPPED
-- Contract normalized: NO
-- Disposition: UNREVIEWED
+- OpenCode: opencode-v2.6.6:packages/core/src/plugin/warming.ts (blob 25098c26c839, EFFECT); opencode-v2.6.6:packages/core/src/plugin/internal.ts (blob e044377565d1, REGISTRATION); opencode-v2.6.6:packages/schema/src/provider.ts (blob 26655194eaa3, CONFIG_DEFAULT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/config.ts (blob 9eae50332ba3, NEGATIVE_SEARCH)
+- Contract normalized: YES
+- Disposition: CHP02C4_INSPECTED_OPENCODE_WARMING_PLUGIN_CLINEMM_ABSENT_DECLARED_SCOPE
 
 ### `agent.custom`
 
@@ -788,4 +789,11 @@ two-sided qualified evidence. An absent anchor means UNMAPPED, never ABSENT.
 - ClineMM: clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts (blob d08a3a63057a, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts (blob ec726a02faf1, CONSUMER); clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts (blob a1f8bf6389da, CONSUMER); clinemm-current:apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts (blob 2022958ca65a, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts (blob fb952694d3ad, REGISTRATION); clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts (blob 2f9ce83ac57d, ACTIVATION)
 - Contract normalized: YES
 - Disposition: CHP02C2_CREATED_VERIFIED_EXECUTION_SEPARATE_FROM_COMPLETION_AUTHORITY
+
+### `provider.discovery`
+
+- OpenCode: opencode-v2.6.6:packages/schema/src/config/provider.ts (blob 92a2093bae30, CONFIG_DEFAULT); opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts (blob bd74338bf2a2, EFFECT); opencode-v2.6.6:packages/core/src/plugin/provider/litellm.ts (blob e23dfe58e275, EFFECT)
+- ClineMM: clinemm-current:sdk/packages/llms/src/providers/builtins.ts (blob bc2dc4b332e1, CONFIG_DEFAULT); clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts (blob 402c3d39c8a4, EFFECT); clinemm-current:sdk/packages/core/src/services/providers/local-provider-service.ts (blob d4fbc63ae83b, POLICY_DECISION); clinemm-current:apps/vscode/src/sdk/model-catalog/shape-adapter.ts (blob dd48f29cd4ab, CONSUMER)
+- Contract normalized: YES
+- Disposition: CHP02C4_NEW_IN_DOMAIN_DISCOVERED_ENDPOINT_MODEL_DISCOVERY
 

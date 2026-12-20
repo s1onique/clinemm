@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"document": "CHP-01 normalized capability catalogue",
-	"act_id": "ACT-CLINEMM-CHP-01",
+	"act_id": "ACT-CLINEMM-CHP-02-C4",
 	"observed_date": "2026-12-20",
 	"seed_provenance": {
 		"seed_schema_version": 1,
@@ -477,54 +477,105 @@
 			"domain": "Model",
 			"label": "Model and provider catalogue",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator (or the harness itself) selecting a provider/model from the harness model catalogue",
+				"precondition": "a harness install with a pinned models.dev-derived catalogue and, optionally, local provider/model overrides",
+				"action": "the harness presents providers and models with identity, limits and capabilities, applies its selection filter and local overrides, and resolves providerID/modelID to the model metadata the request path consumes",
+				"observableResult": "a resolved model carries context/output limits, capabilities and protocol family; entries the harness filters or aliases are excluded from or rewritten in selection",
+				"failureAuthority": "the harness catalogue/registry; an unresolvable provider or model is an explicit resolution failure, never a silent substitution",
+				"commonDimensions": [
+					"both derive a built-in model catalogue from models.dev metadata and merge harness-specific facts (limits, capabilities, prices)",
+					"both resolve providerID/modelID to model info that the request path consumes",
+					"both apply a selection filter and accept local/user model overrides",
+					"both relate upstream models.dev provider keys to harness-internal provider identifiers"
+				],
+				"differingDimensions": [
+					"OpenCode: models-dev.ts fetches models.dev api.json at runtime into a KV cache over a bundled snapshot (refresh(force), ETag, exponential backoff, useKV/file toggle); provider activation is config (auto|enabled|disabled) and provider packages resolve from the builtin list, node resolution or npm (provider.ts loadPackage)",
+					"ClineMM: catalog.generated.ts is a build-time generated models.dev catalogue (scripts/models/generate-models-dev.ts; version stamp 1793274225969); catalog-live.ts is the runtime models.dev fetch/normalize path; PROVIDER_IDS_MAP maps models.dev key -> generated provider id -> runtime provider id; filterImageOutputModels drops image-output models in both the bundled and merged paths; preferCanonicalModelIds rewrites the z-ai/ alias to zai/; model-registry keeps the builtin collections plus process-local custom providers/models"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/models.mdx",
-							"objectType": "blob",
-							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/models-dev.ts",
 							"objectType": "blob",
 							"objectId": "8642915e6775806cbb49d4fa8c32976fd1a5846a",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "26655194eaa3b7eb013c56e52168492e09337ffb",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/llms/src/catalog",
-							"objectType": "tree",
-							"objectId": "fff77b4517b8e86f24cceb21df7c895f20406b2a",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/builtins.ts",
+							"objectType": "blob",
+							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/model-registry.ts",
+							"objectType": "blob",
+							"objectId": "638a450c3d055b47ba5b8123ff670b67fbe214ed",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/catalog/catalog-live.ts",
+							"objectType": "blob",
+							"objectId": "ebfe37236bf8c3ecc25e628dce82a7f84efeda50",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/catalog/model-id-aliases.ts",
+							"objectType": "blob",
+							"objectId": "0f82ade242ccf4c224342f80c98c20c2f1d94f87",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/catalog/model-filters.ts",
+							"objectType": "blob",
+							"objectId": "4cb7a001801c661e4b34d6faa0b6ceca3c5d72b2",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_CATALOG_GENERATION_FETCH_AND_SELECTION_FILTER",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -535,54 +586,104 @@
 			"domain": "Model",
 			"label": "Custom gateway/endpoint",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator configuring a provider endpoint or gateway that is not a shipped catalogue entry",
+				"precondition": "the harness accepts a provider definition with a base URL, credentials and model identifiers",
+				"action": "the operator declares the endpoint, model identity and any per-provider/per-model settings or request overlays; the harness registers the provider and the request builder applies the declaration",
+				"observableResult": "requests for that provider reach the declared endpoint with the declared model identifier and overlays, and the override is consumed by the factory/serializer rather than ignored",
+				"failureAuthority": "the harness configuration contract; an unsupported protocol or provider package fails at construction, not silently at request time",
+				"commonDimensions": [
+					"both accept a user-declared provider with a base URL, headers and model identifier through configuration, not by editing source",
+					"both select a compatible-API protocol family for the endpoint",
+					"both let per-provider/per-model settings and request overlays reach the request builder"
+				],
+				"differingDimensions": [
+					"OpenCode: a provider entry carries package plus settings (baseURL, timeout, headerTimeout, chunkTimeout, tls, encoding, compaction, cache) and request overlays (headers, body) with per-model overlays; provider packages resolve from the builtin package list, node resolution or an npm install (provider.ts loadPackage); a configured provider can declare model discovery (format openai|openrouter|litellm, path)",
+					"ClineMM: ProviderConfig carries EndpointConfig.baseUrl/headers, timeoutMs, an injected fetch and a protocol family (anthropic|gemini|openai-chat|openai-responses|openai-r1|ai-sdk); factory-registry registerHandler/registerAsyncHandler is the custom-provider extension seam; local-provider-registry stores user-defined providers/models (StoredModelEntrySchema incl. apiFormat) and provider-defaults consumes them"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/providers.mdx",
+							"path": "packages/schema/src/config/provider.ts",
 							"objectType": "blob",
-							"objectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "92a2093bae308c8b7786d0a80f38993fc458b52a",
+							"kind": "CONFIG_DEFAULT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/provider.ts",
 							"objectType": "blob",
 							"objectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
-							"kind": "STRUCTURAL"
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/model-resolver.ts",
+							"objectType": "blob",
+							"objectId": "5a95ca485dc6542c0af57f447892ff63ba6393e1",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/discovery.ts",
+							"objectType": "blob",
+							"objectId": "bd74338bf2a2098ca01c3256f7dd837e5bda956b",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/llms/src/providers.ts",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
-							"objectId": "2b83ef0a3b33d42b583a652d92b9799b7938d631",
-							"kind": "STRUCTURAL"
+							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/factory-registry.ts",
+							"objectType": "blob",
+							"objectId": "bfd7b045327d3f8cbbe202cfa44a5347a7aabfa2",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/compat.ts",
+							"objectType": "blob",
+							"objectId": "3a4565377772df053184976c2f3c69b3f1b25ef7",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/providers/local-provider-registry.ts",
+							"objectType": "blob",
+							"objectId": "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7",
+							"kind": "STATE_PERSISTENCE"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_CUSTOM_ENDPOINT_AND_OVERLAY_CONTRACT",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -593,54 +694,97 @@
 			"domain": "Model",
 			"label": "Local model deployment support",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator pointing the harness at a locally running inference server",
+				"precondition": "an inference server is already running on the host or LAN (the harness does not provision or run the engine); the harness has a provider/model route to it",
+				"action": "the operator configures the local endpoint and model identity; the harness addresses the server over a compatible protocol and accepts or discovers its models",
+				"observableResult": "requests reach the local endpoint with a model identity and limits, without a mandatory hosted credential; server unavailability fails the request rather than starting an engine",
+				"failureAuthority": "the harness configuration and the running server; model-engine provisioning is outside the harness in both",
+				"commonDimensions": [
+					"both address a local/self-hosted endpoint over a compatible HTTP protocol with a user-supplied base URL and no mandatory hosted credential",
+					"both accept a model identity and context/limit metadata supplied or discovered for the local server",
+					"both connect to an already-running server and do not provision or supervise the model engine"
+				],
+				"differingDimensions": [
+					"ClineMM: ships builtin local-server entries - ollama (id \"ollama\", family \"ollama\", routed to the native Ollama API vendor, OLLAMA_DEFAULT_CONTEXT_WINDOW 32768) and lmstudio (modelsSourceUrl http://localhost:1234/v1/models) - and a live model-source fetch path in provider-defaults (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info)",
+					"OpenCode: a local server is reached as a configured provider with settings.baseURL plus either model discovery (format openai|openrouter|litellm) or a hand-declared model list; this pass did not locate a dedicated native local-engine vendor module in packages/ai/src/providers, and the bundled models.dev snapshot is not a provider integration (UNKNOWN, not claimed absent)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/models.mdx",
+							"path": "packages/schema/src/config/provider.ts",
 							"objectType": "blob",
-							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "92a2093bae308c8b7786d0a80f38993fc458b52a",
+							"kind": "CONFIG_DEFAULT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/provider.ts",
 							"objectType": "blob",
 							"objectId": "b81ee2915b0e0e314bd71d3e5aca3ef0ac30b65d",
-							"kind": "STRUCTURAL"
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/model-resolver.ts",
+							"objectType": "blob",
+							"objectId": "5a95ca485dc6542c0af57f447892ff63ba6393e1",
+							"kind": "CONSUMER"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/discovery.ts",
+							"objectType": "blob",
+							"objectId": "bd74338bf2a2098ca01c3256f7dd837e5bda956b",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/llms/src/providers",
-							"objectType": "tree",
-							"objectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/builtins.ts",
+							"objectType": "blob",
+							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/llms/provider-defaults.ts",
+							"objectType": "blob",
+							"objectId": "402c3d39c8a40f7db84628849f19618a8b06dc27",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/providers/local-provider-registry.ts",
+							"objectType": "blob",
+							"objectId": "d020fdf943d29c48ac25ecefac7fd2c8bcd769c7",
+							"kind": "STATE_PERSISTENCE"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_LOCAL_ENDPOINT_ROUTE_AND_MODEL_SOURCE",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -651,54 +795,90 @@
 			"domain": "Model",
 			"label": "Provider authentication",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator establishing the credential a provider request carries",
+				"precondition": "a configured provider that requires an API key or an OAuth/account credential",
+				"action": "the harness selects the credential (API key, OAuth access/refresh token, account binding), stores it in a scoped store, refreshes it when expiring and binds it to the provider request",
+				"observableResult": "requests carry a current credential; an expiring or expired credential is refreshed or reported; the stored credential stays scoped to its provider/account",
+				"failureAuthority": "the harness credential store/auth registry; a missing or expired credential fails the request explicitly rather than being substituted",
+				"commonDimensions": [
+					"both store provider credentials outside the model request and resolve them per provider at request time",
+					"both define API-key and OAuth credential shapes and a refresh path",
+					"both bind a credential to a provider/identity rather than to an unscoped global"
+				],
+				"differingDimensions": [
+					"OpenCode: Credential service over a SQLite CredentialTable with a Value union (OAuth | Key | External); expiring() treats expires 0 as no declared lifetime and refreshes within a 5-minute margin; refresh() is single-flight across processes (EffectFlock) and rereads the row under the lock; a provider carries an optional integrationID",
+					"ClineMM: provider-auth-registry maps providerId to a handler (Cline, OpenAI Codex and OCA OAuth logins plus getApiKey); provider-settings-manager persists settings to a file (resolveProviderSettingsPath) with tokenSource and a legacy migration path; AuthConfig carries apiKey/accessToken/refreshToken/accountId/oauthPath and ProviderCapability includes oauth"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/providers.mdx",
-							"objectType": "blob",
-							"objectId": "780b7997f864b639d5a7fddc76b4de5b8c7ebc05",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/credential.ts",
 							"objectType": "blob",
 							"objectId": "c790e9a1d3c6683834b647bd5a81848fe2429fcc",
-							"kind": "STRUCTURAL"
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/credential/sql.ts",
+							"objectType": "blob",
+							"objectId": "f479a113aca4157c82840272f420f636b724d712",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "26655194eaa3b7eb013c56e52168492e09337ffb",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/core/src/auth",
-							"objectType": "tree",
-							"objectId": "81853f0d0a08674cff525c3c1211bb87dedb30dc",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/auth/provider-auth-registry.ts",
+							"objectType": "blob",
+							"objectId": "eb90ffec9e9b0e2d213a6c445b646d2efdc7a23e",
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/storage/provider-settings-manager.ts",
+							"objectType": "blob",
+							"objectId": "e201c5145a2e67720db8ba4123d8f0c7e1e0c83a",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/config.ts",
+							"objectType": "blob",
+							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_CREDENTIAL_STORE_REFRESH_AND_PROVIDER_BINDING",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -709,54 +889,82 @@
 			"domain": "Model",
 			"label": "Model selection and switching",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator (or a delegated agent) changing the provider and/or model a session uses",
+				"precondition": "a session with an active provider/model selection",
+				"action": "the selection is changed; the harness resolves provider/model identifiers (including aliases/variants) and applies the change to the session under a defined in-flight policy",
+				"observableResult": "subsequent requests use the new provider/model; the change is applied to the live session or refused/deferred while a turn runs, and remains attributed to the session",
+				"failureAuthority": "the harness session/lifecycle authority; a switch during a running turn must be refused or deferred, never silently interleaved",
+				"commonDimensions": [
+					"both carry a session-level provider/model selection and resolve identifiers (including aliases or variants) before use",
+					"both define what happens when the selection changes while a turn is in flight"
+				],
+				"differingDimensions": [
+					"OpenCode: session model/agent selection is switched through the session service (sessions.switchModel/switchAgent, used by the subagent tool when continuing an existing child); model-resolver.withVariant resolves a named variant into request-local overlays without changing the committed model snapshot; a child session's model is resolved as override ?? agent.model ?? inherited",
+					"ClineMM: SdkProviderChangeCoordinator gates explicit provider-instance apply on idle state (returns applied:false reason session_running), reconstructs the session with the instance-bound config, and treats a spelling-only provider difference as no switch; model-only changes go through the SdkSessionLifecycle.updateActiveSessionModel path"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/models.mdx",
-							"objectType": "blob",
-							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/core/src/model-resolver.ts",
 							"objectType": "blob",
 							"objectId": "5a95ca485dc6542c0af57f447892ff63ba6393e1",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/session/session.ts",
+							"objectType": "blob",
+							"objectId": "c35e29997b34cbd211c30a778575ea47b64f5ca5",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/config/provider.ts",
+							"objectType": "blob",
+							"objectId": "92a2093bae308c8b7786d0a80f38993fc458b52a",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
+							"snapshot": "clinemm-current",
 							"path": "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
 							"objectType": "blob",
 							"objectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
-							"kind": "STRUCTURAL"
+							"kind": "ENTRYPOINT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/sdk-provider-change-coordinator.ts",
+							"objectType": "blob",
+							"objectId": "6ca195a2eea3a1e93abb16acedb54b2fcc52eb48",
+							"kind": "EFFECT"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_SESSION_SELECTION_SWITCH_AND_INFLIGHT_POLICY",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -767,54 +975,90 @@
 			"domain": "Model",
 			"label": "Reasoning effort/configuration",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or model selecting a reasoning effort/budget or named variant",
+				"precondition": "a model whose metadata declares reasoning support and the harness per-model effort set",
+				"action": "effort/budget/toggle is selected; the harness validates it against model-declared capability, maps it into the request shape, and normalizes the response into reasoning versus visible text",
+				"observableResult": "the request carries the reasoning control only where the model/protocol supports it; an unsupported selection is clamped or rejected per the harness rule; reasoning output is separable from visible text",
+				"failureAuthority": "the harness model-capability mapping; an unsupported effort must not be silently sent as a different semantic",
+				"commonDimensions": [
+					"both validate a requested reasoning control against model-declared capability before the request",
+					"both map the control into the provider request shape and keep reasoning separable from visible output",
+					"both expose a named per-model enumeration of available reasoning settings"
+				],
+				"differingDimensions": [
+					"OpenCode: variant.ts derives named variants from capabilities.reasoning (toggle / effort list / budget_tokens min-max); effort-updates.ts preserves the prompt cache by lowering per-message efforts into Message.effort markers where the protocol supports effort updates and stripping them otherwise; resolveEffortUpdates drops a stale trailing marker after revert/fork",
+					"ClineMM: ProviderConfig ReasoningConfig (reasoningEffort, thinkingBudgetTokens, thinking, reasoningNoneSelected) is mapped in compat.ts into gateway reasoning { enabled, effort, budgetTokens, disableReason: none|unknown }; model-facts normalizeReasoningEffort snaps an unsupported effort to the nearest supported one (tie keeps more capability); an explicit None selection is distinguished from a derived disable"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/models.mdx",
+							"path": "packages/core/src/variant.ts",
 							"objectType": "blob",
-							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "f3cc2fe9e8e45d6c9513b14a250994371a068bf7",
+							"kind": "POLICY_DECISION"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/ai/src/effort-updates.ts",
 							"objectType": "blob",
 							"objectId": "2c722ce18c013b5a226f680a03cfcd6f359e7b45",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/config/provider.ts",
+							"objectType": "blob",
+							"objectId": "92a2093bae308c8b7786d0a80f38993fc458b52a",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "sdk/packages/llms/src/providers",
-							"objectType": "tree",
-							"objectId": "72225ed3f1b4eac3bc66a4874835fbf9188b5740",
-							"kind": "STRUCTURAL"
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/config.ts",
+							"objectType": "blob",
+							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/compat.ts",
+							"objectType": "blob",
+							"objectId": "3a4565377772df053184976c2f3c69b3f1b25ef7",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/model-facts.ts",
+							"objectType": "blob",
+							"objectId": "26b1678cbb0437900ebdb9200b06d2484d75a335",
+							"kind": "POLICY_DECISION"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_REASONING_CONTROLS_VARIANTS_AND_EFFORT_MAPPING",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -825,54 +1069,104 @@
 			"domain": "Model",
 			"label": "Prompt caching and cache options",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator or model whose requests declare prompt-cache behaviour",
+				"precondition": "a model/protocol that supports prompt caching and the harness cache policy surface",
+				"action": "the harness places cache markers or a request-level TTL according to policy and protocol, and reads back the cache usage the provider reports",
+				"observableResult": "cache markers appear at policy-designated positions (or the request-level TTL option is sent) only on compatible routes; cache usage is read back and retained for attribution",
+				"failureAuthority": "the harness cache policy and protocol capability; an incompatible protocol must not receive foreign cache markers",
+				"commonDimensions": [
+					"both apply prompt-cache markers at request-build time from a policy rather than from ad-hoc call sites",
+					"both distinguish routes that take inline breakpoints from routes that take a request-level TTL",
+					"both read back provider cache usage for later attribution"
+				],
+				"differingDimensions": [
+					"OpenCode: cache-policy.ts defaults to placements at the last tool definition, the first and last system parts and the conversation tail (\"auto\"), \"none\" disables auto placement while manual CacheHint placements remain, the object form overrides individual placements; gatewayCache selects inline markers by upstream (anthropic breakpoints, qwen system+messages only, Gemini single-breakpoint caution); requestTTL() sends a request-level TTL; per provider/model settings.cache.ttl",
+					"ClineMM: routing/anthropic-compatible.ts emits ephemeral cache_control per content part for compatible/OpenRouter routes; routing/bedrock-cache-point.ts emits Bedrock cachePoint blocks because the Bedrock SDK drops the Anthropic cache_control dialect; prompt-cache is a model capability mapped to the gateway prompt-cache capability; cache usage is retained by cache-usage-evidence-source.ts and exported by cache-economics-export.ts with explicit availability classifications"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
-						{
-							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/models.mdx",
-							"objectType": "blob",
-							"objectId": "deac757a5e2dc20361d88a27dbcb3aa55840f043",
-							"kind": "DOC_READ_HEADING_INDEX"
-						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/ai/src/cache-policy.ts",
 							"objectType": "blob",
 							"objectId": "8ca0ad0177f08079f827defbac5f32df869c169d",
-							"kind": "STRUCTURAL"
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/protocols/utils/cache.ts",
+							"objectType": "blob",
+							"objectId": "18a4b8cd8b04cdeedbc2690d25bab7a7257aecb4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "26655194eaa3b7eb013c56e52168492e09337ffb",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode/src/sdk/cache-usage-evidence-source.ts",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/config.ts",
 							"objectType": "blob",
-							"objectId": "763fb5b15442eebb25eca4a78814af7981a1b53f",
-							"kind": "STRUCTURAL"
+							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/routing/anthropic-compatible.ts",
+							"objectType": "blob",
+							"objectId": "9a097133239d968f70c78533df19a21e250234a4",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts",
+							"objectType": "blob",
+							"objectId": "e2a1087e12037bffdf51559fe747b46228446430",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/model-capabilities.ts",
+							"objectType": "blob",
+							"objectId": "2108be06e766e15549e33ea1acf3d1612c383c1b",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/cache-economics-export.ts",
+							"objectType": "blob",
+							"objectId": "5594dd9641bec63489ebff5eb17ba01071188145",
+							"kind": "CONSUMER"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_CACHE_PLACEMENT_TTL_AND_READBACK",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -883,47 +1177,96 @@
 			"domain": "Model",
 			"label": "Usage and cost accounting",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator (and the harness accounting path) reading token usage and cost for a request",
+				"precondition": "a provider response that reports usage (possibly partial) and a pricing source for the model",
+				"action": "the harness normalizes provider usage into input/output/cache/thinking quantities, attributes it to model/provider/session/attempt, and derives or displays a cost only where pricing exists",
+				"observableResult": "normalized usage with explicitly absent fields rather than zeros; a reported or derived cost with provenance; an operator/export view that distinguishes missing usage from zero usage",
+				"failureAuthority": "the harness usage normalization and accounting; missing usage must remain missing rather than be silently estimated",
+				"commonDimensions": [
+					"both normalize provider-reported usage into input/output/cache/thinking quantities and treat reasoning tokens as a subset of output",
+					"both carry a per-model pricing source and keep a reported quantity distinct from an estimate"
+				],
+				"differingDimensions": [
+					"OpenCode: packages/ai/src/schema/events.ts Usage fixes the invariants (nonCachedInputTokens + cacheReadInputTokens + cacheWriteInputTokens = inputTokens; reasoningTokens <= outputTokens; visibleOutputTokens clamped) and keeps the provider native payload; cost.ts estimateCost applies models.dev v2 prices with conditional overrides, multipliers, per-modality units and web-search pricing",
+					"ClineMM: providers/ai-sdk.ts normalizes SDK usage (inputTokens/outputTokens/cacheReadTokens/reasoningTokenCount, outputTokenDetails.reasoningTokens) across the retry middleware; usage-observability-capture.ts records numeric usage observations behind a DEFAULT-OFF capture; billing.ts decides whether a provider shows usage cost (metadata usageCostDisplay, default show); cache-economics-export.ts writes an availability classification per member (CAPTURE_DISABLED/NO_EVENTS/PROVIDER_UNAVAILABLE/PARTIAL/AVAILABLE)"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/ai/src/schema/events.ts",
+							"objectType": "blob",
+							"objectId": "2ba932fe3f339b5bfcbc3fea47e3a807fed6c30d",
+							"kind": "POLICY_DECISION"
+						},
 						{
 							"snapshot": "opencode-v2.6.6",
 							"path": "packages/ai/src/cost.ts",
 							"objectType": "blob",
 							"objectId": "8e7d5b7f4916b5b73167043015bd58eeb5e855b1",
-							"kind": "STRUCTURAL"
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/models-dev.ts",
+							"objectType": "blob",
+							"objectId": "8642915e6775806cbb49d4fa8c32976fd1a5846a",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_DEFAULT",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
-							"snapshot": "clinemm",
-							"path": "apps/vscode/src/sdk/cache-economics-export.ts",
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/ai-sdk.ts",
 							"objectType": "blob",
-							"objectId": "5594dd9641bec63489ebff5eb17ba01071188145",
-							"kind": "STRUCTURAL"
+							"objectId": "2b9699f0d2177c2cf58dbb2dde9b115ba6bfc177",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/usage-observability-capture.ts",
+							"objectType": "blob",
+							"objectId": "61aeaf5537d37cef9f2875909475ec08f02cf304",
+							"kind": "STATE_PERSISTENCE"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/billing.ts",
+							"objectType": "blob",
+							"objectId": "7e058e8b0db12b2d5ca257213180bf006d6292d4",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/cache-usage-evidence-source.ts",
+							"objectType": "blob",
+							"objectId": "763fb5b15442eebb25eca4a78814af7981a1b53f",
+							"kind": "STATE_PERSISTENCE"
 						}
 					],
 					"negativeSearchScope": null
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_USAGE_NORMALIZATION_PRICING_AND_AVAILABILITY_CLASSES",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -934,46 +1277,71 @@
 			"domain": "Model",
 			"label": "Model cache warming",
 			"origin": "OPENCODE_FIRST",
-			"contract": null,
+			"contract": {
+				"actor": "an operator enabling keep-alive requests so a paused session's provider prompt cache does not expire",
+				"precondition": "a session on a model whose prompt cache has a TTL (or a fallback interval), with warming enabled by configuration",
+				"action": "the harness schedules periodic keep-alive requests before the cache expires, until an active window ends, and stops when a request shows the ping rebuilt the cache",
+				"observableResult": "warming requests fire at the configured or auto interval within the duration window; a cache miss stops warming; nothing is warmed while the setting is off",
+				"failureAuthority": "the harness warming service plus operator setting; warming is off by default and an invalid interval disables warming rather than sending unbounded requests",
+				"differingDimensions": [
+					"OpenCode: WarmingPlugin (id opencode.warming, registered in plugin/internal.ts) hooks the session context/compaction/generate events; decide() returns Warm | Off | CacheOutlivesWindow | InvalidInterval; interval auto = 90% of the model cache.ttl else 4 minutes; duration default 30 minutes; a provider/model settings.cache.warming overrides the top-level warming; a ping whose cache read < write stops warming; child sessions (parentID) are skipped; an in-flight model request defers the ping; the keep-alive prompt defaults to a no-work reply-OK instruction",
+					"ClineMM: no warming service was located within the declared pinned scope (git grep -nEi 'warming|warmup|warm_up|keep-?alive' over sdk/packages, apps/vscode/src and apps/cli/src at clinemm-current 20a7e051 exits 0 with only unrelated matches: a test-server Connection keep-alive header, HTTP keep-alive socket tests in auth/server.test.ts and shared/src/vcr.ts, test-only warmup helpers in two agent-runtime tests, and daemon-prewarm test names). This is a source-qualified absence in the declared scope, not an inference from a missing provider name"
+				]
+			},
 			"surfaces": [],
 			"legacyStatus": "UNKNOWN",
 			"gate": null,
 			"harness": {
 				"opencode": {
-					"availability": "UNKNOWN",
-					"evidence": "STRUCTURAL",
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
 					"anchors": [
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "services/site/src/docs/content/warming.mdx",
+							"path": "packages/core/src/plugin/warming.ts",
 							"objectType": "blob",
-							"objectId": "a5a7dbd5f0d4ff8dfb92f0b702ba7ef5268c7c6f",
-							"kind": "DOC_READ_HEADING_INDEX"
+							"objectId": "25098c26c8390c23ca8f9b1b9cbe6c867349a6f8",
+							"kind": "EFFECT"
 						},
 						{
 							"snapshot": "opencode-v2.6.6",
-							"path": "packages/core/src/config.ts",
+							"path": "packages/core/src/plugin/internal.ts",
 							"objectType": "blob",
-							"objectId": "9cab84ec1187ae8789f4c58db2e4c8372e543b65",
-							"kind": "STRUCTURAL"
+							"objectId": "e044377565d1567e2a556a14c0d693607c24be1a",
+							"kind": "REGISTRATION"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/provider.ts",
+							"objectType": "blob",
+							"objectId": "26655194eaa3b7eb013c56e52168492e09337ffb",
+							"kind": "CONFIG_DEFAULT"
 						}
 					],
 					"negativeSearchScope": null
 				},
 				"clinemm": {
-					"availability": "UNKNOWN",
-					"evidence": null,
-					"anchors": [],
-					"negativeSearchScope": null
+					"availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/config.ts",
+							"objectType": "blob",
+							"objectId": "9eae50332ba39be982ef53922a40dc996b08406c",
+							"kind": "NEGATIVE_SEARCH"
+						}
+					],
+					"negativeSearchScope": "ClineMM clinemm-current 20a7e051: git grep -nEi 'warming|warmup|warm_up|keep-?alive' over sdk/packages, apps/vscode/src and apps/cli/src exits 0 with only unrelated matches (test e2e server Connection: keep-alive header; HTTP keep-alive socket tests in sdk/packages/core/src/auth/server.test.ts and sdk/packages/shared/src/vcr.ts; test-only warmup helpers in agent-runtime.execution-stagnation-progress-authority.esr01.test.ts and agent-runtime.preexec-breaker.test.ts; daemon prewarm test names in core/src/hub/daemon/index.test.ts and core/src/runtime/host/host.test.ts). A second pass git grep -nEi -l 'warming|warmup|warm_up' over sdk/packages apps/vscode/src apps/cli/src returns only test files. No timer/plugin/session service issues periodic keep-alive model requests; sdk/packages/llms/src/providers has no warming setting (ProviderConfig/ReasoningConfig/EndpointConfig inspected). No prompt-cache warming service exists in this perimeter."
 				}
 			},
-			"comparison": "UNQUALIFIED",
-			"intent": "UNREVIEWED",
+			"comparison": "OPENCODE_ONLY",
+			"intent": "ADOPT",
 			"aliases": [],
 			"predecessor": null,
 			"successor": null,
-			"reviewedAt": null,
-			"disposition": "UNREVIEWED",
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_INSPECTED_OPENCODE_WARMING_PLUGIN_CLINEMM_ABSENT_DECLARED_SCOPE",
 			"seed_provenance": {
 				"next_action": "Trace registration, runtime consumer, guards, production behavior, and test evidence in both pinned trees; split overlapping candidates.",
 				"origin": "opencode-first"
@@ -6838,6 +7206,108 @@
 			"seed_provenance": {
 				"origin": "chp02c2-new",
 				"next_action": "CHP-03 witness: an eligible ClineMM engineering task must refuse to complete on a model statement alone; compare with OpenCode turn end. Scope stays the qualified operating mode (profile-gated, eligibility-gated)."
+			}
+		},
+		{
+			"id": "provider.discovery",
+			"domain": "Model",
+			"label": "Endpoint model-list discovery",
+			"origin": "OPENCODE_FIRST",
+			"contract": {
+				"actor": "an operator whose custom gateway or local server publishes its own model list",
+				"precondition": "a configured provider endpoint that exposes a model-list or model-info endpoint",
+				"action": "the harness reads the endpoint's published model list and turns it into selectable models with whatever limits, modalities and capabilities the endpoint reports (unset means unknown, not false)",
+				"observableResult": "the configured provider gains models that were not in the shipped catalogue, with reported metadata; entries the endpoint does not describe stay unknown",
+				"failureAuthority": "the endpoint's payload and the harness normalization; an unreachable or malformed list must not invent models or capabilities",
+				"commonDimensions": [
+					"both let a configured provider publish its model list from the endpoint instead of relying only on a shipped catalogue",
+					"both normalize an endpoint payload into model entries and keep unreported fields unknown",
+					"both must have at least one model (manual or discovered) before the provider is usable"
+				],
+				"differingDimensions": [
+					"OpenCode: a configured provider declares discovery (format openai|openrouter|litellm and an optional path under the host of settings.baseURL); plugin/provider/discovery.ts pages the list (maxPages 50) and maps gateway-reported limits, modalities, tools, reasoning, efforts and cost; plugins/provider/litellm.ts owns LiteLLM's /v1/model/info shape; owned gateways (bifrost, kong, litellm, portkey) discover in their own plugins",
+					"ClineMM: a provider collection carries modelsSourceUrl; provider-defaults fetches it live (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info) and apps/vscode/src/sdk/model-catalog/shape-adapter.ts normalizes the LiteLLM /model/info shape; local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl"
+				]
+			},
+			"surfaces": [],
+			"legacyStatus": "UNKNOWN",
+			"gate": null,
+			"harness": {
+				"opencode": {
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/schema/src/config/provider.ts",
+							"objectType": "blob",
+							"objectId": "92a2093bae308c8b7786d0a80f38993fc458b52a",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/discovery.ts",
+							"objectType": "blob",
+							"objectId": "bd74338bf2a2098ca01c3256f7dd837e5bda956b",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "opencode-v2.6.6",
+							"path": "packages/core/src/plugin/provider/litellm.ts",
+							"objectType": "blob",
+							"objectId": "e23dfe58e2752002c2018a6e508a6def29efe5c8",
+							"kind": "EFFECT"
+						}
+					],
+					"negativeSearchScope": null
+				},
+				"clinemm": {
+					"availability": "REACHABLE_GATED",
+					"evidence": "STATIC_PRODUCTION_PATH",
+					"anchors": [
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/llms/src/providers/builtins.ts",
+							"objectType": "blob",
+							"objectId": "bc2dc4b332e190c795a31b082124f48d238d4a02",
+							"kind": "CONFIG_DEFAULT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/llms/provider-defaults.ts",
+							"objectType": "blob",
+							"objectId": "402c3d39c8a40f7db84628849f19618a8b06dc27",
+							"kind": "EFFECT"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "sdk/packages/core/src/services/providers/local-provider-service.ts",
+							"objectType": "blob",
+							"objectId": "d4fbc63ae83b277230fa3bbb35d9205f973104cd",
+							"kind": "POLICY_DECISION"
+						},
+						{
+							"snapshot": "clinemm-current",
+							"path": "apps/vscode/src/sdk/model-catalog/shape-adapter.ts",
+							"objectType": "blob",
+							"objectId": "dd48f29cd4abd90c161bd4820692d9433a2e842b",
+							"kind": "CONSUMER"
+						}
+					],
+					"negativeSearchScope": null
+				}
+			},
+			"comparison": "PARTIAL_OVERLAP",
+			"intent": "KEEP",
+			"aliases": [],
+			"predecessor": null,
+			"successor": null,
+			"reviewedAt": "2026-12-20",
+			"disposition": "CHP02C4_NEW_IN_DOMAIN_DISCOVERED_ENDPOINT_MODEL_DISCOVERY",
+			"seed_provenance": {
+				"next_action": "CHP-03 witness: a gateway listing a model with unset capability fields must leave them unknown, not false; pagination must stop at the page cap.",
+				"origin": "opencode-first",
+				"lineage": "new in ACT-CLINEMM-CHP-02-C4 in-domain discovery (provider.* cohort); not a split of an existing id"
 			}
 		}
 	]

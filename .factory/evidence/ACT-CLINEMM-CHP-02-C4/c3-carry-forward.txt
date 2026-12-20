@@ -1,0 +1,115 @@
+ACT-CLINEMM-CHP-02-C4 — bounded C3 carry-forward (not a new ACT)
+recorded: 2026-12-20
+
+The predecessor receipt .factory/evidence/ACT-CLINEMM-CHP-02-C3/negative-searches.txt is
+PRESERVED UNMODIFIED (SHA-256 verified OK). This is the C4 correction receipt.
+
+P1 — REPLAY OF THE TWO C3 NO-MATCH SEARCHES (actual reruns, unmasked status)
+
+git grep exits 0 when it MATCHES, 1 when nothing matches, and >1 on error. The C3 receipt
+recorded every no-match command as "exit 0, NO MATCHES", which is the wrong status for an
+empty result. Actual statuses below (stdout captured verbatim; zsh $? recorded immediately).
+
+RECORD R1 — agent.subagent.depth (clinemm-current 20a7e05108e92839a271618815cb31de9ea8c14a)
+  command: git grep -nEi 'depth|nesting|max_?depth|recursion' 20a7e051... \
+             -- sdk/packages/core/src/session/team sdk/packages/core/src/extensions/tools/team apps/cli/src/runtime
+  stdout: (empty)   stderr: (empty)   EXIT=1  => NO MATCHES (exit 1 = no match, not exit 0)
+  scope note: the actual roots searched are the three paths above. C3's record listed a
+  wider prose perimeter (also sdk/packages/core/src/extensions/tools, sdk/packages/core/src/runtime,
+  apps/vscode/src); those wider roots belong to R2 below, not to this command.
+
+RECORD R2 — agent.subagent.depth (same pin)
+  command: git grep -nEi 'subagent_depth|subagentDepth|maxDepth|max_depth|nesting' 20a7e051... \
+             -- sdk/packages apps/cli apps/vscode/src
+  EXIT=0 with matches. Inspected matches (all unrelated to a spawn-depth guard):
+    apps/vscode/src/sdk/normalize-agent-trace.ts:671,741 MAX_PAYLOAD_DEPTH (trace payload filter)
+    apps/vscode/src/services/telemetry/providers/opentelemetry/OpenTelemetryTelemetryProvider.ts:369,410,411
+      MAX_DEPTH=10 (telemetry attribute flattening, emits [MaxDepthExceeded])
+    sdk/packages/core/src/services/telemetry/OpenTelemetryAdapter.ts:269,311,312 same pattern
+    sdk/packages/agents/src/runtime/state/task-state/task-state.explorer.test.ts:25,28,71,85 maxDepth (test-only graph walk)
+    sdk/packages/core/src/extensions/tools/executors/search.ts:62,304,310,345,441 maxDepth=20 (directory search recursion)
+    sdk/packages/shared/src/runtime/model-behavior-trace.ts:470,471,538,539 MAX_DEPTH=6 (trace shape)
+    sdk/packages/core/src/extensions/plugin/plugin-module-import.ts:369,371 MAX_DEPTH=4 (import resolution)
+    apps/vscode/src/sdk/task-work-ledger/baseline-relative-observation.ts:141,421 BRO_MAX_DEPTH=16 (XML nesting)
+    apps/vscode/src/sdk/__tests__/* -maxdepth/`nesting` fixtures and comments; command-policy
+      command-safe-rules.ts:708,730 find -maxdepth allowlist; structured-command-risk.ts:923 doc
+    plus unrelated XML/tag `nesting` comments (terminal-observation envelopes, background notify)
+  none of these reads a subagent generation counter or refuses a spawn.
+
+RECORD R3 — agent.subagent.depth spawn entrypoint inventory (same pin)
+  command: git grep -nEi 'spawn_agent' 20a7e051... -- sdk/packages/core/src/extensions/tools
+  EXIT=0 with matches: runtime.ts:100 (id "spawn_agent"), runtime.ts:214 (entryId === "spawn_agent"),
+  team/spawn-agent-tool.ts:2,115,121, team/configured-agent-tool.test.ts, team/spawn-agent-concurrency.test.ts,
+  team/delegated-agent.child-entitlement.iac01.test.ts, runtime.test.ts.
+  spawn-agent-tool.ts execute() creates a delegated agent and awaits subAgent.run(input.task) without
+  any depth/generation parameter; team-child-session-manager.ts upserts a subagent row; no refusal boundary.
+
+RECORD R4 — cm.background.elm (opencode v2.6.6 bd15a6c20e7fc1af357e209f5627f184e644c40c)
+  command: git grep -lniE '\belm\b' bd15a6c2... -- packages
+  stdout: (empty)   stderr: (empty)   EXIT=1  => NO MATCHES (C3 recorded exit 0; actual exit 1)
+
+RECORD R5 — cm.background.elm (same pin)
+  command: git grep -lniE '\.elm\b|Dependency\.elm|Platform\.worker' bd15a6c2... -- packages apps
+  stdout: (empty)   stderr: (empty)   EXIT=1  => NO MATCHES (C3 recorded exit 0; actual exit 1)
+  scope note: the actual roots searched are `packages` and `apps` of the pinned tree. C3's prose
+  said "whole pinned tree"; the pinned tree also holds services/, script/, nix/, .github/ etc., which
+  were NOT searched by this command. The claim is therefore scoped to `packages apps`.
+
+RECORD R6 — cm.background.elm nearest mechanism (same pin)
+  command: git grep -lniE 'background.?notif|notify.?authority|notification.?authority' bd15a6c2... -- packages
+  EXIT=0 with matches: packages/core/src/codemode/job.ts, packages/core/src/session/execution/restart.ts,
+  packages/core/test/job.test.ts, packages/core/test/session-execution.test.ts
+  (unchanged from C3: a background.notificationID passed to jobs.completeBackground, not a decision kernel).
+
+CONCLUSION OF P1
+  The substantive ONLY claims (no spawn-depth refusal in the ClineMM perimeter; no Elm or
+  equivalent separate pure kernel in the OpenCode perimeter) are NOT contradicted. What was wrong
+  was the reported exit status (0 instead of 1) and, for R1 and R5, the prose scope wording.
+  The two rows are therefore retained unchanged in substance; the scope language in the C4 rows
+  is aligned to the actual roots, and the agent.subagent.depth negativeSearchScope string inherited
+  from C3 was left untouched (orphan-write avoidance: C3 evidence is immutable). P1 closed without
+  redoing the cohort.
+
+P2 — SUBAGENT: AWAITED CHILD RUN vs BACKGROUND CHILD MECHANISM (source-bound)
+
+ClineMM (clinemm-current 20a7e051), sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts
+  blob 5fac9d884f0dc6e9824ae327722fb27c5e4ffd03
+  - tool name spawn_agent, executionMode "parallel"
+  - description: "Spawn a sub-agent with custom instructions for a specialized task. Waits for the
+    sub-agent to finish and returns its result before your next step."
+  - execute(): const subAgent = createDelegatedAgent({kind:"subagent", ...}); const result =
+    await subAgent.run(input.task); return {text, iterations, finishReason, usage}
+  - timeoutMs: 300000, retryable: false; the awaited call is the whole tool result. The parent
+    turn continues only after that promise settles (or the tool times out). There is no job id,
+    no background handle and no later wake-up message in this path.
+
+OpenCode (v2.6.6 bd15a6c2), packages/core/src/tool/plugin/subagent.ts
+  blob b8053e002e6de2e523dd1024b206650f381bff86
+  - description(wait, join): "Subagents always run in the background: the call returns immediately
+    with a sessionID, and you receive a `<background-result kind=\"subagent\">` message when the
+    child goes idle..."
+  - execute(): resolves parent, enforces SubagentDepth.reached, resolves agent/permissions, creates
+    (or reuses) the child session, issues sessions.prompt({resume:false}), then
+    yield* subagents.start(recovery)  (SubagentJob.start: keyed on childSessionID, recovery record
+    {kind:"subagent", parentSessionID, childSessionID, agent, description})
+  - returns backgroundResult(child.id, waitOffered(flags), flags.current().subagent_join.enabled),
+    i.e. {sessionID, status:"running", output:string} — the tool result is a handle, not the report.
+  - the report returns later as a SessionInbox/`<background-result kind="subagent">` message; the parent
+    can meanwhile keep working, can be told to call wait, can send follow-ups to the same child
+    sessionID, and the job stays held across idle turns (jobs.awaitHeld); rehydrate restores a held
+    job after restart.
+
+SCOPE STATEMENT (contract/card corrected)
+  ClineMM's spawn_agent is an AWAITED child run: N parallel awaited spawn_agent calls in one turn
+  are N concurrent waits, not N independent background children. OpenCode's subagent tool returns
+  immediately with a running handle and delivers the report asynchronously through the inbox/doorbell.
+  The two must not be written as equivalent; the singer C3 wording ("local execution vs background
+  session") is replaced by the above source-bound distinction in the agent.subagent contract.
+  Source-bound adoption lead: an OpenCode-style non-blocking child handle (return sessionID + deliver
+  the report through the existing background-notify/inbox path) would let ClineMM continue while a
+  child runs. Recorded as a CHP-03/ADOPT lead, not implemented here.
+
+P3 — SCOPED REOPENS CARRIED (not a C4 closure campaign)
+  session.automation dispatch (ClineMM CLI schedule only), session.remote inbound session access
+  (SSH environments only) and the exact VS Code subagent capability gate remain C3 reopen items.
+  They are recorded for the relevant later cohort and were NOT worked in C4.

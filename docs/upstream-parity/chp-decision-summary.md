@@ -19,12 +19,21 @@ speed/cost claim (assigned to CHP-03).
 - `cm.background.elm` (CLINEMM_ONLY, KEEP)
 - `cm.verification.verifiedexecution` (CLINEMM_ONLY, KEEP)
 
-## OpenCode stronger/only (bounded, evidenced) (1)
+## OpenCode stronger/only (bounded, evidenced) (2)
 
+- `provider.warming` (OPENCODE_ONLY, ADOPT)
 - `agent.subagent.depth` (OPENCODE_ONLY, ADOPT)
 
-## Partial / different semantics (24)
+## Partial / different semantics (33)
 
+- `provider.catalog` (PARTIAL_OVERLAP, KEEP)
+- `provider.custom` (PARTIAL_OVERLAP, KEEP)
+- `provider.local` (PARTIAL_OVERLAP, KEEP)
+- `provider.auth` (PARTIAL_OVERLAP, KEEP)
+- `provider.switch` (PARTIAL_OVERLAP, KEEP)
+- `provider.reasoning` (PARTIAL_OVERLAP, KEEP)
+- `provider.cache` (PARTIAL_OVERLAP, KEEP)
+- `provider.usage` (PARTIAL_OVERLAP, KEEP)
 - `agent.subagent` (PARTIAL_OVERLAP, KEEP)
 - `agent.parallel.sessions` (PARTIAL_OVERLAP, KEEP)
 - `context.compaction.objective` (PARTIAL_OVERLAP, KEEP)
@@ -49,8 +58,9 @@ speed/cost claim (assigned to CHP-03).
 - `cm.qualification.cq` (PARTIAL_OVERLAP, KEEP)
 - `cm.sdk.freshness` (PARTIAL_OVERLAP, KEEP)
 - `cm.resource.admission` (PARTIAL_OVERLAP, KEEP)
+- `provider.discovery` (PARTIAL_OVERLAP, KEEP)
 
-## Unresolved / not comparable (67)
+## Unresolved / not comparable (58)
 
 - `surface.cli` (UNQUALIFIED, UNREVIEWED)
 - `surface.tui` (UNQUALIFIED, UNREVIEWED)
@@ -60,15 +70,6 @@ speed/cost claim (assigned to CHP-03).
 - `surface.api` (UNQUALIFIED, UNREVIEWED)
 - `surface.acp` (UNQUALIFIED, UNREVIEWED)
 - `surface.ide` (UNQUALIFIED, UNREVIEWED)
-- `provider.catalog` (UNQUALIFIED, UNREVIEWED)
-- `provider.custom` (UNQUALIFIED, UNREVIEWED)
-- `provider.local` (UNQUALIFIED, UNREVIEWED)
-- `provider.auth` (UNQUALIFIED, UNREVIEWED)
-- `provider.switch` (UNQUALIFIED, UNREVIEWED)
-- `provider.reasoning` (UNQUALIFIED, UNREVIEWED)
-- `provider.cache` (UNQUALIFIED, UNREVIEWED)
-- `provider.usage` (UNQUALIFIED, UNREVIEWED)
-- `provider.warming` (UNQUALIFIED, UNREVIEWED)
 - `agent.custom` (UNQUALIFIED, UNREVIEWED)
 - `agent.plan` (UNQUALIFIED, UNREVIEWED)
 - `agent.skills` (UNQUALIFIED, UNREVIEWED)
@@ -120,15 +121,16 @@ speed/cost claim (assigned to CHP-03).
 - `cm.instructions.provenance` (UNQUALIFIED, UNREVIEWED)
 - `cm.verification.baseline` (UNQUALIFIED, KEEP)
 
-## Intent: adoption candidates (ADOPT/ADAPT) (1)
+## Intent: adoption candidates (ADOPT/ADAPT) (2)
 
+- `provider.warming` (OPENCODE_ONLY, ADOPT)
 - `agent.subagent.depth` (OPENCODE_ONLY, ADOPT)
 
 ## Intent: intentionally omitted (0)
 
 - none
 
-## Intent: unreviewed (66)
+## Intent: unreviewed (57)
 
 - `surface.cli` (UNQUALIFIED, UNREVIEWED)
 - `surface.tui` (UNQUALIFIED, UNREVIEWED)
@@ -138,15 +140,6 @@ speed/cost claim (assigned to CHP-03).
 - `surface.api` (UNQUALIFIED, UNREVIEWED)
 - `surface.acp` (UNQUALIFIED, UNREVIEWED)
 - `surface.ide` (UNQUALIFIED, UNREVIEWED)
-- `provider.catalog` (UNQUALIFIED, UNREVIEWED)
-- `provider.custom` (UNQUALIFIED, UNREVIEWED)
-- `provider.local` (UNQUALIFIED, UNREVIEWED)
-- `provider.auth` (UNQUALIFIED, UNREVIEWED)
-- `provider.switch` (UNQUALIFIED, UNREVIEWED)
-- `provider.reasoning` (UNQUALIFIED, UNREVIEWED)
-- `provider.cache` (UNQUALIFIED, UNREVIEWED)
-- `provider.usage` (UNQUALIFIED, UNREVIEWED)
-- `provider.warming` (UNQUALIFIED, UNREVIEWED)
 - `agent.custom` (UNQUALIFIED, UNREVIEWED)
 - `agent.plan` (UNQUALIFIED, UNREVIEWED)
 - `agent.skills` (UNQUALIFIED, UNREVIEWED)
@@ -199,6 +192,6 @@ speed/cost claim (assigned to CHP-03).
 
 ## Coverage note
 
-96 tracked candidate records. Semantic qualification is partial:
+97 tracked candidate records. Semantic qualification is partial:
 a record marked UNQUALIFIED is a documented evidence gap, not an absence claim.
 OpenCode dev source is tracked separately and is not a stable-comparison authority.

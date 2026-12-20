@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"document": "CHP-01 coverage rows",
-	"act_id": "ACT-CLINEMM-CHP-01",
+	"act_id": "ACT-CLINEMM-CHP-02-C4",
 	"observed_date": "2026-12-20",
 	"note": "One row per CHP-01 coverage domain per repository. status is EXAMINED (leaves accounted for by explicit rules AND the domain's candidate anchors recorded), PARTIAL (accounted, named sub-surface deferred to CHP-02), or PENDING (explicitly not examined, reason in note). Leaf accounting completeness is recorded separately per snapshot in source-inventory.json and never implies content-level or contract-level examination.",
 	"rows": [
@@ -24,14 +24,14 @@
 			"domain": "provider adapters and protocols; public schemas and endpoints",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "sdk/packages/llms and sdk/packages/core carry the provider surface; factory/schemas holds inventory contract schemas. No contract normalisation in CHP-01. || CHP-02: deferred. Deferred: provider catalog/routing, provider-local endpoints, reasoning/context/cache controls."
+			"note": "sdk/packages/llms and sdk/packages/core carry the provider surface; factory/schemas holds inventory contract schemas. No contract normalisation in CHP-01. || CHP-02: deferred. Deferred: provider catalog/routing, provider-local endpoints, reasoning/context/cache controls. || CHP-02-C4: examined provider catalog/routing (builtins + model-registry + catalog-live/model-id-aliases/model-filters/provider-keys), custom endpoints (ProviderConfig + factory-registry + compat + local-provider-registry), local route (ollama/lmstudio builtins + provider-defaults modelsSourceUrl), auth (provider-auth-registry + provider-settings-manager), switch (sdk-provider-change-coordinator), reasoning (config/compat/model-facts), cache (anthropic-compatible + bedrock-cache-point + model-capabilities + cache-usage-evidence-source/cache-economics-export), usage (ai-sdk + usage-observability-capture + billing), endpoint model discovery (provider-defaults + shape-adapter). provider.warming ABSENT_WITHIN_DECLARED_SCOPE by negative search. Row stays PARTIAL."
 		},
 		{
 			"id": "providers.opencode",
 			"domain": "provider adapters and protocols; public schemas and endpoints",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/protocol, schema, sdk, client and httpapi-codegen leaf-accounted; generated HTTP API code is GENERATED. || CHP-02: deferred. Deferred: packages/protocol, schema, sdk, client contract normalization."
+			"note": "packages/protocol, schema, sdk, client and httpapi-codegen leaf-accounted; generated HTTP API code is GENERATED. || CHP-02: deferred. Deferred: packages/protocol, schema, sdk, client contract normalization. || CHP-02-C4: examined provider catalog/routing (models-dev.ts + provider.ts + provider-packages), custom endpoints (schema/config/provider + Overlays + Discovery), local route (configured provider settings.baseURL + discovery; no native local-engine vendor located - UNKNOWN), auth (credential.ts SQLite store + flock refresh), switch (session.ts switchModel/switchAgent + model-resolver withVariant), reasoning (variant.ts + effort-updates.ts), cache (cache-policy.ts + protocols/utils/cache.ts + cache.ttl), usage (ai/src/schema/events.ts Usage + cost.ts estimateCost), endpoint model discovery (plugin/provider/discovery.ts + litellm.ts), warming (plugin/warming.ts WarmingPlugin). Row stays PARTIAL."
 		},
 		{
 			"id": "surfaces.clinemm",
@@ -80,14 +80,14 @@
 			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
 			"repository": "clinemm",
 			"status": "PARTIAL",
-			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted. || CHP-02: deferred. Deferred: compaction preservation, instruction provenance, token/cache accounting. || CHP-02-C1: examined operator-resource-limits.ts (operator-environment-only envelope, DEFAULT ON logical-request dimension via dogfood profile/activation). Cost/usage export paths remain unexamined."
+			"note": "sdk/packages (core, llms, shared) and the .agents/.clinerules instruction surfaces leaf-accounted. || CHP-02: deferred. Deferred: compaction preservation, instruction provenance, token/cache accounting. || CHP-02-C1: examined operator-resource-limits.ts (operator-environment-only envelope, DEFAULT ON logical-request dimension via dogfood profile/activation). Cost/usage export paths remain unexamined. || CHP-02-C4: examined provider usage/cache accounting seams (ai-sdk.ts usage normalization, usage-observability-capture.ts DEFAULT-OFF numeric capture, billing.ts usage-cost display, cache-usage-evidence-source.ts retention, cache-economics-export.ts availability classes). No observed economic result; CHP-03 remains the measurement venue."
 		},
 		{
 			"id": "economics.opencode",
 			"domain": "model/context/token/cache economics, compaction, instruction discovery and provenance",
 			"repository": "opencode",
 			"status": "PARTIAL",
-			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted. || CHP-02: deferred. Deferred: compaction, instruction discovery, token/cache accounting. || CHP-02-C1: cited packages/ai cost.ts and cache-policy.ts plus UsageLimits.node for the accounting dimension only; no economic measurement performed (reserved for CHP-03)."
+			"note": "packages/ai and packages/core session/compaction/instruction modules leaf-accounted. || CHP-02: deferred. Deferred: compaction, instruction discovery, token/cache accounting. || CHP-02-C1: cited packages/ai cost.ts and cache-policy.ts plus UsageLimits.node for the accounting dimension only; no economic measurement performed (reserved for CHP-03). || CHP-02-C4: examined packages/ai/src/schema/events.ts Usage invariants and cost.ts estimateCost (models.dev v2 prices, overrides, multipliers, modalities, web search) plus cache-policy breakpoint/TTL selection; no observed economic result."
 		},
 		{
 			"id": "authority.clinemm",

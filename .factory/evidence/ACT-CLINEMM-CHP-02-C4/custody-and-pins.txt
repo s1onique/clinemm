@@ -1,0 +1,46 @@
+ACT-CLINEMM-CHP-02-C4 — W0 custody and comparison pins
+recorded: 2026-12-20
+
+CANONICAL CHECKOUT
+  path: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+  branch: main
+  origin: git@github.com:s1onique/clinemm.git
+  ENTRY_HEAD: b06e2f048c5b456cfcf11a9bebedcbfe38fcc9c1
+  ENTRY_TREE: c8f12bacb3e6e192e355ff8fb57b3da6a9e26ed0
+  tracked+staged state at entry: clean (git status --porcelain=v1 empty)
+  active git operation: none (no MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG; the
+    inert .git/AUTO_MERGE file is the only match and is benign)
+  protected stashes: git stash list empty; refs/stash absent (nothing to preserve or pop)
+
+PREDECESSOR / MANIFEST VERIFICATION
+  CHP-02-C3 evidence root integrity: shasum -a 256 -c SHA256SUMS -> 13/13 OK (all files,
+    including report.md, negative-searches.txt, gates.txt, gate logs, render hashes)
+  C3 reported SUBJECT_HEAD f38b9fbdead001125954611ad2b014dbf12b23ae / tree
+    abb05fc920fbf51214b97c3b3f6c1ceda9d6d7d7 and FINAL_HEAD 0d7fc43d4b186b3d5986f7bd5c42442a6d3c9123
+    / tree a7db63f9e96da8812d9744f327c8b53e8d298f43. Both commits are present in this
+    checkout's history (git log shows f38b9fbde and 0d7fc43d4). Subsequent successors
+    (LQA-01-C2 evidence commits b06e2f048, 41172a048) sit on top; no ancestry floor was
+    enforced against the C3 SHAs and no historical manifest was rewritten.
+  C1 manifest references to mutable canonical projections (capabilities.json and the
+    docs/upstream-parity projections) are legitimately superseded by later accepted
+    ACTs; that is not evidence corruption. C3 immutable evidence files were verified
+    byte-for-byte as above and left untouched.
+
+COMPARISON PINS (unchanged from CHP-01/02/C1/C2/C3; no pin advance in C4)
+  ClineMM active   clinemm-current : 20a7e05108e92839a271618815cb31de9ea8c14a
+                                     tree 05bc7738ff8c6b71ece1c7a8e082e0e54c1d1da9
+                                     (present in canonical checkout; resolved as commit)
+  ClineMM historical clinemm       : b78983823caa3f4e56b88c8546b12292c261c82c
+                                     tree a6d30518e78cae3373389773d48508249c3bcab6 (present)
+  OpenCode stable  v2.6.6          : bd15a6c20e7fc1af357e209f5627f184e644c40c
+                                     tree 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+                                     snapshot /private/tmp/chp-opencode-stable is a BARE repo
+                                     (rev-parse --is-bare-repository=true), refs/tags/v2.6.6 -> bd15a6c2,
+                                     commit^{tree} resolves to 2ecf21f6f88ff20ee383e342f582af77cd90c9a2
+  OpenCode dev 285ae0a4e7d11efa8591fed211fa4183957a5802: OBSERVED ONLY; commit object is
+    absent from the bare snapshot (git cat-file -t fails). Not used as evidence in C4.
+
+READING DISCIPLINE
+  Only pinned committed objects were read (git show <pin>:<path>, git grep <pin>).
+  No upstream hook, script, plugin, install or build was executed. No pull, rebase,
+  stash pop, worktree prune or install was performed.

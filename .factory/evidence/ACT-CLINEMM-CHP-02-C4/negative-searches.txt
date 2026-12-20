@@ -1,0 +1,55 @@
+ACT-CLINEMM-CHP-02-C4 — negative-search receipts for ONLY claims
+A no-match result is git grep EXIT 1 (not 0). Only one ONLY claim is made in this cohort.
+
+ONLY CLAIM: provider.warming — OPENCODE_ONLY (ClineMM ABSENT_WITHIN_DECLARED_SCOPE)
+
+Perimeter searched (ClineMM clinemm-current 20a7e05108e92839a271618815cb31de9ea8c14a):
+  sdk/packages, apps/vscode/src, apps/cli/src
+
+command W1:
+  git grep -nEi 'warming|warmup|warm_up|keep-?alive' 20a7e051... -- sdk/packages apps/vscode/src apps/cli/src
+  EXIT=0 with matches, every one inspected and excluded:
+    apps/vscode/src/test/e2e/fixtures/server/index.ts:574  Connection: "keep-alive" (test HTTP server header)
+    sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts:248,273
+      warmupToIncidentStart() (test helper)
+    sdk/packages/agents/src/agent-runtime.preexec-breaker.test.ts:685,744  "Warmup: 3 sequential proposals" (test comment)
+    sdk/packages/core/src/auth/server.test.ts:260,264,270,274,276,291 and auth/server.ts:103
+      keep-alive socket behaviour of the OAuth callback server (HTTP connection pooling)
+    sdk/packages/core/src/hub/daemon/index.test.ts:389  "prewarming the detached daemon" (test name)
+    sdk/packages/core/src/runtime/host/host.test.ts:253  "prewarming" with hub workspace root (test name)
+    sdk/packages/shared/src/vcr.ts:832  headers.set("connection", "keep-alive") (VCR fixture)
+  None is a timer, plugin or session service issuing periodic model requests.
+
+command W2 (alternate terminology):
+  git grep -lniE 'warming|warmup|warm_up' 20a7e051... -- sdk/packages apps/vscode/src apps/cli/src
+  EXIT=0; the only files returned are the test/fixture files listed above.
+
+command W3 (sender of periodic requests):
+  git grep -nE 'setInterval|setTimeout' 20a7e051... over the provider/session modules was not run as a
+  blanket claim; instead the provider configuration surface was inspected directly:
+  sdk/packages/llms/src/providers/config.ts (blob 9eae50332ba39be982ef53922a40dc996b08406c) has
+  AuthConfig/EndpointConfig/TokenConfig/ReasoningConfig/RegionConfig/AwsConfig/GcpConfig/AzureConfig; no
+  warming/keep-alive setting exists there. sdk/packages/llms/src/providers has no cache.ttl or warming knob
+  (git grep -lniE 'cache_control|cacheControl|cacheTTL|cache_ttl' returns only config.ts, gateway.test.ts,
+  routing/anthropic-compatible.*, routing/bedrock-cache-point.*, routing/generic-compatible.ts, routing/utils.ts,
+  routing/provider-options.test.ts and two provider-vcr fixtures).
+
+OpenCode side (positive presence, not a negative search):
+  packages/core/src/plugin/warming.ts blob 25098c26c8390c23ca8f9b1b9cbe6c867349a6f8
+  packages/core/src/plugin/internal.ts:141,277 registers WarmingPlugin
+  packages/schema/src/provider.ts blob 26655194eaa3b7eb013c56e52168492e09337ffb declares CacheWarming
+  (settings.cache.warming overrides the top-level `warming`)
+  packages/schema/src/config/warming.ts blob a1ec8ba95b58653bf9ab7b45c865c521e09fbda2 (ConfigWarming.Warming)
+  docs lead (NOT authority): services/site/src/docs/content/warming.mdx
+
+SCOPE LIMITS OF THE ABSENCE CLAIM
+  The claim is bounded to the three declared roots of the pinned clinemm-current tree. It does not
+  assert absence in other repositories, in out-of-tree artifacts, or at any other pin. Separate
+  mechanisms that could be confused with warming are named: ClineMM model-source prewarm of the
+  hub daemon (a process prewarm, test-named) and HTTP connection keep-alive are different mechanisms
+  from prompt-cache keep-alive model requests.
+
+OTHER ONLY CLAIMS IN THIS COHORT
+  None. The remaining eight admitted provider.* rows and the new provider.discovery row are
+  PARTIAL_OVERLAP with bilateral implementation anchors; no forced negative search was run for them,
+  and C3's two ONLY rows (agent.subagent.depth, cm.background.elm) are re-verified in c3-carry-forward.txt.

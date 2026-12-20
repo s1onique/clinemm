@@ -7,6 +7,113 @@ Evidence type is source-level (STATIC_PRODUCTION_PATH at the pinned trees).
 It is NOT executed-test, real-production-seam or live evidence; executable
 witnesses for consequential claims are CHP-03 work.
 
+## `provider.catalog` — Model and provider catalogue
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: a resolved model carries context/output limits, capabilities and protocol family; entries the harness filters or aliases are excluded from or rewritten in selection
+- Common contract dimensions: both derive a built-in model catalogue from models.dev metadata and merge harness-specific facts (limits, capabilities, prices); both resolve providerID/modelID to model info that the request path consumes; both apply a selection filter and accept local/user model overrides; both relate upstream models.dev provider keys to harness-internal provider identifiers
+- Differing contract dimensions: OpenCode: models-dev.ts fetches models.dev api.json at runtime into a KV cache over a bundled snapshot (refresh(force), ETag, exponential backoff, useKV/file toggle); provider activation is config (auto|enabled|disabled) and provider packages resolve from the builtin list, node resolution or npm (provider.ts loadPackage); ClineMM: catalog.generated.ts is a build-time generated models.dev catalogue (scripts/models/generate-models-dev.ts; version stamp 1793274225969); catalog-live.ts is the runtime models.dev fetch/normalize path; PROVIDER_IDS_MAP maps models.dev key -> generated provider id -> runtime provider id; filterImageOutputModels drops image-output models in both the bundled and merged paths; preferCanonicalModelIds rewrites the z-ai/ alias to zai/; model-registry keeps the builtin collections plus process-local custom providers/models
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/models-dev.ts` (EFFECT, 8642915e6775); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/llms/src/providers/model-registry.ts` (CONSUMER, 638a450c3d05); `clinemm-current:sdk/packages/llms/src/catalog/catalog-live.ts` (EFFECT, ebfe37236bf8); `clinemm-current:sdk/packages/llms/src/catalog/model-id-aliases.ts` (POLICY_DECISION, 0f82ade242cc); `clinemm-current:sdk/packages/llms/src/catalog/model-filters.ts` (POLICY_DECISION, 4cb7a001801c)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.custom` — Custom gateway/endpoint
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: requests for that provider reach the declared endpoint with the declared model identifier and overlays, and the override is consumed by the factory/serializer rather than ignored
+- Common contract dimensions: both accept a user-declared provider with a base URL, headers and model identifier through configuration, not by editing source; both select a compatible-API protocol family for the endpoint; both let per-provider/per-model settings and request overlays reach the request builder
+- Differing contract dimensions: OpenCode: a provider entry carries package plus settings (baseURL, timeout, headerTimeout, chunkTimeout, tls, encoding, compaction, cache) and request overlays (headers, body) with per-model overlays; provider packages resolve from the builtin package list, node resolution or an npm install (provider.ts loadPackage); a configured provider can declare model discovery (format openai|openrouter|litellm, path); ClineMM: ProviderConfig carries EndpointConfig.baseUrl/headers, timeoutMs, an injected fetch and a protocol family (anthropic|gemini|openai-chat|openai-responses|openai-r1|ai-sdk); factory-registry registerHandler/registerAsyncHandler is the custom-provider extension seam; local-provider-registry stores user-defined providers/models (StoredModelEntrySchema incl. apiFormat) and provider-defaults consumes them
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/core/src/model-resolver.ts` (CONSUMER, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-current:sdk/packages/llms/src/providers/factory-registry.ts` (REGISTRATION, bfd7b045327d); `clinemm-current:sdk/packages/llms/src/providers/compat.ts` (EFFECT, 3a4565377772); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.local` — Local model deployment support
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: requests reach the local endpoint with a model identity and limits, without a mandatory hosted credential; server unavailability fails the request rather than starting an engine
+- Common contract dimensions: both address a local/self-hosted endpoint over a compatible HTTP protocol with a user-supplied base URL and no mandatory hosted credential; both accept a model identity and context/limit metadata supplied or discovered for the local server; both connect to an already-running server and do not provision or supervise the model engine
+- Differing contract dimensions: ClineMM: ships builtin local-server entries - ollama (id "ollama", family "ollama", routed to the native Ollama API vendor, OLLAMA_DEFAULT_CONTEXT_WINDOW 32768) and lmstudio (modelsSourceUrl http://localhost:1234/v1/models) - and a live model-source fetch path in provider-defaults (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info); OpenCode: a local server is reached as a configured provider with settings.baseURL plus either model discovery (format openai|openrouter|litellm) or a hand-declared model list; this pass did not locate a dedicated native local-engine vendor module in packages/ai/src/providers, and the bundled models.dev snapshot is not a provider integration (UNKNOWN, not claimed absent)
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/provider.ts` (ENTRYPOINT, b81ee2915b0e); `opencode-v2.6.6:packages/core/src/model-resolver.ts` (CONSUMER, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-registry.ts` (STATE_PERSISTENCE, d020fdf943d2)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.auth` — Provider authentication
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: requests carry a current credential; an expiring or expired credential is refreshed or reported; the stored credential stays scoped to its provider/account
+- Common contract dimensions: both store provider credentials outside the model request and resolve them per provider at request time; both define API-key and OAuth credential shapes and a refresh path; both bind a credential to a provider/identity rather than to an unscoped global
+- Differing contract dimensions: OpenCode: Credential service over a SQLite CredentialTable with a Value union (OAuth | Key | External); expiring() treats expires 0 as no declared lifetime and refreshes within a 5-minute margin; refresh() is single-flight across processes (EffectFlock) and rereads the row under the lock; a provider carries an optional integrationID; ClineMM: provider-auth-registry maps providerId to a handler (Cline, OpenAI Codex and OCA OAuth logins plus getApiKey); provider-settings-manager persists settings to a file (resolveProviderSettingsPath) with tokenSource and a legacy migration path; AuthConfig carries apiKey/accessToken/refreshToken/accountId/oauthPath and ProviderCapability includes oauth
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/credential.ts` (STATE_PERSISTENCE, c790e9a1d3c6); `opencode-v2.6.6:packages/core/src/credential/sql.ts` (STATE_PERSISTENCE, f479a113aca4); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/core/src/auth/provider-auth-registry.ts` (ENTRYPOINT, eb90ffec9e9b); `clinemm-current:sdk/packages/core/src/services/storage/provider-settings-manager.ts` (STATE_PERSISTENCE, e201c5145a2e); `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.switch` — Model selection and switching
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: subsequent requests use the new provider/model; the change is applied to the live session or refused/deferred while a turn runs, and remains attributed to the session
+- Common contract dimensions: both carry a session-level provider/model selection and resolve identifiers (including aliases or variants) before use; both define what happens when the selection changes while a turn is in flight
+- Differing contract dimensions: OpenCode: session model/agent selection is switched through the session service (sessions.switchModel/switchAgent, used by the subagent tool when continuing an existing child); model-resolver.withVariant resolves a named variant into request-local overlays without changing the committed model snapshot; a child session's model is resolved as override ?? agent.model ?? inherited; ClineMM: SdkProviderChangeCoordinator gates explicit provider-instance apply on idle state (returns applied:false reason session_running), reconstructs the session with the instance-bound config, and treats a spelling-only provider difference as no switch; model-only changes go through the SdkSessionLifecycle.updateActiveSessionModel path
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/model-resolver.ts` (POLICY_DECISION, 5a95ca485dc6); `opencode-v2.6.6:packages/core/src/session/session.ts` (EFFECT, c35e29997b34); `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts` (ENTRYPOINT, 6ca195a2eea3); `clinemm-current:apps/vscode/src/sdk/sdk-provider-change-coordinator.ts` (EFFECT, 6ca195a2eea3)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.reasoning` — Reasoning effort/configuration
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the request carries the reasoning control only where the model/protocol supports it; an unsupported selection is clamped or rejected per the harness rule; reasoning output is separable from visible text
+- Common contract dimensions: both validate a requested reasoning control against model-declared capability before the request; both map the control into the provider request shape and keep reasoning separable from visible output; both expose a named per-model enumeration of available reasoning settings
+- Differing contract dimensions: OpenCode: variant.ts derives named variants from capabilities.reasoning (toggle / effort list / budget_tokens min-max); effort-updates.ts preserves the prompt cache by lowering per-message efforts into Message.effort markers where the protocol supports effort updates and stripping them otherwise; resolveEffortUpdates drops a stale trailing marker after revert/fork; ClineMM: ProviderConfig ReasoningConfig (reasoningEffort, thinkingBudgetTokens, thinking, reasoningNoneSelected) is mapped in compat.ts into gateway reasoning { enabled, effort, budgetTokens, disableReason: none|unknown }; model-facts normalizeReasoningEffort snaps an unsupported effort to the nearest supported one (tie keeps more capability); an explicit None selection is distinguished from a derived disable
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/variant.ts` (POLICY_DECISION, f3cc2fe9e8e4); `opencode-v2.6.6:packages/ai/src/effort-updates.ts` (EFFECT, 2c722ce18c01); `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-current:sdk/packages/llms/src/providers/compat.ts` (EFFECT, 3a4565377772); `clinemm-current:sdk/packages/llms/src/providers/model-facts.ts` (POLICY_DECISION, 26b1678cbb04)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.cache` — Prompt caching and cache options
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: cache markers appear at policy-designated positions (or the request-level TTL option is sent) only on compatible routes; cache usage is read back and retained for attribution
+- Common contract dimensions: both apply prompt-cache markers at request-build time from a policy rather than from ad-hoc call sites; both distinguish routes that take inline breakpoints from routes that take a request-level TTL; both read back provider cache usage for later attribution
+- Differing contract dimensions: OpenCode: cache-policy.ts defaults to placements at the last tool definition, the first and last system parts and the conversation tail ("auto"), "none" disables auto placement while manual CacheHint placements remain, the object form overrides individual placements; gatewayCache selects inline markers by upstream (anthropic breakpoints, qwen system+messages only, Gemini single-breakpoint caution); requestTTL() sends a request-level TTL; per provider/model settings.cache.ttl; ClineMM: routing/anthropic-compatible.ts emits ephemeral cache_control per content part for compatible/OpenRouter routes; routing/bedrock-cache-point.ts emits Bedrock cachePoint blocks because the Bedrock SDK drops the Anthropic cache_control dialect; prompt-cache is a model capability mapped to the gateway prompt-cache capability; cache usage is retained by cache-usage-evidence-source.ts and exported by cache-economics-export.ts with explicit availability classifications
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/ai/src/cache-policy.ts` (POLICY_DECISION, 8ca0ad0177f0); `opencode-v2.6.6:packages/ai/src/protocols/utils/cache.ts` (EFFECT, 18a4b8cd8b04); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (CONFIG_DEFAULT, 9eae50332ba3); `clinemm-current:sdk/packages/llms/src/providers/routing/anthropic-compatible.ts` (EFFECT, 9a097133239d); `clinemm-current:sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts` (EFFECT, e2a1087e1203); `clinemm-current:sdk/packages/llms/src/providers/model-capabilities.ts` (POLICY_DECISION, 2108be06e766); `clinemm-current:apps/vscode/src/sdk/cache-economics-export.ts` (CONSUMER, 5594dd9641be)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.usage` — Usage and cost accounting
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: normalized usage with explicitly absent fields rather than zeros; a reported or derived cost with provenance; an operator/export view that distinguishes missing usage from zero usage
+- Common contract dimensions: both normalize provider-reported usage into input/output/cache/thinking quantities and treat reasoning tokens as a subset of output; both carry a per-model pricing source and keep a reported quantity distinct from an estimate
+- Differing contract dimensions: OpenCode: packages/ai/src/schema/events.ts Usage fixes the invariants (nonCachedInputTokens + cacheReadInputTokens + cacheWriteInputTokens = inputTokens; reasoningTokens <= outputTokens; visibleOutputTokens clamped) and keeps the provider native payload; cost.ts estimateCost applies models.dev v2 prices with conditional overrides, multipliers, per-modality units and web-search pricing; ClineMM: providers/ai-sdk.ts normalizes SDK usage (inputTokens/outputTokens/cacheReadTokens/reasoningTokenCount, outputTokenDetails.reasoningTokens) across the retry middleware; usage-observability-capture.ts records numeric usage observations behind a DEFAULT-OFF capture; billing.ts decides whether a provider shows usage cost (metadata usageCostDisplay, default show); cache-economics-export.ts writes an availability classification per member (CAPTURE_DISABLED/NO_EVENTS/PROVIDER_UNAVAILABLE/PARTIAL/AVAILABLE)
+- OpenCode evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/ai/src/schema/events.ts` (POLICY_DECISION, 2ba932fe3f33); `opencode-v2.6.6:packages/ai/src/cost.ts` (EFFECT, 8e7d5b7f4916); `opencode-v2.6.6:packages/core/src/models-dev.ts` (CONFIG_DEFAULT, 8642915e6775)
+- ClineMM evidence: REACHABLE_DEFAULT / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/ai-sdk.ts` (EFFECT, 2b9699f0d217); `clinemm-current:sdk/packages/llms/src/providers/usage-observability-capture.ts` (STATE_PERSISTENCE, 61aeaf5537d3); `clinemm-current:sdk/packages/llms/src/providers/billing.ts` (CONFIG_DEFAULT, 7e058e8b0db1); `clinemm-current:apps/vscode/src/sdk/cache-usage-evidence-source.ts` (STATE_PERSISTENCE, 763fb5b15442)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.warming` — Model cache warming
+
+- Comparison: **OPENCODE_ONLY** · Intent: **ADOPT**
+- Operator value: warming requests fire at the configured or auto interval within the duration window; a cache miss stops warming; nothing is warmed while the setting is off
+- Differing contract dimensions: OpenCode: WarmingPlugin (id opencode.warming, registered in plugin/internal.ts) hooks the session context/compaction/generate events; decide() returns Warm | Off | CacheOutlivesWindow | InvalidInterval; interval auto = 90% of the model cache.ttl else 4 minutes; duration default 30 minutes; a provider/model settings.cache.warming overrides the top-level warming; a ping whose cache read < write stops warming; child sessions (parentID) are skipped; an in-flight model request defers the ping; the keep-alive prompt defaults to a no-work reply-OK instruction; ClineMM: no warming service was located within the declared pinned scope (git grep -nEi 'warming|warmup|warm_up|keep-?alive' over sdk/packages, apps/vscode/src and apps/cli/src at clinemm-current 20a7e051 exits 0 with only unrelated matches: a test-server Connection keep-alive header, HTTP keep-alive socket tests in auth/server.test.ts and shared/src/vcr.ts, test-only warmup helpers in two agent-runtime tests, and daemon-prewarm test names). This is a source-qualified absence in the declared scope, not an inference from a missing provider name
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/core/src/plugin/warming.ts` (EFFECT, 25098c26c839); `opencode-v2.6.6:packages/core/src/plugin/internal.ts` (REGISTRATION, e044377565d1); `opencode-v2.6.6:packages/schema/src/provider.ts` (CONFIG_DEFAULT, 26655194eaa3)
+- ClineMM evidence: ABSENT_WITHIN_DECLARED_SCOPE / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/config.ts` (NEGATIVE_SEARCH, 9eae50332ba3)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
 ## `agent.subagent` — Subagent lifecycle
 
 - Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
@@ -348,5 +455,17 @@ witnesses for consequential claims are CHP-03 work.
   - OpenCode anchors: `opencode-v2.6.6:packages/core/src/session/execution.ts` (NEGATIVE_SEARCH, c01fcfb2ae69)
 - ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
   - ClineMM anchors: `clinemm-current:apps/vscode/src/sdk/task-work-ledger/activation-policy.ts` (POLICY_DECISION, d08a3a63057a); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-predicate.ts` (CONSUMER, ec726a02faf1); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts` (CONSUMER, a1f8bf6389da); `clinemm-current:apps/vscode/src/sdk/task-work-ledger/committed-subject-qualification.ts` (POLICY_DECISION, 2022958ca65a); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-profile.ts` (REGISTRATION, fb952694d3ad); `clinemm-current:apps/vscode/src/sdk/dogfood-feature-activation.ts` (ACTIVATION, 2f9ce83ac57d)
+- Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
+
+## `provider.discovery` — Endpoint model-list discovery
+
+- Comparison: **PARTIAL_OVERLAP** · Intent: **KEEP**
+- Operator value: the configured provider gains models that were not in the shipped catalogue, with reported metadata; entries the endpoint does not describe stay unknown
+- Common contract dimensions: both let a configured provider publish its model list from the endpoint instead of relying only on a shipped catalogue; both normalize an endpoint payload into model entries and keep unreported fields unknown; both must have at least one model (manual or discovered) before the provider is usable
+- Differing contract dimensions: OpenCode: a configured provider declares discovery (format openai|openrouter|litellm and an optional path under the host of settings.baseURL); plugin/provider/discovery.ts pages the list (maxPages 50) and maps gateway-reported limits, modalities, tools, reasoning, efforts and cost; plugins/provider/litellm.ts owns LiteLLM's /v1/model/info shape; owned gateways (bifrost, kong, litellm, portkey) discover in their own plugins; ClineMM: a provider collection carries modelsSourceUrl; provider-defaults fetches it live (Ollama /api/tags, LM Studio /v1/models, LiteLLM /v1/model/info) and apps/vscode/src/sdk/model-catalog/shape-adapter.ts normalizes the LiteLLM /model/info shape; local-provider-service rejects a provider with neither a manual model nor a modelsSourceUrl
+- OpenCode evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - OpenCode anchors: `opencode-v2.6.6:packages/schema/src/config/provider.ts` (CONFIG_DEFAULT, 92a2093bae30); `opencode-v2.6.6:packages/core/src/plugin/provider/discovery.ts` (EFFECT, bd74338bf2a2); `opencode-v2.6.6:packages/core/src/plugin/provider/litellm.ts` (EFFECT, e23dfe58e275)
+- ClineMM evidence: REACHABLE_GATED / STATIC_PRODUCTION_PATH
+  - ClineMM anchors: `clinemm-current:sdk/packages/llms/src/providers/builtins.ts` (CONFIG_DEFAULT, bc2dc4b332e1); `clinemm-current:sdk/packages/core/src/services/llms/provider-defaults.ts` (EFFECT, 402c3d39c8a4); `clinemm-current:sdk/packages/core/src/services/providers/local-provider-service.ts` (POLICY_DECISION, d4fbc63ae83b); `clinemm-current:apps/vscode/src/sdk/model-catalog/shape-adapter.ts` (CONSUMER, dd48f29cd4ab)
 - Limitations: static production-path source comparison at pinned trees only; no executed/live witness yet (CHP-03); no economic claim.
 
