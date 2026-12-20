@@ -17,12 +17,12 @@ ACTUAL_TERMINAL_RESULT_AND_EXECUTION_CORRELATION=NOT_EXECUTED (no runner termina
 EVIDENCE_ASSESSMENT_CONTROLS=11 bun:test SYNTHETIC controls PASS (EXIT=0): complete matching record -> PASS; not_executed -> PREPARED; missing result/range mismatch/non-ok status/request-oracle mismatch/missing binding/missing provider/missing artifact digest/scenario mismatch/wrong schema/missing or non-success terminal -> never PASS; executed failed terminal -> FAIL; timed_out/cancelled/environment_unavailable propagated
 HAA03_05_SB01_REOPEN_DISPOSITION=NOT_REOPENED — no real witness evidence; SB01 remains NOT_EXECUTED and is reopened only by a matching operator-executed PASS package
 ALS05_S08_REUSE_DISPOSITION=NOT_EXECUTED — I reused nothing; the package is a reusable carrier for the precise matching real-provider obligation in S08
-FIRST_UNESTABLISHED_OBLIGATION=One operator-authorized isolated Extension Development Host execution of LQA01-C1-SC01 on SUBJECT_HEAD 8025b537f9894139fbb629769b083ae982331048 producing the observation record and runner terminal result (EW03/EW04)
+FIRST_UNESTABLISHED_OBLIGATION=One operator-authorized isolated Extension Development Host execution of LQA01-C1-SC01 on SUBJECT_HEAD acbf191c0ba3dd4827cfd510cb24239424530107 producing the observation record and runner terminal result (EW03/EW04)
 PRODUCTION_DELTA=NONE
 TEST_ONLY_DELTA=3 new committed files (witness test, assessment module, bun:test controls); no harness/production edit
 TEST_EXECUTION=SYNTHETIC controls EXECUTED (11/11); real extension-host witness NOT_EXECUTED
-SUBJECT_HEAD=8025b537f9894139fbb629769b083ae982331048
-SUBJECT_TREE=cfd32853c0ddc5ea1193084748ccec0f6de51c24
+SUBJECT_HEAD=acbf191c0ba3dd4827cfd510cb24239424530107
+SUBJECT_TREE=95e4e3bb41b8e589fa8637be229b9fd7868d5110
 RUNTIME_ARTIFACT_CORRESPONDENCE=OPEN (see REVIEWED_ARTIFACT_AND_LOADED_ARTIFACT_CORRESPONDENCE)
 REPOSITORY_HYGIENE=PASS (22387 tracked paths, 0 ephemeral root fixtures, EXIT=0) at SUBJECT_HEAD
 EXTENSION_TYPECHECK=PASS (bun x tsc --noEmit, EXIT=0) at SUBJECT_HEAD
@@ -32,8 +32,8 @@ NEW_FORMAL_VERIFICATION_EXECUTION=NOT_EXECUTED
 HOST_SERVICE_OR_PERMISSION_CHANGE=NONE
 LIVE_MODEL_QUALIFICATION=NOT_EXECUTED
 VSIX_INSTALL=NOT_PERFORMED
-FINAL_HEAD=EVIDENCE_COMMIT_ON_SUBJECT_HEAD_8025b537 (see git log)
-FINAL_TREE=EVIDENCE_COMMIT_TREE_OF_SUBJECT_HEAD_8025b537
+FINAL_HEAD=EVIDENCE_COMMIT_ON_SUBJECT_HEAD_acbf191c (see git log)
+FINAL_TREE=EVIDENCE_COMMIT_TREE_OF_SUBJECT_HEAD_acbf191c
 EVIDENCE_ROOT=.factory/evidence/ACT-CLINEMM-LQA-01-C1-DETERMINISTIC-EXTENSION-HOST-QUALIFICATION-WITNESS/
 EVIDENCE_MANIFEST_STATUS=SEALED (sorted self-excluded SHA256SUMS; verified)
 PUSH=NOT_PERFORMED
@@ -42,5 +42,5 @@ OPERATOR_HANDOFF_OR_SINGLE_SUCCESSOR=Operator runs operator-run-sheet.md once in
 - Fixed package: one mocha witness (real tool -> real host adapter -> editor-host boundary -> built-in TS/JS provider), frozen ASCII fixture (sha256 f0b9fffd...) and a frozen independent oracle (line 2, cols 17-30), plus a test-only assessment with 11 SYNTHETIC controls.
 - Real route / gap: the chain is source-mapped to current production factories and host inputs; the real execution gap is exactly one operator-run Extension Development Host execution — the agent environment cannot launch Electron (and has no node for compile-tests).
 - Strongest established invariant: the semantic test asserts the exact oracle itself (fixed, fixture-derived, provider-source-reconciled), and no incomplete/mismatched/missing-result/non-success record can be classified PASS by the assessment (11/11 synthetic controls).
-- Gates/custody: repository hygiene PASS, extension typecheck PASS, biome lint PASS, synthetic controls PASS at SUBJECT_HEAD 8025b537...; test-only delta committed separately from this evidence root; SHA-256SUMS sealed; no production edit, no push, no VSIX.
+- Gates/custody: repository hygiene PASS, extension typecheck PASS, biome lint PASS, synthetic controls PASS at SUBJECT_HEAD acbf191c...; test-only delta committed separately from this evidence root; SHA-256SUMS sealed; no production edit, no push, no VSIX.
 - Single next action: operator executes the reviewed package once in an authorized isolated extension-test environment per `operator-run-sheet.md` and returns the observation + terminal result for LQA-02 assessment.

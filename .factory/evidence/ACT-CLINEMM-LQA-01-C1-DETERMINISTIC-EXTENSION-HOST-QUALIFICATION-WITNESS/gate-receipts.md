@@ -2,8 +2,8 @@
 
 All commands run from the checkout root unless stated. Toolchain: `~/.bun/bin/bun`
 (bun 1.4.4 on this host; repository contract names 1.4.2). SUBJECT_HEAD
-`8025b537f9894139fbb629769b083ae982331048`, SUBJECT_TREE
-`cfd32853c0ddc5ea1193084748ccec0f6de51c24`. `node` is NOT on `PATH` in the agent shell.
+`acbf191c0ba3dd4827cfd510cb24239424530107`, SUBJECT_TREE
+`95e4e3bb41b8e589fa8637be229b9fd7868d5110`. `node` is NOT on `PATH` in the agent shell.
 
 ## 1. Repository hygiene (mandatory)
 
@@ -12,8 +12,7 @@ cd $REPO
 ~/.bun/bin/bun factory/scripts/check-repository-hygiene.ts
 ```
 
-Result: `repository-root hygiene gate PASS: 22387 tracked paths, 0 ephemeral root fixtures`, EXIT=0.
-Raw: `raw/repository-hygiene.log` (run at SUBJECT_HEAD with only the untracked evidence root present).
+Result: `repository-root hygiene gate PASS: 22387 tracked paths, 0 ephemeral root fixtures`, EXIT=0 at the test-only source commit `8025b537` (raw/repository-hygiene.log), and `22402 tracked paths` at the evidence-bearing tree (raw/repository-hygiene-final.log); re-verified again at the final committed subject (raw/repository-hygiene-final2.log).
 
 ## 2. Extension typecheck (mandatory)
 

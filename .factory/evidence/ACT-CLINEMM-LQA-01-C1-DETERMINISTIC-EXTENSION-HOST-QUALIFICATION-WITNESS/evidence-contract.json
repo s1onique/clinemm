@@ -64,7 +64,7 @@
     "terminal.outcome === passed and terminal.exitCode === 0"
   ],
   "first_real_observation_needed_for_LQA02": {
-    "source": "one operator-run execution of LQA01-C1-SC01 on SUBJECT_HEAD 8025b537f9894139fbb629769b083ae982331048",
+    "source": "one operator-run execution of LQA01-C1-SC01 on SUBJECT_HEAD acbf191c0ba3dd4827cfd510cb24239424530107",
     "artifacts": [
       "observation JSON (schema lqa01c1.witness-observation.v1) with observed tool result, oracleMatch=true, environment (editorVersion + provider id/version/isActive), artifacts digests, execution identity",
       "runner log with terminal outcome and exit code",

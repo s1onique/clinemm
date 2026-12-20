@@ -2,8 +2,8 @@
   "act_id": "ACT-CLINEMM-LQA-01-C1",
   "classification": "TEST_ONLY_QUALIFICATION_WITNESS",
   "subject": {
-    "head": "8025b537f9894139fbb629769b083ae982331048",
-    "tree": "cfd32853c0ddc5ea1193084748ccec0f6de51c24"
+    "head": "acbf191c0ba3dd4827cfd510cb24239424530107",
+    "tree": "95e4e3bb41b8e589fa8637be229b9fd7868d5110"
   },
   "scenario": {
     "id": "LQA01-C1-SC01",
@@ -56,7 +56,7 @@
     ],
     "witness_test": {
       "path": "apps/vscode/src/hosts/vscode/code-intelligence-extension-host-witness.test.ts",
-      "sha256": "ac348ebf3b260111c458e2936f0cf3839fb4fc999a3e7ff78ce72a4af4f16088",
+      "sha256": "dc66d48bb6bbacc337fb098043ab7fe39e556b174cf78b2b76a8c8b4812252e1",
       "runner_owner": "mocha (@vscode/test-cli Extension Development Host only; never bun:test/vitest)"
     },
     "assessment": {

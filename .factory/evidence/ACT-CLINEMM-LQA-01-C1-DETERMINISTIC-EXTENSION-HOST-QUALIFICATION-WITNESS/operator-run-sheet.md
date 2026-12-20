@@ -5,8 +5,8 @@ complete; the real provider was NOT executed by the agent.
 
 ## Preconditions
 
-- Review the exact subject: `SUBJECT_HEAD=8025b537f9894139fbb629769b083ae982331048`,
-  `SUBJECT_TREE=cfd32853c0ddc5ea1193084748ccec0f6de51c24`, clean tracked tree.
+- Review the exact subject: `SUBJECT_HEAD=acbf191c0ba3dd4827cfd510cb24239424530107`,
+  `SUBJECT_TREE=95e4e3bb41b8e589fa8637be229b9fd7868d5110`, clean tracked tree.
 - Review the exact executable closure: the 3 committed test-only files
   (`scenario-oracle-manifest.json`) plus the existing harness
   (`apps/vscode/.vscode-test.mjs`, `scripts/build-tests.js`, `tsconfig.test.json`,
@@ -23,7 +23,7 @@ complete; the real provider was NOT executed by the agent.
 REPO=<absolute path of the SUBJECT_HEAD checkout>
 CAMP=<operator-chosen evidence output dir outside the repo>
 cd "$REPO"
-git rev-parse HEAD HEAD^{tree}                # expect 8025b537… / cfd32853…
+git rev-parse HEAD HEAD^{tree}                # expect acbf191c… / 95e4e3bb…
 git status --short                            # expect empty
 
 # preparation gates (must pass before execution)

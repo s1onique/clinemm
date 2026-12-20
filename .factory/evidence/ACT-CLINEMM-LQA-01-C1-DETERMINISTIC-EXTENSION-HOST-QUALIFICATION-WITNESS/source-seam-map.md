@@ -1,4 +1,4 @@
-# Actual selected source / test / artifact map (SUBJECT_HEAD `8025b537…`)
+# Actual selected source / test / artifact map (SUBJECT_HEAD `acbf191c…`)
 
 Production route under witness (no production edit; `PRODUCTION_DELTA=NONE`):
 
@@ -23,7 +23,7 @@ Test harness route (existing, unchanged):
 | `@vscode/test-electron` `runTest.js` | launch args include `--disable-workspace-trust`, `--disable-extensions`, `--no-sandbox`, `--disable-gpu-sandbox`, `--disable-updates`, `--skip-welcome`, `--skip-release-notes`, `--no-cached-data`; the host is therefore trusted (`vscode.workspace.isTrusted === true`) |
 | `apps/vscode/test-setup.js` | tsconfig-paths alias registration (`@/*` → `out/src/*`), mocha shim, `@cline/shared` stub (`createTool: identity`) |
 
-New test-only files (committed as SUBJECT_HEAD `8025b537f9894139fbb629769b083ae982331048`):
+New test-only files (committed as SUBJECT_HEAD `acbf191c0ba3dd4827cfd510cb24239424530107`):
 
 | File | Purpose |
 | --- | --- |
