@@ -1,0 +1,307 @@
+{
+  "actId": "ACT-CLINEMM-VE-BRQ-03",
+  "evidenceClass": "REAL_PRODUCTION_SEAM",
+  "assurance": "LOCAL_HOST_OBSERVED_COMMITTED_SUBJECT_OBSERVATION",
+  "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+  "runner": {
+    "executablePath": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc"
+  },
+  "fixture": {
+    "repositoryRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-repo-2UmrOf",
+    "cleanCommit": "ffe1984f5dbf90f886dd521e1c32d13981c5319c",
+    "cleanTree": "1c8f5f9ca3e30913fcf7b84ce1a236ec74220a6a",
+    "debtCommit": "c76632b74d643b520903045743da0c766750f141",
+    "debtTree": "c49bf233260c69509061ccb2ff9cdf2a8977002d",
+    "debtTwinCommit": "0adad2adf027e90a2dda335d7d525d292c29ab09",
+    "debtTwinTree": "4bf873cf48a335dfb83c60317633f9da3ee3f056"
+  },
+  "checkDefinition": {
+    "checkId": "brq03.probe.bun-test.v1",
+    "familyId": "clinemm.commit-subject.bun-test.v1",
+    "definitionDigest": "157f217d1603ecee6390fa44890a18825b278c319321cdbbf0c0e326e774a89f",
+    "selection": [
+      "test/calc.test.ts"
+    ],
+    "argumentVectorTemplate": [
+      "test",
+      "./test/calc.test.ts",
+      "--reporter=junit",
+      "--reporter-outfile={resultArtifact}"
+    ],
+    "minimumDiscoveredTests": 1
+  },
+  "observations": {
+    "clean": {
+      "observationId": "c7efb675d553f679d4a0a0a60d7f87760cf6853b9e1c4a9a9ae1a1ed0eb80472",
+      "subjectCommitOid": "ffe1984f5dbf90f886dd521e1c32d13981c5319c",
+      "subjectTreeOid": "1c8f5f9ca3e30913fcf7b84ce1a236ec74220a6a",
+      "subjectContentDigest": "6395863461467db925d735291bf7d013fdc0065c27b1d19fba5d3caca8a82afe",
+      "checkId": "brq03.probe.bun-test.v1",
+      "checkFamilyId": "clinemm.commit-subject.bun-test.v1",
+      "checkDefinitionDigest": "157f217d1603ecee6390fa44890a18825b278c319321cdbbf0c0e326e774a89f",
+      "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc",
+      "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+      "selection": [
+        "test/calc.test.ts"
+      ],
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "canonicalCaseIdentityDigest": "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "adds",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        },
+        {
+          "canonicalCaseIdentityDigest": "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "multiplies",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        }
+      ],
+      "completion": "completed_all_pass",
+      "absoluteValidator": {
+        "valid": true,
+        "cause": null
+      }
+    },
+    "baseline": {
+      "observationId": "6d6c374dc292a5d902e7a87ca3a0df5389e3a5d4641025447798aad3a1bac27a",
+      "subjectCommitOid": "c76632b74d643b520903045743da0c766750f141",
+      "subjectTreeOid": "c49bf233260c69509061ccb2ff9cdf2a8977002d",
+      "subjectContentDigest": "6248230caa372d77d95b00552a772148241c13af41dbf66f4a8ed93ca369e428",
+      "checkId": "brq03.probe.bun-test.v1",
+      "checkFamilyId": "clinemm.commit-subject.bun-test.v1",
+      "checkDefinitionDigest": "157f217d1603ecee6390fa44890a18825b278c319321cdbbf0c0e326e774a89f",
+      "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc",
+      "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+      "selection": [
+        "test/calc.test.ts"
+      ],
+      "counts": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "canonicalCaseIdentityDigest": "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "adds",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        },
+        {
+          "canonicalCaseIdentityDigest": "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "multiplies",
+          "outcome": "fail",
+          "failureKind": "known",
+          "failureDigest": "82709edef4446af89246cfa50b206f6f783235a1c827a00b7196842f433b52f6",
+          "failureType": "AssertionError"
+        }
+      ],
+      "completion": "completed_with_failures",
+      "absoluteValidator": {
+        "valid": false,
+        "cause": "outcome_not_pass"
+      }
+    },
+    "candidate": {
+      "observationId": "431892b66a845db5d808d03060d8b27b303900efdbefe7f1119f315087a9adc1",
+      "subjectCommitOid": "0adad2adf027e90a2dda335d7d525d292c29ab09",
+      "subjectTreeOid": "4bf873cf48a335dfb83c60317633f9da3ee3f056",
+      "subjectContentDigest": "9db91eedafab007d37843c61fe222274b5c848b5d9f28493633d5dd286265ebf",
+      "checkId": "brq03.probe.bun-test.v1",
+      "checkFamilyId": "clinemm.commit-subject.bun-test.v1",
+      "checkDefinitionDigest": "157f217d1603ecee6390fa44890a18825b278c319321cdbbf0c0e326e774a89f",
+      "executableDigest": "0a2237cdcfa0d16ef501d9acca9f0026309ef348bea7393a64e8d1e3609565cc",
+      "policyRevision": "clinemm.baseline-relative-observation.policy.v1",
+      "selection": [
+        "test/calc.test.ts"
+      ],
+      "counts": {
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "skip": 0,
+        "error": 0
+      },
+      "cases": [
+        {
+          "canonicalCaseIdentityDigest": "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "adds",
+          "outcome": "pass",
+          "failureKind": null,
+          "failureDigest": null,
+          "failureType": null
+        },
+        {
+          "canonicalCaseIdentityDigest": "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245",
+          "file": "test/calc.test.ts",
+          "suitePath": [],
+          "name": "multiplies",
+          "outcome": "fail",
+          "failureKind": "known",
+          "failureDigest": "82709edef4446af89246cfa50b206f6f783235a1c827a00b7196842f433b52f6",
+          "failureType": "AssertionError"
+        }
+      ],
+      "completion": "completed_with_failures",
+      "absoluteValidator": {
+        "valid": false,
+        "cause": "outcome_not_pass"
+      }
+    }
+  },
+  "anchors": {
+    "clean": {
+      "anchorId": "bro-anchor-1-9fff8ed14aea8081",
+      "kind": "committed-subject-evidence-manifest",
+      "manifestPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-evidence-1znFYZ/probe-inv-clean.committed-subject-qualification.json",
+      "manifestByteSize": 3718,
+      "manifestSha256": "9fff8ed14aea8081203c67138d36fce4de38c100f0156c9eeaf531bd87424b73",
+      "structuredArtifactPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-evidence-1znFYZ/probe-inv-clean.result.junit.xml",
+      "structuredArtifactByteSize": 544,
+      "structuredArtifactSha256": "9a6fbceaac599e41aa41c35b0652adce4adf4ef41f788cb5ea69822364ed64de",
+      "captureSequence": 1
+    },
+    "baseline": {
+      "anchorId": "bro-anchor-2-ae20305ce250976d",
+      "kind": "committed-subject-evidence-manifest",
+      "manifestPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-evidence-F2kAHe/probe-inv-debt.committed-subject-qualification.json",
+      "manifestByteSize": 3751,
+      "manifestSha256": "ae20305ce250976d44459b7b2c5a13d3258c06d3533c9e6d35639761fdf61950",
+      "structuredArtifactPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-evidence-F2kAHe/probe-inv-debt.result.junit.xml",
+      "structuredArtifactByteSize": 820,
+      "structuredArtifactSha256": "7ea499b8a1eda24fe7f5ac10ea6ce5576a2b43392d019f3145cd754ca5d24959",
+      "captureSequence": 2
+    },
+    "candidate": {
+      "anchorId": "bro-anchor-3-6b71916750aaad70",
+      "kind": "committed-subject-evidence-manifest",
+      "manifestPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-evidence-12qSut/probe-inv-debt-twin.committed-subject-qualification.json",
+      "manifestByteSize": 3766,
+      "manifestSha256": "6b71916750aaad7009103e50e9cf498064ef39dcb099f63ea1783dbae696a1d0",
+      "structuredArtifactPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MNIQB5/brq03-probe-evidence-12qSut/probe-inv-debt-twin.result.junit.xml",
+      "structuredArtifactByteSize": 820,
+      "structuredArtifactSha256": "6aabbce17e5370cd3f9c9a0daf9262716482c9252a6588d0720811a34bfd7cd4",
+      "captureSequence": 3
+    }
+  },
+  "lifecycle": {
+    "establishment": {
+      "kind": "established",
+      "epoch": 1,
+      "baselineObservationId": "6d6c374dc292a5d902e7a87ca3a0df5389e3a5d4641025447798aad3a1bac27a",
+      "requiredInventory": [
+        "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+        "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+      ],
+      "stability": "single_observation_not_nondeterminism_proof",
+      "establishedEventSequence": 4,
+      "observationCount": 1
+    },
+    "authorization": {
+      "kind": "authorized",
+      "epoch": 1,
+      "revision": 1,
+      "evaluationId": "bro-eval-1-f578e2a1b55d79e4",
+      "baselineObservationId": "6d6c374dc292a5d902e7a87ca3a0df5389e3a5d4641025447798aad3a1bac27a",
+      "requiredInventory": [
+        "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+        "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+      ],
+      "candidateCommitOid": "0adad2adf027e90a2dda335d7d525d292c29ab09",
+      "candidateTreeOid": "4bf873cf48a335dfb83c60317633f9da3ee3f056",
+      "candidateInvocationId": "probe-inv-debt-twin",
+      "admitsNewCases": false,
+      "sameSourceAsBaseline": false,
+      "authorizedEventSequence": 5
+    },
+    "admission": {
+      "kind": "admitted",
+      "epoch": 1,
+      "authorizationRevision": 1,
+      "evaluationId": "bro-eval-1-f578e2a1b55d79e4",
+      "inventoryPolicy": "closed",
+      "requiredInventory": [
+        "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+        "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+      ],
+      "admittedCaseKeys": [
+        "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+        "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+      ],
+      "stability": "single_observation_not_nondeterminism_proof",
+      "absoluteCredit": "not_issued",
+      "settlement": "not_performed",
+      "limits": {
+        "reportProvenance": "NOT_ESTABLISHED",
+        "osIsolation": "NOT_ESTABLISHED",
+        "continuousIntegrity": "NOT_ESTABLISHED",
+        "durableCrossRestartIntegrity": "NOT_ESTABLISHED"
+      },
+      "admissionEventSequence": 6
+    },
+    "cases": [
+      {
+        "name": "adds",
+        "file": "test/calc.test.ts",
+        "baselineOutcome": "pass",
+        "candidateOutcome": "pass",
+        "failureEquivalence": "not_applicable",
+        "baselineFailureKind": null,
+        "candidateFailureKind": null
+      },
+      {
+        "name": "multiplies",
+        "file": "test/calc.test.ts",
+        "baselineOutcome": "fail",
+        "candidateOutcome": "fail",
+        "failureEquivalence": "known_equal",
+        "baselineFailureKind": "known",
+        "candidateFailureKind": "known"
+      }
+    ],
+    "snapshot": {
+      "epoch": 1,
+      "baselineObservationId": "6d6c374dc292a5d902e7a87ca3a0df5389e3a5d4641025447798aad3a1bac27a",
+      "requiredInventory": [
+        "1bd7e1482d99dcc8e233510c2067f9df4859c8477f8bda9b3cbf9b4be587e575",
+        "95a8488a4ef0b698be96c12edf0dd9f7064ad0de37dc118b62c8ec40a322c245"
+      ],
+      "currentAuthorizationRevision": 1,
+      "currentEvaluationId": "bro-eval-1-f578e2a1b55d79e4",
+      "supersededEvaluationIds": [],
+      "eventSequence": 6,
+      "anchorCount": 3,
+      "admittedPairEventSequences": [
+        6
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+(node:21449) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/task-work-ledger.baseline-relative-observation01.brq03.test.ts (11 tests) 7562ms
+     ✓ P01/P02 a genuine completed FALLING baseline and a distinct failing candidate are admitted as EVIDENCE; the absolute route still refuses both  812ms
+     ✓ P01 clean pair: two distinct all-pass revisions admit as evidence while the clean absolute receipt stays valid  817ms
+     ✓ repair, replacement and shifted signature are distinguished per case, not by aggregate count  985ms
+     ✓ missing, skipped and unauthorized additive cases refuse; an AUTHORIZED additive passing case is admitted  979ms
+     ✓ nested describe + parameterized cases keep structural identity; duplicate logical keys refuse  721ms
+     ✓ a module-level import error produces a non-pass manifest with NO report and is refused as runner failure, not test failure  584ms
+     ✓ two real observations of the SAME committed source agree exactly; a contradictory repeat refuses  829ms
+     ✓ an unbound, tampered or mismatched binding never yields an authorized pair  809ms
+     ✓ an old evaluation cannot settle a superseded comparison, and a new authorized comparison has a fresh evaluation identity  1023ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  09:16:26
+   Duration  10.11s (transform 1.70s, setup 2.38s, import 112ms, tests 7.56s, environment 0ms)
+

@@ -1,0 +1,23 @@
+(node:478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.integrity.test.ts (12 tests) 2361ms
+     ✓ C14 evidence for subject A cannot be accepted for subject B or invocation B  383ms
+     ✓ C16 qualification execution does not modify the operator repository  398ms
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.test.ts (13 tests) 2592ms
+     ✓ C05 a branch that moves after resolution cannot change the qualified subject  376ms
+ ✓ src/sdk/__tests__/task-work-ledger.committed-subject-qualification01.csq02a.lifecycle.test.ts (3 tests) 3352ms
+     ✓ C09 an execution that exceeds its deadline is a truthful timeout  1104ms
+     ✓ C10 a cancelled qualification is a truthful cancellation with bounded cleanup  1391ms
+     ✓ C29 a live invocation beyond the observation budget is settled and disposed  857ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  09:12:11
+   Duration  5.62s (transform 4.36s, setup 6.49s, import 172ms, tests 8.31s, environment 0ms)
+
