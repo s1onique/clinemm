@@ -1,0 +1,16 @@
+3932c70dd74013eced2260d24f16f1d4c56e8d8d4ebf03709caefd585fe02384  ./aa02c2c1-correspondence-receipt.txt
+4fa08234e2a46cedab66a147a630e55f0722649ea65a916452e0eb99120985dc  ./admission.md
+54a7e079adab52a58462ad7925f18a6e2364e2d6f455d7e52a2f9dd6ad7398dd  ./formal-verify-receipt.json
+0d6039bcc51cbf10f361da070ed2a9d5842d825b24c39f849a4a46bd8a8bdb9b  ./formal/formal-verify-receipt.txt
+579e97513b18fc78c2c999a8c4ee9398ba0c02c573bb47643f01ab0c42ff480f  ./model-oracle-rows.txt
+3e57f77030c8cd56af6a3dcbbbc9497d2b4e079f2444ec152fb38e562830a5fb  ./raw/01-formal-verify.log
+374aa2b91987db6e16d62078be5b6ebd9eb802792711257f51ca35e5e1c500ab  ./raw/02-harness-translate-run.log
+1d32d7bf263beecd2434cd1fd2df2df09fbc65d855311a8fdb0a6c6faffedb2a  ./raw/03-correspondence-vitest.json
+8d6f8fdaf747205a690e8d79d2504dee06fefaf0d2842014d0c228d5aff96998  ./raw/03-correspondence-vitest.log
+9540f2b9bbd637099cd36691234dc2e6ea1a5431e8a0a6af7d97c112227f2753  ./raw/04-repository-hygiene.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/05-extension-typecheck.log
+809859025ba2640e284241b70374acbfe16cd7d35faadda288c940fb303e2950  ./raw/06-targeted-vitest.log
+205d7fe041c364ec03b394ff46cd26f31b1a10de179005d19e1db4ae92f11b5a  ./terminal-report.md
+94b84da679804eafd8fc9ad18ea9e4b54afa821efb7354ded6ea9e3ce2c493d9  ./w1-w2-correspondence.md
+eb17be7575656a269b4b57fc036a74400b9a08d6429e62fe6ebc204578a1d044  ./w3-dafny.md
+f98c98f64351ff138535d6926ac2cb2469e6aa1d7754370d21f84319a06b77cd  ./w4-gates.md
