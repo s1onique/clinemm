@@ -1,6 +1,6 @@
 6bf45bce95b2cd9b7e827be3a33f94b12d6442f08e5dee4b2bd0fd6ccb29f790  ./admission.md
 bf5812252c2b5bb3d3aa6c5bd305bbb1743baf602d8439de6c8eea2a3c957b65  ./conclusion.md
-59cd995bd28a3fa0300e5375acfa1e69ecad96fc275fdb15fbc9f9e75559be04  ./qualification.json
+5134884ae6c11836050e9764b607084942d57d11f8ab8201d75f943463ffbc53  ./qualification.json
 60993bec05b9888569f2087f7ee850eb4980f759b02348711c092737ca4061f0  ./raw/00-entry-custody.txt
 7a276df09a6b68e4fda565c6ee166ad1f17c84eda7719c33fe482241a34a254b  ./raw/01-witness-subject.log
 9a26f55f577605d5c97c3f0a38fbd27c706932da98d328d77e800e739653ce67  ./raw/02-incumbent-regressions.log
@@ -9,5 +9,6 @@ bf5812252c2b5bb3d3aa6c5bd305bbb1743baf602d8439de6c8eea2a3c957b65  ./conclusion.m
 af915d1dc20e5b104abc9c46231b2b72941ad0e909d7d642f2cab8c2240c5e2a  ./raw/05-identity.txt
 fafe36d1508002a8f1eae3e3e22eb68737edaae969e24fdb54986324ca6f54c4  ./raw/06-predecessor-custody.log
 d2d72dc048f6b8b92d17b49ed2769b811b0cda742f804be26bb6c630c67f76ce  ./raw/07-sdk-afv-source-direct.txt
+e8eb25f3791d443eadd34353fe115c74947206e0816bd11601b24d04be40ddfd  ./raw/08-repository-hygiene-post-evidence.log
 31faadaa9c096473b97a3885c79defe55f9c3ae6ef5c3bc17f92a0b3ff1ec818  ./seam-map.md
-1dade94b641dbd1748d04a148758663201b0f12ce9e96d6a00a6afb65f39c27f  ./witness-matrix.json
+0b7ccdbbd205f763d14f690590341e837cd95da9f6f0ca0b628358af868a4797  ./witness-matrix.json

@@ -39,7 +39,9 @@
 			"command": "bun run verify:repository-hygiene",
 			"workingDirectory": "repo root",
 			"exit": 0,
-			"result": "PASS 21870 tracked paths, 0 ephemeral root fixtures",
+			"result": "PASS 21884 tracked paths, 0 ephemeral root fixtures (post-evidence committed copy; pre-evidence run reported 21870)",
+			"rawLog": "raw/08-repository-hygiene-post-evidence.log",
+			"preEvidenceRawLog": "raw/03-repository-hygiene.log",
 			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
 		},
 		"extensionTypecheck": {

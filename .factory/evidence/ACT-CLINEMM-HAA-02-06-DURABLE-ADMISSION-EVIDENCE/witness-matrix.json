@@ -116,8 +116,9 @@
 		"incumbentRegressionsRawLog": "raw/02-incumbent-regressions.log",
 		"repositoryHygiene": "bun run verify:repository-hygiene (repo root)",
 		"repositoryHygieneExit": 0,
-		"repositoryHygieneResult": "PASS 21870 tracked paths, 0 ephemeral root fixtures",
-		"repositoryHygieneRawLog": "raw/03-repository-hygiene.log",
+		"repositoryHygieneResult": "PASS 21884 tracked paths, 0 ephemeral root fixtures (post-evidence committed copy; pre-evidence run reported 21870)",
+		"repositoryHygieneRawLog": "raw/08-repository-hygiene-post-evidence.log",
+		"repositoryHygienePreEvidenceRawLog": "raw/03-repository-hygiene.log",
 		"extensionTypecheck": "cd apps/vscode && bun run check-types",
 		"extensionTypecheckExit": 0,
 		"extensionTypecheckRawLog": "raw/04-extension-typecheck.log"
