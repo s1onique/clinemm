@@ -1,0 +1,4 @@
+bun_version=1.3.14
+tsc_version=Version 5.9.3
+vitest_package=  "version": "4.1.10",
+node_in_path=/opt/homebrew/bin/node

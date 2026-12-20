@@ -1,0 +1,9 @@
+commit: ab3f6debae24f41e2abf988785585a9b03b34f9f 51d3fe630c285050db708b07af910109b35fbe59 ACT-CLINEMM-HAA-02-P1: isolated passive historical audit observation reader over the v2-capture archive + Q0-Q9 qualification suite (no operational coupling)
+--- changed files vs entry ---
+A	apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts
+A	apps/vscode/src/sdk/historical-admission-audit.ts
+--- consumers of historical-admission-audit in production/src ---
+apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts:48:} from "../historical-admission-audit"
+apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts:115:		const moduleSource = readFileSync(new URL("../historical-admission-audit.ts", import.meta.url), "utf8")
+--- module imports ---
+54:import { readFileSync } from "node:fs"

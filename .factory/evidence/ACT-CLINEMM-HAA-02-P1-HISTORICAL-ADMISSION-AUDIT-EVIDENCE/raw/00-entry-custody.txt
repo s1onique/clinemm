@@ -1,0 +1,12 @@
+ACT-CLINEMM-HAA-02-P1 entry custody (observed at task start, before any edit)
+entryHead: 602620e97520b9a13927590a0c7ca79ab1ad5ea9
+entryTree: 70dd2cb49ccde0a35edf674b71416aa265946ed2
+entry commit subject: ACT-CLINEMM-HAA-02-10: evidence root — historical audit producer provenance (D3, no eligible passive admission-decision source; HAA-02 archived at bounded scope)
+branch: main
+origin: git@github.com:s1onique/clinemm.git (fetch/push)
+tracked/staged status at entry: clean (no tracked or staged delta)
+active git operation: none (no MERGE_HEAD / CHERRY_PICK_HEAD / REVERT_HEAD / BISECT_LOG / rebase-merge / rebase-apply)
+stash list: empty
+worktree list: single worktree, branch main at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+fetch/recreate/backfill/prune: NOT performed
+protected stashes: none present; foreign worktrees: none present

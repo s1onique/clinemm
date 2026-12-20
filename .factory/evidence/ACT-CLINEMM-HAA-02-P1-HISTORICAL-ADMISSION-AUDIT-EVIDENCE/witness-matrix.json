@@ -1,0 +1,125 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-P1",
+	"title": "Historical Admission Audit Evidence",
+	"subjectHead": "ab3f6debae24f41e2abf988785585a9b03b34f9f",
+	"subjectTree": "51d3fe630c285050db708b07af910109b35fbe59",
+	"terminalDisposition": "D2 HAA02_P1_PASSIVE_AUDIT_PARTIAL",
+	"selectedBoundary": "apps/vscode/src/sdk/v2-capture.ts#emitV2Capture v2-capture diagnostic JSONL (REAL_SOURCE); passive reader apps/vscode/src/sdk/historical-admission-audit.ts",
+	"focusedSuite": {
+		"file": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts",
+		"command": "cd apps/vscode && HAA02P1_OBSERVATION_FILE=<evidence>/raw/03-observations.jsonl bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts",
+		"exit": 0,
+		"result": "10 passed / 0 failed (1 file)",
+		"rawLog": "raw/01-witness-vitest.txt",
+		"observations": "raw/03-observations.jsonl"
+	},
+	"evidenceClasses": {
+		"REAL_PRODUCTION_SEAM": "Q1 invokes the real host emitter emitV2Capture into a test-owned disposable path and reads it through the real passive reader; Q0 is a structural conservation check on the module source.",
+		"SYNTHETIC_INERT": "All record identifiers/values are synthetic inert tokens; storage is a test-owned mkdtempSync(tmpdir()) root; no real task/session, command, provider, network or credential.",
+		"SOURCE_SUBSTITUTED": "The SdkController call-site that emits hostDecision.compose.v2 in production is NOT run (no real approval flow). Q1 supplies synthetic arguments to the real emitter; the other cases write JSONL text in the exact emitter record shape.",
+		"UNAVAILABLE": "The historical admission-decision fact is not observable from any incumbent passive source."
+	},
+	"rows": [
+		{
+			"id": "Q0",
+			"obligation": "Baseline conservation: incumbent authority, UI/status, transcript and execution behavior unchanged; no operational coupling.",
+			"result": "PASS",
+			"test": "Q0 baseline conservation: the audit module is passive and has no operational coupling",
+			"evidenceClass": "REAL_PRODUCTION_SEAM/STRUCTURAL",
+			"observation": "Production module imports only node:fs (single import line); source has no append/write/unlink/rm/child_process/emitV2Capture(/fetch( primitives. Source scan of apps/vscode/src and sdk/packages finds no consumer other than the focused test (raw/09-production-diff-review.txt). No existing production file modified (git diff --name-status: two added files only)."
+		},
+		{
+			"id": "Q1",
+			"obligation": "Correct event interpretation from a supported trusted historical observation, with explicit provenance scope; no claim based solely on a source label.",
+			"result": "PASS",
+			"test": "Q1 supported host policy decision observation is interpreted with explicit provenance scope",
+			"evidenceClass": "REAL_PRODUCTION_SEAM (real emitV2Capture) + SOURCE_SUBSTITUTED (SdkController call-site not executed)",
+			"observation": "Real emitter output read back: availability ReadableEvidence; event.semantics ComposedHostPolicyDecisionObservation; policyDecision Recorded decision=ask source=host_mode_manual; admissionFact NotEstablished; entry/terminal observed true; provenance HostEmitterContractShape; authenticity NotAuthenticated. A record with unvalidated data field note: admitted is incompatible with policyDecision Unavailable and attribution Unavailable."
+		},
+		{
+			"id": "Q2",
+			"obligation": "Passive audit output/readback preserves the supported fact and attributable identity within the selected scope.",
+			"result": "PASS",
+			"test": "Q2 passive output/readback preserves the supported fact and attributable identity",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "Serialize -> readHaa02p1ObservationFromText roundtrip equals the observation; selection {correlationId, commandDigest} preserved; policyDecision Recorded allow host_mode_all and attribution Attributed preserved; human readout states admissionFact NotEstablished, acknowledgment RecordingAckUnknown, durability DurabilityNotEstablished."
+		},
+		{
+			"id": "Q3",
+			"obligation": "Other occurrence/session, ambiguous identity or unknown revision cannot establish false positive attribution.",
+			"result": "PASS",
+			"test": "Q3 other occurrence/session, ambiguous identity or unknown revision cannot yield false positive attribution",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "Different correlationId -> Unrelated + policyDecision NotRecorded; same correlationId with two commandDigests -> AmbiguousIdentity + correlationIdReuse true (also when narrowed by digest); correlationScope RequestScopeOnly; occurrence NotEstablishableFromSelectedSource; session NotRecordedBySelectedSource; revisionCorrespondence RevisionUnknown; smuggled sessionId field -> incompatible."
+		},
+		{
+			"id": "Q4",
+			"obligation": "Approval-only, intent-only, outcome-only and unavailable evidence cannot become a positive historical admission fact.",
+			"result": "PASS",
+			"test": "Q4 approval-only, intent-only, outcome-only and unavailable evidence cannot become a positive admission fact",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "approval.entry.v2 only -> ApprovalRequestEntryObservationOnly + NotRecorded; approval.terminal.v2 only -> ApprovalRequestTerminalObservationOnly; other code point (commandRisk.structured.v2) excluded count 1 + NotRecorded; absent archive -> AbsentEvidence + Unavailable; a Recorded policy decision keeps admissionFact NotEstablished."
+		},
+		{
+			"id": "Q5",
+			"obligation": "Missing, invalid, incompatible or conflicting evidence stays uncertain; legacy data unchanged; no backfill.",
+			"result": "PASS",
+			"test": "Q5 missing/invalid/incompatible/conflicting evidence stays uncertain and legacy data is unchanged",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "Malformed JSON -> malformed; missing envelope fields -> incompatible; unexpected timestamp field -> incompatible; conflicting allow+deny -> policyDecision Conflicting decisions [allow, deny] + ConflictingRequestScopeObservations + AmbiguousIdentity; compose record without decision value -> ValueNotRecorded; reading a legacy-shaped archive leaves file bytes and directory contents unchanged."
+		},
+		{
+			"id": "Q6",
+			"obligation": "Recording failure represented honestly; acknowledgment of one fact cannot be transferred to another; no false success/durability claim.",
+			"result": "PASS",
+			"test": "Q6 recording failure is represented honestly; acknowledgment cannot transfer; no false durability",
+			"evidenceClass": "REAL_PRODUCTION_SEAM (real emitV2Capture with unwritable path) + SYNTHETIC_INERT",
+			"observation": "emitV2Capture to a missing-parent path does not throw and creates no file (best-effort append swallowed); reader reports AbsentEvidence + acknowledgment RecordingAckUnknown + DurabilityNotEstablished; a readable record also keeps RecordingAckUnknown; readback rejects inflated durabilityClaim DurabilityEstablished and currentAuthorization AuthorizationConferred as incompatible."
+		},
+		{
+			"id": "Q7",
+			"obligation": "Privacy/minimization controls reject or exclude unnecessary content; no sensitive or externally sourced data in test artifacts.",
+			"result": "PASS",
+			"test": "Q7 privacy/minimization controls reject or exclude unnecessary content",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "Unexpected data field (command) -> incompatible; unbounded toolName -> incompatible; unbounded/non-digest token -> incompatible; other code-point data excluded and never echoed; validated entry toolName synthetic_probe is not carried; sentinel SYNTHETIC_SECRET_SENTINEL_DO_NOT_ECHO absent from serialized and human-formatted output."
+		},
+		{
+			"id": "Q8",
+			"obligation": "Audit inspection is retrospective and descriptive; no dispatch, control, automatic recovery, retry or other side effect from reading it.",
+			"result": "PASS",
+			"test": "Q8 audit inspection is retrospective and descriptive with no side effect from reading",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "Two reads yield identical observations; archive file bytes unchanged; directory contains only the archive (no new files); constant retryPosture NoRetryRecommended, currentAuthorization AuthorizationNeverConferred, externalEffect EffectNotEstablished."
+		},
+		{
+			"id": "Q9",
+			"obligation": "Safe fixture isolation and no external effect; all substituted components and unavailable production observations explicitly labeled.",
+			"result": "PASS",
+			"test": "Q9 safe fixture isolation and explicit substitution labeling",
+			"evidenceClass": "SYNTHETIC_INERT",
+			"observation": "Fixture written under the per-test mkdtempSync root and removed; archivePath startsWith tempRoot; source.authenticity NotAuthenticated (shape-based provenance only); suite header labels SOURCE_SUBSTITUTED/UNAVAILABLE. No ambient ~/.cline store touched; no network/provider/credential."
+		}
+	],
+	"matrixCounts": {
+		"total": 10,
+		"pass": 10,
+		"fail": 0
+	},
+	"nonClaims": {
+		"admissionDecisionObserved": "FALSE_ENTRY_NOT_ESTABLISHED",
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"currentExecutionAuthority": "NOT_CONFERRED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"occurrenceAttribution": "NOT_ESTABLISHABLE_FROM_SELECTED_SOURCE",
+		"sessionAttribution": "NOT_RECORDED_BY_SELECTED_SOURCE",
+		"argumentRevisionCorrespondence": "UNKNOWN",
+		"recordingAcknowledgment": "RECORDING_ACK_UNKNOWN",
+		"formalVerificationExecution": "NOT_EXECUTED",
+		"liveQualification": "NOT_EXECUTED",
+		"push": "NOT_PERFORMED"
+	}
+}

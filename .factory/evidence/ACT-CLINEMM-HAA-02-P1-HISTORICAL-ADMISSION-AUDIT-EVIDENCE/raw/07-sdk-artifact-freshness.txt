@@ -1,0 +1,18 @@
+SDK artifact freshness determination (SOURCE_DIRECT)
+production module imports:
+54:import { readFileSync } from "node:fs"
+v2-capture imports:
+143:import { AsyncLocalStorage } from "node:async_hooks"
+144:import { createHash } from "node:crypto"
+145:import { appendFileSync } from "node:fs"
+146:import { ulid } from "ulid"
+147:import { resolveAutoV2CapturePath } from "./dogfood-runtime-capture-path"
+test imports:
+37:import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+38:import { tmpdir } from "node:os"
+39:import { join } from "node:path"
+40:import { afterEach, beforeEach, describe, expect, it } from "vitest"
+41:import {
+49:import { __resetV2CaptureForTests, emitV2Capture } from "../v2-capture"
+compiled @cline/* consumption by the focused suite: NONE (vitest tests resolve local TS source; no @cline/* import in either new file)
+DETERMINATION=SOURCE_DIRECT

@@ -1,0 +1,85 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-P1",
+	"title": "Historical Admission Audit Evidence",
+	"disposition": "D2 HAA02_P1_PASSIVE_AUDIT_PARTIAL",
+	"boundedResult": "ISOLATED_PASSIVE_RETROSPECTIVE_AUDIT_OBSERVATION_OVER_V2_CAPTURE_ARCHIVE_WITH_HOST_POLICY_DECISION_SEMANTICS_AND_EXPLICIT_NON_ADMISSION",
+	"evidenceRoot": ".factory/evidence/ACT-CLINEMM-HAA-02-P1-HISTORICAL-ADMISSION-AUDIT-EVIDENCE/",
+	"repository": {
+		"origin": "s1onique/clinemm",
+		"branch": "main",
+		"entryHead": "602620e97520b9a13927590a0c7ca79ab1ad5ea9",
+		"entryTree": "70dd2cb49ccde0a35edf674b71416aa265946ed2",
+		"subjectHead": "ab3f6debae24f41e2abf988785585a9b03b34f9f",
+		"subjectTree": "51d3fe630c285050db708b07af910109b35fbe59",
+		"finalHead": "RECORDED_AFTER_EVIDENCE_COMMIT_NOT_SELF_REFERENTIAL",
+		"productionDelta": "TWO_NEW_FILES_ONLY; NO_EXISTING_FILE_MODIFIED"
+	},
+	"predecessorCustody": "5 roots verified against their own SHA256SUMS: HAA-02-05-C1 13, HAA-02-07 15, HAA-02-08 15, HAA-02-09 15, HAA-02-10 11 = 69 files OK, 0 FAILED; raw/04-predecessor-custody.log. Frozen bytes unchanged.",
+	"selectedPassiveBoundary": {
+		"source": "apps/vscode/src/sdk/v2-capture.ts#emitV2Capture (v2-capture diagnostic JSONL)",
+		"eventSemantics": "Composed host POLICY decision observation (hostDecision.compose.v2: allow/ask/deny + source) plus request-scope approval.entry.v2 / approval.terminal.v2 markers. NOT an admission decision.",
+		"admissionDecisionObserved": "FALSE",
+		"newPassiveReader": "apps/vscode/src/sdk/historical-admission-audit.ts (single import node:fs; no operational consumer)",
+		"operationalCoupling": "NONE (source scan: only the focused test references the module)"
+	},
+	"provenance": "Producer is the real host emitter emitV2Capture (REAL_SOURCE). Provenance is structural: provenance=HostEmitterContractShape, authenticity=NotAuthenticated. Record shape and code points are validated; archive bytes are not authenticated.",
+	"attributionLimitations": "correlationScope=RequestScopeOnly (correlationId + optional commandDigest); occurrence=NotEstablishableFromSelectedSource; session=NotRecordedBySelectedSource; revisionCorrespondence=RevisionUnknown; correlation reuse or conflicting decisions -> AmbiguousIdentity.",
+	"dataMinimization": "Strict allowlists per code point (envelope keys; entry data toolName/isCommand; compose data finalDecision/finalSource; terminal data {}); unexpected field/unbounded token/wrong type -> incompatible (no positive observation); outputs carry bounded tokens/booleans/enums only; toolName and other code-point data never carried; readback re-validates allowlists and constant non-claims.",
+	"availabilityAndAcknowledgment": "Availability explicit: ReadableEvidence|AbsentEvidence|UnreadableEvidence|MalformedEvidence|IncompatibleEvidence; non-readable is non-positive. Acknowledgment constant RecordingAckUnknown (best-effort appendFileSync, swallowed errors, no fsync/rename, void return). DurabilityNotEstablished.",
+	"newTestExecution": {
+		"suite": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts",
+		"command": "cd apps/vscode && HAA02P1_OBSERVATION_FILE=<evidence>/raw/03-observations.jsonl bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts",
+		"exit": 0,
+		"result": "10 passed / 0 failed (1 file)",
+		"rawLog": "raw/01-witness-vitest.txt",
+		"observations": "raw/03-observations.jsonl",
+		"evidenceClass": "REAL_PRODUCTION_SEAM (Q1 real emitV2Capture; Q6 real emit failure boundary) + SYNTHETIC_INERT (others); SOURCE_SUBSTITUTED SdkController call-site not executed"
+	},
+	"incumbentRegression": {
+		"vitest": "v2-capture.test.ts 16 passed + act-clinemm-haa-02-09 test 14 passed = 30 passed, exit 0 (raw/02-incumbent-regression.txt)",
+		"bunTest": "src/sdk/v2-capture.cache-ordering.test.ts 5 passed, 0 failed, exit 0 (raw/02-incumbent-regression.txt)"
+	},
+	"sdkArtifactFreshness": {
+		"status": "SOURCE_DIRECT",
+		"justification": "New module imports only node:fs; test imports local TS source and ../v2-capture (node builtins, ulid, local module); no compiled @cline/* package consumed at runtime (raw/07-sdk-artifact-freshness.txt)."
+	},
+	"gates": {
+		"repositoryHygiene": {
+			"command": "bun run verify:repository-hygiene",
+			"workingDirectory": "repo root",
+			"exit": 0,
+			"result": "repository-root hygiene gate PASS: 22048 tracked paths, 0 ephemeral root fixtures (run at SUBJECT_HEAD)",
+			"rawLog": "raw/05-repository-hygiene.txt"
+		},
+		"extensionTypecheck": {
+			"command": "cd apps/vscode && bun node_modules/typescript/bin/tsc --noEmit",
+			"workingDirectory": "apps/vscode",
+			"exit": 0,
+			"result": "TSC_EXIT=0 (run at SUBJECT_HEAD)",
+			"rawLog": "raw/06-extension-typecheck.txt"
+		}
+	},
+	"toolIdentities": {
+		"bun": "1.3.14",
+		"typescript": "5.9.3",
+		"vitest": "4.1.10",
+		"rawLog": "raw/10-tool-identities.txt"
+	},
+	"fixtureIsolation": "Test-owned mkdtempSync(tmpdir()) roots removed after every case; ambient ~/.cline store not touched; no host permission broadened; synthetic inert identifiers only.",
+	"formalVerificationExecution": "NOT_EXECUTED",
+	"liveQualification": "NOT_EXECUTED",
+	"nonClaims": {
+		"admissionDecisionObserved": "FALSE_ENTRY_NOT_ESTABLISHED",
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"currentExecutionAuthority": "NOT_CONFERRED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"recoveryImplementation": "NONE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"occurrenceAttribution": "NOT_ESTABLISHABLE_FROM_SELECTED_SOURCE",
+		"sessionAttribution": "NOT_RECORDED_BY_SELECTED_SOURCE",
+		"argumentRevisionCorrespondence": "UNKNOWN",
+		"operationalDelta": "NONE",
+		"push": "NOT_PERFORMED"
+	}
+}
