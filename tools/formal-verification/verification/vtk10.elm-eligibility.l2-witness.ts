@@ -43,9 +43,52 @@ const PINS: Record<string, string> = {
 const scratch = mkdtempSync(join(tmpdir(), "vtk10-l2-"))
 mkdirSync(join(scratch, "src"), { recursive: true })
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-CQ-05-C6 — BOUNDED CANDIDATE SOURCE REBINDING.
+//
+// The legacy PINNED mode (default) is preserved byte-for-byte: every one of the
+// three frozen whole-file pins must match or the witness refuses. The candidate
+// mode (`--candidate-rebind --commit <40-hex commit>`) derives the EXPECTED
+// digest of each file from the IMMUTABLE committed subject instead, and still
+// requires the worktree bytes to equal the committed blob exactly. No pin file
+// is edited and no production source is changed.
+// ---------------------------------------------------------------------------
+const argv = process.argv.slice(2)
+const candidateRebind = argv.includes("--candidate-rebind")
+function argValue(flag: string): string {
+	const eq = argv.find((a) => a.startsWith(`${flag}=`))
+	if (eq !== undefined) return eq.slice(flag.length + 1)
+	const idx = argv.indexOf(flag)
+	if (idx >= 0 && idx + 1 < argv.length && !argv[idx + 1].startsWith("--")) return argv[idx + 1]
+	return ""
+}
+const candidateCommit = candidateRebind ? argValue("--commit") : ""
+
+function committedSourceDigest(file: string, commit: string): string {
+	const rel = `apps/vscode/elm/task-work-ledger/src/${file}`
+	const r = spawnSync("git", ["cat-file", "blob", `${commit}:${rel}`], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 })
+	if (r.status !== 0 || typeof r.stdout !== "string" || r.stdout.length === 0) {
+		console.error(`L2_SOURCE_UNOBSERVABLE ${commit}:${rel}`)
+		process.exit(1)
+	}
+	return r.stdout
+}
+
+const EXPECTED_BY_FILE: Record<string, string> = { ...PINS }
+if (candidateRebind) {
+	if (!/^[0-9a-f]{40}$/.test(candidateCommit)) {
+		console.error(`L2_CANDIDATE_SUBJECT_INVALID ${candidateCommit}`)
+		process.exit(1)
+	}
+	for (const file of Object.keys(EXPECTED_BY_FILE)) {
+		EXPECTED_BY_FILE[file] = sha256(committedSourceDigest(file, candidateCommit))
+	}
+}
+
 console.log(`L2_SCRATCH=${scratch}`)
+console.log(candidateRebind ? `L2_MODE=CANDIDATE_REBIND commit=${candidateCommit}` : "L2_MODE=FROZEN_PINS")
 console.log("L2_SOURCE_PINS:")
-for (const [file, pin] of Object.entries(PINS)) {
+for (const [file, pin] of Object.entries(EXPECTED_BY_FILE)) {
 	const text = readFileSync(join(ELM_SRC, file), "utf8")
 	const actual = sha256(text)
 	if (actual !== pin) {

@@ -159,12 +159,32 @@ console.log(`W4_ADVERSE_SURVIVED=${survived}`)
 console.log(`W4_ADVERSE_INVALID=${invalid}`)
 
 // ------------------- P2: source-binding negative controls -------------------
-const REAL_PINS: Record<string, string> = {
-	"Transition.elm": sha256(readFileSync(join(ELM_SRC, "Transition.elm"), "utf8")),
-	"Domain.elm": sha256(readFileSync(join(ELM_SRC, "Domain.elm"), "utf8")),
-}
-
 type Layout = { vdir: string; srcDir: string; adapter: string }
+
+/**
+ * Rebind the FIXTURE adapter copy to the fixture source bytes.
+ *
+ * ACT-CLINEMM-VTK-CQ-05-C6: the frozen adapter carries FROZEN pin digests which
+ * legitimately differ from the current committed source. The negative controls
+ * must keep their ORIGINAL discrimination, so the fixture adapter is rebound to
+ * the exact fixture source first (this is the synthetic control fixture, NOT a
+ * repository edit): the adapter's declared pin entry is replaced with the actual
+ * digest of the corresponding fixture source file.
+ */
+function repin(l: Layout): void {
+	let text = readFileSync(l.adapter, "utf8")
+	for (const f of ["Transition.elm", "Domain.elm"]) {
+		const actual = sha256(readFileSync(join(l.srcDir, f), "utf8"))
+		const key = `"${f}": "`
+		const at = text.indexOf(key)
+		if (at < 0) throw new Error(`declared pin for ${f} not found in adapter copy`)
+		const hexStart = at + key.length
+		const hex = text.slice(hexStart, hexStart + 64)
+		if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error(`declared pin for ${f} is not a whole-file sha256`)
+		text = text.slice(0, hexStart) + actual + text.slice(hexStart + 64)
+	}
+	writeFileSync(l.adapter, text, "utf8")
+}
 
 function layout(name: string): Layout {
 	const root = join(scratch, "p2-" + name)
@@ -174,17 +194,11 @@ function layout(name: string): Layout {
 	mkdirSync(srcDir, { recursive: true })
 	copyFileSync(join(HERE, ADAPTER), join(vdir, ADAPTER))
 	for (const f of ["Transition.elm", "Domain.elm"]) copyFileSync(join(ELM_SRC, f), join(srcDir, f))
-	return { vdir, srcDir, adapter: join(vdir, ADAPTER) }
-}
-
-function repin(l: Layout): void {
-	let text = readFileSync(l.adapter, "utf8")
-	for (const f of Object.keys(REAL_PINS)) {
-		const actual = sha256(readFileSync(join(l.srcDir, f), "utf8"))
-		if (!text.includes(REAL_PINS[f])) throw new Error(`pin for ${f} not found in adapter copy`)
-		text = text.replace(REAL_PINS[f], actual)
-	}
-	writeFileSync(l.adapter, text, "utf8")
+	const l: Layout = { vdir, srcDir, adapter: join(vdir, ADAPTER) }
+	// Baseline: a fixture adapter bound to the fixture source, so the following
+	// mutation is the ONLY divergence each control introduces.
+	repin(l)
+	return l
 }
 
 function runAdapter(l: Layout) {

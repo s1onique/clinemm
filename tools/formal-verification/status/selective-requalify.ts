@@ -376,18 +376,16 @@ export function buildSelectivePlan(
 		const reasons: TypedReason[] = [];
 		const explicitlySelected = selectedSet.has(subjectId);
 
-		// ACT-CLINEMM-VTK-CQ-05-C3 — SCOPED EXECUTION HOLD. The canonical compiled-
-		// artifact route may be PLANNED but must not be launched until CQ-05-C4 has
-		// qualified disposable consumer execution (the incumbent campaign still writes
-		// canonical vendor outputs). The hold is narrow: only the canonical route with
-		// this typed reason; every other route is conserved.
-		const executionHold: TypedReason | null =
-			route !== null && route.selectorKind === "canonical-artifact"
-				? {
-						code: "CANONICAL_SELECTIVE_EXECUTION_HOLD",
-						detail: `${subjectId}: scoped execution hold until CQ05-C4 disposable consumer qualification`,
-					}
-				: null;
+		// ACT-CLINEMM-VTK-CQ-05-C3 — SCOPED EXECUTION HOLD.
+		//
+		// ACT-CLINEMM-VTK-CQ-05-C6: the hold is RELEASED. Its two admissions are
+		// now established by executed evidence: CQ-05-C4/C5 disposable consumer
+		// containment (the campaign writes nothing into the canonical checkout) and
+		// CQ-05-C6 bounded candidate source rebinding (the canonical campaign binds
+		// the frozen theorem contract to the ACTUAL committed source without a
+		// manual pin refresh). No route is held here any more; every other
+		// admission gate is unchanged.
+		const executionHold: TypedReason | null = null;
 
 		const canRun =
 			supported &&

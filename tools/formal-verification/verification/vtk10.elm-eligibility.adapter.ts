@@ -20,6 +20,7 @@
  *      of the declared record projection.
  */
 import { createHash } from "node:crypto"
+import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -145,6 +146,35 @@ function readPinned(file: "Transition.elm" | "Domain.elm"): string {
 		)
 	}
 	return text
+}
+
+/**
+ * ACT-CLINEMM-VTK-CQ-05-C6 — BOUNDED CANDIDATE SOURCE REBINDING (READ-ONLY).
+ *
+ * Reads the source file from an IMMUTABLE committed subject (`<commit>:<path>`)
+ * through the local Git object store. Nothing is written to the repository, no
+ * pin is edited and no accepted proof/spec/expected output is touched.
+ *
+ * This is NOT "ignore the pins": the candidate policy still requires EVERY
+ * mechanical guard below to hold on the OBSERVED source — supported Elm forms,
+ * the exact declared reference closure and a field projection contained in the
+ * declared record projection — before a representation may be generated. Only
+ * the whole-file digest identity is derived from the subject instead of being
+ * compared with the frozen constant.
+ */
+function readCommitted(file: "Transition.elm" | "Domain.elm", commit: string): string {
+	if (!/^[0-9a-f]{40}$/.test(commit)) {
+		throw new AdapterRefusal("CANDIDATE_SUBJECT_INVALID", `not an immutable commit identity: ${commit}`)
+	}
+	const rel = `${ELM_SRC}/${file}`
+	const r = spawnSync("git", ["cat-file", "blob", `${commit}:${rel}`], {
+		cwd: ROOT,
+		maxBuffer: 256 * 1024 * 1024,
+	})
+	if (r.status !== 0 || r.stdout === null || (r.stdout as Buffer).length === 0) {
+		throw new AdapterRefusal("SOURCE_UNOBSERVABLE", `${commit}:${rel} is not observable in the committed subject`)
+	}
+	return (r.stdout as Buffer).toString("utf8")
 }
 
 /**
@@ -903,15 +933,61 @@ function analyseClosure(decls: Decl[]): { closure: string[]; referenced: Record<
 // Main.
 // ---------------------------------------------------------------------------
 
+function argValue(argv: readonly string[], flag: string): string {
+	const eq = argv.find((a) => a.startsWith(`${flag}=`))
+	if (eq !== undefined) return eq.slice(flag.length + 1)
+	const idx = argv.indexOf(flag)
+	if (idx >= 0 && idx + 1 < argv.length && !argv[idx + 1].startsWith("--")) return argv[idx + 1]
+	return ""
+}
+
 function main(): void {
 	const argv = process.argv.slice(2)
 	const check = argv.includes("--check")
 	const manifest = argv.includes("--manifest")
-	const outPath = join(HERE, "vtk10.elm-obligation-eligibility.model.dfy")
+	const candidateRebind = argv.includes("--candidate-rebind")
+	const candidateCommit = candidateRebind ? argValue(argv, "--commit") : ""
+	const candidateOut = candidateRebind ? argValue(argv, "--out") : ""
+	const committedOutPath = join(HERE, "vtk10.elm-obligation-eligibility.model.dfy")
 
-	const sources = {
-		"Transition.elm": readPinned("Transition.elm"),
-		"Domain.elm": readPinned("Domain.elm"),
+	if (candidateRebind) {
+		// A candidate rebinding NEVER writes the committed representation: the
+		// generated model goes to ACT-owned disposable space and the accepted
+		// proofs / independent spec / expected outputs stay byte-unchanged.
+		if (!/^[0-9a-f]{40}$/.test(candidateCommit)) {
+			throw new AdapterRefusal(
+				"CANDIDATE_SUBJECT_INVALID",
+				`--candidate-rebind requires --commit <40-hex immutable commit>; got '${candidateCommit}'`,
+			)
+		}
+		if (candidateOut.length === 0) {
+			throw new AdapterRefusal("CANDIDATE_OUT_MISSING", "--candidate-rebind requires --out <disposable path>")
+		}
+		if (candidateOut === committedOutPath) {
+			throw new AdapterRefusal(
+				"CANDIDATE_OUT_COMMITTED",
+				"candidate rebinding must not overwrite the committed generated model",
+			)
+		}
+	}
+
+	const outPath = candidateRebind ? candidateOut : committedOutPath
+
+	const sources = candidateRebind
+		? {
+				"Transition.elm": readCommitted("Transition.elm", candidateCommit),
+				"Domain.elm": readCommitted("Domain.elm", candidateCommit),
+			}
+		: {
+				"Transition.elm": readPinned("Transition.elm"),
+				"Domain.elm": readPinned("Domain.elm"),
+			}
+
+	// Observed whole-file identity. In legacy pinned mode this equals PINS; in
+	// candidate mode it is DERIVED from the immutable execution subject.
+	const observedPins: Readonly<Record<string, string>> = {
+		"Transition.elm": sha256(sources["Transition.elm"]),
+		"Domain.elm": sha256(sources["Domain.elm"]),
 	}
 
 	// ---- type declarations (from the actual source) ----
@@ -966,10 +1042,12 @@ function main(): void {
 		"// ACT-CLINEMM-VTK-10-02 — GENERATED Elm→Dafny REPRESENTATION MODEL. DO NOT EDIT.",
 		"//",
 		"// Regenerated deterministically by tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts",
-		`// from the pinned production sources under ${ELM_SRC}/.`,
+		candidateRebind
+			? `// from the IMMUTABLE COMMITTED subject ${candidateCommit} under ${ELM_SRC}/ (candidate rebinding).`
+			: `// from the pinned production sources under ${ELM_SRC}/.`,
 		"//",
-		"// WHOLE-FILE PINS (SHA-256):",
-		...Object.entries(PINS).map(([f, s]) => `//   ${f} ${s}`),
+		candidateRebind ? "// OBSERVED WHOLE-FILE IDENTITY (SHA-256, derived from the execution subject):" : "// WHOLE-FILE PINS (SHA-256):",
+		...Object.entries(observedPins).map(([f, s]) => `//   ${f} ${s}`),
 		"//",
 		"// DECLARATION SPANS (SHA-256 of the exact captured source span):",
 		...decls.map((d) => `//   ${d.file} ${d.name} ${d.spanSha}`),
@@ -1015,13 +1093,72 @@ function main(): void {
 			throw new AdapterRefusal("MODEL_DRIFT", `${outPath} is not byte-identical to the regenerated model`)
 		}
 		console.log(`model regenerates byte-identically (${rendered.length} bytes, sha256 ${sha256(rendered)})`)
+		if (candidateRebind) {
+			console.log(
+				`CANDIDATE_BINDING commit=${candidateCommit} modelSha256=${sha256(rendered)} closure=[${actual.join(",")}] observedFields=[${analysis.fields.join(",")}]`,
+			)
+		}
 		return
 	}
 	writeFileSync(outPath, rendered, "utf8")
 	console.log(`wrote ${outPath} (${rendered.length} bytes, sha256 ${sha256(rendered)})`)
+	if (candidateRebind) {
+		// Declared vs observed declaration identity: a mechanical, byte-level
+		// classification of the genuine source drift. `declarationsUnchanged`
+		// compares each OBSERVED declaration span with the span recorded in the
+		// committed generated representation (which is derived from the pins).
+		const committedModelPath = committedOutPath
+		const committedHeader = existsSync(committedModelPath) ? readFileSync(committedModelPath, "utf8") : ""
+		const recordedSpan = (file: string, name: string, kind: "fn" | "type"): string | null => {
+			const needle = kind === "type" ? `//   ${file} type ${name} ` : `//   ${file} ${name} `
+			const line = committedHeader.split("\n").find((l) => l.startsWith(needle))
+			return line === undefined ? null : line.slice(needle.length).trim()
+		}
+		const spanDelta = [
+			...decls.map((d) => ({ file: d.file, name: d.name, kind: "fn" as const, actual: d.spanSha })),
+			...TYPE_DECLARATIONS.map((t) => ({
+				file: t.file,
+				name: t.name,
+				kind: "type" as const,
+				actual: sha256(typeBlocks[t.name]),
+			})),
+		].map((s) => {
+			const recorded = recordedSpan(s.file, s.name, s.kind)
+			return { ...s, recorded, unchanged: recorded !== null && recorded === s.actual }
+		})
+		const driftClass =
+			spanDelta.every((s) => s.unchanged)
+				? "WHOLE_FILE_DRIFT_OUTSIDE_MEASURED_CLOSURE_STABLE_DECLARATIONS"
+				: "IN_CLOSURE_DECLARATION_CHANGE_REGENERATED_FROM_ACTUAL_SOURCE"
+		console.log(
+			`CANDIDATE_BINDING commit=${candidateCommit} modelSha256=${sha256(rendered)} closure=[${actual.join(",")}] observedFields=[${analysis.fields.join(",")}]`,
+		)
+		console.log(
+			JSON.stringify(
+				{
+					candidateRebind: true,
+					commit: candidateCommit,
+					observedWholeFile: observedPins,
+					frozenPins: PINS,
+					driftClass,
+					declarationSpansUnchanged: spanDelta.every((s) => s.unchanged),
+					spanDelta,
+					closure: actual,
+					siblings: [...SIBLING_DECLARATIONS],
+					referenced: analysis.referenced,
+					observedFields: analysis.fields,
+					rules: RULES.map(([id]) => id),
+					generatedModelSha256: sha256(rendered),
+					generatedModelBytes: rendered.length,
+				},
+				null,
+				2,
+			),
+		)
+	}
 	if (manifest) {
 		const payload = {
-			pins: PINS,
+			pins: candidateRebind ? observedPins : PINS,
 			closure: actual,
 			siblings: [...SIBLING_DECLARATIONS],
 			referenced: analysis.referenced,

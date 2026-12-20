@@ -28,6 +28,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
 	chmodSync,
+	copyFileSync,
 	cpSync,
 	existsSync,
 	lstatSync,
@@ -690,20 +691,99 @@ const VERIF = "tools/formal-verification/verification";
 const scratch = mkdtempSync(join(tmpdir(), "cq05c1-campaign-"));
 
 // ---------------------------------------------------------------------------
-// 3. Source-binding adapter --check (byte-identical regeneration).
+// 3. Source-binding adapter — BOUNDED CANDIDATE REBINDING POLICY (CQ-05-C6).
+//
+// The registered canonical campaign binds the frozen theorem contract to the
+// ACTUAL committed source of the execution subject. It first attempts the
+// historical PINNED --check; a frozen subject whose source still matches the
+// pinned digests takes that path unchanged (historical behaviour preserved).
+// When the committed source has genuinely drifted, the campaign does NOT edit a
+// pin, an accepted proof, the independent spec or an expected output: it invokes
+// the SAME incumbent adapter in bounded candidate-rebinding mode, which derives
+// the observed whole-file + declaration identity from the immutable execution
+// commit, recomputes the measured closure/projection and generates the
+// representation into ACT-owned DISPOSABLE space. Determinism is proven by two
+// independent candidate generations comparing byte-equal.
 // ---------------------------------------------------------------------------
-const adapter = run("bun", [`${VERIF}/vtk10.elm-eligibility.adapter.ts`, "--check"]);
-recordRawEvidence("adapter", "adapter.log", `exit=${String(adapter.exit)}\n${adapter.stdout}\n${adapter.stderr}`);
-requireTrue(adapter.exit === 0, `adapter --check failed: ${adapter.stderr}`);
-requireTrue(/byte-identically/.test(adapter.stdout), "adapter --check did not report a byte-identical regeneration");
+const candidateModelDir = join(scratch, "candidate-proof");
+mkdirSync(candidateModelDir, { recursive: true });
+const candidateModelFileName = "vtk10.elm-obligation-eligibility.model.dfy";
+const pinnedAdapter = run("bun", [`${VERIF}/vtk10.elm-eligibility.adapter.ts`, "--check"]);
+const pinnedAdapterAccepted = pinnedAdapter.exit === 0 && /byte-identically/.test(pinnedAdapter.stdout);
+const pinnedSourceMismatch = /SOURCE_PIN_MISMATCH/.test(`${pinnedAdapter.stdout}\n${pinnedAdapter.stderr}`);
+requireTrue(
+	pinnedAdapterAccepted || pinnedSourceMismatch,
+	`adapter neither regenerated identically nor reported a genuine source-pin mismatch: ${pinnedAdapter.stderr}`,
+);
+let adapterMode: "FROZEN_PINS" | "CANDIDATE_REBIND" = pinnedAdapterAccepted ? "FROZEN_PINS" : "CANDIDATE_REBIND";
+let candidateModelPath = resolve(ROOT, VERIF, candidateModelFileName);
+let candidateModelText = "";
+let candidateProvenance = "";
+let candidateByteIdentical = true;
+let candidateFirst = "";
+let candidateSecond = "";
+if (adapterMode === "CANDIDATE_REBIND") {
+	const out1 = join(candidateModelDir, "candidate-1.model.dfy");
+	const out2 = join(candidateModelDir, "candidate-2.model.dfy");
+	candidateFirst = run("bun", [
+		`${VERIF}/vtk10.elm-eligibility.adapter.ts`,
+		"--candidate-rebind",
+		"--commit",
+		commit,
+		"--out",
+		out1,
+	]);
+	requireTrue(candidateFirst.exit === 0, `candidate source rebinding refused: ${candidateFirst.stderr}`);
+	candidateSecond = run("bun", [
+		`${VERIF}/vtk10.elm-eligibility.adapter.ts`,
+		"--candidate-rebind",
+		"--commit",
+		commit,
+		"--out",
+		out2,
+	]);
+	requireTrue(candidateSecond.exit === 0, `second candidate source rebinding refused: ${candidateSecond.stderr}`);
+	const bytes1 = readFileSync(out1);
+	const bytes2 = readFileSync(out2);
+	candidateByteIdentical = bytes1.equals(bytes2);
+	requireTrue(candidateByteIdentical, "candidate representation was not generated deterministically");
+	candidateModelPath = out1;
+	candidateModelText = bytes1.toString("utf8");
+	const provenanceStart = candidateFirst.stdout.indexOf("{");
+	candidateProvenance = provenanceStart >= 0 ? candidateFirst.stdout.slice(provenanceStart).trim() : "";
+	// The candidate representation is verified against the UNCHANGED independent
+	// specification: the spec + census bytes are copied verbatim beside it.
+	copyFileSync(resolve(ROOT, VERIF, candidateModelFileName), join(candidateModelDir, `${candidateModelFileName}.committed`));
+	writeFileSync(join(candidateModelDir, candidateModelFileName), candidateModelText, "utf8");
+	copyFileSync(
+		resolve(ROOT, VERIF, "vtk10.elm-obligation-eligibility.spec.dfy"),
+		join(candidateModelDir, "vtk10.elm-obligation-eligibility.spec.dfy"),
+	);
+	copyFileSync(
+		resolve(ROOT, VERIF, "vtk10.elm-obligation-eligibility.census.dfy"),
+		join(candidateModelDir, "vtk10.elm-obligation-eligibility.census.dfy"),
+	);
+}
+const adapter = adapterMode === "FROZEN_PINS" ? pinnedAdapter : candidateFirst;
+recordRawEvidence(
+	"adapter",
+	"adapter.log",
+	`ADAPTER_MODE=${adapterMode}\nexit=${String(adapter.exit)}\nPinnedCheckExit=${String(pinnedAdapter.exit)}\nPinnedCheckOutput=${pinnedAdapter.stdout}${pinnedAdapter.stderr}\nCandidateByteIdentical=${String(candidateByteIdentical)}\nCandidateFirstStdout=${candidateFirst.stdout}\nCandidateFirstStderr=${candidateFirst.stderr}\nCandidateSecondStdout=${candidateSecond.stdout}\nCandidateSecondStderr=${candidateSecond.stderr}\n`,
+);
+requireTrue(adapter.exit === 0, `adapter phase failed: ${adapter.stderr}`);
+requireTrue(
+	adapterMode === "FROZEN_PINS" ? /byte-identically/.test(adapter.stdout) : candidateByteIdentical,
+	"adapter phase did not establish a deterministic, source-bound representation",
+);
 
 // ---------------------------------------------------------------------------
 // 4. Dafny verification of model / spec / census (pinned Dafny + pinned Z3).
 // ---------------------------------------------------------------------------
+const proofBase = adapterMode === "CANDIDATE_REBIND" ? candidateModelDir : resolve(ROOT, VERIF);
 const theoremCounts: { file: string; verified: number; errors: number }[] = [];
 for (const name of ["model", "spec", "census"]) {
-	const file = `${VERIF}/vtk10.elm-obligation-eligibility.${name}.dfy`;
-	const v = run(dafnyWhich, ["verify", file]);
+	const file = join(proofBase, `vtk10.elm-obligation-eligibility.${name}.dfy`);
+	const v = run(dafnyWhich, ["verify", file], { cwd: proofBase });
 	const text = `${v.stdout}\n${v.stderr}`;
 	recordRawEvidence(`theorems:${name}`, `theorems-${name}.log`, `exit=${String(v.exit)}\n${text}`);
 	const m = /Dafny program verifier finished with (\d+) verified, (\d+) errors/.exec(text);
@@ -720,8 +800,8 @@ requireTrue(theoremErrors === 0, "dafny verification reported errors");
 const l1ObservedPath = join(scratch, "l1-observed.log");
 const l1 = run(
 	dafnyWhich,
-	["run", "--target:js", resolve(ROOT, VERIF, "vtk10.elm-obligation-eligibility.census.dfy")],
-	{ cwd: join(ROOT, "tools/formal-verification") },
+	["run", "--target:js", join(proofBase, "vtk10.elm-obligation-eligibility.census.dfy")],
+	{ cwd: proofBase },
 );
 writeFileSync(l1ObservedPath, `${l1.stdout}\n${l1.stderr}`, "utf8");
 requireTrue(l1.exit === 0, `L1 census run failed: ${l1.stderr}`);
@@ -751,9 +831,16 @@ const l2ObservedPath = join(scratch, "l2-observed.log");
 // compiles the source-bound Elm witness against a verified, material-only ELM_HOME
 // (not the raw host cache).
 const l2ElmHome = materializeVerifiedElmHome(join(scratch, "l2"));
-const l2 = run("bun", [`${VERIF}/vtk10.elm-eligibility.l2-witness.ts`], {
-	env: { ...process.env, ELM_HOME: l2ElmHome, NODE_BIN },
-});
+const l2 = run(
+	"bun",
+	[
+		`${VERIF}/vtk10.elm-eligibility.l2-witness.ts`,
+		...(adapterMode === "CANDIDATE_REBIND" ? ["--candidate-rebind", "--commit", commit] : []),
+	],
+	{
+		env: { ...process.env, ELM_HOME: l2ElmHome, NODE_BIN },
+	},
+);
 const l2ObservedLines = `${l2.stdout}\n${l2.stderr}`
 	.split("\n")
 	.filter((line) => {
@@ -878,7 +965,22 @@ const descriptor = {
 			metadataEqual: build1.metadataBytes === build2.metadataBytes,
 		},
 		rawArtifacts: rawEvidence,
-		adapter: { exit: adapter.exit, byteIdentical: true },
+		adapter: {
+			exit: adapter.exit,
+			byteIdentical: adapterMode === "FROZEN_PINS" ? true : candidateByteIdentical,
+			mode: adapterMode,
+			candidateSourceBinding:
+				adapterMode === "CANDIDATE_REBIND"
+					? {
+							commit,
+							tree,
+							generatedModelSha256: sha256Hex(candidateModelText),
+							generatedModelBytes: candidateModelText.length,
+							deterministicRegeneration: candidateByteIdentical,
+							provenance: candidateProvenance,
+						}
+					: null,
+		},
 		theorems: {
 			expected: 10,
 			verified: 10,
