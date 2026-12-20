@@ -1,0 +1,70 @@
+{
+  "actId": "ACT-CLINEMM-HAA-02-P2",
+  "disposition": "D1 HAA02_P2_AUDIT_INSPECTION_INTEGRITY_AND_OPERATOR_ACCESS_SOURCE_QUALIFIED",
+  "sourceBinding": {
+    "entryHead": "08a2c9e974d7d0eea6cf8147f7360bd225cbf9a6",
+    "entryTree": "6d2e7d927135d7f9024d17daba00d63e0a6291f1",
+    "subjectHead": "b7835e891663cffb0aad4fed0b5b4e58f8551e5e",
+    "subjectTree": "31bb1706d8e8bad75da93e779199dc3584acd773",
+    "finalHead": "recorded in conclusion.md after the evidence commit",
+    "branch": "main",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "push": "NOT_PERFORMED"
+  },
+  "tools": {
+    "bun": "1.4.4",
+    "node": "v26.0.0",
+    "tsc": "5.9.3",
+    "vitest": "4.1.10",
+    "git": "2.54.0"
+  },
+  "freshness": {
+    "classification": "SOURCE_DIRECT / SDK-AFV N/A",
+    "justification": "reader imports only node:fs; tests import local TS source; consumer imports local TS source via @->src; no compiled @cline/* SDK package is load-bearing (vitest aliases @cline/core to a stub). See raw/07-sdk-artifact-freshness.txt"
+  },
+  "tests": {
+    "focused": {
+      "command": "cd apps/vscode && bun run test:vitest src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts",
+      "files": 2,
+      "passed": 21,
+      "failed": 0,
+      "p2": { "file": "act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts", "tests": 11, "passed": 11 },
+      "p1": { "file": "act-clinemm-haa-02-p1.historical-admission-audit.test.ts", "tests": 10, "passed": 10 },
+      "exitCode": 0,
+      "raw": "raw/01-witness-vitest.txt"
+    },
+    "incumbentRegression": {
+      "command": "cd apps/vscode && bun run test:vitest src/sdk/v2-capture.test.ts src/sdk/__tests__/flight-recorder-consolidation01.w5-ux.test.ts src/sdk/__tests__/flight-recorder-consolidation01.w6-green.correction01.test.ts",
+      "files": 3,
+      "passed": 35,
+      "failed": 0,
+      "breakdown": { "v2-capture.test.ts": 16, "w5-ux.test.ts": 8, "w6-green.correction01.test.ts": 11 },
+      "exitCode": 0,
+      "raw": "raw/02-incumbent-regression.txt"
+    }
+  },
+  "gates": {
+    "repositoryHygiene": { "command": "bun factory/scripts/check-repository-hygiene.ts", "result": "PASS", "detail": "22132 tracked paths, 0 ephemeral root fixtures", "exitCode": 0, "raw": "raw/05-repository-hygiene.txt" },
+    "extensionTypecheck": { "command": "cd apps/vscode && bunx tsc --noEmit", "result": "TSC_EXIT=0", "exitCode": 0, "raw": "raw/06-extension-typecheck.txt" },
+    "dogfoodFeatureConservation": { "command": "bun apps/vscode/scripts/check-dogfood-feature-conservation.ts", "result": "OK — 9 runtime capability switches inventoried", "exitCode": 0, "raw": "raw/11-dogfood-conservation.txt", "note": "no new runtime capability switch introduced; check run as conservation guard" }
+  },
+  "predecessorCustody": { "root": ".factory/evidence/ACT-CLINEMM-HAA-02-P1-HISTORICAL-ADMISSION-AUDIT-EVIDENCE/", "filesVerified": 17, "result": "OK", "exitCode": 0, "raw": "raw/04-predecessor-custody.log" },
+  "productionDelta": {
+    "modified": [
+      "apps/vscode/src/sdk/historical-admission-audit.ts",
+      "apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts",
+      "apps/vscode/src/test/vscode-vitest-stub.ts"
+    ],
+    "added": [
+      "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts"
+    ],
+    "controlDispatchApprovalPersistenceProducerChanges": "NONE",
+    "raw": "raw/09-production-diff-review.txt"
+  },
+  "operationalDelta": "NONE",
+  "limitations": [
+    "UI transport substituted: the vscode module is the existing vitest stub; the operator file dialog and quick pick answers are injected. The consumer logic and reader are real production modules.",
+    "Live installed extension UI, real SdkController approval emission, live providers/network, restart/crash durability and formal verification are NOT_EXECUTED.",
+    "Historical admission decision, occurrence/session/revision attribution, record-specific acknowledgment and durability remain NOT_ESTABLISHED from the selected source."
+  ]
+}

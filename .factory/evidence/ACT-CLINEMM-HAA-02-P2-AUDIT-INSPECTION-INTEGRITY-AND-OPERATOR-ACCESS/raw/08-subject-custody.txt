@@ -1,0 +1,5 @@
+ACT-CLINEMM-HAA-02-P2 subject custody (observed after committing the subject)
+subjectHead: b7835e891663cffb0aad4fed0b5b4e58f8551e5e
+subjectTree: 31bb1706d8e8bad75da93e779199dc3584acd773
+subjectCommitSubject: ACT-CLINEMM-HAA-02-P2: bounded audit inspection integrity repair and operator diagnostic consumer
+status at subject discovery (evidence not yet created): clean

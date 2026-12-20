@@ -1,0 +1,7 @@
+bun_version=1.4.4
+node_version=v26.0.0
+tsc_version=Version 5.9.3
+vitest_version=  "version": "4.1.10",
+git_version=git version 2.54.0
+node_in_path=/opt/homebrew/bin/node
+bun_in_path=/Volumes/UserData/Users/chistyakov/.bun/bin/bun

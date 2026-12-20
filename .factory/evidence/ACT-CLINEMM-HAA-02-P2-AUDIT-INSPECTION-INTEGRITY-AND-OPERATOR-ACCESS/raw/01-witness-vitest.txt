@@ -1,0 +1,23 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts" "src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts"[0m
+(node:84616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:84698) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84697) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts (10 tests) 28ms
+ ✓ src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts (11 tests) 852ms
+     ✓ C9 — fixtures are isolated; the reader has one operator consumer and stays passive  807ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  11:41:26
+   Duration  8.93s (transform 9.29s, setup 12.47s, import 1.76s, tests 880ms, environment 0ms)
+
+EXIT=0

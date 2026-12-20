@@ -1,0 +1,11 @@
+ACT-CLINEMM-HAA-02-P2 entry custody (observed at task start, before any edit)
+entryHead: 08a2c9e974d7d0eea6cf8147f7360bd225cbf9a6
+entryTree: 6d2e7d927135d7f9024d17daba00d63e0a6291f1
+branch: main
+origin: git@github.com:s1onique/clinemm.git (fetch/push)
+tracked/staged status at entry: clean (no tracked or staged delta)
+active git operation: none (no MERGE_HEAD / CHERRY_PICK_HEAD / REVERT_HEAD / BISECT_LOG / rebase-merge / rebase-apply)
+stash list: empty
+worktree list: single worktree, branch main
+fetch/recreate/backfill/prune: NOT performed
+historical hints were NOT used as an ancestry gate; actual HEAD/tree discovered at entry.

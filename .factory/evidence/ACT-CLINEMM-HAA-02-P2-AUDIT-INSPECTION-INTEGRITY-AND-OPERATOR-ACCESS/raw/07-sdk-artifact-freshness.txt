@@ -1,0 +1,11 @@
+ACT-CLINEMM-HAA-02-P2 SDK artifact freshness
+classification: SOURCE_DIRECT / SDK-AFV N/A
+justification: the hardened reader imports only node:fs; the new test imports the local TS source ('../historical-admission-audit' and '../v2-capture'); the operator consumer imports the local TS source via the '@' -> src alias.
+no compiled @cline/* SDK package is consumed by the qualification route; under vitest '@cline/core' is aliased to src/test/cline-core-vitest-stub.ts (a stub), so no compiled SDK artifact is load-bearing.
+--- reader import lines ---
+54:import { lstatSync, readFileSync } from "node:fs"
+--- consumer reader import ---
+56:} from "@/sdk/historical-admission-audit"
+--- test source imports (no compiled SDK) ---
+58:} from "../historical-admission-audit"
+59:import { __resetV2CaptureForTests, emitV2Capture } from "../v2-capture"

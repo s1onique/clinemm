@@ -1,0 +1,99 @@
+{
+  "actId": "ACT-CLINEMM-HAA-02-P2",
+  "subjectHead": "b7835e891663cffb0aad4fed0b5b4e58f8551e5e",
+  "subjectTree": "31bb1706d8e8bad75da93e779199dc3584acd773",
+  "suite": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts",
+  "commands": {
+    "focused": "cd apps/vscode && bun run test:vitest src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts src/sdk/__tests__/act-clinemm-haa-02-p1.historical-admission-audit.test.ts",
+    "regression": "cd apps/vscode && bun run test:vitest src/sdk/v2-capture.test.ts src/sdk/__tests__/flight-recorder-consolidation01.w5-ux.test.ts src/sdk/__tests__/flight-recorder-consolidation01.w6-green.correction01.test.ts"
+  },
+  "focusedResult": { "files": 2, "passed": 21, "failed": 0, "exitCode": 0, "raw": "raw/01-witness-vitest.txt" },
+  "regressionResult": { "files": 3, "passed": 35, "failed": 0, "exitCode": 0, "raw": "raw/02-incumbent-regression.txt" },
+  "witnesses": [
+    {
+      "id": "C0",
+      "witness": "Current P1 ordinary host-policy observation roundtrip remains correct; source/provenance limits unchanged",
+      "test": "C0 — ordinary host-policy observation roundtrip is preserved with unchanged provenance limits",
+      "result": "PASS",
+      "evidenceClass": "REAL_PRODUCTION_SEAM (real emitV2Capture -> real reader) + SOURCE_SUBSTITUTED (synthetic emitter args)",
+      "observed": "Recorded decision=ask source=host_mode_manual; provenance=HostEmitterContractShape; authenticity=NotAuthenticated; admissionFact=NotEstablished; correlation=Attributed; duplicateObservation=false; readback readable equals observation"
+    },
+    {
+      "id": "C1",
+      "witness": "Safe adverse control of cross-field inconsistency; conservative interpretation preserved and unavailable/conflict status explicit",
+      "test": "C1 — cross-field inconsistent observation documents stay incompatible",
+      "result": "PASS",
+      "evidenceClass": "SYNTHETIC_INERT adverse-control (serialized-document mutation)",
+      "observed": "10 cross-field mutation cases + injected free-form reason + non-canonical conflict set all rejected as incompatible; coherent document readable; conflicting decisions canonical ['allow','deny']"
+    },
+    {
+      "id": "C2",
+      "witness": "Ambiguous/repeated identities, unrelated selections and insufficient scope do not become false positive attribution",
+      "test": "C2 — duplicate or ambiguous identity never becomes a positive attribution",
+      "result": "PASS",
+      "evidenceClass": "SYNTHETIC_INERT",
+      "observed": "single chain Attributed; duplicate entry / duplicate decision -> duplicateObservation=true + AmbiguousIdentity; unrelated -> Unrelated; reused id (2 digests) + digest narrowing -> AmbiguousIdentity; occurrence/session/revision unavailable constants"
+    },
+    {
+      "id": "C3",
+      "witness": "Unsupported/unnecessary text or invalid values do not escape into report output; no raw sensitive payload in minimized result",
+      "test": "C3 — unsupported or sensitive content does not escape into the observation or readout",
+      "result": "PASS",
+      "evidenceClass": "SYNTHETIC_INERT (sentinel token)",
+      "observed": "unexpected data field -> incompatible; sentinel absent from serialized observation + human readout; validated toolName 'synthetic_probe' not carried; excluded other code point counted not echoed; AuthorizationNeverConferred / DurabilityNotEstablished constant"
+    },
+    {
+      "id": "C4",
+      "witness": "Supported bounded local artifact accepted; oversized/ineligible/unavailable input -> bounded non-positive with no unauthorized read or action",
+      "test": "C4 — bounded inspection accepts a supported artifact and refuses oversize/ineligible/unavailable input",
+      "result": "PASS",
+      "evidenceClass": "SYNTHETIC_INERT + real reader on test-owned temp files",
+      "observed": "supported file readable; oversize text/file -> incompatible (size limit); long line -> incompatible (line limit); >5000 records -> incompatible (record limit); directory/symlink -> unreadable 'not a regular file'; missing -> absent; oversize observation document -> incompatible"
+    },
+    {
+      "id": "C5",
+      "witness": "Actual operator selection/consumer path reads the intended test artifact through the hardened production module and exposes expected human-visible scope/limitations",
+      "test": "C5 — the operator quick-pick path reads the intended artifact through the hardened reader",
+      "result": "PASS",
+      "evidenceClass": "REAL_PRODUCTION_SEAM consumer (openDiagnosticsQuickPick + hardened reader) + UI_TRANSPORT_SUBSTITUTED (vscode stub showOpenDialog/quickPick answers) + SOURCE_SUBSTITUTED",
+      "observed": "showOpenDialog called once (canSelectMany=false, jsonl filter); quick pick 'audit' -> file dialog -> correlation id; one minimized readout document opened containing admissionFact NotEstablished, policy-vs-admission scope line, Recorded decision=allow source=host_mode_all, correlation=Attributed, RecordingAckUnknown, DurabilityNotEstablished; sentinel + toolName absent; artifact bytes unchanged; executedCommands empty"
+    },
+    {
+      "id": "C6",
+      "witness": "Cancellation/no selection, malformed/unavailable/ambiguous evidence handled without operational action; no automatic inspection from model content",
+      "test": "C6 — cancellation and malformed evidence produce no inspection and no operational action",
+      "result": "PASS",
+      "evidenceClass": "REAL_PRODUCTION_SEAM consumer + UI_TRANSPORT_SUBSTITUTED",
+      "observed": "primary cancel -> 0 dialog calls / 0 documents; audit entry + file-dialog cancel -> 0 documents; malformed artifact -> bounded info message, 0 documents; executedCommands empty in all branches"
+    },
+    {
+      "id": "C7",
+      "witness": "Operator readout distinguishes policy observation from admission and preserves unknown occurrence/session/revision/acknowledgment/interaction limits; no authority/recovery claims",
+      "test": "C7 — the operator readout distinguishes policy observation from admission and preserves limits",
+      "result": "PASS",
+      "evidenceClass": "SYNTHETIC_INERT readout assertion",
+      "observed": "readout contains policy-vs-admission scope, admissionFact NotEstablished, RecordingAckUnknown, durability=DurabilityNotEstablished, AuthorizationNeverConferred, EffectNotEstablished, retry=NoRetryRecommended, occurrence/session/revision limits, duplicateObservation=false, unknown list; excludes DurabilityEstablished/AuthorizationConferred/AdmissionEstablished"
+    },
+    {
+      "id": "C8",
+      "witness": "Legacy readback, existing diagnostics, control and presentation behavior conserved; test-owned files unchanged after inspection",
+      "test": "C8 — legacy readback and existing diagnostics are conserved; inspected files are unchanged",
+      "result": "PASS",
+      "evidenceClass": "SYNTHETIC_INERT + REAL_PRODUCTION_SEAM consumer (existing entries)",
+      "observed": "repeat read equals first; legacy file bytes unchanged; dir listing unchanged; existing quick-pick actions latest/browse/export/reveal/copy/evidence/traces/settings/delete preserved alongside new audit"
+    },
+    {
+      "id": "C9",
+      "witness": "Fixture isolation, source/consumer provenance and exact-head qualification; actual production components vs substituted transport explicitly labeled",
+      "test": "C9 — fixtures are isolated; the reader has one operator consumer and stays passive (+ fixture-removal check)",
+      "result": "PASS",
+      "evidenceClass": "STRUCTURAL + REAL_PRODUCTION_SEAM",
+      "observed": "fixture under mkdtemp root; reader single node:fs import and no write/dispatch primitives; static consumer scan finds reader imported only by tests and hosts/vscode/diagnostics-quick-pick.ts; extension.ts registers commands.OpenDiagnostics and calls openDiagnosticsQuickPick; disposable root removed"
+    }
+  ],
+  "notExecuted": [
+    { "item": "live installed extension UI", "status": "NOT_EXECUTED", "reason": "out of authorization scope; qualification uses the existing mocked VS Code UI transport" },
+    { "item": "real SdkController approval emission", "status": "NOT_EXECUTED", "reason": "no live approval/provider/model; synthetic inert emitter args only" },
+    { "item": "formal verification", "status": "NOT_EXECUTED", "reason": "not required for this bounded passive component" }
+  ]
+}

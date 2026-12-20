@@ -1,0 +1,25 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/v2-capture.test.ts" "src/sdk/__tests__/flight-recorder-consolidation01.w5-ux.test.ts" "src/sdk/__tests__/flight-recorder-consolidation01.w6-green.correction01.test.ts"[0m
+(node:84615) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:84700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84702) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84701) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/v2-capture.test.ts (16 tests) 64ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.w5-ux.test.ts (8 tests) 13ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.w6-green.correction01.test.ts (11 tests) 58ms
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  11:41:26
+   Duration  7.95s (transform 14.20s, setup 18.70s, import 3.00s, tests 135ms, environment 0ms)
+
+EXIT=0

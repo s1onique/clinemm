@@ -1,0 +1,14 @@
+ACT-CLINEMM-HAA-02-P2 production diff review (SUBJECT_HEAD vs ENTRY_HEAD)
+--- name-status ---
+M	apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts
+A	apps/vscode/src/sdk/__tests__/act-clinemm-haa-02-p2.audit-inspection-integrity.test.ts
+M	apps/vscode/src/sdk/historical-admission-audit.ts
+M	apps/vscode/src/test/vscode-vitest-stub.ts
+--- stat ---
+ .../src/hosts/vscode/diagnostics-quick-pick.ts     |  85 +++
+ ...mm-haa-02-p2.audit-inspection-integrity.test.ts | 577 +++++++++++++++++++++
+ apps/vscode/src/sdk/historical-admission-audit.ts  | 255 ++++++++-
+ apps/vscode/src/test/vscode-vitest-stub.ts         |  23 +
+ 4 files changed, 923 insertions(+), 17 deletions(-)
+--- reader forbidden-primitive scan (expect empty) ---
+--- control/dispatch/approval/persistence producer files touched (expect empty) ---
