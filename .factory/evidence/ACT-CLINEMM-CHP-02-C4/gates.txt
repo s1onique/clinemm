@@ -1,0 +1,44 @@
+ACT-CLINEMM-CHP-02-C4 — gate results (actual)
+
+bound committed subject: 6346b551ab6a77bc7bcda1b57bec7b6e71b9ca28
+subject tree: 3a9205b952ced7ce5cc3198d533d7009926ebc93
+
+=== 1. bun test factory/scripts/harness-parity/ ===
+[0m[32m✓[0m [0mCHP-02 promotion-validator — gate provenance + JSON path[2m >[0m[1m JSON path: loadRepositoryDocuments surfaces an unobserved declared gate[0m [0m[2m[1.45ms[0m[2m][0m
+
+[0m[32m 36 pass[0m
+[0m[2m 0 fail[0m
+ 47 expect() calls
+Ran 36 tests across 3 files. [0m[2m[[1m59.00ms[0m[2m][0m
+
+=== 2. bun factory/scripts/harness-parity/validate.ts ===
+{
+ "result": "PASS",
+ "capabilities": 97,
+ "coverageRows": 22,
+ "snapshots": {
+  "clinemm": 22220,
+  "opencode-v2.6.6": 17965,
+  "opencode-dev": 17789,
+  "clinemm-current": 22316
+ },
+ "failureCount": 0,
+ "failures": []
+}
+
+=== 3. render determinism ===
+run1:
+fe8ce01d0a75e5e26814895256977d4acb96d5dd833146b921a761f3ea03e655  docs/upstream-parity/chp-capability-matrix.md
+7de2be9014ce51ae2430880739d9de0fd1431321204254d82b596c98bae72ac7  docs/upstream-parity/chp-capability-matrix.csv
+9b4c44aef4de1e416e1d89f073b1d2b04e9b337e48a6366d06f7d4a720648d7d  docs/upstream-parity/chp-decision-summary.md
+6bd0876cc1aaa14490c6bf872721dfb5fd0339d6239712b2fb1506a3922921ee  docs/upstream-parity/chp-claim-cards.md
+run2:
+fe8ce01d0a75e5e26814895256977d4acb96d5dd833146b921a761f3ea03e655  docs/upstream-parity/chp-capability-matrix.md
+7de2be9014ce51ae2430880739d9de0fd1431321204254d82b596c98bae72ac7  docs/upstream-parity/chp-capability-matrix.csv
+9b4c44aef4de1e416e1d89f073b1d2b04e9b337e48a6366d06f7d4a720648d7d  docs/upstream-parity/chp-decision-summary.md
+6bd0876cc1aaa14490c6bf872721dfb5fd0339d6239712b2fb1506a3922921ee  docs/upstream-parity/chp-claim-cards.md
+render_diff_exit=0
+
+=== 4. host gates ===
+repository-hygiene: exit 0 — repository-root hygiene gate PASS: 22517 tracked paths, 0 ephemeral root fixtures
+extension-typecheck: exit 0 — bun run protos && bunx tsc --noEmit && check-types:compat && check-types:webview
