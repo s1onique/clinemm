@@ -1,0 +1,44 @@
+(node:53101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:53137) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53138) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/task-work-ledger.brq04bc2.relative-readback.test.ts (15 tests) 4ms
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R06 typed projections conserve criterion > R06: a relative-Verified obligation is settled under its own criterion, never an absolute pass
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R06 typed projections conserve criterion > R06: the incumbent all-absolute control projects identically (conserved)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R07 durable adoption conserves history, mints no authority > R07: recovery of a valid v4 relative fixture mints no new receipt, credit, settlement or authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R07 durable adoption conserves history, mints no authority > R07: the adjacent legacy v3 absolute recovery control restores identically
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: production initialize refuses a baseline-relative criterion (default OFF)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: production breakdown refuses a baseline-relative child criterion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: ordinary absolute ingress still initializes and breaks down (conserved)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts > ACT-CLINEMM-VE-BRQ-04-B-C3 — R08 default-off host ingress > R08: the host item-spec channel carries no criterion at all (structural ingress closure)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04bc3.authority-conservation.test.ts (9 tests) 64ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  16:47:47
+   Duration  2.97s (transform 3.84s, setup 5.24s, import 186ms, tests 68ms, environment 0ms)
+

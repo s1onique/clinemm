@@ -1,0 +1,68 @@
+(node:51412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:51443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A01 host-owned pending relative obligation > A01: an authorized fixture opt-in commits exactly one pending baseline-relative obligation and no credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A02 disabled, unsupported and generic admission refuse > A02: the default-OFF policy refuses admission with no state effect
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A02 disabled, unsupported and generic admission refuse > A02: generic ingress refuses a relative criterion; the absolute fixture is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A02 disabled, unsupported and generic admission refuse > A02: generic ingress refuses a relative criterion; the absolute fixture is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: the committed obligation retains exact task/session/parent/item/condition/assurance binding
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: stale revision, foreign session/task and unknown parent refuse in the real compiled kernel
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: stale revision, foreign session/task and unknown parent refuse in the real compiled kernel
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A03 binding, revision and identity conservation > A03: duplicate and disposed-scope admission preserve incumbent semantics with no extra item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A04 absolute non-interference and no credit > A04: an incumbent absolute obligation cannot be converted into relative
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A04 absolute non-interference and no credit > A04: relative admission satisfies no absolute verification and gains no relative receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A04 absolute non-interference and no credit > A04: the legacy absolute positive control still settles normally
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A05 capability and artifact binding > A05: the supported rebuilt artifact declares relative admission; source binding is intact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: the emitted snapshot is v4 and the durable route restores the pending relative item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: the emitted snapshot is v4 and the durable route restores the pending relative item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: legacy v3 absolute control is conserved and the v4 barrier still refuses relative state under v3
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: legacy v3 absolute control is conserved and the v4 barrier still refuses relative state under v3
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts > ACT-CLINEMM-VE-BRQ-04-C2 — A06 v4 round-trip and legacy conservation > A06: legacy v3 absolute control is conserved and the v4 barrier still refuses relative state under v3
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.brq04c2.host-relative-admission.test.ts (16 tests) 312ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:47:26
+   Duration  3.53s (transform 2.10s, setup 2.74s, import 319ms, tests 312ms, environment 0ms)
+

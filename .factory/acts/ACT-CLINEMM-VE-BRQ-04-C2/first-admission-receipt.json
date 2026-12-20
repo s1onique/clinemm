@@ -1,0 +1,40 @@
+{
+  "capabilityProbe": [
+    "host_verification",
+    "executable_verification",
+    "semantic_attestation",
+    "baseline_relative_admission"
+  ],
+  "relativeAdmissionCapability": true,
+  "before": {
+    "revision": 1,
+    "schemaVersion": 3,
+    "lastTransitionId": "session-brq04c2-receipt:1:initialize",
+    "itemCount": 1,
+    "rel1": null
+  },
+  "outcomeKind": "committed",
+  "after": {
+    "revision": 2,
+    "schemaVersion": 4,
+    "lastTransitionId": "session-brq04c2-receipt:2:admit_relative_obligation",
+    "itemCount": 2,
+    "rel1": {
+      "itemId": "rel-1",
+      "parentItemId": "root",
+      "criterion": "baseline_relative",
+      "state": "pending",
+      "pendingRequestRevision": null,
+      "receipts": [],
+      "conditionId": "cond:candidate preserves the baseline behaviour",
+      "assuranceRequirement": "host_verification"
+    }
+  },
+  "effect": {
+    "kind": "persist_snapshot",
+    "revision": 2,
+    "transitionId": "session-brq04c2-receipt:2:admit_relative_obligation"
+  },
+  "verifiedCountAfter": 0,
+  "settlementBeforeVerifiedCount": 0
+}
