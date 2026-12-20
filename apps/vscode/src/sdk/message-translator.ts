@@ -3439,6 +3439,24 @@ export function sdkMessagesToClineMessages(
 	)
 	const pendingToolUses = new Map<string, SdkToolUseBlock>()
 
+	// ACT-CLINEMM-HAA-02-05-C1 (P1-A): the projection's single display corpus.
+	// The same projection output that the replay loop below walks is pre-scanned
+	// here so an occurrence's presence/absence of a recorded result is decided
+	// against the COMPLETE available transcript, not only against the pending
+	// window it happened to be flushed from. Attribution is by the real
+	// occurrence identity (`tool_result.tool_use_id`), never by text, order,
+	// timestamp or status.
+	const displayMessages = projectSessionMessagesForDisplay(messages)
+	const recordedResultIds = new Set<string>()
+	for (const { message } of displayMessages) {
+		if (!Array.isArray(message.content)) continue
+		for (const block of message.content) {
+			if (block && block.type === "tool_result" && typeof block.tool_use_id === "string") {
+				recordedResultIds.add(block.tool_use_id)
+			}
+		}
+	}
+
 	// ACT-CLINEMM-HAA-02-05: a persisted tool occurrence that reaches the end of
 	// its pending window with NO matching `tool_result` (the `tool_use_id`
 	// linkage is the positive evidence, established at the matched branch
@@ -3451,11 +3469,23 @@ export function sdkMessagesToClineMessages(
 	// from it. The row's `text` (copyable command / serialized result) is
 	// untouched; the marker is not persisted and does not change the trailing
 	// `ask:"completion_result"` row, the status read, or any control.
+	//
+	// ACT-CLINEMM-HAA-02-05-C1 (P1-A): the flush boundary is NOT the extent of
+	// the available evidence. This loop flushes at several message boundaries
+	// (error-role message, start of each assistant message, end of transcript),
+	// so an occurrence can be flushed BEFORE a later record of this same
+	// transcript. A result absent from the current pending window is therefore
+	// not necessarily absent from the complete available transcript: the
+	// marker is stamped only when the available transcript holds NO `tool_result`
+	// attributable to this exact occurrence identity (`tool_use_id`). The check
+	// suppresses the annotation only; it never attaches a late result to this
+	// row, never reorders rows, and leaves the flush/correlation semantics of
+	// the projection unchanged.
 	const flushUnmatchedToolUses = () => {
 		for (const toolUse of pendingToolUses.values()) {
 			const emittedRows = finalizePersistedToolUse(toolUse, state)
 			for (const row of emittedRows) {
-				if (row.say === "command") {
+				if (row.say === "command" && !recordedResultIds.has(toolUse.id)) {
 					row.resultNotRecorded = true
 				}
 			}
@@ -3840,7 +3870,7 @@ export function sdkMessagesToClineMessages(
 		state.clearTurnOutcome()
 	}
 
-	for (const { message, sourceIndex } of projectSessionMessagesForDisplay(messages)) {
+	for (const { message, sourceIndex } of displayMessages) {
 		const sourceMessage = messages[sourceIndex]
 		if (resolveMessageDisplayRole(message) === "error") {
 			flushUnmatchedToolUses()
