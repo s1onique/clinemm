@@ -1,0 +1,319 @@
+{
+  "schema": "cq05c3-canonical-compiled-artifact-descriptor-v2",
+  "subjectId": "vtk10.elm-obligation-eligibility",
+  "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+  "qualifiedSubjectCommit": "69866403878d9fd36e1a00c34820fa346f80c268",
+  "qualifiedSubjectTree": "93da815d6ef4113661412d4a78123ca46be05fbc",
+  "artifactPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "artifactSha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+  "artifactSizeBytes": 256124,
+  "buildInputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f",
+  "compilerIdentity": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+  "buildArguments": "elm make src/Main.elm --output=vendor/task-work-ledger.js",
+  "buildClosureFingerprint": "sha256:600439d8a503bc8b78fbb52c1dce9877a2efed811c3462ada9f2f2146a74a09b",
+  "proofConsumerClosureFingerprint": "sha256:dd2d72a0a811b3a8e0ffe24f35417f2db7dd15af532974f91bd3fcb4c56841e1",
+  "externalDependencyCommitment": {
+    "schema": "cq05c2-elm-external-package-content-commitment-v1",
+    "path": "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json",
+    "commitmentSha256": "985ec70d41003929f5d1065a2b50d6c0be11134f4fc88e206b8e2284aded4554",
+    "setFingerprint": "sha256:68d78be1043b4b965dda9b38db93807beb0c7aab01c2e498f701cf24d200686f",
+    "packages": [
+      {
+        "name": "elm/core",
+        "version": "1.0.5",
+        "materialFileCount": 31,
+        "contentDigest": "sha256:15b37114f98ace77f647d0f18f794429ae14a55481393d8354f1d1eef70ab2cd"
+      },
+      {
+        "name": "elm/json",
+        "version": "1.1.4",
+        "materialFileCount": 4,
+        "contentDigest": "sha256:41ebaafea2d2946ade63500daf093c32cfca55f350c5de2fe470928f7edc3f27"
+      },
+      {
+        "name": "elm/random",
+        "version": "1.0.0",
+        "materialFileCount": 2,
+        "contentDigest": "sha256:e2b41e9dea6ce0a43fda82fb8505614ccec36f921ed6810a14fe7b2675fe72f2"
+      },
+      {
+        "name": "elm/time",
+        "version": "1.0.0",
+        "materialFileCount": 4,
+        "contentDigest": "sha256:03dbd48900368a0aef9718d5b7102f0230b294f391fc1fc422906d323481d394"
+      },
+      {
+        "name": "elm/bytes",
+        "version": "1.0.8",
+        "materialFileCount": 5,
+        "contentDigest": "sha256:0a558cc91c3b61fff56a1435471bacb5ba5d9475cd6d6f22479164e37455cd2c"
+      },
+      {
+        "name": "elm/html",
+        "version": "1.0.1",
+        "materialFileCount": 6,
+        "contentDigest": "sha256:5335142a67587ba72d176dd94db551b991d66be076b4782038f4f676f0fcfa80"
+      },
+      {
+        "name": "elm/virtual-dom",
+        "version": "1.0.5",
+        "materialFileCount": 4,
+        "contentDigest": "sha256:5fae586e37849bfcc69000ac863fd1efcb7a382d1de5c5a930318eed40bf0e89"
+      },
+      {
+        "name": "elm-explorations/test",
+        "version": "2.2.0",
+        "materialFileCount": 41,
+        "contentDigest": "sha256:2afc1fbe7802f12d9bcc802ec14b4e993e149b7999cb19cf130ca1e11660ce92"
+      }
+    ],
+    "exclusions": [
+      {
+        "pattern": "artifacts.dat",
+        "reason": "compiler-managed transient artifact cache rewritten by elm make; not consumed as a build input"
+      },
+      {
+        "pattern": "docs.json",
+        "reason": "package documentation metadata; not read by elm make compilation"
+      },
+      {
+        "pattern": "README.md",
+        "reason": "package prose; not read by elm make compilation"
+      },
+      {
+        "pattern": "LICENSE",
+        "reason": "license text; not read by elm make compilation"
+      },
+      {
+        "pattern": "0.19.2/packages/registry.dat",
+        "reason": "package registry index used only for version resolution; the exact versions are pinned by elm.json, so its bytes are not compiled into the artifact"
+      },
+      {
+        "pattern": "0.19.2/packages/lock",
+        "reason": "compiler lock file (transient cache metadata)"
+      }
+    ],
+    "verified": true,
+    "resolverMetadata": {
+      "registryDatSha256": "2dc72c8c15f8b455df3dca786d5d64d021f865868acc53e77b9f6c78a6fbbd59",
+      "registryDatPresent": true
+    }
+  },
+  "environment": {
+    "elm": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "dafny": "4.11.0",
+    "solverKind": "z3",
+    "solverVersion": "4.16.0",
+    "solverPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+    "node": "v26.0.0",
+    "nodeBin": "/opt/homebrew/bin/node",
+    "nodeBinVersion": "v26.0.0",
+    "bun": "1.3.14",
+    "platform": "darwin-arm64",
+    "boundary": "single-host",
+    "dafnyPath": "/nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0/bin/Dafny",
+    "solverResolvedOnInjectedPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+    "solverAbsentDiscriminatorExit": 131
+  },
+  "recordedInputs": {
+    "apps/vscode/elm/task-work-ledger/elm.json": "f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072",
+    "apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json": "985ec70d41003929f5d1065a2b50d6c0be11134f4fc88e206b8e2284aded4554",
+    "apps/vscode/elm/task-work-ledger/kernel-protocol.txt": "529e5cd660248bef55d71c413b002e9b81e1d1b6febb1681c55b86c2dfa6f3f6",
+    "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh": "73c7bc29ac2200a75b18cd6538bd94aef8cd7998f9ea90e890687df317029940",
+    "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs": "372809e6302b7588b35e92c463d1ed2088e628e79c12d74fedc5b85ffdad6900",
+    "scripts/elm_toolchain.sh": "d102ab5862ac5535152f04db77d44cd872dff4f9036fff3868d5c88b323c04ae",
+    "tools/formal-verification/status/external-dependency-commitment.ts": "5ee3c3c7144c2243cd307dc5af129906c763d4ff5d85c481d83db23d879dd594",
+    "tools/formal-verification/status/canonical-artifact-binding.ts": "da5024bedb2bf65cf2cb45e52be1fc466f47989019349daa9404108a1d3680e2",
+    "apps/vscode/elm/task-work-ledger/src/Codec.elm": "b26ea13916bb0ecd8c59ce3e31c8d276a196dc71aa644320d20973de9ac4c0ee",
+    "apps/vscode/elm/task-work-ledger/src/Domain.elm": "7bd687437ed051dafaf01b3e40b99cd4d7c05e3114ea08fd685b73126b705a53",
+    "apps/vscode/elm/task-work-ledger/src/Main.elm": "4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e",
+    "apps/vscode/elm/task-work-ledger/src/Transition.elm": "97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87",
+    "apps/vscode/elm/task-work-ledger/vendor/elm.version": "9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4",
+    "apps/vscode/elm/completion-authority/vendor/elm.version": "9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4",
+    "apps/vscode/elm/completion-authority/vendor/elm.sha256": "cedf136217c6b2bac3f1bd32c5e16461bcec090cd0904fe31ff066dd8915ca6e",
+    "apps/vscode/elm/completion-authority/vendor/elm": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts": "08cb20c6f238062c37a5af90b781170fdf1ec9493bda381408b8e5d324aa85de",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy": "ca213b9d21f80963caab1f8baf4f6577bd4b6c5d700fa307aa028b5adab8a693",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy": "21c8b8dfbf7f39dd8ee6c869dbd84592f53762736791719dda093607171edfd5",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy": "37719cd296c34d87dfbd8fb432d2b681dc64f4f1de5a403330757924832138eb",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv": "57ae2c24b6cca80d30f2f40b77a543dec260d0e0a67c4cb91c1505eb7e6ecb97",
+    "tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts": "47859f535fac4b64138bb642c5180d340865050072b14c7b3bbfc00f80e20076",
+    "tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts": "233f7abdf7d6295a72a8d4d490c524d9ec902d3c4c6a766e65ae73bc273ec648",
+    "tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm": "6227f3dd86d8bff7b5cb93e1cc58e4bc55a8b92816646a72a2dfeae962a978e6",
+    "tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts": "596e6a3bc7baa73c5cd1e005ae69590b4766b86a0aebd33aaceeb0fdfb472b6a",
+    "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts": "eeebb65de8523f47976574c5ed888d4fe01bda9990f54b308a3b6350201ff795",
+    "tools/formal-verification/package.json": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6",
+    "tools/formal-verification/package-lock.json": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts": "8fa769d65010c655e7fffaca3e3e549cd47809a052f6dce1b787e506ea912bfe",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts": "de2047a2a69fcdb611ddf8ca8e5d4aa03e1098dca7242969c1af138cb6fb90f6",
+    "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts": "cfcc1e2b33a07a356f31fd34e7c55951a68886f09a6db050433f0f211172946b",
+    "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts": "3ab1958988ae8b631c4dda6eff1bb70c48cd59fe5dedc17213597990f67643ed",
+    "apps/vscode/src/sdk/task-work-ledger/kernel-path.ts": "349a8d8f48216c041401ea8a4918a54283b808a0bf50a0e9340590fcc9a42a89",
+    "apps/vscode/src/sdk/task-work-ledger/coordinator.ts": "54bf3330b99cd74b116fa3df3631b68641d977778b3cc8e4b29b6fb47d723638",
+    ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/MANIFEST.txt": "bc2fb6ab955ad6761c8a4463545dd75e2856a03f15246f41578ac843599679d4",
+    ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w5/terminal-report.md": "7203c88141fd81dcbeeef366eb24574bf1e491e326f7d31977b892072a6d849f",
+    ".factory/evidence/ACT-CLINEMM-VTK-10-02-ELM-OBLIGATION-ELIGIBILITY-FORMAL-QUALIFICATION/w2/verification.log": "e53ad9ee3324f6d29993f6eaf93cd177a9c5684b82c7d3aa1d4fe213a1a3c96b"
+  },
+  "evidence": {
+    "twoIndependentBuilds": {
+      "build1Exit": 0,
+      "build2Exit": 0,
+      "build1SizeBytes": 256124,
+      "build2SizeBytes": 256124,
+      "build1Sha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+      "build2Sha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+      "build1InputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f",
+      "build2InputDigest": "sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f",
+      "byteEqual": true,
+      "metadataEqual": true
+    },
+    "rawArtifacts": [
+      {
+        "phase": "build-1",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/build-1.metadata.json",
+        "sha256": "ac956816c882054f7ae5c492d5ee8104e49b591d5d11f1e2278f5e92745dd17c",
+        "byteSize": 1750
+      },
+      {
+        "phase": "build-2",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/build-2.metadata.json",
+        "sha256": "9f4afec1d1f96fd715edf893e121643f1ad738a3fba050958701870afb28b451",
+        "byteSize": 1750
+      },
+      {
+        "phase": "loader-correspondence",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/loader-correspondence.json",
+        "sha256": "e35667419d90c976e6d409ddf2e28955f0ddd80de01480b2574720c750091e58",
+        "byteSize": 1925
+      },
+      {
+        "phase": "adapter",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/adapter.log",
+        "sha256": "c45a89b125b7313540e017c7bef4ae0c9f5728b4cb15d1004afdcde5dc945b6a",
+        "byteSize": 11827
+      },
+      {
+        "phase": "theorems:model",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/theorems-model.log",
+        "sha256": "132073da7f7e0b79f2f15e6422cbecccd11750f1d707608ea346fba50a9ac24d",
+        "byteSize": 67
+      },
+      {
+        "phase": "theorems:spec",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/theorems-spec.log",
+        "sha256": "42d737cf7e900d32216935b16102015ef1ee3f9d829eb14ade572ff462615b8c",
+        "byteSize": 68
+      },
+      {
+        "phase": "theorems:census",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/theorems-census.log",
+        "sha256": "8ea6549dd13284a6cb190580624db45180edbee4ad82afcaa168bab07d8bcfef",
+        "byteSize": 67
+      },
+      {
+        "phase": "l1",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/l1-census.log",
+        "sha256": "bbfacf987ff70df7e1267d8da53688f56c786db7440f95c3fc456e1f7f7c6397",
+        "byteSize": 3654
+      },
+      {
+        "phase": "l2",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/l2-witness.log",
+        "sha256": "467287c777280248327b5e033572e4dfea90de87266c85190622f4a3d8a77ebd",
+        "byteSize": 5339
+      },
+      {
+        "phase": "l3",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/l3-consumer.log",
+        "sha256": "4348a24ba0a9f8628f09c2b3ec9c1e96897cea9b2c4e71fe5054019e7ed8a423",
+        "byteSize": 3755
+      },
+      {
+        "phase": "adverse",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/adverse.log",
+        "sha256": "a7b5a53d05de9626ffee6f49da483bf40b0326110258fd31f17a852a74e52204",
+        "byteSize": 3845
+      },
+      {
+        "phase": "source-binding",
+        "path": ".factory/evidence/ACT-CLINEMM-VTK-CQ-06-C1-HOSTED-RUNNER-QUALIFICATION-AND-UNATTENDED-ACTIVATION/w1-genuine-candidate/raw/source-binding.log",
+        "sha256": "876436ffc5708983de33e09a56bffae8e0b25904231ad9f198301908f677487c",
+        "byteSize": 191
+      }
+    ],
+    "adapter": {
+      "exit": 0,
+      "byteIdentical": true,
+      "mode": "CANDIDATE_REBIND",
+      "candidateSourceBinding": {
+        "commit": "69866403878d9fd36e1a00c34820fa346f80c268",
+        "tree": "93da815d6ef4113661412d4a78123ca46be05fbc",
+        "generatedModelSha256": "b3df1b030cb77cb29d4d4ca1963ae53d2dc7038c63b617cf77dbae6e6a82b600",
+        "generatedModelBytes": 7286,
+        "deterministicRegeneration": true,
+        "provenance": "{\n  \"candidateRebind\": true,\n  \"commit\": \"69866403878d9fd36e1a00c34820fa346f80c268\",\n  \"observedWholeFile\": {\n    \"Transition.elm\": \"97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87\",\n    \"Domain.elm\": \"7bd687437ed051dafaf01b3e40b99cd4d7c05e3114ea08fd685b73126b705a53\"\n  },\n  \"frozenPins\": {\n    \"Transition.elm\": \"bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1\",\n    \"Domain.elm\": \"d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c\"\n  },\n  \"driftClass\": \"WHOLE_FILE_DRIFT_OUTSIDE_MEASURED_CLOSURE_STABLE_DECLARATIONS\",\n  \"declarationSpansUnchanged\": true,\n  \"spanDelta\": [\n    {\n      \"file\": \"Transition.elm\",\n      \"name\": \"isOpen\",\n      \"kind\": \"fn\",\n      \"actual\": \"d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c\",\n      \"recorded\": \"d8d053291a9a8babc80a7a412ab105dc2fafb285e8206a55644bb7359e09589c\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Transition.elm\",\n      \"name\": \"eligibilityRefusal\",\n      \"kind\": \"fn\",\n      \"actual\": \"d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b\",\n      \"recorded\": \"d4d769680f6c1727ace70ef7bb049fc5f7615031cc81f17b24b98e3367b3ea3b\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Transition.elm\",\n      \"name\": \"isEligible\",\n      \"kind\": \"fn\",\n      \"actual\": \"7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134\",\n      \"recorded\": \"7d6f53d7aa46272356461c4365fd17a696a2fef83e090952ca999315fc399134\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"findItem\",\n      \"kind\": \"fn\",\n      \"actual\": \"86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984\",\n      \"recorded\": \"86fc1b0458a1af0e80e1fc42b0e32575e17760c21c40e8a20a5d9babae489984\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"hasTerminalDisposition\",\n      \"kind\": \"fn\",\n      \"actual\": \"f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57\",\n      \"recorded\": \"f1df4d459d3ea29156b1bd7fa34ea0043f9434ca49b1784908352ac0df010a57\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"applicabilityApplies\",\n      \"kind\": \"fn\",\n      \"actual\": \"ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1\",\n      \"recorded\": \"ea9e2d877a13c305db721b5bd4722c92be15f7a9672879054943016b9f7674f1\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"unresolvedDependencies\",\n      \"kind\": \"fn\",\n      \"actual\": \"e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae\",\n      \"recorded\": \"e85210d30da5ee20faee8cf58edb49eb90357291d11f8c6c6e970f8a409f5bae\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"dependenciesSatisfied\",\n      \"kind\": \"fn\",\n      \"actual\": \"de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801\",\n      \"recorded\": \"de3d0141cdfd67af911fb1a786cf965c08e049ce7371f3614e132ec2a988f801\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"WorkState\",\n      \"kind\": \"type\",\n      \"actual\": \"80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97\",\n      \"recorded\": \"80102354efe85f06864d5ca7ac27e159c89c1c1e8f24795f97aebeaf31c0ac97\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Domain.elm\",\n      \"name\": \"EvidenceApplicability\",\n      \"kind\": \"type\",\n      \"actual\": \"cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4\",\n      \"recorded\": \"cc626f42a947529ca3d3c4f43a7dd80b2543748f15b66b7e420e59707a899cd4\",\n      \"unchanged\": true\n    },\n    {\n      \"file\": \"Transition.elm\",\n      \"name\": \"EligibilityRefusal\",\n      \"kind\": \"type\",\n      \"actual\": \"0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a\",\n      \"recorded\": \"0a7830d0e8f089c13a19c0417e3c21dea1d85cb8fa5563593761046ded624d5a\",\n      \"unchanged\": true\n    }\n  ],\n  \"closure\": [\n    \"applicabilityApplies\",\n    \"eligibilityRefusal\",\n    \"findItem\",\n    \"hasTerminalDisposition\",\n    \"isEligible\",\n    \"isOpen\",\n    \"unresolvedDependencies\"\n  ],\n  \"siblings\": [\n    \"dependenciesSatisfied\"\n  ],\n  \"referenced\": {\n    \"isOpen\": [],\n    \"eligibilityRefusal\": [\n      \"isOpen\",\n      \"unresolvedDependencies\"\n    ],\n    \"isEligible\": [\n      \"eligibilityRefusal\"\n    ],\n    \"findItem\": [],\n    \"hasTerminalDisposition\": [],\n    \"applicabilityApplies\": [],\n    \"unresolvedDependencies\": [\n      \"applicabilityApplies\",\n      \"findItem\",\n      \"hasTerminalDisposition\"\n    ],\n    \"dependenciesSatisfied\": [\n      \"applicabilityApplies\",\n      \"findItem\",\n      \"hasTerminalDisposition\"\n    ]\n  },\n  \"observedFields\": [\n    \"blockers\",\n    \"dependencies\",\n    \"itemId\",\n    \"items\",\n    \"qualificationApplicability\",\n    \"state\",\n    \"suspended\"\n  ],\n  \"rules\": [\n    \"R-TYPE-NULLARY\",\n    \"R-TYPE-STRING-ARG\",\n    \"R-IF-CHAIN\",\n    \"R-OP-OR-AND-EQ\",\n    \"R-NOT\",\n    \"R-LIST-EMPTY\",\n    \"R-APP\",\n    \"R-FIELD\",\n    \"R-MAYBE-CASE\",\n    \"R-JUST-NOTHING\",\n    \"R-HEAD-OF-FILTER\",\n    \"R-LIST-FILTER\",\n    \"R-LIST-ALL\"\n  ],\n  \"generatedModelSha256\": \"b3df1b030cb77cb29d4d4ca1963ae53d2dc7038c63b617cf77dbae6e6a82b600\",\n  \"generatedModelBytes\": 7286\n}"
+      }
+    },
+    "theorems": {
+      "expected": 10,
+      "verified": 10,
+      "failed": 0,
+      "notExecuted": 0,
+      "verifiedDeclarations": 61,
+      "perTarget": [
+        {
+          "file": "model.dfy",
+          "verified": 3,
+          "errors": 0
+        },
+        {
+          "file": "spec.dfy",
+          "verified": 53,
+          "errors": 0
+        },
+        {
+          "file": "census.dfy",
+          "verified": 5,
+          "errors": 0
+        }
+      ]
+    },
+    "l1": {
+      "expected": 70,
+      "observed": 70,
+      "problems": 0,
+      "mismatches": 0,
+      "pass": true
+    },
+    "l2": {
+      "expected": 70,
+      "observed": 70,
+      "problems": 0,
+      "pass": true
+    },
+    "l3": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pass": true,
+      "exactArtifactSha256": "79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf",
+      "exactArtifactPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js"
+    },
+    "adverse": {
+      "expected": 12,
+      "executed": 12,
+      "semanticKilled": 12,
+      "survived": 0,
+      "invalid": 0,
+      "pass": true
+    },
+    "sourceBinding": {
+      "expected": 5,
+      "executed": 5,
+      "rejected": 5,
+      "notRejected": 0,
+      "invalid": 0,
+      "pass": true
+    }
+  }
+}

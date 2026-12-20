@@ -1,0 +1,79 @@
+{
+  "schema": "cq06-ci-candidate-manifest-v1",
+  "policyVersion": "cq06-unattended-policy-v1",
+  "subjectId": "vtk10.elm-obligation-eligibility",
+  "qualificationScope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+  "executionCommit": "69866403878d9fd36e1a00c34820fa346f80c268",
+  "executionTree": "93da815d6ef4113661412d4a78123ca46be05fbc",
+  "runSource": "github-actions",
+  "runId": "999001",
+  "runAttempt": "1",
+  "acceptanceId": "ACC-CQ04-CI-VTK10-ELM-OBLIGATION-ELIGIBILITY-af7275857c8c",
+  "acceptedByAct": "CI-QUALIFICATION-RUN:github-actions:999001:attempt:1",
+  "receiptPath": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/vtk10.elm-obligation-eligibility.af7275857c8c.qualify-receipt.json",
+  "receiptSha256": "9ba3a8106a11873d8554ebf660b2be283fd65e2d9732a1d0e61a81bc815f9d95",
+  "receiptByteSize": 21416,
+  "candidateIndexSha256": "2fcf7ca4bb48e4fbee687dd6fe06d83ef6c5ac0aa4355dfa163c367d84629675",
+  "evidenceFiles": [
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/build-1.metadata.json",
+      "sha256": "ac956816c882054f7ae5c492d5ee8104e49b591d5d11f1e2278f5e92745dd17c",
+      "byteSize": 1750
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/build-2.metadata.json",
+      "sha256": "9f4afec1d1f96fd715edf893e121643f1ad738a3fba050958701870afb28b451",
+      "byteSize": 1750
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/loader-correspondence.json",
+      "sha256": "3d145a0f012a71538b48884310ab90946aa025bfa7376d884c9e21f449ba1b37",
+      "byteSize": 1925
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/adapter.log",
+      "sha256": "79b8d94b6eb8ec6b7d0f36b3a4810add65bac2f34431f938f5564888dd98749e",
+      "byteSize": 11827
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/theorems-model.log",
+      "sha256": "132073da7f7e0b79f2f15e6422cbecccd11750f1d707608ea346fba50a9ac24d",
+      "byteSize": 67
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/theorems-spec.log",
+      "sha256": "42d737cf7e900d32216935b16102015ef1ee3f9d829eb14ade572ff462615b8c",
+      "byteSize": 68
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/theorems-census.log",
+      "sha256": "8ea6549dd13284a6cb190580624db45180edbee4ad82afcaa168bab07d8bcfef",
+      "byteSize": 67
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/l1-census.log",
+      "sha256": "bbfacf987ff70df7e1267d8da53688f56c786db7440f95c3fc456e1f7f7c6397",
+      "byteSize": 3654
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/l2-witness.log",
+      "sha256": "9f47e13dc7482f1a598ab12f4c703e0eb8545ee34fe3146533081e0a5b558ac8",
+      "byteSize": 5339
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/l3-consumer.log",
+      "sha256": "24cf6e447804873484b8e3e77508e2c582a21129b6069d3fca623d90c768c6fc",
+      "byteSize": 3754
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/adverse.log",
+      "sha256": "406d99e708c55e53d06f7929ef21d870dbe79b50955e9dea0c54119731620c1b",
+      "byteSize": 3845
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-CI-QUALIFICATION-RUNS/run-999001-attempt-1/source-binding.log",
+      "sha256": "876436ffc5708983de33e09a56bffae8e0b25904231ad9f198301908f677487c",
+      "byteSize": 191
+    }
+  ]
+}

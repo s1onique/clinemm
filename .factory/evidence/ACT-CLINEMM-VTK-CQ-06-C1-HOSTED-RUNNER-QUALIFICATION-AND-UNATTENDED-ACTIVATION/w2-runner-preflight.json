@@ -1,0 +1,40 @@
+{
+  "schema": "cq06c1-runner-preflight-observation-v1",
+  "note": "Local single-host observation only. A GitHub-hosted runner (ubuntu-latest in the workflow, or macos-15) was NOT reachable/qualified: remote connectivity to origin is unavailable. This is NOT hosted runner admission.",
+  "hostBoundary": "single-host darwin-arm64 (operator workstation, not ephemeral/hosted)",
+  "preflightCanonicalEnvironment": {
+    "ok": true,
+    "selectedEnvironment": "single-host-effective-toolchain",
+    "reasons": []
+  },
+  "effectiveToolchain": {
+    "elm": "0.19.2 (repository-tracked binary apps/vscode/elm/completion-authority/vendor/elm, sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b)",
+    "elmSystemOnPath": "0.19.1 (/run/current-system/sw/bin/elm) — NOT the canonical compiler; canonical route uses the tracked 0.19.2 binary",
+    "dafny": "4.11.0 (/nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0/bin/Dafny)",
+    "solverKind": "z3",
+    "solverVersion": "4.16.0",
+    "solverPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3 (exposed by the pinned Dafny wrapper)",
+    "solverAbsentDiscriminatorExit": 131,
+    "node": "v26.0.0 (/opt/homebrew/bin/node)",
+    "bun": "1.3.14 (/opt/homebrew/bin/bun)",
+    "platform": "darwin-arm64",
+    "elmHome": "~/.elm/0.19.2/packages satisfies committed external-dependency content commitment (preflight CANONICAL_EXTERNAL_CONTENT ok)"
+  },
+  "campaignDescriptorEnvironment": {
+    "elm": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "dafny": "4.11.0",
+    "solverKind": "z3",
+    "solverVersion": "4.16.0",
+    "solverPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+    "node": "v26.0.0",
+    "nodeBin": "/opt/homebrew/bin/node",
+    "nodeBinVersion": "v26.0.0",
+    "bun": "1.3.14",
+    "platform": "darwin-arm64",
+    "boundary": "single-host",
+    "dafnyPath": "/nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0/bin/Dafny",
+    "solverResolvedOnInjectedPath": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+    "solverAbsentDiscriminatorExit": 131
+  },
+  "hostedRunnerAdmission": "NOT_OBTAINED — no hosted Linux/macOS runner reachable; workflow targets ubuntu-latest which is NOT qualified. Activation left blocked."
+}

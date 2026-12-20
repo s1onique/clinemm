@@ -1,0 +1,118 @@
+L2_RUN_EXIT=0
+L2_CHECK_EXIT=0
+L2_SCRATCH=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-P5LbVq/vtk10-l2-ZuNJFs
+L2_MODE=CANDIDATE_REBIND commit=69866403878d9fd36e1a00c34820fa346f80c268
+L2_SOURCE_PINS:
+  Domain.elm 7bd687437ed051dafaf01b3e40b99cd4d7c05e3114ea08fd685b73126b705a53
+  Transition.elm 97299c1cfa45ad1557ae2fc8afbf0a2955728db88ddfe3504dd5f5a497485e87
+  Codec.elm b26ea13916bb0ecd8c59ce3e31c8d276a196dc71aa644320d20973de9ac4c0ee
+L2_TRANSITION_HEADER_ORIGINAL:
+  | module Transition exposing
+  |     ( apply
+  |     , violationName
+  |     , holdReasonName
+  |     , effectName
+  |     )
+  | 
+L2_TRANSITION_HEADER_AMENDED:
+  | module Transition exposing
+  |     ( apply
+  |     , violationName
+  |     , holdReasonName
+  |     , effectName
+  |     -- ACT-CLINEMM-VTK-10-02 L2 witness adapter (test-only): expose the closure
+  |     -- declarations that are already defined above; NO other change.
+  |     , isOpen
+  |     , eligibilityRefusal
+  |     , isEligible
+  |     , EligibilityRefusal(..)
+  |     )
+  | 
+L2_TRANSITION_BODY_SHA256_UNCHANGED=ce36f353ca9d4c64fad4115388af670bcc4b68dc264fc9bf0e8655fceec0d44c
+L2_TRANSITION_PATCHED_SHA256=49204d9df36886c256b197fda5541f5a279c0c0f63f51a7d0f6567ea671311d3
+L2_WITNESS_SHA256=6227f3dd86d8bff7b5cb93e1cc58e4bc55a8b92816646a72a2dfeae962a978e6
+L2_ELM_BIN=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/completion-authority/vendor/elm
+L2_ELM_VERSION=0.19.2
+L2_ELM_MAKE_EXIT=0
+L2_WITNESS_JS_SHA256=1881dbbe5077be4b74dcd16e18834045b1507c24d2e85188f667694fcd13b90b
+L2_NODE_EXIT=0
+S.Pending|Nothing|true||OBSERVED
+S.InProgress|Nothing|true||OBSERVED
+S.Blocked|Nothing|true||OBSERVED
+S.AwaitingVerification|Nothing|true||OBSERVED
+S.Verified|RefusedClosedState|false||OBSERVED
+S.Attested|RefusedClosedState|false||OBSERVED
+S.Decomposed|RefusedClosedState|false||OBSERVED
+S.Withdrawn|RefusedClosedState|false||OBSERVED
+U.Pending|RefusedSuspended|false||OBSERVED
+U.InProgress|RefusedSuspended|false||OBSERVED
+U.Blocked|RefusedSuspended|false||OBSERVED
+U.AwaitingVerification|RefusedSuspended|false||OBSERVED
+U.Verified|RefusedSuspended|false||OBSERVED
+U.Attested|RefusedSuspended|false||OBSERVED
+U.Decomposed|RefusedSuspended|false||OBSERVED
+U.Withdrawn|RefusedSuspended|false||OBSERVED
+B.blocked.nonempty|RefusedBlocked|false||OBSERVED
+B.pending.nonempty|Nothing|true||OBSERVED
+B.closed.nonempty|RefusedClosedState|false||OBSERVED
+B.blocked.nonempty.dep|RefusedBlocked|false||OBSERVED
+B.blocked.empty.dep|Nothing|true||OBSERVED
+B.blocked.nonempty.missingdep|RefusedBlocked|false|missing|OBSERVED
+D.Pending.Applicable|RefusedDependency|false|b|OBSERVED
+D.Pending.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.InProgress.Applicable|RefusedDependency|false|b|OBSERVED
+D.InProgress.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.Blocked.Applicable|RefusedDependency|false|b|OBSERVED
+D.Blocked.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.AwaitingVerification.Applicable|RefusedDependency|false|b|OBSERVED
+D.AwaitingVerification.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.Verified.Applicable|Nothing|true||OBSERVED
+D.Verified.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.Attested.Applicable|Nothing|true||OBSERVED
+D.Attested.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.Decomposed.Applicable|RefusedDependency|false|b|OBSERVED
+D.Decomposed.NotApplicable|RefusedDependency|false|b|OBSERVED
+D.Withdrawn.Applicable|Nothing|true||OBSERVED
+D.Withdrawn.NotApplicable|RefusedDependency|false|b|OBSERVED
+T.two.resolved|Nothing|true||OBSERVED
+T.two.first_unresolved|RefusedDependency|false|b|OBSERVED
+T.two.second_unresolved|RefusedDependency|false|c|OBSERVED
+T.two.both_unresolved|RefusedDependency|false|b,c|OBSERVED
+T.two.both_unresolved.reversed|RefusedDependency|false|c,b|OBSERVED
+T.two.second_inapplicable|RefusedDependency|false|c|OBSERVED
+T.two.first_inapplicable|RefusedDependency|false|b|OBSERVED
+E.dup.one|Nothing|true||OBSERVED
+E.dup.two|Nothing|true||OBSERVED
+E.dup.three|Nothing|true||OBSERVED
+E.dup.unresolved.two|RefusedDependency|false|b,b|OBSERVED
+E.dup.mixed|RefusedDependency|false|c|OBSERVED
+E.reorder.equivalent.first|Nothing|true||OBSERVED
+E.reorder.equivalent.second|Nothing|true||OBSERVED
+X.susp.blocked.dep|RefusedSuspended|false|missing|OBSERVED
+X.susp.closed.dep|RefusedSuspended|false|missing|OBSERVED
+X.closed.dep|RefusedClosedState|false|missing|OBSERVED
+X.pending.blockers.dep|RefusedDependency|false|missing|OBSERVED
+X.inprogress.dep|RefusedDependency|false|missing|OBSERVED
+X.awaiting.dep|RefusedDependency|false|missing|OBSERVED
+X.attested.dep|RefusedClosedState|false|missing|OBSERVED
+M.single|RefusedDependency|false|missing|OBSERVED
+M.two.one_missing|RefusedDependency|false|missing|OBSERVED
+M.dup.missing|RefusedDependency|false|missing,missing|OBSERVED
+I.dup_id.first_pending|RefusedDependency|false|b|OBSERVED
+I.dup_id.first_verified|Nothing|true||OBSERVED
+I.dup_id.first_inapplicable|RefusedDependency|false|b|OBSERVED
+I.candidate_absent|Nothing|true||OBSERVED
+C.base|Nothing|true||OBSERVED
+C.extra_unrelated|Nothing|true||OBSERVED
+C.candidate_id_irrelevant|Nothing|true||OBSERVED
+C.candidate_applicability_irrelevant|Nothing|true||OBSERVED
+L2_TOTAL=70
+
+
+L1_EXPECTED=70
+L1_OBSERVED=70
+L1_EXPECTED_IDS_DISTINCT=70
+L1_OBSERVED_IDS_DISTINCT=70
+L1_PROBLEMS=0
+L1_CENSUS=PASS
+

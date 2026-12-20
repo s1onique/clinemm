@@ -1,0 +1,50 @@
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m621[0m[2m:[33m35[0m[2m)[0m
+[0m[31m✗[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[[1m1357.27ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C06 source mismatch plus unrelated missing input preserves both typed reasons[0m [0m[2m[[1m746.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C07 malformed receipt and duplicate registration never yield CURRENT[0m [0m[2m[[1m750.46ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C08 changed object type and deletion/rename invalidate identity (no path alias)[0m [0m[2m[[1m1393.44ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C09 new or removed roster subject is discovered and reconciled[0m [0m[2m[[1m1545.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C10 a pinned snapshot is immune to later HEAD moves and dirty working bytes[0m [0m[2m[[1m156.77ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C11 a receipt-supplied command string is never executed; only registered metadata is reported[0m [0m[2m[[1m744.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C12 optional strict mode fails required non-CURRENT selection; read-only inventory remains useful[0m [0m[2m[[1m1539.46ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT1 real gate-kernel receipt family: historical retained, legacy binding incomplete[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT2 real VTK-09 richest-binding target receipt: STALE with changed + unrecorded required[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[1m768 |[0m 
+[0m[1m769 |[0m test([0m[32m"IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence"[0m, () => {
+[0m[1m770 |[0m 	[0m[35mconst[0m s = subject(legacyReport({}), VTK10_LEGACY_SUBJECT)[0m[2m;[0m
+[0m[1m771 |[0m 	expect(s.historicalAssurance.disposition)[0m[3m[1m.toBe[0m([0m[32m"QUALIFIED"[0m)[0m[2m;[0m
+[0m[1m772 |[0m 	expect(s.baseline.valid)[0m[3m[1m.toBe[0m([0m[33mtrue[0m)[0m[2m;[0m
+[0m[1m773 |[0m 	expect(s.sourceFreshness.status)[0m[3m[1m.toBe[0m([0m[32m"INCOMPLETE"[0m)[0m[2m;[0m
+                                        [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCOMPLETE[0m[32m"[0m
+Received: [0m[31m"[0m[31mCHANGED[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/status/freshness-status.test.ts[0m[2m:[0m[33m773[0m[2m:[33m35[0m[2m)[0m
+[0m[31m✗[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[[1m743.73ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT4 live inventory reconciles the 21-subject CQ-01 census[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m IT5 deterministic result over one pinned snapshot[0m [0m[2m[[1m1427.21ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-01 complete matching, independently validated toolchain and environment may be CURRENT[0m [0m[2m[0.66ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-02 missing, invalid or unestablished load-bearing identity is never CURRENT (precise cause)[0m [0m[2m[0.26ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-03 confirmed load-bearing identity change with another unknown observation conserves the change[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-04 relocated historical tool path with agreeing effective identity is no semantic mismatch[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-05 invalid, ambiguous, incomplete or mismatched receipt/evidence is never CURRENT[0m [0m[2m[[1m753.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-06 registration/policy snapshot mismatch declines applicability for the mixed subject[0m [0m[2m[[1m733.12ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-07 committed readiness prerequisites are REGISTERED, never confirmed execution readiness[0m [0m[2m[0.24ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-08 a new valid accepted receipt is selected deterministically without mutating history[0m [0m[2m[0.39ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-09 invalid, ambiguous or incomplete successor evidence yields no new CURRENT[0m [0m[2m[0.45ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m C1-10 unrelated snapshot change reuses the accepted scope; a relevant change is detected[0m [0m[2m[0.15ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C01 exact registration-required scope set (W1.1) — RED before repair[0m [0m[2m[0.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C02 execution-subject provenance (W1.3) — resolved commit/tree + input binding[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CQ03-C03 requested/declared scope correspondence (W1.2) — scoped exclusion does not enlarge claims[0m [0m[2m[0.23ms[0m[2m][0m
+
+[0m[2m3 tests failed:[0m
+[0m[31m✗[0m[0m[1m C03 a bound toolchain input change is surfaced despite unavailable executables[0m [0m[2m[[1m713.84ms[0m[2m][0m
+[0m[31m✗[0m[0m[1m C05 legacy manifest: source matches but uncommitted compiled artifact not commit-bound -> no compiled CURRENT[0m [0m[2m[[1m1357.27ms[0m[2m][0m
+[0m[31m✗[0m[0m[1m IT3 legacy manifest registration: real VTK-10-02 manifest + accepted qualification evidence[0m [0m[2m[[1m743.73ms[0m[2m][0m
+
+[0m[32m 94 pass[0m
+[0m[31m 3 fail[0m
+ 813 expect() calls
+Ran 97 tests across 8 files. [0m[2m[[1m51.91s[0m[2m][0m
