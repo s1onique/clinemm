@@ -1,0 +1,18 @@
+/tmp/haa0401-mutants/m1-omission-arithmetic.dfy(307,4): Error: assertion might not hold
+    |
+307 |     assert omitted == |text| - prefixLen - (|text| - suffixStart);
+    |     ^^^^^^
+
+/tmp/haa0401-mutants/m1-omission-arithmetic.dfy(320,4): Error: assertion might not hold
+    |
+320 |     assert omitted == |text|;
+    |     ^^^^^^
+
+/tmp/haa0401-mutants/m1-omission-arithmetic.dfy(541,34): Error: assertion might not hold
+    |
+541 |   assert ProjectFrom(text, 31, 0) == Truncated(Marker(35), 35);
+    |                                   ^^
+
+
+Dafny program verifier finished with 45 verified, 3 errors
+M1_EXIT=4

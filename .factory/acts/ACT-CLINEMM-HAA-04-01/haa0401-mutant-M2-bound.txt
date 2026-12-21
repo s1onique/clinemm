@@ -1,0 +1,28 @@
+/tmp/haa0401-mutants/m2-bound-relaxed.dfy(324,9): Error: a postcondition could not be proved on this return path
+    |
+324 |   } else {
+    |          ^
+
+/tmp/haa0401-mutants/m2-bound-relaxed.dfy(293,33): Related location: this is the postcondition that could not be proved
+    |
+293 |   ensures SoundProjectFromOutcome(text, cap, ProjectFrom(text, cap, keep))
+    |                                  ^
+
+/tmp/haa0401-mutants/m2-bound-relaxed.dfy(262,48): Related location: this proposition could not be proved
+    |
+262 |   case Truncated(t, omitted) => IsValidTruncated(text, cap, t, omitted)
+    |                                                 ^
+
+/tmp/haa0401-mutants/m2-bound-relaxed.dfy(245,6): Related location: this proposition could not be proved
+    |
+245 |   |t| <= cap &&
+    |       ^^
+
+/tmp/haa0401-mutants/m2-bound-relaxed.dfy(538,34): Error: assertion might not hold
+    |
+538 |   assert ProjectFrom(text, 31, 1) == ProjectFrom(text, 31, 0);
+    |                                   ^^
+
+
+Dafny program verifier finished with 45 verified, 2 errors
+M2_EXIT=4

@@ -1,0 +1,13 @@
+/tmp/haa0401-mutants/m3-leaf-budget.resolved.dfy(30,0): Error: a postcondition could not be proved on this return path
+   |
+30 | {
+   | ^
+
+/tmp/haa0401-mutants/m3-leaf-budget.resolved.dfy(29,4): Related location: this is the postcondition that could not be proved
+   |
+29 |   ) <= 8000
+   |     ^^
+
+
+Dafny program verifier finished with 3 verified, 1 error
+M3_EXIT=4

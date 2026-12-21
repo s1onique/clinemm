@@ -1,0 +1,111 @@
+(node:80757) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts (12 tests | 6 failed) 16ms
+     × bounds one oversized all-text result identically whether single-entry or split 5ms
+     ✓ leaves small single and multi-entry all-text results unchanged 1ms
+     ✓ treats exactly-at-cap string and multi-entry payloads as unchanged 0ms
+     × does not let many small entries multiply the budget 0ms
+     × honors a configured custom cap with UTF-16 non-ASCII and surrogate safety 0ms
+     × handles the marker digit boundary and a tiny-cap explicit refusal truthfully 3ms
+     × preserves pairing, ordering, ids and error status across multiple results in one turn 1ms
+     ✓ does not fabricate a cache URI for a non-cacheable tool and keeps canonical bytes 0ms
+     ✓ bounds a cacheable recovery branch with a distinct recovery-notice budget 1ms
+     ✓ keeps already-shaped marker-like literal text unchanged below cap 0ms
+     ✓ leaves structured, file, mixed-media and metadata-bearing entries unflattened (HAA-04-02 gap) 1ms
+     × produces one bounded tool-result occurrence through the real installed provider-ready hook 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/session/services/message-builder-shape-invariant.haa0401.test.ts > ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection > bounds one oversized all-text result identically whether single-entry or split
+AssertionError: expected 14000 to be less than or equal to 8000
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts:113:45
+    111|   // Discriminator: the same logical 14,000 chars split across two ent…
+    112|   // must not escape the SAME per-result character budget.
+    113|   expect(modelFacingTextLength(splitBlock)).toBeLessThanOrEqual(cap);
+       |                                             ^
+    114|   expect(modelFacingText(splitBlock)).toContain("...[truncated");
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/session/services/message-builder-shape-invariant.haa0401.test.ts > ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection > does not let many small entries multiply the budget
+AssertionError: expected 10000 to be less than or equal to 500
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts:187:40
+    185|   );
+    186|   const text = modelFacingText(block);
+    187|   expect(modelFacingTextLength(block)).toBeLessThanOrEqual(cap);
+       |                                        ^
+    188|   expect(text).toContain("...[truncated");
+    189|   const markerMatch = /\n\n\.\.\.\[truncated (\d+) chars\]\.\.\.\n\n/.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/session/services/message-builder-shape-invariant.haa0401.test.ts > ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection > honors a configured custom cap with UTF-16 non-ASCII and surrogate safety
+AssertionError: expected 123 to be less than or equal to 120
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts:213:23
+    211|   );
+    212|   const text = modelFacingText(block);
+    213|   expect(text.length).toBeLessThanOrEqual(cap);
+       |                       ^
+    214|   expect(text).toContain("...[truncated");
+    215|   for (let index = 0; index < text.length; index++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/session/services/message-builder-shape-invariant.haa0401.test.ts > ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection > handles the marker digit boundary and a tiny-cap explicit refusal truthfully
+AssertionError: expected '\n\n...[truncated 100 chars]...\n\n' to be 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww…' // Object.is equality
+
+- Expected
++ Received
+
+- wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
++
++
++ ...[truncated 100 chars]...
++
++
+
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts:254:29
+    252|    ),
+    253|   );
+    254|   expect(tinyBlock.content).toBe(tinyOriginal);
+       |                             ^
+    255|   expect(tinyBlock.content).not.toContain("...[truncated");
+    256|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/session/services/message-builder-shape-invariant.haa0401.test.ts > ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection > preserves pairing, ordering, ids and error status across multiple results in one turn
+AssertionError: expected 1600 to be less than or equal to 1000
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts:303:40
+    301|   expect(blocks[0]?.is_error).toBe(true);
+    302|   const first = blocks[0] as ToolResultContent;
+    303|   expect(modelFacingTextLength(first)).toBeLessThanOrEqual(cap);
+       |                                        ^
+    304|   expect(modelFacingText(first)).toContain("...[truncated");
+    305|   expect(blocks[1]?.content).toBe("small");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/session/services/message-builder-shape-invariant.haa0401.test.ts > ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection > produces one bounded tool-result occurrence through the real installed provider-ready hook
+AssertionError: expected 14000 to be less than or equal to 8000
+ ❯ src/session/services/message-builder-shape-invariant.haa0401.test.ts:561:52
+    559|    DEFAULT_MAX_TOOL_RESULT_CHARS,
+    560|   );
+    561|   expect(outputTextLength(splitParts[0] as never)).toBeLessThanOrEqual(
+       |                                                    ^
+    562|    DEFAULT_MAX_TOOL_RESULT_CHARS,
+    563|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 6 passed (12)
+   Start at  10:52:45
+   Duration  2.06s (transform 1.47s, setup 0ms, import 1.98s, tests 16ms, environment 0ms)
+
+ABLATION_RED_EXIT=1
