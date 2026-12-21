@@ -1,5 +1,5 @@
 import type { ClineMessage } from "@shared/ExtensionMessage"
-import { pauseReasonPresentation, selectSelectedPauseReason } from "@shared/pause-reason"
+import { pauseReasonPresentation } from "@shared/pause-reason"
 import {
 	isPostTerminalAuthorityDiagnosticEnabled,
 	recordPostTerminalAuthoritySnapshot,
@@ -9,6 +9,7 @@ import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useExtensionState } from "../../../../../context/ExtensionStateContext"
+import { selectSelectedPauseReason } from "../../../pause-reason-selection"
 import { type ButtonActionType, getButtonConfigFromState } from "../../shared/buttonConfig"
 import type { ButtonActionInvocation, ChatState, DraftSnapshot, MessageHandlers } from "../../types/chatTypes"
 

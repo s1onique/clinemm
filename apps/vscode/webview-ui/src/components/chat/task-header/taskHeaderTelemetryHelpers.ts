@@ -65,13 +65,17 @@ import type {
 	TurnPhase,
 	TurnState,
 } from "@shared/ExtensionMessage"
-import { pauseReasonPresentation, selectSelectedPauseReason } from "@shared/pause-reason"
+import { pauseReasonPresentation } from "@shared/pause-reason"
 // ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: the SHARED pure label
 // mapping. The webview and the MCP control seam both read it, so there
 // is exactly ONE phase -> label vocabulary. It is aliased because this
 // module already exports a DIFFERENT function named
 // `taskHeaderStateLabel` (the legacy TurnState convenience selector).
 import { taskHeaderPhaseLabel } from "@shared/task-header-state-label"
+// ACT-CLINEMM-OPD-01-C4-C1 — the SELECTED-PUBLICATION coherence rule lives in an
+// adjacent pure webview presentation module (it was a C4 addition to the
+// formally source-bound `@shared/pause-reason`, which is restored byte-exact).
+import { selectSelectedPauseReason } from "../pause-reason-selection"
 
 const MS_PER_SECOND = 1_000
 const MS_PER_MINUTE = 60 * MS_PER_SECOND
