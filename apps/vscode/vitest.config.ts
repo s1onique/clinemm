@@ -663,6 +663,12 @@ export default defineConfig({
 			// route-identity witness would fail here. Kept in sync with the
 			// `apps/vscode/tsconfig.json` exclude entry.
 			"src/sdk/__tests__/opd01c3c4.terminal-ingress-owner-authority.test.ts",
+			// ACT-CLINEMM-OPD-01-C3-C5: the REAL SdkController witness runs ONLY
+			// under its OWN dedicated route config `vitest.config.opd01c3c5.ts`
+			// (compiled `@cline/core` dist alias — the producer/sink/retention/
+			// resolver must share ONE module instance). Kept in sync with the
+			// ACT-owned route config include list.
+			"src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy
