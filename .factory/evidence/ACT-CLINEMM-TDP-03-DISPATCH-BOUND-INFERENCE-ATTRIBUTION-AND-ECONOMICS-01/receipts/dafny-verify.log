@@ -1,0 +1,38 @@
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(201,4): Error: a postcondition could not be proved on this return path
+    |
+201 |     if rs != [] {
+    |     ^^^^^^^^^^^^^
+
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(198,27): Related location: this is the postcondition that could not be proved
+    |
+198 |     ensures KnownTotal(rs) == SumBucketsN(rs, n)
+    |                            ^^
+
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(279,30): Error: assertion might not hold
+    |
+279 |     assert CountKnown([a, b]) == 2;
+    |                               ^^
+
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(280,33): Error: assertion might not hold
+    |
+280 |     assert CountKnown([a, b, u]) == 2;
+    |                                  ^^
+
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(282,35): Error: assertion might not hold
+    |
+282 |     assert CountUnknown([a, b, u]) == 1;
+    |                                    ^^
+
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(283,39): Error: assertion might not hold
+    |
+283 |     assert CountUnknown([a, b, u, at]) == 2;
+    |                                        ^^
+
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy(284,38): Error: assertion might not hold
+    |
+284 |     assert LogicalRows([a, b, u, at]) == [a, b];
+    |                                       ^^
+
+
+Dafny program verifier finished with 25 verified, 6 errors
+exit=4
