@@ -1,0 +1,47 @@
+(node:58277) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c5.ts:17:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:58316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (7 tests | 1 failed) 683ms
+     ✓ C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail 171ms
+     × C2: a late A terminal event cannot stop or mislabel current B streaming in the same session 63ms
+     ✓ C3: a deferred marker commits no phase; the policy release commits the known reason; an obsolete marker cannot claim the current reason 52ms
+     ✓ C3 obsolete marker: a newer epoch discards the deferred marker — it cannot claim the current reason or alter the phase 68ms
+     ✓ C4: controller.cancelTask() commits operator_interruption and replaces a prior stagnation reason 112ms
+     ✓ C4 negative: a FOREIGN session event cannot manufacture a diagnosis or change the active phase 56ms
+     ✓ C4 unknown interruption: an interrupted done with no retained applied evidence degrades to unavailable 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C2 owner switch at the REAL SdkController > C2: a late A terminal event cannot stop or mislabel current B streaming in the same session
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts:507:32
+    505|   const turnStateAfter = after.turnState as unknown as { phase: string…
+    506|   // B must keep ownership: not stopped by A's late event, and no A re…
+    507|   expect(turnStateAfter.phase).toBe("streaming")
+       |                                ^
+    508|   expect(turnStateAfter.pauseReason).toBeUndefined()
+    509|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  10:48:05
+   Duration  8.11s (transform 4.72s, setup 0ms, import 7.34s, tests 683ms, environment 0ms)
+

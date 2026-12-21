@@ -1,0 +1,22 @@
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/REPORT.md: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/g5-act-fixture.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/g5-extension-typecheck.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/g5-opd-host-suites.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/g5-repository-hygiene.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w1-freshness-receipt.json: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w1-freshness-stderr.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w1-guard-suite.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w1-route-control.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w2w3-observed-identities.jsonl: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w4-ablated-red.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w4-ablated-source.sha256: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w4-ablation.diff: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w4-restored-green.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C4-TERMINAL-INGRESS-AND-OWNER-AUTHORITY-QUALIFICATION-01/evidence/w4-restored-source.sha256: OK
+apps/vscode/src/sdk/__tests__/opd01c3c4.terminal-ingress-owner-authority.test.ts: OK
+apps/vscode/vitest.config.opd01c3c4.ts: OK
+tools/formal-verification/verification/opd01c3c4.route-control.ts: OK
+apps/vscode/tsconfig.json: OK
+apps/vscode/vitest.config.ts: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+c3c4_exit=1

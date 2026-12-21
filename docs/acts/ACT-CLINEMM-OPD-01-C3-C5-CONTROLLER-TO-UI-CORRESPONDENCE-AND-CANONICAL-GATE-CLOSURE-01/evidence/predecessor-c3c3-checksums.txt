@@ -1,0 +1,24 @@
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/REPORT.md: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/correspondence.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-model-audit.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-model-verify.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/dafny-mutants.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/incumbent-mixed-validity.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/opd-host-suites.txt: OK
+docs/acts/ACT-CLINEMM-OPD-01-C3-C3-PRODUCTION-COMPOSITION-AND-CANONICAL-GATE-CLOSURE-01/evidence/w1a-freshness-receipt.json: OK
+tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy: OK
+tools/formal-verification/verification/opd01c3c3.oracle.ts: OK
+tools/formal-verification/verification/opd01c3c3.formal-verify.ts: OK
+tools/formal-verification/verification/opd01c3c3.correspondence.manifest.json: OK
+tools/formal-verification/verification/opd01c3c3.mixed-validity.control.ts: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m1.session_only_lookup.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m2.request_treated_as_applied.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m3.false_detail_linkage.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m4.skip_selection_coherence.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m5.always_unavailable.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m7.consumed_run_rejection.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m8.stale_owner_acceptance.dfy: OK
+tools/formal-verification/verification/mutants/opd01c3c3_m9.owner_expected_unbound.dfy: OK
+c3c3_exit=0
