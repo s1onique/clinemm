@@ -141,6 +141,12 @@ const SESSION_ID = "sess-toca-c4-c03"
 const TASK_ID = "task-toca-c4-c03"
 const FOREIGN_SESSION_ID = "sess-toca-c4-c03-foreign"
 
+// ACT-CLINEMM-VTK-TOCA-C6 — the ACTUAL run identity of the intended episode/run.
+// Independent of the TOCA successor-admission generation and of the episode epoch.
+const RUN_ID = "run-toca-c4-c03"
+const FOREIGN_RUN_ID = "run-toca-c4-c03-foreign"
+const NEW_EPISODE_RUN_ID = "run-toca-c4-c03-episode-2"
+
 const OWNER_TOKEN = 1
 const JOB_A_TOKEN = 10
 const JOB_B_TOKEN = 11
@@ -513,14 +519,53 @@ async function createHarness(): Promise<C03Harness> {
 	}
 }
 
-async function attemptCompletionWithBarrier(h: C03Harness): Promise<void> {
+/**
+ * ACT-CLINEMM-VTK-TOCA-C6 — bind the accepted owner to an independently
+ * established run identity through the legitimate production ingress. The
+ * runtime's accepted-owner admission (OPD-01-C3-C7/C8) admits an identified
+ * terminal ONLY against this owner; the start carries the runtime's own
+ * `runId` (legacy `iteration_start.runId`).
+ */
+async function bindAcceptedOwnerStart(h: C03Harness, runId: string): Promise<void> {
+	await h.sessionEvents.handleSessionEvent({
+		type: "agent_event",
+		payload: {
+			sessionId: SESSION_ID,
+			event: { type: "iteration_start", iteration: 1, runId } as never,
+		},
+	} as unknown as CoreSessionEvent)
+	await flush()
+}
+
+/** Number of C8 admission-boundary stale/unidentified terminal refusals logged. */
+function admissionRefusalCount(): number {
+	const warn = Logger.warn as unknown as { mock?: { calls?: unknown[][] } }
+	const calls = warn.mock?.calls ?? []
+	return calls.filter(
+		(args) =>
+			typeof args[0] === "string" && args[0].includes("stale/unidentified terminal rejected at the admission boundary"),
+	).length
+}
+
+/**
+ * ACT-CLINEMM-VTK-TOCA-C6 — the run's own terminal carrying the SAME run
+ * identity as its accepted start (`run-finished.result.runId` -> legacy
+ * `done.runId`). Called without `runId`, it is the ANONYMOUS negative control.
+ */
+async function attemptCompletionWithBarrier(h: C03Harness, runId?: string): Promise<void> {
 	h.translatorState.setAttemptCompletionSeen()
 	h.translatorState.setTerminalResponseCommittedThisTurn()
 	await h.sessionEvents.handleSessionEvent({
 		type: "agent_event",
 		payload: {
 			sessionId: SESSION_ID,
-			event: { type: "done", reason: "completed", text: "Task completed.", iterations: 1 } as never,
+			event: {
+				type: "done",
+				reason: "completed",
+				text: "Task completed.",
+				iterations: 1,
+				...(runId !== undefined ? { runId } : {}),
+			} as never,
 		},
 	} as unknown as CoreSessionEvent)
 	await flush()
@@ -600,7 +645,29 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + d
 
 		// s2 — PublishIntervention(1,1,0,1): the CURRENT captured identity publishes
 		// ONCE — production counter +1, marker reason stamped, lifecycle phase written.
+		//
+		// ACT-CLINEMM-VTK-TOCA-C6 — negative controls BEFORE the accepted owner
+		// start: an ANONYMOUS terminal in the pending-start interval and, after
+		// the owner is bound, a MISMATCHED run identity are both refused at the
+		// C8 admission boundary and never publish. Neither perturbs generation,
+		// phase or the publication counter.
+		const refusalsBeforeControls = admissionRefusalCount()
 		await attemptCompletionWithBarrier(h)
+		expect(admissionRefusalCount()).toBe(refusalsBeforeControls + 1)
+		expect(h.publishes()).toBe(0)
+		expect(h.generation()).toBe(1)
+		expect(h.tracker.currentPhase).toBe("streaming")
+
+		await bindAcceptedOwnerStart(h, RUN_ID)
+		const refusalsAfterStart = admissionRefusalCount()
+		await attemptCompletionWithBarrier(h, FOREIGN_RUN_ID)
+		expect(admissionRefusalCount()).toBe(refusalsAfterStart + 1)
+		expect(h.publishes()).toBe(0)
+		expect(h.generation()).toBe(1)
+		expect(h.tracker.currentPhase).toBe("streaming")
+
+		// The accepted owner's OWN identified terminal reaches the real seam.
+		await attemptCompletionWithBarrier(h, RUN_ID)
 		await h.sessionEvents.reevaluateDeferredCompletionBarrier()
 		await flush()
 		expect(h.publishes()).toBe(1)
@@ -703,7 +770,19 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + d
 		// s3 — PublishIntervention(1,1,1,1): the NEW episode's canonical key is
 		// distinct (epoch 1), so the publication is ADMITTED: counter +1, reason
 		// stamped, lifecycle phase written by the same production call.
+		//
+		// ACT-CLINEMM-VTK-TOCA-C6 — the new episode binds its OWN accepted owner
+		// run identity (NEW_EPISODE_RUN_ID, distinct from RUN_ID) through the
+		// legitimate ingress; the negative control (anonymous terminal) is
+		// refused and never advances the publication counter.
+		const refusalsBeforeNewEpisode = admissionRefusalCount()
 		await attemptCompletionWithBarrier(h)
+		expect(admissionRefusalCount()).toBe(refusalsBeforeNewEpisode + 1)
+		expect(h.publishes()).toBe(0)
+		expect(h.epoch()).toBe(1)
+
+		await bindAcceptedOwnerStart(h, NEW_EPISODE_RUN_ID)
+		await attemptCompletionWithBarrier(h, NEW_EPISODE_RUN_ID)
 		await h.sessionEvents.reevaluateDeferredCompletionBarrier()
 		await flush()
 		expect(h.publishes()).toBe(1)

@@ -119,6 +119,12 @@ const REAL_COMPLETION_KERNEL_PATH = join(
 
 const SESSION_ID = "sess-toca-c4-c01"
 const TASK_ID = "task-toca-c4-c01"
+// ACT-CLINEMM-VTK-TOCA-C6 — the ACTUAL run identity for the intended episode/run.
+// Independent of the TOCA successor-admission generation and of the episode epoch.
+// Transported exactly as the RuntimeEventAdapter emits it: `turn-started.snapshot.runId`
+// -> legacy `iteration_start.runId`, and `run-finished.result.runId` -> legacy `done.runId`.
+const RUN_ID = "run-toca-c4-c01"
+const FOREIGN_RUN_ID = "run-toca-c4-c01-foreign"
 
 const OWNER_TOKEN = 1
 const STALLED_WRITER_TOKEN = 7
@@ -455,17 +461,57 @@ async function createHarness(): Promise<C01Harness> {
 	}
 }
 
-async function attemptCompletionWithBarrier(h: C01Harness): Promise<void> {
+/**
+ * ACT-CLINEMM-VTK-TOCA-C6 — bind the accepted current owner occurrence through
+ * the ordinary coordinator ingress using the ACTUAL run identity of the run.
+ * The `RuntimeEventAdapter` transports `turn-started.snapshot.runId` onto the
+ * legacy `iteration_start.runId`; the coordinator's accepted-owner admission
+ * contract (OPD-01-C3-C7/C8) admits an identified terminal ONLY against this
+ * independently established owner.
+ */
+async function bindAcceptedOwnerStart(h: C01Harness, runId: string): Promise<void> {
+	await h.sessionEvents.handleSessionEvent({
+		type: "agent_event",
+		payload: {
+			sessionId: SESSION_ID,
+			event: { type: "iteration_start", iteration: 1, runId } as never,
+		},
+	} as unknown as CoreSessionEvent)
+	await flush()
+}
+
+/**
+ * ACT-CLINEMM-VTK-TOCA-C6 — the run's own terminal, carrying the SAME run
+ * identity as its accepted start (`run-finished.result.runId` -> legacy
+ * `done.runId`). Called without `runId`, it is the ANONYMOUS negative control.
+ */
+async function attemptCompletionWithBarrier(h: C01Harness, runId?: string): Promise<void> {
 	h.translatorState.setAttemptCompletionSeen()
 	h.translatorState.setTerminalResponseCommittedThisTurn()
 	await h.sessionEvents.handleSessionEvent({
 		type: "agent_event",
 		payload: {
 			sessionId: SESSION_ID,
-			event: { type: "done", reason: "completed", text: "Task completed.", iterations: 1 } as never,
+			event: {
+				type: "done",
+				reason: "completed",
+				text: "Task completed.",
+				iterations: 1,
+				...(runId !== undefined ? { runId } : {}),
+			} as never,
 		},
 	} as unknown as CoreSessionEvent)
 	await flush()
+}
+
+/** Number of C8 admission-boundary stale/unidentified terminal refusals logged. */
+function admissionRefusalCount(): number {
+	const warn = Logger.warn as unknown as { mock?: { calls?: unknown[][] } }
+	const calls = warn.mock?.calls ?? []
+	return calls.filter(
+		(args) =>
+			typeof args[0] === "string" && args[0].includes("stale/unidentified terminal rejected at the admission boundary"),
+	).length
 }
 
 async function submitDrainPrompt(h: C01Harness): Promise<void> {
@@ -550,7 +596,30 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C01 — stale-generation paired witness", (
 
 		// s2 — positive CURRENT callback: stalled verdict applied at the CURRENT
 		// generation → publishes once (error phase, blocked-stalled writer).
+		//
+		// ACT-CLINEMM-VTK-TOCA-C6 — negative controls BEFORE the accepted owner
+		// start: (a) an ANONYMOUS terminal (no run identity) delivered in the
+		// pending-start interval is refused at the C8 admission boundary and
+		// never publishes; (b) after the owner is bound, a MISMATCHED run
+		// identity is likewise refused. Neither perturbs the conserved
+		// generation/phase/writer.
+		const refusalsBeforeControls = admissionRefusalCount()
 		await attemptCompletionWithBarrier(h)
+		expect(admissionRefusalCount()).toBe(refusalsBeforeControls + 1)
+		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(0)
+		expect(h.generation()).toBe(1)
+		expect(h.tracker.currentPhase).toBe("streaming")
+
+		await bindAcceptedOwnerStart(h, RUN_ID)
+		const refusalsAfterStart = admissionRefusalCount()
+		await attemptCompletionWithBarrier(h, FOREIGN_RUN_ID)
+		expect(admissionRefusalCount()).toBe(refusalsAfterStart + 1)
+		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(0)
+		expect(h.generation()).toBe(1)
+		expect(h.tracker.currentPhase).toBe("streaming")
+
+		// The accepted owner's OWN identified terminal reaches the real seam.
+		await attemptCompletionWithBarrier(h, RUN_ID)
 		await h.sessionEvents.reevaluateDeferredCompletionBarrier()
 		await flush()
 		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(1)
