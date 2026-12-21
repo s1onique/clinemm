@@ -821,7 +821,7 @@ test("OPD-CQ-02 an absent/stale/incomplete receipt never yields CURRENT for the 
 	expect(before.baseline.valid).toBe(false);
 	expect(before.sourceFreshness.completeness).toBe("NONE");
 	// A stale/changed prerequisite view does not turn it CURRENT either.
-	const changed = runOver({ "tools/formal-verification/verification/opd01c5c2.correspondence.manifest.json": { replaceText: "{}\n" } });
+	const changed = runOver({ "tools/formal-verification/verification/opd01c5c3.correspondence.manifest.json": { replaceText: "{}\n" } });
 	expect(subject(changed, OPD_ADDED).applicability.status).not.toBe("CURRENT");
 	expect(subject(changed, OPD_ADDED).applicability.status).toBe("NOT_QUALIFIED");
 });

@@ -12,7 +12,7 @@
  */
 import { describe, expect, it } from "bun:test"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { RECEIPT_SCHEMA, sha256File } from "../../../factory/scripts/sdk-artifact-freshness"
@@ -25,7 +25,20 @@ import {
 } from "../verification/opd01c5.witness.roster"
 import { OPD_C5_REPO_ROOT, sha256Hex, validateOpdSourceManifest } from "../verification/opd01c5.source-admission"
 import { OPD_TARGET } from "./kernels"
-import { GateFailure, executeOpdExternalGate, opdAfvPreflight, opdRunAdmittedCorrespondence, opdScopeSelection, opdSubjectIdentity, validateOpdGateReceipt } from "./vtk-qualify"
+import {
+	GateFailure,
+	assertOpdIdentityUnchanged,
+	executeOpdExternalGate,
+	opdAfvPreflight,
+	opdIdentitySnapshot,
+	opdRunAdmittedCorrespondence,
+	opdScopeSelection,
+	opdSourceAdmissionPreflight,
+	opdSubjectIdentity,
+	opdUnscopedEarlySourceAdmissionPreflight,
+	qualifyOpdTarget,
+	validateOpdGateReceipt,
+} from "./vtk-qualify"
 
 const CORP_IDS = [
 	"B01a", "B01b", "B01c", "B01d", "B01e", "B01f", "B01g", "B01h", "B01i",
@@ -563,6 +576,165 @@ describe("OPD C5-C2 — child A02 manifest/digest must equal the native canonica
 		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, withA02({ checked: null })))).toBe(
 			"OPD_EXTERNAL_GATE_RECEIPT",
 		)
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5-C3 — HAA-04-03-C7 SUBJECT-DRIFT RECOVERY + FAIL-FAST.
+// E1–E6 controls drive the REAL orchestration (qualifyOpdTarget /
+// opdUnscopedEarlySourceAdmissionPreflight) and the REAL validator
+// (validateOpdSourceManifest). SYNTHETIC_REAL through the REAL_PRODUCTION_SEAM;
+// no LIVE claim. The seam is observation/negative-control ONLY and cannot admit.
+// ---------------------------------------------------------------------------
+function readC5c2Manifest(): string {
+	return readFileSync(
+		join(OPD_C5_REPO_ROOT, "tools/formal-verification/verification/opd01c5c2.correspondence.manifest.json"),
+		"utf8",
+	)
+}
+
+describe("OPD C5-C3 — E1 incident manifest mismatch reproduces at the OPD route boundary", () => {
+	it("the incident key/expected/actual reproduces, and the route rejects it at OPD_A02_SOURCE_ADMISSION", () => {
+		// The preserved C5-C2 manifest still identifies the incident key.
+		const c2 = validateOpdSourceManifest(readC5c2Manifest(), OPD_C5_REPO_ROOT)
+		expect(c2.ok).toBe(false)
+		expect(c2.mismatched).toContain("production:agent-runtime")
+		// A focused incident manifest (canonical successor + the pre-HAA-04-C7
+		// expectation for production:agent-runtime) reproduces exactly one mismatch.
+		const incident = JSON.parse(readCanonical())
+		incident.subjects["production:agent-runtime"] = "a489785e69b22515f19d75510ae5aa01e13abdf602bfa1a8ee7b4e8361905942"
+		const incidentText = JSON.stringify(incident, null, 2)
+		const v = validateOpdSourceManifest(incidentText, OPD_C5_REPO_ROOT)
+		expect(v.mismatched).toEqual(["production:agent-runtime"])
+		expect(v.reasons.join("; ")).toContain(
+			"subject 'production:agent-runtime' hash mismatch: expected a489785e69b22515… actual c503bbd95643a384…",
+		)
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c3-e1-"))
+		let boundary = "NO_THROW"
+		let detail = ""
+		try {
+			qualifyOpdTarget(dir, undefined, undefined, { manifestText: incidentText })
+		} catch (error) {
+			boundary = (error as GateFailure).boundary ?? "?"
+			detail = (error as GateFailure).detail ?? String(error)
+		}
+		expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
+		expect(detail).toContain("production:agent-runtime")
+		expect(detail).toContain("a489785e69b22515")
+		expect(detail).toContain("c503bbd95643a384")
+	})
+})
+
+describe("OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer", () => {
+	function staleText(): string {
+		const m = JSON.parse(readCanonical())
+		m.subjects["model:c8"] = "deadbeef".repeat(8)
+		return JSON.stringify(m, null, 2)
+	}
+	const cases: Array<{ label: string; manifestText: string | null }> = [
+		{ label: "stale", manifestText: staleText() },
+		{ label: "malformed", manifestText: "{ not-json" },
+		{ label: "missing", manifestText: null },
+	]
+	for (const c of cases) {
+		it(`scoped OPD route: ${c.label} manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls`, () => {
+			const dir = mkdtempSync(join(tmpdir(), "opd-c5c3-e2-"))
+			let costly = 0
+			let boundary = "NO_THROW"
+			try {
+				qualifyOpdTarget(dir, undefined, undefined, {
+					manifestText: c.manifestText,
+					onCostlyCall: () => {
+						costly += 1
+						throw new GateFailure("TEST_SEAM_ABORT", "costly layer reached")
+					},
+				})
+			} catch (error) {
+				boundary = (error as GateFailure).boundary ?? "?"
+			}
+			expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
+			expect(costly).toBe(0)
+		})
+		it(`unscoped orchestration: ${c.label} manifest => fails fast before costly work`, () => {
+			let boundary = "NO_THROW"
+			try {
+				opdUnscopedEarlySourceAdmissionPreflight(null, { manifestText: c.manifestText })
+			} catch (error) {
+				boundary = (error as GateFailure).boundary ?? "?"
+			}
+			expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
+		})
+	}
+})
+
+describe("OPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS", () => {
+	it("the canonical successor manifest admits all 40 required subjects", () => {
+		const r = opdSourceAdmissionPreflight(OPD_TARGET)
+		expect(r.checked).toBe(40)
+		expect(r.manifestSha256).toBe(sha256Hex(readCanonical()))
+		expect(opdUnscopedEarlySourceAdmissionPreflight(null).run).toBe(true)
+	})
+
+	it("with a valid manifest the orchestration proceeds to the first costly layer (model verify)", () => {
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c3-e3-"))
+		const seen: string[] = []
+		let boundary = "NO_THROW"
+		try {
+			qualifyOpdTarget(dir, undefined, undefined, {
+				manifestText: readCanonical(),
+				onCostlyCall: (layer) => {
+					seen.push(layer)
+					throw new GateFailure("TEST_SEAM_ABORT", layer)
+				},
+			})
+		} catch (error) {
+			boundary = (error as GateFailure).boundary ?? "?"
+		}
+		expect(boundary).toBe("TEST_SEAM_ABORT")
+		expect(seen[0]).toBe("model:c3c3")
+	})
+
+	it("a later source-identity mismatch still prevents terminal PASS (OPD_IDENTITY_DRIFT)", () => {
+		const before = opdIdentitySnapshot(OPD_TARGET)
+		const firstKey = Object.keys(before)[0]!
+		const after = { ...before, [firstKey]: "0".repeat(64) }
+		expect(thrownBoundary(() => assertOpdIdentityUnchanged(before, after, "e3"))).toBe("OPD_IDENTITY_DRIFT")
+	})
+})
+
+describe("OPD C5-C3 — E4 excluded OPD scope never runs OPD admission or claims OPD", () => {
+	it("a scoped kernel selection that excludes OPD does not run admission even with a bad manifest", () => {
+		const sel = opdUnscopedEarlySourceAdmissionPreflight("vtk04.editor-auto-approval", { manifestText: "{ bad" })
+		expect(sel.run).toBe(false)
+		expect(opdScopeSelection("vtk04.editor-auto-approval").run).toBe(false)
+		expect(opdScopeSelection(null).run).toBe(true)
+	})
+})
+
+describe("OPD C5-C3 — E5 canonical successor wiring (native/child select the same manifest)", () => {
+	it("the native registry selects the C5-C3 successor manifest; it admits 40 subjects", () => {
+		expect(OPD_TARGET.manifest).toBe(
+			"tools/formal-verification/verification/opd01c5c3.correspondence.manifest.json",
+		)
+		const v = validateOpdSourceManifest(readCanonical(), OPD_C5_REPO_ROOT)
+		expect(v.ok).toBe(true)
+		expect(v.checked).toBe(40)
+	})
+})
+
+describe("OPD C5-C3 — E6 successor conserves the OPD obligations (changed-digest ledger)", () => {
+	it("only the four intended subject digests changed vs C5-C2; model/oracle/mutant/roster bytes conserved", () => {
+		const c2 = JSON.parse(readC5c2Manifest())
+		const c3 = JSON.parse(readCanonical())
+		expect(Object.keys(c3.subjects).sort()).toEqual(Object.keys(c2.subjects).sort())
+		expect(Object.keys(c3.subjects).length).toBe(40)
+		const changed = Object.keys(c2.subjects)
+			.filter((k) => c2.subjects[k] !== c3.subjects[k])
+			.sort()
+		expect(changed).toEqual(["driver:c5", "gate:kernels", "gate:vtk-qualify", "production:agent-runtime"])
+		for (const k of ["model:c3c3", "model:c8", "oracle:c3c3", "roster:c5", "admission:c5", "identity-sets:c5"]) {
+			expect(c3.subjects[k]).toBe(c2.subjects[k])
+		}
 	})
 })
 

@@ -62,11 +62,11 @@ export { OPD_CORP_EXPECTED_ROW_IDS }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
-// ACT-CLINEMM-OPD-01-C5-C2 — canonical successor manifest (same authority the
+// ACT-CLINEMM-OPD-01-C5-C3 — canonical successor manifest (same authority the
 // native OPD registry selects). `OPD_MANIFEST_PATH` remains honored for the
 // ISOLATED negative-control use; the native gate always passes the canonical
 // manifest explicitly so an inherited override cannot diverge from native A02.
-const DEFAULT_MANIFEST = join(HERE, "opd01c5c2.correspondence.manifest.json")
+const DEFAULT_MANIFEST = join(HERE, "opd01c5c3.correspondence.manifest.json")
 const MANIFEST = process.env.OPD_MANIFEST_PATH && process.env.OPD_MANIFEST_PATH.length > 0
 	? resolve(process.env.OPD_MANIFEST_PATH)
 	: DEFAULT_MANIFEST

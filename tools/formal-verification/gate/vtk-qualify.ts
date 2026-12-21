@@ -11294,8 +11294,86 @@ export function opdRunAdmittedCorrespondence(
 	return { afv, statuses }
 }
 
-export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunner?: OpdAfvRunner): OpdQualificationSummary {
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5-C3 — PURE FAIL-FAST OPD SOURCE-ADMISSION PREFLIGHT.
+//
+// WHY. The HAA-04-03-C7 dispatch-admission ordering change invalidated the
+// whole-file OPD source binding for `production:agent-runtime`. The native OPD
+// stage previously ran the COSTLY layers (both Dafny model verifications and
+// the 13 semantic mutants) BEFORE the A02 source admission, so a stale /
+// malformed / missing selected manifest was only rejected after minutes of
+// wasted work. This preflight runs the SAME canonical OPD manifest selector +
+// the SAME `validateOpdSourceManifest` validator BEFORE any costly layer starts
+// in BOTH routes that select OPD (the OPD-targeted route and the unscoped
+// canonical packaging route).
+//
+// It is a PURE OPTIMISATION, never an admission substitute: the native A02
+// admission block inside `qualifyOpdTarget`, the child driver revalidation, the
+// AFV preflight and the identity/terminal-subject guards all remain the real
+// admission seams. Failed/unavailable validation is fail-closed.
+// ---------------------------------------------------------------------------
+export interface OpdQualifySeam {
+	/** NEGATIVE-CONTROL ONLY (tests): alternate manifest TEXT validated instead
+	 *  of the canonical file; `null` simulates an ABSENT manifest. It cannot make
+	 *  an invalid manifest admissible — the SAME validator decides admission. */
+	readonly manifestText?: string | null
+	/** OBSERVATION ONLY (tests): invoked immediately BEFORE each COSTLY layer
+	 *  (formal verify, mutation, correspondence). It may count calls, and it may
+	 *  throw to abort the layer; it cannot admit anything. */
+	readonly onCostlyCall?: (layer: string) => void
+}
+
+export interface OpdSourceAdmissionPreflightResult {
+	readonly checked: number
+	readonly manifestSha256: string
+}
+
+export function opdSourceAdmissionPreflight(
+	target: OpdTargetSpec,
+	seam?: OpdQualifySeam,
+	repoRoot: string = ROOT,
+): OpdSourceAdmissionPreflightResult {
+	let manifestText: string
+	if (seam !== undefined && seam.manifestText !== undefined) {
+		if (seam.manifestText === null) {
+			throw new GateFailure("OPD_A02_SOURCE_ADMISSION", `manifest is missing: ${target.manifest}`)
+		}
+		manifestText = seam.manifestText
+	} else {
+		const manifestPath = join(repoRoot, target.manifest)
+		if (!existsSync(manifestPath)) {
+			throw new GateFailure("OPD_A02_SOURCE_ADMISSION", `manifest is missing: ${target.manifest}`)
+		}
+		manifestText = read(manifestPath)
+	}
+	const verdict = validateOpdSourceManifest(manifestText, repoRoot)
+	if (!verdict.ok) {
+		throw new GateFailure("OPD_A02_SOURCE_ADMISSION", verdict.reasons.join("; "))
+	}
+	return { checked: verdict.checked, manifestSha256: sha256(manifestText) }
+}
+
+/**
+ * ACT-CLINEMM-OPD-01-C5-C3 — the UNSCOPED-route fail-fast gate. Applies the
+ * canonical OPD scope selector; when this run selects the OPD target it runs the
+ * canonical preflight BEFORE any costly base-proof work. A scoped kernel
+ * selection that excludes OPD neither requires the OPD manifest nor claims OPD.
+ */
+export function opdUnscopedEarlySourceAdmissionPreflight(
+	kernelSelector: string | null,
+	seam?: OpdQualifySeam,
+): RidScopeSelection {
+	const selection = opdScopeSelection(kernelSelector)
+	if (selection.run) opdSourceAdmissionPreflight(OPD_TARGET, seam)
+	return selection
+}
+
+export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunner?: OpdAfvRunner, seam?: OpdQualifySeam): OpdQualificationSummary {
 	const target = OPD_TARGET
+	// ACT-CLINEMM-OPD-01-C5-C3 — FAIL-FAST source-admission PREFLIGHT, BEFORE any
+	// costly layer. Optimisation only; the native A02 admission block below stays
+	// the real seam.
+	opdSourceAdmissionPreflight(target, seam)
 	// ACT-CLINEMM-OPD-01-C5-C1 — freeze the qualifying Git subject at native
 	// admission, before any layer runs; every layer must conserve this subject.
 	const subject = opdSubjectIdentity()
@@ -11306,6 +11384,7 @@ export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunn
 		const modelPath = join(ROOT, m.path)
 		const modelSha = checkRidModelIdentity(modelPath, m.sha256, "OPD_MODEL_IDENTITY")
 		checkRidNoBypass(read(modelPath), target.forbidTokens)
+		seam?.onCostlyCall?.(`model:${m.id}`)
 		checkRidAudit(modelPath)
 		const verified = checkRidVerification(modelPath, m.expectedVerified)
 		fmt(`  PASS  [OPD_FORMAL] model ${m.id} verified=${verified} audit clean sha=${modelSha.slice(0, 16)}…`)
@@ -11320,6 +11399,7 @@ export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunn
 		if (!rel) throw new GateFailure("OPD_MUTATION_ROSTER", `unknown mutant id '${id}'`)
 		const mp = join(ROOT, rel)
 		if (!existsSync(mp)) throw new GateFailure("OPD_MUTATION_ROSTER", `mutant '${id}' missing: ${rel}`)
+		seam?.onCostlyCall?.(`mutant:${id}`)
 		const r = run(["dafny", "verify", mp], ROOT, undefined, 1_800_000)
 		const outcome = classifyVerification(r, read(mp))
 		if (outcome.kind !== "proof_failed") {
@@ -11345,6 +11425,7 @@ export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunn
 	// AFV admission + correspondence (CORP + SEAM) — the pre-import admission
 	// proves the qualifying subject/route/artifacts BEFORE the dist-importing
 	// correspondence child (which statically imports compiled @cline dist) spawns.
+	seam?.onCostlyCall?.("correspondence")
 	const admitted = opdRunAdmittedCorrespondence(target, runDir, subject, afvRunner, runner)
 	const afv = admitted.afv
 	fmt(`  PASS  [OPD_AFV] ${afv.outcome} subject=${afv.subjectHead.slice(0, 12)}… route=${afv.requestedSpecifiers.join(",")}`)
@@ -11473,6 +11554,19 @@ function main(): number {
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
 	fmt(`VTK-03 qualification gate  mode=${ADVERSARIAL ? "adversarial" : "qualify"}`)
 	fmt(`  root : ${ROOT}`)
+
+	// ACT-CLINEMM-OPD-01-C5-C3 — FAIL-FAST OPD SOURCE-ADMISSION PREFLIGHT for the
+	// UNSCOPED canonical packaging route, BEFORE any costly base-proof layer. When
+	// this run selects the OPD target, a stale/malformed/missing selected manifest
+	// is rejected immediately (not after minutes of formal work). A scoped kernel
+	// selection that excludes OPD neither requires the OPD manifest nor claims
+	// OPD. The native A02 admission (inside qualifyOpdTarget) and the child
+	// revalidation remain the real admission authority; this is an optimisation.
+	try {
+		opdUnscopedEarlySourceAdmissionPreflight(ONLY_KERNEL)
+	} catch (error) {
+		return fail("OPD_SOURCE_ADMISSION_PREFLIGHT", error, work)
+	}
 
 	const models: Record<string, ModelHandle> = {}
 	const overlayRefs: Record<string, OverlaySpec> = {}
