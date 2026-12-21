@@ -1,35 +1,40 @@
 /**
- * ACT-CLINEMM-TDP-03-C3 — the PRODUCTION ADAPTER for the frozen dispatch
- * attribution core (`./dispatch-attribution`).
+ * ACT-CLINEMM-TDP-03-C4 — the PRODUCTION ADAPTER for the frozen dispatch
+ * attribution core (`./dispatch-attribution`), extended to admit an
+ * IDENTITY-BOUND USAGE RECEIPT from the runtime's own provider-completion
+ * observation.
  *
- * WHAT THIS IS
+ * WHAT IS REAL
  * ------------
- * The C2 accounting core is a bounded, pure observation store. It is only
- * useful if a REAL production seam feeds it. This module is that seam adapter
- * and NOTHING ELSE:
- *
  *   - the DISPATCH boundary is the SDK runtime's own
  *     `modelBehaviorTraceSink.onProviderRequestSubmitted` observation, emitted
- *     immediately before `config.model.stream(request)` (the real provider
- *     submission boundary);
- *   - the SCOPE and the FROZEN COMMITTED CUT (task identity, activation epoch,
- *     committed ledger revision, committed owner) are resolved SYNCHRONOUSLY
- *     from the bound host/coordinator through a REGISTERED resolver — the
- *     session host owns that authority and registers it here;
- *   - the STORE lifetime is the incumbent session-binding lifecycle: one store
- *     per `(sessionId, taskId, observationEpoch)` scope, released on binding
- *     disposal. A new activation has a new epoch, so an old scope's receipts
- *     can never be admitted into a new binding (they are `foreign_scope`).
+ *     immediately before `config.model.stream(request)`;
+ *   - the USAGE occurrence is the runtime's own
+ *     `modelBehaviorTraceSink.onProviderRequestCompleted` observation, which
+ *     carries the runtime's identity (`preparationRequestId` logical,
+ *     `modelRequestId` physical attempt) TOGETHER WITH the provider-reported
+ *     usage delta (`usageAvailable`, `inputTokens`, `outputTokens`,
+ *     `cacheReadTokens`, `cacheWriteTokens`) in its payload;
+ *   - the SCOPE and FROZEN COMMITTED CUT are resolved synchronously at dispatch
+ *     and NEVER re-resolved for a delayed completion/receipt. A delayed event
+ *     is correlated to its ORIGINAL retained dispatch by identity only.
+ *
+ * SOURCE SEMANTICS (W0 finding, unchanged by this adapter)
+ *   - `inputTokens` is the COMPLETE prompt; `cacheReadTokens` is an INCLUSIVE
+ *     subset of it. The cache category is therefore NEVER added to the total.
+ *     `cacheBasis: "inclusive"`.
+ *   - the completion observation is PER PHYSICAL ATTEMPT: `streamPreparedRequest`
+ *     mints a fresh `modelRequestId` per attempt while `preparationRequestId` is
+ *     stable across retries. Usage is therefore retained on the ATTEMPT basis.
+ *     Attempt usage is NEVER summed into a logical total.
+ *   - `usageAvailable: false` means the provider did not report usage: NO
+ *     receipt is admitted and usage stays UNKNOWN (never a known zero).
  *
  * WHAT THIS IS NOT
  * ----------------
- * No prompt, no model text, no path, no header, no provider payload and no
- * credential is read, retained or emitted here. No scheduling, admission,
- * routing, accounting or persistence authority is created. Every observed
- * value is detached and validated by the core; an absent identity is ABSENT —
- * never a fallback literal. Every entry point is EXCEPTION-ISOLATED: a
- * throwing observer can never change a provider dispatch, a call count, a
- * scheduling order, a persistence outcome or any authority decision.
+ * No prompt/model text/path/header/raw provider payload/credential is read,
+ * retained or emitted. No scheduling, admission, routing, accounting or
+ * persistence authority is created. Every entry point is EXCEPTION-ISOLATED.
  */
 
 import {
@@ -42,41 +47,33 @@ import {
 	type DispatchAttributionStoreOptions,
 	exportDispatchAttributionEvidence,
 	type LogicalInvocationKey,
+	knownMetric,
 	type ReceiptAdmission,
 	type UsageReceipt,
+	UNKNOWN_METRIC,
 	validateLogicalInvocationKey,
 } from "./dispatch-attribution"
 
-/**
- * The host-resolved authority for ONE session, read at the dispatch instant.
- *
- * `bindingReadable: false` means the binding could not be read and the
- * dispatch is UNATTRIBUTED (never a positive ownerless fact).
- * `activeItemId: null` with `bindingReadable: true` means the host positively
- * established there was NO committed owner.
- */
+/** The host-resolved authority for ONE session, read at the dispatch instant. */
 export interface DispatchAttributionBindingResolution {
 	readonly taskId: string
 	readonly observationEpoch: number
-	/** The committed ledger revision observed synchronously at the boundary. */
 	readonly committedLedgerRevision: number | null
 	readonly activeItemId: string | null
 	readonly bindingReadable: boolean
 }
 
-/** The session host's authority: resolve the live binding for a session. */
 export type DispatchAttributionBindingResolver = (sessionId: string) => DispatchAttributionBindingResolution | null
 
-/**
- * The bounded structural observation the SDK runtime emits at the provider
- * submission boundary. Only the runtime's OWN identities are carried.
- */
+/** The bounded structural observation the SDK runtime emits at the seam. */
 export interface ProviderSubmissionObservation {
 	readonly sessionId?: string
 	readonly runId?: string
 	readonly iteration?: number
 	readonly preparationRequestId?: string
 	readonly modelRequestId?: string
+	readonly providerId?: string
+	readonly payload?: Readonly<Record<string, unknown>>
 }
 
 /** The monotonic endpoint state of one logical dispatch, when observed. */
@@ -100,11 +97,7 @@ export function setDispatchAttributionBindingResolver(resolver: DispatchAttribut
 	bindingResolver = resolver
 }
 
-/**
- * Register the incumbent monotonic clock. Production leaves this unset and
- * the platform monotonic source (`performance.now`) is used; tests inject a
- * controlled clock.
- */
+/** Register the incumbent monotonic clock (tests inject; production leaves unset). */
 export function setDispatchAttributionMonotonicClock(clock: (() => number) | undefined): void {
 	monotonicClock = clock
 }
@@ -115,7 +108,6 @@ function readMonotonicMs(): number | null {
 		const value = source()
 		return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : null
 	} catch {
-		// A missing clock is an ABSENT measurement, never zero.
 		return null
 	}
 }
@@ -123,15 +115,31 @@ function readMonotonicMs(): number | null {
 interface SessionDispatchState {
 	readonly scope: DispatchAttributionScope
 	readonly store: DispatchAttributionStore
+	/** logical identity canonical -> first dispatch monotonic instant */
 	readonly dispatchedAt: Map<string, number>
-	readonly endpoints: Map<string, number>
+	/** logical identity canonical -> observed physical attempt identities (bounded) */
 	readonly attempts: Map<string, Set<string>>
+	/** logical identity canonical -> attempt id -> attempt submit monotonic (bounded) */
+	readonly attemptSubmitAt: Map<string, Map<string, number>>
+	/** logical identity canonical -> attempt id -> attempt endpoint monotonic (bounded) */
+	readonly attemptEndpoints: Map<string, Map<string, number>>
 }
 
 const sessionStates = new Map<string, SessionDispatchState>()
 
 function scopeStoreKey(scope: DispatchAttributionScope): string {
 	return `${scope.sessionId}\u0000${scope.taskId}\u0000${scope.observationEpoch}`
+}
+
+function canonicalOf(key: LogicalInvocationKey): string {
+	return JSON.stringify([
+		key.sessionId,
+		key.taskId,
+		key.observationEpoch,
+		key.runId,
+		key.iteration,
+		key.preparationRequestId,
+	])
 }
 
 function stateFor(scope: DispatchAttributionScope, options?: DispatchAttributionStoreOptions): SessionDispatchState {
@@ -142,8 +150,9 @@ function stateFor(scope: DispatchAttributionScope, options?: DispatchAttribution
 		scope,
 		store: new DispatchAttributionStore(scope, options ?? { capacityInvocations: DISPATCH_ATTRIBUTION_DEFAULT_INVOCATIONS }),
 		dispatchedAt: new Map(),
-		endpoints: new Map(),
 		attempts: new Map(),
+		attemptSubmitAt: new Map(),
+		attemptEndpoints: new Map(),
 	}
 	sessionStates.set(key, state)
 	return state
@@ -157,11 +166,6 @@ function statesForSession(sessionId: string): SessionDispatchState[] {
 	return matches
 }
 
-/**
- * The LIVE binding resolution for a session, or `null` when no authority is
- * available. `null` means the scope cannot be established and NO certified
- * dispatch can be fabricated from an unknown scope.
- */
 function resolveBinding(sessionId: string): DispatchAttributionBindingResolution | null {
 	if (typeof sessionId !== "string" || sessionId.length === 0) return null
 	const resolver = bindingResolver
@@ -171,23 +175,10 @@ function resolveBinding(sessionId: string): DispatchAttributionBindingResolution
 	return resolved
 }
 
-/**
- * Build the authoritative logical invocation key from the runtime's OWN
- * identities and the host-resolved scope.
- *
- * EVERY component must be present and valid: a missing run id, iteration or
- * preparation identity is NOT filled with a fallback literal — it yields
- * `null`, so an unidentifiable dispatch is never certified.
- */
-function keyFromObservation(
-	observation: ProviderSubmissionObservation,
-	scope: DispatchAttributionScope,
-): LogicalInvocationKey | null {
+function keyFromObservation(observation: ProviderSubmissionObservation, scope: DispatchAttributionScope): LogicalInvocationKey | null {
 	if (typeof observation.runId !== "string" || observation.runId.length === 0) return null
 	if (typeof observation.iteration !== "number") return null
-	if (typeof observation.preparationRequestId !== "string" || observation.preparationRequestId.length === 0) {
-		return null
-	}
+	if (typeof observation.preparationRequestId !== "string" || observation.preparationRequestId.length === 0) return null
 	return validateLogicalInvocationKey({
 		sessionId: scope.sessionId,
 		taskId: scope.taskId,
@@ -199,20 +190,80 @@ function keyFromObservation(
 }
 
 /**
- * Observe ONE actual provider submission at the production boundary and freeze
- * its dispatch attribution.
- *
- * The committed owner/revision is read SYNCHRONOUSLY here, at the dispatch
- * instant: a later selection, retry, fallback, cancellation, delayed result or
- * disposal can never relabel the frozen record.
- *
- * Returns the frozen record, or `null` when the dispatch could not be
- * certified (no binding authority, an unidentifiable identity, or a duplicate
- * capture). EXCEPTION-ISOLATED.
+ * R03 — bound every adapter side-index to the core's RETAINED population.
+ * Any canonical identity no longer retained by the core store is dropped from
+ * every auxiliary index, so no stale endpoint/timing/attempt correlation can
+ * survive an eviction and memory stays bounded by the core capacity.
  */
-export function observeDispatchFromProviderSubmission(
+function pruneState(state: SessionDispatchState): void {
+	const retained = new Set<string>()
+	for (const view of state.store.project().invocations) {
+		retained.add(canonicalOf(view.record.key))
+	}
+	for (const canonical of [...state.dispatchedAt.keys()]) {
+		if (!retained.has(canonical)) state.dispatchedAt.delete(canonical)
+	}
+	for (const canonical of [...state.attempts.keys()]) {
+		if (!retained.has(canonical)) {
+			state.attempts.delete(canonical)
+			state.attemptSubmitAt.delete(canonical)
+			state.attemptEndpoints.delete(canonical)
+		}
+	}
+}
+
+function recordAttempt(state: SessionDispatchState, canonical: string, attemptId: string, submitAt: number | null): void {
+	const set = state.attempts.get(canonical) ?? new Set<string>()
+	const isNew = !set.has(attemptId)
+	set.add(attemptId)
+	state.attempts.set(canonical, set)
+	if (isNew && submitAt !== null) {
+		const submitMap = state.attemptSubmitAt.get(canonical) ?? new Map<string, number>()
+		if (!submitMap.has(attemptId)) submitMap.set(attemptId, submitAt)
+		state.attemptSubmitAt.set(canonical, submitMap)
+	}
+}
+
+/**
+ * Locate the ORIGINAL retained dispatch for a delayed observation by IDENTITY
+ * ONLY (runId + iteration + preparationRequestId), scanning the session's
+ * retained stores. This never re-resolves the live binding or current epoch:
+ * a delayed completion/receipt that no longer matches a retained dispatch is
+ * unassociated, not rebound.
+ */
+function findRetainedDispatch(
+	sessionId: string,
 	observation: ProviderSubmissionObservation,
-): DispatchAttributionRecord | null {
+): { state: SessionDispatchState; key: LogicalInvocationKey } | null {
+	if (typeof observation.runId !== "string" || observation.runId.length === 0) return null
+	if (typeof observation.iteration !== "number") return null
+	if (typeof observation.preparationRequestId !== "string" || observation.preparationRequestId.length === 0) return null
+	for (const state of statesForSession(sessionId)) {
+		for (const view of state.store.project().invocations) {
+			const key = view.record.key
+			if (
+				key.runId === observation.runId &&
+				key.iteration === observation.iteration &&
+				key.preparationRequestId === observation.preparationRequestId
+			) {
+				return { state, key }
+			}
+		}
+	}
+	return null
+}
+
+/**
+ * Observe ONE actual provider submission and freeze its dispatch attribution.
+ * The committed owner/revision is read SYNCHRONOUSLY at the dispatch instant.
+ *
+ * R01 — a distinct physical attempt against an ALREADY-retained logical dispatch
+ * is NOT a new logical dispatch and NOT a duplicate attempt: its attempt
+ * identity is recorded boundedly even when `captureDispatch` returns null for
+ * the duplicate logical key. When the core REJECTS the logical dispatch (evicted
+ * / degraded identity / foreign scope) no attempt association is added.
+ */
+export function observeDispatchFromProviderSubmission(observation: ProviderSubmissionObservation): DispatchAttributionRecord | null {
 	try {
 		const sessionId = observation?.sessionId
 		if (typeof sessionId !== "string" || sessionId.length === 0) return null
@@ -235,75 +286,112 @@ export function observeDispatchFromProviderSubmission(
 			bindingReadable: binding.bindingReadable,
 			boundAtMonotonicMs,
 		})
-		if (!record) return null
-		const canonical = JSON.stringify([
-			key.sessionId,
-			key.taskId,
-			key.observationEpoch,
-			key.runId,
-			key.iteration,
-			key.preparationRequestId,
-		])
-		if (boundAtMonotonicMs !== null) state.dispatchedAt.set(canonical, boundAtMonotonicMs)
-		if (typeof observation.modelRequestId === "string" && observation.modelRequestId.length > 0) {
-			const set = state.attempts.get(canonical) ?? new Set<string>()
-			set.add(observation.modelRequestId)
-			state.attempts.set(canonical, set)
+		// The logical dispatch is eligible only if it is retained (either just
+		// captured, or already retained for a retry attempt). A rejection adds no
+		// association.
+		const retained = record ?? state.store.recordFor(key)
+		if (!retained) {
+			pruneState(state)
+			return null
 		}
+		const canonical = canonicalOf(retained.key)
+		if (boundAtMonotonicMs !== null && !state.dispatchedAt.has(canonical)) {
+			state.dispatchedAt.set(canonical, boundAtMonotonicMs)
+		}
+		if (typeof observation.modelRequestId === "string" && observation.modelRequestId.length > 0) {
+			recordAttempt(state, canonical, observation.modelRequestId, boundAtMonotonicMs)
+		}
+		pruneState(state)
 		return record
 	} catch {
-		// Observation can never affect execution.
 		return null
 	}
 }
 
 /**
- * Observe the ACTUAL endpoint of a provider round trip (the runtime's
- * completion observation). The logical span stays separate from task wall
- * time; a missing or cancelled endpoint stays MISSING (never zero).
+ * Admit an ATTEMPT-basis, identity-bound usage receipt derived from the
+ * runtime's OWN completion observation. Bound to the ORIGINAL retained dispatch
+ * key (original scope), never to a re-resolved live binding.
+ */
+function admitUsageFromCompletion(
+	state: SessionDispatchState,
+	key: LogicalInvocationKey,
+	observation: ProviderSubmissionObservation,
+	endpointMonotonicMs: number | null,
+): void {
+	const payload = observation.payload
+	if (!payload || payload.usageAvailable !== true) return
+	const attemptId = observation.modelRequestId
+	if (typeof attemptId !== "string" || attemptId.length === 0) return
+	const input = payload.inputTokens
+	const output = payload.outputTokens
+	if (typeof input !== "number" || typeof output !== "number") return
+	const cacheRead = payload.cacheReadTokens
+	const cacheWrite = payload.cacheWriteTokens
+	const canonical = canonicalOf(key)
+	const submitAt = state.attemptSubmitAt.get(canonical)?.get(attemptId) ?? null
+	const serviceDurationKnown = submitAt !== null && endpointMonotonicMs !== null && endpointMonotonicMs >= submitAt
+	const providerId =
+		typeof observation.providerId === "string" && observation.providerId.length > 0 ? observation.providerId : null
+	const receipt: UsageReceipt = {
+		// A source-bound, replay-stable identity for THIS physical attempt's usage.
+		receiptId: `attempt-usage:${attemptId}`,
+		receiptRevision: "attempt-final-1",
+		key,
+		providerAttemptId: attemptId,
+		metrics: {
+			inputTokens: knownMetric(input),
+			outputTokens: knownMetric(output),
+			cacheReadTokens: typeof cacheRead === "number" ? knownMetric(cacheRead) : UNKNOWN_METRIC,
+			cacheWriteTokens: typeof cacheWrite === "number" ? knownMetric(cacheWrite) : UNKNOWN_METRIC,
+			cacheBasis: "inclusive",
+			basis: "attempt",
+			semantics: "provider_reported",
+			providerId,
+		},
+		serviceDurationMs: serviceDurationKnown ? knownMetric((endpointMonotonicMs as number) - (submitAt as number)) : UNKNOWN_METRIC,
+		finality: "final",
+		revisionSemantics: "unsupported",
+	}
+	state.store.admitReceipt(receipt)
+}
+
+/**
+ * Observe the ACTUAL endpoint of a provider round trip and admit the usage.
+ *
+ * R02 — the completion observation is PER PHYSICAL ATTEMPT. The per-attempt
+ * endpoint is recorded separately. A logical terminal endpoint is exposed ONLY
+ * when exactly one physical attempt was observed for the logical invocation; a
+ * first-attempt endpoint never masquerades as the logical completion.
  */
 export function observeProviderRequestEndpoint(observation: ProviderSubmissionObservation): boolean {
 	try {
 		const sessionId = observation?.sessionId
 		if (typeof sessionId !== "string" || sessionId.length === 0) return false
-		const binding = resolveBinding(sessionId)
-		if (!binding || typeof binding.observationEpoch !== "number") return false
-		const scope: DispatchAttributionScope = {
-			sessionId,
-			taskId: binding.taskId,
-			observationEpoch: binding.observationEpoch,
-		}
-		const key = keyFromObservation(observation, scope)
-		if (!key) return false
-		const state = sessionStates.get(scopeStoreKey(scope))
-		if (!state) return false
-		const canonical = JSON.stringify([
-			key.sessionId,
-			key.taskId,
-			key.observationEpoch,
-			key.runId,
-			key.iteration,
-			key.preparationRequestId,
-		])
+		const found = findRetainedDispatch(sessionId, observation)
+		if (!found) return false
+		const { state, key } = found
+		const canonical = canonicalOf(key)
 		if (!state.dispatchedAt.has(canonical)) return false
 		const endpoint = readMonotonicMs()
 		if (endpoint === null) return false
-		if (!state.endpoints.has(canonical)) state.endpoints.set(canonical, endpoint)
+		const attemptId = observation.modelRequestId
+		if (typeof attemptId !== "string" || attemptId.length === 0) return false
+		const inner = state.attemptEndpoints.get(canonical) ?? new Map<string, number>()
+		if (!inner.has(attemptId)) inner.set(attemptId, endpoint)
+		state.attemptEndpoints.set(canonical, inner)
+		if (!state.attempts.get(canonical)?.has(attemptId)) {
+			recordAttempt(state, canonical, attemptId, null)
+		}
+		admitUsageFromCompletion(state, key, observation, endpoint)
+		pruneState(state)
 		return true
 	} catch {
 		return false
 	}
 }
 
-/**
- * Admit ONE source-shaped usage receipt against the ORIGINAL frozen dispatch.
- *
- * The receipt must carry the AUTHORITATIVE logical invocation key and scope:
- * association is by identity only — never by the current owner at completion,
- * never by the nearest timestamp. The core decides duplicate / conflict /
- * ordering / finality / malformed-basis semantics; this adapter adds nothing
- * to them.
- */
+/** Admit ONE source-shaped usage receipt against the ORIGINAL frozen dispatch. */
 export function admitUsageReceiptForDispatch(receipt: UsageReceipt): ReceiptAdmission | null {
 	try {
 		const key = validateLogicalInvocationKey(receipt?.key)
@@ -316,13 +404,11 @@ export function admitUsageReceiptForDispatch(receipt: UsageReceipt): ReceiptAdmi
 	}
 }
 
-/** The retained projection for a session's active scope, or `null`. */
+/** The retained projection for a session's current scope, or `null`. */
 export function dispatchAttributionProjectionForSession(sessionId: string): DispatchAttributionProjection | null {
 	try {
 		const states = statesForSession(sessionId)
 		if (states.length === 0) return null
-		// The NEWEST epoch is the current activation; a retained older epoch
-		// stays addressable by its own scope.
 		const current = states.reduce((a, b) => (b.scope.observationEpoch > a.scope.observationEpoch ? b : a))
 		return current.store.project()
 	} catch {
@@ -339,24 +425,23 @@ export function dispatchAttributionTimingForSession(sessionId: string): readonly
 		const projection = current.store.project()
 		const timings: LogicalDispatchTiming[] = []
 		for (const view of projection.invocations) {
-			const key = view.record.key
-			const canonical = JSON.stringify([
-				key.sessionId,
-				key.taskId,
-				key.observationEpoch,
-				key.runId,
-				key.iteration,
-				key.preparationRequestId,
-			])
+			const canonical = canonicalOf(view.record.key)
 			const dispatchedAtMonotonicMs = current.dispatchedAt.get(canonical) ?? null
-			const endpointAtMonotonicMs = current.endpoints.get(canonical) ?? null
+			const attemptIds = [...(current.attempts.get(canonical) ?? new Set<string>())]
+			// R02 — logical terminal endpoint ONLY when exactly one physical attempt
+			// was observed; otherwise unknown (never a first-attempt endpoint).
+			let endpointAtMonotonicMs: number | null = null
+			if (attemptIds.length === 1) {
+				endpointAtMonotonicMs = current.attemptEndpoints.get(canonical)?.get(attemptIds[0]) ?? null
+			}
+			const endpointState: DispatchEndpointState = endpointAtMonotonicMs === null ? "missing" : "observed"
 			timings.push(
 				Object.freeze({
 					scope: current.scope,
 					dispatchedAtMonotonicMs,
 					endpointAtMonotonicMs,
-					endpointState: endpointAtMonotonicMs === null ? ("missing" as const) : ("observed" as const),
-					attemptCount: current.attempts.get(canonical)?.size ?? 0,
+					endpointState,
+					attemptCount: attemptIds.length,
 				}),
 			)
 		}
@@ -366,11 +451,7 @@ export function dispatchAttributionTimingForSession(sessionId: string): readonly
 	}
 }
 
-/**
- * Serialize the session's retained dispatch attribution evidence under an
- * EXACT complete UTF-8 byte budget (the core owns the allowlist, the
- * deterministic degradation and the outer unavailable form).
- */
+/** Serialize the session's retained evidence under an EXACT UTF-8 byte budget. */
 export function exportDispatchAttributionEvidenceForSession(
 	sessionId: string,
 	maxBytes: number,
@@ -384,10 +465,7 @@ export function exportDispatchAttributionEvidenceForSession(
 	}
 }
 
-/**
- * Release the stores owned by a session at the incumbent binding-disposal
- * boundary. A NEW activation has a NEW epoch and therefore a NEW store.
- */
+/** Release the stores owned by a session at the incumbent disposal boundary. */
 export function releaseDispatchAttributionForSession(sessionId: string): void {
 	try {
 		for (const state of statesForSession(sessionId)) {
@@ -398,16 +476,7 @@ export function releaseDispatchAttributionForSession(sessionId: string): void {
 	}
 }
 
-/**
- * The PRODUCTION observation sink composed into the incumbent
- * `modelBehaviorTraceSink`.
- *
- * It observes the runtime's OWN provider submission and completion
- * boundaries. It is authority-free and failure-isolated: every method
- * swallows its own failure so a throwing observer can never change a
- * provider dispatch, a call count, a scheduling order or any authority
- * decision.
- */
+/** The PRODUCTION observation sink composed into `modelBehaviorTraceSink`. */
 export const TDP03_DISPATCH_ATTRIBUTION_SINK = Object.freeze({
 	onProviderRequestSubmitted(observation: ProviderSubmissionObservation): void {
 		try {
