@@ -82,6 +82,17 @@ import {
 	type OpdTargetSpec,
 } from "./kernels"
 import { validateOpdSourceManifest, OPD_MUTANT_FILE_BY_ID } from "../verification/opd01c5.source-admission"
+// ACT-CLINEMM-OPD-01-C5-C1 — the ONE pure (compiled-dist-free) exact identity-set
+// authority shared with the correspondence driver + the trusted AFV digest/route
+// helpers. Neither import pulls the compiled @cline dist, so the native gate can
+// conserve the authority BEFORE the AFV preflight / dist importer spawn.
+import {
+	OPD_CORP_EXPECTED_ROW_IDS,
+	OPD_EXPECTED_SEAM_WITNESS_IDS,
+	parseIdentityList,
+	validateExactIdentitySet,
+} from "../verification/opd01c5.identity-sets"
+import { RECEIPT_SCHEMA, isInsideRepo, realpathOrNull, sha256File } from "../../../factory/scripts/sdk-artifact-freshness"
 import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SCOPE_IDS, AA01_SCOPE_REGISTRY, AA01_SUITES } from "../verification/aa01c3c4.roster"
 import {
 	AA01_SCOPE_ADAPTERS,
@@ -10887,22 +10898,33 @@ export function validateOpdGateReceipt(gate: OpdExternalGateSpec, target: OpdTar
 		}
 	}
 	opdRequireExact(map, gate.gateId, "GATE", gate.gate)
-	// Subject-bound witness identity: the receipt's SEAM_WITNESS_IDS must carry
-	// the EXACT registered cardinality (the set validator already enforced
-	// exactness inside the driver; this cross-checks the receipt against the
-	// target registration so a substituted receipt cannot pass).
-	const witnessIds = (map.get("SEAM_WITNESS_IDS") ?? "").split(",").filter((s) => s.length > 0)
-	if (witnessIds.length !== target.expectedSeamWitnesses) {
+	// ACT-CLINEMM-OPD-01-C5-C1 — EXACT IDENTITY-SET CONSERVATION (not cardinality).
+	// The production correspondence driver already enforces the exact CORP/SEAM
+	// rosters internally; the native CONSUMER must conserve that same authority, so
+	// a same-count substitution or a duplicate replacing a different expected id
+	// cannot pass. Membership and multiplicity 1 are exact; ordering is set-based
+	// (the driver's own validation is set-based). Count is a DIAGNOSTIC only.
+	if (
+		OPD_EXPECTED_SEAM_WITNESS_IDS.length !== target.expectedSeamWitnesses ||
+		OPD_CORP_EXPECTED_ROW_IDS.length !== target.expectedCorpRows
+	) {
 		throw new GateFailure(
 			"OPD_EXTERNAL_GATE_RECEIPT",
-			`receipt SEAM_WITNESS_IDS carries ${witnessIds.length} ids, expected ${target.expectedSeamWitnesses}`,
+			"OPD target registration disagrees with the authoritative identity sets",
 		)
 	}
-	const corpIds = (map.get("CORP_ROW_IDS") ?? "").split(",").filter((s) => s.length > 0)
-	if (corpIds.length !== target.expectedCorpRows) {
+	const seamSet = validateExactIdentitySet(OPD_EXPECTED_SEAM_WITNESS_IDS, parseIdentityList(map.get("SEAM_WITNESS_IDS")))
+	if (!seamSet.ok) {
 		throw new GateFailure(
 			"OPD_EXTERNAL_GATE_RECEIPT",
-			`receipt CORP_ROW_IDS carries ${corpIds.length} ids, expected ${target.expectedCorpRows}`,
+			`receipt SEAM_WITNESS_IDS does not conserve the exact ${OPD_EXPECTED_SEAM_WITNESS_IDS.length}-witness roster: ${seamSet.reasons.join("; ")}`,
+		)
+	}
+	const corpSet = validateExactIdentitySet(OPD_CORP_EXPECTED_ROW_IDS, parseIdentityList(map.get("CORP_ROW_IDS")))
+	if (!corpSet.ok) {
+		throw new GateFailure(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+			`receipt CORP_ROW_IDS does not conserve the exact ${OPD_CORP_EXPECTED_ROW_IDS.length}-row roster: ${corpSet.reasons.join("; ")}`,
 		)
 	}
 	return sha256(text)
@@ -10964,12 +10986,51 @@ export function executeOpdExternalGate(
 	return { gateId: gate.gateId, gate: gate.gate, outDir, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
 }
 
+export interface OpdAfvProcessOutcome {
+	readonly status: number | null
+	readonly out: string
+}
+
+/** Deterministic injection seam (mirrors OpdGateRunner) for the AFV child process. */
+export type OpdAfvRunner = (target: OpdTargetSpec, runDir: string) => OpdAfvProcessOutcome
+
+/**
+ * ACT-CLINEMM-OPD-01-C5-C1 — freeze the qualifying Git subject at native run
+ * admission from the actual repository context (trusted `git rev-parse`).
+ */
+export function opdSubjectIdentity(): Vtk08SubjectIdentity {
+	const head = run(["git", "rev-parse", "HEAD"], ROOT)
+	const tree = run(["git", "rev-parse", "HEAD^{tree}"], ROOT)
+	if (head.status !== 0 || tree.status !== 0) {
+		throw new GateFailure("OPD_SUBJECT_IDENTITY", "committed subject identity is unavailable (git rev-parse failed)")
+	}
+	return {
+		head: vtk08ValidateSubjectIdentity(head.out.trim(), "HEAD"),
+		tree: vtk08ValidateSubjectIdentity(tree.out.trim(), "HEAD^{tree}"),
+	}
+}
+
+/** The qualifying subject must still be the committed subject at every boundary. */
+export function assertOpdSubjectUnchanged(before: Vtk08SubjectIdentity, label: string): Vtk08SubjectIdentity {
+	const after = opdSubjectIdentity()
+	if (after.head !== before.head || after.tree !== before.tree) {
+		throw new GateFailure(
+			"OPD_SUBJECT_DRIFT",
+			`${label}: subject changed during execution (${before.head}/${before.tree} -> ${after.head}/${after.tree})`,
+		)
+	}
+	return after
+}
+
 export interface OpdAfvResult {
 	readonly outcome: string
 	readonly ok: boolean
 	readonly receiptPath: string
-	readonly subjectHead: string | null
-	readonly subjectTree: string | null
+	readonly subjectHead: string
+	readonly subjectTree: string
+	readonly routeConfig: string
+	readonly configDigest: string
+	readonly requestedSpecifiers: readonly string[]
 	readonly artifacts: Record<string, string>
 }
 
@@ -10980,22 +11041,37 @@ export interface OpdAfvResult {
  * @cline dist) is spawned, so a stale/foreign/missing artifact cannot be
  * consumed by a correspondence child. A non-qualifying outcome is a FAILURE.
  */
-export function opdAfvPreflight(target: OpdTargetSpec, runDir: string): OpdAfvResult {
-	const resp = run(
-		[
-			bunBin(),
-			"factory/scripts/sdk-artifact-freshness.ts",
-			"--config",
-			target.afvRoute,
-			"--base-dir",
-			"apps/vscode",
-			"--specifiers",
-			target.afvSpecifiers.join(","),
-		],
-		ROOT,
-		undefined,
-		1_800_000,
-	)
+export function opdAfvPreflight(
+	target: OpdTargetSpec,
+	runDir: string,
+	expectedSubject: Vtk08SubjectIdentity,
+	afvRunner?: OpdAfvRunner,
+): OpdAfvResult {
+	// ACT-CLINEMM-OPD-01-C5-C1 — `expectedSubject` is the qualifying Git subject
+	// frozen at native admission. The preflight proves the AFV receipt carries THIS
+	// subject, the selected route/config digest, the exact expected specifiers and
+	// the actual resolved compiled-artifact identities.
+	const actual: OpdAfvRunner =
+		afvRunner ??
+		((t) => {
+			const resp = run(
+				[
+					bunBin(),
+					"factory/scripts/sdk-artifact-freshness.ts",
+					"--config",
+					t.afvRoute,
+					"--base-dir",
+					"apps/vscode",
+					"--specifiers",
+					t.afvSpecifiers.join(","),
+				],
+				ROOT,
+				undefined,
+				1_800_000,
+			)
+			return { status: resp.status, out: resp.out ?? "" }
+		})
+	const resp = actual(target, runDir)
 	const out = resp.out ?? ""
 	const jsonStart = out.indexOf("{")
 	const jsonEnd = out.lastIndexOf("}")
@@ -11008,7 +11084,16 @@ export function opdAfvPreflight(target: OpdTargetSpec, runDir: string): OpdAfvRe
 	let parsed: {
 		outcome?: unknown
 		ok?: unknown
-		receipt?: { subjectHead?: unknown; subjectTree?: unknown; packages?: Array<{ name?: unknown; distDigest?: unknown }> }
+		receipt?: {
+			schema?: unknown
+			subjectHead?: unknown
+			subjectTree?: unknown
+			config?: unknown
+			configDigest?: unknown
+			requestedSpecifiers?: unknown
+			artifacts?: unknown
+			packages?: unknown
+		}
 	}
 	try {
 		parsed = JSON.parse(text)
@@ -11024,27 +11109,126 @@ export function opdAfvPreflight(target: OpdTargetSpec, runDir: string): OpdAfvRe
 			`AFV not qualifying (exit ${resp.status}, outcome=${outcome}, ok=${String(ok)}): ${out.slice(-400)}`,
 		)
 	}
+	const receipt = parsed.receipt
+	if (!receipt || typeof receipt !== "object") {
+		throw new GateFailure("OPD_AFV_ADMISSION", "AFV receipt lacks a receipt object")
+	}
+	// --- receipt schema identity (reuse the AFV-owned schema constant).
+	if (receipt.schema !== RECEIPT_SCHEMA) {
+		throw new GateFailure("OPD_AFV_ADMISSION", `AFV receipt schema is ${String(receipt.schema)}, expected ${RECEIPT_SCHEMA}`)
+	}
+	// --- EXACT SUBJECT IDENTITY: observed HEAD/TREE must be well-formed, non-zero
+	//     and literally equal to the qualifying Git subject frozen at admission.
+	// Reuse the incumbent trusted identity validator, but fail at the OPD AFV
+	// admission boundary so a malformed/absent subject is an OPD_AFV_ADMISSION.
+	const requireSubject = (value: unknown, label: string): string => {
+		try {
+			return vtk08ValidateSubjectIdentity(typeof value === "string" ? value : "", label)
+		} catch (error) {
+			const e = error as GateFailure
+			throw new GateFailure(
+				"OPD_AFV_ADMISSION",
+				`${label} is not a usable committed identity: ${e.detail ?? String(error)}`,
+			)
+		}
+	}
+	const observedHead = requireSubject(receipt.subjectHead, "OPD AFV subjectHead")
+	const observedTree = requireSubject(receipt.subjectTree, "OPD AFV subjectTree")
+	if (observedHead !== expectedSubject.head || observedTree !== expectedSubject.tree) {
+		throw new GateFailure(
+			"OPD_AFV_ADMISSION",
+			`AFV receipt subject (${observedHead}/${observedTree}) != qualifying subject (${expectedSubject.head}/${expectedSubject.tree})`,
+		)
+	}
+	// --- selected route/config identity + digest (reuse the AFV digest helper).
+	const routeConfigAbs = resolve(ROOT, target.afvRoute)
+	if (typeof receipt.config !== "string" || resolve(receipt.config) !== routeConfigAbs) {
+		throw new GateFailure(
+			"OPD_AFV_ADMISSION",
+			`AFV receipt route config is ${String(receipt.config)}, expected ${routeConfigAbs}`,
+		)
+	}
+	const liveConfigDigest = sha256File(routeConfigAbs)
+	if (liveConfigDigest === null) {
+		throw new GateFailure("OPD_AFV_ADMISSION", `route config is unreadable: ${routeConfigAbs}`)
+	}
+	if (receipt.configDigest !== liveConfigDigest) {
+		throw new GateFailure(
+			"OPD_AFV_ADMISSION",
+			`AFV receipt configDigest ${String(receipt.configDigest)} != current ${liveConfigDigest}`,
+		)
+	}
+	// --- expected specifiers exactly.
+	const reqRaw = Array.isArray(receipt.requestedSpecifiers) ? receipt.requestedSpecifiers : []
+	const req = reqRaw.filter((s): s is string => typeof s === "string")
+	const specExpected = [...target.afvSpecifiers]
+	const specMissing = specExpected.filter((s) => !req.includes(s))
+	const specExtra = req.filter((s) => !specExpected.includes(s))
+	if (specMissing.length > 0 || specExtra.length > 0 || req.length !== specExpected.length) {
+		throw new GateFailure(
+			"OPD_AFV_ADMISSION",
+			`AFV receipt requestedSpecifiers [${req.join(",")}] != expected [${specExpected.join(",")}]`,
+		)
+	}
+	// --- required RESOLVED artifact identities (current bytes) + package dist identities.
+	const arts = Array.isArray(receipt.artifacts) ? (receipt.artifacts as Array<Record<string, unknown>>) : []
+	const pkgs = Array.isArray(receipt.packages) ? (receipt.packages as Array<Record<string, unknown>>) : []
 	const artifacts: Record<string, string> = {}
-	for (const p of parsed.receipt?.packages ?? []) {
-		if (typeof p.name === "string") artifacts[p.name] = String(p.distDigest ?? "")
+	for (const spec of specExpected) {
+		const art = arts.find((a) => a && a.specifier === spec)
+		if (!art) throw new GateFailure("OPD_AFV_ADMISSION", `AFV receipt lacks the required resolved artifact for ${spec}`)
+		const realPath = typeof art.realPath === "string" ? art.realPath : ""
+		const liveReal = realPath.length > 0 ? realpathOrNull(realPath) : null
+		if (liveReal === null || !isInsideRepo(ROOT, liveReal)) {
+			throw new GateFailure(
+				"OPD_AFV_ADMISSION",
+				`AFV receipt artifact for ${spec} does not resolve inside the checkout: ${realPath}`,
+			)
+		}
+		if (art.kind !== "compiled-dist") {
+			throw new GateFailure("OPD_AFV_ADMISSION", `AFV receipt artifact for ${spec} is kind ${String(art.kind)}, expected compiled-dist`)
+		}
+		const liveDigest = sha256File(liveReal)
+		if (liveDigest === null) {
+			throw new GateFailure("OPD_AFV_ADMISSION", `AFV receipt artifact for ${spec} is unreadable: ${liveReal}`)
+		}
+		if (art.fileSha256 !== liveDigest) {
+			throw new GateFailure(
+				"OPD_AFV_ADMISSION",
+				`AFV receipt artifact digest for ${spec} (${String(art.fileSha256)}) != current ${liveDigest}`,
+			)
+		}
+		const pkg = pkgs.find((p) => p && p.name === spec)
+		if (!pkg || typeof pkg.distDigest !== "string" || !/^[0-9a-f]{64}$/.test(pkg.distDigest)) {
+			throw new GateFailure("OPD_AFV_ADMISSION", `AFV receipt lacks a package distDigest for ${spec}`)
+		}
+		artifacts[spec] = liveDigest
 	}
 	return {
 		outcome,
 		ok,
 		receiptPath,
-		subjectHead: typeof parsed.receipt?.subjectHead === "string" ? parsed.receipt.subjectHead : null,
-		subjectTree: typeof parsed.receipt?.subjectTree === "string" ? parsed.receipt.subjectTree : null,
+		subjectHead: observedHead,
+		subjectTree: observedTree,
+		routeConfig: routeConfigAbs,
+		configDigest: liveConfigDigest,
+		requestedSpecifiers: specExpected,
 		artifacts,
 	}
 }
 
 export interface OpdQualificationSummary {
+	readonly subjectHead: string
+	readonly subjectTree: string
 	readonly identityLines: string[]
 	readonly models: ReadonlyArray<{ readonly id: string; readonly sha256: string; readonly verified: number }>
 	readonly mutantsRejected: number
 	readonly a02Checked: number
 	readonly a02ManifestSha256: string
 	readonly afvOutcome: string
+	readonly afvSubjectHead: string
+	readonly afvSubjectTree: string
+	readonly afvConfigDigest: string
 	readonly afvArtifacts: Record<string, string>
 	readonly gateLines: string[]
 	readonly runDir: string
@@ -11056,8 +11240,46 @@ export interface OpdQualificationSummary {
  * BEFORE spawning the correspondence driver, then validates its receipt and
  * asserts the bound identity is unchanged. Any failure is a GateFailure.
  */
-export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner): OpdQualificationSummary {
+export interface OpdAdmittedGateStatus {
+	readonly gateId: string
+	readonly status: number | null
+	readonly receiptSha256: string
+	readonly outDir: string
+}
+
+/**
+ * ACT-CLINEMM-OPD-01-C5-C1 — the PRE-IMPORT ADMISSION seam. It performs the AFV
+ * artifact admission (which proves the current qualifying Git subject, the
+ * selected route/config digest and the resolved compiled-artifact identities),
+ * re-proves the subject is still current, and ONLY THEN spawns the dist-importing
+ * correspondence child. A wrong/missing/stale/foreign AFV receipt is rejected
+ * BEFORE any correspondence child can launch. Exported so the "no launch on
+ * invalid AFV" propagation is testable without running the formal (Dafny) layers.
+ */
+export function opdRunAdmittedCorrespondence(
+	target: OpdTargetSpec,
+	runDir: string,
+	expectedSubject: Vtk08SubjectIdentity,
+	afvRunner?: OpdAfvRunner,
+	runner?: OpdGateRunner,
+): { readonly afv: OpdAfvResult; readonly statuses: readonly OpdAdmittedGateStatus[] } {
+	const afv = opdAfvPreflight(target, runDir, expectedSubject, afvRunner)
+	assertOpdSubjectUnchanged(expectedSubject, "canonical OPD gates pre-import")
+	const statuses: OpdAdmittedGateStatus[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeOpdExternalGate(target, gate, gateOut, runner)
+		statuses.push({ gateId: gate.gateId, status: executed.status, receiptSha256: executed.receiptSha256, outDir: executed.outDir })
+	}
+	return { afv, statuses }
+}
+
+export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunner?: OpdAfvRunner): OpdQualificationSummary {
 	const target = OPD_TARGET
+	// ACT-CLINEMM-OPD-01-C5-C1 — freeze the qualifying Git subject at native
+	// admission, before any layer runs; every layer must conserve this subject.
+	const subject = opdSubjectIdentity()
 	const beforeIdentity = opdIdentitySnapshot(target)
 
 	const models: Array<{ id: string; sha256: string; verified: number }> = []
@@ -11101,36 +11323,39 @@ export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner): OpdQua
 	}
 	fmt(`  PASS  [OPD_A02] ${verdict.checked} source subjects admitted (manifest ${sha256(manifestText).slice(0, 16)}…)`)
 
-	// AFV — artifact freshness on the committed subject, BEFORE the correspondence
-	// child (which statically imports compiled @cline dist) is spawned.
-	const afv = opdAfvPreflight(target, runDir)
-	fmt(`  PASS  [OPD_AFV] ${afv.outcome} subject=${String(afv.subjectHead ?? "?").slice(0, 12)}…`)
-
-	// Correspondence driver (CORP + SEAM) — spawned AFTER AFV admission.
+	// AFV admission + correspondence (CORP + SEAM) — the pre-import admission
+	// proves the qualifying subject/route/artifacts BEFORE the dist-importing
+	// correspondence child (which statically imports compiled @cline dist) spawns.
+	const admitted = opdRunAdmittedCorrespondence(target, runDir, subject, afvRunner, runner)
+	const afv = admitted.afv
+	fmt(`  PASS  [OPD_AFV] ${afv.outcome} subject=${afv.subjectHead.slice(0, 12)}… route=${afv.requestedSpecifiers.join(",")}`)
 	const gateLines: string[] = []
-	for (const gate of target.externalGates) {
-		const gateOut = join(runDir, gate.gateId)
-		mkdirSync(gateOut, { recursive: true })
-		const executed = executeOpdExternalGate(target, gate, gateOut, runner)
-		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+	for (const st of admitted.statuses) {
+		const tag = st.gateId.replace(/-/g, "_").toUpperCase()
 		gateLines.push(
 			`OPD_EXTERNAL_GATE_${tag}=EXECUTED`,
-			`OPD_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
-			`OPD_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
-			`OPD_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+			`OPD_EXTERNAL_GATE_${tag}_EXIT=${st.status}`,
+			`OPD_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${st.receiptSha256}`,
+			`OPD_EXTERNAL_GATE_${tag}_OUT=${st.outDir}`,
 		)
-		fmt(`  PASS  [OPD_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+		fmt(`  PASS  [OPD_EXTERNAL_GATE] ${st.gateId} executed fresh exit=0 receipt=${st.receiptSha256.slice(0, 16)}`)
 	}
 
 	assertOpdIdentityUnchanged(beforeIdentity, opdIdentitySnapshot(target), "canonical OPD gates")
+	assertOpdSubjectUnchanged(subject, "canonical OPD terminal")
 	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `OPD_BIND ${p}=${s}`)
 	return {
+		subjectHead: subject.head,
+		subjectTree: subject.tree,
 		identityLines,
 		models,
 		mutantsRejected,
 		a02Checked: verdict.checked,
 		a02ManifestSha256: sha256(manifestText),
 		afvOutcome: afv.outcome,
+		afvSubjectHead: afv.subjectHead,
+		afvSubjectTree: afv.subjectTree,
+		afvConfigDigest: afv.configDigest,
 		afvArtifacts: afv.artifacts,
 		gateLines,
 		runDir,
@@ -11179,6 +11404,14 @@ function opdMain(): number {
 			`OPD_A02_CHECKED=${q.a02Checked}`,
 			`OPD_A02_MANIFEST_SHA256=${q.a02ManifestSha256}`,
 			`OPD_AFV_OUTCOME=${q.afvOutcome}`,
+			`OPD_SUBJECT_HEAD=${q.subjectHead}`,
+			`OPD_SUBJECT_TREE=${q.subjectTree}`,
+			`OPD_AFV_SUBJECT_HEAD=${q.afvSubjectHead}`,
+			`OPD_AFV_SUBJECT_TREE=${q.afvSubjectTree}`,
+			`OPD_AFV_CONFIG_DIGEST=${q.afvConfigDigest}`,
+			...Object.entries(q.afvArtifacts).map(
+				([s, d]) => `OPD_AFV_ARTIFACT_${s.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}=${d}`,
+			),
 			`OPD_EXTERNAL_GATE_ROSTER=${target.externalGates.map((g) => g.gateId).join(",")}`,
 			...q.identityLines,
 			...q.gateLines,

@@ -53,10 +53,16 @@ import {
 	type WitnessSetVerdict,
 } from "./opd01c5.witness.roster.ts"
 import { validateOpdSourceManifest, sha256Hex, type OpdManifestVerdict } from "./opd01c5.source-admission.ts"
+// ACT-CLINEMM-OPD-01-C5-C1 — the authoritative CORP identity set lives in the pure
+// (compiled-dist-free) shared module so the native gate CONSUMER can conserve the
+// exact set without importing THIS driver (which statically imports @cline dist).
+// Re-exported here so existing importers keep the same symbol.
+import { OPD_CORP_EXPECTED_ROW_IDS } from "./opd01c5.identity-sets.ts"
+export { OPD_CORP_EXPECTED_ROW_IDS }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
-const DEFAULT_MANIFEST = join(HERE, "opd01c5.correspondence.manifest.json")
+const DEFAULT_MANIFEST = join(HERE, "opd01c5c1.correspondence.manifest.json")
 const MANIFEST = process.env.OPD_MANIFEST_PATH && process.env.OPD_MANIFEST_PATH.length > 0
 	? resolve(process.env.OPD_MANIFEST_PATH)
 	: DEFAULT_MANIFEST
@@ -241,13 +247,6 @@ const fixtures: readonly Fixture[] = [
 	{ id: "B01p", writer: "runtime_interruption", expectedRun: "runA", snapshots: [{ session: S, run: "runA", terminal: { status: "aborted", outcome: "applied", reason: "other", evalSeq: 11 }, requests: [] }] },
 	{ id: "B01q", writer: "runtime_interruption", expectedRun: "runA", snapshots: [{ session: S, run: "runA", terminal: appliedTerminal(11), requests: [vreq("otherRun", 11)] }] },
 	{ id: "B01r", writer: "runtime_interruption", expectedRun: "runA", snapshots: [{ session: S, run: "runA", terminal: appliedTerminal(11), requests: [vreq("runA", 11)] }] },
-]
-
-/** The EXACT expected CORP row-id population (27 inherited independent-oracle rows). */
-export const OPD_CORP_EXPECTED_ROW_IDS: readonly string[] = [
-	"B01a", "B01b", "B01c", "B01d", "B01e", "B01f", "B01g", "B01h", "B01i",
-	"B01j", "B01k", "B01l", "B01m", "B01n", "B01o", "B01p", "B01q", "B01r",
-	"MV1", "MV2", "MV3", "MV4", "W2b", "QF4a", "D02a", "D02b", "QF7",
 ]
 
 /** The 27 inherited independent-oracle behavior rows (B01a–r, MV1–4, W2b, QF4a, D02a/b, QF7). */

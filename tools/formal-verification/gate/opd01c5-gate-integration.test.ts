@@ -14,7 +14,9 @@ import { describe, expect, it } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
+import { RECEIPT_SCHEMA, sha256File } from "../../../factory/scripts/sdk-artifact-freshness"
+import { OPD_CORP_EXPECTED_ROW_IDS, OPD_EXPECTED_SEAM_WITNESS_IDS } from "../verification/opd01c5.identity-sets"
 import {
 	OPD_EXPECTED_WITNESSES,
 	parseVitestWitnessReport,
@@ -23,7 +25,7 @@ import {
 } from "../verification/opd01c5.witness.roster"
 import { OPD_C5_REPO_ROOT, sha256Hex, validateOpdSourceManifest } from "../verification/opd01c5.source-admission"
 import { OPD_TARGET } from "./kernels"
-import { GateFailure, executeOpdExternalGate, opdScopeSelection, validateOpdGateReceipt } from "./vtk-qualify"
+import { GateFailure, executeOpdExternalGate, opdAfvPreflight, opdRunAdmittedCorrespondence, opdScopeSelection, opdSubjectIdentity, validateOpdGateReceipt } from "./vtk-qualify"
 
 const CORP_IDS = [
 	"B01a", "B01b", "B01c", "B01d", "B01e", "B01f", "B01g", "B01h", "B01i",
@@ -202,3 +204,284 @@ describe("OPD C5 — real driver A02 rejection through a subprocess exit", () =>
 		expect(r.stdout).not.toContain("OPD_C5_CORRESPONDENCE=PASS")
 	}, 180000)
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5-C1 — NATIVE GATE RECEIPT AUTHORITY CONSERVATION.
+// R-AFV and R-ROSTER discriminators at the REAL native consumer seams
+// (opdAfvPreflight / validateOpdGateReceipt / executeOpdExternalGate).
+// Synthetic receipt inputs on disposable local fixtures = SYNTHETIC_REAL through
+// a REAL_PRODUCTION_SEAM; no production false-PASS claim is made here.
+// ---------------------------------------------------------------------------
+
+function thrownBoundary(fn: () => unknown): string {
+	try {
+		fn()
+		return "NO_THROW"
+	} catch (error) {
+		return (error as GateFailure).boundary ?? "?"
+	}
+}
+
+const OPD_AFV_SPEC_REAL: Record<string, string> = {
+	"@cline/shared": "sdk/packages/shared/dist/index.js",
+	"@cline/llms": "sdk/packages/llms/dist/index.js",
+	"@cline/agents": "sdk/packages/agents/dist/index.js",
+	"@cline/core": "sdk/packages/core/dist/index.js",
+}
+
+interface AfvOverrides {
+	subjectHead?: string | null
+	subjectTree?: string | null
+	config?: string
+	configDigest?: string | null
+	requestedSpecifiers?: string[]
+	artifacts?: unknown[]
+	packages?: unknown[]
+	outcome?: string
+	ok?: boolean
+}
+
+function madeArtifacts(specs: readonly string[], digestOverride?: string): unknown[] {
+	return specs.map((s) => {
+		const real = resolve(OPD_C5_REPO_ROOT, OPD_AFV_SPEC_REAL[s]!)
+		return {
+			specifier: s,
+			packageName: s,
+			packageDir: "",
+			resolvedPath: real,
+			realPath: real,
+			kind: "compiled-dist",
+			fileSha256: digestOverride ?? sha256File(real),
+		}
+	})
+}
+
+function afvPayload(current: { head: string; tree: string }, o: AfvOverrides = {}): string {
+	const configPath = o.config ?? resolve(OPD_C5_REPO_ROOT, OPD_TARGET.afvRoute)
+	const configDigest = "configDigest" in o ? o.configDigest : sha256File(configPath)
+	const specs = o.requestedSpecifiers ?? [...OPD_TARGET.afvSpecifiers]
+	const artifacts = o.artifacts ?? madeArtifacts(OPD_TARGET.afvSpecifiers)
+	const packages = o.packages ?? OPD_TARGET.afvSpecifiers.map((s) => ({ name: s, distDigest: "a".repeat(64) }))
+	const outcome = o.outcome ?? "FRESH_AFTER_REBUILD"
+	return JSON.stringify({
+		outcome,
+		ok: o.ok === undefined ? true : o.ok,
+		correctiveAction: null,
+		receipt: {
+			schema: RECEIPT_SCHEMA,
+			outcome,
+			routeProfile: null,
+			subjectHead: o.subjectHead === undefined ? current.head : o.subjectHead,
+			subjectTree: o.subjectTree === undefined ? current.tree : o.subjectTree,
+			config: configPath,
+			configDigest,
+			baseDir: resolve(OPD_C5_REPO_ROOT, "apps/vscode"),
+			requestedSpecifiers: specs,
+			artifacts,
+			packages,
+		},
+	})
+}
+
+
+describe("OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission", () => {
+	const subject = opdSubjectIdentity()
+	function attempt(payload: string, status = 0) {
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c1-afv-"))
+		return () => opdAfvPreflight(OPD_TARGET, dir, subject, () => ({ status, out: payload }))
+	}
+
+	it("positive: a valid current-subject, current-route, current-artifact receipt is admissible", () => {
+		const r = attempt(afvPayload(subject))()
+		expect(r.outcome).toBe("FRESH_AFTER_REBUILD")
+		expect(r.subjectHead).toBe(subject.head)
+		expect(r.subjectTree).toBe(subject.tree)
+	})
+
+	it("R-AFV RED: a structurally valid but WRONG-subject receipt is rejected at the native admission boundary", () => {
+		const payload = afvPayload(subject, { subjectHead: "f".repeat(40), subjectTree: "e".repeat(40) })
+		expect(thrownBoundary(attempt(payload))).toBe("OPD_AFV_ADMISSION")
+	})
+
+	it("R-AFV: missing/null/malformed subject identities are rejected", () => {
+		expect(thrownBoundary(attempt(afvPayload(subject, { subjectHead: null, subjectTree: null })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { subjectTree: "0".repeat(40) })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { subjectHead: "not-a-sha" })))).toBe("OPD_AFV_ADMISSION")
+	})
+
+	it("R-AFV: non-qualifying outcome / nonzero exit are rejected", () => {
+		expect(thrownBoundary(attempt(afvPayload(subject, { outcome: "STALE_OR_UNBOUND", ok: false }), 1))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject), 1))).toBe("OPD_AFV_ADMISSION")
+	})
+
+	it("R-AFV: wrong route config, wrong specifiers or incomplete artifact identities are rejected", () => {
+		expect(thrownBoundary(attempt(afvPayload(subject, { config: resolve(OPD_C5_REPO_ROOT, "apps/vscode/vitest.config.ts") })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { configDigest: "0".repeat(64) })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { requestedSpecifiers: ["@cline/shared"] })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { artifacts: madeArtifacts([OPD_TARGET.afvSpecifiers[0]!]) })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { artifacts: madeArtifacts(OPD_TARGET.afvSpecifiers, "0".repeat(64)) })))).toBe("OPD_AFV_ADMISSION")
+		expect(thrownBoundary(attempt(afvPayload(subject, { packages: [] })))).toBe("OPD_AFV_ADMISSION")
+	})
+})
+
+
+describe("OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer", () => {
+	const gate = OPD_TARGET.externalGates[0]!
+
+	function receipt(o: { corp?: string | null; seam?: string | null } = {}): string {
+		const corp = o.corp === undefined ? OPD_CORP_EXPECTED_ROW_IDS.join(",") : o.corp
+		const seam = o.seam === undefined ? OPD_EXPECTED_SEAM_WITNESS_IDS.join(",") : o.seam
+		const lines = [
+			"OPD_C5_CORRESPONDENCE=PASS",
+			"A02_MISMATCHES=0",
+			"A02_MALFORMED=0",
+			"A02_MISSING=0",
+			"A02_EXTRA=0",
+			"A02_DUPLICATE=0",
+			"CORP_RESULT=PASS",
+			`CORP_ROWS_EXPECTED=${OPD_TARGET.expectedCorpRows}`,
+			`CORP_ROWS_PASSED=${OPD_TARGET.expectedCorpRows}`,
+			"SEAM_RESULT=PASS",
+			`SEAM_WITNESSES_EXPECTED=${OPD_TARGET.expectedSeamWitnesses}`,
+			`SEAM_WITNESSES_MATCHED=${OPD_TARGET.expectedSeamWitnesses}`,
+			"SEAM_VITEST_EXIT=0",
+			...(seam === null ? [] : [`SEAM_WITNESS_IDS=${seam}`]),
+			...(corp === null ? [] : [`CORP_ROW_IDS=${corp}`]),
+			`GATE=${gate.gate}`,
+		]
+		return lines.join("\n") + "\n"
+	}
+
+	it("positive: the exact CORP 27 + SEAM 33 sets are accepted (order-insensitive set contract)", () => {
+		expect(validateOpdGateReceipt(gate, OPD_TARGET, receipt())).toMatch(/^[0-9a-f]{64}$/)
+		expect(
+			validateOpdGateReceipt(
+				gate,
+				OPD_TARGET,
+				receipt({
+					corp: [...OPD_CORP_EXPECTED_ROW_IDS].reverse().join(","),
+					seam: [...OPD_EXPECTED_SEAM_WITNESS_IDS].reverse().join(","),
+				}),
+			),
+		).toMatch(/^[0-9a-f]{64}$/)
+	})
+
+	it("R-ROSTER RED: a same-count CORP substitution is rejected", () => {
+		const corp = [...OPD_CORP_EXPECTED_ROW_IDS]
+		corp[0] = "ZZZ"
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: corp.join(",") })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("R-ROSTER RED: a same-count SEAM substitution is rejected", () => {
+		const seam = [...OPD_EXPECTED_SEAM_WITNESS_IDS]
+		seam[0] = "ZZZ"
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ seam: seam.join(",") })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("R-ROSTER RED: a same-count duplicate replacing a different expected id is rejected", () => {
+		const corp = [...OPD_CORP_EXPECTED_ROW_IDS]
+		corp[corp.length - 1] = corp[0]!
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: corp.join(",") })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+		const seam = [...OPD_EXPECTED_SEAM_WITNESS_IDS]
+		seam[seam.length - 1] = seam[0]!
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ seam: seam.join(",") })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("R-ROSTER: missing/absent/malformed id lists are rejected", () => {
+		expect(
+			thrownBoundary(() =>
+				validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: OPD_CORP_EXPECTED_ROW_IDS.slice(0, -1).join(",") })),
+			),
+		).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ seam: null })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+		expect(
+			thrownBoundary(() =>
+				validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: `${OPD_CORP_EXPECTED_ROW_IDS.join(",")},` })),
+			),
+		).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+	})
+
+	it("R-ROSTER: native stage cannot qualify from an invalid receipt even if the child reports exit 0", () => {
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c1-exit0-"))
+		const badCorp = [...OPD_CORP_EXPECTED_ROW_IDS]
+		badCorp[0] = "ZZZ"
+		writeFileSync(join(dir, gate.receiptName), receipt({ corp: badCorp.join(",") }), "utf8")
+		expect(
+			thrownBoundary(() =>
+				executeOpdExternalGate(OPD_TARGET, gate, dir, () => ({
+					status: 0,
+					signal: null,
+					spawnFailed: false,
+					out: "OPD_C5_CORRESPONDENCE=PASS",
+				})),
+			),
+		).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+	})
+})
+
+
+function validCorrespondenceReceipt(): string {
+	const gate = OPD_TARGET.externalGates[0]!
+	return (
+		[
+			"OPD_C5_CORRESPONDENCE=PASS",
+			"A02_MISMATCHES=0",
+			"A02_MALFORMED=0",
+			"A02_MISSING=0",
+			"A02_EXTRA=0",
+			"A02_DUPLICATE=0",
+			"CORP_RESULT=PASS",
+			`CORP_ROWS_EXPECTED=${OPD_TARGET.expectedCorpRows}`,
+			`CORP_ROWS_PASSED=${OPD_TARGET.expectedCorpRows}`,
+			"SEAM_RESULT=PASS",
+			`SEAM_WITNESSES_EXPECTED=${OPD_TARGET.expectedSeamWitnesses}`,
+			`SEAM_WITNESSES_MATCHED=${OPD_TARGET.expectedSeamWitnesses}`,
+			"SEAM_VITEST_EXIT=0",
+			`SEAM_WITNESS_IDS=${OPD_EXPECTED_SEAM_WITNESS_IDS.join(",")}`,
+			`CORP_ROW_IDS=${OPD_CORP_EXPECTED_ROW_IDS.join(",")}`,
+			`GATE=${gate.gate}`,
+		].join("\n") + "\n"
+	)
+}
+
+describe("OPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV", () => {
+	const subject = opdSubjectIdentity()
+	const gate = OPD_TARGET.externalGates[0]!
+
+	it("a wrong-subject AFV receipt prevents ANY correspondence child from launching", () => {
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c1-nolaunch-"))
+		let launched = 0
+		const afvRunner = () => ({ status: 0, out: afvPayload(subject, { subjectHead: "f".repeat(40), subjectTree: "e".repeat(40) }) })
+		const gateRunner = () => {
+			launched += 1
+			return { status: 0, signal: null, spawnFailed: false, out: "OPD_C5_CORRESPONDENCE=PASS" }
+		}
+		expect(thrownBoundary(() => opdRunAdmittedCorrespondence(OPD_TARGET, dir, subject, afvRunner, gateRunner))).toBe("OPD_AFV_ADMISSION")
+		expect(launched).toBe(0)
+	})
+
+	it("a valid current AFV receipt launches the correspondence gate exactly once (positive)", () => {
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c1-launch-"))
+		let launched = 0
+		const afvRunner = () => ({ status: 0, out: afvPayload(subject) })
+		const gateRunner = (_g: unknown, outDir: string) => {
+			launched += 1
+			writeFileSync(join(outDir, gate.receiptName), validCorrespondenceReceipt(), "utf8")
+			return { status: 0, signal: null, spawnFailed: false, out: "OPD_C5_CORRESPONDENCE=PASS" }
+		}
+		const r = opdRunAdmittedCorrespondence(OPD_TARGET, dir, subject, afvRunner, gateRunner)
+		expect(launched).toBe(1)
+		expect(r.statuses[0]!.status).toBe(0)
+	})
+})
+

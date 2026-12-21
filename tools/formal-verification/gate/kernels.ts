@@ -2944,7 +2944,8 @@ export const OPD_MUTANT_IDS: readonly string[] = [
 	"c3c3_m1", "c3c3_m2", "c3c3_m3", "c3c3_m4", "c3c3_m5", "c3c3_m6", "c3c3_m7", "c3c3_m8", "c3c3_m9", "c3c3_m10",
 	"c8_m1", "c8_m2", "c8_m3",
 ]
-export const OPD_MANIFEST = `${OPD_HERE}/opd01c5.correspondence.manifest.json`
+export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c1.correspondence.manifest.json`
+export const OPD_IDENTITY_SETS = `${OPD_HERE}/opd01c5.identity-sets.ts`
 export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`
 export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`
 export const OPD_ADMISSION = `${OPD_HERE}/opd01c5.source-admission.ts`
@@ -3000,6 +3001,7 @@ export const OPD_TARGET: OpdTargetSpec = {
 		OPD_DRIVER,
 		OPD_ROSTER,
 		OPD_ADMISSION,
+		OPD_IDENTITY_SETS,
 		OPD_MANIFEST,
 		"apps/vscode/src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts",
 		"tools/formal-verification/gate/vtk-qualify.ts",

@@ -50,6 +50,9 @@ const BASE_SUBJECT_PATHS: Readonly<Record<string, string>> = {
 	"driver:c5": `${HERE}/opd01c5.formal-verify.ts`,
 	"roster:c5": `${HERE}/opd01c5.witness.roster.ts`,
 	"admission:c5": `${HERE}/opd01c5.source-admission.ts`,
+	// ACT-CLINEMM-OPD-01-C5-C1 — the pure (dist-free) shared identity-set module the
+	// native gate CONSUMER and the driver both bind to (exact CORP/SEAM rosters).
+	"identity-sets:c5": `${HERE}/opd01c5.identity-sets.ts`,
 	"production:agent-runtime": "sdk/packages/agents/src/agent-runtime.ts",
 	"production:pending-prompt-service": "sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
 	"production:runtime-event-adapter": "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
