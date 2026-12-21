@@ -385,3 +385,405 @@ lemma F3_R01_R02_R03_Witnesses()
   ensures !SameCut(SC(true, false), SC(true, true))
 {
 }
+
+// ===========================================================================
+// ACT-CLINEMM-TDP-04-C2 — COMPOSED ADMISSION AUTHORITY (C2-F1 .. C2-F4)
+// ===========================================================================
+// The composed admission authority is modeled (C2-F1..C2-F4) over FINITE
+// normalized inputs that the runtime parser supplies:
+//   - the envelope declaration (supported or not);
+//   - per-component class (v2 / legacy v1 / unsupported);
+//   - the component's own scope identity agreement and own cut agreement with
+//     the SELECTED capture (never a bare revision equality);
+//   - a metric's population tuple and its DISJOINT partition count/amount
+//     sequences (checked sums bounded by the safe-integer limit).
+// Every claim is a pure function of those inputs, so the negative (R09-R12)
+// and positive instances are executable and non-vacuous. JSON/ZIP/UTF-8/I/O
+// and the runtime interpreter are NOT proved here (PROVED_ABSTRACT_CONTRACT).
+
+datatype Envelope = Envelope(declaredVersion: nat, supported: bool)
+
+datatype ComponentClass = V2 | LegacyV1 | Unsupported
+
+// Normalized admission input for ONE optional component. `scopeMatches` is the
+// composed session+task identity comparison; `cutPresent` / `cutMatchesSelected`
+// are the component's own declared cut and its agreement with the SELECTED cut.
+datatype ComponentInput = CI(
+  present: bool,
+  cls: ComponentClass,
+  scopeMatches: bool,
+  cutPresent: bool,
+  cutMatchesSelected: bool
+)
+
+datatype Status = SAdmitted | SLegacy | SAbsent | SInvalid
+
+// C2-F1 — component admission. A component is qualified for the selected
+// capture only under a SUPPORTED envelope AND when its own scope identity and
+// cut agree with the selected capture. Equal revision alone is insufficient and
+// an unsupported envelope refuses every nested component even when the nested
+// class is v2.
+function AdmitComponent(e: Envelope, c: ComponentInput): Status {
+  if !c.present then SAbsent
+  else if c.cls == Unsupported then SInvalid
+  else if !e.supported then SInvalid
+  else if !c.scopeMatches || !c.cutPresent || !c.cutMatchesSelected then SInvalid
+  else if c.cls == LegacyV1 then SLegacy
+  else SAdmitted
+}
+
+function ComponentQualified(s: Status): bool {
+  s == SAdmitted || s == SLegacy
+}
+
+// A generic nested claim: certified ONLY under a supported envelope and a
+// qualified (admitted, or historically-readable legacy) component.
+function NestedClaim(e: Envelope, c: ComponentInput, value: nat): Option<nat> {
+  if e.supported && ComponentQualified(AdmitComponent(e, c)) then Some(value) else None
+}
+
+lemma C2_F1_CertifiedImpliesEnvelopeAndQualification(e: Envelope, c: ComponentInput, v: nat)
+  requires NestedClaim(e, c, v).Some?
+  ensures e.supported
+  ensures ComponentQualified(AdmitComponent(e, c))
+{
+}
+
+lemma C2_F1_UnsupportedEnvelopeNoNestedClaim(e: Envelope, c: ComponentInput, v: nat)
+  requires !e.supported
+  ensures NestedClaim(e, c, v) == None
+{
+}
+
+lemma C2_F1_RejectedComponentNoNestedClaim(e: Envelope, c: ComponentInput, v: nat)
+  requires !ComponentQualified(AdmitComponent(e, c))
+  ensures NestedClaim(e, c, v) == None
+{
+}
+
+// C2-F2 — a SELECTED-CAPTURE claim requires admitted status: supported envelope,
+// v2 class, present, matching scope identity and a matching present cut.
+function SelectedCaptureAdmitted(e: Envelope, c: ComponentInput): bool {
+  e.supported && AdmitComponent(e, c) == SAdmitted
+}
+
+lemma C2_F2_SelectedCaptureRequiresScopeAndCut(e: Envelope, c: ComponentInput)
+  requires SelectedCaptureAdmitted(e, c)
+  ensures e.supported && c.present
+  ensures c.scopeMatches && c.cutPresent && c.cutMatchesSelected
+  ensures c.cls == V2
+  ensures AdmitComponent(e, c) == SAdmitted
+{
+  assert AdmitComponent(e, c) == SAdmitted;
+}
+
+lemma C2_F2_EqualCutOtherScopeNotAdmitted(e: Envelope, c: ComponentInput)
+  requires e.supported && c.present && c.cls == V2 && c.cutPresent && c.cutMatchesSelected && !c.scopeMatches
+  ensures !SelectedCaptureAdmitted(e, c)
+  ensures AdmitComponent(e, c) == SInvalid
+{
+}
+
+lemma C2_F2_MissingCutNotAdmitted(e: Envelope, c: ComponentInput)
+  requires !c.cutPresent
+  ensures !SelectedCaptureAdmitted(e, c)
+  ensures AdmitComponent(e, c) != SAdmitted
+{
+}
+
+// C2-F4 — dependent claims. Depth, emitted-set share, settlement and
+// service-duration claims are pure functions of the composed admission.
+function DepthClaim(e: Envelope, c: ComponentInput, depth: nat, exactWhole: bool): Count {
+  if !SelectedCaptureAdmitted(e, c) then Count(Unavailable, None)
+  else if c.cls != V2 then Count(Unavailable, None)
+  else if exactWhole then Count(Exact, Some(depth))
+  else Count(LowerBound, Some(depth))
+}
+
+datatype Share = Share(kind: Kind, num: Option<nat>, den: Option<nat>)
+
+// An EXACT whole-task share needs a qualified graph AND the validated
+// complete/conserved denominator; otherwise the emitted-set ratio is CENSORED
+// (the emitted denominator may under-count the whole task, so the ratio may be
+// HIGHER than the whole-task ratio — it is never a lower bound on it).
+function ShareClaim(e: Envelope, c: ComponentInput, num: nat, den: nat, exactWhole: bool): Share {
+  if !SelectedCaptureAdmitted(e, c) then Share(Unavailable, None, None)
+  else if den == 0 then Share(Unavailable, None, Some(0))
+  else if exactWhole then Share(Exact, Some(num), Some(den))
+  else Share(RightCensored, Some(num), Some(den))
+}
+
+function SettledClaim(e: Envelope, c: ComponentInput, verified: nat): Count {
+  if !SelectedCaptureAdmitted(e, c) then Count(Unavailable, None)
+  else Count(Exact, Some(verified))
+}
+
+function ServiceDurationClaim(e: Envelope, c: ComponentInput, subtotal: nat, exact: bool): Count {
+  if !e.supported then Count(Unavailable, None)
+  else if AdmitComponent(e, c) == SLegacy then Count(NonComparable, None)
+  else if AdmitComponent(e, c) != SAdmitted then Count(Unavailable, None)
+  else if !exact then Count(Unavailable, None)
+  else if subtotal <= MaxSafe then Count(KnownSubtotal, Some(subtotal))
+  else Count(Invalid, None)
+}
+
+// C2-F3 — metric population and DISJOINT partition tuples.
+datatype EconMetric = EM(
+  eligible: nat,
+  known: nat,
+  unknown: nat,
+  outerEligible: nat,
+  knownSubtotal: nat,
+  partitionKnownCounts: seq<nat>,
+  partitionSubtotals: seq<nat>,
+  partitionsWellFormed: bool
+)
+
+function MetricPopulationConserved(m: EconMetric): bool {
+  m.known + m.unknown == m.eligible && m.eligible == m.outerEligible
+}
+
+// Checked cross-level conservation: the partition sequence must be well formed,
+// both checked sums must stay within the safe-integer bound, and they must
+// equal the metric known count and metric known subtotal respectively.
+function MetricCrossConserved(m: EconMetric): bool {
+  m.partitionsWellFormed &&
+  Sum(m.partitionKnownCounts) <= MaxSafe &&
+  Sum(m.partitionSubtotals) <= MaxSafe &&
+  Sum(m.partitionKnownCounts) == m.known &&
+  Sum(m.partitionSubtotals) == m.knownSubtotal
+}
+
+// The metric's certified known subtotal requires: a supported envelope, an
+// ADMITTED (selected-capture) economics component, within-metric population
+// conservation AND metric-to-partition conservation.
+function MetricCertified(e: Envelope, c: ComponentInput, m: EconMetric): Option<nat> {
+  if !SelectedCaptureAdmitted(e, c) then None
+  else if !MetricPopulationConserved(m) then None
+  else if !MetricCrossConserved(m) then None
+  else Some(m.knownSubtotal)
+}
+
+// A partition/owner (child) subtotal is certified ONLY when the parent metric
+// is certified: a broken parent guard leaves NO certified child subtotal.
+function PartitionClaim(e: Envelope, c: ComponentInput, m: EconMetric, childSubtotal: nat): Option<nat> {
+  if MetricCertified(e, c, m).None? then None else Some(childSubtotal)
+}
+
+lemma C2_F3_CertifiedMetricConervesPopulation(e: Envelope, c: ComponentInput, m: EconMetric)
+  requires MetricCertified(e, c, m).Some?
+  ensures m.known + m.unknown == m.eligible
+  ensures m.eligible == m.outerEligible
+{
+  assert MetricPopulationConserved(m);
+}
+
+lemma C2_F3_CertifiedMetricImpliesCrossConservation(e: Envelope, c: ComponentInput, m: EconMetric)
+  requires MetricCertified(e, c, m).Some?
+  ensures m.partitionsWellFormed
+  ensures Sum(m.partitionKnownCounts) == m.known
+  ensures Sum(m.partitionSubtotals) == m.knownSubtotal
+  ensures Sum(m.partitionSubtotals) <= MaxSafe
+{
+  assert MetricCrossConserved(m);
+}
+
+lemma C2_F3_OverflowOrMalformedNeverCertifies(e: Envelope, c: ComponentInput, m: EconMetric)
+  requires Sum(m.partitionSubtotals) > MaxSafe || !m.partitionsWellFormed
+  ensures MetricCertified(e, c, m) == None
+  ensures PartitionClaim(e, c, m, m.knownSubtotal) == None
+{
+  assert !MetricCrossConserved(m);
+}
+
+lemma C2_F3_ChildNeverCertifiedWhenParentDenied(e: Envelope, c: ComponentInput, m: EconMetric, child: nat)
+  requires MetricCertified(e, c, m) == None
+  ensures PartitionClaim(e, c, m, child) == None
+{
+}
+
+lemma C2_F4_InvalidEconomicsInvalidatesMetricChildAndDuration(
+  e: Envelope, c: ComponentInput, m: EconMetric, child: nat, subtotal: nat, exact: bool)
+  requires AdmitComponent(e, c) == SInvalid || AdmitComponent(e, c) == SAbsent
+  ensures MetricCertified(e, c, m) == None
+  ensures PartitionClaim(e, c, m, child) == None
+  ensures ServiceDurationClaim(e, c, subtotal, exact) == Count(Unavailable, None)
+{
+  assert !SelectedCaptureAdmitted(e, c);
+}
+
+lemma C2_F4_RejectedGraphInvalidatesDependentClaims(
+  e: Envelope, c: ComponentInput, depth: nat, exactWhole: bool, num: nat, den: nat, verified: nat)
+  requires !SelectedCaptureAdmitted(e, c)
+  ensures DepthClaim(e, c, depth, exactWhole) == Count(Unavailable, None)
+  ensures ShareClaim(e, c, num, den, exactWhole) == Share(Unavailable, None, None)
+  ensures SettledClaim(e, c, verified) == Count(Unavailable, None)
+{
+}
+
+lemma C2_F4_EmittedShareIsCensoredNotLowerBound()
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 8, 10, false).kind == RightCensored
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 8, 10, false).kind != LowerBound
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 8, 10, true).kind == Exact
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 0, 0, true) == Share(Unavailable, None, Some(0))
+{
+}
+
+// ================= C2 finite normalized inputs (executable witnesses) ======
+function SupportedEnv(): Envelope { Envelope(4, true) }
+function UnsupportedEnv(): Envelope { Envelope(99, false) }
+function LegacyEnv(): Envelope { Envelope(1, true) }
+
+function AdmittedGraph(): ComponentInput { CI(true, V2, true, true, true) }
+function WrongScopeGraph(): ComponentInput { CI(true, V2, false, true, true) }
+function WrongCutGraph(): ComponentInput { CI(true, V2, true, true, false) }
+function MissingCutGraph(): ComponentInput { CI(true, V2, true, false, false) }
+function LegacyComponent(): ComponentInput { CI(true, LegacyV1, true, true, true) }
+function UnsupportedClassComponent(): ComponentInput { CI(true, Unsupported, true, true, true) }
+function AdmittedEconomics(): ComponentInput { CI(true, V2, true, true, true) }
+function WrongCutEconomics(): ComponentInput { CI(true, V2, true, true, false) }
+function MissingCutEconomics(): ComponentInput { CI(true, V2, true, false, false) }
+function AdmittedTimeline(): ComponentInput { CI(true, V2, true, true, true) }
+
+function ConsistentMetric(sub: nat): EconMetric {
+  EM(2, 1, 1, 2, sub, [1], [sub], true)
+}
+// R12 — metric known subtotal 10, sole partition populationSubtotal 50: the
+// partition is INTERNALLY conserved (50 = 50 + 0 + 0) but inconsistent.
+function R12Metric(): EconMetric {
+  EM(2, 1, 1, 2, 10, [1], [50], true)
+}
+function MalformedPartitionMetric(): EconMetric {
+  EM(2, 1, 1, 2, 10, [1], [10], false)
+}
+function OverflowPartitionMetric(): EconMetric {
+  EM(2, 1, 1, 2, MaxSafe + 1, [1], [MaxSafe, 1], true)
+}
+function UnknownPopulationMetric(): EconMetric {
+  EM(2, 1, 1, 2, 10, [1], [10], true)
+}
+
+// ================= C2 positive and negative finite witnesses ===============
+lemma C2_PositiveAdmittedEquivalent()
+  ensures AdmitComponent(SupportedEnv(), AdmittedGraph()) == SAdmitted
+  ensures SelectedCaptureAdmitted(SupportedEnv(), AdmittedGraph())
+  ensures DepthClaim(SupportedEnv(), AdmittedGraph(), 1, true) == Count(Exact, Some(1))
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 8, 10, true) == Share(Exact, Some(8), Some(10))
+  ensures SettledClaim(SupportedEnv(), AdmittedGraph(), 0) == Count(Exact, Some(0))
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(10)) == Some(10)
+  ensures PartitionClaim(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(10), 10) == Some(10)
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(100)) == Some(100)
+  ensures PartitionClaim(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(100), 100) == Some(100)
+  ensures ServiceDurationClaim(SupportedEnv(), AdmittedEconomics(), 120, true) == Count(KnownSubtotal, Some(120))
+{
+  assert Sum([10]) == 10;
+  assert Sum([100]) == 100;
+  assert Sum([1]) == 1;
+}
+
+lemma C2_R09_WrongScopeGraphNotAdmitted()
+  ensures AdmitComponent(SupportedEnv(), WrongScopeGraph()) == SInvalid
+  ensures !SelectedCaptureAdmitted(SupportedEnv(), WrongScopeGraph())
+  ensures DepthClaim(SupportedEnv(), WrongScopeGraph(), 1, true) == Count(Unavailable, None)
+  ensures ShareClaim(SupportedEnv(), WrongScopeGraph(), 8, 10, true) == Share(Unavailable, None, None)
+  ensures SettledClaim(SupportedEnv(), WrongScopeGraph(), 0) == Count(Unavailable, None)
+  // the independently admitted section keeps its claim
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(10)) == Some(10)
+{
+  assert Sum([10]) == 10;
+  assert Sum([1]) == 1;
+}
+
+lemma C2_R10_WrongCutEconomicsNotAdmitted()
+  ensures AdmitComponent(SupportedEnv(), WrongCutEconomics()) == SInvalid
+  ensures !SelectedCaptureAdmitted(SupportedEnv(), WrongCutEconomics())
+  ensures MetricCertified(SupportedEnv(), WrongCutEconomics(), ConsistentMetric(10)) == None
+  ensures PartitionClaim(SupportedEnv(), WrongCutEconomics(), ConsistentMetric(10), 10) == None
+  ensures ServiceDurationClaim(SupportedEnv(), WrongCutEconomics(), 120, true) == Count(Unavailable, None)
+  // the independently admitted graph section keeps its exact claims
+  ensures DepthClaim(SupportedEnv(), AdmittedGraph(), 1, true) == Count(Exact, Some(1))
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 8, 10, true) == Share(Exact, Some(8), Some(10))
+{
+}
+
+lemma C2_R11_UnsupportedEnvelopeAuthorizesNothing()
+  ensures AdmitComponent(UnsupportedEnv(), AdmittedGraph()) == SInvalid
+  ensures AdmitComponent(UnsupportedEnv(), AdmittedEconomics()) == SInvalid
+  ensures NestedClaim(UnsupportedEnv(), AdmittedGraph(), 10) == None
+  ensures DepthClaim(UnsupportedEnv(), AdmittedGraph(), 1, true) == Count(Unavailable, None)
+  ensures ShareClaim(UnsupportedEnv(), AdmittedGraph(), 8, 10, true) == Share(Unavailable, None, None)
+  ensures SettledClaim(UnsupportedEnv(), AdmittedTimeline(), 0) == Count(Unavailable, None)
+  ensures MetricCertified(UnsupportedEnv(), AdmittedEconomics(), ConsistentMetric(10)) == None
+  ensures PartitionClaim(UnsupportedEnv(), AdmittedEconomics(), ConsistentMetric(10), 10) == None
+  ensures ServiceDurationClaim(UnsupportedEnv(), AdmittedEconomics(), 120, true) == Count(Unavailable, None)
+{
+}
+
+lemma C2_R12_ConservedChildInconsistentWithMetricNotCertified()
+  ensures PartitionConserved(50, [50], 0, 0)
+  ensures MetricPopulationConserved(R12Metric())
+  ensures !MetricCrossConserved(R12Metric())
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), R12Metric()) == None
+{
+  assert Sum([50]) == 50;
+  assert Sum([1]) == 1;
+}
+
+lemma C2_R12_OwnerChildNotCertified()
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), R12Metric()) == None
+  ensures PartitionClaim(SupportedEnv(), AdmittedEconomics(), R12Metric(), 50) == None
+{
+  assert Sum([50]) == 50;
+  assert Sum([1]) == 1;
+}
+
+lemma C2_R12_PositiveConsistentStillCertified()
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(10)) == Some(10)
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), ConsistentMetric(100)) == Some(100)
+  // admitted independent graph section stays exact
+  ensures DepthClaim(SupportedEnv(), AdmittedGraph(), 1, true) == Count(Exact, Some(1))
+  ensures ShareClaim(SupportedEnv(), AdmittedGraph(), 8, 10, true) == Share(Exact, Some(8), Some(10))
+{
+  assert Sum([1]) == 1;
+  assert Sum([10]) == 10;
+  assert Sum([100]) == 100;
+}
+
+lemma C2_F3_UnknownAndLossControls()
+  // known=1, unknown=1, eligible=2 stays exactly that (known zero distinct
+  // from unknown); a consistent partition certifies its known subtotal only.
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), UnknownPopulationMetric()) == Some(10)
+  ensures PartitionClaim(SupportedEnv(), AdmittedEconomics(), UnknownPopulationMetric(), 10) == Some(10)
+  // malformed partition and overflowed checked sums never certify
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), MalformedPartitionMetric()) == None
+  ensures PartitionClaim(SupportedEnv(), AdmittedEconomics(), MalformedPartitionMetric(), 10) == None
+  ensures MetricCertified(SupportedEnv(), AdmittedEconomics(), OverflowPartitionMetric()) == None
+  ensures PartitionClaim(SupportedEnv(), AdmittedEconomics(), OverflowPartitionMetric(), 50) == None
+{
+  assert Sum([1]) == 1;
+  assert Sum([10]) == 10;
+  assert Sum([MaxSafe, 1]) == MaxSafe + 1;
+  assert MaxSafe + 1 > MaxSafe;
+}
+
+lemma C2_F1_LegacyRemainsHistoricallyNonComparable()
+  ensures AdmitComponent(LegacyEnv(), LegacyComponent()) == SLegacy
+  ensures ComponentQualified(AdmitComponent(LegacyEnv(), LegacyComponent()))
+  ensures NestedClaim(LegacyEnv(), LegacyComponent(), 10) == Some(10)
+  // legacy is NEVER comparable: economics/metric and service duration deny it
+  ensures MetricCertified(LegacyEnv(), LegacyComponent(), ConsistentMetric(10)) == None
+  ensures ServiceDurationClaim(LegacyEnv(), LegacyComponent(), 120, true) == Count(NonComparable, None)
+{
+}
+
+lemma C2_F2_MissingCutAndUnsupportedClassControls()
+  ensures AdmitComponent(SupportedEnv(), MissingCutGraph()) == SInvalid
+  ensures DepthClaim(SupportedEnv(), MissingCutGraph(), 1, true) == Count(Unavailable, None)
+  ensures AdmitComponent(SupportedEnv(), WrongCutGraph()) == SInvalid
+  ensures ShareClaim(SupportedEnv(), WrongCutGraph(), 8, 10, true) == Share(Unavailable, None, None)
+  ensures AdmitComponent(SupportedEnv(), MissingCutEconomics()) == SInvalid
+  ensures MetricCertified(SupportedEnv(), MissingCutEconomics(), ConsistentMetric(10)) == None
+  ensures AdmitComponent(SupportedEnv(), UnsupportedClassComponent()) == SInvalid
+  ensures NestedClaim(SupportedEnv(), UnsupportedClassComponent(), 10) == None
+{
+}

@@ -22,6 +22,7 @@ import {
 } from "../tdp04/core"
 import { type Provenance, profileRecord } from "../tdp04/profile"
 import { READ_LIMITS, readIncidentInput } from "../tdp04/reader"
+import { renderJson } from "../tdp04/render"
 
 const PROV = (over: Partial<Provenance> = {}): Provenance => ({
 	inputType: "jsonl",
@@ -172,6 +173,11 @@ function v2Economics(metrics: Rec[], extra: Rec = {}): Rec {
 }
 
 function metric(over: Rec = {}): Rec {
+	// ACT-CLINEMM-TDP-04-C2 — the default partition stays CONSISTENT with the
+	// metric's known subtotal (the producer emits disjoint partitions whose
+	// known subtotals sum to the metric known subtotal). A test that wants an
+	// inconsistent partition passes one explicitly.
+	const knownSubtotal = typeof over.knownSubtotal === "number" ? over.knownSubtotal : 10
 	return {
 		metric: "inputTokens",
 		basis: "attempt",
@@ -180,7 +186,7 @@ function metric(over: Rec = {}): Rec {
 		eligibleUnique: 2,
 		knownCount: 1,
 		unknownCount: 1,
-		knownSubtotal: 10,
+		knownSubtotal,
 		exact: true,
 		coverage: "complete_relative_to_retained",
 		replayDetection: "exact",
@@ -190,7 +196,7 @@ function metric(over: Rec = {}): Rec {
 			{
 				semantics: "provider_reported",
 				knownCount: 1,
-				populationSubtotal: 10,
+				populationSubtotal: knownSubtotal,
 				exact: true,
 				ownerlessKnown: 0,
 				unattributedKnown: 0,
@@ -198,7 +204,7 @@ function metric(over: Rec = {}): Rec {
 					{
 						ownerRef: "owner-1",
 						knownCount: 1,
-						subtotal: 10,
+						subtotal: knownSubtotal,
 						exact: true,
 						dispatchRevisions: [5],
 						revisionUnknownCount: 0,
@@ -654,8 +660,12 @@ describe("Q04 — allocation concentration", () => {
 			},
 		)
 		const p = profileRecord(baseRecord({ committedDecomposition: truncated }), PROV())
-		expect(p.workConcentration.denominator.kind).toBe("lower_bound")
+		// ACT-CLINEMM-TDP-04-C2 — the emitted-set ratio is a CENSORED emitted-set
+		// observation, never a claimed lower bound on the whole-task ratio.
+		expect(p.workConcentration.denominator.kind).toBe("right_censored")
+		expect(p.workConcentration.denominator.population).toBe("emitted_graph")
 		expect(p.workConcentration.denominator.reasons).toContain("emitted_set_denominator_may_under_count_whole_task")
+		expect(p.workConcentration.denominator.reasons).toContain("emitted_set_share_is_not_a_bound_on_whole_task_share")
 	})
 })
 
@@ -909,21 +919,24 @@ describe("Q08 — input integrity and privacy (bounded reader)", () => {
 })
 
 describe("C1 — profiler qualification soundness (R01–R08 + positive controls)", () => {
-	const completeTimeline = (over: Rec = {}): Rec =>
-		v2Timeline(
-			[
-				{
-					ordinal: 1,
-					eventClass: "committed_acknowledged",
-					family: "propose_breakdown",
-					beforeRevision: 0,
-					afterRevision: 1,
-					transitionAlias: "tr-1",
-					identityStatus: "present",
-				},
-			],
-			{ snapshotRevision: 1, startRevision: 0, endRevision: 1, ...over },
-		)
+	// ACT-CLINEMM-TDP-04-C2 — a "complete chain" must reach the SELECTED capture
+	// cut (5): the C1 fixture used snapshotRevision 1 against a cut-5 capture,
+	// which the composed admission authority now correctly refuses.
+	const completeTimeline = (over: Rec = {}): Rec => {
+		const events: Rec[] = []
+		for (let rev = 0; rev < 5; rev += 1) {
+			events.push({
+				ordinal: rev + 1,
+				eventClass: "committed_acknowledged",
+				family: "propose_breakdown",
+				beforeRevision: rev,
+				afterRevision: rev + 1,
+				transitionAlias: `tr-${rev + 1}`,
+				identityStatus: "present",
+			})
+		}
+		return v2Timeline(events, { snapshotRevision: 5, startRevision: 0, endRevision: 5, ...over })
+	}
 	const emptyTimeline = (): Rec =>
 		v2Timeline([], {
 			snapshotRevision: 0,
@@ -952,6 +965,31 @@ describe("C1 — profiler qualification soundness (R01–R08 + positive controls
 				reasons: [],
 			},
 		})
+	// A capture whose selected cut is `cut` (committed ledger revision).
+	const atCut = (cut: number): Rec => {
+		const nodes = [
+			v2Node("root", null, 8, { state: "in_progress" }),
+			v2Node("alias#aaaa", "root", 2),
+			v2Node("alias#bbbb", "root", 0),
+		]
+		const edges = [
+			{ kind: "parent_child", from: "root", to: "alias#aaaa" },
+			{ kind: "parent_child", from: "root", to: "alias#bbbb" },
+		]
+		return baseRecord({
+			committed: { ...(baseRecord().committed as Rec), ledgerRevision: cut },
+			committedDecomposition: graphV2(nodes, edges, { ledger: { schemaVersion: 1, revision: cut } }),
+			attemptEconomics: v2Economics([metric()], {
+				capture: {
+					origin: "live",
+					capturedLedgerRevision: cut,
+					capturedAt: "2026-01-01T00:00:00.000Z",
+					observationEpoch: 0,
+					scopeRef: "scope-1",
+				},
+			}),
+		})
+	}
 
 	it("R01: inconsistent sample (1->2 at cut 5) is NOT exact history; complete chain and empty cut-0 ARE", () => {
 		const bad = profileRecord(baseRecord(), PROV())
@@ -960,7 +998,10 @@ describe("C1 — profiler qualification soundness (R01–R08 + positive controls
 		expect(bad.evolution?.reasons).toContain("timeline_endpoint_not_at_cut")
 		const good = profileRecord(baseRecord({ evolutionTimeline: completeTimeline() }), PROV())
 		expect(good.evolution?.exactHistory).toBe(true)
-		const empty = profileRecord(baseRecord({ evolutionTimeline: emptyTimeline() }), PROV())
+		// An empty known-empty history is complete ONLY at a cut-0 capture.
+		const emptyRec = atCut(0)
+		emptyRec.evolutionTimeline = emptyTimeline()
+		const empty = profileRecord(emptyRec, PROV())
 		expect(empty.evolution?.exactHistory).toBe(true)
 	})
 
@@ -1053,5 +1094,266 @@ describe("C1 — profiler qualification soundness (R04–R08 + positive controls
 		expect(p.graph?.reasonCodes).toContain("graph_edges_omitted")
 		const complete = profileRecord(baseRecord(), PROV())
 		expect(complete.graph?.maxDepth.kind).toBe("exact")
+	})
+})
+
+describe("C2 — composed admission authority (R09–R12 + controls)", () => {
+	it("positive control: a matching current capture admits graph, partial timeline and v2 attempt values", () => {
+		const p = profileRecord(baseRecord(), PROV())
+		expect(p.admission.envelope.supported).toBe(true)
+		expect(p.admission.graph.status).toBe("admitted")
+		expect(p.admission.timeline.status).toBe("admitted")
+		expect(p.admission.attemptEconomics.status).toBe("admitted")
+		expect(p.joins.sameCutJuxtaposition).toBe(true)
+		expect(p.graph?.qualified).toBe(true)
+		expect(p.graph?.maxDepth.kind).toBe("exact")
+		expect(p.graph?.maxDepth.value).toBe(1)
+		expect(p.workConcentration.denominator.numerator).toBe(8)
+		expect(p.workConcentration.denominator.denominator).toBe(10)
+		expect(p.workConcentration.denominator.kind).toBe("exact")
+		// A valid PARTIAL timeline for the correct cut keeps bounded observed counts.
+		expect(p.evolution?.qualified).toBe(true)
+		expect(p.evolution?.exactHistory).toBe(false)
+		expect(p.evolution?.counts.deliveries).toBe(1)
+		expect(p.evolution?.familyCounts.propose_breakdown).toBe(1)
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(true)
+		expect(p.attemptEconomics.attributable).toBe(true)
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("known_subtotal")
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(10)
+		expect(p.attemptEconomics.metrics[0]?.metricPartitionConserved).toBe(true)
+		expect(p.attemptEconomics.metrics[0]?.partitionsWellFormed).toBe(true)
+		expect(p.settlementRenewal.timing.serviceDuration.subtotal.kind).toBe("known_subtotal")
+	})
+
+	it("R09: graph identity mismatch withholds graph claims; admitted sections survive", () => {
+		const g = graphV2(
+			[v2Node("root", null, 8, { state: "in_progress" }), v2Node("alias#aaaa", "root", 2), v2Node("alias#bbbb", "root", 0)],
+			[
+				{ kind: "parent_child", from: "root", to: "alias#aaaa" },
+				{ kind: "parent_child", from: "root", to: "alias#bbbb" },
+			],
+			{ identity: { sessionId: "s1", taskId: "harmless-other-task" } },
+		)
+		const p = profileRecord(baseRecord({ committedDecomposition: g }), PROV())
+		expect(p.joins.sameCutJuxtaposition).toBe(false)
+		expect(p.joins.sameCutJuxtapositionReasons).toContain("graph_identity_missing_or_mismatch")
+		expect(p.admission.graph.status).toBe("invalid")
+		expect(p.admission.graph.scopeMatchesSelectedCapture).toBe(false)
+		expect(p.graph?.qualified).toBe(false)
+		expect(p.graph?.maxDepth.kind).not.toBe("exact")
+		expect(p.graph?.maxDepth.value).toBeNull()
+		expect(p.graph?.emittedNodes.kind).toBe("invalid")
+		expect(p.graph?.emittedNodes.value).toBeNull()
+		expect(p.graph?.states).toEqual({})
+		expect(p.perItem.length).toBe(0)
+		expect(p.workConcentration.rootCharge.kind).not.toBe("exact")
+		expect(p.workConcentration.rootCharge.value).toBeNull()
+		expect(p.workConcentration.emittedSetTotal.kind).not.toBe("exact")
+		expect(p.workConcentration.denominator.kind).toBe("unavailable")
+		expect(p.workConcentration.denominator.numerator).toBeNull()
+		expect(p.settlementRenewal.settledOutcomes.hostVerified.kind).toBe("unavailable")
+		expect(p.settlementRenewal.settledOutcomes.hostVerified.value).toBeNull()
+		expect(p.settlementRenewal.checkpointUpdates.nodesWithCheckpoint.kind).toBe("unavailable")
+		// Independently admitted sections keep their claims.
+		expect(p.evolution?.qualified).toBe(true)
+		expect(p.evolution?.counts.deliveries).toBe(1)
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(true)
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(10)
+	})
+
+	it("R10: economics capture cut mismatch is typed and removes every certified attempt value", () => {
+		const econ = v2Economics([metric()], {
+			capture: {
+				origin: "live",
+				capturedLedgerRevision: 4,
+				capturedAt: "2026-01-01T00:00:00.000Z",
+				observationEpoch: 0,
+				scopeRef: "scope-1",
+			},
+		})
+		const p = profileRecord(baseRecord({ attemptEconomics: econ }), PROV())
+		expect(p.joins.sameCutJuxtaposition).toBe(false)
+		expect(p.joins.sameCutJuxtapositionReasons).toContain("attempt_economics_capture_cut_mismatch")
+		expect(p.admission.attemptEconomics.status).toBe("invalid")
+		expect(p.admission.attemptEconomics.cut).toBe(4)
+		expect(p.admission.selectedCut).toBe(5)
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		expect(p.attemptEconomics.attributable).toBe(false)
+		expect(p.attemptEconomics.versionReason).toBe("attempt_economics_capture_cut_mismatch")
+		const m = p.attemptEconomics.metrics[0]
+		expect(m?.knownSubtotal.kind).toBe("invalid")
+		expect(m?.knownSubtotal.value).toBeNull()
+		expect(m?.partitions[0]?.populationSubtotal.kind).toBe("invalid")
+		expect(m?.partitions[0]?.populationSubtotal.value).toBeNull()
+		expect(m?.partitions[0]?.owned[0]?.subtotal.kind).toBe("invalid")
+		expect(m?.partitions[0]?.owned[0]?.subtotal.value).toBeNull()
+		expect(p.settlementRenewal.timing.serviceDuration.subtotal.kind).not.toBe("known_subtotal")
+		expect(p.settlementRenewal.timing.serviceDuration.subtotal.value).toBeNull()
+		// Graph and timeline sections remain qualified.
+		expect(p.graph?.qualified).toBe(true)
+		expect(p.graph?.maxDepth.kind).toBe("exact")
+		expect(p.graph?.maxDepth.value).toBe(1)
+		expect(p.workConcentration.denominator.kind).toBe("exact")
+		expect(p.workConcentration.denominator.numerator).toBe(8)
+		expect(p.workConcentration.denominator.denominator).toBe(10)
+		expect(p.evolution?.qualified).toBe(true)
+	})
+})
+
+describe("C2 — composed admission authority (R11–R12 + structural controls)", () => {
+	it("R11: unsupported outer envelope authorizes NO nested certified quantity", () => {
+		const p = profileRecord(baseRecord({ schemaVersion: 99 }), PROV())
+		expect(p.versions.outer.supported).toBe(false)
+		expect(p.admission.envelope.supported).toBe(false)
+		expect(p.joins.sameCutJuxtaposition).toBe(false)
+		expect(p.admission.graph.status).toBe("invalid")
+		expect(p.admission.timeline.status).toBe("invalid")
+		expect(p.admission.attemptEconomics.status).toBe("invalid")
+		expect(p.graph?.qualified).toBe(false)
+		expect(p.graph?.maxDepth.kind).not.toBe("exact")
+		expect(p.perItem.length).toBe(0)
+		expect(p.workConcentration.rootCharge.kind).not.toBe("exact")
+		expect(p.workConcentration.emittedSetTotal.kind).not.toBe("exact")
+		expect(p.workConcentration.denominator.kind).toBe("unavailable")
+		expect(p.workConcentration.committedTotal.kind).toBe("unavailable")
+		expect(p.settlementRenewal.settledOutcomes.hostVerified.kind).toBe("unavailable")
+		expect(p.settlementRenewal.allocationBoundaries.expiries.kind).toBe("unavailable")
+		expect(p.settlementRenewal.timing.serviceDuration.subtotal.kind).not.toBe("known_subtotal")
+		expect(p.evolution?.qualified).toBe(false)
+		expect(p.evolution?.exactHistory).toBe(false)
+		expect(p.evolution?.counts.deliveries).toBeNull()
+		expect(p.evolution?.familyCounts).toEqual({})
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		expect(p.attemptEconomics.attributable).toBe(false)
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.value).toBeNull()
+		expect(p.attemptEconomics.metrics[0]?.partitions[0]?.populationSubtotal.kind).toBe("invalid")
+		// no certified label survives anywhere in the user-facing result
+		const text = renderJson(p)
+		expect(text).not.toContain('"kind": "exact"')
+		expect(text).not.toContain('"kind": "known_subtotal"')
+		expect(text).not.toContain('"kind": "lower_bound"')
+	})
+
+	it("R12: internally conserved partition 50 vs metric 10 invalidates metric and children", () => {
+		const m = metric()
+		const part = (m.partitions as Rec[])[0] as Rec
+		part.populationSubtotal = 50
+		;(part.owned as Rec[])[0].subtotal = 50
+		const p = profileRecord(baseRecord({ attemptEconomics: v2Economics([m]) }), PROV())
+		const metric0 = p.attemptEconomics.metrics[0]
+		expect(metric0?.knownSubtotal.kind).toBe("invalid")
+		expect(metric0?.knownSubtotal.value).toBeNull()
+		expect(metric0?.metricPartitionConserved).toBe(false)
+		expect(metric0?.conserved).toBe(true)
+		// locally conserved but metric-inconsistent: NOT qualified
+		expect(metric0?.partitions[0]?.partitionConserved).toBe(true)
+		expect(metric0?.partitions[0]?.populationSubtotal.kind).toBe("invalid")
+		expect(metric0?.partitions[0]?.populationSubtotal.value).toBeNull()
+		expect(metric0?.partitions[0]?.owned[0]?.subtotal.kind).toBe("invalid")
+		expect(metric0?.partitions[0]?.owned[0]?.subtotal.value).toBeNull()
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		// The record-level attribution basis itself is intact; the METRIC row is
+		// the inconsistent observation, so `attributable` stays true while
+		// comparable and the certified metric/partition/owner values are denied.
+		expect(p.attemptEconomics.attributable).toBe(true)
+		expect(p.settlementRenewal.timing.serviceDuration.subtotal.kind).toBe("known_subtotal")
+		// graph section is independent and stays exact
+		expect(p.graph?.maxDepth.kind).toBe("exact")
+		expect(p.workConcentration.denominator.kind).toBe("exact")
+		// positive consistent controls: 10 and 100
+		for (const sub of [10, 100]) {
+			const ok = profileRecord(baseRecord({ attemptEconomics: v2Economics([metric({ knownSubtotal: sub })]) }), PROV())
+			expect(ok.attemptEconomics.metrics[0]?.metricPartitionConserved).toBe(true)
+			expect(ok.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(sub)
+			expect(ok.attemptEconomics.metrics[0]?.partitions[0]?.populationSubtotal.value).toBe(sub)
+			expect(ok.attemptEconomics.metrics[0]?.partitions[0]?.owned[0]?.subtotal.value).toBe(sub)
+			expect(ok.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(true)
+		}
+	})
+})
+
+describe("C2 — composed admission authority (structural controls)", () => {
+	it("C2-F2 controls: missing cut, equal-revision other task and mismatched timeline cut are refused", () => {
+		// graph cut missing
+		const g = graphV2([v2Node("root", null, 8)], [], { ledger: { schemaVersion: 1 } })
+		const pGraph = profileRecord(baseRecord({ committedDecomposition: g }), PROV())
+		expect(pGraph.admission.graph.status).toBe("invalid")
+		expect(pGraph.admission.graph.reasons).toContain("graph_cut_missing")
+		expect(pGraph.graph?.maxDepth.kind).not.toBe("exact")
+		// equal revision, different task identity
+		const gTask = graphV2([v2Node("root", null, 8)], [], { identity: { sessionId: "s1", taskId: "other" } })
+		const pTask = profileRecord(baseRecord({ committedDecomposition: gTask }), PROV())
+		expect(pTask.admission.graph.status).toBe("invalid")
+		expect(pTask.admission.graph.cut).toBe(5)
+		expect(pTask.workConcentration.denominator.kind).toBe("unavailable")
+		// timeline cut mismatch (supported v2, correct scope, chain to a different cut)
+		const tl = v2Timeline(
+			[
+				{
+					ordinal: 1,
+					eventClass: "committed_acknowledged",
+					family: "propose_breakdown",
+					beforeRevision: 0,
+					afterRevision: 1,
+					transitionAlias: "tr-1",
+					identityStatus: "present",
+				},
+			],
+			{ snapshotRevision: 4, startRevision: 0, endRevision: 4 },
+		)
+		const pTl = profileRecord(baseRecord({ evolutionTimeline: tl }), PROV())
+		expect(pTl.admission.timeline.status).toBe("invalid")
+		expect(pTl.admission.timeline.reasons).toContain("timeline_cut_mismatch")
+		expect(pTl.evolution?.exactHistory).toBe(false)
+		expect(pTl.evolution?.counts.deliveries).toBeNull()
+		expect(pTl.settlementRenewal.checkpointUpdates.familyCheckpointEvents).toBeNull()
+		// economics capture missing
+		const econ = v2Economics([metric()])
+		delete econ.capture
+		const pEcon = profileRecord(baseRecord({ attemptEconomics: econ }), PROV())
+		expect(pEcon.admission.attemptEconomics.status).toBe("invalid")
+		expect(pEcon.admission.attemptEconomics.reasons).toContain("attempt_economics_capture_cut_missing")
+		expect(pEcon.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		expect(pEcon.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+	})
+
+	it("C2-F3 controls: absent, duplicate-semantics and malformed partitions never certify", () => {
+		// absent partitions array with a positive known population
+		const noParts = metric()
+		delete noParts.partitions
+		const pNoParts = profileRecord(baseRecord({ attemptEconomics: v2Economics([noParts]) }), PROV())
+		expect(pNoParts.attemptEconomics.metrics[0]?.partitionsWellFormed).toBe(false)
+		expect(pNoParts.attemptEconomics.metrics[0]?.metricPartitionConserved).toBe(false)
+		expect(pNoParts.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+		expect(pNoParts.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		// duplicate semantics partitions
+		const dupMetric = metric()
+		const dupPart = { ...((dupMetric.partitions as Rec[])[0] as Rec) }
+		;(dupMetric.partitions as Rec[]).push(dupPart)
+		const pDup = profileRecord(baseRecord({ attemptEconomics: v2Economics([dupMetric]) }), PROV())
+		expect(pDup.attemptEconomics.metrics[0]?.partitionsWellFormed).toBe(false)
+		expect(pDup.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+		// malformed (non-record) partition entry is not filtered away
+		const malformed = metric()
+		;(malformed.partitions as unknown[]).push("not-a-partition")
+		const pMal = profileRecord(baseRecord({ attemptEconomics: v2Economics([malformed]) }), PROV())
+		expect(pMal.attemptEconomics.metrics[0]?.partitionsWellFormed).toBe(false)
+		expect(pMal.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+		// unknown stays unknown (eligible=2, known=1, unknown=1) and loss stays explicit
+		const ok = profileRecord(
+			baseRecord({
+				attemptEconomics: v2Economics([metric()], {
+					adapterLoss: { attemptObservationDrops: 1, unsubmittedCompletions: 0, ambiguousCompletions: 0 },
+				}),
+			}),
+			PROV(),
+		)
+		const okMetric = ok.attemptEconomics.metrics[0]
+		expect(okMetric?.knownCount).toBe(1)
+		expect(okMetric?.unknownCount).toBe(1)
+		expect(okMetric?.eligibleUnique).toBe(2)
+		expect(okMetric?.knownSubtotal.value).toBe(10)
+		expect(ok.attemptEconomics.adapterLoss?.attemptObservationDrops).toBe(1)
 	})
 })

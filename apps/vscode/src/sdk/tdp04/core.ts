@@ -57,8 +57,14 @@ export interface QualifiedShare {
 	readonly reasons: readonly string[]
 }
 
-export function invalidCount(reason: string, basis: string, population: string, unit: string): QualifiedCount {
-	return { kind: "invalid", value: null, basis, population, unit, reasons: [reason] }
+export function invalidCount(
+	reason: string,
+	basis: string,
+	population: string,
+	unit: string,
+	extraReasons: readonly string[] = [],
+): QualifiedCount {
+	return { kind: "invalid", value: null, basis, population, unit, reasons: [reason, ...extraReasons] }
 }
 
 /** A legacy/non-comparable quantity: the source value is NOT promoted to an
@@ -305,5 +311,255 @@ export function classifyRecordVersions(record: Record<string, unknown>): Compone
 			class: classifyTimelineVersion(timelinePresent, declaredVersion(timeline)),
 		},
 		attemptEconomics: classifyAttemptEconomicsVersion(econPresent, declaredVersion(econ)),
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Composed component admission (single authority, ACT-CLINEMM-TDP-04-C2)
+// ---------------------------------------------------------------------------
+
+/**
+ * Admission status of ONE optional component relative to the selected capture.
+ *
+ * - `admitted`    — supported version, scope identity AND cut agree with the
+ *                   selected capture; derived claims may be certified.
+ * - `legacy`      — supported historically-readable v1; bounded historical
+ *                   facts only, never comparable/promotable.
+ * - `unavailable` — the component is absent (or declares itself unavailable).
+ * - `invalid`     — present but unsupported, out of scope or cut-mismatched;
+ *                   NO derived claim may be certified from it.
+ */
+export type ComponentAdmissionStatus = "admitted" | "legacy" | "unavailable" | "invalid"
+
+export interface ComponentAdmission {
+	readonly status: ComponentAdmissionStatus
+	/** Whether the component's own scope identity agrees with the selected
+	 * capture's identity (`null` when the component carries no comparable
+	 * scope field). */
+	readonly scopeMatchesSelectedCapture: boolean | null
+	/** The component's own declared cut (non-negative safe integer) or `null`. */
+	readonly cut: number | null
+	readonly reasons: readonly string[]
+}
+
+export interface EnvelopeAdmission {
+	readonly declared: number | null
+	readonly supported: boolean
+	readonly reasons: readonly string[]
+}
+
+export interface RecordAdmission {
+	readonly envelope: EnvelopeAdmission
+	/** The selected capture's own cut (the committed ledger revision). */
+	readonly selectedCut: number | null
+	readonly graph: ComponentAdmission
+	readonly timeline: ComponentAdmission
+	readonly attemptEconomics: ComponentAdmission
+	readonly sameCutJuxtaposition: boolean
+	readonly sameCutJuxtapositionReasons: readonly string[]
+}
+
+/** Whether a component admission permits ANY qualified claim at all. */
+export function componentAdmitted(admission: ComponentAdmission): boolean {
+	return admission.status === "admitted" || admission.status === "legacy"
+}
+
+function nonEmptyText(value: unknown, max = 256): string | null {
+	return typeof value === "string" && value.length > 0 && value.length <= max ? value : null
+}
+
+function nonNegativeSafeInt(value: unknown): number | null {
+	return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null
+}
+
+interface ComponentAdmissionInput {
+	readonly present: boolean
+	readonly componentClass: SchemaClass
+	readonly envelopeSupported: boolean
+	readonly scopeMatches: boolean | null
+	readonly cut: number | null
+	readonly selectedCut: number | null
+	readonly absentReason: string
+	readonly versionUnsupportedReason: string
+	readonly identityReason: string
+	readonly cutMissingReason: string
+	readonly cutMismatchReason: string
+}
+
+function admitComponent(i: ComponentAdmissionInput): ComponentAdmission {
+	if (!i.present) {
+		return { status: "unavailable", scopeMatchesSelectedCapture: null, cut: null, reasons: [i.absentReason] }
+	}
+	if (i.componentClass === "unsupported" || i.componentClass === "unreadable") {
+		return {
+			status: "invalid",
+			scopeMatchesSelectedCapture: i.scopeMatches,
+			cut: i.cut,
+			reasons: [i.versionUnsupportedReason],
+		}
+	}
+	if (!i.envelopeSupported) {
+		// An unsupported/unreadable envelope cannot authorize nested quantities by
+		// checking only a nested version.
+		return {
+			status: "invalid",
+			scopeMatchesSelectedCapture: i.scopeMatches,
+			cut: i.cut,
+			reasons: ["outer_schema_version_not_supported"],
+		}
+	}
+	const reasons: string[] = []
+	if (i.scopeMatches === false) reasons.push(i.identityReason)
+	if (i.cut === null) reasons.push(i.cutMissingReason)
+	else if (i.selectedCut === null) reasons.push("selected_capture_cut_missing")
+	else if (i.cut !== i.selectedCut) reasons.push(i.cutMismatchReason)
+	if (reasons.length > 0) {
+		return { status: "invalid", scopeMatchesSelectedCapture: i.scopeMatches, cut: i.cut, reasons }
+	}
+	return {
+		status: i.componentClass === "legacy_v1" ? "legacy" : "admitted",
+		scopeMatchesSelectedCapture: i.scopeMatches,
+		cut: i.cut,
+		reasons: i.componentClass === "legacy_v1" ? ["legacy_v1_historical_non_comparable"] : [],
+	}
+}
+
+function dedupeReasons(reasons: readonly string[]): string[] {
+	const seen = new Set<string>()
+	const out: string[] = []
+	for (const r of reasons) {
+		if (seen.has(r)) continue
+		seen.add(r)
+		out.push(r)
+	}
+	return out
+}
+/**
+ * ACT-CLINEMM-TDP-04-C2 — the SINGLE composed admission authority for a
+ * captured allocation-evidence record.
+ *
+ * It evaluates the envelope and every optional component BEFORE any derived
+ * claim is certified. A component is attributed to the selected capture only
+ * when its own scope identity AND its own cut agree with the capture's
+ * identity and committed cut. Equal revision alone, or a valid nested version
+ * under an unsupported envelope, is never sufficient.
+ */
+export function admitRecord(record: Record<string, unknown>): RecordAdmission {
+	const versions = classifyRecordVersions(record)
+	const envelopeReasons: string[] = []
+	if (versions.outer.declared === null) envelopeReasons.push("outer_schema_version_missing_or_unreadable")
+	else if (!versions.outer.supported) envelopeReasons.push("outer_schema_version_not_supported")
+	const envelopeSupported = versions.outer.supported
+
+	const identity = isRecord(record.identity) ? record.identity : null
+	const recSession = identity !== null ? nonEmptyText(identity.sessionId) : null
+	const recTask = identity !== null ? nonEmptyText(identity.taskId) : null
+	const selectedIdentityPresent = recSession !== null && recTask !== null
+	const committed = isRecord(record.committed) ? record.committed : null
+	const selectedCut = committed !== null ? nonNegativeSafeInt(committed.ledgerRevision) : null
+
+	// --- committedDecomposition --------------------------------------------
+	const graph = isRecord(record.committedDecomposition) ? record.committedDecomposition : null
+	const graphIdentity = graph !== null && isRecord(graph.identity) ? graph.identity : null
+	const graphSession = graphIdentity !== null ? nonEmptyText(graphIdentity.sessionId) : null
+	const graphTask = graphIdentity !== null ? nonEmptyText(graphIdentity.taskId) : null
+	const graphScopeMatches =
+		graph === null ? null : selectedIdentityPresent && graphSession === recSession && graphTask === recTask
+	const graphCut = graph !== null && isRecord(graph.ledger) ? nonNegativeSafeInt(graph.ledger.revision) : null
+	const graphAdmission = admitComponent({
+		present: graph !== null,
+		componentClass: versions.graph.class,
+		envelopeSupported,
+		scopeMatches: graphScopeMatches,
+		cut: graphCut,
+		selectedCut,
+		absentReason: "graph_component_absent",
+		versionUnsupportedReason: "graph_component_version_unsupported",
+		identityReason: "graph_identity_missing_or_mismatch",
+		cutMissingReason: "graph_cut_missing",
+		cutMismatchReason: "graph_cut_mismatch",
+	})
+
+	// --- evolutionTimeline --------------------------------------------------
+	const timeline = isRecord(record.evolutionTimeline) ? record.evolutionTimeline : null
+	const timelineScope = timeline !== null && isRecord(timeline.scope) ? timeline.scope : null
+	const timelineSession = timelineScope !== null ? nonEmptyText(timelineScope.sessionId) : null
+	const timelineTask = timelineScope !== null ? nonEmptyText(timelineScope.taskId) : null
+	const timelineScopeMatches =
+		timeline === null ? null : selectedIdentityPresent && timelineSession === recSession && timelineTask === recTask
+	const timelineCut = timeline !== null ? nonNegativeSafeInt(timeline.snapshotRevision) : null
+	const timelineDeclaredUnavailable = timeline !== null && timeline.available === false
+	const timelineAdmission: ComponentAdmission = timelineDeclaredUnavailable
+		? {
+				status: "unavailable",
+				scopeMatchesSelectedCapture: timelineScopeMatches,
+				cut: timelineCut,
+				reasons: ["timeline_unavailable_subrecord"],
+			}
+		: admitComponent({
+				present: timeline !== null,
+				componentClass: versions.timeline.class,
+				envelopeSupported,
+				scopeMatches: timelineScopeMatches,
+				cut: timelineCut,
+				selectedCut,
+				absentReason: "timeline_component_absent",
+				versionUnsupportedReason: "timeline_component_version_unsupported",
+				identityReason: "timeline_scope_mismatch",
+				cutMissingReason: "timeline_cut_missing",
+				cutMismatchReason: "timeline_cut_mismatch",
+			})
+
+	// --- attemptEconomics ---------------------------------------------------
+	// The producer's economics capture declares an origin and a capture cut, but
+	// NO session/task identity of its own: its binding to the selected capture is
+	// the outer identity pair plus this capture cut. `observationEpoch` encodings
+	// (numeric there, string in the timeline) are NEVER equated.
+	const econ = isRecord(record.attemptEconomics) ? record.attemptEconomics : null
+	const econCapture = econ !== null && isRecord(econ.capture) ? econ.capture : null
+	const econOrigin = econCapture !== null ? nonEmptyText(econCapture.origin) : null
+	const econCut = econCapture !== null ? nonNegativeSafeInt(econCapture.capturedLedgerRevision) : null
+	const econOriginValid = econOrigin === "live" || econOrigin === "retained"
+	let economicsAdmission = admitComponent({
+		present: econ !== null,
+		componentClass: versions.attemptEconomics.class,
+		envelopeSupported,
+		scopeMatches: econ === null ? null : selectedIdentityPresent,
+		cut: econCut,
+		selectedCut,
+		absentReason: "attempt_economics_subrecord_absent",
+		versionUnsupportedReason: "attempt_economics_version_unsupported",
+		identityReason: "selected_capture_identity_missing",
+		cutMissingReason: "attempt_economics_capture_cut_missing",
+		cutMismatchReason: "attempt_economics_capture_cut_mismatch",
+	})
+	if (componentAdmitted(economicsAdmission) && !econOriginValid) {
+		economicsAdmission = {
+			status: "invalid",
+			scopeMatchesSelectedCapture: economicsAdmission.scopeMatchesSelectedCapture,
+			cut: economicsAdmission.cut,
+			reasons: ["attempt_economics_capture_scope_or_cut_invalid"],
+		}
+	}
+
+	// --- same-cut juxtaposition (permission to compare, never to join) ------
+	const rawSameCutReasons: string[] = []
+	if (!envelopeSupported) rawSameCutReasons.push("outer_schema_version_not_supported")
+	if (committed === null) rawSameCutReasons.push("selected_capture_cut_missing")
+	else if (selectedCut === null) rawSameCutReasons.push("committed_cut_missing")
+	if (graph === null) rawSameCutReasons.push("graph_component_absent")
+	if (timeline === null && econ === null) rawSameCutReasons.push("no_second_component_present")
+	if (graphAdmission.status === "invalid") rawSameCutReasons.push(...graphAdmission.reasons)
+	if (timelineAdmission.status === "invalid") rawSameCutReasons.push(...timelineAdmission.reasons)
+	if (economicsAdmission.status === "invalid") rawSameCutReasons.push(...economicsAdmission.reasons)
+	const sameCutJuxtapositionReasons = dedupeReasons(rawSameCutReasons)
+	return {
+		envelope: { declared: versions.outer.declared, supported: envelopeSupported, reasons: envelopeReasons },
+		selectedCut,
+		graph: graphAdmission,
+		timeline: timelineAdmission,
+		attemptEconomics: economicsAdmission,
+		sameCutJuxtaposition: sameCutJuxtapositionReasons.length === 0,
+		sameCutJuxtapositionReasons,
 	}
 }

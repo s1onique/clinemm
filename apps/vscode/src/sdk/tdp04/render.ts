@@ -45,6 +45,15 @@ export function renderReport(profile: DecompositionProfile): string {
 	L.push(
 		`versions: outer=${v.outer.declared ?? "null"}(supported=${v.outer.supported}) graph=${v.graph.class}(${v.graph.declared ?? "null"}) timeline=${v.timeline.class}(${v.timeline.declared ?? "null"}) attemptEconomics=${v.attemptEconomics.class}(${v.attemptEconomics.declared ?? "null"})`,
 	)
+	// ACT-CLINEMM-TDP-04-C2 — the composed admission authority is reported from
+	// the SAME qualified result the JSON profile carries.
+	const adm = profile.admission
+	L.push(
+		`admission: envelope=${adm.envelope.supported} selectedCut=${adm.selectedCut ?? "null"} graph=${adm.graph.status} timeline=${adm.timeline.status} attemptEconomics=${adm.attemptEconomics.status}`,
+	)
+	L.push(
+		`admissionGraphReasons=${JSON.stringify(adm.graph.reasons)} admissionTimelineReasons=${JSON.stringify(adm.timeline.reasons)} admissionEconomicsReasons=${JSON.stringify(adm.attemptEconomics.reasons)}`,
+	)
 	L.push("")
 	L.push("## Committed shape")
 	if (profile.graph === null) {
