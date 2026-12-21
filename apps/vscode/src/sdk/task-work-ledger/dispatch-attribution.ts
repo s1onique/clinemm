@@ -426,8 +426,8 @@ function receiptContentFingerprint(receipt: UsageReceipt): string {
 	])
 }
 
-function metricTuple(metric: KnownMetric): readonly [boolean, number | null] {
-	return metric.known === true && typeof metric.value === "number" ? [true, metric.value] : [false, null]
+function metricTuple(metric: KnownMetric | undefined): readonly [boolean, number | null] {
+	return metric?.known === true && typeof metric.value === "number" ? [true, metric.value] : [false, null]
 }
 
 /** Closed set of receipt-conflict / unsupported-semantics reason codes. */
@@ -537,20 +537,20 @@ function checkedAdd(a: KnownMetric, b: KnownMetric): KnownMetric {
  * ordered; a synthetic numeric string is not a source certification.
  */
 function orderingCertified(
-	current: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
-	incoming: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
+	current: { revisionOrdinal?: KnownMetric; revisionOrderCertified?: boolean },
+	incoming: { revisionOrdinal?: KnownMetric; revisionOrderCertified?: boolean },
 ): boolean {
-	if (!current.revisionOrderCertified || !incoming.revisionOrderCertified) return false
-	if (current.revisionOrdinal.known !== true || incoming.revisionOrdinal.known !== true) return false
+	if (current.revisionOrderCertified !== true || incoming.revisionOrderCertified !== true) return false
+	if (current.revisionOrdinal?.known !== true || incoming.revisionOrdinal?.known !== true) return false
 	return typeof current.revisionOrdinal.value === "number" && typeof incoming.revisionOrdinal.value === "number"
 }
 
 function orderedUpdateAllowed(
-	current: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
-	incoming: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
+	current: { revisionOrdinal?: KnownMetric; revisionOrderCertified?: boolean },
+	incoming: { revisionOrdinal?: KnownMetric; revisionOrderCertified?: boolean },
 ): boolean {
 	if (!orderingCertified(current, incoming)) return false
-	return (incoming.revisionOrdinal.value as number) > (current.revisionOrdinal.value as number)
+	return (incoming.revisionOrdinal?.value as number) > (current.revisionOrdinal?.value as number)
 }
 
 /** Accounting of everything the store observed, retained and lost. */
@@ -852,8 +852,8 @@ export class DispatchAttributionStore {
 					serviceDurationMs: receipt.serviceDurationMs,
 					finality: receipt.finality,
 					revisionSemantics: receipt.revisionSemantics,
-					revisionOrdinal: receipt.revisionOrdinal,
-					revisionOrderCertified: receipt.revisionOrderCertified,
+					revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+					revisionOrderCertified: receipt.revisionOrderCertified === true,
 					disputed: false,
 				})
 				this.bump("appliedReceipts")
@@ -873,8 +873,8 @@ export class DispatchAttributionStore {
 			serviceDurationMs: receipt.serviceDurationMs,
 			finality: receipt.finality,
 			revisionSemantics: receipt.revisionSemantics,
-			revisionOrdinal: receipt.revisionOrdinal,
-			revisionOrderCertified: receipt.revisionOrderCertified,
+			revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+			revisionOrderCertified: receipt.revisionOrderCertified === true,
 			disputed: false,
 		})
 		retained.attemptSlots += 1
@@ -925,8 +925,8 @@ export class DispatchAttributionStore {
 				serviceDurationMs: receipt.serviceDurationMs,
 				finality: receipt.finality,
 				revisionSemantics: receipt.revisionSemantics,
-				revisionOrdinal: receipt.revisionOrdinal,
-				revisionOrderCertified: receipt.revisionOrderCertified,
+				revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+				revisionOrderCertified: receipt.revisionOrderCertified === true,
 			}
 			this.bump("appliedReceipts")
 			return { kind: "applied", record: retained.record, receipt }
@@ -990,8 +990,8 @@ export class DispatchAttributionStore {
 				serviceDurationMs: receipt.serviceDurationMs,
 				finality: receipt.finality,
 				revisionSemantics: semantics,
-				revisionOrdinal: receipt.revisionOrdinal,
-				revisionOrderCertified: receipt.revisionOrderCertified,
+				revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+				revisionOrderCertified: receipt.revisionOrderCertified === true,
 			}
 			this.bump("appliedReceipts")
 			return { kind: "update_applied", record: retained.record, receipt }
@@ -1030,8 +1030,8 @@ export class DispatchAttributionStore {
 			serviceDurationMs: checkedAdd(effective.serviceDurationMs, receipt.serviceDurationMs),
 			finality: receipt.finality,
 			revisionSemantics: semantics,
-			revisionOrdinal: receipt.revisionOrdinal,
-			revisionOrderCertified: receipt.revisionOrderCertified,
+			revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+			revisionOrderCertified: receipt.revisionOrderCertified === true,
 		}
 		if (overflowed) {
 			this.bump("unsupportedSemantics")
