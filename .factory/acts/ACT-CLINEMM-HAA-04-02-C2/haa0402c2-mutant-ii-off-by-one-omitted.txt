@@ -1,0 +1,12 @@
+haa0402c2.composed-omission-conservation.dfy(224,0): Error: a postcondition could not be proved on this return path
+    |
+224 | {
+    | ^
+
+haa0402c2.composed-omission-conservation.dfy(216,4): Related location: this is the postcondition that could not be proved
+    |
+216 |     var p := SafePrefix(origin, keep);
+    |     ^^^
+
+
+Dafny program verifier finished with 175 verified, 1 error

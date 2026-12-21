@@ -1,0 +1,55 @@
+(node:48473) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ❯ src/session/services/message-builder-composed-omission.haa0402c2.test.ts (7 tests | 2 failed) 25ms
+     × W2 GREEN: infeasible byte target retains the valid projection, never a silent empty 10ms
+     × stage-1 per-result cap THEN stage-2 byte budget: marker counts ORIGINAL units 2ms
+     ✓ genuinely empty original slot stays empty with no spurious marker 0ms
+     ✓ empty success slot stays empty while sibling error slot is truthfully shaped 0ms
+     ✓ surrogate-pair payload keeps valid UTF-16 under origin-aware shaping 0ms
+     ✓ literal marker-like payload is never parsed as generated metadata 0ms
+     ✓ infeasible soft byte target still admits the valid retained projection once 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/session/services/message-builder-composed-omission.haa0402c2.test.ts > HAA-04-02-C2 P0: five-row late aggregate byte-target conservation > W2 GREEN: infeasible byte target retains the valid projection, never a silent empty
+AssertionError: expected 0 to be greater than 0
+ ❯ src/session/services/message-builder-composed-omission.haa0402c2.test.ts:238:26
+    236|    const result = rec.result as string;
+    237|    // NEVER a silent empty.
+    238|    expect(result.length).toBeGreaterThan(0);
+       |                          ^
+    239|    if (row.expectShaped) {
+    240|     // Feasible late shape: truthful origin partition with exact marke…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/session/services/message-builder-composed-omission.haa0402c2.test.ts > HAA-04-02-C2 P1: successive shaping conserves original omission > stage-1 per-result cap THEN stage-2 byte budget: marker counts ORIGINAL units
+AssertionError: expected 7996 to be 10000 // Object.is equality
+
+- Expected
++ Received
+
+- 10000
++ 7996
+
+ ❯ assertTruthfulProjection src/session/services/message-builder-composed-omission.haa0402c2.test.ts:107:29
+    105|  const retained = prefix.length + suffix.length;
+    106|  // Origin partition: retained + omitted === original length.
+    107|  expect(retained + omitted).toBe(origin.length);
+       |                             ^
+    108|  // Retained head/tail are ordered, disjoint, exact ORIGIN slices.
+    109|  expect(prefix).toBe(origin.slice(0, prefix.length));
+ ❯ src/session/services/message-builder-composed-omission.haa0402c2.test.ts:278:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  13:55:42
+   Duration  2.13s (transform 1.53s, setup 0ms, import 2.05s, tests 25ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m "[1mvitest[0m" exited with code 1

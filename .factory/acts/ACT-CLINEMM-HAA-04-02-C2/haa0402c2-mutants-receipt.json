@@ -1,0 +1,16 @@
+{
+  "act": "ACT-CLINEMM-HAA-04-02-C2",
+  "model_sha256": "11bd88daa7082aeb8ab5d7d773029d17beb1992cb56fff553c9602c3f0b64863",
+  "c1_sha256": "48535f09155aa944768ec45b5bfbf8b4cc2856b23afa749548cb82d75fe98dbf",
+  "parent_sha256": "20f6d6e92a09ae23e643c5e2f8e8390d0df7a0ae6798523e9f19f1e37f2df481",
+  "failures": [],
+  "rows": [
+    "BASELINE|before|status=0|errors=0",
+    "MUTANT|(i)|i-infeasible-empty|status=4|errors=4|rejected=true|infeasible soft target never erases (LateInfeasible retains current)",
+    "MUTANT|(ii)|ii-marker-counted-as-origin|status=4|errors=4|rejected=true|omitted original units exclude the generated marker",
+    "MUTANT|(ii)|ii-off-by-one-omitted|status=4|errors=1|rejected=true|exact omission count (partition retained+omitted=origin)",
+    "MUTANT|(iii)|iii-changed-keeps-revision|status=4|errors=1|rejected=true|any invalidating slot change drops sourceRevision",
+    "MUTANT|(iv)|iv-refused-admitted|status=4|errors=1|rejected=true|refused eligible occurrence is never admitted for dispatch",
+    "BASELINE|after|status=0|errors=0"
+  ]
+}

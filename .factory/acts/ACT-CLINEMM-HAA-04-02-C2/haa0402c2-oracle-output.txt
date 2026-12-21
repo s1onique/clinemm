@@ -1,0 +1,6 @@
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 8 verified, 0 errors
+
+ARTIFACT_SHA256=9d8fd3fd00acd723d673353d9855b51c9bf470671e329465bb4edb3f9874eeb8
+RUN_EXIT=0

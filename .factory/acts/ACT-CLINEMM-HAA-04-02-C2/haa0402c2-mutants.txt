@@ -1,0 +1,8 @@
+BASELINE|before|status=0|errors=0
+MUTANT|(i)|i-infeasible-empty|status=4|errors=4|rejected=true|infeasible soft target never erases (LateInfeasible retains current)
+MUTANT|(ii)|ii-marker-counted-as-origin|status=4|errors=4|rejected=true|omitted original units exclude the generated marker
+MUTANT|(ii)|ii-off-by-one-omitted|status=4|errors=1|rejected=true|exact omission count (partition retained+omitted=origin)
+MUTANT|(iii)|iii-changed-keeps-revision|status=4|errors=1|rejected=true|any invalidating slot change drops sourceRevision
+MUTANT|(iv)|iv-refused-admitted|status=4|errors=1|rejected=true|refused eligible occurrence is never admitted for dispatch
+BASELINE|after|status=0|errors=0
+HAA0402C2_MUTANTS mutants=5 failures=0

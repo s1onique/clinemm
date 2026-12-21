@@ -1,0 +1,27 @@
+haa0402c2.composed-omission-conservation.dfy(255,31): Error: assertion might not hold
+    |
+255 |     assert IsValidLateTruncated(origin, maxChars, maxBytes, c.text, c.omitted);
+    |                                ^
+
+haa0402c2.composed-omission-conservation.dfy(144,2): Related location: this proposition could not be proved
+    |
+144 |   exists prefixLen: nat, suffixStart: nat ::
+    |   ^^^^^^
+
+haa0402c2.composed-omission-conservation.dfy(314,25): Error: cannot establish the existence of LHS values that satisfy the such-that predicate
+    |
+314 |       var p: nat, s: nat :|
+    |                          ^^
+
+haa0402c2.composed-omission-conservation.dfy(345,25): Error: cannot establish the existence of LHS values that satisfy the such-that predicate
+    |
+345 |       var q: nat, s: nat :|
+    |                          ^^
+
+haa0402c2.composed-omission-conservation.dfy(387,25): Error: cannot establish the existence of LHS values that satisfy the such-that predicate
+    |
+387 |       var p: nat, s: nat :|
+    |                          ^^
+
+
+Dafny program verifier finished with 172 verified, 4 errors

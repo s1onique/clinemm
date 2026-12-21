@@ -1,0 +1,12 @@
+haa0402c1.composed-structured-projection.dfy(1024,0): Error: a postcondition could not be proved on this return path
+     |
+1024 | {
+     | ^
+
+haa0402c1.composed-structured-projection.dfy(1019,48): Related location: this is the postcondition that could not be proved
+     |
+1019 |            case SAdmit(p) => CountedOriginal(p) <= cap
+     |                                                 ^^
+
+
+Dafny program verifier finished with 175 verified, 1 error

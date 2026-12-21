@@ -1,0 +1,5 @@
+# no-bypass audit over C2 model + harness + included C1/parent models
+--- haa0402c2.composed-omission-conservation.dfy ---
+no assume/axiom/verify-false/expect/extern
+--- haa0402c2.late-harness.dfy ---
+no assume/axiom/verify-false/expect/extern

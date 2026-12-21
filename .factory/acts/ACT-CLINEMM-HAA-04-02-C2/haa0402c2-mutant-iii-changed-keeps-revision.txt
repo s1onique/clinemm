@@ -1,0 +1,7 @@
+haa0402c2.composed-omission-conservation.dfy(535,4): Error: assertion might not hold
+    |
+535 |     assert LateRecord(origin, current, resBytes, errBytes).revision == NoRevision;
+    |     ^^^^^^
+
+
+Dafny program verifier finished with 175 verified, 1 error

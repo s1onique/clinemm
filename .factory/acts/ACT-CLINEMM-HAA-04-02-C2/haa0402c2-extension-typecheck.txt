@@ -1,0 +1,2 @@
+$ bunx tsc --noEmit -p tsconfig.json
+EXT_TYPECHECK_EXIT=0
