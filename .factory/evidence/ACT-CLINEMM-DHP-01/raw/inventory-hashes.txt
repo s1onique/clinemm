@@ -1,0 +1,5 @@
+b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72  factory/inventories/harness-parity/capabilities.json
+cfcd10cb6c84c70c38c078965751c93dbf2bb036dbe24f7f8493c97dac94d894  factory/inventories/harness-parity/dsh/capabilities.dsh.json
+b24908018d4ea3df125e2738cd53c2e40572212166ca38710e2bd00a0cda8f7e  factory/inventories/harness-parity/dsh/composition-index.json
+b925a8eddcfb1f1b71fb20368f0810fe0b926dec5c86c23adae0f02236a85a60  factory/inventories/harness-parity/dsh/source-inventory.json
+5edb4184877544d8386514a516330a27e0399249e93c582d590a2c2b7caf0d33  factory/inventories/harness-parity/dsh/leaves/dsh-9e7a0955611d.leaves.tsv

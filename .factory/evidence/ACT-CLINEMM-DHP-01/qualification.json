@@ -1,0 +1,64 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-01",
+	"observed_date": "2026-12-21",
+	"note": "Executed receipts for the inventory/validation substrate ONLY. No DSH code, CLI, test, plugin or installer was executed; no network operation was performed. Static production-path evidence at the pinned trees is never executable or live qualification of DSH behaviour.",
+	"commands": [
+		{
+			"id": "dsh-leaves",
+			"command": "bun factory/scripts/harness-parity/dsh-inventory.ts leaves --dsh-repo <DSH checkout>",
+			"exit_status": 0,
+			"result": "dsh-9e7a0955611d: 26078 leaves, 0 PENDING"
+		},
+		{
+			"id": "dsh-composition",
+			"command": "bun factory/scripts/harness-parity/dsh-inventory.ts composition --dsh-repo <DSH checkout>",
+			"exit_status": 0,
+			"result": "458 first-party packages, 38 declared bundle patch layers, 200 distinct mounted plugin names, 265 packages named by no shipped bundle"
+		},
+		{
+			"id": "dsh-anchors",
+			"command": "bun factory/scripts/harness-parity/dsh-inventory.ts anchors --dsh-repo <DSH checkout>",
+			"exit_status": 0,
+			"result": "313 anchor paths resolved against the pinned tree (fail-closed on a missing path)"
+		},
+		{
+			"id": "dsh-validator",
+			"command": "bun <inline runner> (validateDsh over the real sidecar + accepted CHP ids + composition index + pinned leaf index + rendered ids)",
+			"exit_status": 0,
+			"result": "ok=true, 0 failures, 109 rows (97 inherited + 12 DSH-led), 26078 leaf index, 109 rendered rows",
+			"receipt": "raw/dsh-validator-receipt.json"
+		},
+		{
+			"id": "dsh-validator-fixtures",
+			"command": "bun test factory/scripts/harness-parity/validate.dsh01.test.ts",
+			"exit_status": 0,
+			"result": "12 pass, 0 fail (1 GREEN positive control + 11 RED negative controls: ID_CONSERVATION x3, ANCHOR_RESOLVES x2, MOUNT_GUARD x2, NEGATIVE_SCOPE, NO_PROMOTION x2, RENDER_COVER)"
+		},
+		{
+			"id": "harness-parity-regression",
+			"command": "bun test factory/scripts/harness-parity/",
+			"exit_status": 0,
+			"result": "91 pass, 0 fail across 7 files (79 pre-existing CHP tests conserved unchanged + 12 new DHP-01 tests)",
+			"receipt": "raw/harness-parity-tests.log"
+		},
+		{
+			"id": "render-determinism",
+			"command": "bun factory/scripts/harness-parity/render-dsh-matrix.ts (twice, compare shasum -a 256)",
+			"exit_status": 0,
+			"result": "byte-identical outputs on both runs",
+			"receipt": "raw/render-dsh-hashes-run1.txt == raw/render-dsh-hashes-run2.txt"
+		},
+		{
+			"id": "har01-custody",
+			"command": "shasum -a 256 -c SHA256SUMS (in .factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/)",
+			"exit_status": 0,
+			"result": "15/15 files OK"
+		}
+	],
+	"not_executed": [
+		"Any DSH code, CLI, service, test, plugin or installer (prohibited by the ACT).",
+		"Any network operation or upstream fetch.",
+		"Any live or executed evidence for a DSH behaviour claim (no LIVE / TEST_EXECUTED / FORMAL_CORRESPONDENCE evidence is awarded).",
+		"Any semantic comparison or adoption decision (DHP-02 / later ACTs)."
+	]
+}

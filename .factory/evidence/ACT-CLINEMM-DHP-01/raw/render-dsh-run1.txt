@@ -1,0 +1,5 @@
+{
+ "md": "docs/upstream-parity/dhp-dsh-inventory.md",
+ "csv": "docs/upstream-parity/dhp-dsh-inventory.csv",
+ "rows": 109
+}

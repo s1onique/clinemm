@@ -1,0 +1,66 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-01",
+	"campaign": "EPIC-DHP — DeepSeek Harness Parity",
+	"frozen_at_utc": "2026-12-21",
+	"mode": "STATIC_SOURCE_ONLY / UPSTREAM_READ_ONLY / FACTORY_EVIDENCE_AND_CATALOGUE_ONLY",
+	"subjects": {
+		"clinemm": {
+			"role": "comparison-subject",
+			"absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+			"git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+			"branch": "main",
+			"entry_head": "272818ad212bce0b87f4530136c2d901f73f9a06",
+			"entry_tree": "5a6413cda61e1c6bfe309fee06581843f3167a60",
+			"tracked_worktree_status": "clean",
+			"in_progress_git_operations": "none"
+		},
+		"dsh": {
+			"role": "comparison-subject",
+			"absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness",
+			"git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness",
+			"remote_origin": "https://github.com/deepseek-ai/deepseek-harness.git",
+			"branch": "master",
+			"selected_commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"selected_tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"pin_kind": "PREVIEW_PINNED",
+			"nearest_tag": "dsh-v0.3.0-rc.4",
+			"git_describe": "dsh-v0.3.0-rc.4-258-g9e7a095561",
+			"manifest_version": "0.3.0-rc.4",
+			"license_spdx": "MIT",
+			"tracked_worktree_status": "clean",
+			"in_progress_git_operations": "none",
+			"protected_stash_refs": [],
+			"worktrees": ["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness (9e7a095561 [master])"]
+		}
+	},
+	"predecessor_custody": {
+		"har_01": {
+			"evidence_root": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+			"sha256sums_verified": "OK (15/15 files)",
+			"dsh_subject": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b / 50ec9a28326696d59225d524c65c8470f795f14d",
+			"correspondence": "IDENTITY_MATCH with the DHP-01 selected pin; HAR-01 mechanism findings stay bound to the same tree"
+		},
+		"chp_epoch": {
+			"catalogue": "factory/inventories/harness-parity/capabilities.json",
+			"catalogue_sha256": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72",
+			"capability_count": 97,
+			"opencode_pin": "bd15a6c20e7fc1af357e209f5627f184e644c40c / 2ecf21f6f88ff20ee383e342f582af77cd90c9a2 (v2.6.6)",
+			"clinemm_pin": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c / 1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+			"mutated_by_dhp01": false
+		}
+	},
+	"inspection_policy": {
+		"dsh_code_executed": false,
+		"dsh_tests_executed": false,
+		"dependency_installation": false,
+		"network_operations": false,
+		"upstream_mutation": "NONE",
+		"git_objects_only": true
+	},
+	"limitations": [
+		"The DSH subject is a developer preview commit (258 commits past dsh-v0.3.0-rc.4, no tag at HEAD); no stable release pin exists locally.",
+		"DSH leaf accounting is accounting-by-explicit-rule: EXAMINED_CANDIDATE_BEARING means the leaf belongs to a surface the rule set accounts for, never that the leaf's content was read.",
+		"Availability is derived statically from the pinned composition index (bundle-mounted plugin names). Declared gating conditions were not evaluated at runtime, and no DSH code was executed.",
+		"comparison is UNQUALIFIED and intent UNREVIEWED for every row: DHP-01 awards no parity, superiority, uniqueness or absence claim."
+	]
+}
