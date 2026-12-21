@@ -1,0 +1,35 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C1-DISPATCH-AUTHORITY-ACCOUNTING-CONTRACT-AND-COMPOSED-QUALIFICATION-01",
+  "parentActId": "ACT-CLINEMM-TDP-03-DISPATCH-BOUND-INFERENCE-ATTRIBUTION-AND-ECONOMICS-01",
+  "terminalDisposition": "D2 TDP03_C1_ATTRIBUTION_PARTIAL",
+  "entry": {
+    "head": "2196b7f927899219d4ce3d46e7af0063bfdad318",
+    "tree": "21136df626c65bdeb0d9b960e0c9e188e9189482",
+    "worktree": "main",
+    "protectedStashes": []
+  },
+  "subject": {
+    "head": "b38ad53d68fb9ad33768d755f79e582824635ef7",
+    "tree": "f8626c950c3890af1a30e1bd15be43814ebb4cc7"
+  },
+  "predecessor": {
+    "reportedFinalHead": "bd11eed08fb5941d061ad91ca30d621a8ce8edde",
+    "reportedFinalHeadIsAncestorOfEntry": false,
+    "note": "rebased; predecessor source identity reconciled by content (blob hashes match the parent report)",
+    "blobs": {
+      "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "0522037feb7070781f94ade64a5af8ff5e4093e9",
+      "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "65bde9ddd2bf7c08f65305de5056b59735bfe242"
+    },
+    "dafny": { "version": "4.11.0", "verified": 25, "errors": 6, "exit": 4 }
+  },
+  "subjectBlobs": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "04b05c8eb88a48930e361025faafe448561eab5e",
+    "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "c08b27b33cc2e3ff741e432a3753d5c709119453",
+    "apps/vscode/src/sdk/__tests__/tdp03c1.dispatch-attribution.contract.test.ts": "c64f068846113293d4b29821a874415ee7f05529",
+    "apps/vscode/src/sdk/__tests__/tdp03c1.correspondence.test.ts": "f60d52337de06a30fdae8533649213aaa52ff0e3",
+    "apps/vscode/src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts": "a7f31856f483cf6a01b19e2a7d4cbdd78d01f5a2"
+  },
+  "formal": { "dafnyVersion": "4.11.0", "verified": 67, "errors": 0, "exit": 0 },
+  "tests": { "files": 3, "tests": 40, "passed": 40, "exit": 0 },
+  "gates": { "repository-hygiene": "PASS exit 0", "extension-typecheck": "PASS exit 0" }
+}
