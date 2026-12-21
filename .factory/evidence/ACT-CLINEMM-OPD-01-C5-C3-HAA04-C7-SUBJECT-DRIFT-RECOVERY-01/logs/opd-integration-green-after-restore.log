@@ -1,0 +1,53 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/gate/opd01c5-gate-integration.test.ts:
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m accepts the exact 33 expected witnesses with status passed[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m rejects a MISSING witness (count 32, same expectation otherwise)[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m rejects a DUPLICATE witness identity (count 34)[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m rejects an UNMAPPED/unknown extra witness (never silently counted)[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m rejects a SKIPPED/pending/todo witness (status not passed)[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m rejects a SUBSTITUTED witness with the same total count (missing + unexpected)[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — exact witness-set validator (W2)[2m >[0m[1m rejects a malformed observation and reports malformed JSON report schema[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — A02 REAL source admission[2m >[0m[1m accepts the canonical manifest (positive, all required subjects)[0m [0m[2m[6.65ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — A02 REAL source admission[2m >[0m[1m rejects a TAMPERED expected hash (mismatch) — the real rejection path[0m [0m[2m[2.07ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — A02 REAL source admission[2m >[0m[1m rejects a MISSING / EXTRA / MALFORMED / DUPLICATE subject[0m [0m[2m[8.73ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — native gate receipt acceptance + failure propagation[2m >[0m[1m accepts the exact receipt and rejects corruption arms[0m [0m[2m[[1m22.78ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — native gate receipt acceptance + failure propagation[2m >[0m[1m propagates a child failure to a non-success native stage (never a silent pass)[0m [0m[2m[0.44ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — native gate receipt acceptance + failure propagation[2m >[0m[1m selection: unscoped includes OPD, scoped excludes it[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5 — real driver A02 rejection through a subprocess exit[2m >[0m[1m the real driver exits non-zero and records FAILURE on a tampered manifest (not a relabelled pass)[0m [0m[2m[[1m504.08ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-AFV: subject/route/artifact authority through native admission[2m >[0m[1m positive: a valid current-subject, current-route, current-artifact receipt is admissible[0m [0m[2m[6.38ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-AFV: subject/route/artifact authority through native admission[2m >[0m[1m R-AFV RED: a structurally valid but WRONG-subject receipt is rejected at the native admission boundary[0m [0m[2m[2.97ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-AFV: subject/route/artifact authority through native admission[2m >[0m[1m R-AFV: missing/null/malformed subject identities are rejected[0m [0m[2m[8.96ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-AFV: subject/route/artifact authority through native admission[2m >[0m[1m R-AFV: non-qualifying outcome / nonzero exit are rejected[0m [0m[2m[6.02ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-AFV: subject/route/artifact authority through native admission[2m >[0m[1m R-AFV: wrong route config, wrong specifiers or incomplete artifact identities are rejected[0m [0m[2m[[1m11.27ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer[2m >[0m[1m positive: the exact CORP 27 + SEAM 33 sets are accepted (order-insensitive set contract)[0m [0m[2m[[1m11.13ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer[2m >[0m[1m R-ROSTER RED: a same-count CORP substitution is rejected[0m [0m[2m[5.83ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer[2m >[0m[1m R-ROSTER RED: a same-count SEAM substitution is rejected[0m [0m[2m[5.17ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer[2m >[0m[1m R-ROSTER RED: a same-count duplicate replacing a different expected id is rejected[0m [0m[2m[[1m10.55ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer[2m >[0m[1m R-ROSTER: missing/absent/malformed id lists are rejected[0m [0m[2m[[1m15.64ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer[2m >[0m[1m R-ROSTER: native stage cannot qualify from an invalid receipt even if the child reports exit 0[0m [0m[2m[5.34ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV[2m >[0m[1m a wrong-subject AFV receipt prevents ANY correspondence child from launching[0m [0m[2m[2.68ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV[2m >[0m[1m a valid current AFV receipt launches the correspondence gate exactly once (positive)[0m [0m[2m[[1m24.41ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C2 — child A02 manifest/digest must equal the native canonical subject[2m >[0m[1m positive: canonical digest + checked count is accepted[0m [0m[2m[7.51ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C2 — child A02 manifest/digest must equal the native canonical subject[2m >[0m[1m RED: a child receipt with a DIFFERENT manifest digest is rejected (even with an exact roster)[0m [0m[2m[4.73ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C2 — child A02 manifest/digest must equal the native canonical subject[2m >[0m[1m RED: an OTHERWISE VALID alternate manifest digest cannot compose the canonical result[0m [0m[2m[9.12ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C2 — child A02 manifest/digest must equal the native canonical subject[2m >[0m[1m RED: a child receipt with a DIFFERENT checked subject count is rejected[0m [0m[2m[8.69ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C2 — child A02 manifest/digest must equal the native canonical subject[2m >[0m[1m RED: an ABSENT A02 digest or checked count is rejected (never treated as zero/fine)[0m [0m[2m[[1m12.87ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E1 incident manifest mismatch reproduces at the OPD route boundary[2m >[0m[1m the incident key/expected/actual reproduces, and the route rejects it at OPD_A02_SOURCE_ADMISSION[0m [0m[2m[5.63ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m scoped OPD route: stale manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls[0m [0m[2m[1.87ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m unscoped orchestration: stale manifest => fails fast before costly work[0m [0m[2m[1.69ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m scoped OPD route: malformed manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m unscoped orchestration: malformed manifest => fails fast before costly work[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m scoped OPD route: missing manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m unscoped orchestration: missing manifest => fails fast before costly work[0m
+[0m[32m✓[0m [0mOPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS[2m >[0m[1m the canonical successor manifest admits all 40 required subjects[0m [0m[2m[3.85ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS[2m >[0m[1m with a valid manifest the orchestration proceeds to the first costly layer (model verify)[0m [0m[2m[[1m16.64ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS[2m >[0m[1m a later source-identity mismatch still prevents terminal PASS (OPD_IDENTITY_DRIFT)[0m [0m[2m[0.82ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E4 excluded OPD scope never runs OPD admission or claims OPD[2m >[0m[1m a scoped kernel selection that excludes OPD does not run admission even with a bad manifest[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E5 canonical successor wiring (native/child select the same manifest)[2m >[0m[1m the native registry selects the C5-C3 successor manifest; it admits 40 subjects[0m [0m[2m[2.43ms[0m[2m][0m
+[0m[32m✓[0m [0mOPD C5-C3 — E6 successor conserves the OPD obligations (changed-digest ledger)[2m >[0m[1m only the four intended subject digests changed vs C5-C2; model/oracle/mutant/roster bytes conserved[0m [0m[2m[0.16ms[0m[2m][0m
+
+[0m[32m 45 pass[0m
+[0m[2m 0 fail[0m
+ 115 expect() calls
+Ran 45 tests across 1 file. [0m[2m[[1m897.00ms[0m[2m][0m

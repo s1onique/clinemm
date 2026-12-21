@@ -1,0 +1,36 @@
+=== W0 RED: validateOpdSourceManifest(C5-C2 manifest, current source) ===
+manifest=tools/formal-verification/verification/opd01c5c2.correspondence.manifest.json
+manifestSha256=3c1e9687f051433e2298a496ceb166c378a0b7c5d26b2a6452b421899e10a199
+ok=false
+checked=40
+mismatched=["driver:c5","gate:kernels","gate:vtk-qualify","production:agent-runtime"]
+missing=[]
+extra=[]
+duplicateKeys=[]
+malformedHashes=[]
+missingFiles=[]
+reason: subject 'driver:c5' hash mismatch: expected 0954bc2e2db9fc27… actual dc1bb1afae19506a…
+reason: subject 'gate:kernels' hash mismatch: expected a7266dd5a297d777… actual ae14e6f933c522f6…
+reason: subject 'gate:vtk-qualify' hash mismatch: expected 55bec1de68ab6875… actual 465821c7081b1296…
+reason: subject 'production:agent-runtime' hash mismatch: expected a489785e69b22515… actual c503bbd95643a384…
+
+=== W1 GREEN: validateOpdSourceManifest(C5-C3 successor, current source) ===
+manifest=tools/formal-verification/verification/opd01c5c3.correspondence.manifest.json
+manifestSha256=5fa71063ef181d92c30e29423491aeddb381c591bc2c9990d79c65022bd0af1c
+ok=true
+checked=40
+mismatched=[]
+missing=[]
+extra=[]
+duplicateKeys=[]
+malformedHashes=[]
+missingFiles=[]
+
+=== CHANGED-DIGEST LEDGER (C5-C2 -> C5-C3) ===
+CHANGED driver:c5: 0954bc2e2db9fc277dfab1c38d3c1ec16436a28c1b40a9ff3a1941f221cfe3dc -> dc1bb1afae19506a03ebea00041195a9c234a78fd489c0bf4ddfae2c1f2959f5
+CHANGED gate:kernels: a7266dd5a297d777bdff5a99b13a1f72889b105e7f18387c9d4280abab2b1a82 -> ae14e6f933c522f6e514507109569315cd5ac102189570b7f9a591a2eae8c9de
+CHANGED gate:vtk-qualify: 55bec1de68ab6875ef3bcee55c0bb81302e0348f6de8f207e379f4c069a0c20c -> 465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6
+CHANGED production:agent-runtime: a489785e69b22515f19d75510ae5aa01e13abdf602bfa1a8ee7b4e8361905942 -> c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488
+changedCount=4 unchangedCount=36
+
+current production:agent-runtime sha256=c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488

@@ -1,0 +1,93 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/gate/opd01c5-gate-integration.test.ts:
+[0m[1m650 |[0m 					},
+[0m[1m651 |[0m 				})
+[0m[1m652 |[0m 			} [0m[35mcatch[0m (error) {
+[0m[1m653 |[0m 				boundary = (error [0m[34mas[0m GateFailure).boundary ?? [0m[32m"?"[0m
+[0m[1m654 |[0m 			}
+[0m[1m655 |[0m 			expect(boundary)[0m[3m[1m.toBe[0m([0m[32m"OPD_A02_SOURCE_ADMISSION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"OPD_A02_SOURCE_ADMISSION"[0m
+Received: [0m[31m"TEST_SEAM_ABORT"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/gate/opd01c5-gate-integration.test.ts[0m[2m:[0m[33m655[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m scoped OPD route: stale manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls[0m [0m[2m[[1m16.62ms[0m[2m][0m
+[0m[1m660 |[0m 			[0m[35mtry[0m {
+[0m[1m661 |[0m 				opdUnscopedEarlySourceAdmissionPreflight([0m[33mnull[0m, { manifestText: c.manifestText })
+[0m[1m662 |[0m 			} [0m[35mcatch[0m (error) {
+[0m[1m663 |[0m 				boundary = (error [0m[34mas[0m GateFailure).boundary ?? [0m[32m"?"[0m
+[0m[1m664 |[0m 			}
+[0m[1m665 |[0m 			expect(boundary)[0m[3m[1m.toBe[0m([0m[32m"OPD_A02_SOURCE_ADMISSION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"OPD_A02_SOURCE_ADMISSION"[0m
+Received: [0m[31m"NO_THROW"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/gate/opd01c5-gate-integration.test.ts[0m[2m:[0m[33m665[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m unscoped orchestration: stale manifest => fails fast before costly work[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[1m650 |[0m 					},
+[0m[1m651 |[0m 				})
+[0m[1m652 |[0m 			} [0m[35mcatch[0m (error) {
+[0m[1m653 |[0m 				boundary = (error [0m[34mas[0m GateFailure).boundary ?? [0m[32m"?"[0m
+[0m[1m654 |[0m 			}
+[0m[1m655 |[0m 			expect(boundary)[0m[3m[1m.toBe[0m([0m[32m"OPD_A02_SOURCE_ADMISSION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"OPD_A02_SOURCE_ADMISSION"[0m
+Received: [0m[31m"TEST_SEAM_ABORT"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/gate/opd01c5-gate-integration.test.ts[0m[2m:[0m[33m655[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m scoped OPD route: malformed manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls[0m [0m[2m[[1m12.86ms[0m[2m][0m
+[0m[1m660 |[0m 			[0m[35mtry[0m {
+[0m[1m661 |[0m 				opdUnscopedEarlySourceAdmissionPreflight([0m[33mnull[0m, { manifestText: c.manifestText })
+[0m[1m662 |[0m 			} [0m[35mcatch[0m (error) {
+[0m[1m663 |[0m 				boundary = (error [0m[34mas[0m GateFailure).boundary ?? [0m[32m"?"[0m
+[0m[1m664 |[0m 			}
+[0m[1m665 |[0m 			expect(boundary)[0m[3m[1m.toBe[0m([0m[32m"OPD_A02_SOURCE_ADMISSION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"OPD_A02_SOURCE_ADMISSION"[0m
+Received: [0m[31m"NO_THROW"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/gate/opd01c5-gate-integration.test.ts[0m[2m:[0m[33m665[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m unscoped orchestration: malformed manifest => fails fast before costly work[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[1m650 |[0m 					},
+[0m[1m651 |[0m 				})
+[0m[1m652 |[0m 			} [0m[35mcatch[0m (error) {
+[0m[1m653 |[0m 				boundary = (error [0m[34mas[0m GateFailure).boundary ?? [0m[32m"?"[0m
+[0m[1m654 |[0m 			}
+[0m[1m655 |[0m 			expect(boundary)[0m[3m[1m.toBe[0m([0m[32m"OPD_A02_SOURCE_ADMISSION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"OPD_A02_SOURCE_ADMISSION"[0m
+Received: [0m[31m"TEST_SEAM_ABORT"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/gate/opd01c5-gate-integration.test.ts[0m[2m:[0m[33m655[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m scoped OPD route: missing manifest => OPD_A02_SOURCE_ADMISSION, zero costly calls[0m [0m[2m[[1m13.15ms[0m[2m][0m
+[0m[1m660 |[0m 			[0m[35mtry[0m {
+[0m[1m661 |[0m 				opdUnscopedEarlySourceAdmissionPreflight([0m[33mnull[0m, { manifestText: c.manifestText })
+[0m[1m662 |[0m 			} [0m[35mcatch[0m (error) {
+[0m[1m663 |[0m 				boundary = (error [0m[34mas[0m GateFailure).boundary ?? [0m[32m"?"[0m
+[0m[1m664 |[0m 			}
+[0m[1m665 |[0m 			expect(boundary)[0m[3m[1m.toBe[0m([0m[32m"OPD_A02_SOURCE_ADMISSION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"OPD_A02_SOURCE_ADMISSION"[0m
+Received: [0m[31m"NO_THROW"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/gate/opd01c5-gate-integration.test.ts[0m[2m:[0m[33m665[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mOPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any costly layer[2m >[0m[1m unscoped orchestration: missing manifest => fails fast before costly work[0m [0m[2m[0.06ms[0m[2m][0m
+
+ 0 pass[0m
+ [0m[2m39 filtered out[0m
+[0m[31m 6 fail[0m
+ 6 expect() calls
+Ran 6 tests across 1 file. [0m[2m[[1m207.00ms[0m[2m][0m

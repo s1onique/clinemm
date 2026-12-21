@@ -1,0 +1,85 @@
+=== HAA-04-C7 causal discriminator ===
+causal commit: 497cda9027cd7d3102553a785cdcee47d352944c
+commit subject: ACT-CLINEMM-HAA-04-03-C7: qualify final-submission lineage admission authority (D2)
+files touched:
+ .factory/acts/ACT-CLINEMM-HAA-04-03-C7/REPORT.md   | 107 ++++
+ .factory/acts/ACT-CLINEMM-HAA-04-03-C7/SHA256SUMS  |  26 +
+ .factory/acts/ACT-CLINEMM-HAA-04-03-C7/ablation.md |  80 +++
+ .../ACT-CLINEMM-HAA-04-03-C7/formal-coverage.md    |  47 ++
+ .../haa0403c7-agents-tests.log                     |  13 +
+ .../haa0403c7-correspondence-receipt.txt           |  16 +
+ .../haa0403c7-model-oracle-rows.txt                |  94 +++
+ .../haa0403c7-mutant-s1-certify-completion.txt     |  32 +
+ ...7-mutant-s1-certify-denied-before-admission.txt |  32 +
+ .../haa0403c7-mutant-s1-certify-preparation.txt    |  32 +
+ ...3c7-mutant-s1-certify-unadmitted-invocation.txt |  32 +
+ ...haa0403c7-mutant-s2-conflicting-scope-joins.txt |  12 +
+ ...a0403c7-mutant-s2-foreign-preparation-joins.txt |  22 +
+ .../haa0403c7-mutant-s2-replay-advances-twice.txt  |  22 +
+ ...a0403c7-mutant-s3-history-gap-claimed-first.txt |   7 +
+ ...03c7-mutant-s3-missing-representation-equal.txt |  17 +
+ ...-mutant-s3-preparation-advances-predecessor.txt |  22 +
+ ...c7-mutant-s3-unequal-digest-asserted-append.txt |  32 +
+ ...0403c7-mutant-s4-observer-changes-admission.txt |  12 +
+ .../haa0403c7-mutants-receipt.json                 |  21 +
+ .../ACT-CLINEMM-HAA-04-03-C7/haa0403c7-mutants.log |  15 +
+ .../haa0403c7-witness-tests.log                    |  78 +++
+ .../haar0403c7-dafny-verify.log                    |   2 +
+ .../raw-c7-correspondence-vitest.json              |   1 +
+ .../raw-c7-correspondence-vitest.log               |   8 +
+ .../raw-c7-harness-translate-run.log               | 102 ++++
+ .../ACT-CLINEMM-HAA-04-03-C7/spy-vs-observation.md |  20 +
+ ...haa0403c6-final-surface-lineage.witness.test.ts |  16 +-
+ ...0403c7-final-submission-lineage.witness.test.ts | 660 +++++++++++++++++++++
+ ...ubmission-lineage-oracle-correspondence.test.ts | 235 ++++++++
+ .../dispatch-attribution-runtime.ts                |  54 +-
+ apps/vscode/src/test/cline-core-vitest-stub.ts     |   5 +
+ ...haa0403c7-submission-admission-ordering.test.ts | 176 ++++++
+ sdk/packages/agents/src/agent-runtime.ts           |  15 +-
+ sdk/packages/core/src/index.ts                     |   3 +
+ .../context-economics-preparation-capture.ts       | 377 ++++++++++--
+ .../haa0403c7.formal-correspondence.ts             | 219 +++++++
+ .../verification/haa0403c7.harness.dfy             | 207 +++++++
+ .../verification/haa0403c7.mutants.ts              | 224 +++++++
+ .../haa0403c7.submission-lineage-authority.dfy     | 469 +++++++++++++++
+ 40 files changed, 3515 insertions(+), 49 deletions(-)
+--- old bytes (497cda902^) sha256 ---
+a489785e69b22515f19d75510ae5aa01e13abdf602bfa1a8ee7b4e8361905942  -
+--- new bytes (497cda902) sha256 ---
+c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488  -
+--- HEAD bytes sha256 ---
+c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488  sdk/packages/agents/src/agent-runtime.ts
+--- diff 497cda902^..497cda902 (agent-runtime.ts) ---
+diff --git a/sdk/packages/agents/src/agent-runtime.ts b/sdk/packages/agents/src/agent-runtime.ts
+index 13d405559..d09f483a3 100644
+--- a/sdk/packages/agents/src/agent-runtime.ts
++++ b/sdk/packages/agents/src/agent-runtime.ts
+@@ -10166,6 +10166,18 @@ export class AgentRuntime {
+ 		let stream: AsyncIterable<AgentModelEvent>;
+ 		let phase = "provider_request_started";
+ 		try {
++			// HCE-02: charge a physical provider dispatch attempt before invoking
++			// the transport. Each retry that reaches here counts again.
++			//
++			// ACT-CLINEMM-HAA-04-03-C7 (S1): PHYSICAL ADMISSION MUST PRECEDE
++			// THE SUBMISSION OBSERVATION. A denied attempt (`ResourceAdmissionError`)
++			// never reaches the adapter, so it must NEVER emit a submission-looking
++			// observation (nor certify a physical attempt downstream). The
++			// admission decision, its charging cardinality and the transport call
++			// are unchanged — only the telemetry ordering is corrected so a
++			// refused dispatch cannot be recorded as a submitted request.
++			// The observation remains fire-and-forget and failure-isolated.
++			this.enforcePhysicalAdmission();
+ 			// ACT-CLINEMM-ROUND-C-HARNESS-02 CORRECTION02 — the provider
+ 			// request was ACTUALLY SUBMITTED.
+ 			//
+@@ -10178,9 +10190,6 @@ export class AgentRuntime {
+ 			// The observation is fire-and-forget and failure-isolated: it
+ 			// cannot influence the provider call or the agent's behaviour.
+ 			this.observeProviderRequestSubmitted(request);
+-			// HCE-02: charge a physical provider dispatch attempt before invoking
+-			// the transport. Each retry that reaches here counts again.
+-			this.enforcePhysicalAdmission();
+ 			stream = await this.config.model.stream(request);
+ 			this.throwIfAborted();
+ 			phase = "provider_stream_started";

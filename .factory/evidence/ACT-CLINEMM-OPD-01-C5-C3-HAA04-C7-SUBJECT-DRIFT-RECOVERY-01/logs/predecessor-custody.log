@@ -1,0 +1,12 @@
+./REPORT.md: OK
+./logs/extension-typecheck.log: OK
+./logs/opd-native-receipt-2.txt: OK
+./logs/opd-native-receipt-final.txt: OK
+./logs/opd-native-receipt.txt: OK
+./logs/opd-native-run-2.log: OK
+./logs/opd-native-run-final.log: OK
+./logs/opd-native-run.log: OK
+./logs/repository-hygiene.log: OK
+./w2-run/correspondence/correspondence.process.log: OK
+./w2-run/correspondence/opd-correspondence-receipt.txt: OK
+./w2-run/opd-afv-receipt.json: OK

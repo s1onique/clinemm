@@ -1,0 +1,13 @@
+b547fac1c728dc0b504186386521a4812476e5eb537d90b0c818dc222d79a0a0  ./CHANGED-DIGEST-LEDGER.md
+afe552419faafe49d8ad3e76da32d88e3c58ed1cffd6a50a7e3dc2f2dfe0187a  ./FINAL_HEAD.txt
+d4ec155555882c9e69a2972a2e73938176c204a277ff742a9301a21272132525  ./REPORT.md
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./logs/extension-typecheck.log
+eb2ecd023d0ada021614a4f825c98a2ade7af0cea6fcd788a5fde440dda2b884  ./logs/opd-integration-e2-ablation-red.log
+d6ebb5567a04e6d20323280fc8202a4227555dda70a480f2a44bc0dc2e68c9b3  ./logs/opd-integration-green-after-restore.log
+6738fa761fa7badbef5bda263e584c04261535fa4f3ce7bbb2d9305dd307b491  ./logs/opd-integration-green.log
+78c896d49d76c3cd1a55a45677132244e5b872669e935deaf91d1e7cff87645a  ./logs/predecessor-custody.log
+f34066844cef34a31a4e164757c17d076a28252cb0192a9e27d5e99c7d725aab  ./logs/repository-hygiene.log
+24501a0995c9eb64c8d57e3338132392689503f9c69960d90ce25d51d08f7cc5  ./logs/w0-causal-discriminator.txt
+98597f090410c0dd74117fb132af8369cc043b5e2754d9283d62a61aefeb0200  ./logs/w0-w1-admission-receipt.txt
+acc2d9e1f537ffefc6fec831e77066823092f819876f56a04a00af9807173771  ./logs/w2-native-qualify.log
+7bf8f4f3cf434e51f419dca3cd71346247c57a5813f05b86fc7dde2ab33847f2  ./logs/w3-unscoped-qualify.log
