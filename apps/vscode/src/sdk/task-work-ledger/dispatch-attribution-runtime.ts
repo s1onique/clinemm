@@ -319,6 +319,11 @@ function notifySubmittedLineage(observation: ProviderSubmissionObservation, key:
 		}
 		const modelId = payload && typeof payload.modelId === "string" ? payload.modelId : undefined
 		observeSubmittedRequestLineage({
+			// ACT-CLINEMM-HAA-04-03-C7-C1 (C1-S2a): the CERTIFIED task scope of
+			// the retained invocation key crosses the boundary VERBATIM. The
+			// submission's established task scope is the certified one — never a
+			// task re-read from the current owner after the fact.
+			taskId: key.taskId,
 			sessionId: key.sessionId,
 			preparationRequestId: key.preparationRequestId,
 			attemptId: observation.modelRequestId,

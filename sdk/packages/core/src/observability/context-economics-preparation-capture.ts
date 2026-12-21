@@ -437,6 +437,15 @@ export function observePreparationAttribution(observation: PreparationObservatio
 /** One ELIGIBLE ACTUAL SUBMISSION observation from the incumbent trace channel. */
 export interface SubmittedRequestLineageObservation {
 	readonly sessionId?: string;
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C7-C1 (C1-S2a): the CERTIFIED task scope of the
+	 * submission, forwarded verbatim from the certified logical invocation key.
+	 * It is a REQUIRED, positively established part of the exact identity: an
+	 * absent/empty task, or a task that differs from the pending preparation's
+	 * positively established task, can never bind — even when session,
+	 * preparation and model agree.
+	 */
+	readonly taskId?: string;
 	readonly preparationRequestId?: string;
 	/** The CERTIFIED physical attempt id (`modelRequestId`) of this submission. */
 	readonly attemptId?: string;
@@ -481,6 +490,23 @@ export function observeSubmittedRequestLineage(
 	const pending = pendingPreparations.get(pendingKey);
 	if (pending === undefined) {
 		// Foreign / evicted / never observed preparation: no join, no advance.
+		return false;
+	}
+	// ACT-CLINEMM-HAA-04-03-C7-C1 (C1-S2a/C1-S2b): EXACT TASK SCOPE. A
+	// submission may bind ONLY when BOTH sides positively establish the task
+	// identity AND the two are equal. An absent/empty task on either side, or a
+	// known different task, is a TRUE NO-OP: no record mutation, no attempt
+	// conservation, no history advance. The certified task is the submission's
+	// own established scope fact; it is never inferred from the current owner
+	// after the fact.
+	const pendingTaskId = pending.context.taskId;
+	if (typeof observation.taskId !== "string" || observation.taskId.length === 0) {
+		return false;
+	}
+	if (typeof pendingTaskId !== "string" || pendingTaskId.length === 0) {
+		return false;
+	}
+	if (observation.taskId !== pendingTaskId) {
 		return false;
 	}
 	// CONFLICTING observation facts cannot create a join.
