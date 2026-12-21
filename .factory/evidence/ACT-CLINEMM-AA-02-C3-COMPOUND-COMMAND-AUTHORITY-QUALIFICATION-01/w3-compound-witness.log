@@ -1,0 +1,20 @@
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts > ACT-CLINEMM-AA-02-C3 W1/W3 — compound repository-inspection authority under live task ALL > S1 repository-local search composition under live task ALL is automatic ALLOW
+[AA02C3 S1] kind=allow source=risk_v2_structured_promotion approved=true
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts > ACT-CLINEMM-AA-02-C3 W1/W3 — compound repository-inspection authority under live task ALL > S2 formal-source grep + wc line counting under live task ALL is automatic ALLOW
+[AA02C3 S2] kind=allow source=risk_v2_structured_promotion approved=true
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts > ACT-CLINEMM-AA-02-C3 W1/W3 — compound repository-inspection authority under live task ALL > S3 authorized inspection with bounded stderr discard under live task ALL is automatic ALLOW
+[AA02C3 S3] kind=allow source=risk_v2_structured_promotion approved=true
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts (12 tests) 45ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:04:29
+   Duration  2.26s (transform 1.48s, setup 2.13s, import 34ms, tests 45ms, environment 0ms)
+
