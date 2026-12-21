@@ -155,6 +155,15 @@ definition, no trigger/permission/qlty change, no Windows filename repair.
 Pre-existing classification: the same three representative failing bridge files fail identically
 in the operator checkout at ENTRY_HEAD (3 failed files, 12 failed / 3 passed / 12 skipped), and
 the TS diagnostic lives in committed source untouched by this ACT (`git show HEAD:…`).
+
+Post-commit note (SUBJECT `9cf98b68…`): `bunx tsc --noEmit` in the operator checkout exits **0**
+(0 diagnostics) because that checkout still carries OLDER gitignored generated protos; the clean
+disposable checkout regenerates protos with `bun run protos` exactly as CI does and THEN reports
+TS2322 — i.e. the diagnostic is a clean-checkout, pre-existing defect at ENTRY_HEAD (the switch in
+`classifySource` lacks the `host_mode_all_opaque_authority_indeterminate` case) and it is not
+caused by this ACT (the ACT touches no TS/proto file). `bun run check-types` also runs
+`bun run protos`, so the real CI quality-checks will hit this same independent failure after the
+Elm preparation succeeds.
 Local note: the sandbox TLS interception blocks Elm's HTTP library (`certificate has unknown CA`),
 so the local qualification seeded the explicitly qualified dependency-only cache
 (`ELM_DEPENDENCY_CACHE=/tmp/elm-home`, identity verified above); CI leaves it unset and resolves
