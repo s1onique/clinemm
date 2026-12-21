@@ -47,12 +47,12 @@ export function validateTokenCount(
 			},
 		};
 	}
-	if (!Number.isInteger(value)) {
+	if (!Number.isSafeInteger(value)) {
 		return {
 			invalid: {
 				field,
 				value,
-				reason: "the captured value is not an integer token count",
+				reason: "the captured value is not a safe integer token count",
 			},
 		};
 	}
@@ -126,10 +126,36 @@ export function deriveTokenAccounting(
 	}
 
 	const reportedInput = input.admitted;
-	const totalInputTokens =
-		semantics === "input-includes-cache"
-			? reportedInput
-			: reportedInput + (cacheRead.admitted ?? 0) + (cacheWrite.admitted ?? 0);
+
+	// The NORMALIZED total input count.
+	//
+	// Under `input-includes-cache` the provider's reported input ALREADY
+	// includes the cached tokens, so the inclusive total is exact on its own.
+	//
+	// Under `input-excludes-cache` the reported input count IS the uncached
+	// (disjoint) remainder, so the inclusive total is `uncached + cacheRead +
+	// cacheWrite`. BOTH cache components must have been ADMITTED: a missing
+	// (unreported) or invalid cache component is UNKNOWN, never a zero. This
+	// module's own rule 3 forbids coercing an absent measurement into a zero,
+	// and ACT-CLINEMM-HAA-04-03 (E4) forbids an incomplete raw measurement
+	// from appearing as an exact total. When either component is unknown the
+	// total is therefore ABSENT — the raw admitted values survive unchanged.
+	let totalInputTokens: number | undefined;
+	if (semantics === "input-includes-cache") {
+		totalInputTokens = reportedInput;
+	} else if (
+		cacheRead.admitted !== undefined &&
+		cacheWrite.admitted !== undefined
+	) {
+		// The disjoint exclusive total is a SUM of three admitted counts. A sum
+		// that leaves the safe-integer range is NOT an exact total: it is
+		// refused (absent) rather than silently rounded.
+		const sum =
+			reportedInput + cacheRead.admitted + cacheWrite.admitted;
+		if (Number.isSafeInteger(sum)) {
+			totalInputTokens = sum;
+		}
+	}
 
 	// The UNCACHED input count.
 	//
@@ -141,13 +167,16 @@ export function deriveTokenAccounting(
 	// accounting itself. The derived quantities are refused rather than
 	// reported, and the RAW values survive.
 	const contradictory =
-		cacheRead.admitted !== undefined && cacheRead.admitted > totalInputTokens;
+		totalInputTokens !== undefined &&
+		cacheRead.admitted !== undefined &&
+		cacheRead.admitted > totalInputTokens;
 
 	let uncachedInputTokens: number | undefined;
 	if (!contradictory) {
 		if (semantics === "input-excludes-cache") {
 			uncachedInputTokens = reportedInput;
 		} else if (
+			totalInputTokens !== undefined &&
 			cacheRead.admitted !== undefined &&
 			cacheWrite.admitted !== undefined
 		) {
@@ -159,13 +188,18 @@ export function deriveTokenAccounting(
 		}
 	}
 
+	// The reuse ratio needs a KNOWN, non-zero denominator. When the total
+	// failed to derive (a missing/invalid component) the ratio is ABSENT.
 	const cacheReuseRatio =
-		!contradictory && cacheRead.admitted !== undefined && totalInputTokens > 0
+		!contradictory &&
+		totalInputTokens !== undefined &&
+		totalInputTokens > 0 &&
+		cacheRead.admitted !== undefined
 			? cacheRead.admitted / totalInputTokens
 			: undefined;
 
 	return {
-		totalInputTokens,
+		...(totalInputTokens !== undefined ? { totalInputTokens } : {}),
 		...raw,
 		...(uncachedInputTokens !== undefined ? { uncachedInputTokens } : {}),
 		...(cacheReuseRatio !== undefined ? { cacheReuseRatio } : {}),
