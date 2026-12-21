@@ -87,6 +87,25 @@ export type RiskDecision = {
 	source: string;
 };
 
+/**
+ * ACT-CLINEMM-AA-02-C3-C4-C1: stable, diagnostic-only refusal-classification
+ * token carried in `RiskDecision.reasons` for the conservative mode-ALL
+ * opaque-authority ASK. It is DERIVED ONLY from the authoritative structured
+ * determination (never from raw rendered command text), carries no command
+ * arguments / sensitive paths / bypass instructions, and has NO authority
+ * semantics — it never changes the verdict, source, grant binding, execution
+ * plan or containment obligation.
+ *
+ * Format: `<prefix><class>[+<class>...]` (multiplicity preserved honestly).
+ * Known classes:
+ *   - composition-leaf-refusal  : an opaque leaf is not authorized under mode ALL
+ *   - cwd-composition-ineligible : cd transition present but not a single &&-chain
+ *                                  (with an R0 read-only path-bearing leaf)
+ *   - path-authority-unbound    : host workspace path authority missing/unbound
+ *   - indeterminate-unknown     : no structured refusal classification available
+ */
+export const OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX = "opaque-authority-refusal:"
+
 export interface EvaluateCommandRiskInput {
 	/** Tool input shape (string | structured | array). */
 	toolInput: unknown;
@@ -645,6 +664,12 @@ export function evaluateCommandRiskWithParser(
 	//         (c) the V1 disposition is ASK or ALLOW (V2 never
 	//             weakens a DENY or never-auto-approve).
 	//     - NEVER weakens V1's verdict.
+	// ACT-CLINEMM-AA-02-C3-C4-C1: truthful refusal attribution for the mode-ALL
+	// opaque-authority ASK. Populated ONLY when the conservative ASK remains
+	// governing, and derived ONLY from the authoritative structured
+	// determination. Diagnostic-only: never consulted by any verdict/authority
+	// decision below.
+	let modeAllOpaqueRefusalClasses: string[] | null = null;
 	if (input.parserResult !== undefined) {
 		const v2 = evaluateStructuredCommandRisk({
 			toolInput: input.toolInput,
@@ -784,7 +809,7 @@ export function evaluateCommandRiskWithParser(
 		// force. The R5 hard floor and never-auto-approve are untouched.
 		let modeAllOpaqueAuthority = false;
 		const modeAllParser = input.parserResult;
-		if (
+		const modeAllOpaqueGate =
 			modeAllParser !== null &&
 			finalSource === "host_mode_all_opaque_authority_indeterminate" &&
 			input.hostAuthorization?.mode === "all" &&
@@ -792,18 +817,39 @@ export function evaluateCommandRiskWithParser(
 			finalDisposition !== "never-auto-approve" &&
 			!v2.downgradeToNeverAutoApprove &&
 			v2SourceBound &&
-			modeAllParser.program !== null &&
-			!pathBearingEvidenceMissing &&
-			pathBearingEvidenceBound
-		) {
+			modeAllParser.program !== null;
+		if (modeAllOpaqueGate) {
 			const a = evaluateModeAllOpaqueAuthority({
 				program: modeAllParser.program,
 				dialect: modeAllParser.dialect,
 				protocolVersion: modeAllParser.protocolVersion,
 			});
+			const pathAuthorityCanPromote = !pathBearingEvidenceMissing && pathBearingEvidenceBound;
 			modeAllOpaqueAuthority =
+				pathAuthorityCanPromote &&
 				a.leafAuthorized &&
 				(a.cwdCompositionEligible || !a.hasR0ReadonlyPathBearingLeaf);
+			// ACT-CLINEMM-AA-02-C3-C4-C1: truthful refusal attribution.
+			// Derived ONLY from the authoritative structured determination
+			// computed above (`evaluateModeAllOpaqueAuthority` result plus the
+			// host path-authority binding state); never from raw rendered
+			// command text. Diagnostic-only: it cannot change the verdict,
+			// source, grant/scope binding, plan or containment obligation.
+			// Multiplicity is preserved honestly (all applicable classes).
+			if (!modeAllOpaqueAuthority) {
+				const classes: string[] = [];
+				if (!pathAuthorityCanPromote) {
+					classes.push("path-authority-unbound");
+				}
+				if (!a.leafAuthorized) {
+					classes.push("composition-leaf-refusal");
+				}
+				if (!a.cwdCompositionEligible && a.hasR0ReadonlyPathBearingLeaf) {
+					classes.push("cwd-composition-ineligible");
+				}
+				modeAllOpaqueRefusalClasses =
+					classes.length === 0 ? ["indeterminate-unknown"] : classes;
+			}
 		}
 		if (modeAllOpaqueAuthority) {
 			finalDecision = "allow";
@@ -888,6 +934,29 @@ export function evaluateCommandRiskWithParser(
 				reasons.push("risk:seatbelt-obligation-honored");
 			}
 		}
+	}
+
+	// ACT-CLINEMM-AA-02-C3-C4-C1: if the conservative mode-ALL opaque ASK
+	// remains governing but no structured refusal classification was produced
+	// (parser unavailable, not source-bound, or the structure is indeterminate),
+	// record the classification as EXPLICITLY unknown rather than guessing a
+	// category. Diagnostic-only.
+	if (
+		modeAllOpaqueRefusalClasses === null &&
+		finalDecision === "ask" &&
+		finalSource === "host_mode_all_opaque_authority_indeterminate"
+	) {
+		modeAllOpaqueRefusalClasses = ["indeterminate-unknown"];
+	}
+	if (modeAllOpaqueRefusalClasses !== null) {
+		// Preserve the governing policy reason, then append the truthful
+		// refusal classification token (diagnostic-only; multiplicity kept).
+		if (reasons.length === 0) {
+			reasons.push(policy.decision.reason);
+		}
+		reasons.push(
+			`${OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX}${modeAllOpaqueRefusalClasses.join("+")}`,
+		);
 	}
 
 	if (reasons.length === 0) {

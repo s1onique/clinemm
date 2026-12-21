@@ -12,7 +12,7 @@ import {
 	type TempAuthorityEvidence,
 	type WorkspacePathAuthorityEvidence,
 } from "@cline/core"
-import { evaluateCommandRiskWithParser } from "@cline/core/internal/command-risk-internal"
+import { evaluateCommandRiskWithParser, OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX } from "@cline/core/internal/command-risk-internal"
 import type { CommandExecutionPlan } from "@cline/shared"
 
 /**
@@ -1087,6 +1087,19 @@ export function evaluateCommandToolApprovalWithPlan(
 		}
 	}
 
+	// ACT-CLINEMM-AA-02-C3-C4-C1: truthful refusal diagnostic. When the
+	// conservative mode-ALL opaque-authority ASK remains governing, surface
+	// the structured refusal classification computed by the authoritative
+	// evaluator as an ADDITIONAL reason clause. Diagnostic-only: it never
+	// changes `kind`, `source`, `approved`, the execution plan or the
+	// mandatory containment obligation, and it carries no command arguments /
+	// sensitive paths / bypass instructions (the classification is derived
+	// from the structured determination, not raw command text).
+	const surfacedDecision =
+		result.decision.kind === "ask" && result.decision.source === "host_mode_all_opaque_authority_indeterminate"
+			? withOpaqueAuthorityRefusalClause(result.decision, risk.reasons)
+			: result.decision
+
 	// ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01
 	// CORRECTION01 (final-state projection): the executor-side flag
 	// is `true` iff the canonical lattice emitted the conditional
@@ -1094,10 +1107,43 @@ export function evaluateCommandToolApprovalWithPlan(
 	// executor reads this flag and refuses host-shell fallback.
 	return {
 		approved: result.decision.kind === "allow",
-		decision: result.decision,
+		decision: surfacedDecision,
 		executionPlan,
 		mandatorySeatbeltExecution: result.decision.source === "host_mode_all_seatbelt_required",
 	}
+}
+
+/**
+ * ACT-CLINEMM-AA-02-C3-C4-C1: map the diagnostic refusal-classification token
+ * (emitted by the authoritative structured evaluator into `risk.reasons`) to an
+ * operator-facing refusal-category clause. Purely additive to `decision.reason`
+ * — `kind` and `source` are preserved verbatim (diagnostic non-interference).
+ * Multiplicity is rendered honestly; an absent/unresolvable classification is
+ * rendered as explicitly indeterminate rather than guessed.
+ */
+const OPAQUE_REFUSAL_CLAUSE_TEXT: Record<string, string> = {
+	"composition-leaf-refusal":
+		"one or more composed shell members are not authorized for automatic approval under mode ALL (unsupported or indeterminate composition)",
+	"cwd-composition-ineligible":
+		"a directory change composes the request in a way automatic approval cannot establish under mode ALL (unsupported or indeterminate composition)",
+	"path-authority-unbound":
+		"the workspace path authority for a referenced path is not established (missing workspace/path grant)",
+	"indeterminate-unknown": "the refusal cause could not be determined from the structured determination (unknown)",
+}
+
+function withOpaqueAuthorityRefusalClause(decision: CommandDecision, riskReasons: ReadonlyArray<string>): CommandDecision {
+	const token = riskReasons.find((r) => r.startsWith(OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX))
+	if (!token) {
+		return decision
+	}
+	const classes = token.slice(OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX.length).split("+").filter(Boolean)
+	if (classes.length === 0) {
+		return decision
+	}
+	const fallbackPhrase = OPAQUE_REFUSAL_CLAUSE_TEXT["indeterminate-unknown"] ?? "the refusal cause could not be determined"
+	const phrases = classes.map((c) => OPAQUE_REFUSAL_CLAUSE_TEXT[c] ?? fallbackPhrase)
+	const clause = `refusal class: ${phrases.join("; ")}`
+	return { ...decision, reason: `${decision.reason} [${clause}]` }
 }
 
 /**

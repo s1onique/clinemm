@@ -45,6 +45,7 @@
 export {
 	type EvaluateCommandRiskInternalInput,
 	evaluateCommandRiskWithParser,
+	OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX,
 } from "./command-risk";
 export {
 	evaluateStructuredCommandRisk,
