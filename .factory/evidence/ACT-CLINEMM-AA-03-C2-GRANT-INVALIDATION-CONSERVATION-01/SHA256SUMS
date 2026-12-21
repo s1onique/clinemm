@@ -1,0 +1,16 @@
+cb31d80d640d55883517e1ae27a548f45b115a8f10eec3157e147f72e6379ea3  ./formal/aa03c1-correspondence-receipt.txt
+926b760d75930e93cdadf0eb095e48c5f38e407c4cbdec8e38bc83c9d5f0bd17  ./formal/model-oracle-rows.txt
+a9f6d381180fc50b8997910db7e9b6a44b47966d4863c04d776d60f552e77fe1  ./formal/raw/01-dafny-verify.log
+fba8a33552d0066ea03700bd520d2b003e29d2ab884b76bd81890b280ac47318  ./formal/raw/02-harness-translate-run.log
+7b0ea6e10ca1439890fc8c01037c240b8667250faaf4b5d1c78ed0a488486404  ./formal/raw/03-correspondence-vitest.json
+8ce748c117b9d24449d9b03cb70eb762f9541aa05882eea611eb7f623457eebd  ./formal/raw/03-correspondence-vitest.log
+5be2d023dd884b7645845406d098bfc1fa81a7fbc9f2aeb543166d62ea93ef8e  ./formal/raw/04-parent-aa03-verify.log
+0faf405295764e96619c557756e8b37e32240d21d1a5a8a6b98053f6a1b5b8c4  ./operator-usage-note-c2-delta.md
+aa86d887c70045491ce56373ab60508b3749d6689051124bfb8a5e10c98ae0ac  ./raw/01-real-seam-vitest.log
+2b6c646827ea6a1346efaa5d010fc5eeb7ad89a73ae1803bec8ad6d2a435cebe  ./raw/02-extension-typecheck.log
+efc2ec5e0b1cb92348b77796dbd01e16a08968c55f35a751d7d6f72f81b993b2  ./raw/03-repository-hygiene.log
+4ac81274bb05f0491450c98a7ea092ca52f2bf0d85c0e32754c5311f68c50cbc  ./raw/04-aa02-haa-conservation.log
+41924240121811b7a9cf23449e018456d7cffff81176e1d0a43fcf1d3182249f  ./raw/05-dogfood-feature-conservation.log
+3a4fbc802a26e49e3896b372819e5456a5dde5b9176424903fa7ce2373264cef  ./raw/06-biome.log
+cb7094883d64e7e8391342ead8304b9a2507cbbfd30f6a092673fac7b3fa79b4  ./raw/07-subject-identity.log
+ea3bbed77ef91b372343868811496369bbbac5749115690367c7b5f426bb4d9f  ./terminal-report.md
