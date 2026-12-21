@@ -29,6 +29,7 @@
  * NOT LIVE: no paid provider, no live UI, no VSIX/dogfood.
  */
 import { appendFileSync } from "node:fs"
+import { resolve as resolveNodePath } from "node:path"
 import { AgentRuntime } from "@cline/agents"
 import {
 	_resetSdkAbortCauseRetention,
@@ -49,9 +50,6 @@ import type {
 import { decideExecutionStagnationTermination } from "@cline/shared"
 import { pauseReasonPresentation } from "@shared/pause-reason"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-// ACT-CLINEMM-OPD-01-C3-C4: the REAL adapter translating the producer's own
-// run-finished event (stateless translation only).
-import { RuntimeEventAdapter } from "../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 import {
@@ -62,6 +60,35 @@ import {
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { resolvePauseCauseForWriter } from "../turn-abort-origin"
 import { TurnStateTracker } from "../turn-state-tracker"
+
+// ACT-CLINEMM-OPD-01-C3-C4: the REAL `RuntimeEventAdapter` translating the
+// producer's own run-finished event (stateless translation only).
+//
+// The compiled `@cline/core` package root does NOT export this class, so the
+// witness loads the REAL production module from its source path. The specifier
+// is assembled at runtime (not a static import) ONLY so the base extension
+// TypeScript project (`rootDir: "."`) does not pull a source file that lives
+// OUTSIDE apps/vscode into its program (TS6059). The module that executes is
+// the real one; nothing is stubbed or mirrored.
+const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
+	__dirname,
+	"../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+)
+
+interface RuntimeEventAdapterLike {
+	translate(event: unknown): unknown[]
+}
+
+let runtimeEventAdapterCtor: (new () => RuntimeEventAdapterLike) | undefined
+async function loadRuntimeEventAdapter(): Promise<new () => RuntimeEventAdapterLike> {
+	if (runtimeEventAdapterCtor === undefined) {
+		const module = (await import(/* @vite-ignore */ RUNTIME_EVENT_ADAPTER_SOURCE)) as {
+			RuntimeEventAdapter: new () => RuntimeEventAdapterLike
+		}
+		runtimeEventAdapterCtor = module.RuntimeEventAdapter
+	}
+	return runtimeEventAdapterCtor
+}
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: {
@@ -200,8 +227,9 @@ async function produceStagnationStop(sessionId: string, maxRounds = 40): Promise
  * Translate the producer's OWN `run-finished` runtime event through the REAL
  * `RuntimeEventAdapter` to the legacy `done` event (never hand-written).
  */
-function doneEventFromProducer(producer: ProducerResult): Record<string, unknown> {
-	const adapter = new RuntimeEventAdapter()
+async function doneEventFromProducer(producer: ProducerResult): Promise<Record<string, unknown>> {
+	const Adapter = await loadRuntimeEventAdapter()
+	const adapter = new Adapter()
 	let done: Record<string, unknown> | undefined
 	for (const event of producer.runtimeEvents) {
 		if (event.type !== "run-finished") continue
@@ -291,7 +319,7 @@ function makeHarness(opts: HarnessOptions): Harness {
 async function ingressDone(harness: Harness, sessionId: string, producer: ProducerResult): Promise<void> {
 	await harness.coordinator.handleSessionEvent({
 		type: "agent_event",
-		payload: { sessionId, event: doneEventFromProducer(producer) as never },
+		payload: { sessionId, event: (await doneEventFromProducer(producer)) as never },
 	} as never)
 }
 
@@ -346,7 +374,7 @@ describe("ACT-CLINEMM-OPD-01-C3-C4 — real producer ingress", () => {
 		expect(producer.terminations.length).toBeGreaterThan(0)
 		expect(producer.terminations[0]).toBe("execution_stagnation_recovery_exhausted")
 
-		const done = doneEventFromProducer(producer)
+		const done = await doneEventFromProducer(producer)
 		expect(done.reason).toBe("aborted")
 		expect(done.runId).toBe(producer.runId)
 
@@ -548,7 +576,7 @@ describe("ACT-CLINEMM-OPD-01-C3-C4 — accepted-owner / supersession authority (
 		// A foreign-SESSION event is rejected at ingress (stale SDK event).
 		await h.coordinator.handleSessionEvent({
 			type: "agent_event",
-			payload: { sessionId: SESSION_B, event: doneEventFromProducer(producerA) as never },
+			payload: { sessionId: SESSION_B, event: (await doneEventFromProducer(producerA)) as never },
 		} as never)
 		expect(h.tracker.get().pauseReason?.sourceOccurrence).toBe(producerB.runId)
 

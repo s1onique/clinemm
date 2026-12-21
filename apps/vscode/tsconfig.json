@@ -682,19 +682,6 @@
 		// production one, not the base config's `@cline/core` stub. That source
 		// tree lives outside this project's `rootDir` → TS6059 in the base
 		// compile. Same exclusion as the C01/C03/C09-commit witnesses above.
-		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
-		// ACT-CLINEMM-OPD-01-C3-C4: the terminal-ingress/owner-authority
-		// witness imports the REAL `RuntimeEventAdapter` by DEEP RELATIVE PATH
-		// (`../../../../../sdk/packages/core/src/runtime/orchestration/
-		// runtime-event-adapter`) — the compiled `@cline/core` package root does
-		// not export that class — and it runs ONLY under its OWN dedicated
-		// route config `vitest.config.opd01c3c4.ts` (which aliases `@cline/core`
-		// to the COMPILED dist artifact so producer / sink / retention /
-		// resolver share ONE module instance; the base config's `@cline/core`
-		// stub alias is a different instance). That source tree lives outside
-		// this project's `rootDir` → TS6059 in the base compile. Same exclusion
-		// as every other witness with this import shape; kept in sync with the
-		// `apps/vscode/vitest.config.ts` exclude entry below.
-		"src/sdk/__tests__/opd01c3c4.terminal-ingress-owner-authority.test.ts"
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts"
 	]
 }

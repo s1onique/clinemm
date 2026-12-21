@@ -37,8 +37,12 @@ ACT-owned delta (tests / route config / guard-control tooling only):
 `apps/vscode/src/sdk/__tests__/opd01c3c4.terminal-ingress-owner-authority.test.ts`,
 `apps/vscode/vitest.config.opd01c3c4.ts`,
 `tools/formal-verification/verification/opd01c3c4.route-control.ts`,
-plus the base-config sync entries in `apps/vscode/tsconfig.json` and `apps/vscode/vitest.config.ts`
-(see §5 — RBE01 convention for an ACT-owned dedicated route).
+plus the base-route exclusion entry in `apps/vscode/vitest.config.ts` (the base `@cline/core` stub
+is a DIFFERENT module instance, so the base vitest route never runs this witness).
+`apps/vscode/tsconfig.json` is byte-identical to ENTRY: an earlier revision excluded the witness
+from the base tsc (deep relative import outside `rootDir` → TS6059); that was withdrawn once the
+witness loaded the REAL `RuntimeEventAdapter` through a runtime-resolved absolute module path, so
+the base `tsc --noEmit` now typechecks the witness itself (0 ACT-owned errors).
 
 ## 2. G1 — Selected artifact route (W1)
 
@@ -98,13 +102,13 @@ Command: `cd apps/vscode && bun node_modules/vitest/vitest.mjs run --config vite
 **W2 immediate** (real `AgentRuntime` + production policy 5/2/4 + `createHostExecutionProgressClassifier`
 + `decideExecutionStagnationTermination`; model transport is the ONLY substituted boundary):
 
-- producer `status=aborted`, termination reason `execution_stagnation_recovery_exhausted`, `rounds=15`, `runId=run_hxGED2RF` (minted by the runtime)
+- producer `status=aborted`, termination reason `execution_stagnation_recovery_exhausted`, `rounds=15`, `runId=run_UwLFFb8-` (minted by the runtime)
 - the producer's own `run-finished` event translated through the REAL `RuntimeEventAdapter` → `done.reason=aborted`, `done.runId === producer.runId` (never hand-written)
 - ingress: `SdkSessionEventCoordinator.handleSessionEvent` (`agent_event`) → `setTurnPhase` → `TurnStateTracker` → `resolvePauseCauseForWriter(writerId, activeSessionId, expectedOccurrence)`
-- committed: `phase=resumable`, `writerId=session-event-turn-complete-interrupted-resumable`, `cause=execution_stagnation_exhausted`, `sourceOccurrence=run_hxGED2RF`, label `Paused due to stagnation`, detail `{stopReasonCode: execution_stagnation_recovery_exhausted, finalUnproductiveRounds: 5, unproductiveRoundThreshold: 5, episodeRecoveryCharged: 2, episodeRecoveryLimit: 2, runRecoveryCharged: 2, runRecoveryLimit: 4}` (the fixture's real six accounting values from the actual policy)
-- retention snapshot present for the producer runId (`snapshots: ["run_hxGED2RF"]`)
+- committed: `phase=resumable`, `writerId=session-event-turn-complete-interrupted-resumable`, `cause=execution_stagnation_exhausted`, `sourceOccurrence=run_UwLFFb8-`, label `Paused due to stagnation`, detail `{stopReasonCode: execution_stagnation_recovery_exhausted, finalUnproductiveRounds: 5, unproductiveRoundThreshold: 5, episodeRecoveryCharged: 2, episodeRecoveryLimit: 2, runRecoveryCharged: 2, runRecoveryLimit: 4}` (the fixture's real six accounting values from the actual policy)
+- retention snapshot present for the producer runId (`snapshots: ["run_UwLFFb8-"]`)
 
-**W2 deferred (Q5)**: with `hasRunningBackgroundJobForOwner()=true` the ingress deposits the deferred marker and commits NO terminal phase; after the owned job settles, `reevaluateDeferredContinuation()` releases it exactly per policy → `phase=resumable`, same writerId, `cause=execution_stagnation_exhausted`, `sourceOccurrence=run_BkUPa5Dz`, same detail `{… finalUnproductiveRounds: 5 …}`.
+**W2 deferred (Q5)**: with `hasRunningBackgroundJobForOwner()=true` the ingress deposits the deferred marker and commits NO terminal phase; after the owned job settles, `reevaluateDeferredContinuation()` releases it exactly per policy → `phase=resumable`, same writerId, `cause=execution_stagnation_exhausted`, `sourceOccurrence=run_oJbwlKtJ`, same detail `{… finalUnproductiveRounds: 5 …}`.
 
 **W2 negative** (LABELED narrower seam — records driven through the REAL retention observability API, not a second producer run): a request-only record with counts and NO applied terminal → `unavailable`; a terminal with `stagnationTerminalOutcome="not_applied"` → `unavailable`. No fabricated known stagnation reason.
 
@@ -115,9 +119,9 @@ All through the REAL coordinator/ingress/tracker/resolver harness wired as `SdkC
 the resolver is given the active session, not a test parameter).
 
 - **H1**: same accepted application A: re-resolution returns the same `cause/sourceOccurrence/detail` (idempotent, no consumed cache); a duplicate `done` for A leaves `phase=resumable` and the identical pauseReason (no unrelated pause).
-- **H2**: retained A (`run__Mf53LQ-`) is in retention; B runs with tracing unarmed → B has NO retained applied evidence → ingress yields `cause=unavailable` (A cannot donate). Then B's own retained applied evidence (`run_YBcXN-FZ`) → `sourceOccurrence=run_YBcXN-FZ`, never A, with B's own detail.
-- **H3**: B committed; a late/foreign A terminal event through the REAL ingress is refused by the committed `resumable` phase (straggler guard) — B's `sourceOccurrence` (`run_Vt0tijwU`) unchanged; a foreign-SESSION event (`1797830000001_opdc4B`) changes nothing; an epoch bump (`epoch=1`) + unknown occurrence → `unavailable`; a foreign session lookup → `unavailable`.
-- **H4**: deferred A marker deposited; epoch bump supersedes the deferral; `reevaluateDeferredContinuation()` discards the stale marker (no phase commit, no reason, no resume). Then legitimate B's own marker releases exactly once → `phase=resumable`, `cause=execution_stagnation_exhausted`, `sourceOccurrence=run_Wgs8ORtq` (not A); a second re-evaluation is a no-op (`second_reevaluation_same_reason=true`).
+- **H2**: retained A (`run_ihdC_IoD`) is in retention; B runs with tracing unarmed → B has NO retained applied evidence → ingress yields `cause=unavailable` (A cannot donate). Then B's own retained applied evidence (`run_gJ6zsrMY`) → `sourceOccurrence=run_gJ6zsrMY`, never A, with B's own detail.
+- **H3**: B committed; a late/foreign A terminal event through the REAL ingress is refused by the committed `resumable` phase (straggler guard) — B's `sourceOccurrence` (`run_gmeQnGLs`) unchanged; a foreign-SESSION event (`1797830000001_opdc4B`) changes nothing; an epoch bump (`epoch=1`) + unknown occurrence → `unavailable`; a foreign session lookup → `unavailable`.
+- **H4**: deferred A marker deposited; epoch bump supersedes the deferral; `reevaluateDeferredContinuation()` discards the stale marker (no phase commit, no reason, no resume). Then legitimate B's own marker releases exactly once → `phase=resumable`, `cause=execution_stagnation_exhausted`, `sourceOccurrence=run_NF2e21Mw` (not A); a second re-evaluation is a no-op (`second_reevaluation_same_reason=true`).
 - **H5**: accepted manual cancel (`controller-cancel-task`) → `operator_interruption`; a runtime-interrupted writer with an unknown occurrence → `unavailable` (never manual); resume (`controller-resume-task`, phase `streaming`) clears the old reason (`pauseReason` undefined), continuation eligibility preserved.
 
 Undischarged premise: none observed at this boundary. `TaskHeader`/`ActionButtons`/webview dispatch
@@ -154,10 +158,11 @@ ambiguity rejection (`evidence/w4-ablation.diff`).
 | Extension tsc | `cd apps/vscode && bunx tsc --noEmit -p tsconfig.json` | 1 pre-existing UNRELATED baseline error (`darwin-seatbelt-yolo-approval-friction-recon01.c1-inventory.test.ts(211,10) TS2322`); **0 ACT-owned errors** (`evidence/g5-extension-typecheck.txt`) |
 | Changed-participant lint | `biome lint` on the ACT test (apps/vscode config), ACT route config, ACT route-control script (root config) | clean (`Checked 1 file … No fixes applied` ×3) |
 
-Base-config sync (RBE01 convention, same pattern as every other ACT-owned dedicated-route test):
-`apps/vscode/tsconfig.json` exclude (deep relative `RuntimeEventAdapter` import lives outside rootDir →
-TS6059) and `apps/vscode/vitest.config.ts` exclude (base `@cline/core` stub is a different module instance)
-— documented inline. The ACT route removes that one exclude entry from its inherited list.
+Base-config sync: only `apps/vscode/vitest.config.ts` keeps an exclude entry for this witness (the base
+`@cline/core` stub is a different module instance, so the base route cannot satisfy the route-identity
+witness). `apps/vscode/tsconfig.json` is byte-identical to ENTRY — the witness loads the real
+`RuntimeEventAdapter` through a runtime-resolved absolute path instead of a static deep import, so it
+typechecks under the base project. The ACT route removes that one exclude entry from its inherited list.
 
 **Production runtime delta: NONE** — no production source file changed; the ablation was restored byte-exact.
 No production counterexample was observed, so no formal requalification is indicated.
