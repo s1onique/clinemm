@@ -1,22 +1,16 @@
-// ACT-CLINEMM-TDP-04 — abstract decomposition/attempt-economics profile model.
+// ACT-CLINEMM-TDP-04-C1 — corrected abstract decomposition/attempt-economics
+// profile model (F1-F6), strengthened to describe the repaired qualification
+// decisions of the offline consumer (no live capture, no SDK/model/provider).
 //
-// This is the REFERENCE MODEL for the offline profiler in scripts/tdp04/.
-// It COMPUTES the aggregation / qualification decisions that
-// scripts/tdp04/core.ts + profile.ts implement, over finite typed normalized
-// inputs (population tags, completeness, optional values, output kinds).
-//
-// It is a pure abstract contract: parser preconditions (validated data, ZIP /
-// UTF-8, hashing, I/O) are NOT proved here and are modelled as admissible
-// rejection / partial cases. Each family F1-F6 has a compute function, a
-// soundness theorem and a concrete non-vacuity / counterexample witness.
+// The parser supplies only independently validated facts; the model never
+// assumes the claim being proved. Structural predicates are computed from
+// finite normalized inputs so soundness AND the negative (R01-R08) witnesses
+// are non-vacuous. Parser preconditions (JSON/ZIP/UTF-8/hashing/IO) are NOT
+// proved here.
 
-datatype Kind =
-  Exact | KnownSubtotal | LowerBound | RightCensored | NonComparable | Unavailable | Invalid
-
+datatype Kind = Exact | KnownSubtotal | LowerBound | RightCensored | NonComparable | Unavailable | Invalid
 datatype Option<T> = None | Some(value: T)
-
 datatype Count = Count(kind: Kind, value: Option<nat>)
-datatype Share = Share(kind: Kind, numerator: Option<nat>, denominator: nat)
 
 const MaxSafe: nat := 9007199254740991
 
@@ -30,25 +24,31 @@ function CheckedSum(parts: seq<nat>): Option<nat> {
   if Sum(parts) <= MaxSafe then Some(Sum(parts)) else None
 }
 
-// ---------------------------------------------------------------------------
-// F1 — partition conservation
-// ---------------------------------------------------------------------------
-
-function MetricConserved(eligible: nat, known: nat, unknown: nat): bool {
-  known + unknown == eligible
+// ========================= F1 — partition conservation =====================
+// A certified submission denominator requires the metric population to conserve
+// against the OUTER certified submission population AND known+unknown=eligible.
+function MetricConserved(eligible: nat, outer: nat, known: nat, unknown: nat): bool {
+  eligible == outer && known + unknown == eligible
 }
 
 function PartitionConserved(populationSubtotal: nat, owned: seq<nat>, ownerless: nat, unattributed: nat): bool {
   Sum(owned) + ownerless + unattributed == populationSubtotal
 }
 
-function BuildMetric(eligible: nat, known: nat, unknown: nat): Option<Count> {
-  if MetricConserved(eligible, known, unknown) then Some(Count(Exact, Some(known))) else None
+function BuildMetric(eligible: nat, outer: nat, known: nat, unknown: nat): Option<Count> {
+  if MetricConserved(eligible, outer, known, unknown) then Some(Count(KnownSubtotal, Some(known))) else None
 }
 
-lemma F1_MetricConserves(eligible: nat, known: nat, unknown: nat)
-  requires BuildMetric(eligible, known, unknown).Some?
+lemma F1_AcceptedMetricConserves(eligible: nat, outer: nat, known: nat, unknown: nat)
+  requires BuildMetric(eligible, outer, known, unknown).Some?
   ensures known + unknown == eligible
+  ensures eligible == outer
+{
+}
+
+lemma F1_InconsistentMetricNotCertified(eligible: nat, outer: nat, known: nat, unknown: nat)
+  requires known + unknown != eligible || eligible != outer
+  ensures BuildMetric(eligible, outer, known, unknown) == None
 {
 }
 
@@ -58,8 +58,8 @@ lemma F1_PartitionConservesSum(populationSubtotal: nat, owned: seq<nat>, ownerle
 {
 }
 
-// The inclusive input metric ALREADY includes the cache-read subset; the cache
-// subset must never be added a second time.
+// The inclusive prompt metric ALREADY includes the cache-read subset; the cache
+// subset is never added a second time.
 function InclusiveInput(prompt: nat, cacheRead: nat): nat {
   prompt
 }
@@ -70,75 +70,69 @@ lemma F1_CacheSubsetNeverAugmented(prompt: nat, cacheRead: nat)
 {
 }
 
-lemma F1_UnknownCannotReduceDenominator(eligible: nat, known: nat, unknown: nat)
-  requires BuildMetric(eligible, known, unknown).Some?
-  ensures known + unknown == eligible
-  ensures eligible >= known
+// ===================== F2 — knownness and checked arithmetic ===============
+datatype Charge = KnownCharge(v: nat) | UnknownCharge
+
+function AnyUnknown(cs: seq<Charge>): bool
+  decreases |cs|
 {
+  if |cs| == 0 then false
+  else (cs[0].UnknownCharge?) || AnyUnknown(cs[1..])
 }
 
-// ---------------------------------------------------------------------------
-// F2 — knownness and arithmetic soundness
-// ---------------------------------------------------------------------------
-
-datatype MetricValue = Known(v: nat) | Unknown
-
-function ValueOf(v: MetricValue): Option<nat> {
-  match v
-  case Known(x) => Some(x)
-  case Unknown => None
-}
-
-function KnownSum(vals: seq<MetricValue>): nat
-  decreases |vals|
+function KnownChargeSum(cs: seq<Charge>): nat
+  decreases |cs|
 {
-  if |vals| == 0 then 0
+  if |cs| == 0 then 0
   else
-    var head := if vals[0].Known? then vals[0].v else 0;
-    head + KnownSum(vals[1..])
+    var head := if cs[0].KnownCharge? then cs[0].v else 0;
+    head + KnownChargeSum(cs[1..])
 }
 
-lemma F2_KnownSumNonNegative(vals: seq<MetricValue>)
-  ensures KnownSum(vals) >= 0
-  decreases |vals|
-{
-  if |vals| != 0 {
-    F2_KnownSumNonNegative(vals[1..]);
-  }
+// A whole-set total is EXACT only when every member is known and the known sum
+// does not overflow; an unknown member yields a LOWER BOUND (never exact zero).
+function TotalClaim(cs: seq<Charge>): Count {
+  if AnyUnknown(cs) then Count(LowerBound, Some(KnownChargeSum(cs)))
+  else if KnownChargeSum(cs) > MaxSafe then Count(Invalid, None)
+  else Count(Exact, Some(KnownChargeSum(cs)))
 }
 
-lemma F2_ZeroDistinctFromAbsent()
-  ensures ValueOf(Known(0)) == Some(0)
-  ensures ValueOf(Unknown) == None
-  ensures Some(0) != None
-{
-}
-
-lemma F2_KnownSubtotalSumsKnownOnly()
-  ensures KnownSum([Known(10), Unknown]) == 10
-  ensures KnownSum([Known(100), Unknown]) == 100
-  ensures KnownSum([Known(10), Unknown]) != KnownSum([Known(100), Unknown])
-  ensures KnownSum([Unknown, Unknown]) == 0
+lemma F2_UnknownMemberNotExact(cs: seq<Charge>)
+  requires AnyUnknown(cs)
+  ensures TotalClaim(cs).kind == LowerBound
+  ensures TotalClaim(cs).kind != Exact
 {
 }
 
-function ShareOf(num: nat, den: nat): Share {
-  if den == 0 then Share(Unavailable, None, 0)
-  else if num <= MaxSafe && den <= MaxSafe then Share(Exact, Some(num), den)
-  else Share(Invalid, None, den)
+lemma F2_KnownZeroStaysExact()
+  ensures TotalClaim([KnownCharge(0)]) == Count(Exact, Some(0))
+  ensures TotalClaim([KnownCharge(0), KnownCharge(0)]) == Count(Exact, Some(0))
+{
+}
+
+// An UNKNOWN root cannot be normalized to zero; the root charge is unavailable.
+function RootCharge(isRoot: bool, known: bool, v: nat): Count {
+  if !isRoot then Count(Unavailable, None)
+  else if !known then Count(Unavailable, None)
+  else if v <= MaxSafe then Count(Exact, Some(v))
+  else Count(Invalid, None)
+}
+
+lemma F2_UnknownRootNeverZero(known: bool, v: nat)
+  requires !known
+  ensures RootCharge(true, known, v) == Count(Unavailable, None)
+  ensures RootCharge(true, known, v) != Count(Exact, Some(0))
+{
+}
+
+function ShareOf(num: nat, den: nat): Count {
+  if den == 0 then Count(Unavailable, None)
+  else if num <= MaxSafe && den <= MaxSafe then Count(Exact, Some(num))
+  else Count(Invalid, None)
 }
 
 lemma F2_ZeroDenominatorUndefined(num: nat)
-  ensures ShareOf(num, 0).kind == Unavailable
-  ensures ShareOf(num, 0).numerator == None
-{
-}
-
-lemma F2_SharePreservesExactRatio(num: nat, den: nat)
-  requires 1 <= den <= MaxSafe && num <= MaxSafe
-  ensures ShareOf(num, den).kind == Exact
-  ensures ShareOf(num, den).numerator == Some(num)
-  ensures ShareOf(num, den).denominator == den
+  ensures ShareOf(num, 0) == Count(Unavailable, None)
 {
 }
 
@@ -148,55 +142,114 @@ lemma F2_OverflowNeverExact(parts: seq<nat>)
 {
 }
 
-// ---------------------------------------------------------------------------
-// F3 — coverage monotonicity and omission soundness
-// ---------------------------------------------------------------------------
+// ========================= F3 — coverage monotonicity =====================
+datatype TimelineFacts = TF(
+  available: bool,
+  v2: bool,
+  scopeMatches: bool,
+  originZero: bool,
+  chainOk: bool,
+  endpointCut: bool,
+  countsConserved: bool,
+  omittedZero: bool,
+  evictedZero: bool,
+  conflictsZero: bool,
+  restoreAbsent: bool,
+  flagsComplete: bool
+)
 
-datatype GraphQual = GQ(complete: bool, valid: bool, omitted: nat, rootPresent: bool)
-
-function ExactWhole(g: GraphQual): bool {
-  g.complete && g.valid && g.omitted == 0 && g.rootPresent
+function ExactHistory(t: TimelineFacts): bool {
+  t.available && t.v2 && t.scopeMatches && t.originZero && t.chainOk && t.endpointCut &&
+  t.countsConserved && t.omittedZero && t.evictedZero && t.conflictsZero && t.restoreAbsent && t.flagsComplete
 }
 
-function DepthClaim(g: GraphQual, depth: nat): Count {
-  if !g.rootPresent then Count(Unavailable, None)
-  else if ExactWhole(g) then Count(Exact, Some(depth))
+lemma F3_ExactHistoryImpliesChainOriginCut(t: TimelineFacts)
+  requires ExactHistory(t)
+  ensures t.originZero
+  ensures t.chainOk
+  ensures t.endpointCut
+  ensures t.countsConserved
+  ensures t.omittedZero && t.evictedZero && t.conflictsZero
+{
+  assert ExactHistory(t);
+}
+
+lemma F3_OriginNotZeroNotExact(t: TimelineFacts)
+  requires !t.originZero
+  ensures !ExactHistory(t)
+{
+}
+
+lemma F3_LossCannotStrengthenExact(t: TimelineFacts)
+  requires !(t.omittedZero && t.evictedZero && t.conflictsZero)
+  ensures !ExactHistory(t)
+{
+}
+
+datatype GraphFacts = GF(
+  v2: bool,
+  coverageComplete: bool,
+  valid: bool,
+  nodesConserved: bool,
+  edgesConserved: bool,
+  omittedNodes: nat,
+  omittedEdges: nat,
+  dupOrMalformed: nat,
+  unresolved: nat
+)
+
+function ExactWholeGraph(g: GraphFacts): bool {
+  g.v2 && g.coverageComplete && g.valid && g.nodesConserved && g.edgesConserved &&
+  g.omittedNodes == 0 && g.omittedEdges == 0 && g.dupOrMalformed == 0 && g.unresolved == 0
+}
+
+function DepthClaimG(g: GraphFacts, depth: nat): Count {
+  if !g.valid then Count(Unavailable, None)
+  else if ExactWholeGraph(g) then Count(Exact, Some(depth))
   else Count(LowerBound, Some(depth))
 }
 
-lemma F3_OmissionCannotBeExact(g: GraphQual, depth: nat)
-  requires g.omitted > 0
-  ensures DepthClaim(g, depth).kind != Exact
+lemma F3_OmittedEdgeCannotBeExact(g: GraphFacts, depth: nat)
+  requires g.omittedEdges > 0
+  ensures DepthClaimG(g, depth).kind != Exact
 {
 }
 
-lemma F3_RootAbsentDepthUnavailable(g: GraphQual, depth: nat)
-  requires !g.rootPresent
-  ensures DepthClaim(g, depth) == Count(Unavailable, None)
-  ensures DepthClaim(g, depth).value == None
+lemma F3_ExactWholeGraphImpliesValidity(g: GraphFacts)
+  requires ExactWholeGraph(g)
+  ensures g.valid && g.nodesConserved && g.edgesConserved && g.omittedNodes == 0 && g.omittedEdges == 0
+{
+  assert ExactWholeGraph(g);
+}
+
+
+// ========================= F4 — schema and basis ==========================
+datatype EconAdmission = EA(
+  versionExact: bool,
+  marker: bool,
+  attribution: bool,
+  usage: bool,
+  capture: bool,
+  conserved: bool
+)
+
+function ComparableDenominator(e: EconAdmission): bool {
+  e.versionExact && e.marker && e.attribution && e.usage && e.capture && e.conserved
+}
+
+lemma F4_MissingMarkerNotComparable(e: EconAdmission)
+  requires !e.marker
+  ensures !ComparableDenominator(e)
 {
 }
 
-lemma F3_CoverageMonotone(g: GraphQual, g2: GraphQual, depth: nat)
-  requires g2.omitted >= g.omitted
-  requires g2.complete == g.complete && g2.valid == g.valid && g2.rootPresent == g.rootPresent
-  ensures DepthClaim(g2, depth).kind == Exact ==> DepthClaim(g, depth).kind == Exact
+lemma F4_NotExactV2VersionNotComparable(marker: bool, attribution: bool, usage: bool, capture: bool, conserved: bool)
+  ensures !ComparableDenominator(EA(false, marker, attribution, usage, capture, conserved))
 {
 }
 
-// ---------------------------------------------------------------------------
-// F4 — schema / basis compatibility
-// ---------------------------------------------------------------------------
-
-function ComparableDenominator(declared: int): bool {
-  declared == 2
-}
-
-lemma F4_LegacyV1NotPromoted()
-  ensures ComparableDenominator(1) == false
-  ensures ComparableDenominator(0) == false
-  ensures ComparableDenominator(2) == true
-  ensures ComparableDenominator(3) == false
+lemma F4_ConservedV2Comparable()
+  ensures ComparableDenominator(EA(true, true, true, true, true, true))
 {
 }
 
@@ -213,10 +266,7 @@ lemma F4_DifferentBasisNeverShared()
 {
 }
 
-// ---------------------------------------------------------------------------
-// F5 — identity / no invented join
-// ---------------------------------------------------------------------------
-
+// ========================= F5 — scope / identity ==========================
 datatype Namespace = GraphNode | TimelineTransition | EconomicsOwner | ChargedRoundOwner
 
 // `witness` is an admitted source identity witness in the SAME namespace. No
@@ -236,10 +286,28 @@ lemma F5_CrossNamespaceNoJoin(nsA: Namespace, nsB: Namespace)
 {
 }
 
-// ---------------------------------------------------------------------------
-// F6 — claim soundness for graph and time
-// ---------------------------------------------------------------------------
+// Same-cut juxtaposition requires EVERY compared component to carry its cut and
+// scope and to AGREE; equal revision alone is insufficient.
+datatype ScopeCut = SC(present: bool, agrees: bool)
 
+function SameCut(a: ScopeCut, b: ScopeCut): bool {
+  a.present && b.present && a.agrees && b.agrees
+}
+
+lemma F5_EqualRevisionAloneNotSameCut(a: ScopeCut, b: ScopeCut)
+  requires !a.agrees || !b.agrees
+  ensures !SameCut(a, b)
+{
+}
+
+lemma F5_SameCutRequiresBothPresent(a: ScopeCut, b: ScopeCut)
+  requires !a.present || !b.present
+  ensures !SameCut(a, b)
+{
+}
+
+
+// ========================= F6 — graph/time claim soundness ================
 function WallTimeClaim(serviceSumMs: nat, overlapMeasured: bool, clocksComparable: bool): Count {
   if overlapMeasured && clocksComparable then Count(Exact, Some(serviceSumMs))
   else Count(Unavailable, None)
@@ -262,14 +330,58 @@ lemma F6_FirstSettlementNeedsClockAndHistory(a: bool, b: bool)
 {
 }
 
-// Non-vacuity: the reference model produces DIFFERENT outputs for different
-// finite populations (10 vs 100; incomplete vs complete; v1 vs v2; match vs
-// mismatch).
+lemma F6_DepthNeedsWholeGraph(g: GraphFacts, depth: nat)
+  requires !ExactWholeGraph(g) && g.valid
+  ensures DepthClaimG(g, depth).kind == LowerBound
+  ensures DepthClaimG(g, depth).kind != Exact
+{
+}
+
+// ========================= Non-vacuity / negative witnesses ===============
 lemma F6_NonVacuity()
-  ensures DepthClaim(GQ(true, true, 0, true), 3) == Count(Exact, Some(3))
-  ensures DepthClaim(GQ(true, true, 0, true), 2) == Count(Exact, Some(2))
-  ensures DepthClaim(GQ(true, true, 1, true), 3).kind == LowerBound
-  ensures DepthClaim(GQ(true, false, 0, true), 3).kind == LowerBound
-  ensures DepthClaim(GQ(true, true, 0, true), 3) != DepthClaim(GQ(true, true, 0, true), 2)
+  // complete validated graph => exact depth; different depths differ
+  ensures DepthClaimG(GF(true, true, true, true, true, 0, 0, 0, 0), 3) == Count(Exact, Some(3))
+  ensures DepthClaimG(GF(true, true, true, true, true, 0, 0, 0, 0), 2) == Count(Exact, Some(2))
+  ensures DepthClaimG(GF(true, true, true, true, true, 0, 0, 0, 0), 3) !=
+          DepthClaimG(GF(true, true, true, true, true, 0, 0, 0, 0), 2)
+  // R08: omitted edge => lower bound, never exact
+  ensures DepthClaimG(GF(true, true, true, true, true, 0, 1, 0, 0), 1).kind == LowerBound
+  // invalid hierarchy => unavailable, never exact zero depth
+  ensures DepthClaimG(GF(true, true, false, false, false, 0, 0, 0, 0), 0) == Count(Unavailable, None)
+{
+}
+
+lemma F1_F2_F4_PositiveAndNegativeWitnesses()
+  // valid known/unknown partition and subtotal (10 vs 100 discriminator)
+  ensures BuildMetric(2, 2, 1, 1).Some?
+  // R06: inconsistent population => not certified
+  ensures BuildMetric(2, 2, 6, 1) == None
+  // R06: metric eligible != outer population => not certified
+  ensures BuildMetric(3, 2, 1, 1) == None
+  // R04: missing marker => not comparable; R05: non-exact v2 version => not comparable
+  ensures !ComparableDenominator(EA(true, false, true, true, true, true))
+  ensures !ComparableDenominator(EA(false, true, true, true, true, true))
+  // valid v2 => comparable
+  ensures ComparableDenominator(EA(true, true, true, true, true, true))
+  // R07: unknown root => unavailable, known zero => exact 0
+  ensures RootCharge(true, false, 0) == Count(Unavailable, None)
+  ensures RootCharge(true, true, 0) == Count(Exact, Some(0))
+  // F2: valid total 10 and unknown member lower bound
+  ensures TotalClaim([KnownCharge(8), KnownCharge(2)]) == Count(Exact, Some(10))
+  ensures TotalClaim([KnownCharge(8), UnknownCharge]).kind == LowerBound
+{
+}
+
+lemma F3_R01_R02_R03_Witnesses()
+  // R01: origin not zero / endpoint not at cut => not exact history
+  ensures !ExactHistory(TF(true, true, true, false, true, false, true, true, true, true, true, true))
+  // complete successor chain from origin 0 to cut => exact history
+  ensures ExactHistory(TF(true, true, true, true, true, true, true, true, true, true, true, true))
+  // R02: omission => not exact; eviction => not exact
+  ensures !ExactHistory(TF(true, true, true, true, true, true, true, false, true, true, true, true))
+  ensures !ExactHistory(TF(true, true, true, true, true, true, true, true, false, true, true, true))
+  // R03: scope mismatch => not exact history and not same-cut
+  ensures !ExactHistory(TF(true, true, false, true, true, true, true, true, true, true, true, true))
+  ensures !SameCut(SC(true, false), SC(true, true))
 {
 }

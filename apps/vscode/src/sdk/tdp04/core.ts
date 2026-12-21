@@ -199,12 +199,30 @@ export interface ComponentVersions {
 	readonly attemptEconomics: AttemptEconomicsVersion
 }
 
+/**
+ * ACT-CLINEMM-TDP-04-C1 (R05) — read a component's declared `schemaVersion`.
+ *
+ * The declared version is authoritative and is NEVER tolerated lossily: a
+ * fractional, infinite or non-safe-integer declaration is NOT truncated to a
+ * recognized version (2.5 is not 2). Only an exact safe integer is a readable
+ * declaration; anything else yields `null`, which classifies as unsupported.
+ */
 function declaredVersion(value: unknown): number | null {
 	if (value !== null && typeof value === "object") {
 		const v = (value as { readonly schemaVersion?: unknown }).schemaVersion
-		if (typeof v === "number" && Number.isFinite(v)) return Math.trunc(v)
+		if (typeof v === "number" && Number.isSafeInteger(v)) return v
 	}
 	return null
+}
+
+/** Whether a component's `schemaVersion` field is present but NOT an exact safe
+ * integer (a fractional / non-finite / non-numeric declaration). Such a record
+ * is unreadable and never promoted to a recognized version. */
+function declaredVersionMalformed(value: unknown): boolean {
+	if (value === null || typeof value !== "object") return false
+	const raw = (value as { readonly schemaVersion?: unknown }).schemaVersion
+	if (raw === undefined) return false
+	return !(typeof raw === "number" && Number.isSafeInteger(raw))
 }
 
 export function classifyGraphVersion(present: boolean, declared: number | null): SchemaClass {

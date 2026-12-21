@@ -12,6 +12,7 @@ import {
 	checkedSum,
 	classifyRecordVersions,
 	exactCount,
+	invalidCount,
 	knownSubtotalCount,
 	lowerBoundCount,
 	nonComparableCount,
@@ -50,12 +51,19 @@ export interface GraphNodeView {
 	readonly assuranceRequirement: string | null
 	readonly hasVerificationCondition: boolean
 	readonly hasCheckpoint: boolean
-	readonly receiptCount: number
-	readonly attestationCount: number
-	readonly chargedRoundCount: number
+	readonly receiptCount: number | null
+	readonly attestationCount: number | null
+	/**
+	 * ACT-CLINEMM-TDP-04-C1 (R07) — CHARGED rounds observed for this item, or
+	 * `null` when the committed record did not carry a reliable non-negative
+	 * safe integer. A missing/invalid counter is NEVER normalized to 0: an
+	 * explicit source `0` stays `0`, and an absent value stays `null` so no
+	 * downstream total/top/root claim can silently infer a zero charge.
+	 */
+	readonly chargedRoundCount: number | null
 	readonly expiryCount: number | null
 	readonly renewalCount: number | null
-	readonly yieldCount: number
+	readonly yieldCount: number | null
 	readonly withdrawalPresent: boolean
 	readonly createdRevision: number | null
 	readonly updatedRevision: number | null
@@ -88,12 +96,12 @@ function asNode(raw: Record<string, unknown>): GraphNodeView | null {
 		assuranceRequirement: str(raw.assuranceRequirement),
 		hasVerificationCondition: raw.hasVerificationCondition === true,
 		hasCheckpoint: raw.hasCheckpoint === true,
-		receiptCount: nonNegInt(raw.receiptCount) ?? 0,
-		attestationCount: nonNegInt(raw.attestationCount) ?? 0,
-		chargedRoundCount: nonNegInt(raw.chargedRoundCount) ?? 0,
+		receiptCount: nonNegInt(raw.receiptCount),
+		attestationCount: nonNegInt(raw.attestationCount),
+		chargedRoundCount: nonNegInt(raw.chargedRoundCount),
 		expiryCount: anyInt(raw.expiryCount),
 		renewalCount: anyInt(raw.renewalCount),
-		yieldCount: nonNegInt(raw.yieldCount) ?? 0,
+		yieldCount: nonNegInt(raw.yieldCount),
 		withdrawalPresent: raw.withdrawalPresent === true,
 		createdRevision: anyInt(raw.createdRevision),
 		updatedRevision: anyInt(raw.updatedRevision),
@@ -150,37 +158,54 @@ export function analyzeGraph(record: Record<string, unknown>): GraphProfile | nu
 	const graphClass = versions.graph.class
 	const rawNodes = Array.isArray(graph.nodes) ? graph.nodes : []
 	const rawEdges = Array.isArray(graph.edges) ? graph.edges : []
-	const nodes: GraphNodeView[] = []
+	const parsedNodes: GraphNodeView[] = []
+	let malformedNodeRecordsDerived = 0
 	for (const n of rawNodes) {
 		if (isRecord(n)) {
 			const view = asNode(n)
-			if (view !== null) nodes.push(view)
+			if (view !== null) parsedNodes.push(view)
+			else malformedNodeRecordsDerived += 1
+		} else {
+			malformedNodeRecordsDerived += 1
 		}
 	}
-	const nodeIds = new Set(nodes.map((n) => n.itemId))
-	const edges: RawEdge[] = []
+	// Deduplicate by item identity, but REJECT duplicates instead of silently
+	// filtering them into an apparently complete graph (R08).
+	const nodeById = new Map<string, GraphNodeView>()
+	let duplicateNodeRecordsDerived = 0
+	for (const view of parsedNodes) {
+		if (nodeById.has(view.itemId)) duplicateNodeRecordsDerived += 1
+		else nodeById.set(view.itemId, view)
+	}
+	const nodes: GraphNodeView[] = [...nodeById.values()]
+	const nodeIds = new Set(nodeById.keys())
+	const parsedEdges: RawEdge[] = []
+	let malformedEdgeDeclarationsDerived = 0
 	for (const e of rawEdges) {
 		if (isRecord(e)) {
 			const edge = asEdge(e)
-			if (edge !== null) edges.push(edge)
+			if (edge !== null) parsedEdges.push(edge)
+			else malformedEdgeDeclarationsDerived += 1
+		} else {
+			malformedEdgeDeclarationsDerived += 1
 		}
 	}
+	const edgeByKey = new Map<string, RawEdge>()
+	let duplicateEdgeDeclarationsDerived = 0
+	for (const e of parsedEdges) {
+		const key = `${e.kind}\u0000${e.from}\u0000${e.to}`
+		if (edgeByKey.has(key)) duplicateEdgeDeclarationsDerived += 1
+		else edgeByKey.set(key, e)
+	}
+	const edges: RawEdge[] = [...edgeByKey.values()]
+	const edgesUnique = duplicateEdgeDeclarationsDerived === 0
 	const pcEdges = edges.filter((e) => e.kind === "parent_child")
 	const depEdges = edges.filter((e) => e.kind === "dependency")
 	const coverage = isRecord(graph.coverage) ? graph.coverage : null
 	const coverageGraph = coverage ? str(coverage.graph) : null
 	const coverageComplete = coverage ? coverage.complete === true : false
+	const coverageReasonCodesEmpty = coverage && Array.isArray(coverage.reasonCodes) ? coverage.reasonCodes.length === 0 : true
 	const endpointsResolved = edges.every((e) => nodeIds.has(e.from) && nodeIds.has(e.to))
-	const edgeKeys = new Set<string>()
-	let edgesUnique = true
-	for (const e of edges) {
-		const key = `${e.kind}\u0000${e.from}\u0000${e.to}`
-		if (edgeKeys.has(key)) {
-			edgesUnique = false
-			break
-		}
-		edgeKeys.add(key)
-	}
 	const rootItemId = str(graph.rootItemId)
 	const rootPresent = rootItemId !== null && nodeIds.has(rootItemId)
 	const incomingPc = new Map<string, number>()
@@ -222,12 +247,18 @@ export function analyzeGraph(record: Record<string, unknown>): GraphProfile | nu
 		}
 		acyclic = visited === nodes.length
 	}
-	const valid = endpointsResolved && edgesUnique && rootPresent && parentConsistent && acyclic
-	return buildGraphProfile(graph, graphClass, nodes, pcEdges, depEdges, valid, {
+	const noDuplicateOrMalformed =
+		duplicateNodeRecordsDerived === 0 &&
+		malformedNodeRecordsDerived === 0 &&
+		duplicateEdgeDeclarationsDerived === 0 &&
+		malformedEdgeDeclarationsDerived === 0
+	const valid = endpointsResolved && edgesUnique && rootPresent && parentConsistent && acyclic && noDuplicateOrMalformed
+	return buildGraphProfile(graph, graphClass, nodes, pcEdges, depEdges, edges.length, valid, {
 		rootItemId,
 		rootPresent,
 		coverageGraph,
 		coverageComplete,
+		coverageReasonCodesEmpty,
 		endpointsResolved,
 		edgesUnique,
 		acyclic,
@@ -240,6 +271,7 @@ interface GraphStructure {
 	readonly rootPresent: boolean
 	readonly coverageGraph: string | null
 	readonly coverageComplete: boolean
+	readonly coverageReasonCodesEmpty: boolean
 	readonly endpointsResolved: boolean
 	readonly edgesUnique: boolean
 	readonly acyclic: boolean
@@ -252,6 +284,7 @@ function buildGraphProfile(
 	nodes: readonly GraphNodeView[],
 	pcEdges: readonly RawEdge[],
 	depEdges: readonly RawEdge[],
+	uniqueEdgeCount: number,
 	valid: boolean,
 	s: GraphStructure,
 ): GraphProfile {
@@ -308,18 +341,29 @@ function buildGraphProfile(
 	const edgesObservedRaw = nonNegInt(graph.edgesObserved)
 	const edgesEmittedRaw = nonNegInt(graph.edgesEmitted)
 	const omittedEdgeCount = omitted ? nonNegInt(omitted.edgeCount) : null
+	const unresolvedReferenceCount = omitted ? nonNegInt(omitted.unresolvedReferenceCount) : null
+	const unresolvedReferencesNonEmpty = Array.isArray(graph.unresolvedReferences) && graph.unresolvedReferences.length > 0
+	// ACT-CLINEMM-TDP-04-C1 (R08) — producer conservation equations:
+	//   nodesObserved  = nodesUniqueObserved + duplicateNodeRecords + malformedNodeRecords
+	//   nodesUniqueObserved = nodesEmitted + omitted.nodeCount
+	//   edgesObserved  = edgesEmitted + omitted.edgeCount
+	// and the emitted cardinality must equal the parsed validated unique records.
 	const nodesConserved =
 		nodesObserved !== null &&
 		nodesUnique !== null &&
 		nodesEmittedRaw !== null &&
 		omittedNodeCount !== null &&
-		nodesUnique + omittedNodeCount === nodesObserved &&
+		duplicate !== null &&
+		malformed !== null &&
+		nodesObserved === nodesUnique + duplicate + malformed &&
+		nodesUnique === nodesEmittedRaw + omittedNodeCount &&
 		nodesEmittedRaw === nodes.length
 	const edgesConserved =
 		edgesObservedRaw !== null &&
 		edgesEmittedRaw !== null &&
 		omittedEdgeCount !== null &&
-		edgesEmittedRaw + omittedEdgeCount === edgesObservedRaw
+		edgesObservedRaw === edgesEmittedRaw + omittedEdgeCount &&
+		edgesEmittedRaw === uniqueEdgeCount
 	return finishGraphProfile(graphClass, nodes, pcEdges, depEdges, valid, s, {
 		maxFanoutRaw,
 		rootChildCountRaw,
@@ -336,6 +380,8 @@ function buildGraphProfile(
 		edgesObservedRaw,
 		edgesEmittedRaw,
 		omittedEdgeCount,
+		unresolvedReferenceCount,
+		unresolvedReferencesNonEmpty,
 		nodesConserved,
 		edgesConserved,
 	})
@@ -357,6 +403,8 @@ interface GraphFacts {
 	readonly edgesObservedRaw: number | null
 	readonly edgesEmittedRaw: number | null
 	readonly omittedEdgeCount: number | null
+	readonly unresolvedReferenceCount: number | null
+	readonly unresolvedReferencesNonEmpty: boolean
 	readonly nodesConserved: boolean
 	readonly edgesConserved: boolean
 }
@@ -371,12 +419,34 @@ function finishGraphProfile(
 	f: GraphFacts,
 ): GraphProfile {
 	const v2 = graphClass === "v2"
+	// ACT-CLINEMM-TDP-04-C1 (R08) — an EXACT whole-graph claim requires a
+	// qualified v2 structurally valid capture with CONSERVED node AND edge
+	// counts, no omission/duplicate/malformed/unresolved records and a complete
+	// coverage with no reason codes. Depth/fanout computed from the retained
+	// edges is only a LOWER BOUND otherwise.
 	const exactWhole =
-		v2 && s.coverageComplete && s.coverageGraph === "complete" && valid && f.nodesConserved && f.omittedNodeCount === 0
+		v2 &&
+		s.coverageComplete &&
+		s.coverageGraph === "complete" &&
+		s.coverageReasonCodesEmpty &&
+		valid &&
+		f.nodesConserved &&
+		f.edgesConserved &&
+		f.omittedNodeCount === 0 &&
+		f.omittedEdgeCount === 0 &&
+		f.duplicate === 0 &&
+		f.malformed === 0 &&
+		f.unresolvedReferenceCount === 0 &&
+		!f.unresolvedReferencesNonEmpty
 	const reasons: string[] = []
 	if (!v2) reasons.push("graph_not_v2_exact_claims_withheld")
 	if (!s.coverageComplete) reasons.push("graph_coverage_not_complete")
 	if (!valid) reasons.push("graph_structure_not_validated")
+	if (!f.nodesConserved) reasons.push("graph_node_counts_not_conserved")
+	if (!f.edgesConserved) reasons.push("graph_edge_counts_not_conserved")
+	if (f.omittedNodeCount !== null && f.omittedNodeCount > 0) reasons.push("graph_nodes_omitted")
+	if (f.omittedEdgeCount !== null && f.omittedEdgeCount > 0) reasons.push("graph_edges_omitted")
+	if (f.unresolvedReferenceCount !== null && f.unresolvedReferenceCount > 0) reasons.push("graph_unresolved_references")
 	const legacy = ["legacy_v1_facts_only"]
 	const emittedNodes = v2
 		? exactCount(nodes.length, "graph_emitted_nodes", "emitted_graph", "nodes", reasons)
@@ -388,17 +458,29 @@ function finishGraphProfile(
 		? exactCount(depEdges.length, "graph_dependency_edges", "emitted_graph", "edges", reasons)
 		: exactCount(depEdges.length, "graph_legacy_dependency_edges_fact_only", "emitted_graph", "edges", legacy)
 	const maxFanout = v2
-		? exactCount(
-				f.maxFanoutRaw,
-				"graph_max_validated_direct_fanout",
-				"emitted_graph",
-				"children",
-				valid ? [] : ["graph_structure_not_validated"],
-			)
+		? exactWhole
+			? exactCount(f.maxFanoutRaw, "graph_max_validated_direct_fanout", "emitted_graph", "children", [])
+			: valid
+				? lowerBoundCount(f.maxFanoutRaw, "graph_max_validated_direct_fanout", "emitted_subset", "children", [
+						"lower_bound_validated_retained_fanout",
+						...reasons,
+					])
+				: unavailableCount("graph_max_validated_direct_fanout", "emitted_graph", "children", [
+						"graph_structure_not_validated",
+					])
 		: unavailableCount("graph_max_validated_direct_fanout", "emitted_graph", "children", ["legacy_v1_no_v2_fanout_claim"])
-	const rootChildCount = s.rootPresent
-		? exactCount(f.rootChildCountRaw, "graph_root_child_count", "emitted_graph", "children", v2 ? [] : legacy)
-		: unavailableCount("graph_root_child_count", "emitted_graph", "children", ["root_absent_or_unresolved"])
+	const rootChildCount = !s.rootPresent
+		? unavailableCount("graph_root_child_count", "emitted_graph", "children", ["root_absent_or_unresolved"])
+		: v2
+			? exactWhole
+				? exactCount(f.rootChildCountRaw, "graph_root_child_count", "emitted_graph", "children", [])
+				: valid
+					? lowerBoundCount(f.rootChildCountRaw, "graph_root_child_count", "emitted_subset", "children", [
+							"lower_bound_validated_retained_root_children",
+							...reasons,
+						])
+					: unavailableCount("graph_root_child_count", "emitted_graph", "children", ["graph_structure_not_validated"])
+			: exactCount(f.rootChildCountRaw, "graph_root_child_count", "emitted_graph", "children", legacy)
 	let maxDepth: QualifiedCount
 	if (f.maxDepthRaw === null) {
 		maxDepth = unavailableCount("graph_root_reachable_depth", "emitted_graph", "depth", [
@@ -479,12 +561,12 @@ export interface PerItemRow {
 	readonly checkpointRevision: number | null
 	readonly createdRevision: number | null
 	readonly updatedRevision: number | null
-	readonly receiptCount: number
-	readonly attestationCount: number
-	readonly chargedRoundCount: number
+	readonly receiptCount: number | null
+	readonly attestationCount: number | null
+	readonly chargedRoundCount: number | null
 	readonly expiryCount: number | null
 	readonly renewalCount: number | null
-	readonly yieldCount: number
+	readonly yieldCount: number | null
 	readonly withdrawalPresent: boolean
 }
 
@@ -509,12 +591,12 @@ export function buildPerItemRows(record: Record<string, unknown>): PerItemRow[] 
 			checkpointRevision: anyInt(raw.checkpointRevision),
 			createdRevision: anyInt(raw.createdRevision),
 			updatedRevision: anyInt(raw.updatedRevision),
-			receiptCount: nonNegInt(raw.receiptCount) ?? 0,
-			attestationCount: nonNegInt(raw.attestationCount) ?? 0,
-			chargedRoundCount: nonNegInt(raw.chargedRoundCount) ?? 0,
+			receiptCount: nonNegInt(raw.receiptCount),
+			attestationCount: nonNegInt(raw.attestationCount),
+			chargedRoundCount: nonNegInt(raw.chargedRoundCount),
 			expiryCount: anyInt(raw.expiryCount),
 			renewalCount: anyInt(raw.renewalCount),
-			yieldCount: nonNegInt(raw.yieldCount) ?? 0,
+			yieldCount: nonNegInt(raw.yieldCount),
 			withdrawalPresent: raw.withdrawalPresent === true,
 		})
 	}
@@ -543,35 +625,79 @@ export interface WorkConcentration {
 
 export function analyzeWorkConcentration(record: Record<string, unknown>, graph: GraphProfile | null): WorkConcentration {
 	const nodes = graph ? graph.nodes : []
-	// Deterministic tie-break: highest charge, then lexicographically smallest alias.
+	// ACT-CLINEMM-TDP-04-C1 (R07) — a node whose chargedRoundCount is UNKNOWN
+	// (absent/invalid) makes the whole-set total, the top-item rank and any
+	// whole-population share NOT exact. We never normalize an unknown counter to
+	// zero, never infer a zero charge, and never promote an unknown member out of
+	// the population: the known records stay in the denominator population as a
+	// lower bound, and the affected aggregate is typed lower_bound/unavailable.
+	const unknownMember = nodes.some((n) => n.chargedRoundCount === null)
+	const knownCharges = nodes.map((n) => n.chargedRoundCount).filter((c): c is number => c !== null)
+	const checkedKnown = checkedSum(knownCharges)
+	const totalKnown = checkedKnown.exact && checkedKnown.value !== null ? checkedKnown.value : null
+
+	// Deterministic tie-break over the KNOWN counters only.
 	let topAlias: string | null = null
 	let topCharge = -1
-	let total = 0
-	const rootNode = nodes.find((n) => n.itemId === "root")
 	for (const n of nodes) {
-		total += n.chargedRoundCount
+		if (n.chargedRoundCount === null) continue
 		if (n.chargedRoundCount > topCharge || (n.chargedRoundCount === topCharge && topAlias !== null && n.itemId < topAlias)) {
 			topCharge = n.chargedRoundCount
 			topAlias = n.itemId
 		}
 	}
-	const emittedTotalQ = exactCount(total, "graph_emitted_charged_round_sum", "emitted_graph", "charged_rounds")
-	const rootCharge = rootNode
-		? exactCount(rootNode.chargedRoundCount, "graph_root_charged_rounds", "emitted_graph", "charged_rounds")
-		: unavailableCount("graph_root_charged_rounds", "emitted_graph", "charged_rounds", ["root_not_emitted"])
-	const top1Charge =
-		topAlias !== null
+
+	const emittedTotalQ =
+		totalKnown === null
+			? invalidCount(
+					"graph_emitted_charged_round_sum_overflow_or_invalid",
+					"graph_emitted_charged_round_sum",
+					"emitted_graph",
+					"charged_rounds",
+				)
+			: unknownMember
+				? lowerBoundCount(totalKnown, "graph_emitted_charged_round_sum", "emitted_graph", "charged_rounds", [
+						"unknown_charged_round_member_excluded_from_total",
+					])
+				: exactCount(totalKnown, "graph_emitted_charged_round_sum", "emitted_graph", "charged_rounds")
+
+	const rootNode = nodes.find((n) => n.itemId === "root")
+	const rootCharge = !rootNode
+		? unavailableCount("graph_root_charged_rounds", "emitted_graph", "charged_rounds", ["root_not_emitted"])
+		: rootNode.chargedRoundCount === null
+			? unavailableCount("graph_root_charged_rounds", "emitted_graph", "charged_rounds", [
+					"root_charged_round_count_unknown",
+				])
+			: exactCount(rootNode.chargedRoundCount, "graph_root_charged_rounds", "emitted_graph", "charged_rounds")
+
+	const top1Charge = unknownMember
+		? unavailableCount("graph_top1_node_charged_rounds", "emitted_graph", "charged_rounds", [
+				"unknown_charged_round_member_prevents_exact_top_rank",
+			])
+		: topAlias !== null
 			? exactCount(topCharge, "graph_top1_node_charged_rounds", "emitted_graph", "charged_rounds")
 			: unavailableCount("graph_top1_node_charged_rounds", "emitted_graph", "charged_rounds", ["no_emitted_nodes"])
 
 	// Root share over the emitted-set denominator (a lower bound on whole-task
 	// share when the graph is truncated). Exact whole-task share needs the graph
 	// to be complete + conserved, so the denominator is the whole emitted set.
-	const rootValue = rootNode ? rootNode.chargedRoundCount : null
+	const rootValue = rootNode && rootNode.chargedRoundCount !== null ? rootNode.chargedRoundCount : null
 	let denominator: QualifiedShare
 	if (rootValue === null) {
-		denominator = unavailableShare("charged_round_share_denominator", "emitted_graph", ["root_not_emitted"], total)
-	} else if (total === 0) {
+		denominator = unavailableShare(
+			"charged_round_share_denominator",
+			"emitted_graph",
+			[rootNode ? "root_charged_round_count_unknown" : "root_not_emitted"],
+			totalKnown,
+		)
+	} else if (unknownMember || totalKnown === null) {
+		denominator = unavailableShare(
+			"charged_round_share_denominator",
+			"emitted_graph",
+			["unknown_charged_round_member_prevents_exact_denominator"],
+			totalKnown,
+		)
+	} else if (totalKnown === 0) {
 		denominator = shareOf(rootValue, 0, "charged_round_share_denominator", "emitted_graph", "unavailable")
 	} else if (
 		graph &&
@@ -581,9 +707,9 @@ export function analyzeWorkConcentration(record: Record<string, unknown>, graph:
 		graph.nodesConservation.conserved &&
 		graph.nodesConservation.omitted === 0
 	) {
-		denominator = shareOf(rootValue, total, "charged_round_share_denominator", "whole_emitted_graph", "exact")
+		denominator = shareOf(rootValue, totalKnown, "charged_round_share_denominator", "whole_emitted_graph", "exact")
 	} else {
-		denominator = shareOf(rootValue, total, "charged_round_share_denominator", "emitted_graph", "lower_bound", [
+		denominator = shareOf(rootValue, totalKnown, "charged_round_share_denominator", "emitted_graph", "lower_bound", [
 			"emitted_set_denominator_may_under_count_whole_task",
 		])
 	}
@@ -671,6 +797,12 @@ const OPERATION_FAMILIES = [
 export interface EvolutionProfile {
 	readonly class: SchemaClass
 	readonly exactHistory: boolean
+	/**
+	 * ACT-CLINEMM-TDP-04-C1 (R03) — whether the timeline's own `scope`
+	 * (session/task) matches the SELECTED capture identity. A timeline whose
+	 * scope does not match the selected capture is never attributed to it.
+	 */
+	readonly scopeMatchesCapture: boolean
 	readonly eventClassCounts: Readonly<Record<string, number>>
 	readonly familyCounts: Readonly<Record<string, number>>
 	readonly counts: {
@@ -754,29 +886,168 @@ export function analyzeEvolution(record: Record<string, unknown>): EvolutionProf
 		uniqueCommits: covRaw ? str(covRaw.uniqueCommits) : null,
 	}
 	const v2 = timelineClass === "v2"
-	const exactHistory =
-		v2 &&
-		coverage.taskHistory === "complete" &&
-		coverage.emittedHistory === "complete" &&
-		(coverage.timelineObservation === "complete_window" || coverage.timelineObservation === "known_empty")
 	const reasons: string[] = []
+	const eventRecords = events.filter((e): e is Record<string, unknown> => isRecord(e))
+	const observedEventCount = eventRecords.length
+
+	// --- availability / captured snapshot cut ---
+	const available = timeline.available !== false
+	const snapshotRevision = anyInt(timeline.snapshotRevision)
+	const snapshotOrigin = str(timeline.snapshotOrigin)
+	const startRevision = anyInt(timeline.startRevision)
+	const endRevision = anyInt(timeline.endRevision)
+	if (!available) reasons.push("timeline_unavailable_subrecord")
+	if (snapshotRevision === null || snapshotRevision < 0) reasons.push("timeline_snapshot_cut_unavailable")
+	if (snapshotOrigin !== "live" && snapshotOrigin !== "retained") reasons.push("timeline_snapshot_origin_unavailable")
+
+	// --- scope vs selected capture identity (R03) ---
+	const identity = isRecord(record.identity) ? record.identity : null
+	const recSession = identity ? str(identity.sessionId) : null
+	const recTask = identity ? str(identity.taskId) : null
+	const tlSession = scope ? str(scope.sessionId) : null
+	const tlTask = scope ? str(scope.taskId) : null
+	const scopeMatchesCapture = recSession !== null && recTask !== null && tlSession === recSession && tlTask === recTask
+	if (!scopeMatchesCapture) reasons.push("timeline_scope_not_matching_selected_capture")
+
+	// --- coverage flags ---
 	if (!v2) reasons.push("timeline_not_v2")
 	if (coverage.taskHistory !== "complete") reasons.push("timeline_task_history_not_complete")
 	if (coverage.emittedHistory !== "complete") reasons.push("timeline_emitted_history_not_complete")
+	const observationComplete = coverage.timelineObservation === "complete_window"
+	const observationKnownEmpty = coverage.timelineObservation === "known_empty"
+	if (!observationComplete && !observationKnownEmpty) reasons.push("timeline_observation_not_complete")
+
+	// --- count-partition validation (producer namespaces) ---
+	const countValues = [
+		counts.deliveries,
+		counts.duplicates,
+		counts.conflicts,
+		counts.uniqueEvents,
+		counts.uniqueCommits,
+		counts.commitsWithoutIdentity,
+		counts.retained,
+		counts.emittedEvents,
+		counts.omittedForExport,
+		counts.evicted,
+	]
+	const countsIntegersPresent = countValues.every((c) => c !== null && c >= 0)
+	if (!countsIntegersPresent) reasons.push("timeline_counts_incomplete_or_invalid")
+	const countsConserved =
+		countsIntegersPresent &&
+		counts.retained === (counts.emittedEvents as number) + (counts.omittedForExport as number) &&
+		counts.uniqueEvents === (counts.retained as number) + (counts.evicted as number) &&
+		counts.deliveries === (counts.uniqueEvents as number) + (counts.duplicates as number) + (counts.conflicts as number) &&
+		counts.emittedEvents === observedEventCount
+	if (!countsConserved) reasons.push("timeline_counts_not_conserved")
 	if (counts.omittedForExport !== null && counts.omittedForExport > 0) reasons.push("timeline_export_truncated")
 	if (counts.evicted !== null && counts.evicted > 0) reasons.push("timeline_ring_evicted")
+	if (counts.conflicts !== null && counts.conflicts > 0) reasons.push("timeline_conflict_present")
+	if (counts.commitsWithoutIdentity !== null && counts.commitsWithoutIdentity > 0)
+		reasons.push("timeline_commit_identity_unavailable")
+	// --- certified committed successor chain (origin 0 -> captured cut) ---
+	interface CommitEventView {
+		readonly ordinal: number
+		readonly before: number | null
+		readonly after: number | null
+		readonly identityStatus: string | null
+		readonly transitionAlias: string | null
+		readonly candidateRevision: number | null
+	}
+	const commitEvents: CommitEventView[] = []
+	let restorePresent = false
+	for (const raw of eventRecords) {
+		const ec = str(raw.eventClass)
+		const fam = str(raw.family)
+		if (ec === "baseline_loaded" || fam === "restore_snapshot") restorePresent = true
+		if (ec === "committed_acknowledged" || ec === "committed_reconciled") {
+			commitEvents.push({
+				ordinal: anyInt(raw.ordinal) ?? 0,
+				before: anyInt(raw.beforeRevision),
+				after: anyInt(raw.afterRevision),
+				identityStatus: str(raw.identityStatus),
+				transitionAlias: str(raw.transitionAlias),
+				candidateRevision: anyInt(raw.candidateRevision),
+			})
+		}
+	}
+	commitEvents.sort((a, b) => a.ordinal - b.ordinal)
+	let chainOk = true
+	const aliasSet = new Set<string>()
+	for (const ce of commitEvents) {
+		if (ce.identityStatus !== "present" || ce.transitionAlias === null) {
+			chainOk = false
+			reasons.push("timeline_commit_identity_missing")
+		} else if (aliasSet.has(ce.transitionAlias)) {
+			chainOk = false
+			reasons.push("timeline_commit_identity_duplicate")
+		} else {
+			aliasSet.add(ce.transitionAlias)
+		}
+		if (ce.candidateRevision !== null) {
+			chainOk = false
+			reasons.push("timeline_candidate_revision_in_commit_chain")
+		}
+		if (ce.before === null || ce.after === null) {
+			chainOk = false
+			reasons.push("timeline_commit_endpoint_unobserved")
+		} else if (ce.after !== ce.before + 1) {
+			chainOk = false
+			reasons.push("timeline_commit_non_successor")
+		}
+	}
+	for (let i = 1; i < commitEvents.length; i += 1) {
+		const prevAfter = commitEvents[i - 1]!.after
+		const curBefore = commitEvents[i]!.before
+		if (prevAfter === null || curBefore === null || curBefore !== prevAfter) {
+			chainOk = false
+			reasons.push("timeline_commit_chain_gap")
+		}
+	}
+	const emptyAtCutZero = observationKnownEmpty && snapshotRevision === 0 && commitEvents.length === 0
+	const observedStart = commitEvents.length > 0 ? commitEvents[0]!.before : emptyAtCutZero ? 0 : null
+	const observedEnd = commitEvents.length > 0 ? commitEvents[commitEvents.length - 1]!.after : emptyAtCutZero ? 0 : null
+	const originAtZero = observedStart === 0
+	const endpointAtCut = observedEnd !== null && snapshotRevision !== null && observedEnd === snapshotRevision
+	if (!originAtZero) reasons.push("timeline_origin_not_revision_zero")
+	if (!endpointAtCut) reasons.push("timeline_endpoint_not_at_cut")
+	if (restorePresent) reasons.push("timeline_restored_baseline_prefix")
+
+	const distinctCommitIdentities = new Set<string>()
+	for (const ce of commitEvents) if (ce.transitionAlias !== null) distinctCommitIdentities.add(ce.transitionAlias)
+	const uniqueCommitsMatches = counts.uniqueCommits !== null && counts.uniqueCommits === distinctCommitIdentities.size
+	if (!uniqueCommitsMatches) reasons.push("timeline_unique_commits_count_mismatch")
+
+	const exactHistory =
+		v2 &&
+		available &&
+		scopeMatchesCapture &&
+		coverage.taskHistory === "complete" &&
+		coverage.emittedHistory === "complete" &&
+		(observationComplete || observationKnownEmpty) &&
+		countsConserved &&
+		counts.omittedForExport === 0 &&
+		counts.evicted === 0 &&
+		counts.conflicts === 0 &&
+		counts.commitsWithoutIdentity === 0 &&
+		uniqueCommitsMatches &&
+		chainOk &&
+		originAtZero &&
+		endpointAtCut &&
+		!restorePresent &&
+		snapshotOrigin !== "unavailable"
 	return {
 		class: timelineClass,
 		exactHistory,
+		scopeMatchesCapture,
 		eventClassCounts,
 		familyCounts,
 		counts,
 		coverage,
 		snapshot: {
-			revision: anyInt(timeline.snapshotRevision),
-			origin: str(timeline.snapshotOrigin),
-			startRevision: anyInt(timeline.startRevision),
-			endRevision: anyInt(timeline.endRevision),
+			revision: snapshotRevision,
+			origin: snapshotOrigin,
+			startRevision,
+			endRevision,
 			observationEpoch: scope ? str(scope.observationEpoch) : null,
 		},
 		reasons,
@@ -936,6 +1207,23 @@ export function analyzeSettlementRenewal(
 // Attempt economics (v2 certified submission basis)
 // ---------------------------------------------------------------------------
 
+/**
+ * ACT-CLINEMM-TDP-04-C1 (R04/R05/R06) — the CLOSED v2 admission vocabulary,
+ * mirrored from the source producer (`dispatch-attribution.ts`). These literals
+ * are the source authority the consumer requires before it may certify a
+ * submitted-attempt denominator; a record that lacks them is NOT promoted by
+ * shape.
+ */
+const ATTEMPT_ECONOMICS_POPULATION_BASIS_CERTIFIED_SUBMISSIONS = "certified_physical_submission_population"
+const ATTEMPT_ECONOMICS_ATTRIBUTION_BASIS_ORIGINAL_DISPATCH = "original_logical_dispatch_owner"
+const ATTEMPT_ECONOMICS_USAGE_BASIS_PHYSICAL_ATTEMPT = "physical_attempt"
+const ATTEMPT_METRIC_NORMALIZATION_BY_METRIC: Readonly<Record<string, string>> = {
+	inputTokens: "complete_prompt_tokens_including_cache_read_subset",
+	outputTokens: "generated_output_tokens",
+	cacheReadTokens: "cache_read_tokens_inclusive_subset_of_input",
+	cacheWriteTokens: "cache_write_tokens_provider_reported",
+}
+
 export interface AttemptMetricPartition {
 	readonly semantics: string
 	readonly knownCount: number | null
@@ -949,6 +1237,7 @@ export interface AttemptMetricPartition {
 		readonly dispatchRevisions: readonly number[]
 		readonly revisionUnknownCount: number | null
 	}[]
+	readonly partitionValid: boolean
 	readonly partitionConserved: boolean
 }
 
@@ -966,6 +1255,13 @@ export interface AttemptMetricProfile {
 	readonly unknownReason: string | null
 	readonly unknownReasons: Readonly<Record<string, number>> | null
 	readonly partitions: readonly AttemptMetricPartition[]
+	/**
+	 * ACT-CLINEMM-TDP-04-C1 (R06) — whether this metric's `eligibleUnique`
+	 * equals the outer source-certified retained submission population
+	 * (`eligibleAttempts`). A broken population consistency governs the returned
+	 * quantity, never a bare `conserved:false` flag next to a certified subtotal.
+	 */
+	readonly eligibleMatchesOuter: boolean
 	readonly conserved: boolean
 }
 
@@ -992,35 +1288,67 @@ export interface AttemptEconomicsProfile {
 	readonly metrics: readonly AttemptMetricProfile[]
 }
 
-function parseAttemptMetric(raw: Record<string, unknown>, certifiedV2: boolean): AttemptMetricProfile {
-	const eligibleUnique = anyInt(raw.eligibleUnique)
-	const knownCount = anyInt(raw.knownCount)
-	const unknownCount = anyInt(raw.unknownCount)
-	const subtotal = certifiedV2
-		? knownSubtotalCount(
-				anyInt(raw.knownSubtotal),
-				raw.exact === true,
-				"attempt_metric_known_subtotal",
-				"certified_attempts",
-				"tokens",
-				[],
-			)
-		: nonComparableCount("attempt_metric_known_subtotal", "certified_attempts", "tokens", ["attempt_economics_not_v2"])
+interface AttemptMetricCtx {
+	readonly versionComparable: boolean
+	readonly basisComplete: boolean
+	readonly outerEligible: number | null
+}
+
+function parseAttemptMetric(raw: Record<string, unknown>, ctx: AttemptMetricCtx): AttemptMetricProfile {
+	const metricName = str(raw.metric) ?? "unknown"
+	const basis = str(raw.basis)
+	const unit = str(raw.unit)
+	const normalization = str(raw.normalization)
+	const eligibleUnique = nonNegInt(raw.eligibleUnique)
+	const knownCount = nonNegInt(raw.knownCount)
+	const unknownCount = nonNegInt(raw.unknownCount)
 	const conserved =
 		eligibleUnique !== null && knownCount !== null && unknownCount !== null && knownCount + unknownCount === eligibleUnique
+	const eligibleMatchesOuter = eligibleUnique !== null && ctx.outerEligible !== null && eligibleUnique === ctx.outerEligible
+	const metricFieldsValid =
+		Object.hasOwn(ATTEMPT_METRIC_NORMALIZATION_BY_METRIC, metricName) &&
+		basis === "attempt" &&
+		unit === "tokens" &&
+		normalization === ATTEMPT_METRIC_NORMALIZATION_BY_METRIC[metricName]
 	const rawParts = Array.isArray(raw.partitions) ? raw.partitions : []
+	const partitionAdmitted = ctx.basisComplete && conserved && eligibleMatchesOuter
 	const partitions = rawParts
 		.filter((p): p is Record<string, unknown> => isRecord(p))
-		.map((p) => parseAttemptPartition(p, certifiedV2))
+		.map((p) => parseAttemptPartition(p, partitionAdmitted))
+	const partitionsValidAndConserved = partitions.every((p) => p.partitionValid && p.partitionConserved)
+	const subtotal = !ctx.versionComparable
+		? nonComparableCount("attempt_metric_known_subtotal", "certified_attempts", "tokens", ["attempt_economics_not_v2"])
+		: !ctx.basisComplete
+			? invalidCount(
+					"attempt_metric_subtotal_unadmitted_basis",
+					"attempt_metric_known_subtotal",
+					"certified_attempts",
+					"tokens",
+				)
+			: !conserved || !eligibleMatchesOuter || !metricFieldsValid || !partitionsValidAndConserved
+				? invalidCount(
+						"attempt_metric_population_or_partition_not_conserved",
+						"attempt_metric_known_subtotal",
+						"certified_attempts",
+						"tokens",
+					)
+				: knownSubtotalCount(
+						anyInt(raw.knownSubtotal),
+						raw.exact === true,
+						"attempt_metric_known_subtotal",
+						"certified_attempts",
+						"tokens",
+						[],
+					)
 	const unknownReasonsRaw = isRecord(raw.unknownReasons) ? raw.unknownReasons : null
 	const unknownReasons: Record<string, number> | null = unknownReasonsRaw
-		? Object.fromEntries(Object.entries(unknownReasonsRaw).map(([k, val]) => [k, typeof val === "number" ? val : 0]))
+		? Object.fromEntries(Object.entries(unknownReasonsRaw).map(([k, val]) => [k, nonNegInt(val) ?? 0]))
 		: null
 	return {
-		metric: str(raw.metric) ?? "unknown",
-		basis: str(raw.basis),
-		unit: str(raw.unit),
-		normalization: str(raw.normalization),
+		metric: metricName,
+		basis,
+		unit,
+		normalization,
 		eligibleUnique,
 		knownCount,
 		unknownCount,
@@ -1030,68 +1358,92 @@ function parseAttemptMetric(raw: Record<string, unknown>, certifiedV2: boolean):
 		unknownReason: str(raw.unknownReason),
 		unknownReasons,
 		partitions,
+		eligibleMatchesOuter,
 		conserved,
 	}
 }
 
-function parseAttemptPartition(p: Record<string, unknown>, certifiedV2: boolean): AttemptMetricPartition {
+function parseAttemptPartition(p: Record<string, unknown>, certified: boolean): AttemptMetricPartition {
+	const semantics = str(p.semantics) ?? "unknown"
+	const semanticsValid = semantics === "provider_reported" || semantics === "estimated"
 	const owned = Array.isArray(p.owned) ? p.owned : []
-	const ownedBuckets = owned
+	const ownedInts = owned
 		.filter((o): o is Record<string, unknown> => isRecord(o))
 		.map((o) => ({
 			ownerRef: typeof o.ownerRef === "string" ? o.ownerRef : null,
-			knownCount: anyInt(o.knownCount),
-			subtotal: knownSubtotalCount(
-				anyInt(o.subtotal),
-				o.exact === true,
-				"attempt_owner_bucket_subtotal",
-				"certified_attempts",
-				"tokens",
-				certifiedV2 ? [] : ["attempt_economics_not_v2"],
-			),
+			knownCount: nonNegInt(o.knownCount),
+			subtotalRaw: nonNegInt(o.subtotal),
+			exact: o.exact === true,
 			dispatchRevisions: Array.isArray(o.dispatchRevisions)
 				? o.dispatchRevisions.filter((r): r is number => typeof r === "number")
 				: [],
-			revisionUnknownCount: anyInt(o.revisionUnknownCount),
+			revisionUnknownCount: nonNegInt(o.revisionUnknownCount),
 		}))
-	const ownerlessKnown = knownSubtotalCount(
-		anyInt(p.ownerlessKnown),
-		true,
-		"attempt_partition_ownerless_known",
-		"certified_attempts",
-		"tokens",
-	)
-	const unattributedKnown = knownSubtotalCount(
-		anyInt(p.unattributedKnown),
-		true,
-		"attempt_partition_unattributed_known",
-		"certified_attempts",
-		"tokens",
-	)
-	const populationSubtotal = knownSubtotalCount(
-		anyInt(p.populationSubtotal),
-		p.exact === true,
-		"attempt_partition_subtotal",
-		"certified_attempts",
-		"tokens",
-		certifiedV2 ? [] : ["attempt_economics_not_v2"],
-	)
-	const sameMetricPopulation =
-		populationSubtotal.value !== null &&
-		ownedBuckets.every((b) => b.subtotal.value !== null) &&
-		ownerlessKnown.value !== null &&
-		unattributedKnown.value !== null
-	const summed = sameMetricPopulation
-		? checkedSum([...ownedBuckets.map((b) => b.subtotal.value), ownerlessKnown.value, unattributedKnown.value])
+	const ownerlessRaw = nonNegInt(p.ownerlessKnown)
+	const unattributedRaw = nonNegInt(p.unattributedKnown)
+	const populationSubtotalRaw = nonNegInt(p.populationSubtotal)
+	const allPresent =
+		populationSubtotalRaw !== null &&
+		ownerlessRaw !== null &&
+		unattributedRaw !== null &&
+		ownedInts.every((b) => b.subtotalRaw !== null)
+	const summed = allPresent
+		? checkedSum([...ownedInts.map((b) => b.subtotalRaw as number), ownerlessRaw as number, unattributedRaw as number])
 		: { exact: false, value: null }
-	const partitionConserved = sameMetricPopulation && summed.value === populationSubtotal.value
+	const partitionConserved = allPresent && summed.exact && summed.value === populationSubtotalRaw
+	// A partition claim is certified only when the parent metric's v2 population
+	// and this partition's own conservation both hold; otherwise it is an
+	// UNQUALIFIED local observation, never a certified amount/share.
+	const partitionValid = semanticsValid && partitionConserved
+	const certify = certified && partitionValid
+	const ownedBuckets = ownedInts.map((b) => ({
+		ownerRef: b.ownerRef,
+		knownCount: b.knownCount,
+		subtotal: certify
+			? knownSubtotalCount(b.subtotalRaw, b.exact, "attempt_owner_bucket_subtotal", "certified_attempts", "tokens", [])
+			: invalidCount(
+					"attempt_owner_bucket_subtotal_unqualified",
+					"attempt_owner_bucket_subtotal",
+					"certified_attempts",
+					"tokens",
+				),
+		dispatchRevisions: b.dispatchRevisions,
+		revisionUnknownCount: b.revisionUnknownCount,
+	}))
+	const ownerlessKnown = certify
+		? knownSubtotalCount(ownerlessRaw, true, "attempt_partition_ownerless_known", "certified_attempts", "tokens", [])
+		: invalidCount(
+				"attempt_partition_ownerless_known_unqualified",
+				"attempt_partition_ownerless_known",
+				"certified_attempts",
+				"tokens",
+			)
+	const unattributedKnown = certify
+		? knownSubtotalCount(unattributedRaw, true, "attempt_partition_unattributed_known", "certified_attempts", "tokens", [])
+		: invalidCount(
+				"attempt_partition_unattributed_known_unqualified",
+				"attempt_partition_unattributed_known",
+				"certified_attempts",
+				"tokens",
+			)
+	const populationSubtotal = certify
+		? knownSubtotalCount(
+				populationSubtotalRaw,
+				p.exact === true,
+				"attempt_partition_subtotal",
+				"certified_attempts",
+				"tokens",
+				[],
+			)
+		: invalidCount("attempt_partition_subtotal_unqualified", "attempt_partition_subtotal", "certified_attempts", "tokens")
 	return {
-		semantics: str(p.semantics) ?? "unknown",
-		knownCount: anyInt(p.knownCount),
+		semantics,
+		knownCount: nonNegInt(p.knownCount),
 		populationSubtotal,
 		ownerlessKnown,
 		unattributedKnown,
 		owned: ownedBuckets,
+		partitionValid,
 		partitionConserved,
 	}
 }
@@ -1120,26 +1472,66 @@ export function analyzeAttemptEconomics(record: Record<string, unknown>): Attemp
 			metrics: [],
 		}
 	}
-	const certifiedV2 = v.class === "v2"
+	// ACT-CLINEMM-TDP-04-C1 (R04/R05/R06) — v2 SUBMISSION denial admission.
+	// The version is exact (2, already safe-integer validated); the record MUST
+	// also carry the certified population-basis marker, the original-dispatch
+	// attribution basis, physical-attempt usage and a valid capture scope/cut. A
+	// record that fails any of these is NOT a comparable submitted-attempt
+	// denominator and never certifies a subtotal by shape.
+	const versionComparable = v.class === "v2"
+	const markerValid = econ.populationBasis === ATTEMPT_ECONOMICS_POPULATION_BASIS_CERTIFIED_SUBMISSIONS
+	const attributionValid = econ.attributionBasis === ATTEMPT_ECONOMICS_ATTRIBUTION_BASIS_ORIGINAL_DISPATCH
+	const usageValid = econ.usageBasis === ATTEMPT_ECONOMICS_USAGE_BASIS_PHYSICAL_ATTEMPT
+	const captureRaw = isRecord(econ.capture) ? econ.capture : null
+	const captureOrigin = captureRaw ? str(captureRaw.origin) : null
+	const captureCut = captureRaw ? anyInt(captureRaw.capturedLedgerRevision) : null
+	const captureValid =
+		captureRaw !== null &&
+		(captureOrigin === "live" || captureOrigin === "retained") &&
+		captureCut !== null &&
+		captureCut >= 0
+	const eligibleAttempts = nonNegInt(econ.eligibleAttempts)
+	const basisComplete =
+		versionComparable && markerValid && attributionValid && usageValid && captureValid && eligibleAttempts !== null
+	const basisReasons: string[] = []
+	if (!versionComparable) {
+		basisReasons.push(
+			v.class === "legacy_v1" ? "attempt_economics_legacy_v1_non_comparable" : "attempt_economics_version_unsupported",
+		)
+	} else {
+		if (!markerValid) basisReasons.push("attempt_economics_population_basis_missing_or_invalid")
+		if (!attributionValid) basisReasons.push("attempt_economics_attribution_basis_invalid")
+		if (!usageValid) basisReasons.push("attempt_economics_usage_basis_invalid")
+		if (!captureValid) basisReasons.push("attempt_economics_capture_scope_or_cut_invalid")
+		if (eligibleAttempts === null) basisReasons.push("attempt_economics_eligible_population_invalid")
+	}
+	const metricCtx: AttemptMetricCtx = { versionComparable, basisComplete, outerEligible: eligibleAttempts }
 	const rawMetrics = Array.isArray(econ.metrics) ? econ.metrics : []
 	const metrics = rawMetrics
 		.filter((m): m is Record<string, unknown> => isRecord(m))
-		.map((m) => parseAttemptMetric(m, certifiedV2))
+		.map((m) => parseAttemptMetric(m, metricCtx))
+	// The section is comparable as a fully qualified submitted-attempt observation
+	// only when the basis is complete AND every emitted metric conserves its
+	// population against the outer certified submission population.
+	const allMetricsPopulationConsistent = metrics.every((m) => m.conserved && m.eligibleMatchesOuter)
+	const comparableAsSubmittedAttemptDenominator = basisComplete && allMetricsPopulationConsistent
+	const populationSemantics = comparableAsSubmittedAttemptDenominator
+		? "certified_submissions"
+		: v.class === "legacy_v1"
+			? "legacy_receipt_population"
+			: "unknown"
+	const versionReason = basisComplete ? null : (basisReasons[0] ?? "attempt_economics_basis_incomplete")
 	const emitted = isRecord(econ.emitted) ? anyInt(econ.emitted.metrics) : null
 	const omitted = isRecord(econ.omitted) ? anyInt(econ.omitted.metrics) : null
 	const adapterLossRaw = isRecord(econ.adapterLoss) ? econ.adapterLoss : null
 	return {
 		class: v.class,
-		attributable: certifiedV2,
-		comparableAsSubmittedAttemptDenominator: v.comparableAsSubmittedAttemptDenominator,
-		populationSemantics: v.populationSemantics,
-		versionReason: certifiedV2
-			? null
-			: v.class === "legacy_v1"
-				? "attempt_economics_legacy_v1_non_comparable"
-				: "attempt_economics_version_unsupported",
+		attributable: basisComplete,
+		comparableAsSubmittedAttemptDenominator,
+		populationSemantics,
+		versionReason,
 		schemaVersion: v.declared,
-		eligibleAttempts: anyInt(econ.eligibleAttempts),
+		eligibleAttempts,
 		coverage: str(econ.coverage),
 		replayDetection: str(econ.replayDetection),
 		costProvenance: str(econ.costProvenance),
@@ -1197,6 +1589,7 @@ export interface DecompositionProfile {
 		readonly graphEconomicsJoin: { readonly kind: "unavailable"; readonly reasons: readonly string[] }
 		readonly graphTimelineJoin: { readonly kind: "unavailable"; readonly reasons: readonly string[] }
 		readonly sameCutJuxtaposition: boolean
+		readonly sameCutJuxtapositionReasons: readonly string[]
 	}
 	readonly limitations: readonly string[]
 }
@@ -1223,49 +1616,63 @@ export function profileRecord(record: Record<string, unknown>, provenance: Prove
 	const attemptEconomics = analyzeAttemptEconomics(record)
 
 	const outerSupported = versions.outer.supported
-	// Same-cut juxtaposition: the components sit in ONE immutable enclosing
-	// capture and encode the SAME committed cut. Equal revisions alone do not
-	// establish common scope, so the graph/timeline/economics cut fields must be
-	// present and agree where they are encoded.
-	const graphCut = graph
-		? isRecord(record.committedDecomposition)
-			? anyInt(
-					(record.committedDecomposition as Record<string, unknown>).ledger &&
-						isRecord((record.committedDecomposition as Record<string, unknown>).ledger)
-						? ((record.committedDecomposition as Record<string, unknown>).ledger as Record<string, unknown>).revision
-						: null,
-				)
-			: null
-		: null
-	const committedCut = isRecord(record.committed) ? anyInt((record.committed as Record<string, unknown>).ledgerRevision) : null
-	const timelineCut = evolution ? evolution.snapshot.revision : null
-	const econCut = (() => {
-		const e = record.attemptEconomics
-		if (!isRecord(e) || !isRecord(e.capture)) return null
-		return anyInt((e.capture as Record<string, unknown>).capturedLedgerRevision)
-	})()
-	const cuts = [graphCut, committedCut, timelineCut, econCut].filter((c): c is number => c !== null)
-	const cutAgrees = cuts.length > 0 && cuts.every((c) => c === cuts[0])
-	// Scope agreement on the source-comparable identity fields (session/task). An
-	// economics observationEpoch is numeric and a timeline observationEpoch is a
-	// string: those encodings are NOT comparable and are never equated.
+	// ACT-CLINEMM-TDP-04-C1 (R03/F5) — same-cut juxtaposition is a COMPONENT
+	// SCOPE/CUT validation, not a revision equality check. Every present
+	// component must carry its cut and source scope and they must agree with the
+	// selected capture; a missing/contradictory field is never filtered away to
+	// make a subset look equal. A mismatched component is not attributed to the
+	// selected capture, while unaffected valid sections keep their bounded claims.
 	const recIdentity = isRecord(record.identity) ? record.identity : null
 	const recSession = recIdentity ? str(recIdentity.sessionId) : null
 	const recTask = recIdentity ? str(recIdentity.taskId) : null
+	const graphPresent = graph !== null
+	const timelinePresent = evolution !== null
+	const econPresent = attemptEconomics.class !== "absent"
+	const committedPresent = isRecord(record.committed)
+	const graphCut = (() => {
+		const g = record.committedDecomposition
+		if (!graphPresent || !isRecord(g) || !isRecord(g.ledger)) return null
+		return anyInt((g.ledger as Record<string, unknown>).revision)
+	})()
+	const committedCut = committedPresent ? anyInt((record.committed as Record<string, unknown>).ledgerRevision) : null
+	const timelineCut = evolution ? evolution.snapshot.revision : null
+	const econCut = (() => {
+		const e = record.attemptEconomics
+		if (!econPresent || !isRecord(e) || !isRecord(e.capture)) return null
+		return anyInt((e.capture as Record<string, unknown>).capturedLedgerRevision)
+	})()
+	const sameCutReasons: string[] = []
+	if (!outerSupported) sameCutReasons.push("outer_schema_version_not_supported")
+	if (!graphPresent) sameCutReasons.push("graph_component_absent")
+	if (!timelinePresent && !econPresent) sameCutReasons.push("no_second_component_present")
+	const componentCuts: Array<{ readonly name: string; readonly cut: number | null }> = []
+	if (graphPresent) componentCuts.push({ name: "graph", cut: graphCut })
+	if (committedPresent) componentCuts.push({ name: "committed", cut: committedCut })
+	if (timelinePresent) componentCuts.push({ name: "timeline", cut: timelineCut })
+	if (econPresent) componentCuts.push({ name: "economics_capture", cut: econCut })
+	for (const cc of componentCuts) {
+		if (cc.cut === null) sameCutReasons.push(`${cc.name}_cut_missing`)
+	}
+	const nonNullCuts = componentCuts.map((cc) => cc.cut).filter((c): c is number => c !== null)
+	const cutAgrees =
+		componentCuts.length > 0 && componentCuts.every((cc) => cc.cut !== null) && nonNullCuts.every((c) => c === nonNullCuts[0])
+	if (!cutAgrees) sameCutReasons.push("component_cuts_do_not_agree_or_missing")
+	// Scope agreement on the source-comparable identity fields (session/task). An
+	// economics observationEpoch is numeric and a timeline observationEpoch is a
+	// string: those encodings are NOT comparable and are never equated.
 	const graphIdentity =
 		isRecord(record.committedDecomposition) && isRecord((record.committedDecomposition as Record<string, unknown>).identity)
 			? ((record.committedDecomposition as Record<string, unknown>).identity as Record<string, unknown>)
 			: null
 	const graphSession = graphIdentity ? str(graphIdentity.sessionId) : null
 	const graphTask = graphIdentity ? str(graphIdentity.taskId) : null
-	const identityAgrees = recSession !== null && recTask !== null && graphSession === recSession && graphTask === recTask
-	const sameCutJuxtaposition =
-		outerSupported &&
-		graph !== null &&
-		(evolution !== null || attemptEconomics.class !== "absent") &&
-		versions.graph.present &&
-		cutAgrees &&
-		identityAgrees
+	const graphIdentityAgrees =
+		graphPresent && recSession !== null && recTask !== null && graphSession === recSession && graphTask === recTask
+	if (!graphIdentityAgrees) sameCutReasons.push("graph_identity_missing_or_mismatch")
+	if (timelinePresent && evolution !== null && !evolution.scopeMatchesCapture) {
+		sameCutReasons.push("timeline_scope_mismatch")
+	}
+	const sameCutJuxtaposition = sameCutReasons.length === 0
 
 	const joins = {
 		graphEconomicsJoin: {
@@ -1277,6 +1684,7 @@ export function profileRecord(record: Record<string, unknown>, provenance: Prove
 			reasons: ["no_source_qualified_transition_to_graph_node_join_authority", "aliases_are_distinct_namespaces"],
 		},
 		sameCutJuxtaposition,
+		sameCutJuxtapositionReasons: sameCutReasons,
 	}
 
 	return {

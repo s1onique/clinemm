@@ -907,3 +907,151 @@ describe("Q08 — input integrity and privacy (bounded reader)", () => {
 		expect(res.reason).toBe("record_count_limit_exceeded")
 	})
 })
+
+describe("C1 — profiler qualification soundness (R01–R08 + positive controls)", () => {
+	const completeTimeline = (over: Rec = {}): Rec =>
+		v2Timeline(
+			[
+				{
+					ordinal: 1,
+					eventClass: "committed_acknowledged",
+					family: "propose_breakdown",
+					beforeRevision: 0,
+					afterRevision: 1,
+					transitionAlias: "tr-1",
+					identityStatus: "present",
+				},
+			],
+			{ snapshotRevision: 1, startRevision: 0, endRevision: 1, ...over },
+		)
+	const emptyTimeline = (): Rec =>
+		v2Timeline([], {
+			snapshotRevision: 0,
+			startRevision: 0,
+			endRevision: 0,
+			counts: {
+				deliveries: 0,
+				duplicates: 0,
+				conflicts: 0,
+				uniqueEvents: 0,
+				uniqueCommits: 0,
+				commitsWithoutIdentity: 0,
+				retained: 0,
+				emittedEvents: 0,
+				omittedForExport: 0,
+				evicted: 0,
+			},
+			coverage: {
+				timelineObservation: "known_empty",
+				taskHistory: "complete",
+				emittedHistory: "complete",
+				eventFamilies: "observed",
+				dedup: "retained_window",
+				uniqueCommits: "exact",
+				graphJoin: "unavailable",
+				reasons: [],
+			},
+		})
+
+	it("R01: inconsistent sample (1->2 at cut 5) is NOT exact history; complete chain and empty cut-0 ARE", () => {
+		const bad = profileRecord(baseRecord(), PROV())
+		expect(bad.evolution?.exactHistory).toBe(false)
+		expect(bad.evolution?.reasons).toContain("timeline_origin_not_revision_zero")
+		expect(bad.evolution?.reasons).toContain("timeline_endpoint_not_at_cut")
+		const good = profileRecord(baseRecord({ evolutionTimeline: completeTimeline() }), PROV())
+		expect(good.evolution?.exactHistory).toBe(true)
+		const empty = profileRecord(baseRecord({ evolutionTimeline: emptyTimeline() }), PROV())
+		expect(empty.evolution?.exactHistory).toBe(true)
+	})
+
+	it("R02: omission and eviction separately downgrade an otherwise complete control", () => {
+		const control = profileRecord(baseRecord({ evolutionTimeline: completeTimeline() }), PROV())
+		expect(control.evolution?.exactHistory).toBe(true)
+		const omit = completeTimeline()
+		;(omit.counts as Rec).omittedForExport = 1
+		const pOmit = profileRecord(baseRecord({ evolutionTimeline: omit }), PROV())
+		expect(pOmit.evolution?.exactHistory).toBe(false)
+		expect(pOmit.evolution?.reasons).toContain("timeline_export_truncated")
+		const evict = completeTimeline()
+		;(evict.counts as Rec).evicted = 1
+		const pEvict = profileRecord(baseRecord({ evolutionTimeline: evict }), PROV())
+		expect(pEvict.evolution?.exactHistory).toBe(false)
+		expect(pEvict.evolution?.reasons).toContain("timeline_ring_evicted")
+	})
+
+	it("R03: mismatched timeline scope is not attributed; unaffected valid sections survive", () => {
+		const tl = completeTimeline()
+		;(tl.scope as Rec).taskId = "SOME-OTHER-TASK"
+		const p = profileRecord(baseRecord({ evolutionTimeline: tl }), PROV())
+		expect(p.evolution?.exactHistory).toBe(false)
+		expect(p.evolution?.scopeMatchesCapture).toBe(false)
+		expect(p.joins.sameCutJuxtaposition).toBe(false)
+		expect(p.joins.sameCutJuxtapositionReasons).toContain("timeline_scope_mismatch")
+		expect(p.graph?.emittedNodes.value).toBe(3)
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(10)
+	})
+})
+
+describe("C1 — profiler qualification soundness (R04–R08 + positive controls)", () => {
+	it("R04: missing populationBasis removes comparable denominator and subtotal claim", () => {
+		const econ = v2Economics([metric()])
+		delete econ.populationBasis
+		const p = profileRecord(baseRecord({ attemptEconomics: econ }), PROV())
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+		const ok = profileRecord(baseRecord({ attemptEconomics: v2Economics([metric()]) }), PROV())
+		expect(ok.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(true)
+		expect(ok.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(10)
+	})
+
+	it("R05: fractional schemaVersion is not v2; integer versions only", () => {
+		const econ = v2Economics([metric()])
+		econ.schemaVersion = 2.5
+		const p = profileRecord(baseRecord({ attemptEconomics: econ }), PROV())
+		expect(p.attemptEconomics.class).toBe("unsupported")
+		expect(p.attemptEconomics.class).not.toBe("v2")
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+	})
+
+	it("R06: broken metric population invalidates subtotal and section comparability", () => {
+		const econ = v2Economics([metric({ knownCount: 6 })])
+		const p = profileRecord(baseRecord({ attemptEconomics: econ }), PROV())
+		expect(p.attemptEconomics.metrics[0]?.conserved).toBe(false)
+		expect(p.attemptEconomics.metrics[0]?.knownSubtotal.kind).toBe("invalid")
+		expect(p.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(false)
+		const p10 = profileRecord(baseRecord({ attemptEconomics: v2Economics([metric({ knownSubtotal: 10 })]) }), PROV())
+		const p100 = profileRecord(baseRecord({ attemptEconomics: v2Economics([metric({ knownSubtotal: 100 })]) }), PROV())
+		expect(p10.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(10)
+		expect(p100.attemptEconomics.metrics[0]?.knownSubtotal.value).toBe(100)
+		expect(p10.attemptEconomics.comparableAsSubmittedAttemptDenominator).toBe(true)
+	})
+
+	it("R07: unknown root charged-round counter is NEVER zero; a known zero stays exact(0)", () => {
+		const g = graphV2(
+			[v2Node("root", null, 0), v2Node("alias#aaaa", "root", 2)],
+			[{ kind: "parent_child", from: "root", to: "alias#aaaa" }],
+		)
+		delete (g.nodes as Rec[])[0].chargedRoundCount
+		const p = profileRecord(baseRecord({ committedDecomposition: g }), PROV())
+		expect(p.workConcentration.rootCharge.kind).not.toBe("exact")
+		expect(p.workConcentration.rootCharge.value).toBeNull()
+		const zero = profileRecord(baseRecord({ committedDecomposition: graphV2([v2Node("root", null, 0)], []) }), PROV())
+		expect(zero.workConcentration.rootCharge.kind).toBe("exact")
+		expect(zero.workConcentration.rootCharge.value).toBe(0)
+	})
+
+	it("R08: an omitted edge yields a lower-bound depth/fanout, not exact whole", () => {
+		const g = graphV2(
+			[v2Node("root", null, 1), v2Node("alias#aaaa", "root", 0)],
+			[{ kind: "parent_child", from: "root", to: "alias#aaaa" }],
+		)
+		;(g.omitted as Rec).edgeCount = 1
+		g.edgesObserved = (g.edgesObserved as number) + 1
+		const p = profileRecord(baseRecord({ committedDecomposition: g }), PROV())
+		expect(p.graph?.maxDepth.kind).toBe("lower_bound")
+		expect(p.graph?.maxFanout.kind).toBe("lower_bound")
+		expect(p.graph?.reasonCodes).toContain("graph_edges_omitted")
+		const complete = profileRecord(baseRecord(), PROV())
+		expect(complete.graph?.maxDepth.kind).toBe("exact")
+	})
+})
