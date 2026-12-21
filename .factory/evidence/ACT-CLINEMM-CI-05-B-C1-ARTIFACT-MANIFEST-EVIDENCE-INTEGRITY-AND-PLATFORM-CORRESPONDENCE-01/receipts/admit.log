@@ -1,0 +1,12 @@
+{
+  "event": "workflow_dispatch",
+  "extensionId": "s1onique.clinemm",
+  "name": "clinemm",
+  "publisher": "s1onique",
+  "ref": "refs/heads/main",
+  "repository": "s1onique/clinemm",
+  "shortSha": "55055a5c2",
+  "sourceHead": "55055a5c2a816519754faf1cf7fb59557767ed17",
+  "sourceTree": "ec130fef79e197ce6648994bdca0a963196f41d1",
+  "version": "4.1.26"
+}

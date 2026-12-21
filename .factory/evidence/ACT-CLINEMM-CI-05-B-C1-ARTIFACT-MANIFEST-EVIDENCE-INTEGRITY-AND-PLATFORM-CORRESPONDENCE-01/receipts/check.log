@@ -1,0 +1,104 @@
+{
+  "artifact": "clinemm-4.1.26-55055a5c2-universal.vsix",
+  "byteSize": 50134997,
+  "extensionId": "s1onique.clinemm",
+  "lifecycle": {
+    "artifactUpload": "NOT_EXECUTED",
+    "context": "LOCAL_SOURCE_WITNESS",
+    "downloadReadback": "NOT_EXECUTED",
+    "hostedGithubActionsRun": "NOT_EXECUTED",
+    "localPackaging": "OBSERVED_TO_MANIFEST_EMISSION",
+    "localSourceWitness": "OBSERVED_TO_MANIFEST_EMISSION",
+    "workflowFinalConclusion": "NOT_EXECUTED"
+  },
+  "ok": true,
+  "platformClaim": {
+    "buildHost": {
+      "arch": "arm64",
+      "os": "darwin"
+    },
+    "claim": "universal",
+    "claimBasis": "STRUCTURAL_ASSET_GRAPH",
+    "hostedPlatformWitness": "NOT_EXECUTED",
+    "installedOrLaunched": false,
+    "liveVerified": false,
+    "nativeMembers": [
+      {
+        "arch": "arm64",
+        "bytes": 59968512,
+        "classification": "TRACKED_BUILD_TOOL_ASSET_NOT_RUNTIME_REQUIRED",
+        "format": "Mach-O",
+        "member": "extension/elm/task-header-orchestration/vendor/elm"
+      },
+      {
+        "arch": "arm64",
+        "bytes": 59968512,
+        "classification": "TRACKED_BUILD_TOOL_ASSET_NOT_RUNTIME_REQUIRED",
+        "format": "Mach-O",
+        "member": "extension/elm/completion-authority/vendor/elm"
+      },
+      {
+        "arch": "x64",
+        "bytes": 2641408,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET",
+        "format": "PE",
+        "member": "extension/bin/parser-helper/win32-x64/cline-parser-helper.exe"
+      },
+      {
+        "arch": "x86_64",
+        "bytes": 2539704,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET",
+        "format": "ELF",
+        "member": "extension/bin/parser-helper/linux-amd64/cline-parser-helper"
+      },
+      {
+        "arch": "aarch64",
+        "bytes": 2425016,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET",
+        "format": "ELF",
+        "member": "extension/bin/parser-helper/linux-arm64/cline-parser-helper"
+      },
+      {
+        "arch": "arm64",
+        "bytes": 2618786,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET",
+        "format": "Mach-O",
+        "member": "extension/bin/parser-helper/darwin-arm64/cline-parser-helper"
+      },
+      {
+        "arch": "x86_64",
+        "bytes": 2712800,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET",
+        "format": "Mach-O",
+        "member": "extension/bin/parser-helper/darwin-amd64/cline-parser-helper"
+      }
+    ],
+    "nativeMembersInspected": 7,
+    "parserHelperPlatformsVerified": [
+      "darwin-amd64/cline-parser-helper",
+      "darwin-arm64/cline-parser-helper",
+      "linux-amd64/cline-parser-helper",
+      "linux-arm64/cline-parser-helper",
+      "win32-x64/cline-parser-helper.exe"
+    ],
+    "platformSelectingRuntimeAssets": [
+      "extension/bin/parser-helper/darwin-amd64/cline-parser-helper",
+      "extension/bin/parser-helper/darwin-arm64/cline-parser-helper",
+      "extension/bin/parser-helper/linux-amd64/cline-parser-helper",
+      "extension/bin/parser-helper/linux-arm64/cline-parser-helper",
+      "extension/bin/parser-helper/win32-x64/cline-parser-helper.exe"
+    ],
+    "requiredRuntimeNativeLibrary": "NONE_OBSERVED: the packaged runtime payload is the bundled JS entry and compiled JS kernels; no native module is required at runtime",
+    "trackedBuildToolAssetsNotRuntimeRequired": [
+      "extension/elm/completion-authority/vendor/elm",
+      "extension/elm/task-header-orchestration/vendor/elm"
+    ]
+  },
+  "qualificationClass": "MANUAL_ARTIFACT_NOT_RELEASE_QUALIFIED",
+  "sha256": "b165ce56e3f9a1877110d92fe5c48a60d095da8f2269eab9e0e45aa2c00dbfcc",
+  "sourceHead": "55055a5c2a816519754faf1cf7fb59557767ed17",
+  "sourceTree": "ec130fef79e197ce6648994bdca0a963196f41d1",
+  "target": "universal",
+  "version": "4.1.26",
+  "workflowContext": "LOCAL_SOURCE_WITNESS"
+}

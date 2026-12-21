@@ -1,0 +1,17 @@
+WIT=/tmp/ci05bc1-witness-1797849270
+55055a5c2a816519754faf1cf7fb59557767ed17
+ec130fef79e197ce6648994bdca0a963196f41d1
+bun=1.4.2
+node=v22.22.3
+python3=Python 3.12.14
+elm=0.19.2
+===== STEP admit: python3 scripts/vsix_artifact.py admit --repo-root . --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 55055a5c2a816519754faf1cf7fb59557767ed17 --github-output /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CI-05-B-C1-ARTIFACT-MANIFEST-EVIDENCE-INTEGRITY-AND-PLATFORM-CORRESPONDENCE-01/receipts/admit-outputs.txt
+===== STEP install: bun install --frozen-lockfile
+===== STEP buildsdk: bun run build:sdk
+===== STEP native: bash -c test -f apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+===== STEP prepublish: bash -c cd apps/vscode && CLINE_ENVIRONMENT=production bun run vscode:prepublish
+===== STEP elmkernels: env ELM_DEPENDENCY_CACHE=/Volumes/UserData/Users/chistyakov/.elm bash scripts/build_elm_policy_kernels.sh
+===== STEP provenance: python3 scripts/vsix_artifact.py provenance --repo-root . --apps-vscode apps/vscode --source-head 55055a5c2a816519754faf1cf7fb59557767ed17 --source-tree ec130fef79e197ce6648994bdca0a963196f41d1 --build-started-at 2026-12-21T10:34:56Z
+===== STEP package: python3 scripts/vsix_artifact.py package --apps-vscode apps/vscode --out /tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.vsix
+===== STEP verify: python3 scripts/vsix_artifact.py verify --repo-root . --apps-vscode apps/vscode --vsix /tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.vsix --staging-dir /tmp/ci05bc1-staging --source-head 55055a5c2a816519754faf1cf7fb59557767ed17 --source-tree ec130fef79e197ce6648994bdca0a963196f41d1 --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 55055a5c2a816519754faf1cf7fb59557767ed17 --workflow-file .github/workflows/ext-vscode-artifact.yml --workflow-name ClineMM — Build VSIX artifact --run-id LOCAL_SOURCE_WITNESS --run-attempt LOCAL_SOURCE_WITNESS --runner-os darwin --runner-arch arm64 --checks-receipt /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CI-05-B-C1-ARTIFACT-MANIFEST-EVIDENCE-INTEGRITY-AND-PLATFORM-CORRESPONDENCE-01/receipts/checks-receipt.json --local-witness --github-output /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CI-05-B-C1-ARTIFACT-MANIFEST-EVIDENCE-INTEGRITY-AND-PLATFORM-CORRESPONDENCE-01/receipts/verify-outputs.txt
+===== STEP check: python3 scripts/vsix_artifact.py check --staging-dir /tmp/ci05bc1-staging

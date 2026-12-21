@@ -1,0 +1,85 @@
+{
+  "schema": "clinemm.vsix-artifact-checks-receipt",
+  "schemaVersion": 1,
+  "subject": {
+    "head": "55055a5c2a816519754faf1cf7fb59557767ed17",
+    "tree": "ec130fef79e197ce6648994bdca0a963196f41d1"
+  },
+  "context": {
+    "kind": "LOCAL_SOURCE_WITNESS",
+    "runId": "LOCAL_SOURCE_WITNESS",
+    "runAttempt": "LOCAL_SOURCE_WITNESS"
+  },
+  "checks": [
+    {
+      "checkId": "admit",
+      "status": "EXECUTED_PASS",
+      "label": "admit:workflow_dispatch/repository/ref/clean-checkout",
+      "scope": "workflow",
+      "command": "python3 scripts/vsix_artifact.py admit --repo-root . --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 55055a5c2a816519754faf1cf7fb59557767ed17",
+      "recordedAt": "2026-12-21T10:34:56Z"
+    },
+    {
+      "checkId": "install",
+      "status": "EXECUTED_PASS",
+      "label": "bun install --frozen-lockfile",
+      "scope": "workspace",
+      "command": "bun install --frozen-lockfile",
+      "recordedAt": "2026-12-21T10:35:38Z"
+    },
+    {
+      "checkId": "build-sdk",
+      "status": "EXECUTED_PASS",
+      "label": "bun run build:sdk",
+      "scope": "workspace",
+      "command": "bun run build:sdk",
+      "recordedAt": "2026-12-21T10:36:05Z"
+    },
+    {
+      "checkId": "build-tree-better-sqlite3",
+      "status": "EXECUTED_PASS",
+      "label": "build-tree better-sqlite3 native binary presence (apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node) \u2014 build-tree assertion, NOT a packaged VSIX member",
+      "scope": "workspace",
+      "command": "test -f apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+      "recordedAt": "2026-12-21T10:36:05Z"
+    },
+    {
+      "checkId": "prepublish",
+      "status": "EXECUTED_PASS",
+      "label": "apps/vscode: bun run vscode:prepublish (canonical source-delivery gate)",
+      "scope": "source-delivery",
+      "command": "cd apps/vscode && CLINE_ENVIRONMENT=production bun run vscode:prepublish",
+      "recordedAt": "2026-12-21T10:38:47Z"
+    },
+    {
+      "checkId": "elm-kernels",
+      "status": "EXECUTED_PASS",
+      "label": "Elm policy kernel build/admission (pinned Elm 0.19.2)",
+      "scope": "build",
+      "command": "ELM_DEPENDENCY_CACHE=$HOME/.elm bash scripts/build_elm_policy_kernels.sh",
+      "recordedAt": "2026-12-21T10:39:11Z",
+      "acquisition": {
+        "mode": "seeded_local_dependency_cache",
+        "elmVersion": "0.19.2",
+        "cache": "/Volumes/UserData/Users/chistyakov/.elm",
+        "platform": "darwin/arm64"
+      }
+    },
+    {
+      "checkId": "provenance",
+      "status": "EXECUTED_PASS",
+      "label": "write runtime build identity (apps/vscode/build-provenance.json)",
+      "scope": "build",
+      "command": "python3 scripts/vsix_artifact.py provenance --repo-root . --apps-vscode apps/vscode",
+      "recordedAt": "2026-12-21T10:39:11Z"
+    },
+    {
+      "checkId": "package",
+      "status": "EXECUTED_PASS",
+      "label": "vsce package --no-dependencies (lockfile-pinned vsce)",
+      "scope": "package",
+      "command": "python3 scripts/vsix_artifact.py package --apps-vscode apps/vscode --out /tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.vsix",
+      "recordedAt": "2026-12-21T10:39:35Z"
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "schema": "clinemm.vsix-artifact-manifest",
+  "schemaVersion": 2,
+  "repository": "s1onique/clinemm",
+  "source": {
+    "head": "55055a5c2a816519754faf1cf7fb59557767ed17",
+    "tree": "ec130fef79e197ce6648994bdca0a963196f41d1"
+  },
+  "declaredSource": {
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/main",
+    "sha": "55055a5c2a816519754faf1cf7fb59557767ed17",
+    "repository": "s1onique/clinemm"
+  },
+  "workflow": {
+    "file": ".github/workflows/ext-vscode-artifact.yml",
+    "name": "ClineMM \u2014 Build VSIX artifact",
+    "runId": "LOCAL_SOURCE_WITNESS",
+    "runAttempt": "LOCAL_SOURCE_WITNESS",
+    "context": "LOCAL_SOURCE_WITNESS"
+  },
+  "extension": {
+    "publisher": "s1onique",
+    "name": "clinemm",
+    "extensionId": "s1onique.clinemm",
+    "version": "4.1.26",
+    "engines": {
+      "vscode": "^1.101.0"
+    },
+    "main": "./dist/extension.js"
+  },
+  "target": "universal",
+  "platformClaim": {
+    "claim": "universal",
+    "claimBasis": "STRUCTURAL_ASSET_GRAPH",
+    "nativeMembersInspected": 7,
+    "nativeMembers": [
+      {
+        "member": "extension/elm/task-header-orchestration/vendor/elm",
+        "format": "Mach-O",
+        "arch": "arm64",
+        "bytes": 59968512,
+        "classification": "TRACKED_BUILD_TOOL_ASSET_NOT_RUNTIME_REQUIRED"
+      },
+      {
+        "member": "extension/elm/completion-authority/vendor/elm",
+        "format": "Mach-O",
+        "arch": "arm64",
+        "bytes": 59968512,
+        "classification": "TRACKED_BUILD_TOOL_ASSET_NOT_RUNTIME_REQUIRED"
+      },
+      {
+        "member": "extension/bin/parser-helper/win32-x64/cline-parser-helper.exe",
+        "format": "PE",
+        "arch": "x64",
+        "bytes": 2641408,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET"
+      },
+      {
+        "member": "extension/bin/parser-helper/linux-amd64/cline-parser-helper",
+        "format": "ELF",
+        "arch": "x86_64",
+        "bytes": 2539704,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET"
+      },
+      {
+        "member": "extension/bin/parser-helper/linux-arm64/cline-parser-helper",
+        "format": "ELF",
+        "arch": "aarch64",
+        "bytes": 2425016,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET"
+      },
+      {
+        "member": "extension/bin/parser-helper/darwin-arm64/cline-parser-helper",
+        "format": "Mach-O",
+        "arch": "arm64",
+        "bytes": 2618786,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET"
+      },
+      {
+        "member": "extension/bin/parser-helper/darwin-amd64/cline-parser-helper",
+        "format": "Mach-O",
+        "arch": "x86_64",
+        "bytes": 2712800,
+        "classification": "PLATFORM_SELECTING_RUNTIME_ASSET"
+      }
+    ],
+    "platformSelectingRuntimeAssets": [
+      "extension/bin/parser-helper/darwin-amd64/cline-parser-helper",
+      "extension/bin/parser-helper/darwin-arm64/cline-parser-helper",
+      "extension/bin/parser-helper/linux-amd64/cline-parser-helper",
+      "extension/bin/parser-helper/linux-arm64/cline-parser-helper",
+      "extension/bin/parser-helper/win32-x64/cline-parser-helper.exe"
+    ],
+    "trackedBuildToolAssetsNotRuntimeRequired": [
+      "extension/elm/completion-authority/vendor/elm",
+      "extension/elm/task-header-orchestration/vendor/elm"
+    ],
+    "parserHelperPlatformsVerified": [
+      "darwin-amd64/cline-parser-helper",
+      "darwin-arm64/cline-parser-helper",
+      "linux-amd64/cline-parser-helper",
+      "linux-arm64/cline-parser-helper",
+      "win32-x64/cline-parser-helper.exe"
+    ],
+    "requiredRuntimeNativeLibrary": "NONE_OBSERVED: the packaged runtime payload is the bundled JS entry and compiled JS kernels; no native module is required at runtime",
+    "buildHost": {
+      "os": "darwin",
+      "arch": "arm64"
+    },
+    "liveVerified": false,
+    "installedOrLaunched": false,
+    "hostedPlatformWitness": "NOT_EXECUTED"
+  },
+  "buildProfile": "production",
+  "runner": {
+    "os": "darwin",
+    "arch": "arm64"
+  },
+  "buildTimestampUtc": {
+    "startedAt": "2026-12-21T10:34:56Z",
+    "verifiedAt": "2026-12-21T10:39:38Z"
+  },
+  "toolchain": {
+    "bun": "1.4.2",
+    "node": "v22.22.3",
+    "python": "3.12.14",
+    "vsce": "3.9.2",
+    "vsceBinaryPresent": true
+  },
+  "lockfile": {
+    "path": "bun.lock",
+    "bytes": 1025255,
+    "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+  },
+  "sourceManifest": {
+    "path": "apps/vscode/package.json",
+    "bytes": 29000,
+    "sha256": "c9f6b865c9c8cb0dc760f943a7531783248b77a7fc42d0e41303ff03c544b020"
+  },
+  "artifact": {
+    "filename": "clinemm-4.1.26-55055a5c2-universal.vsix",
+    "byteSize": 50134997,
+    "sha256": "b165ce56e3f9a1877110d92fe5c48a60d095da8f2269eab9e0e45aa2c00dbfcc",
+    "members": 425,
+    "uncompressedBytes": 202299645
+  },
+  "embeddedBuildIdentity": {
+    "member": "extension/build-provenance.json",
+    "sourceHead": "55055a5c2a816519754faf1cf7fb59557767ed17",
+    "sourceTree": "ec130fef79e197ce6648994bdca0a963196f41d1",
+    "extensionVersion": "4.1.26",
+    "bundledExtensionSha256": "651d1200792f2788b8d4d61da1179326dd665a212de728468015c423ec98e6e3",
+    "buildStartedAt": "2026-12-21T10:34:56Z",
+    "sourceQualification": "SOURCE_QUALIFIED",
+    "qualificationScopes": {
+      "VTK_SOURCE_QUALIFICATION": "ABSENT",
+      "VSIX_ARTIFACT_IDENTITY": "BOUND_BY_BUILD_RECEIPT",
+      "LIVE_RUNTIME_QUALIFICATION": "NOT_CLAIMED"
+    }
+  },
+  "packagedManifestRelation": {
+    "stageMutation": {
+      "script": "vscode:prepublish",
+      "sourceValue": "bun run package",
+      "packagedValue": "true"
+    },
+    "note": "Packaged package.json equals the source manifest except the stage-only neutralization of the vscode:prepublish hook (incumbent disable_vscode_prepublish_hook); the canonical source-delivery gate already ran exactly once on this tree."
+  },
+  "payload": {
+    "requiredMembers": [
+      "extension.vsixmanifest",
+      "extension/package.json",
+      "extension/build-provenance.json",
+      "extension/dist/extension.js",
+      "extension/webview-ui/build/index.html",
+      "extension/assets/icons/icon.png",
+      "extension/LICENSE.txt",
+      "extension/readme.md",
+      "extension/bin/parser-helper/SHA256SUMS.txt"
+    ],
+    "webviewAssets": 9,
+    "parserHelperPlatforms": [
+      "darwin-amd64/cline-parser-helper",
+      "darwin-arm64/cline-parser-helper",
+      "linux-amd64/cline-parser-helper",
+      "linux-arm64/cline-parser-helper",
+      "win32-x64/cline-parser-helper.exe"
+    ]
+  },
+  "qualificationScope": {
+    "class": "MANUAL_ARTIFACT_NOT_RELEASE_QUALIFIED",
+    "executed": [
+      {
+        "checkId": "admit",
+        "status": "EXECUTED_PASS",
+        "label": "admit:workflow_dispatch/repository/ref/clean-checkout",
+        "scope": "workflow",
+        "command": "python3 scripts/vsix_artifact.py admit --repo-root . --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 55055a5c2a816519754faf1cf7fb59557767ed17",
+        "recordedAt": "2026-12-21T10:34:56Z"
+      },
+      {
+        "checkId": "install",
+        "status": "EXECUTED_PASS",
+        "label": "bun install --frozen-lockfile",
+        "scope": "workspace",
+        "command": "bun install --frozen-lockfile",
+        "recordedAt": "2026-12-21T10:35:38Z"
+      },
+      {
+        "checkId": "build-sdk",
+        "status": "EXECUTED_PASS",
+        "label": "bun run build:sdk",
+        "scope": "workspace",
+        "command": "bun run build:sdk",
+        "recordedAt": "2026-12-21T10:36:05Z"
+      },
+      {
+        "checkId": "build-tree-better-sqlite3",
+        "status": "EXECUTED_PASS",
+        "label": "build-tree better-sqlite3 native binary presence (apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node) \u2014 build-tree assertion, NOT a packaged VSIX member",
+        "scope": "workspace",
+        "command": "test -f apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+        "recordedAt": "2026-12-21T10:36:05Z"
+      },
+      {
+        "checkId": "prepublish",
+        "status": "EXECUTED_PASS",
+        "label": "apps/vscode: bun run vscode:prepublish (canonical source-delivery gate)",
+        "scope": "source-delivery",
+        "command": "cd apps/vscode && CLINE_ENVIRONMENT=production bun run vscode:prepublish",
+        "recordedAt": "2026-12-21T10:38:47Z"
+      },
+      {
+        "checkId": "elm-kernels",
+        "status": "EXECUTED_PASS",
+        "label": "Elm policy kernel build/admission (pinned Elm 0.19.2)",
+        "scope": "build",
+        "command": "ELM_DEPENDENCY_CACHE=$HOME/.elm bash scripts/build_elm_policy_kernels.sh",
+        "recordedAt": "2026-12-21T10:39:11Z",
+        "acquisition": {
+          "mode": "seeded_local_dependency_cache",
+          "elmVersion": "0.19.2",
+          "cache": "/Volumes/UserData/Users/chistyakov/.elm",
+          "platform": "darwin/arm64"
+        }
+      },
+      {
+        "checkId": "provenance",
+        "status": "EXECUTED_PASS",
+        "label": "write runtime build identity (apps/vscode/build-provenance.json)",
+        "scope": "build",
+        "command": "python3 scripts/vsix_artifact.py provenance --repo-root . --apps-vscode apps/vscode",
+        "recordedAt": "2026-12-21T10:39:11Z"
+      },
+      {
+        "checkId": "package",
+        "status": "EXECUTED_PASS",
+        "label": "vsce package --no-dependencies (lockfile-pinned vsce)",
+        "scope": "package",
+        "command": "python3 scripts/vsix_artifact.py package --apps-vscode apps/vscode --out /tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.vsix",
+        "recordedAt": "2026-12-21T10:39:35Z"
+      }
+    ],
+    "notExecuted": [
+      "ext-vscode-test.yml reusable qualification suite (unit/extension-host/coverage)",
+      "E2E workflows (ext-vscode-e2e / composer flows)",
+      "VTK formal qualification (requires nix toolchain)",
+      "bun run ci:check-all",
+      "coverage/qlty publishing",
+      "hosted GitHub Actions run, artifact upload and download",
+      "VSIX installation and live runtime launch",
+      "unseeded clean-host Elm kernel acquisition (default path; the local source witness used an explicit ELM_DEPENDENCY_CACHE seed)"
+    ],
+    "lifecycle": {
+      "context": "LOCAL_SOURCE_WITNESS",
+      "localSourceWitness": "OBSERVED_TO_MANIFEST_EMISSION",
+      "localPackaging": "OBSERVED_TO_MANIFEST_EMISSION",
+      "hostedGithubActionsRun": "NOT_EXECUTED",
+      "artifactUpload": "NOT_EXECUTED",
+      "downloadReadback": "NOT_EXECUTED",
+      "workflowFinalConclusion": "NOT_EXECUTED"
+    },
+    "determinism": "NO_BYTE_DETERMINISM_CLAIM"
+  }
+}

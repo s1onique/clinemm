@@ -1,0 +1,24 @@
+R1e executed_checks=[] -> manifest executed (7):
+    admit:workflow_dispatch/repository/ref/clean-checkout
+    bun install --frozen-lockfile
+    bun run build:sdk
+    apps/vscode: bun run vscode:prepublish (canonical source-delivery gate)
+    bundled better-sqlite3 native binary presence
+    vsce package --no-dependencies (lockfile-pinned vsce)
+    verify: archive integrity, fork identity, payload, embedded build identity, checksum
+
+R1a _cmd_verify passes executed_checks: False
+R1a default checklist entry: ['bundled better-sqlite3 native binary presence']
+
+R1c notExecuted Elm entry: ['Elm kernel build and VTK formal qualification (requires nix toolchain)']
+
+R1d SYNTHETIC hosted context: workflow.context='HOSTED_GITHUB_ACTIONS' hostedWitness='NOT_EXECUTED'
+
+VERDICTS={
+  "R1e_empty_record_becomes_full_positive_claim": true,
+  "R1a_cli_verify_never_passes_executed_checks": true,
+  "R1a_default_claims_native_check": true,
+  "R1c_elm_kernel_build_and_vtk_conflated": true,
+  "R1d_hosted_context_contradicts_unconditional_hostedWitness": true
+}
+RED_ALL_REPRODUCED=True

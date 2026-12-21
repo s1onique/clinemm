@@ -1,0 +1,19 @@
+admit exit=0
+record-admit exit=0
+install exit=0
+record-install exit=0
+buildsdk exit=0
+record-build-sdk exit=0
+native exit=0
+record-build-tree-better-sqlite3 exit=0
+prepublish exit=0
+record-prepublish exit=0
+elmkernels exit=0
+record-elm-kernels exit=0
+provenance exit=0
+record-provenance exit=0
+package exit=0
+record-package exit=0
+verify exit=0
+check exit=0
+CHAIN_COMPLETE

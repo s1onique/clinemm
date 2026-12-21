@@ -1,0 +1,100 @@
+VSIX: clinemm-4.1.26-55055a5c2-universal.vsix
+bytes: 50134997
+sha256: b165ce56e3f9a1877110d92fe5c48a60d095da8f2269eab9e0e45aa2c00dbfcc
+members: 425
+zip testzip (None == OK): None
+duplicate names: False
+--- top-level prefix counts
+[Content_Types].xml: 1
+extension.vsixmanifest: 1
+extension/LICENSE.txt: 1
+extension/assets: 10
+extension/baselines: 3
+extension/bin: 6
+extension/build-provenance.json: 1
+extension/dist: 175
+extension/elm: 190
+extension/package.json: 1
+extension/readme.md: 1
+extension/runtime-assets: 13
+extension/skills-lock.json: 1
+extension/walkthrough: 5
+extension/webview-ui: 16
+--- extension.vsixmanifest (head)
+<?xml version="1.0" encoding="utf-8"?>
+	<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+		<Metadata>
+			<Identity Language="en-US" Id="clinemm" Version="4.1.26" Publisher="s1onique" />
+			<DisplayName>ClineMM</DisplayName>
+			<Description xml:space="preserve">ClineMM — a Cline fork for daily local dogfood (MiniMax M3 by default). Autonomous coding agent right in your IDE, capable of creating/editing files, running commands, using the browser, and more with your permission every step of the way.</Description>
+			<Tags>cline,claude,dev,mcp,openrouter,coding,agent,autonomous,chatgpt,sonnet,ai,llama,keybindings</Tags>
+			<Categories>AI,Chat,Programming Languages,Education,Snippets,Testing</Categories>
+			<GalleryFlags>Public</GalleryFlags>
+			
+			<Properties>
+				<Property
+--- packaged package.json identity (subset)
+{
+  "publisher": "s1onique",
+  "name": "clinemm",
+  "version": "4.1.26",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "main": "./dist/extension.js"
+}
+scripts.vscode:prepublish = true
+--- embedded build-provenance.json
+{
+  "schemaVersion": 1,
+  "sourceHead": "55055a5c2a816519754faf1cf7fb59557767ed17",
+  "extensionVersion": "4.1.26",
+  "sourcePackagePath": "apps/vscode/package.json",
+  "sourcePackageSha256": "c9f6b865c9c8cb0dc760f943a7531783248b77a7fc42d0e41303ff03c544b020",
+  "sourcePackageBytes": 29000,
+  "bundledExtensionSha256": "651d1200792f2788b8d4d61da1179326dd665a212de728468015c423ec98e6e3",
+  "sourceQualification": "SOURCE_QUALIFIED",
+  "sourceQualificationGate": "bun run vscode:prepublish",
+  "sourceQualificationChecks": [
+    "generated_source_preparation:bun run sync-parser-helper",
+    "generated_source_preparation:bun run protos",
+    "canonical_lint:bun run lint",
+    "canonical_lint:bun run lint:proto",
+    "host_typescript:bunx tsc --noEmit",
+    "compatibility_typescript:bun run check-types:compat",
+    "webview_typescript:cd webview-ui && bunx tsc --noEmit"
+  ],
+  "sourceTree": "ec130fef79e197ce6648994bdca0a963196f41d1",
+  "qualificationScopes": {
+    "VTK_SOURCE_QUALIFICATION": "ABSENT",
+    "VSIX_ARTIFACT_IDENTITY": "BOUND_BY_BUILD_RECEIPT",
+    "LIVE_RUNTIME_QUALIFICATION": "NOT_CLAIMED"
+  },
+  "buildStartedAt": "2026-12-21T10:34:56Z"
+}
+--- required member presence
+extension.vsixmanifest PRESENT
+extension/package.json PRESENT
+extension/build-provenance.json PRESENT
+extension/dist/extension.js PRESENT
+extension/webview-ui/build/index.html PRESENT
+extension/assets/icons/icon.png PRESENT
+extension/LICENSE.txt PRESENT
+extension/readme.md PRESENT
+extension/bin/parser-helper/SHA256SUMS.txt PRESENT
+--- runtime-assets members
+extension/runtime-assets/task-work-ledger.js.sha256
+extension/runtime-assets/task-work-ledger.js.build.json
+extension/runtime-assets/task-work-ledger.js
+extension/runtime-assets/task-header-orchestration.js.sha256
+extension/runtime-assets/task-header-orchestration.js
+extension/runtime-assets/deferred-completion-barrier.js.sha256
+extension/runtime-assets/deferred-completion-barrier.js
+extension/runtime-assets/completion-continuation-control.js.sha256
+extension/runtime-assets/completion-continuation-control.js
+extension/runtime-assets/completion-authority.js.sha256
+extension/runtime-assets/completion-authority.js
+extension/runtime-assets/background-notify-authority.js.sha256
+extension/runtime-assets/background-notify-authority.js
+--- better-sqlite3 / node_modules native scan
+members matching sqlite: []

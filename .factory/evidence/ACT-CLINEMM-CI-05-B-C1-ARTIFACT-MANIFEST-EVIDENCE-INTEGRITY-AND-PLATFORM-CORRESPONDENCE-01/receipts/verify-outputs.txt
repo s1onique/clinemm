@@ -1,0 +1,5 @@
+artifact_path=/private/tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.vsix
+manifest_path=/private/tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.manifest.json
+checksum_path=/private/tmp/ci05bc1-staging/SHA256SUMS
+artifact_sha256=b165ce56e3f9a1877110d92fe5c48a60d095da8f2269eab9e0e45aa2c00dbfcc
+artifact_size=50134997

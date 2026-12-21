@@ -1,0 +1,38 @@
+VSIX: /tmp/ci05bc1-staging/clinemm-4.1.26-55055a5c2-universal.vsix
+members: 425  testzip: None
+duplicate names: False
+
+--- prefix counts (top 2 segments)
+[Content_Types].xml: 1
+extension.vsixmanifest: 1
+extension/LICENSE.txt: 1
+extension/assets: 10
+extension/baselines: 3
+extension/bin: 6
+extension/build-provenance.json: 1
+extension/dist: 175
+extension/elm: 190
+extension/package.json: 1
+extension/readme.md: 1
+extension/runtime-assets: 13
+extension/skills-lock.json: 1
+extension/walkthrough: 5
+extension/webview-ui: 16
+
+--- compiled native members (magic-classified)
+{"arch": "arm64", "bytes": 59968512, "format": "Mach-O", "member": "extension/elm/task-header-orchestration/vendor/elm", "sha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b"}
+{"arch": "arm64", "bytes": 59968512, "format": "Mach-O", "member": "extension/elm/completion-authority/vendor/elm", "sha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b"}
+{"arch": "x64", "bytes": 2641408, "format": "PE", "member": "extension/bin/parser-helper/win32-x64/cline-parser-helper.exe", "sha256": "96f5e3421cd33c091848a480e970a3d2637a85daea743e76956101ffc96d15db"}
+{"arch": "x86_64", "bytes": 2539704, "format": "ELF", "member": "extension/bin/parser-helper/linux-amd64/cline-parser-helper", "sha256": "fcd2eb73c68e00c1cac721b45a576608ee75208d421c9f4dd2209beedfc9c2f2"}
+{"arch": "aarch64", "bytes": 2425016, "format": "ELF", "member": "extension/bin/parser-helper/linux-arm64/cline-parser-helper", "sha256": "71d5abda09be248c606b213b9447be747ef655b992ec924747234445d02fc5c3"}
+{"arch": "arm64", "bytes": 2618786, "format": "Mach-O", "member": "extension/bin/parser-helper/darwin-arm64/cline-parser-helper", "sha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3"}
+{"arch": "x86_64", "bytes": 2712800, "format": "Mach-O", "member": "extension/bin/parser-helper/darwin-amd64/cline-parser-helper", "sha256": "26a313d12b586c2ab6055ed6ebb27c7caab2a9f59d12be204a35b7d8398af603"}
+
+--- members with native-ish filename suffix
+{"arch": "x64", "bytes": 2641408, "format": "PE", "member": "extension/bin/parser-helper/win32-x64/cline-parser-helper.exe", "suffix": ".exe"}
+
+--- package.json dependency surfaces
+dependencies: {"@anthropic-ai/sdk": "^0.37.0", "@bufbuild/protobuf": "^2.2.5", "@cline/agents": "workspace:*", "@cline/core": "workspace:*", "@cline/llms": "workspace:*", "@cline/policy-host": "workspace:*", "@cline/shared": "workspace:*", "@google/genai": "^1.30.0", "@grpc/grpc-js": "^1.9.15", "@grpc/proto-loader": "^0.7.13", "@grpc/reflection": "^1.0.4", "@modelcontextprotocol/sdk": "^1.25.1", "@opentelemetry/api": "^1.9.0", "@opentelemetry/api-logs": "^0.56.0", "@opentelemetry/core": "^2.1.0", "@opentelemetry/exporter-logs-otlp-grpc": "^0.56.0", "@opentelemetry/exporter-logs-otlp-http": "^0.56.0", "@opentelemetry/exporter-logs-otlp-proto": "^0.56.0", "@opentelemetry/exporter-metrics-otlp-grpc": "^0.56.0", "@opentelemetry/exporter-metrics-otlp-http": "^0.56.0", "@opentelemetry/exporter-metrics-otlp-proto": "^0.56.0", "@opentelemetry/exporter-trace-otlp-grpc": "^0.56.0", "@opentelemetry/exporter-trace-otlp-http": "^0.56.0", "@opentelemetry/exporter-trace-otlp-proto": "^0.56.0", "@opentelemetry/resources": "^1.30.1", "@opentelemetry/sdk-logs": "^0.56.0", "@opentelemetry/sdk-metrics": "^1.30.1", "@opentelemetry/sdk-trace-node": "^1.30.1", "@opentelemetry/semantic-conventions": "^1.37.0", "@playwright/test": "^1.55.1", "@streamparser/json": "^0.0.22", "@tailwindcss/vite": "^4.1.14", "@types/uuid": "^10.0.0", "@vscode/codicons": "^0.0.36", "archiver": "^7.0.1", "aws4fetch": "^1.0.20", "axios": "1.20.0", "better-sqlite3": "^12.4.1", "cheerio": "^1.0.0", "chokidar": "^4.0.1", "chrome-launcher": "^1.1.2", "clone-deep": "^4.0.1", "default-shell": "^2.2.0", "diff": "8.0.4", "exceljs": "^4.4.0", "execa": "^9.5.2", "fast-deep-equal": "^3.1.3", "fzf": "^0.5.2", "get-folder-size": "^5.0.0", "globby": "^14.0.2", "grpc-health-check": "^2.0.2", "iconv-lite": "^0.6.3", "ignore": "^7.0.3", "image-size": "^2.0.2", "isbinaryfile": "^5.0.2", "js-yaml": "^4.3.2", "jschardet": "^3.1.4", "json5": "^2.2.3", "jwt-decode": "^4.0.0", "mammoth": "^1.11.0", "nanoid": "^5.1.6", "nice-grpc": "^2.1.12", "nice-grpc-common": "^2.0.3", "node-machine-id": "^1.1.12", "open": "^10.1.2", "open-graph-scraper": "^6.9.0", "openai": "^6.21.0", "os-name": "^6.0.0", "p-mutex": "^1.0.0", "p-timeout": "^6.1.4", "p-wait-for": "^5.0.2", "pdf-parse": "^1.1.1", "picomatch": "^4.0.3", "posthog-node": "^5.8.0", "puppeteer-chromium-resolver": "^23.0.0", "puppeteer-core": "^23.4.0", "reconnecting-eventsource": "^1.6.4", "serialize-error": "^11.0.3", "shell-quote": "^1.8.3", "simple-git": "3.36.0", "strip-ansi": "^7.1.2", "tailwindcss": "^4.1.14", "ts-morph": "^25.0.1", "turndown": "^7.2.0", "ulid": "^2.4.0", "undici": "^7.30.1", "uuid": "^11.1.0", "vscode-uri": "^3.1.0", "yaml": "^2.8.2", "zod": "^4.3.6"}
+optionalDependencies: absent
+bundledDependencies: absent
+devDependencies: {"@biomejs/biome": "^2.3.14", "@bufbuild/buf": "^1.54.0", "@microsoft/tui-test": "0.0.1", "@types/better-sqlite3": "^7.6.13", "@types/chai": "^5.0.1", "@types/clone-deep": "^4.0.4", "@types/get-folder-size": "^3.0.4", "@types/js-yaml": "^4.0.9", "@types/mocha": "^10.0.7", "@types/node": "22.15.1", "@types/pdf-parse": "^1.1.4", "@types/picomatch": "^4.0.2", "@types/shell-quote": "^1.7.5", "@types/should": "^11.2.0", "@types/sinon": "^21.0.0", "@types/turndown": "^5.0.5", "@types/vscode": "1.101.0", "@types/ws": "^8.18.1", "@vitest/coverage-v8": "4.1.10", "@vscode/test-cli": "^0.0.12", "@vscode/test-electron": "^3.1.0", "@vscode/vsce": "^3.6.0", "c8": "^10.1.3", "chai": "^4.3.10", "chalk": "5.6.2", "dotenv": "^17.2.3", "esbuild": "^0.25.0", "glob": "^11.0.0", "grpc-tools": "^1.13.0", "lint-staged": "^16.1.0", "minimatch": "^3.0.3", "minimist": "^1.2.8", "mocha": "^11.7.4", "playwright": "^1.55.1", "prebuild-install": "^7.1.3", "protoc-gen-ts": "^0.8.7", "rimraf": "^6.0.1", "should": "^13.2.3", "sinon": "^21.0.3", "tar": "^7.5.2", "tree-kill": "^1.2.2", "ts-proto": "^2.6.1", "tsconfig-paths": "^4.2.0", "typescript": "^5.4.5", "vitest": "^4.0.17", "ws": "^8.20.0"}
