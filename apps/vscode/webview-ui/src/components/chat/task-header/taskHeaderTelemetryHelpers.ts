@@ -65,7 +65,7 @@ import type {
 	TurnPhase,
 	TurnState,
 } from "@shared/ExtensionMessage"
-import { pauseReasonPresentation } from "@shared/pause-reason"
+import { pauseReasonPresentation, selectSelectedPauseReason } from "@shared/pause-reason"
 // ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: the SHARED pure label
 // mapping. The webview and the MCP control seam both read it, so there
 // is exactly ONE phase -> label vocabulary. It is aliased because this
@@ -268,12 +268,10 @@ export function taskHeaderPresentationStateLabel(
 		// corresponds to that SAME publication (same stamped seq); on any
 		// disagreement the selected phase is kept and the reason degrades
 		// EXPLICITLY to `unavailable` rather than inferring a match.
-		const corresponds =
-			taskHeaderPresentation === undefined ||
-			(turnState !== undefined &&
-				turnState.seq === taskHeaderPresentation.seq &&
-				turnState.pauseReason?.seq === taskHeaderPresentation.seq)
-		const reason = corresponds ? turnState?.pauseReason : undefined
+		// ACT-CLINEMM-OPD-01-C4 — the SAME shared coherence projection the
+		// resume panel uses, so the two surfaces can never disagree about
+		// which selected publication a reason belongs to.
+		const reason = selectSelectedPauseReason(turnState, taskHeaderPresentation)
 		return { ...stateLabel(phase), label: pauseReasonPresentation(reason).label }
 	}
 	return stateLabel(phase)

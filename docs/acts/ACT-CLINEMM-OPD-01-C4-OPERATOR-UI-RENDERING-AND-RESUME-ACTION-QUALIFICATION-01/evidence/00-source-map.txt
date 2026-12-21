@@ -1,0 +1,30 @@
+ACT-CLINEMM-OPD-01-C4 SOURCE MAP (observed at ENTRY_HEAD ed64669ab6d2c7a965c5bfda9ce2d68fdd1e370f)
+
+Host publication seam:
+  apps/vscode/src/sdk/SdkController.ts -> getStateToPostToWebview()
+    turnState: this.turnStateTracker.get()  (line 9516)
+    taskHeaderPresentation: pickTaskHeaderPresentationForPublication(taskHeaderInputs) (line 9729; seq = turnStateTracker.get().seq)
+  apps/vscode/src/sdk/turn-state-tracker.ts -> pauseReason built in same mutation as resumable phase
+  apps/vscode/src/shared/pause-reason.ts -> PauseReasonProjection, PauseReasonDetail, pauseCauseLabel, pauseReasonPresentation
+  apps/vscode/src/shared/ExtensionMessage.ts -> TurnState.pauseReason (wire), TaskHeaderPresentationProjection
+
+Webview ingress / selected state:
+  apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx -> applies state snapshot (seq/stateVersion/epoch gates)
+
+TaskHeader surface:
+  apps/vscode/webview-ui/src/components/chat/task-header/TaskHeaderTelemetry.tsx -> state = taskHeaderPresentationStateLabel(taskHeaderPresentation, turnState)
+  apps/vscode/webview-ui/src/components/chat/task-header/taskHeaderTelemetryHelpers.ts -> taskHeaderPresentationStateLabel
+
+Resume panel surface:
+  apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/ActionButtons.tsx -> pauseReason projection + Resume Task button
+  apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts -> BUTTON_CONFIGS.resume_task (primaryText Resume Task, primaryAction proceed)
+
+Action invocation:
+  ActionButtons.handleActionClick -> createActionInvocation("proceed") -> messageHandlers.executeButtonAction({type:"proceed", draft})
+  apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useMessageHandlers.ts -> TaskServiceClient.askResponse(AskResponseRequest{responseType:"yesButtonClicked", ...})
+
+C4 witness:
+  apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/opd01c4.pause-diagnosis-rendered.test.tsx
+
+C9 trusted host seam route:
+  apps/vscode/vitest.config.opd01c3c9.ts (C5+C7+C8+C9 on compiled @cline/core dist)

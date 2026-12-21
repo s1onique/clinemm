@@ -1,5 +1,5 @@
 import type { ClineMessage } from "@shared/ExtensionMessage"
-import { pauseReasonPresentation } from "@shared/pause-reason"
+import { pauseReasonPresentation, selectSelectedPauseReason } from "@shared/pause-reason"
 import {
 	isPostTerminalAuthorityDiagnosticEnabled,
 	recordPostTerminalAuthoritySnapshot,
@@ -53,6 +53,10 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({ task, messages, ch
 		// `reason: "observation_unavailable"`, the button selector suppresses
 		// the ordinary `api_req_failed` Retry affordance.
 		blockedRecovery,
+		// ACT-CLINEMM-OPD-01-C4: the host-published TaskHeader presentation the
+		// TaskHeader state label selects its phase from. The resume panel uses
+		// the SAME selected-publication authority for its pause diagnosis.
+		taskHeaderPresentation,
 	} = useExtensionState()
 
 	// Tracks the ask the user last acted on. Clicking a footer button latches this so the
@@ -236,12 +240,24 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({ task, messages, ch
 	// during render. It adds no state, no side effect, no counter and no
 	// write; the Resume Task action, its authorization and its dispatch are
 	// unchanged.
-	const pauseReason = turnState?.phase === "resumable" ? pauseReasonPresentation(turnState.pauseReason) : undefined
+	// ACT-CLINEMM-OPD-01-C4 — SELECTED-PUBLICATION COHERENCE.
+	//
+	// The selected phase comes from the host `taskHeaderPresentation`
+	// projection when present (legacy `turnState.phase` otherwise), exactly as
+	// the TaskHeader selects it. The reason is projected through the SAME
+	// shared coherence helper the header uses, so a stale reason that does not
+	// belong to the selected publication degrades EXPLICITLY to the
+	// unavailable label instead of being borrowed from a previous occurrence.
+	// No new pause authority, no new state, no action change.
+	const selectedPhase = taskHeaderPresentation?.phase ?? turnState?.phase
+	const selectedPauseReason =
+		selectedPhase === "resumable" ? selectSelectedPauseReason(turnState, taskHeaderPresentation) : undefined
+	const pauseReason = selectedPhase === "resumable" ? pauseReasonPresentation(selectedPauseReason) : undefined
 
 	return (
 		<div className="flex flex-col">
 			{pauseReason && (
-				<div className="px-3.5 pb-1 text-xs" data-pause-reason={turnState?.pauseReason?.cause ?? "unavailable"}>
+				<div className="px-3.5 pb-1 text-xs" data-pause-reason={selectedPauseReason?.cause ?? "unavailable"}>
 					<div className="font-medium text-description">{pauseReason.label}</div>
 					{pauseReason.detail && <div className="text-description">{pauseReason.detail}</div>}
 				</div>

@@ -1,0 +1,14 @@
+(node:53059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui
+
+ ✓ src/components/chat/chat-view/__tests__/opd01c4.pause-diagnosis-rendered.test.tsx (13 tests) 298ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  14:18:01
+   Duration  3.79s (transform 1.50s, setup 93ms, collect 2.78s, tests 298ms, environment 386ms, prepare 59ms)
+
+EXIT=0

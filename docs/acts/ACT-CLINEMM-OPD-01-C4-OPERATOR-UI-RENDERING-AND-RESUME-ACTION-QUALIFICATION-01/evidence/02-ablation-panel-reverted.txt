@@ -1,0 +1,47 @@
+(node:53648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui
+
+ ❯ src/components/chat/chat-view/__tests__/opd01c4.pause-diagnosis-rendered.test.tsx (13 tests | 1 failed) 183ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D1: an applied stagnation publication renders the stagnation label and bounded detail on BOTH surfaces, with the incumbent Resume Task control 70ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D2: an accepted operator cancel renders the manual label on BOTH surfaces with no stagnation detail 11ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D3: an unknown interruption and a legacy resumable publication without a cause both render the explicit unavailable label, Resume Task still enabled 15ms
+   × ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D4: a selected resumable presentation that disagrees with the reason publication seq degrades to unavailable on BOTH surfaces 12ms
+     → expected 'Paused due to stagnation5 consecutive…' to contain 'Paused — reason unavailable'
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D4b: a coherent positive pair still displays the real reason on BOTH surfaces 4ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D5: a successor streaming state after a genuine pause renders no pause diagnosis on either surface 6ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D6: non-resumable phases never render a retained pause diagnosis 15ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D7: partial bounded detail keeps valid authoritative siblings and never fabricates values 2ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D8: repeated renders and consecutive publications dispatch nothing and leave no cross-task diagnosis 4ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > A1: one actual click of the enabled Resume Task executes the incumbent action exactly once with its original payload 15ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > A2: the manual and unavailable causes produce the SAME incumbent action semantics 16ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > A3: a disabled control and a non-resumable state dispatch no resume action 8ms
+   ✓ ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > A4: after the accepted resume publication the old diagnosis clears only because the host published a new phase 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/chat/chat-view/__tests__/opd01c4.pause-diagnosis-rendered.test.tsx > ACT-CLINEMM-OPD-01-C4 — composed operator surfaces > D4: a selected resumable presentation that disagrees with the reason publication seq degrades to unavailable on BOTH surfaces
+AssertionError: expected 'Paused due to stagnation5 consecutive…' to contain 'Paused — reason unavailable'
+
+Expected: "Paused — reason unavailable"
+Received: "Paused due to stagnation5 consecutive unproductive rounds (threshold 5) · 2/2 episode recovery attempts · 4/4 run recovery budget"
+
+ ❯ src/components/chat/chat-view/__tests__/opd01c4.pause-diagnosis-rendered.test.tsx:239:45
+    237|   expect(headerLabel()).toContain("Paused — reason unavailable")
+    238|   const panel = panelDiagnosis()
+    239|   expect(panel?.textContent ?? "").toContain("Paused — reason unavaila…
+       |                                             ^
+    240|   expect(panel?.textContent ?? "").not.toMatch(/unproductive|recovery …
+    241|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  14:18:08
+   Duration  5.85s (transform 2.23s, setup 123ms, collect 4.52s, tests 183ms, environment 647ms, prepare 172ms)
+
+EXIT=1
