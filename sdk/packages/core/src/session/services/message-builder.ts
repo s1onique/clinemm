@@ -118,6 +118,15 @@ interface TruncationCandidate {
 	makeMarker: (removed: number) => string;
 	get(): string;
 	set(value: string): void;
+	/**
+	 * ACT-CLINEMM-HAA-04-02-C2: optional ORIGIN-AWARE late-shape decision for a
+	 * qualified structured mutable slot. It returns the truthful value to
+	 * commit, or `null` to RETAIN the current (already truthful) projection and
+	 * let the byte-target shortfall stay honestly recorded in the aggregate
+	 * accounting — never a silent erasure and never a blanket refusal for a
+	 * merely best-effort byte target.
+	 */
+	lateShape?(targetBytes: number): string | null;
 }
 
 export interface MessageBuilderOptions {
@@ -208,6 +217,14 @@ export class MessageBuilder {
 	private readonly maxAssistantTextChars: number;
 	private readonly maxAssistantToolMarkupChars: number;
 	private readonly minOutdatedRewriteBytes: number;
+	// ACT-CLINEMM-HAA-04-02-C2: ORIGIN provenance for a qualified structured
+	// occurrence whose mutable payload slot was shaped by the per-occurrence
+	// stage. The late aggregate byte-budget stage must reproject from the TRUE
+	// ORIGINAL slot text (one cumulative exact marker), never from the already
+	// shaped slot (which would recount a generated stage-1 marker as original
+	// payload). Keyed per build by `<tool_use_id>|<recordIndex>|<slotKey>`; the
+	// canonical records on the input messages are never mutated.
+	private readonly structuredSlotOrigins = new Map<string, string>();
 	// Sticky rewrite decisions. Kept across resetIndexes because production
 	// rebuilds fresh Message objects; entries are revalidated/pruned per build.
 	private readonly committedOutdatedRewrites = new Map<string, Set<string>>();
@@ -249,6 +266,7 @@ export class MessageBuilder {
 	buildForApi(messages: Message[]): Message[] {
 		this.recoveryNoticeBytes = 0;
 		this.refusedEligibleResults = [];
+		this.structuredSlotOrigins.clear();
 		this.reindex(messages);
 		const projection = this.projectDuplicateReadResults(messages);
 		this.commitOutdatedRewrites(messages);
@@ -1635,6 +1653,27 @@ export class MessageBuilder {
 			return content;
 		}
 		if (structuredProjection.kind === "projected") {
+			// ACT-CLINEMM-HAA-04-02-C2: remember the TRUE ORIGIN of every shaped
+			// mutable slot so the late aggregate byte-budget stage can reproject
+			// from the original with ONE cumulative exact marker (never from the
+			// already shaped slot, whose generated stage-1 marker would otherwise
+			// be recounted as original payload).
+			for (const omission of structuredProjection.omissions) {
+				const originRecord = content[omission.recordIndex] as unknown as
+					| Record<string, unknown>
+					| undefined;
+				const originText = originRecord?.[omission.key];
+				if (typeof originText === "string") {
+					this.structuredSlotOrigins.set(
+						structuredSlotOriginKey(
+							toolUseId,
+							omission.recordIndex,
+							omission.key,
+						),
+						originText,
+					);
+				}
+			}
 			return structuredProjection.records as unknown as ToolResultContent["content"];
 		}
 		return content.map((entry) => {
@@ -1811,11 +1850,26 @@ export class MessageBuilder {
 			}
 			const overflow = totalBytes - this.maxTotalTextBytes;
 			const targetBytes = Math.max(minBytes, currentBytes - overflow);
-			const truncated = truncateMiddleToBytes(
-				candidate.get(),
-				targetBytes,
-				candidate.makeMarker,
-			);
+			// ACT-CLINEMM-HAA-04-02-C2: a qualified structured mutable slot
+			// carries an explicit ORIGIN-AWARE late-shape decision. It returns
+			// the truthful value to commit, or `null` when the byte target
+			// cannot hold a truthful smaller projection — in which case the
+			// previously valid projection is RETAINED, the aggregate shortfall
+			// stays recorded honestly in `totalBytes`, and the supporting
+			// `sourceRevision` is NOT dropped. Never an ambiguous empty string.
+			let truncated: string | null;
+			if (candidate.lateShape) {
+				truncated = candidate.lateShape(targetBytes);
+			} else {
+				truncated = truncateMiddleToBytes(
+					candidate.get(),
+					targetBytes,
+					candidate.makeMarker,
+				);
+			}
+			if (truncated === null) {
+				continue;
+			}
 			candidate.set(truncated);
 			totalBytes -= currentBytes - utf8ByteLength(truncated);
 		}
@@ -1925,10 +1979,21 @@ export class MessageBuilder {
 				const qualifiedStructured =
 					block.content.length > 0 &&
 					block.content.every((entry) => isEligibleOperationRecord(entry));
-				for (const entry of block.content) {
+				for (
+					let entryIndex = 0;
+					entryIndex < block.content.length;
+					entryIndex += 1
+				) {
+					const entry = block.content[entryIndex] as (typeof block.content)[number];
 					if (this.recoveryNotices.has(entry)) continue;
 					if (qualifiedStructured && isEligibleOperationRecord(entry)) {
-						collectStructuredMutableCandidates(entry, resultCandidates);
+						collectStructuredMutableCandidates(
+							entry,
+							resultCandidates,
+							block.tool_use_id,
+							entryIndex,
+							this.structuredSlotOrigins,
+						);
 						continue;
 					}
 					if (entry.type === "text") {
@@ -2809,15 +2874,110 @@ function collectNestedStringCandidates(
  * delivered whole, so the record's `sourceRevision` assertion is dropped.
  * Rewriting a slot that was already validated unchanged must not drop it.
  */
+function structuredSlotOriginKey(
+	toolUseId: string,
+	recordIndex: number,
+	key: "result" | "error",
+): string {
+	return `${toolUseId}|${recordIndex}|${key}`;
+}
+
+type StructuredSlotByteProjection =
+	| { kind: "unchanged"; text: string }
+	| { kind: "truncated"; text: string; omitted: number }
+	| { kind: "infeasible" };
+
+/**
+ * ACT-CLINEMM-HAA-04-02-C2: ORIGIN-AWARE late byte-budget projection of ONE
+ * qualified structured mutable slot.
+ *
+ * Reproduces a truthful projection of the TRUE ORIGIN (not of an already
+ * shaped slot, which would recount a generated stage-1 marker as payload)
+ * with ONE cumulative omission marker that is exact for the original units
+ * omitted. The retained head/tail are ordered and disjoint slices of the
+ * origin, surrogate-safe, and the generated marker is never counted as
+ * retained original units.
+ *
+ * The result must fit BOTH the applicable character ceiling (`maxChars`, the
+ * non-enlargement ceiling of the previously valid projection) and the byte
+ * target (`maxBytes`). `infeasible` means no truthful smaller projection can
+ * fit the byte target — the caller then RETAINS the previously valid
+ * projection instead of silently erasing it.
+ */
+function projectOriginStructuredSlotForByteBudget(
+	origin: string,
+	maxChars: number,
+	maxBytes: number,
+	makeMarker: (omitted: number) => string,
+): StructuredSlotByteProjection {
+	if (origin.length <= maxChars && utf8ByteLength(origin) <= maxBytes) {
+		return { kind: "unchanged", text: origin };
+	}
+	// Each UTF-16 code unit contributes at least one UTF-8 byte, so the
+	// per-side retained keep cannot exceed half the byte target and half the
+	// character ceiling.
+	const upper = Math.max(
+		0,
+		Math.min(origin.length, Math.floor(Math.min(maxChars, maxBytes) / 2)),
+	);
+	const evaluate = (keep: number) => {
+		const prefixLength = safePrefixLength(origin, keep);
+		const suffixStart = safeSuffixStart(origin, keep, prefixLength);
+		const suffixLength = origin.length - suffixStart;
+		const omitted = origin.length - prefixLength - suffixLength;
+		const marker = makeMarker(omitted);
+		const totalChars = prefixLength + marker.length + suffixLength;
+		const prefix = origin.slice(0, prefixLength);
+		const suffix = suffixStart < origin.length ? origin.slice(suffixStart) : "";
+		const text = `${prefix}${marker}${suffix}`;
+		const fits =
+			marker.length <= maxChars &&
+			totalChars <= maxChars &&
+			utf8ByteLength(text) <= maxBytes;
+		return { keep, fits, text, omitted, marker };
+	};
+	let low = 0;
+	let high = upper;
+	let best: ReturnType<typeof evaluate> | undefined;
+	while (low <= high) {
+		const mid = (low + high) >>> 1;
+		const probe = evaluate(mid);
+		if (probe.fits) {
+			best = probe;
+			low = mid + 1;
+		} else {
+			high = mid - 1;
+		}
+	}
+	if (!best) {
+		return { kind: "infeasible" };
+	}
+	// Rare digit/surrogate boundary non-monotonicity: confirm no slightly
+	// larger keep is feasible (bounded, deterministic upward scan).
+	for (let probe = best.keep + 1; probe <= upper; probe += 1) {
+		const candidate = evaluate(probe);
+		if (candidate.fits) {
+			best = candidate;
+		} else {
+			break;
+		}
+	}
+	return { kind: "truncated", text: best.text, omitted: best.omitted };
+}
+
 function collectStructuredMutableCandidates(
 	record: Record<string, unknown>,
 	candidates: TruncationCandidate[],
+	toolUseId: string,
+	recordIndex: number,
+	origins: ReadonlyMap<string, string>,
 ): void {
 	for (const key of ["result", "error"] as const) {
 		const value = record[key];
 		if (typeof value !== "string") {
 			continue;
 		}
+		const originKey = structuredSlotOriginKey(toolUseId, recordIndex, key);
 		candidates.push({
 			byteLength: utf8ByteLength(value),
 			minBytes: MIN_TOTAL_BUDGET_TOOL_RESULT_BYTES,
@@ -2832,6 +2992,21 @@ function collectStructuredMutableCandidates(
 				// observation can no longer support the assertion minted for
 				// the complete read.
 				delete record.sourceRevision;
+			},
+			// Origin-aware late shaping: reproject from the true original
+			// (falling back to the current value when the slot was never
+			// shaped at stage-1, where current === original) and retain the
+			// valid prior projection when no truthful smaller form fits.
+			lateShape: (targetBytes: number): string | null => {
+				const current = record[key] as string;
+				const origin = origins.get(originKey) ?? current;
+				const projection = projectOriginStructuredSlotForByteBudget(
+					origin,
+					current.length,
+					targetBytes,
+					TRUNCATE_MARKER_BUDGET,
+				);
+				return projection.kind === "infeasible" ? null : projection.text;
 			},
 		});
 	}
