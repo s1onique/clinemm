@@ -1601,13 +1601,46 @@ function classifyCmd(
 			source: "empty",
 		};
 	}
+	// ACT-CLINEMM-AA-02-C3-C3-PIPELINE-AUTHORITY-DISCRIMINATION-AND-FACTORY-CORPUS-QUALIFICATION-01:
+	// LITERAL_ARGUMENT_OPACITY_CONSERVATION.
+	//
+	// `renderArgv` joins `name` + `args` with spaces and DROPS the shell
+	// quoting the parser already resolved. A parser-proven STATIC argument
+	// literal that happens to contain a shell metacharacter (the dominant
+	// LIVE Factory shape is a `grep` BRE alternation `'a\|b'`) therefore
+	// renders as though the metacharacter were shell syntax. The AST has
+	// ALREADY fixed the operator boundaries: a `|`, `;`, `&&`, redirect or
+	// command substitution that were real shell syntax can never appear
+	// inside `cmd.args` (they became `pipe`/`and`/`or` statements or
+	// `cmd.redirects`). When EVERY argv element is parser-proven `static`
+	// (`argProvenance` present, length-matched and all `"static"`, protocol
+	// v3+), any metacharacter inside an argument is DATA, not syntax, so
+	// only the command NAME can still carry shell syntax.
+	//
+	// This is strictly conservative:
+	//   - args whose provenance is missing, length-mismatched, `"dynamic"`
+	//     or `"unknown"` (expansions, command substitution, `$VAR`, unquoted
+	//     globs) keep the original rendered-opaque refusal;
+	//   - a command NAME that renders opaque still refuses;
+	//   - the R5 hard-floor scan and the V1 safe-rule match below still run
+	//     on the same rendered argv, and the R0 path-authority binding gate
+	//     in `command-risk.ts` is untouched.
+	const argsParserProvenStatic =
+		protocolVersion >= 3 &&
+		cmd.argProvenance !== undefined &&
+		cmd.argProvenance.length === cmd.args.length &&
+		cmd.args.length > 0 &&
+		cmd.argProvenance.every((p) => p === "static");
 	if (isOpaqueShellRendered(rendered)) {
-		return {
-			statementIndex: index,
-			kind: "cmd",
-			risk: "ask",
-			source: "rendered-opaque",
-		};
+		const nameOpaque = isOpaqueShellRendered(cmd.name);
+		if (!argsParserProvenStatic || nameOpaque) {
+			return {
+				statementIndex: index,
+				kind: "cmd",
+				risk: "ask",
+				source: "rendered-opaque",
+			};
+		}
 	}
 
 	// CORRECTION01 STEP 9: delegate to canonical V1 hard-floor
