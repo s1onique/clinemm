@@ -1,0 +1,11 @@
+{
+  "_act": "ACT-CLINEMM-OPD-01-C3-C1",
+  "_note": "Frozen expected hashes for A02. The correspondence harness recomputes the actual SHA-256 of each subject and compares; a mismatch fails A02 and the comparator self-test proves mismatch is detectable.",
+  "subjects": {
+    "model": "b35060d5458870c84156555732a193a0f64b327ab51c08d4b3eac24bf64e24a6",
+    "oracle": "b5dcbc424eb087702e705ff25c8563831871c093d972df89e1537c3c0c4a737c",
+    "harness": "3be03f4552b784692166a3e1e4f5d8857395faee522092134640b0138b94f2b5",
+    "production:pause-reason": "467fd23c92b9e3f5ed9f5d17a6ae7376a3dc6fb22cc346d8f6964c0e47611242",
+    "production:turn-abort-origin": "3a29d52cfb8170c54c418c4f6535b98371363e44db084ea616badde2ea5b7bf6"
+  }
+}

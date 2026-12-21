@@ -1,0 +1,7 @@
+dafny --version
+4.11.0
+
+--- dafny verify model ---
+
+Dafny program verifier finished with 39 verified, 0 errors
+EXIT=0

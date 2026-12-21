@@ -1,0 +1,94 @@
+===== m1.session_only_lookup =====
+tools/formal-verification/verification/mutants/opd01c3c1_m1.session_only_lookup.dfy(48,2): Error: a postcondition could not be proved on this return path
+   |
+48 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m1.session_only_lookup.dfy(47,30): Related location: this is the postcondition that could not be proved
+   |
+47 |               consumed).cause == Unavailable
+   |                               ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4
+===== m2.request_treated_as_applied =====
+tools/formal-verification/verification/mutants/opd01c3c1_m2.request_treated_as_applied.dfy(27,2): Error: a postcondition could not be proved on this return path
+   |
+27 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m2.request_treated_as_applied.dfy(26,44): Related location: this is the postcondition that could not be proved
+   |
+26 |     ensures ClassifyTerminalM2(sn.terminal) == Unavailable
+   |                                             ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+===== m3.false_detail_linkage =====
+tools/formal-verification/verification/mutants/opd01c3c1_m3.false_detail_linkage.dfy(43,2): Error: a postcondition could not be proved on this return path
+   |
+43 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m3.false_detail_linkage.dfy(42,31): Related location: this is the postcondition that could not be proved
+   |
+42 |     ensures LinkedDetailM3(sn) == NoCounts
+   |                                ^^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m3.false_detail_linkage.dfy(54,2): Error: a postcondition could not be proved on this return path
+   |
+54 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m3.false_detail_linkage.dfy(53,31): Related location: this is the postcondition that could not be proved
+   |
+53 |     ensures LinkedDetailM3(sn) == NoCounts
+   |                                ^^
+
+
+Dafny program verifier finished with 1 verified, 2 errors
+EXIT=4
+===== m4.skip_selection_coherence =====
+tools/formal-verification/verification/mutants/opd01c3c1_m4.skip_selection_coherence.dfy(25,2): Error: a postcondition could not be proved on this return path
+   |
+25 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m4.skip_selection_coherence.dfy(24,37): Related location: this is the postcondition that could not be proved
+   |
+24 |     ensures PresentM4(s1, s2, cause) == Unavailable
+   |                                      ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+===== m5.always_unavailable =====
+tools/formal-verification/verification/mutants/opd01c3c1_m5.always_unavailable.dfy(30,2): Error: a postcondition could not be proved on this return path
+   |
+30 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m5.always_unavailable.dfy(29,26): Related location: this is the postcondition that could not be proved
+   |
+29 |               cond).cause == StagnationExhausted
+   |                           ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+===== m6.diagnostic_changes_lifecycle =====
+tools/formal-verification/verification/mutants/opd01c3c1_m6.diagnostic_changes_lifecycle.dfy(33,2): Error: a postcondition could not be proved on this return path
+   |
+33 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c1_m6.diagnostic_changes_lifecycle.dfy(31,84): Related location: this is the postcondition that could not be proved
+   |
+31 |     ensures StepM6(writer, exp, snaps1, consumed, phase, resumeRequested).nextPhase ==
+   |                                                                                     ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4

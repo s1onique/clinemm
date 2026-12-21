@@ -1,0 +1,22 @@
+PASS A01 — successor Dafny model verifies clean (0 errors) with pinned Dafny
+PASS A02 — frozen manifest matches recomputed hashes; mismatch is detectable
+PASS B01a — production-vs-oracle B01a
+PASS B01b — production-vs-oracle B01b
+PASS B01c — production-vs-oracle B01c
+PASS B01d — production-vs-oracle B01d
+PASS B01e — production-vs-oracle B01e
+PASS B01f — production-vs-oracle B01f
+PASS B01g — production-vs-oracle B01g
+PASS B01h — production-vs-oracle B01h
+PASS B01i — production-vs-oracle B01i
+PASS B01j — production-vs-oracle B01j
+PASS B01k — production-vs-oracle B01k
+PASS D02a — selected publication (tracker) binds the real applied stagnation cause + label
+PASS D02b — selected publication with no evidence degrades to explicit unavailable
+PASS D02c — both surfaces agree (shared pauseReasonPresentation over the same selected state)
+
+model=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/opd01c3c1.terminal-application-authority.dfy
+modelSha256=b35060d5458870c84156555732a193a0f64b327ab51c08d4b3eac24bf64e24a6
+dafnyVersion=4.11.0
+correspondence: 16/16 rows pass
+EXIT=0

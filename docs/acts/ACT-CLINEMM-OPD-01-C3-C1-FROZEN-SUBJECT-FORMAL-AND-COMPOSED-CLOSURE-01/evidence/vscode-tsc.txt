@@ -1,0 +1,2 @@
+--- apps/vscode tsc --noEmit ---
+EXIT=0
