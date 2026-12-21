@@ -166,6 +166,7 @@ const CORPUS: ReadonlyArray<CorpusEntry> = [
 // ---------------------------------------------------------------------------
 
 type AskSourceFamily =
+	| "host_mode_all_opaque_authority_indeterminate"
 	| "host_mode_safe_only_fallthrough"
 	| "model_escalation"
 	| "unknown_input"
@@ -180,6 +181,11 @@ type AskSourceFamily =
 
 function classifySource(source: CommandDecision["source"]): AskSourceFamily {
 	switch (source) {
+		// ACT-CLINEMM-AA-02-C2: mode-ALL opaque-representation downgrade. ASK, not an
+		// allow source: it carries its own family so it is never conflated with the
+		// host_mode_all ALLOW sources below.
+		case "host_mode_all_opaque_authority_indeterminate":
+			return "host_mode_all_opaque_authority_indeterminate"
 		case "host_mode_safe_only_fallthrough":
 			return "host_mode_safe_only_fallthrough"
 		case "model_escalation":
