@@ -1,0 +1,17 @@
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/aa02c3c2-correspondence-receipt.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/formal-verify-receipt.json: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/model-oracle-rows.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/raw/01-formal-verify.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/raw/02-harness-translate-run.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/raw/03-correspondence-vitest.json: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/correspondence/raw/03-correspondence-vitest.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-00-subject.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-01-repository-hygiene.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-02-baseline-diagnostics.md: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-02-core-command-policy.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-03-extension-typecheck.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-04-aa02-c1-c2-c3-c3c1-regression.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-05-w1-red-prefix.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/gate-06-w1-green-postfix.log: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/raw/incident-correlated-decisions.tsv: OK
+.factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/terminal-report.md: OK

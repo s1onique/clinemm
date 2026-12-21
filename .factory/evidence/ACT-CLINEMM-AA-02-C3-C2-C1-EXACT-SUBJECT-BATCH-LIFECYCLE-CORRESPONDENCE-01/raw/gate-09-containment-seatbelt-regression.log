@@ -1,0 +1,215 @@
+(node:90311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts
+[go-parser-result-red.real-helper] helper bound: platform=darwin-arm64 path=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper sha256=874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3 matchesBinding=true
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + PARSER_RESULT presence paired RED > RED: same live input + same stamped auth + validated parserResult => ALLOW (CONSERVATION). SUSPECTED CURRENT: ASK / risk_hard_floor.
+[paired-red] parserResult verdict: {"approved":false,"kind":"ask","source":"risk_hard_floor","reason":"R5 catastrophic hard floor: never auto-approve","mandatorySeatbeltExecution":false}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + PARSER_RESULT -- V2 internal probe (post HALT_RED_NOT_REPRODUCED) > PROBE-1: V2 structured classifier on the LIVE stimulus => downgradeToNeverAutoApprove=false
+[v2-probe] live stimulus analysis: {
+  "parseConfidence": "complete",
+  "aggregate": "ask",
+  "promoteToAllow": false,
+  "downgradeToNeverAutoApprove": false,
+  "perStatementSources": [
+    "aggregated-and"
+  ],
+  "perStatementRisks": [
+    "ask"
+  ],
+  "reasons": []
+}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + PARSER_RESULT -- V2 internal probe (post HALT_RED_NOT_REPRODUCED) > PROBE-2 (positive control): V2 structured classifier on sensitive-write redirect => downgradeToNeverAutoApprove=true
+[v2-probe] sensitive-write analysis: {
+  "parseConfidence": "complete",
+  "aggregate": "never-auto-approve",
+  "downgradeToNeverAutoApprove": true,
+  "perStatementSources": [
+    "risk:v2:redirect-sensitive-write-ssh"
+  ],
+  "perStatementRisks": [
+    "never-auto-approve"
+  ],
+  "reasons": [
+    "structured-max-risk:never-auto-approve:risk:v2:redirect-sensitive-write-ssh"
+  ]
+}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > REAL-HELPER: live stimulus through MvdanShHelper.invoke => parsed == non-null with complete AST
+[real-helper-red] AST fingerprint: {
+  "invoke": "success",
+  "protocolVersion": 4,
+  "dialect": "bash",
+  "parseStatus": "complete",
+  "hasCommandSubstitution": false,
+  "sourceSha256Prefix": "912ebf5c251e509f",
+  "stmtKinds": [
+    "and",
+    "cmd",
+    "pipe",
+    "cmd",
+    "cmd"
+  ],
+  "commands": [
+    {
+      "name": "rm",
+      "argCount": 1,
+      "argProvenance": [
+        "static"
+      ],
+      "redirectOps": [],
+      "isWrapper": false,
+      "wrapperOf": ""
+    },
+    {
+      "name": "ls",
+      "argCount": 1,
+      "argProvenance": [
+        "static"
+      ],
+      "redirectOps": [
+        ">&"
+      ],
+      "isWrapper": false,
+      "wrapperOf": ""
+    },
+    {
+      "name": "head",
+      "argCount": 1,
+      "argProvenance": [
+        "static"
+      ],
+      "redirectOps": [],
+      "isWrapper": false,
+      "wrapperOf": ""
+    }
+  ]
+}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > REAL-HELPER RED: same live input + same stamped auth + REAL parserResult => ALLOW (CONSERVATION). SUSPECTED CURRENT: ASK / risk_hard_floor.
+[real-helper-red] risk-direct: {"decision":"ask","disposition":"never-auto-approve","source":"host_mode_all_opaque_authority_indeterminate","reasons":["risk:hard-floor:root-destruction","structured-max-risk:never-auto-approve:aggregated-r5-child"]}
+[real-helper-red] verdict: {"approved":false,"kind":"ask","source":"risk_hard_floor","reason":"R5 catastrophic hard floor: never auto-approve","mandatorySeatbeltExecution":false}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > REAL-HELPER PROBE: V2 structured classifier on the LIVE parser AST => downgradeToNeverAutoApprove=?
+[real-helper-red] V2 analysis on live AST: {
+  "parseConfidence": "complete",
+  "aggregate": "never-auto-approve",
+  "promoteToAllow": false,
+  "downgradeToNeverAutoApprove": true,
+  "perStatementSources": [
+    "aggregated-and"
+  ],
+  "perStatementRisks": [
+    "never-auto-approve"
+  ],
+  "reasons": [
+    "structured-max-risk:never-auto-approve:aggregated-r5-child"
+  ]
+}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > CAUSAL GATE WITNESS: Seatbelt-honored ALLOW survives both V2 R5 strengthen AND opaque-composition guards
+[causal-gate-witness] upstream risk: {"decision":"ask","disposition":"never-auto-approve","source":"host_mode_all_opaque_authority_indeterminate","reasons":["risk:hard-floor:root-destruction","structured-max-risk:never-auto-approve:aggregated-r5-child"]}
+
+stdout | src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > CONSERVATION ABLATION: same REAL parser result + mode=all (NO mandatorySeatbelt) => ASK / risk_hard_floor
+[conservation-ablation] verdict: {"approved":false,"kind":"ask","source":"risk_hard_floor","reason":"R5 catastrophic hard floor: never auto-approve","mandatorySeatbeltExecution":false}
+
+ ❯ src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts (9 tests | 4 failed) 25ms
+     × CONTROL: same live input + same stamped auth + parserResult=undefined => ALLOW / host_mode_all_seatbelt_required / mandatorySeatbeltExecution=true 6ms
+     × RED: same live input + same stamped auth + validated parserResult => ALLOW (CONSERVATION). SUSPECTED CURRENT: ASK / risk_hard_floor. 1ms
+     ✓ PROBE-1: V2 structured classifier on the LIVE stimulus => downgradeToNeverAutoApprove=false 0ms
+     ✓ PROBE-2 (positive control): V2 structured classifier on sensitive-write redirect => downgradeToNeverAutoApprove=true 0ms
+     ✓ REAL-HELPER: live stimulus through MvdanShHelper.invoke => parsed == non-null with complete AST 4ms
+     × REAL-HELPER RED: same live input + same stamped auth + REAL parserResult => ALLOW (CONSERVATION). SUSPECTED CURRENT: ASK / risk_hard_floor. 3ms
+     ✓ REAL-HELPER PROBE: V2 structured classifier on the LIVE parser AST => downgradeToNeverAutoApprove=? 2ms
+     × CAUSAL GATE WITNESS: Seatbelt-honored ALLOW survives both V2 R5 strengthen AND opaque-composition guards 3ms
+     ✓ CONSERVATION ABLATION: same REAL parser result + mode=all (NO mandatorySeatbelt) => ASK / risk_hard_floor 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + PARSER_RESULT presence paired RED > CONTROL: same live input + same stamped auth + parserResult=undefined => ALLOW / host_mode_all_seatbelt_required / mandatorySeatbeltExecution=true
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts:561:27
+    559|   const result = evaluateCommandToolApprovalWithPlan(input, stampedAut…
+    560|
+    561|   expect(result.approved).toBe(true)
+       |                           ^
+    562|   expect(result.decision.kind).toBe("allow")
+    563|   expect(result.decision.source).toBe("host_mode_all_seatbelt_required…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + PARSER_RESULT presence paired RED > RED: same live input + same stamped auth + validated parserResult => ALLOW (CONSERVATION). SUSPECTED CURRENT: ASK / risk_hard_floor.
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts:604:27
+    602|
+    603|   // CONSERVATION INVARIANT — see header.
+    604|   expect(result.approved).toBe(true)
+       |                           ^
+    605|   expect(result.decision.kind).toBe("allow")
+    606|   expect(result.decision.source).toBe("host_mode_all_seatbelt_required…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > REAL-HELPER RED: same live input + same stamped auth + REAL parserResult => ALLOW (CONSERVATION). SUSPECTED CURRENT: ASK / risk_hard_floor.
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts:995:27
+    993|
+    994|   // CONSERVATION INVARIANT.
+    995|   expect(result.approved).toBe(true)
+       |                           ^
+    996|   expect(result.decision.kind).toBe("allow")
+    997|   expect(result.decision.source).toBe("host_mode_all_seatbelt_required…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts > LIVE_AUTHORIZATION + REAL-HELPER parserResult paired RED > CAUSAL GATE WITNESS: Seatbelt-honored ALLOW survives both V2 R5 strengthen AND opaque-composition guards
+AssertionError: expected 'ask' to be 'allow' // Object.is equality
+
+Expected: "allow"
+Received: "ask"
+
+ ❯ src/sdk/__tests__/seatbelt-all-r5-authority-implementation01.go-parser-result-red.test.ts:1094:31
+    1092|   //    `seatbeltObligationHonored` guard fired; opaque branch's
+    1093|   //    `seatbeltObligationHonored` guard fired).
+    1094|   expect(riskDirect.decision).toBe("allow")
+       |                               ^
+    1095|   expect(riskDirect.disposition).toBe("auto-approve-eligible")
+    1096|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  21:42:28
+   Duration  1.73s (transform 1.16s, setup 1.63s, import 34ms, tests 25ms, environment 0ms)
+

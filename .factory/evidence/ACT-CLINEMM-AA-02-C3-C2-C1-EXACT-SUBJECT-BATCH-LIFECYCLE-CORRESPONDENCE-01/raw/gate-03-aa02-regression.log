@@ -1,0 +1,39 @@
+(node:81939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ↓ src/sdk/__tests__/act-clinemm-aa-02-c2-c1.formal-correspondence.test.ts (16 tests | 16 skipped)
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c1.authorization-representation-invariance.test.ts (7 tests) 10ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02.passive-evidence-approval-recon.test.ts (6 tests) 9ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c2.authority-conservation.test.ts (6 tests) 9ms
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts > ACT-CLINEMM-AA-02-C3 W1/W3 — compound repository-inspection authority under live task ALL > S1 repository-local search composition under live task ALL is automatic ALLOW
+[AA02C3 S1] kind=allow source=risk_v2_structured_promotion approved=true
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts > ACT-CLINEMM-AA-02-C3 W1/W3 — compound repository-inspection authority under live task ALL > S2 formal-source grep + wc line counting under live task ALL is automatic ALLOW
+[AA02C3 S2] kind=allow source=risk_v2_structured_promotion approved=true
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts > ACT-CLINEMM-AA-02-C3 W1/W3 — compound repository-inspection authority under live task ALL > S3 authorized inspection with bounded stderr discard under live task ALL is automatic ALLOW
+[AA02C3 S3] kind=allow source=risk_v2_structured_promotion approved=true
+
+UNSAFE_LEAF kind=ask source=risk_hard_floor
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c2.batch-authority-and-containment.test.ts (7 tests) 27ms
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3.compound-command-authority.test.ts (12 tests) 52ms
+(node:81963) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:81964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/__tests__/act-clinemm-aa-02-c3-c1.formal-correspondence.test.ts (16 tests | 16 skipped)
+stderr | src/sdk/__tests__/act-clinemm-aa-02-c3-c1.composed-lifecycle.host.test.ts > ACT-CLINEMM-AA-02-C3-C1 W1 — composed lifecycle on the real host/coordinator/executor seam > S1: authorized compound inspection under the live bound task ALL grant — ALLOW, 0 manual publications, 0 awaiting-approval commits, 1 admitted lifecycle, 1 terminal result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c1.composed-lifecycle.host.test.ts (12 tests) 104ms
+
+ Test Files  6 passed | 2 skipped (8)
+      Tests  50 passed | 32 skipped (82)
+   Start at  21:40:38
+   Duration  4.96s (transform 14.13s, setup 14.88s, import 6.39s, tests 211ms, environment 1ms)
+
