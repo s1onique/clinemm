@@ -30,6 +30,13 @@ overrides unset. Hosted GitHub run: NOT EXECUTED.
 | Parent evidence successor | `4848a480a504a298c5e0d9b0f173baa0ce6adfc9` / tree `cc452137a2c71c3ce09c3688e79b064aeee17891` (present, verified) |
 | Parent evidence integrity | `shasum -a 256 -c SHA256SUMS` in `.factory/evidence/ACT-CLINEMM-CI-03-CLEAN-RUNNER-ELM-KERNEL-ADMISSION-01/` → every entry `OK` |
 | Parent evidence | left byte-for-byte untouched by this ACT |
+| SUBJECT_HEAD / SUBJECT_TREE (source-bearing commit) | `fb715f24d8ffb576e9832860268645b9980f726e` / `73ab3cb2864fc45dd366812d21ef20861aecfc11` |
+
+The source-bearing commit `fb715f24d…` carries the repaired
+`scripts/build_elm_policy_kernels.sh` (blob `5ed736017b03fc8b9809a7acaf68bdafe77b928c`)
+plus this evidence root. This custody paragraph is added in a follow-up evidence-only
+commit whose tree differs from `73ab3cb2…` only by this report and its regenerated
+`SHA256SUMS`; the production source blob is byte-identical across both.
 
 ### Ancestry reconciliation (by content, not by reset/rebase)
 
