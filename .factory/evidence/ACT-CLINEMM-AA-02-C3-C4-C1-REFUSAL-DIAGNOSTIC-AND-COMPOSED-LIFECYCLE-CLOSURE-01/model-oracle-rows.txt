@@ -1,0 +1,6 @@
+AA02C3C4C1_DIAG|I2_REDIRECT|parserComplete=true|pathOk=true|cwd=single-and|hasR0=false|leaves=risk:v2:redirect-non-sensitive-write,host_safe_rule|classes=composition-leaf-refusal
+AA02C3C4C1_DIAG|I1_AGGREGATE|parserComplete=true|pathOk=true|cwd=not-single-and|hasR0=true|leaves=risk:v2:redirect-non-sensitive-write,host_safe_rule|classes=composition-leaf-refusal+cwd-composition-ineligible
+AA02C3C4C1_DIAG|I1_MULTISTMT|parserComplete=true|pathOk=true|cwd=not-single-and|hasR0=true|leaves=host_safe_rule,host_safe_rule|classes=cwd-composition-ineligible
+AA02C3C4C1_DIAG|PATH_UNBOUND|parserComplete=true|pathOk=false|cwd=single-and|hasR0=false|leaves=risk:v2:redirect-non-sensitive-write,host_safe_rule|classes=path-authority-unbound+composition-leaf-refusal
+AA02C3C4C1_DIAG|PARSER_INCOMPLETE|parserComplete=false|pathOk=true|cwd=no-cd|hasR0=false|leaves=no-rule-match|classes=indeterminate-unknown
+AA02C3C4C1_DIAG|PROMOTABLE|parserComplete=true|pathOk=true|cwd=single-and|hasR0=true|leaves=host_safe_rule|classes=

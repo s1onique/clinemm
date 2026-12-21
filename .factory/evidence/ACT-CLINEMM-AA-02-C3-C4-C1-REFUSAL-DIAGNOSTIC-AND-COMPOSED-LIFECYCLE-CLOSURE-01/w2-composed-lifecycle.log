@@ -1,0 +1,21 @@
+(node:68939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:68955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C3-C4-C1 W2 — I1/I2 composed lifecycle on the real seam > L1/L2/L3 I2: genuine ASK with refusal-class reason, one published card, one distinct committed wait, zero admissions on NO
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.composed-lifecycle.test.ts (4 tests) 60ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:23:10
+   Duration  4.09s (transform 2.67s, setup 1.62s, import 2.37s, tests 60ms, environment 0ms)
+
+EXIT=0

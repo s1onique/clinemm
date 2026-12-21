@@ -1,0 +1,90 @@
+(node:302) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ↓ src/sdk/__tests__/act-clinemm-aa-02-c3-c4.formal-correspondence.test.ts (22 tests | 22 skipped)
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.refusal-diagnostic.test.ts (5 tests) 24ms
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3-c4.residual-opaque-authority.test.ts > ACT-CLINEMM-AA-02-C3-C4 — residual opaque authority > W0 discriminator: isolates each refusal class on the same authority context
+
+=== AA02C3C4 W0 DISCRIMINATOR ===
+CTL_I2_0_exact	ask	host_mode_all_opaque_authority_indeterminate	seatbelt=false
+ABL_I2_0_no_2>&1	allow	risk_v2_structured_promotion	seatbelt=true
+CTL_I1_1_exact	ask	host_mode_all_opaque_authority_indeterminate	seatbelt=false
+ABL_I1_1_semicolons_to_and	allow	risk_v2_structured_promotion	seatbelt=true
+CTL_I1_0_exact	ask	host_mode_all_opaque_authority_indeterminate	seatbelt=false
+ABL_I1_0_no_2>&1	ask	host_mode_all_opaque_authority_indeterminate	seatbelt=false
+=== END ===
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.formal-correspondence.test.ts (8 tests) 25ms
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3-c4.residual-opaque-authority.test.ts > ACT-CLINEMM-AA-02-C3-C4 — residual opaque authority > W0: incident occurrences evaluate on the real seam (per-member + aggregate)
+
+=== AA02C3C4 W0 INCIDENT TRACE ===
+I1_X8G39YYZBX	X8G39YYZBX	AGGREGATE	ask	host_mode_all_opaque_authority_indeterminate	seatbelt=false
+   reason: needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate, [2] host_mode_all_opaque_authority_indeterminate, [3] host_mode_all_opaque_authority_indeterminate [refusal class: one or more composed shell members are not authorized for automatic approval under mode ALL (unsupported or indeterminate composition); a directory change composes the request in a way automatic approval cannot establish under mode ALL (unsupported or indeterminate composition)]
+   member[0]	ask	host_mode_all_opaque_authority_indeterminate	risk=ask/ask	reasons=["mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)","opaque-authority-refusal:composition-leaf-refusal"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"ask","source":"aggregated-or"},{"statementIndex":1,"risk":"ask","source":"no-rule-match"},{"statementIndex":2,"risk":"auto-approve-eligible","source":"host_safe_echo_parser_proven"},{"statementIndex":3,"risk":"ask","source":"aggregated-pipe"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]}]
+      structuredReasons=["structured analysis: cd workspace-transition present but program is not a single &&-chain (Wave 1 grammar; cwd propagation only via && success edge)","structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && git merge-base --is-ancestor e279b592108dd5108508e91a4e725444a6fb600a HEAD && echo 'ANCESTOR_OK' || echo 'NOT_ANCESTOR'; git log --oneline e279b592108dd5108508e91a4e725444a6fb600a -1; echo '--- DHP01 evidence dir'; ls .factory/evidence/ACT-CLINEMM-DHP-01/ 2>&1 | head -60
+   member[1]	ask	host_mode_all_opaque_authority_indeterminate	risk=ask/ask	reasons=["mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)","opaque-authority-refusal:cwd-composition-ineligible"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"auto-approve-eligible","source":"aggregated-and"},{"statementIndex":1,"risk":"auto-approve-eligible","source":"host_safe_echo_parser_proven"},{"statementIndex":2,"risk":"ask","source":"aggregated-pipe"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]},{"source":"host_safe_ls","operands":[".factory/evidence/ACT-CLINEMM-DHP-01/"]},{"source":"host_safe_ls","operands":[".factory/acts/"]}]
+      structuredReasons=["structured analysis: cd workspace-transition present but program is not a single &&-chain (Wave 1 grammar; cwd propagation only via && success edge)","structured analysis extracted 3 R0 path-bearing operand(s) across 3 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && ls .factory/evidence/ACT-CLINEMM-DHP-01/ 2>/dev/null | head -80; echo '--- acts'; ls .factory/acts/ | grep -i -E 'DHP|HAR' 
+   member[2]	allow	risk_v2_structured_promotion	risk=allow/auto-approve-eligible	reasons=["structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"ask","source":"aggregated-and"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]},{"source":"host_safe_ls","operands":[".factory/evidence/"]}]
+      structuredReasons=["structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && ls .factory/evidence/ | grep -i -E 'DHP|HAR|CHP'
+   member[3]	allow	risk_v2_structured_promotion	risk=allow/auto-approve-eligible	reasons=["structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"ask","source":"aggregated-and"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]},{"source":"host_safe_ls","operands":["factory/inventories/harness-parity/dsh/"]}]
+      structuredReasons=["structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && ls factory/inventories/harness-parity/dsh/ && echo '---' && head -c 2000 factory/inventories/harness-parity/dsh/pins.dsh.json
+I2_BYZR126GZ9	BYZR126GZ9	AGGREGATE	ask	host_mode_all_opaque_authority_indeterminate	seatbelt=false
+   reason: needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate, [2] host_mode_all_opaque_authority_indeterminate, [3] host_mode_all_opaque_authority_indeterminate, [4] host_mode_all_opaque_authority_indeterminate [refusal class: one or more composed shell members are not authorized for automatic approval under mode ALL (unsupported or indeterminate composition); a directory change composes the request in a way automatic approval cannot establish under mode ALL (unsupported or indeterminate composition)]
+   member[0]	ask	host_mode_all_opaque_authority_indeterminate	risk=ask/ask	reasons=["mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)","opaque-authority-refusal:composition-leaf-refusal"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"ask","source":"aggregated-and"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq/.factory/evidence/ACT-CLINEMM-DHP-01"]}]
+      structuredReasons=["structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq/.factory/evidence/ACT-CLINEMM-DHP-01 && shasum -a 256 -c SHA256SUMS 2>&1 | tail -15
+   member[1]	ask	host_mode_all_opaque_authority_indeterminate	risk=ask/ask	reasons=["mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)","opaque-authority-refusal:composition-leaf-refusal"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"ask","source":"aggregated-and"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq/.factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01"]}]
+      structuredReasons=["structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq/.factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01 && shasum -a 256 -c SHA256SUMS 2>&1 | tail -20
+   member[2]	allow	risk_v2_structured_promotion	risk=allow/auto-approve-eligible	reasons=["structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"ask","source":"aggregated-and"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]}]
+      structuredReasons=["structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && shasum -a 256 factory/inventories/harness-parity/capabilities.json factory/inventories/harness-parity/dsh/capabilities.dsh.json factory/inventories/harness-parity/dsh/pins.dsh.json factory/inventories/harness-parity/dsh/composition-index.json factory/inventories/harness-parity/dsh/coverage.dsh.json factory/inventories/harness-parity/dsh/source-inventory.json
+   member[3]	allow	risk_v2_structured_promotion	risk=allow/auto-approve-eligible	reasons=["structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)","structured-max-risk:auto-approve-eligible:all-branches-safe"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"auto-approve-eligible","source":"aggregated-and"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]},{"source":"host_safe_cat","operands":[".factory/evidence/ACT-CLINEMM-DHP-01/raw/inventory-hashes.txt"]}]
+      structuredReasons=["structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)","structured-max-risk:auto-approve-eligible:all-branches-safe"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && cat .factory/evidence/ACT-CLINEMM-DHP-01/raw/inventory-hashes.txt
+   member[4]	allow	risk_v2_structured_promotion	risk=allow/auto-approve-eligible	reasons=["structured analysis: cd workspace-transition present but program is not a single &&-chain (Wave 1 grammar; cwd propagation only via && success edge)","structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)","structured-max-risk:auto-approve-eligible:all-branches-safe"]
+      cwdTransitions=1 perStmt=[{"statementIndex":0,"risk":"auto-approve-eligible","source":"aggregated-and"},{"statementIndex":1,"risk":"auto-approve-eligible","source":"host_safe_echo_parser_proven"},{"statementIndex":2,"risk":"auto-approve-eligible","source":"host_safe_git_diff"},{"statementIndex":3,"risk":"auto-approve-eligible","source":"host_safe_echo_parser_proven"},{"statementIndex":4,"risk":"auto-approve-eligible","source":"host_safe_git_rev_parse"}]
+      pathBearing=[{"source":"host_safe_cd_workspace_transition","operands":["/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq"]}]
+      structuredReasons=["structured analysis: cd workspace-transition present but program is not a single &&-chain (Wave 1 grammar; cwd propagation only via && success edge)","structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)","structured-max-risk:auto-approve-eligible:all-branches-safe"]
+      cmd: cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/aa02c3c4-incident-tKNtnq && git status --short; echo '--- staged?'; git diff --cached --stat; echo '--- HEAD'; git rev-parse HEAD
+=== END ===
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c4.residual-opaque-authority.test.ts (2 tests) 63ms
+(node:328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C3-C4-C1 W2 — I1/I2 composed lifecycle on the real seam > L1/L2/L3 I2: genuine ASK with refusal-class reason, one published card, one distinct committed wait, zero admissions on NO
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.composed-lifecycle.test.ts (4 tests) 56ms
+
+ Test Files  4 passed | 1 skipped (5)
+      Tests  19 passed | 22 skipped (41)
+   Start at  02:30:07
+   Duration  4.62s (transform 7.72s, setup 9.23s, import 2.82s, tests 168ms, environment 0ms)
+
+TESTS_EXIT=0
