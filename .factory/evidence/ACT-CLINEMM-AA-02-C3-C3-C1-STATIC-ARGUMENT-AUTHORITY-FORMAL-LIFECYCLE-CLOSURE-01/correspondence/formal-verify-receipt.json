@@ -1,0 +1,57 @@
+{
+  "act": "ACT-CLINEMM-AA-02-C3-C3-C1-STATIC-ARGUMENT-AUTHORITY-FORMAL-LIFECYCLE-CLOSURE-01",
+  "producer": "aa02c3c3c1.formal-verify.ts",
+  "producerSha256": "823dca6e50c1f40433477cc357f6cd6b79ba47f021541700d6e4edfe2f5c0165",
+  "model": "tools/formal-verification/verification/aa02c3c3c1.literal-argument-authority.dfy",
+  "modelSha256": "ddba781cda31294e693a5662af9c7c0d5187b76dbf8971a203c0822b638c5827",
+  "includedModels": [
+    "tools/formal-verification/verification/aa02c3c2.batch-authority.dfy",
+    "tools/formal-verification/verification/aa02c3c1.composed-lifecycle.dfy",
+    "tools/formal-verification/verification/aa02c2.authority-conservation.dfy"
+  ],
+  "dafnyVersion": "4.11.0",
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/aa02c3c3c1.literal-argument-authority.dfy"
+    ],
+    "exit": 0,
+    "verified": 59,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 3144
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/aa02c3c3c1.literal-argument-authority.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 1638
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "lemmas": 37,
+    "missingLemmas": [],
+    "witnesses": 6,
+    "missingWitnesses": []
+  },
+  "lemmaCount": 38,
+  "witnessMethodCount": 6,
+  "pass": true
+}

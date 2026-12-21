@@ -1,0 +1,42 @@
+(node:91580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c3-c3.pipeline-authority-discrimination.test.ts > ACT-CLINEMM-AA-02-C3-C3 — pipeline authority discrimination > W1/W2 frozen corpus classifies correctly under established authority
+
+=== AA02C3C3 CORPUS ===
+QP1_single_quoted_alternation_pipe_head	allow	risk_v2_structured_promotion	["grep -rn 'alpha\\|needle' sdk/packages | head -40"]
+QP2_double_quoted_alternation_pipe_head	allow	risk_v2_structured_promotion	["grep -rn \"alpha\\|needle\\|beta\" sdk/packages | head -40"]
+QP3_alternation_include_glob_pipe_head	allow	risk_v2_structured_promotion	["grep -rn 'alpha\\|beta' sdk/packages --include='*.ts' | head -40"]
+QP4_alternation_with_second_sed_member	allow	risk_v2_structured_promotion	["grep -rn 'alpha\\|needle' sdk/packages | head -40","sed -n '1,120p' .factory/acts/ACT-X/REPORT.md"]
+QP5_alternation_no_pipeline_single	allow	risk_v2_structured_promotion	["grep -rn 'alpha\\|beta' src"]
+QP6_grep_v_pipeline_with_alternation	allow	risk_v2_structured_promotion	["grep -rn 'alpha\\|needle' apps/vscode/src --include='*.ts' | grep -v dist | head -20"]
+QP7_ls_basename_alternation	allow	risk_v2_structured_promotion	["ls sdk/packages/core/src/observability/ | grep -i 'alpha\\|beta'"]
+QP8_grep_anchor_alternation_range	allow	risk_v2_structured_promotion	["grep -n 'alpha\\|beta' sdk/packages/agents/src/agent-runtime.ts | head -80"]
+CTL1_ls_pipe_head	allow	risk_v2_structured_promotion	["ls -la .factory/acts | head -40"]
+CTL2_sed_line_range	allow	host_mode_all_seatbelt_required	["sed -n '1,120p' apps/vscode/vitest.config.ts"]
+CTL3_grep_plain_pipe_head	allow	risk_v2_structured_promotion	["grep -rn alpha src | head -20"]
+CTL4_cat_pipe_head	allow	risk_v2_structured_promotion	["cat src/alpha.ts | head -5"]
+CTL5_head_pipe_tail	allow	risk_v2_structured_promotion	["head -40 sdk/packages/agents/src/agent-runtime.ts | tail -5"]
+CTL6_find_quoted_static_pattern_pipe_head	allow	risk_v2_structured_promotion	["find src -name '*.ts' | head -10"]
+CTL7_ls_existing_file_devnull_pipe_head	allow	risk_v2_structured_promotion	["ls src/alpha.ts 2>/dev/null | head"]
+CTL8_multi_member_all_read	allow	risk_v2_structured_promotion	["sed -n '1,120p' apps/vscode/vitest.config.ts","sed -n '1,80p' src/alpha.ts","grep -rn alpha src | head -20"]
+CTL9_ls_glob_free_dir_pipe_head	allow	risk_v2_structured_promotion	["ls sdk/packages/agents/src | head -60"]
+GEN1_glob_operand_unbound	ask	host_mode_all_opaque_authority_indeterminate	["ls src/*.ts | head -40"]
+GEN2_non_sensitive_write_redirect	ask	host_mode_all_opaque_authority_indeterminate	["ls src/alpha.ts 2>&1"]
+GEN3_relative_cd_composition	ask	host_mode_all_opaque_authority_indeterminate	["cd src && ls alpha.ts"]
+GEN4_relative_cd_timeout_redirect	ask	host_mode_all_opaque_authority_indeterminate	["cd src && timeout 30 cat alpha.ts 2>&1 | tail -5"]
+GEN5_hard_floor_destructive_leaf	ask	risk_hard_floor	["echo hi | rm -rf \"$HOME\""]
+=== END CORPUS ===
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c3.pipeline-authority-discrimination.test.ts (7 tests) 65ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  23:32:09
+   Duration  1.78s (transform 1.17s, setup 1.64s, import 22ms, tests 65ms, environment 0ms)
+
