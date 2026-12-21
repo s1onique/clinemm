@@ -1635,7 +1635,7 @@ export class MessageBuilder {
 			return content;
 		}
 		if (structuredProjection.kind === "projected") {
-			return structuredProjection.records as ToolResultContent["content"];
+			return structuredProjection.records as unknown as ToolResultContent["content"];
 		}
 		return content.map((entry) => {
 			if (this.recoveryNotices.has(entry)) return entry;
