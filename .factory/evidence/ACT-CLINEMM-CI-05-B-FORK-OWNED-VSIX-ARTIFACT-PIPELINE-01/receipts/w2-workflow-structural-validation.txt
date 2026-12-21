@@ -1,0 +1,42 @@
+OK   top-level key order starts with name
+OK   trigger set is exactly workflow_dispatch: ['workflow_dispatch']
+OK   workflow_dispatch declares no inputs
+OK   no workflow_dispatch inputs block
+OK   permissions minimal: {'contents': 'read'}
+OK   single job: ['package-vsix']
+OK   runner: ubuntu-latest
+OK   bounded timeout 90m
+OK   step 'Checkout exact selected revision' has no continue-on-error
+OK   step 'Admit workflow context and checkout identity' has no continue-on-error
+OK   step 'Record build start instant (UTC)' has no continue-on-error
+OK   step 'Setup Bun (pinned 1.4.2)' has no continue-on-error
+OK   step 'Setup Node.js (pinned 22)' has no continue-on-error
+OK   step 'Install workspace dependencies (frozen lockfile)' has no continue-on-error
+OK   step 'Build SDK packages' has no continue-on-error
+OK   step 'Assert better-sqlite3 native binary present' has no continue-on-error
+OK   step 'Run canonical source-delivery gate (vscode:prepublish)' has no continue-on-error
+OK   step 'Build Elm policy kernels (pinned Elm 0.19.2)' has no continue-on-error
+OK   step 'Write runtime build identity (build-provenance.json)' has no continue-on-error
+OK   step 'Package VSIX with the lockfile-pinned vsce' has no continue-on-error
+OK   step 'Verify VSIX, emit manifest and checksum' has no continue-on-error
+OK   step 'Upload verified VSIX artifact' has no continue-on-error
+uses: ['actions/checkout@v4', 'oven-sh/setup-bun@v2', 'actions/setup-node@v4', 'actions/upload-artifact@v4']
+OK   all uses are pinned to an owner/repo@ref
+OK   checkout present
+OK   upload-artifact@v4 present
+OK   no publish/release action
+OK   no secrets.* reference
+OK   no always()/failure() conditionals
+OK   no other trigger keywords
+OK   no arbitrary inputs consumed
+OK   checkout pinned to github.sha
+persist-credentials raw: 'false'
+OK   checkout persist-credentials false
+OK   checkout persist-credentials literally false
+OK   upload if-no-files-found: error
+OK   retention-days 14
+OK   artifact name unique: clinemm-vsix-${{ steps.admit.outputs.version }}-${{ steps.admit.outputs.short_sha }}-universal-run${{ github.run_id }}-attempt${{ github.run_attempt }}
+OK   upload path exact verified outputs: ['${{ steps.verify.outputs.artifact_path }}', '${{ steps.verify.outputs.manifest_path }}', '${{ steps.verify.outputs.checksum_path }}']
+OK   balanced ${{ }} expression braces
+
+WORKFLOW_STRUCTURAL_VALIDATION=OK

@@ -1,0 +1,41 @@
+=== N1 real-artifact byte flip -> check: exit=2
+ERROR: HALT_CHECK_DIGEST: clinemm-4.1.26-1c7e50fa0-universal.vsix sha256 9154117b5e4b8ead148ec6589ff74eaf8da9cbc390cc7ec644c7034209d960bd != manifest 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805.
+=== N2 tampered manifest sha256 -> check: exit=2
+ERROR: HALT_CHECK_DIGEST: clinemm-4.1.26-1c7e50fa0-universal.vsix sha256 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805 != manifest 0000000000000000000000000000000000000000000000000000000000000000.
+=== N3 missing package -> check: exit=2
+ERROR: HALT_CHECK_MISSING_PACKAGE: recorded artifact 'clinemm-4.1.26-1c7e50fa0-universal.vsix' is absent.
+=== N4 tampered SHA256SUMS -> check: exit=2
+ERROR: HALT_VERIFY_CHECKSUMS: clinemm-4.1.26-1c7e50fa0-universal.vsix digest 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805 != recorded ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.
+=== N5 pre-existing package output -> package: exit=2
+ERROR: HALT_PACKAGE_PREEXISTING_OUTPUT: refusing to overwrite existing artifact /private/tmp/ci05b-neg2-n5/clinemm-4.1.26-1c7e50fa0-universal.vsix (no implicit reuse of an old artifact).
+=== N6 wrong fork identity in VSIX -> verify: exit=2
+ERROR: HALT_VERIFY_VSIX_IDENTITY: VSIX manifest Identity Id='clinemm' Publisher='saoudrizwan' expected 's1onique.clinemm'.
+=== N7 missing required payload member -> verify: exit=2
+ERROR: HALT_VERIFY_MISSING_PAYLOAD: required members absent: ['extension/bin/parser-helper/SHA256SUMS.txt']
+=== N8 altered embedded build identity -> verify: exit=2
+ERROR: HALT_VERIFY_BUILD_IDENTITY: embedded sourceHead '0f3c1eab5deadbeef00000000000000000000000' != source HEAD '1c7e50fa0ca134d65df87fb1d269604996c004d6'.
+=== N9 stale/preexisting staging -> verify: exit=2
+ERROR: HALT_VERIFY_STALE_STAGING: staging directory must contain exactly the freshly packaged VSIX [clinemm-4.1.26-1c7e50fa0-universal.vsix], found ['SHA256SUMS', 'clinemm-4.1.26-1c7e50fa0-universal.manifest.json', 'clinemm-4.1.26-1c7e50fa0-universal.vsix'].
+=== N10a non-dispatch event -> admit: exit=2
+ERROR: HALT_ADMIT_EVENT: this workflow is manual-only (workflow_dispatch); got event 'push'.
+=== N10b non-admitted ref -> admit: exit=2
+ERROR: HALT_ADMIT_REF: admitted ref is 'refs/heads/main'; got 'refs/heads/feature'.
+=== N10c wrong repository -> admit: exit=2
+ERROR: HALT_ADMIT_REPOSITORY: admitted repository is 's1onique/clinemm'; got 'saoudrizwan/claude-dev'.
+=== N10d selected-SHA mismatch -> admit: exit=2
+ERROR: HALT_ADMIT_DIRTY: the checkout is not clean at admission: ['M apps/vscode/package.json', '?? apps/vscode/build-provenance.json', '?? apps/vscode/runtime-assets/']
+
+=== SUMMARY
+N1 real-artifact byte flip -> check: exit=2 :: ERROR: HALT_CHECK_DIGEST: clinemm-4.1.26-1c7e50fa0-universal.vsix sha256 9154117b5e4b8ead148ec6589ff74eaf8da9cbc390cc7ec644c7034209d960bd != manifest 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805.
+N2 tampered manifest sha256 -> check: exit=2 :: ERROR: HALT_CHECK_DIGEST: clinemm-4.1.26-1c7e50fa0-universal.vsix sha256 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805 != manifest 0000000000000000000000000000000000000000000000000000000000000000.
+N3 missing package -> check: exit=2 :: ERROR: HALT_CHECK_MISSING_PACKAGE: recorded artifact 'clinemm-4.1.26-1c7e50fa0-universal.vsix' is absent.
+N4 tampered SHA256SUMS -> check: exit=2 :: ERROR: HALT_VERIFY_CHECKSUMS: clinemm-4.1.26-1c7e50fa0-universal.vsix digest 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805 != recorded ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.
+N5 pre-existing package output -> package: exit=2 :: ERROR: HALT_PACKAGE_PREEXISTING_OUTPUT: refusing to overwrite existing artifact /private/tmp/ci05b-neg2-n5/clinemm-4.1.26-1c7e50fa0-universal.vsix (no implicit reuse of an old artifact).
+N6 wrong fork identity in VSIX -> verify: exit=2 :: ERROR: HALT_VERIFY_VSIX_IDENTITY: VSIX manifest Identity Id='clinemm' Publisher='saoudrizwan' expected 's1onique.clinemm'.
+N7 missing required payload member -> verify: exit=2 :: ERROR: HALT_VERIFY_MISSING_PAYLOAD: required members absent: ['extension/bin/parser-helper/SHA256SUMS.txt']
+N8 altered embedded build identity -> verify: exit=2 :: ERROR: HALT_VERIFY_BUILD_IDENTITY: embedded sourceHead '0f3c1eab5deadbeef00000000000000000000000' != source HEAD '1c7e50fa0ca134d65df87fb1d269604996c004d6'.
+N9 stale/preexisting staging -> verify: exit=2 :: ERROR: HALT_VERIFY_STALE_STAGING: staging directory must contain exactly the freshly packaged VSIX [clinemm-4.1.26-1c7e50fa0-universal.vsix], found ['SHA256SUMS', 'clinemm-4.1.26-1c7e50fa0-universal.manifest.json', 'clinemm-4.1.26-1c7e50fa0-universal.vsix'].
+N10a non-dispatch event -> admit: exit=2 :: ERROR: HALT_ADMIT_EVENT: this workflow is manual-only (workflow_dispatch); got event 'push'.
+N10b non-admitted ref -> admit: exit=2 :: ERROR: HALT_ADMIT_REF: admitted ref is 'refs/heads/main'; got 'refs/heads/feature'.
+N10c wrong repository -> admit: exit=2 :: ERROR: HALT_ADMIT_REPOSITORY: admitted repository is 's1onique/clinemm'; got 'saoudrizwan/claude-dev'.
+N10d selected-SHA mismatch -> admit: exit=2 :: ERROR: HALT_ADMIT_DIRTY: the checkout is not clean at admission: ['M apps/vscode/package.json', '?? apps/vscode/build-provenance.json', '?? apps/vscode/runtime-assets/']

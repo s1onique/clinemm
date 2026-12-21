@@ -1,0 +1,17 @@
+$ git show --stat --oneline HEAD
+1c7e50fa0 ACT-CLINEMM-CI-05-B: fork-owned manual VSIX artifact workflow (ext-vscode-artifact.yml) + vsix_artifact helper + focused tests
+ .github/workflows/ext-vscode-artifact.yml |  183 ++++
+ scripts/tests/test_vsix_artifact.py       |  537 +++++++++++
+ scripts/vsix_artifact.py                  | 1486 +++++++++++++++++++++++++++++
+ 3 files changed, 2206 insertions(+)
+
+$ git diff --check HEAD~1 HEAD
+GIT_DIFF_CHECK_EXIT=0
+
+$ git cat-file -p HEAD
+tree 6c74868522552e3ba04aa113165d2c1ae6076ba4
+parent a04a0a9fb9d2d7987bbc480efbcb04829196b6ee
+author Alex Chistyakov <alexclear@gmail.com> 1797845539 +0300
+committer Alex Chistyakov <alexclear@gmail.com> 1797846247 +0300
+
+ACT-CLINEMM-CI-05-B: fork-owned manual VSIX artifact workflow (ext-vscode-artifact.yml) + vsix_artifact helper + focused tests

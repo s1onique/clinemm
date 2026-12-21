@@ -1,0 +1,26 @@
+=== git custody at settlement (amended subject)
+$ git rev-parse HEAD
+1c7e50fa0ca134d65df87fb1d269604996c004d6
+$ git rev-parse HEAD^{tree}
+6c74868522552e3ba04aa113165d2c1ae6076ba4
+$ git rev-parse --abbrev-ref HEAD
+main
+$ git status --short
+?? .factory/evidence/ACT-CLINEMM-CI-05-B-FORK-OWNED-VSIX-ARTIFACT-PIPELINE-01/
+(empty = clean)
+$ git stash list
+stash@{0}: On main: SEP01-baseline-vscode
+$ git worktree list
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 1c7e50fa0 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/ci03-absence                                         580476706 (detached HEAD)
+/private/tmp/ci03-red                                             580476706 (detached HEAD)
+/private/tmp/ci05b-ctrl-1797846000                                1c7e50fa0 (detached HEAD)
+/private/tmp/ci05b-probe-95428                                    a04a0a9fb (detached HEAD)
+/private/tmp/ci05b-witness-1797845556                             5d9824148 (detached HEAD)
+/private/tmp/ci05b-witness2-1797846000                            1c7e50fa0 (detached HEAD)
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
+$ git log --oneline -3
+1c7e50fa0 ACT-CLINEMM-CI-05-B: fork-owned manual VSIX artifact workflow (ext-vscode-artifact.yml) + vsix_artifact helper + focused tests
+a04a0a9fb ACT-CLINEMM-TDP-03-C9: evidence root (report, manifest, raw archive/member receipts, frozen inventory, exact-subject gate receipts, SHA256SUMS)
+4fbf00ec6 ACT-CLINEMM-TDP-03-C9: import AutomaticIncident type from its defining module (check-types fix)

@@ -1,0 +1,215 @@
+$ python3 -m unittest discover -s scripts/tests -p test_build_dogfood_vsix.py -v  (cwd=/tmp/ci05b-probe-95428 ENTRY_HEAD baseline)
+test_neuter_is_idempotent (test_build_dogfood_vsix.TestCorrection06DisablePrepublishHookHelper.test_neuter_is_idempotent)
+Calling the helper twice keeps the hook neutered and does ... ok
+test_neuter_preserves_other_keys (test_build_dogfood_vsix.TestCorrection06DisablePrepublishHookHelper.test_neuter_preserves_other_keys)
+Sibling invariant to write_package_version: the helper does ... ok
+test_neuters_vscode_prepublish_hook_to_noop (test_build_dogfood_vsix.TestCorrection06DisablePrepublishHookHelper.test_neuters_vscode_prepublish_hook_to_noop)
+The helper rewrites the staged hook to a no-op (``true``). ... ok
+test_canonical_gate_is_mandatory (test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_canonical_gate_is_mandatory)
+ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the canonical ... ok
+test_neuter_call_site_in_orchestrator_source (test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_neuter_call_site_in_orchestrator_source)
+Static source-grep guard: the orchestrator must call ... ok
+test_neuter_occurs_after_canonical_build_before_vsce (test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_neuter_occurs_after_canonical_build_before_vsce)
+C06-I4: canonical prepublish runs BEFORE vsce package. ... FAIL
+test_neuter_runs_on_the_canonical_path (test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_neuter_runs_on_the_canonical_path)
+The helper is invoked on the canonical path. ... ok
+test_neuter_runs_on_the_canonical_path_after_prepublish (test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_neuter_runs_on_the_canonical_path_after_prepublish)
+CORRECTION06 NEW BEHAVIOUR: helper is invoked on the ... ok
+test_build_dogfood_vsix_short_circuits_on_dirty_tree (test_build_dogfood_vsix.TestDogfood01CleanSourceOnly.test_build_dogfood_vsix_short_circuits_on_dirty_tree)
+When ``run_cmd`` for ``git status`` returns dirty content, ... ok
+test_empty_status_is_clean (test_build_dogfood_vsix.TestDogfood01CleanSourceOnly.test_empty_status_is_clean) ... ok
+test_tracked_modification_fails_closed (test_build_dogfood_vsix.TestDogfood01CleanSourceOnly.test_tracked_modification_fails_closed) ... ok
+test_untracked_file_fails_closed (test_build_dogfood_vsix.TestDogfood01CleanSourceOnly.test_untracked_file_fails_closed) ... ok
+test_whitespace_only_is_clean (test_build_dogfood_vsix.TestDogfood01CleanSourceOnly.test_whitespace_only_is_clean) ... ok
+test_default_vsix_name_uses_dogfood_version (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_default_vsix_name_uses_dogfood_version) ... ok
+test_empty_short_sha_fails (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_empty_short_sha_fails) ... ok
+test_empty_source_version_fails (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_empty_source_version_fails) ... ok
+test_full_seven_char_sha_works (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_full_seven_char_sha_works) ... ok
+test_pre_release_source_version_works (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_pre_release_source_version_works) ... ok
+test_short_sha_appended_with_hyphen (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_short_sha_appended_with_hyphen) ... ok
+test_three_part_source_version_works (test_build_dogfood_vsix.TestDogfood02VersionDerivation.test_three_part_source_version_works) ... ok
+test_write_package_version_only_mutates_target (test_build_dogfood_vsix.TestDogfood03SourceImmutability.test_write_package_version_only_mutates_target) ... ok
+test_write_package_version_preserves_other_keys (test_build_dogfood_vsix.TestDogfood03SourceImmutability.test_write_package_version_preserves_other_keys) ... ok
+test_drift_after_build_fails_closed (test_build_dogfood_vsix.TestDogfood03bCanonicalTreeCleanAfterBuild.test_drift_after_build_fails_closed)
+A previously-clean tree that becomes dirty after the build ... ok
+test_drift_before_clean_after_passes (test_build_dogfood_vsix.TestDogfood03bCanonicalTreeCleanAfterBuild.test_drift_before_clean_after_passes)
+A previously-dirty tree that becomes clean after the build ... ok
+test_matching_status_passes (test_build_dogfood_vsix.TestDogfood03bCanonicalTreeCleanAfterBuild.test_matching_status_passes) ... ok
+test_write_idempotent (test_build_dogfood_vsix.TestDogfood04StageManifestPatched.test_write_idempotent)
+Calling ``write_package_version`` twice with the same target ... ok
+test_write_then_read_round_trips (test_build_dogfood_vsix.TestDogfood04StageManifestPatched.test_write_then_read_round_trips) ... ok
+test_existing_directory_not_a_file_fails_closed (test_build_dogfood_vsix.TestDogfood04bMissingStageManifestFailsClosed.test_existing_directory_not_a_file_fails_closed)
+A directory at the manifest path is not a file. ``is_file()`` ... ok
+test_missing_file_fails_closed (test_build_dogfood_vsix.TestDogfood04bMissingStageManifestFailsClosed.test_missing_file_fails_closed) ... ok
+test_present_file_still_writes (test_build_dogfood_vsix.TestDogfood04bMissingStageManifestFailsClosed.test_present_file_still_writes)
+Sanity: the fail-closed branch doesn't break the happy path. ... ok
+test_matching_version_passes (test_build_dogfood_vsix.TestDogfood05ManifestVerification.test_matching_version_passes) ... ok
+test_mismatched_version_fails_closed (test_build_dogfood_vsix.TestDogfood05ManifestVerification.test_mismatched_version_fails_closed) ... ok
+test_missing_manifest_fails (test_build_dogfood_vsix.TestDogfood05ManifestVerification.test_missing_manifest_fails) ... ok
+test_build_specific_version_is_stamped_before_runtime_compilation (test_build_dogfood_vsix.TestDogfood05bCanonicalBuildCommandCwdTrace.test_build_specific_version_is_stamped_before_runtime_compilation)
+ACT-CLINEMM-DOGFOOD-VERSION-PROVENANCE-CORRECTION01 RED. ... ok
+test_canonical_build_helper_runs_with_correct_cwds (test_build_dogfood_vsix.TestDogfood05bCanonicalBuildCommandCwdTrace.test_canonical_build_helper_runs_with_correct_cwds) ... ok
+test_orchestrator_does_not_re_implement_canonical_build_inline (test_build_dogfood_vsix.TestDogfood05cOrchestratorUsesCanonicalBuildHelper.test_orchestrator_does_not_re_implement_canonical_build_inline)
+Structural sentinel (source-grep): the orchestrator body ... ok
+test_orchestrator_invokes_vscode_prepublish_with_apps_vscode_cwd (test_build_dogfood_vsix.TestDogfood05cOrchestratorUsesCanonicalBuildHelper.test_orchestrator_invokes_vscode_prepublish_with_apps_vscode_cwd) ... ok
+test_missing_extension_js_fails (test_build_dogfood_vsix.TestDogfood06PayloadExtensionJs.test_missing_extension_js_fails) ... ok
+test_present_passes (test_build_dogfood_vsix.TestDogfood06PayloadExtensionJs.test_present_passes) ... ERROR
+test_missing_webview_assets_fails (test_build_dogfood_vsix.TestDogfood07PayloadWebviewAssets.test_missing_webview_assets_fails) ... ok
+test_present_passes (test_build_dogfood_vsix.TestDogfood07PayloadWebviewAssets.test_present_passes) ... ERROR
+test_missing_fails_closed (test_build_dogfood_vsix.TestDogfood08InstallVerification.test_missing_fails_closed) ... ok
+test_partial_prefix_match_does_not_count (test_build_dogfood_vsix.TestDogfood08InstallVerification.test_partial_prefix_match_does_not_count)
+A line that *starts with* the expected string but has ... ok
+test_present_passes (test_build_dogfood_vsix.TestDogfood08InstallVerification.test_present_passes) ... ok
+test_exception_in_build_triggers_cleanup (test_build_dogfood_vsix.TestDogfood09CleanupOnFailure.test_exception_in_build_triggers_cleanup) ... ok
+test_remove_worktree_quietly_is_tolerant_of_already_gone (test_build_dogfood_vsix.TestDogfood09CleanupOnFailure.test_remove_worktree_quietly_is_tolerant_of_already_gone)
+A second cleanup attempt against an already-removed path ... ok
+test_force_overwrites_existing_artifact (test_build_dogfood_vsix.TestDogfood10ExistingArtifactRequiresForce.test_force_overwrites_existing_artifact)
+Sanity-check the inverse: when ``force=True``, the ... ok
+test_refuses_existing_artifact (test_build_dogfood_vsix.TestDogfood10ExistingArtifactRequiresForce.test_refuses_existing_artifact) ... ok
+test_missing_source_js_fails_closed (test_build_dogfood_vsix.TestDogfoodKernel04StageRuntimeAsset.test_missing_source_js_fails_closed) ... ok
+test_missing_source_sha_fails_closed (test_build_dogfood_vsix.TestDogfoodKernel04StageRuntimeAsset.test_missing_source_sha_fails_closed) ... ok
+test_sha_sidecar_mismatch_fails_closed (test_build_dogfood_vsix.TestDogfoodKernel04StageRuntimeAsset.test_sha_sidecar_mismatch_fails_closed)
+If the .sha256 sidecar disagrees with the staged JS ... ok
+test_stages_js_and_sha_and_sha_matches (test_build_dogfood_vsix.TestDogfoodKernel04StageRuntimeAsset.test_stages_js_and_sha_and_sha_matches) ... ERROR
+test_helper_build_failure_aborts_package (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_build_failure_aborts_package)
+End-to-end via the orchestrator: a failing ``build_elm_kernel`` ... ok
+test_helper_build_occurs_before_stage_in_orchestrator (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_build_occurs_before_stage_in_orchestrator)
+Orchestrator ordering invariant: ``build_elm_kernel`` is ... ok
+test_helper_does_not_touch_canonical_repo (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_does_not_touch_canonical_repo)
+Canonical worktree invariant: ``build_elm_kernel`` never ... ERROR
+test_helper_fails_closed_when_build_script_missing (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_fails_closed_when_build_script_missing)
+No tracked ``build-elm.sh`` => ``BuildError`` from the ... ok
+test_helper_invokes_tracked_build_elm_script (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_invokes_tracked_build_elm_script) ... ERROR
+test_helper_propagates_build_failure (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_propagates_build_failure)
+When the runner simulates a non-zero exit (e.g. Elm not on ... ok
+test_build_success_no_artifact_still_fails_closed (test_build_dogfood_vsix.TestDogfoodKernel05bBuildSuccessMissingArtifactFailsClosed.test_build_success_no_artifact_still_fails_closed) ... ERROR
+test_build_success_writes_artifact_staging_passes (test_build_dogfood_vsix.TestDogfoodKernel05bBuildSuccessMissingArtifactFailsClosed.test_build_success_writes_artifact_staging_passes) ... ERROR
+test_tracked_build_elm_script_cd_into_here_before_elm_make (test_build_dogfood_vsix.TestDogfoodKernel05cBuildElmEntersProjectRoot.test_tracked_build_elm_script_cd_into_here_before_elm_make) ... ok
+test_tracked_build_elm_script_emits_sha_only_sidecars (test_build_dogfood_vsix.TestDogfoodKernel05cBuildElmEntersProjectRoot.test_tracked_build_elm_script_emits_sha_only_sidecars)
+CORRECTION05 follow-on: the tracked build-elm.sh must ... ok
+test_tracked_build_elm_script_must_not_relax_cwd_contract (test_build_dogfood_vsix.TestDogfoodKernel05cBuildElmEntersProjectRoot.test_tracked_build_elm_script_must_not_relax_cwd_contract)
+Defensive pin: the script must not silently `cd` to a ... ok
+test_legacy_vendor_path_no_longer_satisfies (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_legacy_vendor_path_no_longer_satisfies)
+ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SHADOW02-CORRECTION03: ... ok
+test_missing_kernel_js_fails (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_missing_kernel_js_fails) ... ok
+test_missing_kernel_sha_fails (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_missing_kernel_sha_fails) ... ok
+test_present_passes (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_present_passes) ... ERROR
+test_task_header_orchestration_kernel_required (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_task_header_orchestration_kernel_required)
+ACT-CLINEMM-ELMIZE-P1-TASK-HEADER-ORCHESTRATION02: ... ERROR
+test_adversarial_installed_manifest_mismatch_fails_closed (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_adversarial_installed_manifest_mismatch_fails_closed) ... ok
+test_adversarial_runtime_manifest_mismatch_fails_closed (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_adversarial_runtime_manifest_mismatch_fails_closed) ... ok
+test_build_provenance_records_source_head_package_and_bundle_identity (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_build_provenance_records_source_head_package_and_bundle_identity) ... ok
+test_build_provenance_records_the_source_qualification (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_build_provenance_records_the_source_qualification)
+ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01. ... ok
+test_orchestrator_preserves_entry_timestamp_until_packaging (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_orchestrator_preserves_entry_timestamp_until_packaging)
+Exercise the actual orchestration/writer, stubbing expensive build stages. ... ok
+test_runtime_version_extractor_ignores_unrelated_earlier_version_property (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_runtime_version_extractor_ignores_unrelated_earlier_version_property) ... ok
+test_vsix_manifest_installed_manifest_and_runtime_versions_match (test_build_dogfood_vsix.TestVersionProvenanceIdentity.test_vsix_manifest_installed_manifest_and_runtime_versions_match) ... ok
+
+======================================================================
+ERROR: test_present_passes (test_build_dogfood_vsix.TestDogfood06PayloadExtensionJs.test_present_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 1593, in test_present_passes
+    verify_vsix_payload(
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2118, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+ERROR: test_present_passes (test_build_dogfood_vsix.TestDogfood07PayloadWebviewAssets.test_present_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 1638, in test_present_passes
+    verify_vsix_payload(
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2118, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+ERROR: test_stages_js_and_sha_and_sha_matches (test_build_dogfood_vsix.TestDogfoodKernel04StageRuntimeAsset.test_stages_js_and_sha_and_sha_matches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 1890, in test_stages_js_and_sha_and_sha_matches
+    returned_sha = stage_elm_kernel_runtime_asset(stage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 1819, in stage_elm_kernel_runtime_asset
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm kernel source missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-kernel-04-3w8vejjh/elm/task-work-ledger/vendor/task-work-ledger.js — did apps/vscode/elm/task-work-ledger/scripts/build-elm.sh run?
+
+======================================================================
+ERROR: test_helper_does_not_touch_canonical_repo (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_does_not_touch_canonical_repo)
+Canonical worktree invariant: ``build_elm_kernel`` never
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 2114, in test_helper_does_not_touch_canonical_repo
+    build_elm_kernel(stage_apps, run_visible=record)
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2707, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-kernel-05-9e96na3i/stage/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_helper_invokes_tracked_build_elm_script (test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_invokes_tracked_build_elm_script)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 2031, in test_helper_invokes_tracked_build_elm_script
+    build_elm_kernel(apps, run_visible=record)
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2707, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-kernel-05-6hzaulwp/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_build_success_no_artifact_still_fails_closed (test_build_dogfood_vsix.TestDogfoodKernel05bBuildSuccessMissingArtifactFailsClosed.test_build_success_no_artifact_still_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 2337, in test_build_success_no_artifact_still_fails_closed
+    build_elm_kernel(apps, run_visible=fake_success)
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2707, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-kernel-05b-6eacgexf/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_build_success_writes_artifact_staging_passes (test_build_dogfood_vsix.TestDogfoodKernel05bBuildSuccessMissingArtifactFailsClosed.test_build_success_writes_artifact_staging_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 2372, in test_build_success_writes_artifact_staging_passes
+    build_elm_kernel(apps, run_visible=fake_build)
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2707, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-kernel-05b-rxhrhn1q/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_present_passes (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_present_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 1705, in test_present_passes
+    verify_vsix_payload(
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2118, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+ERROR: test_task_header_orchestration_kernel_required (test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_task_header_orchestration_kernel_required)
+ACT-CLINEMM-ELMIZE-P1-TASK-HEADER-ORCHESTRATION02:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 1788, in test_task_header_orchestration_kernel_required
+    verify_vsix_payload(
+  File "/private/tmp/ci05b-probe-95428/scripts/build_dogfood_vsix_lib.py", line 2118, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+FAIL: test_neuter_occurs_after_canonical_build_before_vsce (test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_neuter_occurs_after_canonical_build_before_vsce)
+C06-I4: canonical prepublish runs BEFORE vsce package.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ci05b-probe-95428/scripts/tests/test_build_dogfood_vsix.py", line 1486, in test_neuter_occurs_after_canonical_build_before_vsce
+    self.assertIsNotNone(
+AssertionError: unexpectedly None : vsce_package must be invoked by the orchestrator; trace=[(['git', 'worktree', 'add', '--detach', '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-pt65cchp/worktree', 'abcdef1234567890abcdef1234567890abcdef12'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-correction06-orch-gzrig_vh/repo')), (['bun', 'install', '--frozen-lockfile'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-pt65cchp/worktree')), (['bun', 'run', 'build:sdk'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-pt65cchp/worktree')), (['bun', 'run', 'vscode:prepublish'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-pt65cchp/worktree/apps/vscode')), (['BUILD-ELM-KERNEL-INVOKED'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-pt65cchp/worktree/apps/vscode')), (['git', 'worktree', 'remove', '--force', '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-dogfood-pt65cchp/worktree'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-x90rA5/clinemm-correction06-orch-gzrig_vh/repo'))]
+
+----------------------------------------------------------------------
+Ran 75 tests in 2.404s
+
+FAILED (failures=1, errors=9)
+ENTRY_BUILD_DOGFOOD_VSIX_TEST_EXIT=1

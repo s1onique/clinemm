@@ -1,0 +1,12 @@
+WIT=/tmp/ci05b-witness2-1797846000
+1c7e50fa0ca134d65df87fb1d269604996c004d6
+6c74868522552e3ba04aa113165d2c1ae6076ba4
+===== STEP admit: python3 scripts/vsix_artifact.py admit --repo-root . --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 1c7e50fa0ca134d65df87fb1d269604996c004d6 --github-output /tmp/ci05b-witness2-receipts/admit-outputs.txt
+===== STEP install: bun install --frozen-lockfile
+===== STEP buildsdk: bun run build:sdk
+===== STEP prepublish: bash -c cd apps/vscode && CLINE_ENVIRONMENT=production bun run vscode:prepublish
+===== STEP elmkernels: env ELM_DEPENDENCY_CACHE=/tmp/elm-home bash scripts/build_elm_policy_kernels.sh
+===== STEP provenance: python3 scripts/vsix_artifact.py provenance --repo-root . --apps-vscode apps/vscode --source-head 1c7e50fa0ca134d65df87fb1d269604996c004d6 --source-tree 6c74868522552e3ba04aa113165d2c1ae6076ba4 --build-started-at 2026-12-21T09:44:31Z
+===== STEP package: python3 scripts/vsix_artifact.py package --apps-vscode apps/vscode --out /tmp/ci05b-witness2-staging/clinemm-4.1.26-1c7e50fa0-universal.vsix
+===== STEP verify: python3 scripts/vsix_artifact.py verify --repo-root . --apps-vscode apps/vscode --vsix /tmp/ci05b-witness2-staging/clinemm-4.1.26-1c7e50fa0-universal.vsix --staging-dir /tmp/ci05b-witness2-staging --source-head 1c7e50fa0ca134d65df87fb1d269604996c004d6 --source-tree 6c74868522552e3ba04aa113165d2c1ae6076ba4 --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 1c7e50fa0ca134d65df87fb1d269604996c004d6 --workflow-file .github/workflows/ext-vscode-artifact.yml --workflow-name ClineMM — Build VSIX artifact --run-id LOCAL_SOURCE_WITNESS --run-attempt LOCAL_SOURCE_WITNESS --runner-os darwin --runner-arch arm64 --local-witness --github-output /tmp/ci05b-witness2-receipts/verify-outputs.txt
+===== STEP check: python3 /tmp/ci05b-witness2-1797846000/scripts/vsix_artifact.py check --staging-dir /tmp/ci05b-witness2-staging

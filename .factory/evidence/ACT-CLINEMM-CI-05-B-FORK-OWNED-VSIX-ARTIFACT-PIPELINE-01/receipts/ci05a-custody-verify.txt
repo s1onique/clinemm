@@ -1,0 +1,17 @@
+REPORT.md: OK
+w0-workflow-inventory.md: OK
+w1-route-consumer-matrix.md: OK
+w3-commands-and-exits.md: OK
+receipts/route_and_structure_validator.py: OK
+receipts/w0-git-custody.txt: OK
+receipts/w0-remote-authority.txt: OK
+receipts/w1-baseline-runs-sample.tsv: OK
+receipts/w2-dependency-and-interface-graph.txt: OK
+receipts/w3-extension-typecheck-entry.txt: OK
+receipts/w3-extension-typecheck-subject.txt: OK
+receipts/w3-git-diff-check.txt: OK
+receipts/w3-harness-parity-test.txt: OK
+receipts/w3-quality-floor-workflow-test.txt: OK
+receipts/w3-repository-hygiene-cli.txt: OK
+receipts/w3-repository-hygiene-test.txt: OK
+receipts/w3-structural-and-route-validation.txt: OK

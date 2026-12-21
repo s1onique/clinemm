@@ -1,0 +1,2 @@
+60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805  clinemm-4.1.26-1c7e50fa0-universal.vsix
+3f4cef5c60ff3950d75c7e8bd977334da9fd436fc5c6cd3d08749bbdc8abc4e2  clinemm-4.1.26-1c7e50fa0-universal.manifest.json

@@ -1,0 +1,102 @@
+VSIX: clinemm-4.1.26-1c7e50fa0-universal.vsix
+bytes: 50134365
+sha256: 60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805
+members: 425
+zip testzip (None == OK): None
+duplicate names: False
+--- top-level prefix counts
+[Content_Types].xml: 1
+extension.vsixmanifest: 1
+extension/LICENSE.txt: 1
+extension/assets: 10
+extension/baselines: 3
+extension/bin: 6
+extension/build-provenance.json: 1
+extension/dist: 175
+extension/elm: 190
+extension/package.json: 1
+extension/readme.md: 1
+extension/runtime-assets: 13
+extension/skills-lock.json: 1
+extension/walkthrough: 5
+extension/webview-ui: 16
+--- extension.vsixmanifest
+<?xml version="1.0" encoding="utf-8"?>
+	<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+		<Metadata>
+			<Identity Language="en-US" Id="clinemm" Version="4.1.26" Publisher="s1onique" />
+			<DisplayName>ClineMM</DisplayName>
+			<Description xml:space="preserve">ClineMM — a Cline fork for daily local dogfood (MiniMax M3 by default). Autonomous coding agent right in your IDE, capable of creating/editing files, running commands, using the browser, and more with your permission ev
+--- packaged package.json identity (subset)
+{
+  "publisher": "s1onique",
+  "name": "clinemm",
+  "version": "4.1.26",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "main": "./dist/extension.js"
+}
+scripts.vscode:prepublish = true
+--- embedded build-provenance.json
+{
+  "schemaVersion": 1,
+  "sourceHead": "1c7e50fa0ca134d65df87fb1d269604996c004d6",
+  "extensionVersion": "4.1.26",
+  "sourcePackagePath": "apps/vscode/package.json",
+  "sourcePackageSha256": "c9f6b865c9c8cb0dc760f943a7531783248b77a7fc42d0e41303ff03c544b020",
+  "sourcePackageBytes": 29000,
+  "bundledExtensionSha256": "7fc8c46521c469990cd3fce18499974757519eb7f47bb5f2f9d1c89bd8ffd3ac",
+  "sourceQualification": "SOURCE_QUALIFIED",
+  "sourceQualificationGate": "bun run vscode:prepublish",
+  "sourceQualificationChecks": [
+    "generated_source_preparation:bun run sync-parser-helper",
+    "generated_source_preparation:bun run protos",
+    "canonical_lint:bun run lint",
+    "canonical_lint:bun run lint:proto",
+    "host_typescript:bunx tsc --noEmit",
+    "compatibility_typescript:bun run check-types:compat",
+    "webview_typescript:cd webview-ui && bunx tsc --noEmit"
+  ],
+  "sourceTree": "6c74868522552e3ba04aa113165d2c1ae6076ba4",
+  "qualificationScopes": {
+    "VTK_SOURCE_QUALIFICATION": "ABSENT",
+    "VSIX_ARTIFACT_IDENTITY": "BOUND_BY_BUILD_RECEIPT",
+    "LIVE_RUNTIME_QUALIFICATION": "NOT_CLAIMED"
+  },
+  "buildStartedAt": "2026-12-21T09:44:31Z"
+}
+
+--- required member presence
+extension.vsixmanifest PRESENT
+extension/package.json PRESENT
+extension/build-provenance.json PRESENT
+extension/dist/extension.js PRESENT
+extension/webview-ui/build/index.html PRESENT
+extension/assets/icons/icon.png PRESENT
+extension/LICENSE.txt PRESENT
+extension/readme.md PRESENT
+extension/bin/parser-helper/SHA256SUMS.txt PRESENT
+--- runtime-assets members
+extension/runtime-assets/background-notify-authority.js
+extension/runtime-assets/background-notify-authority.js.sha256
+extension/runtime-assets/completion-authority.js
+extension/runtime-assets/completion-authority.js.sha256
+extension/runtime-assets/completion-continuation-control.js
+extension/runtime-assets/completion-continuation-control.js.sha256
+extension/runtime-assets/deferred-completion-barrier.js
+extension/runtime-assets/deferred-completion-barrier.js.sha256
+extension/runtime-assets/task-header-orchestration.js
+extension/runtime-assets/task-header-orchestration.js.sha256
+extension/runtime-assets/task-work-ledger.js
+extension/runtime-assets/task-work-ledger.js.build.json
+extension/runtime-assets/task-work-ledger.js.sha256
+--- elm kernel sha sidecar check (runtime-assets)
+extension/runtime-assets/background-notify-authority.js sha-match
+extension/runtime-assets/completion-authority.js sha-match
+extension/runtime-assets/completion-continuation-control.js sha-match
+extension/runtime-assets/deferred-completion-barrier.js sha-match
+extension/runtime-assets/task-header-orchestration.js sha-match
+extension/runtime-assets/task-work-ledger.js sha-match
+--- forbidden-path scan over all members (reported by verifier: none)
+forbidden hits: []

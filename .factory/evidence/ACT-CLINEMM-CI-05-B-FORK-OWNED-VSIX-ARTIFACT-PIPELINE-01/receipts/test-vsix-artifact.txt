@@ -1,0 +1,34 @@
+$ python3 -m unittest discover -s scripts/tests -p test_vsix_artifact.py -v
+test_admitted_context_passes (test_vsix_artifact.TestAdmission.test_admitted_context_passes) ... ok
+test_dirty_checkout_rejected_at_admission (test_vsix_artifact.TestAdmission.test_dirty_checkout_rejected_at_admission) ... ok
+test_foreign_repository_rejected (test_vsix_artifact.TestAdmission.test_foreign_repository_rejected) ... ok
+test_non_main_ref_rejected (test_vsix_artifact.TestAdmission.test_non_main_ref_rejected) ... ok
+test_non_manual_event_rejected (test_vsix_artifact.TestAdmission.test_non_manual_event_rejected) ... ok
+test_exact_checkout_and_upload_contract (test_vsix_artifact.TestArtifactWorkflowStructure.test_exact_checkout_and_upload_contract) ... ok
+test_manual_only_trigger (test_vsix_artifact.TestArtifactWorkflowStructure.test_manual_only_trigger) ... ok
+test_no_failure_skipping_or_always_upload (test_vsix_artifact.TestArtifactWorkflowStructure.test_no_failure_skipping_or_always_upload) ... ok
+test_no_secrets_and_no_publish_path (test_vsix_artifact.TestArtifactWorkflowStructure.test_no_secrets_and_no_publish_path) ... ok
+test_read_only_permissions (test_vsix_artifact.TestArtifactWorkflowStructure.test_read_only_permissions) ... ok
+test_referenced_helper_exists (test_vsix_artifact.TestArtifactWorkflowStructure.test_referenced_helper_exists) ... ok
+test_altered_bytes_after_verification_rejected (test_vsix_artifact.TestVerifyArtifact.test_altered_bytes_after_verification_rejected) ... ok
+test_corrupt_package_rejected (test_vsix_artifact.TestVerifyArtifact.test_corrupt_package_rejected) ... ok
+test_duplicate_manifest_member_rejected (test_vsix_artifact.TestVerifyArtifact.test_duplicate_manifest_member_rejected) ... /nix/store/rsv5yysx2j4s2yibb26z06nx9fhcb2bc-python3-3.12.14-env/lib/python3.12/zipfile/__init__.py:1625: UserWarning: Duplicate name: 'extension/package.json'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+ok
+test_forbidden_member_rejected (test_vsix_artifact.TestVerifyArtifact.test_forbidden_member_rejected) ... ok
+test_mismatched_bundle_digest_rejected (test_vsix_artifact.TestVerifyArtifact.test_mismatched_bundle_digest_rejected) ... ok
+test_mismatched_source_sha_build_identity_rejected (test_vsix_artifact.TestVerifyArtifact.test_mismatched_source_sha_build_identity_rejected) ... ok
+test_missing_package_rejected (test_vsix_artifact.TestVerifyArtifact.test_missing_package_rejected) ... ok
+test_missing_required_payload_rejected (test_vsix_artifact.TestVerifyArtifact.test_missing_required_payload_rejected) ... ok
+test_positive_emits_manifest_and_checksum (test_vsix_artifact.TestVerifyArtifact.test_positive_emits_manifest_and_checksum) ... ok
+test_preexisting_output_refused_by_package (test_vsix_artifact.TestVerifyArtifact.test_preexisting_output_refused_by_package) ... ok
+test_stale_staging_directory_rejected (test_vsix_artifact.TestVerifyArtifact.test_stale_staging_directory_rejected) ... ok
+test_tampered_manifest_digest_rejected (test_vsix_artifact.TestVerifyArtifact.test_tampered_manifest_digest_rejected) ... ok
+test_wrong_fork_identity_rejected (test_vsix_artifact.TestVerifyArtifact.test_wrong_fork_identity_rejected) ... ok
+test_wrong_packaged_manifest_identity_rejected (test_vsix_artifact.TestVerifyArtifact.test_wrong_packaged_manifest_identity_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 3.923s
+
+OK
+VSIX_ARTIFACT_TEST_EXIT=0

@@ -1,0 +1,12 @@
+$ python3 --version
+Python 3.12.14
+$ bun --version
+1.4.2
+$ node --version
+v22.22.3
+$ command -v actionlint
+NOT_AVAILABLE
+$ command -v yamllint
+NOT_AVAILABLE
+$ python3 -c import yaml
+6.0.3

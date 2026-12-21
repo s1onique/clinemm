@@ -1,0 +1,23 @@
+# N10d selected-SHA mismatch control on a CLEAN checkout at amended SUBJECT_HEAD
+$ cd /tmp/ci05b-ctrl-1797846000   # clean detached worktree at 1c7e50fa0...
+$ git rev-parse HEAD
+1c7e50fa0ca134d65df87fb1d269604996c004d6
+$ python3 scripts/vsix_artifact.py admit --repo-root . --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 0000000000000000000000000000000000000000
+ERROR: HALT_ADMIT_SELECTED_SHA: checkout HEAD 1c7e50fa0ca134d65df87fb1d269604996c004d6 != declared SHA 0000000000000000000000000000000000000000.
+exit=2
+
+# Positive control on the same clean checkout (admit passes and emits outputs)
+$ python3 scripts/vsix_artifact.py admit --repo-root . --event-name workflow_dispatch --repository s1onique/clinemm --ref refs/heads/main --declared-sha 1c7e50fa0ca134d65df87fb1d269604996c004d6
+{
+  "event": "workflow_dispatch",
+  "extensionId": "s1onique.clinemm",
+  "name": "clinemm",
+  "publisher": "s1onique",
+  "ref": "refs/heads/main",
+  "repository": "s1onique/clinemm",
+  "shortSha": "1c7e50fa0",
+  "sourceHead": "1c7e50fa0ca134d65df87fb1d269604996c004d6",
+  "sourceTree": "6c74868522552e3ba04aa113165d2c1ae6076ba4",
+  "version": "4.1.26"
+}
+exit=0

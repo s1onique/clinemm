@@ -1,0 +1,37 @@
++ /private/tmp/ci05b-witness2-1797846000/apps/vscode/node_modules/.bin/vsce package --no-dependencies --allow-package-secrets sendgrid --out /private/tmp/ci05b-witness2-staging/clinemm-4.1.26-1c7e50fa0-universal.vsix
+(node:40897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Executing prepublish script 'npm run vscode:prepublish'...
+
+> clinemm@4.1.26 vscode:prepublish
+> true
+
+[43m[30m WARNING [39m[49m This extension consists of [1m425[22m files, out of which [1m152[22m are JavaScript files. For performance reasons, you should bundle your extension: [4mhttps://aka.ms/vscode-bundle-extension[24m. You should also exclude unnecessary files by adding them to your .vscodeignore: [4mhttps://aka.ms/vscode-vscodeignore[24m.
+
+[104m[30m INFO [39m[49m [1m[34mFiles included in the VSIX:[39m[22m
+[1m[34m[39m[22m[1mclinemm-4.1.26-1c7e50fa0-universal.vsix[22m
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ [1mextension/[22m
+   ├─ LICENSE.txt [90m[11.08 KB][39m
+   ├─ build-provenance.json [90m[1.13 KB][39m
+   ├─ package.json [90m[31.26 KB][39m
+   ├─ readme.md 
+   ├─ skills-lock.json [90m[0.24 KB][39m
+   ├─ [1massets/[22m [32m(10 files)[39m [90m[10.1 KB][39m
+   ├─ [1mbaselines/[22m [32m(3 files)[39m [90m[1.72 KB][39m
+   ├─ [1mbin/[22m [32m(6 files)[39m [90m[12.34 MB][39m
+   ├─ [1mdist/[22m [32m(175 files)[39m [33m[49.88 MB][39m
+   ├─ [1melm/[22m [32m(190 files)[39m [33m[120.13 MB][39m
+   ├─ [1mruntime-assets/[22m [32m(13 files)[39m [90m[653.29 KB][39m
+   ├─ [1mwalkthrough/[22m [32m(5 files)[39m [90m[2.59 KB][39m
+   └─ [1mwebview-ui/[22m [32m(16 files)[39m [90m[9.88 MB][39m
+
+=> Run [1mvsce ls --tree[22m to see all included files.
+
+[42m[30m DONE [39m[49m Packaged: /private/tmp/ci05b-witness2-staging/clinemm-4.1.26-1c7e50fa0-universal.vsix [1m(425 files, 47.81 MB)[22m
+{
+  "bytes": 50134365,
+  "output": "/private/tmp/ci05b-witness2-staging/clinemm-4.1.26-1c7e50fa0-universal.vsix",
+  "previousPrepublishValue": "bun run package"
+}

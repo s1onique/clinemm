@@ -1,0 +1,132 @@
+{
+  "schema": "clinemm.vsix-artifact-manifest",
+  "schemaVersion": 1,
+  "repository": "s1onique/clinemm",
+  "source": {
+    "head": "1c7e50fa0ca134d65df87fb1d269604996c004d6",
+    "tree": "6c74868522552e3ba04aa113165d2c1ae6076ba4"
+  },
+  "declaredSource": {
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/main",
+    "sha": "1c7e50fa0ca134d65df87fb1d269604996c004d6",
+    "repository": "s1onique/clinemm"
+  },
+  "workflow": {
+    "file": ".github/workflows/ext-vscode-artifact.yml",
+    "name": "ClineMM \u2014 Build VSIX artifact",
+    "runId": "LOCAL_SOURCE_WITNESS",
+    "runAttempt": "LOCAL_SOURCE_WITNESS",
+    "context": "LOCAL_SOURCE_WITNESS"
+  },
+  "extension": {
+    "publisher": "s1onique",
+    "name": "clinemm",
+    "extensionId": "s1onique.clinemm",
+    "version": "4.1.26",
+    "engines": {
+      "vscode": "^1.101.0"
+    },
+    "main": "./dist/extension.js"
+  },
+  "target": "universal",
+  "buildProfile": "production",
+  "runner": {
+    "os": "darwin",
+    "arch": "arm64"
+  },
+  "buildTimestampUtc": {
+    "startedAt": "2026-12-21T09:44:31Z",
+    "verifiedAt": "2026-12-21T09:49:05Z"
+  },
+  "toolchain": {
+    "bun": "1.4.2",
+    "node": "v22.22.3",
+    "python": "3.12.14",
+    "vsce": "3.9.2",
+    "vsceBinaryPresent": true
+  },
+  "lockfile": {
+    "path": "bun.lock",
+    "bytes": 1025255,
+    "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+  },
+  "sourceManifest": {
+    "path": "apps/vscode/package.json",
+    "bytes": 29000,
+    "sha256": "c9f6b865c9c8cb0dc760f943a7531783248b77a7fc42d0e41303ff03c544b020"
+  },
+  "artifact": {
+    "filename": "clinemm-4.1.26-1c7e50fa0-universal.vsix",
+    "byteSize": 50134365,
+    "sha256": "60c87e21244ff65ec6aaf502351ea147333242373010f631d5d7a2981a9ad805",
+    "members": 425,
+    "uncompressedBytes": 202296923
+  },
+  "embeddedBuildIdentity": {
+    "member": "extension/build-provenance.json",
+    "sourceHead": "1c7e50fa0ca134d65df87fb1d269604996c004d6",
+    "sourceTree": "6c74868522552e3ba04aa113165d2c1ae6076ba4",
+    "extensionVersion": "4.1.26",
+    "bundledExtensionSha256": "7fc8c46521c469990cd3fce18499974757519eb7f47bb5f2f9d1c89bd8ffd3ac",
+    "buildStartedAt": "2026-12-21T09:44:31Z",
+    "sourceQualification": "SOURCE_QUALIFIED",
+    "qualificationScopes": {
+      "VTK_SOURCE_QUALIFICATION": "ABSENT",
+      "VSIX_ARTIFACT_IDENTITY": "BOUND_BY_BUILD_RECEIPT",
+      "LIVE_RUNTIME_QUALIFICATION": "NOT_CLAIMED"
+    }
+  },
+  "packagedManifestRelation": {
+    "stageMutation": {
+      "script": "vscode:prepublish",
+      "sourceValue": "bun run package",
+      "packagedValue": "true"
+    },
+    "note": "Packaged package.json equals the source manifest except the stage-only neutralization of the vscode:prepublish hook (incumbent disable_vscode_prepublish_hook); the canonical source-delivery gate already ran exactly once on this tree."
+  },
+  "payload": {
+    "requiredMembers": [
+      "extension.vsixmanifest",
+      "extension/package.json",
+      "extension/build-provenance.json",
+      "extension/dist/extension.js",
+      "extension/webview-ui/build/index.html",
+      "extension/assets/icons/icon.png",
+      "extension/LICENSE.txt",
+      "extension/readme.md",
+      "extension/bin/parser-helper/SHA256SUMS.txt"
+    ],
+    "webviewAssets": 9,
+    "parserHelperPlatforms": [
+      "darwin-amd64/cline-parser-helper",
+      "darwin-arm64/cline-parser-helper",
+      "linux-amd64/cline-parser-helper",
+      "linux-arm64/cline-parser-helper",
+      "win32-x64/cline-parser-helper.exe"
+    ]
+  },
+  "qualificationScope": {
+    "class": "MANUAL_ARTIFACT_NOT_RELEASE_QUALIFIED",
+    "executed": [
+      "admit:workflow_dispatch/repository/ref/clean-checkout",
+      "bun install --frozen-lockfile",
+      "bun run build:sdk",
+      "apps/vscode: bun run vscode:prepublish (canonical source-delivery gate)",
+      "bundled better-sqlite3 native binary presence",
+      "vsce package --no-dependencies (lockfile-pinned vsce)",
+      "verify: archive integrity, fork identity, payload, embedded build identity, checksum"
+    ],
+    "notExecuted": [
+      "ext-vscode-test.yml reusable qualification suite (unit/extension-host/coverage)",
+      "E2E workflows (ext-vscode-e2e / composer flows)",
+      "Elm kernel build and VTK formal qualification (requires nix toolchain)",
+      "bun run ci:check-all",
+      "coverage/qlty publishing",
+      "hosted GitHub Actions run, artifact upload and download",
+      "VSIX installation and live runtime launch"
+    ],
+    "hostedWitness": "NOT_EXECUTED",
+    "determinism": "NO_BYTE_DETERMINISM_CLAIM"
+  }
+}
