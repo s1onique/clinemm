@@ -1,0 +1,14 @@
+{
+  "actId": "ACT-CLINEMM-TDP-04-C1-PROFILER-QUALIFICATION-SOUNDNESS-AND-FORMAL-CORRESPONDENCE-01",
+  "entryHead": "2886db12d791d170b4f928286825a38a4d114de3",
+  "entryTree": "3fa25a317c933f0cc7e54d885a503120c25c27ab",
+  "subjectCommit": "c1ffaa8f57c3fc31a9dc7a746c07ed20ef3229a4",
+  "subjectTree": "a82948ba92b410a7c05d7825a8070392c9daac65",
+  "files": [
+    {"path": "apps/vscode/src/sdk/tdp04/core.ts", "blob": "2cabe8f1e05bbcaedb9efaac0e4e2d0526bfaf38", "sha256": "3fda7e85379570390c22e9f3eb3d9f67d05bbf2ccff9361e4d202193524446ec"},
+    {"path": "apps/vscode/src/sdk/tdp04/profile.ts", "blob": "6ad71023d1a60023fb21e613cdd1daea02d56edf", "sha256": "870e4dbe05db6d8bc1e907e68700f21ced0e5ab54e0ca076412174d3089315a3"},
+    {"path": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts", "blob": "286b304ef0598491fea60510509b6ffc5272b3ee", "sha256": "830458e8bf677beddebe516e95f27564724f45b68749f59531158cd1f2ed0b60"},
+    {"path": "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts", "blob": "ca7bfb61ca7a66650e9904f3ab421158d1bdb87e", "sha256": "9da17296b2c61a83306954d3261075e6b165470ba2bedd09b1ccb8c79d30896c"},
+    {"path": "tools/formal-verification/verification/tdp04.decomposition-profiler.dfy", "blob": "b8d52ebbe655077f95cf78d73459816525bbc2ad", "sha256": "a8ce2fd2190354416f91ccb3a0d8ad730944b9df69c3251a5c5d38fa1a3dbce2"}
+  ]
+}

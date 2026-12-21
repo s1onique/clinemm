@@ -1,0 +1,19 @@
+(node:96878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/tdp04.decomposition-profiler.test.ts (54 tests) 29ms
+stderr | src/sdk/__tests__/tdp04.real-capture.test.ts > Q01 — real capture -> inventory -> ZIP -> profiler > profiles a real current-v4 ZIP and agrees with the raw member bytes and independent facts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp04.real-capture.test.ts (1 test) 99ms
+
+ Test Files  2 passed (2)
+      Tests  55 passed (55)
+   Start at  13:23:06
+   Duration  4.14s (transform 4.64s, setup 6.02s, import 1.01s, tests 128ms, environment 0ms)
+

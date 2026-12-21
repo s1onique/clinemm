@@ -1,0 +1,7 @@
+dafny --version:
+4.11.0
+---
+command: dafny verify tools/formal-verification/verification/tdp04.decomposition-profiler.dfy
+
+Dafny program verifier finished with 38 verified, 0 errors
+VERIFY_EXIT=0

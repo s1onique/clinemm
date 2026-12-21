@@ -1,0 +1,95 @@
+{
+  "R01": {
+    "observed_exactHistory": true,
+    "expected_green": false,
+    "snapshot": {
+      "revision": 5,
+      "origin": "live",
+      "startRevision": 1,
+      "endRevision": 5,
+      "observationEpoch": "evo-epoch-1"
+    },
+    "reasons": []
+  },
+  "R02": {
+    "observed_exactHistory": true,
+    "expected_green": false,
+    "counts": {
+      "deliveries": 1,
+      "duplicates": 0,
+      "conflicts": 0,
+      "uniqueEvents": 1,
+      "uniqueCommits": 1,
+      "commitsWithoutIdentity": 0,
+      "retained": 1,
+      "emittedEvents": 1,
+      "omittedForExport": 1,
+      "evicted": 1
+    },
+    "reasons": [
+      "timeline_export_truncated",
+      "timeline_ring_evicted"
+    ]
+  },
+  "R03": {
+    "observed_sameCutJuxtaposition": true,
+    "observed_exactHistory": true,
+    "expected_green": "sameCutJuxtaposition=false; explicit scope reason"
+  },
+  "R04": {
+    "observed_comparable": true,
+    "observed_subtotal": {
+      "kind": "known_subtotal",
+      "value": 10,
+      "basis": "attempt_metric_known_subtotal",
+      "population": "certified_attempts",
+      "unit": "tokens",
+      "reasons": []
+    },
+    "expected_green": "comparable=false; no certified subtotal"
+  },
+  "R05": {
+    "observed_class": "v2",
+    "observed_comparable": true,
+    "observed_schemaVersion": 2,
+    "expected_green": "unsupported/unreadable, not v2"
+  },
+  "R06": {
+    "observed_conserved": false,
+    "observed_comparable": true,
+    "observed_subtotal": {
+      "kind": "known_subtotal",
+      "value": 10,
+      "basis": "attempt_metric_known_subtotal",
+      "population": "certified_attempts",
+      "unit": "tokens",
+      "reasons": []
+    },
+    "expected_green": "affected metric invalid, not certified"
+  },
+  "R07": {
+    "observed_rootCharge": {
+      "kind": "exact",
+      "value": 0,
+      "basis": "graph_root_charged_rounds",
+      "population": "emitted_graph",
+      "unit": "charged_rounds",
+      "reasons": []
+    },
+    "expected_green": "typed unavailable/invalid, never zero"
+  },
+  "R08": {
+    "observed_maxDepth": {
+      "kind": "exact",
+      "value": 1,
+      "basis": "graph_root_reachable_parent_child_depth",
+      "population": "whole_emitted_graph",
+      "unit": "depth",
+      "reasons": [
+        "path_witness"
+      ]
+    },
+    "observed_coverageComplete": true,
+    "expected_green": "no exact whole depth; lower bound only"
+  }
+}
