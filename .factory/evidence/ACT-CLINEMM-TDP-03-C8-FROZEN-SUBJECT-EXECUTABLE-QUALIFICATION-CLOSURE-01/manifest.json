@@ -1,0 +1,72 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C8-FROZEN-SUBJECT-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "parent": "ACT-CLINEMM-TDP-03-C7-VERSIONED-ECONOMICS-AND-COMPOSED-CAPTURE-CLOSURE-01",
+  "terminalDisposition": "D2 TDP03_C8_EXECUTABLE_QUALIFICATION_PARTIAL",
+  "entryHead": "7b5cb9c1755744c62129196844ab457d3957e0d0",
+  "entryTree": "3eed63698e4c2d15fa060dec6b81852920584b4d",
+  "subjectHead": "7b5cb9c1755744c62129196844ab457d3957e0d0",
+  "subjectTree": "3eed63698e4c2d15fa060dec6b81852920584b4d",
+  "frozenProductionProofInventory": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "d619eb2242442442c41c8f9fcaa5ee37c739669b (UNCHANGED)",
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "327f89dd830b9cca074f2f54855118e8523ba5ef (UNCHANGED)",
+    "apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts": "f86fde9e73f2aa66ded6aae0f907672990f02077 (UNCHANGED)",
+    "apps/vscode/src/sdk/task-work-ledger/session-host.ts": "d26755f45564c09d411647b7b083025b42465134 -> c19a816f7a9d7df82f63fe443f72aaabbc2fed90 (FROZEN EXCEPTION: RED/GREEN mutation-isolation repair)",
+    "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "556a4095ce7058322faec18420897e003fa0b39f (UNCHANGED)"
+  },
+  "frozenException": {
+    "seam": "apps/vscode/src/sdk/task-work-ledger/session-host.ts",
+    "red": "W2 mutation isolation: a test-local consumer mutated a captured nested retained attemptEconomics value (knownSubtotal 10 -> 999); a subsequent recapture returned 999 (corrupted retained cache).",
+    "repair": "deepFreezeRetainedRecord() deep-freezes the retained pair's record at retention (retainLastAttemptEconomics); mutation is refused and the retained pair/recapture/ZIP remain unchanged.",
+    "green": "tdp03c8 W2 mutation isolation witness passes; 13-file TDP-03 run 103/103 green."
+  },
+  "sdkArtifactIdentity": {
+    "package": "@cline/agents",
+    "resolvedPath": "apps/vscode/node_modules/@cline/agents -> sdk/packages/agents",
+    "entry": "dist/index.js",
+    "sha256": "61f400a6ff1440cbf85287c3b00e7c37d670175becb8603adf49ed1cb87d3b56",
+    "bytes": 301360,
+    "buildCommand": "cd sdk/packages/agents && bun run build",
+    "buildExit": 0,
+    "note": "dist gitignored; deterministic (identical before/after rebuild from committed source)"
+  },
+  "witnesses": {
+    "W1_baseline_v2": "GREEN — real ZIP v2 numeric 10 vs 100 (diff 90), output 5, cacheRead 2, cacheWrite 1, normalization complete_prompt_tokens_including_cache_read_subset, original owner basis",
+    "W1_mixed_retry": "GREEN — real SDK provider retry: eligible 2 / known 1 / unknown 1 / subtotal 10 / partial; unknownReasons.attempt_usage_absent=1; provider_reported semantics",
+    "W1_mixed_cert": "GREEN — one logical prep, two certified submissions: eligible 2 / known 1 / unknown 1 / subtotal 10",
+    "W1_adapter_loss": "GREEN — 35 submissions to one logical dispatch disclose attemptObservationDrops 3 and non-complete coverage",
+    "W1_unknown_conservation": "GREEN — usage-less submitted attempt is UNKNOWN (knownCount 0, unknownCount 1, partial), never a fabricated zero",
+    "W2_mutation_isolation": "GREEN (after frozen-exception repair) — captured nested value mutation does not change recapture or ZIP",
+    "W2_timing": "GREEN — controlled monotonic first-accepted interval (100->140, delta 40), replay stable (not 900), 2-attempt has no logical terminal, missing endpoint explicit unknown",
+    "W2_noninterference": "GREEN — normal/absent/throwing modes: provider cardinality 1, identical committed revision, activeItemId, chargedRounds",
+    "Q06_utf8_budget": "GREEN — emitted attemptEconomics subrecord within 8192 exact UTF-8 bytes, ASCII-only, no multibyte canary, tight budget omits metrics (700), below-minimum typed absence (10)"
+  },
+  "qMatrix": {
+    "Q01": "PARTIAL",
+    "Q02": "PARTIAL",
+    "Q03": "PARTIAL",
+    "Q04": "PARTIAL",
+    "Q05": "PARTIAL",
+    "Q06": "PARTIAL",
+    "Q07": "PARTIAL",
+    "Q08": "PARTIAL",
+    "Q09": "PARTIAL"
+  },
+  "sourceGates": {
+    "extension-typecheck": { "command": "cd apps/vscode && bun run check-types", "exit": 0 },
+    "repository-hygiene": { "command": "bun factory/scripts/check-repository-hygiene.ts", "exit": 0 },
+    "scoped-lint": { "command": "biome lint (tdp03c8 + session-host.ts)", "exit": 0 },
+    "git-diff-check": { "exit": 0 },
+    "tdp03-c1-c8": { "files": 13, "testsPassed": 103, "exit": 0 },
+    "canonical-regressions": { "files": 9, "testsPassed": 48, "exit": 0 },
+    "dafny": { "version": "4.11.0", "verified": 106, "errors": 0, "exit": 0, "label": "PROVED_ABSTRACT_CONTRACT" }
+  },
+  "evidenceClasses": "SYNTHETIC_REAL (real runtime+sink+host+capture+export+ZIP with deterministic offline provider / controlled synthetic observations); REAL_PRODUCTION_SEAM; REAL SDK provider retry; PROVED_ABSTRACT_CONTRACT (Dafny, model unchanged)",
+  "limitations": [
+    "Q09 explicit TS<->Dafny correspondence mapping document NOT authored in this cycle (Dafny abstract contract re-verified unchanged at 106/0).",
+    "Q07 legacy v1 / ambiguous C6 unversioned archive reader not newly re-executed through the real ZIP in this cycle (C5/C7 predecessor v1 readability remains green in the 13-file run).",
+    "Per-owner bucket subtotal asserted; full member-level SHA-256 artifact hashes not captured into a machine manifest."
+  ],
+  "exactReopenCondition": "Complete Q09 TS<->Dafny + real captured/exported correspondence mapping, re-execute Q07 legacy v1 real-ZIP reader, then re-run the frozen-subject Q01-Q09 matrix on committed SUBJECT_HEAD.",
+  "liveQualification": "PENDING_OPERATOR",
+  "pushReleaseVsixGuiLiveExecution": "NOT_PERFORMED"
+}

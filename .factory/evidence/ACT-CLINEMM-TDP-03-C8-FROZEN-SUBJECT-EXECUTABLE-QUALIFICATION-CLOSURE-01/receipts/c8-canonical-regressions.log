@@ -1,0 +1,120 @@
+(node:22039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories > Q01/Q02: a genuine breakdown is recorded as committed events with real operation families and revisions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories > R09/Q01: two histories reach an equivalent terminal structural graph while the timeline sequence differs
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories > R09/Q01: two histories reach an equivalent terminal structural graph while the timeline sequence differs
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q03: refusal/unresolved never count as committed > Q03: an acknowledgement mismatch is recorded unresolved (commit_unresolved), NOT a committed transition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q04: recovery adoption is ONE reconciled commit > Q04: a lost acknowledgement followed by exact adoption yields exactly one reconciled commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q05/Q06: identity uniqueness and cut validation > Q05: distinct commits get distinct proven identities; uniqueCommits is exact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q05/Q06: identity uniqueness and cut validation > Q06: a future/mismatched snapshot cut is rejected as typed unavailable (R02)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts (6 tests) 98ms
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts > ACT-CLINEMM-TDP-02-C3 — Q02 timeline-observation noninterference > Q02: normal, unavailable and failing diagnostics leave the real authority outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts > ACT-CLINEMM-TDP-02-C3 — Q02 timeline-observation noninterference > Q02: normal, unavailable and failing diagnostics leave the real authority outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts > ACT-CLINEMM-TDP-02-C3 — Q02 timeline-observation noninterference > Q02: normal, unavailable and failing diagnostics leave the real authority outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts > ACT-CLINEMM-TDP-02-C3 — Q02 timeline-observation noninterference > Q02: normal, unavailable and failing diagnostics leave the real authority outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts > ACT-CLINEMM-TDP-02-C3 — Q02 timeline-observation noninterference > Q02: a retained-capture diagnostic failure cannot alter authority or emit a diagnostic union as timeline
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts > ACT-CLINEMM-TDP-02-C3 — Q02 timeline-observation noninterference > Q02: a retained-capture diagnostic failure cannot alter authority or emit a diagnostic union as timeline
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3-noninterference.test.ts (2 tests) 127ms
+ ✓ src/sdk/__tests__/cache-economics-export01.ceex01.test.ts (7 tests) 10ms
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts > TEL-03 W1 — the TWL allocation telemetry is in the consolidated export pack > captures the committed expiry and the subsequent renewal into the exported pack
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S1 — an active TWL task with tracked allocation history > carries the tracked committed history into the pack
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-f2-automatic-incident-witness.test.ts > TEL-03 F2 — the automatic incident carries the allocation accounting of its capture boundary > exports the ORIGINAL incident's accounting after the ledger has advanced
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c2.test.ts > ACT-CLINEMM-TDP-02-C2 — real manual+automatic export bundle (Q03/Q04) > Q04: the real export bundle carries a bounded C1/C2 timeline conserving graph and TEL-03 totals
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-f1-availability-integrity.test.ts > TEL-03 F1 — an evicted ledger is not published as DISABLED > publishes an explicit unavailability once the retained snapshot is gone
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S2 — a committed expiry and a subsequent renewal > carries both boundaries in their own namespaces
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-f2-automatic-incident-witness.test.ts (1 test) 172ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts (1 test) 173ms
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c2.test.ts > ACT-CLINEMM-TDP-02-C2 — real manual+automatic export bundle (Q03/Q04) > Q04: a disposed binding exports the retained timeline paired to the retained snapshot cut
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c2.test.ts (7 tests) 260ms
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S3 — a duplicate runtime observation is one round, two deliveries > reports the observations and the rounds in their own namespaces
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S4 — a legacy ledger with unavailable or partial coverage > reports a RESTORED legacy ledger as PARTIAL: the earlier history is unknown, not resurrected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S4 — a legacy ledger with unavailable or partial coverage > reports a RESTORED legacy ledger as PARTIAL: the earlier history is unknown, not resurrected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-f1-availability-integrity.test.ts (4 tests) 350ms
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S6 — a disposed runtime binding > retains the committed accounting and the observed window across the disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S7 — a task switch between capture and export > exports the CAPTURED subject's evidence, never the current task's
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S7 — a task switch between capture and export > exports the CAPTURED subject's evidence, never the current task's
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S8 — a persisted incident exported after a host restart > carries the captured allocation evidence out of the durable store
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S9 — a contradictory task/session identity > never presents a foreign ledger's evidence as this subject's evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S9 — a contradictory task/session identity > never presents a foreign ledger's evidence as this subject's evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S10 — the archive retention and size limits > keeps the fixed member set and the bounded archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 — the export never reacquires the current telemetry > exports the CAPTURED accounting, not the ledger's later state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts (12 tests) 804ms
+ ✓ src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts (8 tests) 1177ms
+     ✓ G5/G6 — the REAL manager's registration, attempts and exhaustion are recoverable  313ms
+     ✓ G5 — a resolved reconciliation records the fresh `gone` and the restored terminal class  309ms
+     ✓ G18 — the diagnostic being OFF produces ZERO state-semantic delta  543ms
+
+ Test Files  9 passed (9)
+      Tests  48 passed (48)
+   Start at  11:43:00
+   Duration  7.67s (transform 30.19s, setup 49.00s, import 8.48s, tests 3.17s, environment 2ms)
+
+REGRESSION_EXIT=0

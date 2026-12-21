@@ -1163,11 +1163,26 @@ const lastAttemptEconomics = new Map<string, RetainedAttemptEconomics>()
 /** Hard bound on retained frozen attempt-economics subrecords. */
 export const TWL_LAST_ATTEMPT_ECONOMICS_LIMIT = 64
 
+function deepFreezeRetainedRecord<T>(value: T): T {
+	if (value !== null && typeof value === "object") {
+		for (const nested of Object.values(value as Record<string, unknown>)) {
+			deepFreezeRetainedRecord(nested)
+		}
+		Object.freeze(value)
+	}
+	return value
+}
+
 function retainLastAttemptEconomics(sessionId: string, retained: RetainedAttemptEconomics | undefined): void {
 	if (retained === undefined) {
 		lastAttemptEconomics.delete(sessionId)
 		return
 	}
+	// ACT-CLINEMM-TDP-03-C8 (mutation isolation) — a post-disposal capture serves
+	// the retained pair by reference. Deep-freeze the record at retention so a
+	// consumer can never mutate the cached economics: a mutation attempt is
+	// REFUSED rather than corrupting the retained pair or a later export.
+	deepFreezeRetainedRecord(retained.record)
 	lastAttemptEconomics.delete(sessionId)
 	lastAttemptEconomics.set(sessionId, retained)
 	while (lastAttemptEconomics.size > TWL_LAST_ATTEMPT_ECONOMICS_LIMIT) {
