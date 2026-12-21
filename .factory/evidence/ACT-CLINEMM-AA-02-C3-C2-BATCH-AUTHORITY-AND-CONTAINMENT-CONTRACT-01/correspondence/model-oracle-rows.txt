@@ -1,0 +1,9 @@
+AA02C3C2_ROW|SAFE2|kind=allow|source=host_mode_all_seatbelt_required|obligationCount=2
+AA02C3C2_ROW|SAFE3|kind=allow|source=host_mode_all_seatbelt_required|obligationCount=2
+AA02C3C2_ROW|SAFE_OPAQUE|kind=ask|source=host_mode_all_opaque_authority_indeterminate|obligationCount=2
+AA02C3C2_ROW|OPAQUE_ONLY|kind=ask|source=host_mode_all_opaque_authority_indeterminate|obligationCount=1
+AA02C3C2_ROW|SAFE_DENY|kind=deny|source=host_hard_deny|obligationCount=2
+AA02C3C2_ROW|SAFE_ALL|kind=allow|source=host_mode_all_seatbelt_required|obligationCount=2
+AA02C3C2_LIFE|BATCH_AUTO_PATH|decision=allow|manualPublished=0|approvalWaitCommitted=0|admitted=1|terminal=1|admittedConstraintCount=2|terminalConstraintCount=2
+AA02C3C2_LIFE|BATCH_OPAQUE_ASK|decision=ask|manualPublished=0|approvalWaitCommitted=0|admitted=0|terminal=0|admittedConstraintCount=0|terminalConstraintCount=0
+AA02C3C2_LIFE|BATCH_REVOKED|decision=allow|manualPublished=0|approvalWaitCommitted=0|admitted=0|terminal=0|admittedConstraintCount=0|terminalConstraintCount=0

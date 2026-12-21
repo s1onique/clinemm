@@ -1,0 +1,16 @@
+(node:15006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+UNSAFE_LEAF kind=ask source=risk_hard_floor
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c2.batch-authority-and-containment.test.ts (7 tests) 19ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  21:03:03
+   Duration  1.84s (transform 1.23s, setup 1.74s, import 25ms, tests 19ms, environment 0ms)
+

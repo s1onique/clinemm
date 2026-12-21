@@ -1,0 +1,144 @@
+(node:35495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/command-policy/command-safe-rules.test.ts (278 tests) 15ms
+ ✓ src/runtime/command-policy/command-safe-rules.hostile-filename.test.ts (3 tests) 79ms
+stderr | src/runtime/command-policy/structured-command-risk.phase2-provenance.test.ts
+[phase2-provenance] supported platform darwin-arm64 but v3 host-built helper is missing at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/parser-helper-src/dist/parser-helper/darwin-arm64/. Failing the suite -- run `bash parser-helper-src/cross-compile.sh` to build it.
+
+ ✓ src/runtime/command-policy/parser-helper/runtime.structural.test.ts (8 tests) 758ms
+     ✓ rejects a top-level object that is not valid JSON  756ms
+ ✓ src/runtime/command-policy/structured-command-risk-attack.test.ts (9 tests) 8ms
+ ✓ src/runtime/command-policy/command-execution-plan.test.ts (24 tests) 10ms
+ ✓ src/runtime/command-policy/structured-command-risk.test.ts (45 tests) 12ms
+ ❯ src/runtime/command-policy/path-authority.temporary-external.test.ts (15 tests | 15 skipped) 4ms
+     ↓ RED→GREEN: temp root active covers the operand → contained: true
+     ↓ R2: no exception set → operands outside workspace are NOT contained
+     ↓ R3: exception removed at the host boundary → operand NOT contained
+     ↓ R4: realpath collapses dot-segments; containment still holds
+     ↓ R5: symlink at temp root → secret file is REJECTED (canonical escape)
+     ↓ R6: path outside workspace + temp roots → NOT contained
+     ↓ R7: workspace path is unaffected by temporary roots
+     ↓ R8: hard-DENY command inside temp root → not ALLOW (safe-rule gate)
+     ↓ R9: empty temporary roots list is structurally the pre-ACT behavior
+     ↓ R10: missing field (undefined) is structurally the pre-ACT behavior
+     ↓ R11: authority-context binding (CORRECTION04) is preserved
+     ↓ R12: full pipeline — temp root active → ALLOW
+     ↓ R13: full pipeline — same command WITHOUT temp root stays ASK
+     ↓ R14: policy re-test — contained: true operand passes via the union
+     ↓ R15: policy re-test — operand outside UNION still ASK (tamper-resistant)
+ ✓ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts (8 tests) 54ms
+ ✓ src/runtime/command-policy/structured-command-risk.redirect-stderr-devnull.test.ts (25 tests) 67ms
+ ✓ src/runtime/command-policy/structured-command-risk.real-binary.test.ts (9 tests) 71ms
+ ❯ src/runtime/command-policy/structured-command-risk.phase2-provenance.test.ts (53 tests | 50 skipped) 64ms
+       ↓ ASK: echo <(touch /tmp/CLINEMM_SENTINEL)
+       ↓ ASK: echo *
+       ↓ ASK: echo *.ts
+       ↓ ASK: echo {a,b}
+       ↓ ASK: echo $HOME
+       ↓ ASK: echo ~
+       ↓ ASK: echo ~/foo
+       ↓ ASK: echo foo{a,b}
+       ↓ ASK: echo foo*
+       ↓ ASK: echo foo[ab]
+       ↓ ASK: echo foo?
+       ↓ ASK: echo $(rm -rf foo)
+       ↓ ALLOW: echo '*'
+       ↓ ALLOW: echo '{a,b}'
+       ↓ ALLOW: echo '{1..5}'
+       ↓ ALLOW: echo '$(touch /tmp/nope)'
+       ↓ ALLOW: echo '$((1+2))'
+       ↓ ALLOW: echo '${HOME}'
+       ↓ ALLOW: echo '$HOME'
+       ↓ ALLOW: echo 'foo; rm -rf /'
+       ↓ ALLOW: echo 'foo*bar'
+       ↓ ALLOW: echo 'foo|bar'
+       ↓ ALLOW: echo 'foo'bar'baz'
+       ↓ ALLOW: echo '~'
+       ↓ ALLOW: echo '~/foo'
+       ↓ ALLOW: echo 'foo{a,b}'
+       ↓ ALLOW: echo 'foo*'
+       ↓ ALLOW: echo 'foo[ab]'
+       ↓ ALLOW: echo 'foo?'
+       ↓ ALLOW: echo '<(pwd)'
+       ↓ ALLOW: git status --short && echo '---BRANCH---' && git branch --show-current && echo '---REMOTES---' && git remote -v
+       ↓ ALLOW: echo '---BRANCH---' && git status --short
+       ↓ ALLOW: echo '---BRANCH---' && echo '<(touch /tmp/nope)' && echo '{a,b}' && echo '*'
+       ↓ ASK: echo '---BRANCH---' && echo *
+       ↓ ASK: echo '---BRANCH---' && echo {a,b}
+       ↓ ASK: echo '---BRANCH---' && git branch -D __CLINEMM_SENTINEL__
+       ↓ helper emits protocolVersion=3
+       ↓ helper emits argProvenance with same length as args
+     ↓ ALLOW: echo "*"
+     ↓ ALLOW: echo "foo?"
+     ↓ ALLOW: echo "foo[ab]"
+     ↓ ALLOW: echo "{a,b}"
+     ↓ ALLOW: echo "~"
+     ↓ ALLOW: echo "foo\?"
+     ↓ ALLOW: echo "foo\*"
+     ↓ ALLOW: echo ""
+     ↓ ASK: echo "$HOME"
+     ↓ ASK: echo "$(pwd)"
+     ↓ ASK: echo "$((1+2))"
+     ↓ ASK: echo $"hello"
+     ✓ ASK under v2: echo '*' 46ms
+     ✓ ASK under v2: echo '{a,b}' 7ms
+     ✓ ASK under v2: echo '<(pwd)' 7ms
+ ✓ src/runtime/command-policy/structured-command-risk.reader-path-authority.test.ts (53 tests) 27ms
+ ✓ src/runtime/command-policy/structured-command-risk.find-quoted-pattern.test.ts (31 tests) 156ms
+ ✓ src/runtime/command-policy/structured-command-risk.cd-cwd-authority.test.ts (23 tests) 163ms
+ ✓ src/runtime/command-policy/structured-command-risk.attack-witness.test.ts (44 tests) 246ms
+ ✓ src/runtime/command-policy/structured-command-risk.pipeline-leaf-composition.test.ts (69 tests) 313ms
+ ✓ src/runtime/command-policy/safe-execution-profile.test.ts (26 tests) 6ms
+ ✓ src/runtime/command-policy/path-authority.test.ts (37 tests) 8ms
+ ✓ src/runtime/command-policy/reformulation-classifier.test.ts (29 tests) 6ms
+ ✓ src/runtime/command-policy/path-authority-evidence-builder.test.ts (21 tests) 36ms
+ ✓ src/runtime/command-policy/v1-independence.test.ts (24 tests) 9ms
+ ✓ src/runtime/command-policy/command-risk-corpus.path-authority.test.ts (37 tests) 15ms
+ ✓ src/runtime/command-policy/command-risk-corpus.baseline.test.ts (7 tests) 45ms
+ ✓ src/runtime/command-policy/path-authority.realpath.test.ts (12 tests) 16ms
+ ✓ src/runtime/command-policy/command-policy.mktemp-host-evidence-bound.test.ts (31 tests) 33ms
+ ✓ src/runtime/command-policy/_live-qualification-c6.test.ts (9 tests) 10ms
+ ✓ src/runtime/command-policy/command-risk-corpus.v1-contract.test.ts (52 tests) 19ms
+ ✓ src/runtime/command-policy/structured-command-risk-integration.test.ts (20 tests) 14ms
+ ✓ src/runtime/command-policy/parser-provenance.test.ts (8 tests) 14ms
+ ✓ src/runtime/command-policy/parser-helper/runtime.test.ts (7 tests) 7ms
+ ✓ src/runtime/command-policy/path-authority-extractor.test.ts (16 tests) 5ms
+ ✓ src/runtime/command-policy/command-policy-authority-fail-closed-recon01.test.ts (30 tests) 13ms
+ ✓ src/runtime/command-policy/command-policy.test.ts (47 tests) 11ms
+ ✓ src/runtime/command-policy/agent-runtime-integration.test.ts (7 tests) 15ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/command-policy/structured-command-risk.phase2-provenance.test.ts > V3 parser-proven positive provenance (PHASE 2 PROVENANCE01)
+Error: V3 helper binary missing for supported platform darwin-arm64; run `bash parser-helper-src/cross-compile.sh` to build it.
+ ❯ src/runtime/command-policy/structured-command-risk.phase2-provenance.test.ts:148:11
+    146|   beforeAll(() => {
+    147|    if (!V3_DIST_PATH) {
+    148|     throw new Error(
+       |           ^
+    149|      `V3 helper binary missing for supported platform ${HELPER_PLATFOR…
+    150|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/runtime/command-policy/path-authority.temporary-external.test.ts [ src/runtime/command-policy/path-authority.temporary-external.test.ts ]
+ReferenceError: mkdirSync is not defined
+ ❯ src/runtime/command-policy/path-authority.temporary-external.test.ts:56:2
+     54|  SECRET_FILE = join(TMP_ROOT, "secret.txt")
+     55|
+     56|  mkdirSync(PROJECT_DIR, { recursive: true })
+       |  ^
+     57|  mkdirSync(TEMP_DIR, { recursive: true })
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 32 passed (34)
+      Tests  1052 passed | 65 skipped (1117)
+   Start at  21:07:35
+   Duration  2.31s (transform 9.70s, setup 0ms, import 22.45s, tests 2.33s, environment 5ms)
+

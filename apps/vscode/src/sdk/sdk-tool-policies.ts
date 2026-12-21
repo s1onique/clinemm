@@ -65,7 +65,15 @@ export function buildToolPolicies(
 		}
 	}
 
-	set(["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files", "code_intelligence"])
+	set([
+		"read_files",
+		"read_file",
+		"list_files",
+		"list_code_definition_names",
+		"search_codebase",
+		"search_files",
+		"code_intelligence",
+	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command", "cancel_command"])
 	set(["fetch_web_content", "web_fetch", "web_search"])
@@ -735,7 +743,12 @@ export function evaluateCommandToolApproval(
 	return {
 		approved: result.decision.kind === "allow",
 		decision: result.decision,
-		mandatorySeatbeltExecution: result.decision.source === "host_mode_all_seatbelt_required",
+		// ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01:
+		// coherence guard — an ALLOW-class authority label must never
+		// attach an authorization-success obligation to a refusal. The
+		// obligation is only meaningful when the verdict is ALLOW.
+		mandatorySeatbeltExecution:
+			result.decision.kind === "allow" && result.decision.source === "host_mode_all_seatbelt_required",
 	}
 }
 

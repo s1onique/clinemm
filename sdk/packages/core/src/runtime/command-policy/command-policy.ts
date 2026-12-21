@@ -771,6 +771,23 @@ function aggregateSource(
 	let anyAllSeatbeltRequired = false;
 	let anyWorkspacePathAuthority = false;
 	let anyWorkspaceRealpathAuthority = false;
+	// ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01:
+	// Governed ASK-class member reasons that were previously NOT tracked
+	// in the multi-command aggregate. Because they were untracked, a
+	// batch containing such a member fell through the ALLOW-source
+	// branches (`host_mode_safe_only_rule` / `host_mode_all_seatbelt_required`)
+	// and attached an ALLOW-class source label to an ASK verdict, masking
+	// the actual governing ASK reason (the incident's dominant
+	// `ask / host_mode_all_seatbelt_required` composition). These are
+	// tracked so the aggregate emits the truthful ASK-class source.
+	//   - opaque authority indeterminate: the mode-ALL opaque-shell gate
+	//     (§ AA-02-C2). It is the exact label the V2 opaque-authority
+	//     promotion keys on; masking it defeated promotion for batches
+	//     while the single-entry equivalent was promoted.
+	//   - mktemp authority unbound: host-evidence-bound temp authority
+	//     moved from an explicit source label, never promotable.
+	let anyAllOpaqueAuthorityIndeterminate = false;
+	let mktempUnboundSource: CommandDecisionSource | undefined;
 	for (const ev of perCommand) {
 		if (ev.kind === "deny") {
 			anyDeny = true;
@@ -793,6 +810,18 @@ function aggregateSource(
 			anyWorkspacePathAuthority = true;
 		} else if (ev.source === "host_workspace_realpath_authority") {
 			anyWorkspaceRealpathAuthority = true;
+		} else if (ev.source === "host_mode_all_opaque_authority_indeterminate") {
+			anyAllOpaqueAuthorityIndeterminate = true;
+		} else if (
+			ev.source === "host_mktemp_temp_authority_unbound" ||
+			ev.source === "host_mktemp_executable_identity_unbound" ||
+			ev.source === "host_mktemp_shell_resolution_unbound"
+		) {
+			// Preserve the FIRST governed member's exact reason so the
+			// operator sees which mktemp authority gate failed.
+			if (mktempUnboundSource === undefined) {
+				mktempUnboundSource = ev.source;
+			}
 		}
 	}
 	if (anyDeny) {
@@ -800,6 +829,9 @@ function aggregateSource(
 	}
 	if (anyManual) {
 		return "host_mode_manual";
+	}
+	if (mktempUnboundSource !== undefined) {
+		return mktempUnboundSource;
 	}
 	// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION01
 	// REALPATH_WORKSPACE_CONFINEMENT:
@@ -851,6 +883,25 @@ function aggregateSource(
 	}
 	if (anySafeOnlyFallthrough) {
 		return "host_mode_safe_only_fallthrough";
+	}
+	// ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01:
+	// A batch member refused by the mode-ALL opaque-shell gate is a
+	// genuinely governed ASK, and it is the label the V2 opaque-authority
+	// promotion keys on (`command-risk.ts` requires
+	// `finalSource === "host_mode_all_opaque_authority_indeterminate"`).
+	// Emit it BEFORE the ALLOW-source branches (`safe_only_rule`,
+	// `host_mode_all_seatbelt_required`, `host_mode_all`) so:
+	//   (a) an ALLOW-class label is never attached to an ASK verdict
+	//       (the incident's `ask / host_mode_all_seatbelt_required`
+	//       and `ask / host_mode_safe_only_rule` masks);
+	//   (b) a batch whose every governed member is authorized by a
+	//       complete, source-bound structured determination can reach
+	//       the same promotion a single-entry equivalent already gets.
+	// This only changes attribution, never the lattice verdict: the
+	// aggregate is already `ask` here (anyAllOpaqueAuthorityIndeterminate
+	// implies an ASK member). No authority is added.
+	if (anyAllOpaqueAuthorityIndeterminate) {
+		return "host_mode_all_opaque_authority_indeterminate";
 	}
 	if (anySafeOnlyRule) {
 		// ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION01

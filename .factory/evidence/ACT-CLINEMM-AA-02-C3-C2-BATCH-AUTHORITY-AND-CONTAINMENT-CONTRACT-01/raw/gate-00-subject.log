@@ -1,0 +1,11 @@
+f5b3d6456d4ef5d592575ebd9a4c890b6eeb7fd2
+f4a8a52939b90e461a5d9027c6e89f381daf95d7
+ M apps/vscode/src/sdk/sdk-tool-policies.ts
+ M sdk/packages/core/src/runtime/command-policy/command-policy.ts
+?? .factory/evidence/ACT-CLINEMM-AA-02-C3-C2-BATCH-AUTHORITY-AND-CONTAINMENT-CONTRACT-01/
+?? apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c2.batch-authority-and-containment.test.ts
+?? apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c2.formal-correspondence.test.ts
+?? tools/formal-verification/verification/aa02c3c2.batch-authority.dfy
+?? tools/formal-verification/verification/aa02c3c2.correspondence-harness.dfy
+?? tools/formal-verification/verification/aa02c3c2.formal-correspondence.ts
+?? tools/formal-verification/verification/aa02c3c2.formal-verify.ts
