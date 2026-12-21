@@ -181,7 +181,7 @@ export function classifyGatedRequestSeries(
 			reasons: [
 				"whether an earlier request was observed in this scope is not established, so no series relation is asserted",
 			],
-		}
+		};
 	}
 	if (evidence.predecessor === "none") {
 		return classifyRequestSeries({
@@ -189,7 +189,7 @@ export function classifyGatedRequestSeries(
 			scopeChanged: false,
 			sameLogicalRequest: false,
 			surface: evidence.surface,
-		})
+		});
 	}
 	if (evidence.scope === "unknown") {
 		return {
@@ -197,7 +197,7 @@ export function classifyGatedRequestSeries(
 			reasons: [
 				"the comparability scope was not established on both sides, so no series relation is asserted",
 			],
-		}
+		};
 	}
 	if (evidence.scope === "changed") {
 		return classifyRequestSeries({
@@ -205,7 +205,7 @@ export function classifyGatedRequestSeries(
 			scopeChanged: true,
 			sameLogicalRequest: false,
 			surface: evidence.surface,
-		})
+		});
 	}
 	if (evidence.identity === "unknown") {
 		return {
@@ -213,15 +213,15 @@ export function classifyGatedRequestSeries(
 			reasons: [
 				"the logical request identity was not established on both sides, so neither a retry nor a fresh request is asserted",
 			],
-		}
+		};
 	}
 	const comparison: SeriesComparison = {
 		hasPrevious: true,
 		scopeChanged: false,
 		sameLogicalRequest: evidence.identity === "same",
 		surface: evidence.surface,
-	}
-	return classifyRequestSeries(comparison)
+	};
+	return classifyRequestSeries(comparison);
 }
 
 // ---------------------------------------------------------------------------
@@ -255,26 +255,26 @@ export function classifySurfaceRelation(
 	current: SurfaceDigestChain | undefined,
 ): SurfaceRelation {
 	if (previous === undefined || current === undefined) {
-		return "unknown"
+		return "unknown";
 	}
 	if (previous.length === 0 || current.length === 0) {
-		return "unknown"
+		return "unknown";
 	}
-	const shared = Math.min(previous.length, current.length)
+	const shared = Math.min(previous.length, current.length);
 	for (let index = 0; index < shared; index++) {
 		if (previous[index] !== current[index]) {
-			return "replaced"
+			return "replaced";
 		}
 	}
 	if (current.length === previous.length) {
-		return "equal"
+		return "equal";
 	}
 	if (current.length > previous.length) {
-		return "append"
+		return "append";
 	}
 	// The current surface is a STRICT PREFIX of the predecessor: content was
 	// removed from the end, which is a replacement, not an append.
-	return "replaced"
+	return "replaced";
 }
 
 // ---------------------------------------------------------------------------
@@ -309,51 +309,83 @@ export interface ObservedScopeFacts {
  * above must be positively established on both sides before comparability is
  * asserted.
  */
-const INVARIANT_SCOPE_DIMENSIONS: readonly (keyof ObservedScopeFacts)[] = ["taskId"]
+const INVARIANT_SCOPE_DIMENSIONS: readonly (keyof ObservedScopeFacts)[] = [
+	"taskId",
+];
 
 /**
- * Compare two observed scope fact sets.
+ * ACT-CLINEMM-HAA-04-03-C6 — the EXPLICIT, EXHAUSTIVE required scope roster.
  *
- *   - an established disagreement on any dimension → `changed`;
- *   - an UNESTABLISHED dimension on either side (except an invariant one) →
- *     `unknown`, because comparability is not established;
- *   - every compared dimension established and agreeing → `compatible`.
+ * THE DEFECT THIS CLOSES
+ * ----------------------
+ * The original gate iterated `Object.keys({ ...previous, ...current })` — the
+ * UNION OF KEYS ACTUALLY PRESENT in the two objects. A required dimension that
+ * was absent from BOTH objects therefore VANISHED from the loop and could never
+ * make comparability `unknown`. Two observations that both omitted, say, the
+ * serving provider, the context epoch, the route, the request format, the
+ * instruction digest and the tool-schema digest were reported `compatible` — a
+ * POSITIVE scope assertion manufactured from evidence that did not exist. The
+ * documented contract ("every OTHER dimension must be positively established on
+ * both sides before comparability is asserted") was therefore not enforced.
  *
- * A disagreement wins over an absence: a positively observed scope boundary is
- * a stronger statement than a missing field.
+ * The roster below is the single source of truth: comparability is decided over
+ * EVERY listed dimension, never over whichever keys happen to be present.
+ */
+export const REQUIRED_SCOPE_DIMENSIONS: readonly (keyof ObservedScopeFacts)[] =
+	[
+		"taskId",
+		"modelId",
+		"requestedProviderId",
+		"servingProviderId",
+		"contextEpoch",
+		"providerRoute",
+		"requestFormat",
+		"instructionsDigest",
+		"toolSchemaDigest",
+	];
+
+/**
+ * Compare two observed scope fact sets over the EXPLICIT required roster.
+ *
+ *   - an established disagreement on any dimension → `changed` (a positively
+ *     observed scope boundary is a stronger statement than a missing field, so
+ *     it wins over an absence on any other dimension);
+ *   - an UNESTABLISHED dimension on either or BOTH sides (except an invariant
+ *     one) → `unknown`, because comparability is not established — an
+ *     absent-both dimension is NOT `compatible`;
+ *   - every required dimension established and agreeing → `compatible`.
+ *
+ * `compatible` is therefore never vacuous: it requires every non-invariant
+ * roster dimension to be positively established and equal on both sides.
  */
 export function classifyScopeComparability(
 	previous: ObservedScopeFacts | undefined,
 	current: ObservedScopeFacts | undefined,
 ): ScopeComparability {
 	if (previous === undefined || current === undefined) {
-		return "unknown"
+		return "unknown";
 	}
-	const dimensions = Object.keys({
-		...previous,
-		...current,
-	}) as (keyof ObservedScopeFacts)[]
-	let establishedComparison = false
-	let unestablished = false
-	for (const dimension of dimensions) {
-		const left = previous[dimension]
-		const right = current[dimension]
+	let establishedComparison = false;
+	let unestablished = false;
+	for (const dimension of REQUIRED_SCOPE_DIMENSIONS) {
+		const left = previous[dimension];
+		const right = current[dimension];
 		if (left !== undefined && right !== undefined) {
 			if (left !== right) {
-				return "changed"
+				return "changed";
 			}
-			establishedComparison = true
-			continue
+			establishedComparison = true;
+			continue;
 		}
 		if (INVARIANT_SCOPE_DIMENSIONS.includes(dimension)) {
-			continue
+			continue;
 		}
-		unestablished = true
+		unestablished = true;
 	}
 	if (unestablished) {
-		return "unknown"
+		return "unknown";
 	}
-	return establishedComparison ? "compatible" : "unknown"
+	return establishedComparison ? "compatible" : "unknown";
 }
 
 // ---------------------------------------------------------------------------
@@ -372,10 +404,10 @@ export function classifyLogicalIdentityRelation(
 	current: string | undefined,
 ): LogicalIdentityRelation {
 	if (previous === undefined || current === undefined) {
-		return "unknown"
+		return "unknown";
 	}
 	if (previous.length === 0 || current.length === 0) {
-		return "unknown"
+		return "unknown";
 	}
-	return previous === current ? "same" : "distinct"
+	return previous === current ? "same" : "distinct";
 }

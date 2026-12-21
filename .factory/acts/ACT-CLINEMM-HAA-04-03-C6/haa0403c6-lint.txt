@@ -1,0 +1,16 @@
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/biome.jsonc configuration ━━━━━━━━━━
+
+  × Found a nested root configuration, but there's already a root configuration.
+  
+  i The other configuration was found in /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm.
+  
+  i Use the migration command from the root of the project to update the configuration.
+  
+  $ biome migrate --write
+  
+
+configuration ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Biome exited because the configuration resulted in errors. Please fix them.
+  
+

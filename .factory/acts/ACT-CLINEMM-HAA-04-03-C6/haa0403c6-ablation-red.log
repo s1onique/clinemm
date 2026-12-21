@@ -1,0 +1,74 @@
+(node:78008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ❯ src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts (11 tests | 3 failed) 6ms
+     ✓ roster is the exhaustive set of ObservedScopeFacts dimensions 1ms
+     × RED regression: a dimension absent from BOTH sides makes comparability unknown, not compatible 3ms
+     × every single required dimension absent from BOTH sides is individually sufficient to force unknown 0ms
+     ✓ compatible is NONVACUOUS: requires every required dimension established and equal 0ms
+     ✓ an established disagreement wins over an absence elsewhere (known boundary still changed) 0ms
+     ✓ a dimension established on ONE side only is unknown (never compatible) 0ms
+     ✓ two empty objects are unknown (no vacuous compatible) 0ms
+     ✓ undefined on either side is unknown 0ms
+     ✓ the invariant taskId may be absent on both sides without forcing unknown 0ms
+     × the gate no longer manufactures a positive classification from incomplete comparability 0ms
+     ✓ a complete equal scope still yields the positive fresh-identical-surface (positive control) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts > C6-L1 — explicit required scope roster > RED regression: a dimension absent from BOTH sides makes comparability unknown, not compatible
+AssertionError: expected 'compatible' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "compatible"
+
+ ❯ src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts:54:62
+     52|  it("RED regression: a dimension absent from BOTH sides makes comparab…
+     53|   const incomplete: ObservedScopeFacts = { taskId: "t", modelId: "m", …
+     54|   expect(classifyScopeComparability(incomplete, incomplete)).toBe("unk…
+       |                                                              ^
+     55|  });
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts > C6-L1 — explicit required scope roster > every single required dimension absent from BOTH sides is individually sufficient to force unknown
+AssertionError: expected 'compatible' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "compatible"
+
+ ❯ src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts:62:51
+     60|    const side: Record<string, string> = { ...(FULL as unknown as Recor…
+     61|    delete side[dimension];
+     62|    expect(classifyScopeComparability(side, side)).toBe("unknown");
+       |                                                   ^
+     63|   }
+     64|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts > C6-L1 — explicit required scope roster > the gate no longer manufactures a positive classification from incomplete comparability
+AssertionError: expected 'compatible' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "compatible"
+
+ ❯ src/observability/pck-cache-latency/context-economics-bridge.haa0403c6.test.ts:102:17
+    100|   const incomplete: ObservedScopeFacts = { taskId: "t", modelId: "m", …
+    101|   const scope = classifyScopeComparability(incomplete, incomplete);
+    102|   expect(scope).toBe("unknown");
+       |                 ^
+    103|   const gated = classifyGatedRequestSeries({
+    104|    predecessor: "observed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed (11)
+   Start at  18:43:06
+   Duration  84ms (transform 21ms, setup 0ms, import 27ms, tests 6ms, environment 0ms)
+
