@@ -85,8 +85,28 @@ const work = mkdtempSync(join(tmpdir(), "vtk03-norm-"))
 const adapter = extractSpan(readFileSync(PROD, "utf8"), "decideTwlRenewal")
 const productionPath = pathToFileURL(PROD).href
 
-let rejected = 0
+// ACT-CLINEMM-VTK03-NORMALIZATION-CAMPAIGN-BUN-MODULE-CACHE-REPAIR-01 — TWO PHASES.
+//
+// Bun (<= 1.4.2) caches a directory's entries on the FIRST module import from
+// that directory when the path is reached through a symlink, as on macOS where
+// `/tmp` -> `/private/tmp` and `TMPDIR` is a nix-shell directory below it. A
+// module WRITTEN into that same directory AFTER the first import is therefore
+// never found: `import()` fails with `Cannot find module '<dir>/N02-....ts'`.
+// The incumbent loop materialized one mutant and immediately imported it, so
+// mutants 2 and 3 were created after the directory had already been scanned.
+//
+// Phase 1 VALIDATES every anchor and MATERIALIZES every valid mutant file.
+// Phase 2, and only after every intended module write has completed, IMPORTS
+// and EVALUATES each mutant ONCE, in the same order, over the same corpus, with
+// the same semantic discrimination. Nothing about the mutants, the oracle, the
+// corpus or the acceptance condition changes: only WHEN the files are written.
+interface MaterializedMutant {
+	readonly mutant: MutantSpec
+	readonly modulePath: string
+}
+
 let blind = 0
+const materialized: MaterializedMutant[] = []
 for (const mutant of MUTANTS) {
 	// The anchor MUST occur EXACTLY ONCE in the executable span. A non-unique
 	// anchor can be satisfied by a comment (or an earlier identical expression),
@@ -105,6 +125,13 @@ for (const mutant of MUTANTS) {
 		`import { classifyRenewalProgress, decideRenewalCore, renewalBudget, DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY, type ProgressSensitiveRenewalPolicy, type TWLRenewalPolicyInput, type TWLRenewalDecision } from ${JSON.stringify(productionPath)}\n\n${mutated}\n`,
 		"utf8",
 	)
+	materialized.push({ mutant, modulePath })
+}
+
+// PHASE 2. EVERY module write is complete before this loop begins, so no import
+// can depend on a file that a later iteration has yet to create.
+let rejected = 0
+for (const { mutant, modulePath } of materialized) {
 	const mod = (await import(pathToFileURL(modulePath).href)) as {
 		decideMutant: (input: TWLRenewalPolicyInput, policy?: ProgressSensitiveRenewalPolicy) => TWLRenewalDecision
 	}
