@@ -1,0 +1,60 @@
+AssertionError: expected 15 to be 40 // Object.is equality
+
+- Expected
++ Received
+
+- 40
++ 15
+
+ ❯ src/sdk/__tests__/terminal-continuation-liveness01.production-closure.tclpc01.c24-c-bridge.test.ts:1280:29
+    1278|   // legitimate wait was never terminated, well beyond the
+    1279|   // stagnation termination boundary.
+    1280|   expect(pollCounter.count).toBe(POLLS_BEYOND_THE_BOUNDARY)
+       |                             ^
+    1281|   expect(result.status).toBe("completed")
+    1282|   // The terminal authority was consulted at EVERY boundary and NEVER
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/34]⎯
+
+ FAIL  src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts > ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY / W2 OBLIGATION SETTLEMENT > P1: the incumbent retention layer observes the run's OWN abort event and attributes the controlled stop
+AssertionError: expected undefined to be 'runtime_controlled_stop' // Object.is equality
+
+- Expected:
+"runtime_controlled_stop"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts:1071:44
+    1069|   // which is DISTINCT from an explicit user cancel. This is the
+    1070|   // end-to-end retention the predecessor's witness did not exercise.
+    1071|   expect(snapshot.attribution.abortOrigin).toBe("runtime_controlled_st…
+       |                                            ^
+    1072|   // The terminal status was observed, not inferred.
+    1073|   expect(snapshot.status).toBe("aborted")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/34]⎯
+
+ FAIL  src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > runs ONE connected lifecycle over the same durable task: decompose, cross the eight-round quantum, continue, verify, attest and complete
+AssertionError: expected 'in_progress' to be 'verified' // Object.is equality
+
+Expected: "verified"
+Received: "in_progress"
+
+ ❯ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts:488:70
+    486|   // 2/14/15/16. the committed ledger reflects the whole lifecycle.
+    487|   expect(ledger.completionPolicy).toBe("semantic_attestation_authorize…
+    488|   expect(ledger.items.find((item) => item.itemId === "impl")?.state).t…
+       |                                                                      ^
+    489|   expect(ledger.items.find((item) => item.itemId === "docs")?.state).t…
+    490|   expect(ledger.items.find((item) => item.itemId === "root")?.state).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/34]⎯
+
+
+ Test Files  18 failed | 61 passed (79)
+      Tests  30 failed | 408 passed | 44 skipped (482)
+   Start at  09:54:57
+   Duration  43.74s (transform 82.94s, setup 0ms, import 305.05s, tests 106.57s, environment 18ms)
+
+error: script "test:vitest:c2-4-c-bridge" exited with code 1

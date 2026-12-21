@@ -1,0 +1,10 @@
+check-types:c2-5-c4       | Exited with code 1
+check-types:c2-4-c-bridge | Signaled: SIGINT
+check-types:c2-4-d-hub    | Signaled: SIGINT
+test:vitest:b2po01        | Exited with code 130
+test:vitest:c2-4-c-bridge | Exited with code 130
+check-types:b2po01        | Signaled: SIGINT
+test:vitest               | Exited with code 130
+check-types               | src/sdk/__tests__/darwin-seatbelt-yolo-approval-friction-recon01.c1-inventory.test.ts(211,10): error TS2322: Type '"host_mode_all_opaque_authority_indeterminate"' is not assignable to type 'never'.
+check-types               | Exited with code 2
+CI_CHECK_ALL_EXIT=2

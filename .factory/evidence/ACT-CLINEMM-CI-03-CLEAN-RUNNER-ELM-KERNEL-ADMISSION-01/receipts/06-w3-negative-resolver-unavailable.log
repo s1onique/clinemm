@@ -1,0 +1,13 @@
+HALT_ELM_TOOLCHAIN_UNRESOLVED
+fatal: could not locate an Elm 0.19.2 compiler.
+
+  Tried (in precedence order):
+    1. ELM_BIN            (unset)
+    2. $HERE/vendor/elm  ($HERE unset)
+    3. system elm         (`command -v elm` returned nothing)
+
+  Remediation:
+    - Install Elm 0.19.2 via `brew install elm` or
+      the official installer at https://guide.elm-lang.org/install/
+    - OR set ELM_BIN=/absolute/path/to/elm-0.19.2 in
+      the build environment.

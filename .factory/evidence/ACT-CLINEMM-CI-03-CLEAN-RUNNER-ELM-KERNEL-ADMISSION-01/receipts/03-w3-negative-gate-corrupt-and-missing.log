@@ -1,0 +1,19 @@
+[0m[2m[35m$[0m [2m[1mbun scripts/check-elm-policy-kernels.ts[0m
+[0m[31mElm policy kernels: FAILED[0m
+[0m[31m[0m
+[0m[31mThe Elm policy kernels are the AUTHORITY for several production policies[0m
+[0m[31m(including the background-notify admission policy). A missing or stale kernel[0m
+[0m[31mdegrades those decisions to a fail-closed `no_marker`, which is SILENT: it is[0m
+[0m[31mindistinguishable from a job that was never notify-owned.[0m
+[0m[31m[0m
+[0m[31m  - [completion-authority] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-red/apps/vscode/elm/completion-authority/vendor/completion-authority.js[0m
+[0m[31m       remedy: run apps/vscode/elm/completion-authority/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m  - [task-work-ledger] hash_mismatch[0m
+[0m[31m       the compiled policy kernel is STALE relative to its sidecar: /private/tmp/ci03-red/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+       expected 79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+       actual   5d4aebaedf658ec89f90fc8278ec7dc1cddfdc179b8591d16a22dfa0cdce26a1[0m
+[0m[31m       remedy: run apps/vscode/elm/task-work-ledger/scripts/build-elm.sh to recompile the kernel from the tracked Elm sources[0m
+[0m[31m[0m
+[0m[31mRefusing to run a qualification that would silently mis-report policy decisions.[0m
+[0m[31merror[0m[2m:[0m script [1m"check:elm-policy-kernels"[0m exited with code 1[0m

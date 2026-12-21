@@ -1,0 +1,33 @@
+SOURCE_HEAD=580476706715f432e54e84f333623179d8fee5d9
+SOURCE_TREE=2a3c2bac62c1f7df025ce888b048ade40ce36ad1
+COMMAND=cd apps/vscode && bun run check:elm-policy-kernels
+[0m[2m[35m$[0m [2m[1mbun scripts/check-elm-policy-kernels.ts[0m
+[0m[31mElm policy kernels: FAILED[0m
+[0m[31m[0m
+[0m[31mThe Elm policy kernels are the AUTHORITY for several production policies[0m
+[0m[31m(including the background-notify admission policy). A missing or stale kernel[0m
+[0m[31mdegrades those decisions to a fail-closed `no_marker`, which is SILENT: it is[0m
+[0m[31mindistinguishable from a job that was never notify-owned.[0m
+[0m[31m[0m
+[0m[31m  - [background-notify-authority] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-absence/apps/vscode/elm/background-notify-authority/vendor/background-notify-authority.js[0m
+[0m[31m       remedy: run apps/vscode/elm/background-notify-authority/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m  - [completion-authority] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-absence/apps/vscode/elm/completion-authority/vendor/completion-authority.js[0m
+[0m[31m       remedy: run apps/vscode/elm/completion-authority/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m  - [completion-continuation-control] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-absence/apps/vscode/elm/completion-continuation-control/vendor/completion-continuation-control.js[0m
+[0m[31m       remedy: run apps/vscode/elm/completion-continuation-control/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m  - [deferred-completion-barrier] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-absence/apps/vscode/elm/deferred-completion-barrier/vendor/deferred-completion-barrier.js[0m
+[0m[31m       remedy: run apps/vscode/elm/deferred-completion-barrier/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m  - [task-header-orchestration] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-absence/apps/vscode/elm/task-header-orchestration/vendor/task-header-orchestration.js[0m
+[0m[31m       remedy: run apps/vscode/elm/task-header-orchestration/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m  - [task-work-ledger] missing_bundle[0m
+[0m[31m       the compiled policy kernel is absent: /private/tmp/ci03-absence/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js[0m
+[0m[31m       remedy: run apps/vscode/elm/task-work-ledger/scripts/build-elm.sh (it needs the pinned Elm 0.19.2 compiler) to produce it[0m
+[0m[31m[0m
+[0m[31mRefusing to run a qualification that would silently mis-report policy decisions.[0m
+[0m[31merror[0m[2m:[0m script [1m"check:elm-policy-kernels"[0m exited with code 1[0m
+EXIT_CODE=1

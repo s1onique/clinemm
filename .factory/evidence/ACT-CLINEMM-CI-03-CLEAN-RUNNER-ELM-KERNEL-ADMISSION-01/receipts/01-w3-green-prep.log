@@ -1,0 +1,155 @@
+ELM_COMPILER_PIN=0.19.2 (source: scripts/elm_toolchain.sh)
+ELM_ADMITTED_PLATFORM=darwin-arm64
+ELM_ADMITTED_ASSET=elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ASSET_SHA256=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_DEPENDENCY_CACHE_SEED=/tmp/elm-home
+[admit] downloading https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ARCHIVE_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ARCHIVE_SHA256_OBSERVED=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_BIN=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+ELM_ADMITTED_VERSION=0.19.2
+ELM_ADMITTED_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_HOME=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-home
+ELM=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+ELM_VERSION=0.19.2
+ELM_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_RESOLVER_AUTHORITY=scripts/elm_toolchain.sh
+ELM_VERSION=0.19.2
+ELM_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_POLICY_KERNEL_INVENTORY_SOURCE=apps/vscode/scripts/check-elm-policy-kernels.ts (ELM_POLICY_KERNELS)
+ELM_POLICY_KERNEL_COUNT=6
+ELM_POLICY_KERNELS=background-notify-authority completion-authority completion-continuation-control deferred-completion-barrier task-header-orchestration task-work-ledger 
+ELM_DEPENDENCY_COMMITMENT=VERIFIED packages=8 set_fingerprint=sha256:68d78be1043b4b965dda9b38db93807beb0c7aab01c2e498f701cf24d200686f
+ELM_DEPENDENCY_PACKAGE=elm/core@1.0.5 content_digest=sha256:15b37114f98ace77f647d0f18f794429ae14a55481393d8354f1d1eef70ab2cd
+ELM_DEPENDENCY_PACKAGE=elm/json@1.1.4 content_digest=sha256:41ebaafea2d2946ade63500daf093c32cfca55f350c5de2fe470928f7edc3f27
+ELM_DEPENDENCY_PACKAGE=elm/random@1.0.0 content_digest=sha256:e2b41e9dea6ce0a43fda82fb8505614ccec36f921ed6810a14fe7b2675fe72f2
+ELM_DEPENDENCY_PACKAGE=elm/time@1.0.0 content_digest=sha256:03dbd48900368a0aef9718d5b7102f0230b294f391fc1fc422906d323481d394
+ELM_DEPENDENCY_PACKAGE=elm/bytes@1.0.8 content_digest=sha256:0a558cc91c3b61fff56a1435471bacb5ba5d9475cd6d6f22479164e37455cd2c
+ELM_DEPENDENCY_PACKAGE=elm/html@1.0.1 content_digest=sha256:5335142a67587ba72d176dd94db551b991d66be076b4782038f4f676f0fcfa80
+ELM_DEPENDENCY_PACKAGE=elm/virtual-dom@1.0.5 content_digest=sha256:5fae586e37849bfcc69000ac863fd1efcb7a382d1de5c5a930318eed40bf0e89
+ELM_DEPENDENCY_PACKAGE=elm-explorations/test@2.2.0 content_digest=sha256:2afc1fbe7802f12d9bcc802ec14b4e993e149b7999cb19cf130ca1e11660ce92
+===============================================================================
+[build-elm-policy-kernels] building background-notify-authority (elm 0.19.2 @ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+===============================================================================
+[build-elm] compiling Main.elm -> vendor/background-notify-authority.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /tmp/ci03-red/apps/vscode/elm/background-notify-authority/vendor/background-notify-authority.js
+
+[build-elm] done:
+   elm version                            -> 0.19.2
+   elm compiler path                      -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+   elm compiler sha256                    -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   background-notify-authority.js         -> b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40
+   Main.elm                               -> bd8847343c4ecdc7bf0de2f3213a50cebcea0f84bf2e02f1ab93d19f66d010a8
+   Policy.elm                             -> 17d667d7ab72f6b341552107ce240a3129bac0f34046767f41bbd65246e28b9d
+   Domain.elm                             -> 84a8e5c4431b2c96ba7c31ec48bd9dc559cbbe37d46b419ca0219a61ce0f1cdd
+   Codec.elm                              -> 25fa9850a0b94cb12211363657e938eed7f20515eeb61232c008e4b4cfc71b6c
+   elm.json                               -> ca85ad0e37096aeeefc7a7427f13485186ed54072bb3e294fbb98eb4ae50ac3f
+===============================================================================
+[build-elm-policy-kernels] building completion-authority (elm 0.19.2 @ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+===============================================================================
+[build-elm] compiling Main.elm -> vendor/completion-authority.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /tmp/ci03-red/apps/vscode/elm/completion-authority/vendor/completion-authority.js
+
+[build-elm] done:
+   elm version             -> 0.19.2
+   elm compiler path       -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+   elm compiler sha256     -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   completion-authority.js -> a65e3bc4fe84c56fb3d03933098c59907f2648ee2ff2f08b4c238709eae61dfa
+   Main.elm               -> fae9be55d4b1480cdab821804f92797328cf52ebca0c5a031ba72eb5c92c3f77
+   Authority.elm          -> 32bc4c3374edee5a603907b0cd01ef5eb2024e33ee82ab5b8aee5e7ad6ba23ec
+   Domain.elm             -> 3ebd249ae5de99ec2975a4f9fe2723e2c9ec537236c88c7531fd47cee69b4c8c
+   Codec.elm              -> 352a5c5b79d5a60e159b3f40574a193c6acac3a2372385058065a4352a887c5f
+   elm.json               -> f80085e147781d502776a7e0c60f4860e0fde8e9e067337b2cc5eab451be1091
+===============================================================================
+[build-elm-policy-kernels] building completion-continuation-control (elm 0.19.2 @ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+===============================================================================
+[build-elm] compiling Main.elm -> vendor/completion-continuation-control.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /tmp/ci03-red/apps/vscode/elm/completion-continuation-control/vendor/completion-continuation-control.js
+
+[build-elm] done:
+   elm version                            -> 0.19.2
+   elm compiler path                      -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+   elm compiler sha256                    -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   completion-continuation-control.js     -> 89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa
+   Main.elm                               -> 9c2dd00446756e003dbce673e89e017381c44585c2c4fa9a746ce474a4911616
+   Policy.elm                             -> 33b002be848dd19de866d58605bfbd2a38fb0bf2bea55654a9dc57b19f455d15
+   Domain.elm                             -> 30e42cfc412b69144a47163e6510bba945a6ce0c2e8b3f2d643200ce617e7d7f
+   Codec.elm                              -> 741fe2a1e0e6f687e06e90da6a1eedd14856581483b8de0558ac4d336508c86c
+   elm.json                               -> 5cc07bb51b26ea1fc3d63c9fb4d0f830fae08153755f84896f09806c66169d99
+===============================================================================
+[build-elm-policy-kernels] building deferred-completion-barrier (elm 0.19.2 @ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+===============================================================================
+[build-elm] compiling Main.elm -> vendor/deferred-completion-barrier.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+Verifying dependencies (0/7)Verifying dependencies (1/7)Verifying dependencies (2/7)Verifying dependencies (3/7)Verifying dependencies (4/7)Verifying dependencies (5/7)Verifying dependencies (6/7)Verifying dependencies (7/7)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /tmp/ci03-red/apps/vscode/elm/deferred-completion-barrier/vendor/deferred-completion-barrier.js
+
+[build-elm] done:
+   elm version                            -> 0.19.2
+   elm compiler path                      -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+   elm compiler sha256                    -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   deferred-completion-barrier.js         -> 30dbf762b0ce1ba292f28fef186fac977903cc02837c457ed047dbfeb9d48bbb
+   Main.elm                               -> 00322b80c5a4f850c13fcfd934c9bde5daa1e5e718ec7da2aacb65fc35561918
+   Policy.elm                             -> 29f30bb3a2fc7d3512b78bb22a8ce5ea93fa2d7ef5ab6c81a31eb32f7ef8ec1f
+   Domain.elm                             -> e31b7520d75b9881fb20e416b040f8d43ad2a966c2984333b17e26b3a86a9112
+   Codec.elm                              -> fc6c92879204b20fd732edb39373b2cb3bf186a69d651d3d596a786fb658ad67
+   elm.json                               -> 95275f90f2dd78613089ec15ccdd430ee1b124256adaaa279e13cf476695f15e
+===============================================================================
+[build-elm-policy-kernels] building task-header-orchestration (elm 0.19.2 @ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+===============================================================================
+[build-elm] compiling Main.elm -> vendor/task-header-orchestration.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /tmp/ci03-red/apps/vscode/elm/task-header-orchestration/vendor/task-header-orchestration.js
+
+[build-elm] done:
+   elm version                   -> 0.19.2
+   elm compiler path             -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+   elm compiler sha256           -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   task-header-orchestration.js  -> f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91
+   Main.elm                      -> c88a53e2e464bcb2a0419692dfc19477314a372eedb63ed80ede7a025f15b638
+   Orchestration.elm             -> f79dac250804f3dcebb36e4026e1d1bb1f239c97a8880b18fd98e08a8ccd5fae
+   Domain.elm                    -> 0533a61bcf972ba5f0f094e2abd66d86a659e27b559874bae8ad3c1770b74343
+   Codec.elm                     -> a7ef83abc23cdb5295556eef66824e4ed4f1e58c001e14c2a3cb0bb195175dfa
+   elm.json                      -> e73250f50f4388517313ae9e1daa1c079b7d3f089f9206016243d590439d1f4e
+===============================================================================
+[build-elm-policy-kernels] building task-work-ledger (elm 0.19.2 @ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+===============================================================================
+[build-elm] capturing the material build inputs before compilation
+   build input digest (before) -> sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /tmp/ci03-red/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+[build-elm] binding vendor/task-work-ledger.js to its material build inputs
+   build input digest (after)  -> sha256:04bf014f598370af95afd4125be1a84c6fbb03a4cccdcc113bda7667a8401b5f
+[build-elm] done:
+   elm version            -> 0.19.2
+   elm compiler path      -> /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-0.19.2
+   task-work-ledger.js    -> 79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+[build-elm-policy-kernels] running the real gate: bun run check:elm-policy-kernels
+[0m[2m[35m$[0m [2m[1mbun scripts/check-elm-policy-kernels.ts[0m
+Elm policy kernels: OK (6 kernels present and hash-verified)
+elm_policy_kernel=background-notify-authority artifact_sha256=b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40
+elm_policy_kernel=completion-authority artifact_sha256=a65e3bc4fe84c56fb3d03933098c59907f2648ee2ff2f08b4c238709eae61dfa
+elm_policy_kernel=completion-continuation-control artifact_sha256=89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa
+elm_policy_kernel=deferred-completion-barrier artifact_sha256=30dbf762b0ce1ba292f28fef186fac977903cc02837c457ed047dbfeb9d48bbb
+elm_policy_kernel=task-header-orchestration artifact_sha256=f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91
+elm_policy_kernel=task-work-ledger artifact_sha256=79e2529c7e7def8160a84cf65e819a0c300a72c6e9cbe7bf50374f1f8c7b14cf
+ELM_POLICY_KERNEL_PROVENANCE=PUBLISHED kernels=6
+ELM_POLICY_KERNEL_ROOT=/private/tmp/ci03-red/apps/vscode
+ELM_POLICY_KERNEL_PREPARATION=OK kernels=6 platform=darwin-arm64 elm=0.19.2 elm_bin_sha256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b elm_home=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2nrnbg/elm-policy-kernels.uQzMd8/elm-home

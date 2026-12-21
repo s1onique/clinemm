@@ -122,6 +122,17 @@ jobs:
                   fi
                   echo "Found better-sqlite3 native binary: $NODE_FILE"
 
+            # The compiled Elm policy kernels are BUILD ARTIFACTS (each kernel's
+            # `.gitignore` excludes `vendor/*.js` + sidecars), so a clean runner
+            # has none of them. The first command of `ci:check-all`'s
+            # `test:vitest:c2-4-c-bridge` is the fail-closed gate
+            # `check:elm-policy-kernels`, which refuses a run whose policy
+            # authority is absent. Prepare them here, from the checked-out
+            # sources, with the pinned Elm 0.19.2 compiler admitted by digest.
+            - name: Build Elm policy kernels (pinned Elm 0.19.2)
+              working-directory: ${{ github.workspace }}
+              run: bash scripts/build_elm_policy_kernels.sh
+
             - name: Run Quality Checks (Parallel)
               run: bun run ci:check-all
 

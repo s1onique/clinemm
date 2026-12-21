@@ -1,0 +1,4 @@
+HALT_ELM_TOOLCHAIN_VERSION_MISMATCH
+fatal: expected elm 0.19.2, got 0.19.1
+       resolved compiler path: /run/current-system/sw/bin/elm
+       pin via ELM_BIN=/absolute/path/to/elm-0.19.2
