@@ -80,3 +80,19 @@ operator-owned packaging/install and live dogfood. OPD01_OVERALL remains D2 for 
 independent wider durability/export/global-roster/live scope.
 FULL_CANONICAL_ADVERSARIAL_ROSTER: INCOMPLETE_PENDING_LONGER_BUDGET_RUN (independent).
 LIVE_QUALIFICATION: PENDING_OPERATOR.
+
+## Subject / final identity
+- SUBJECT_HEAD e122497c10fb97d07ff58b057d8c4784af5e4db2 / SUBJECT_TREE 530ecb4fb3d123fe49f94c46a96b8b74fbabd494
+- C4 matrix re-run AT the committed subject: 13 passed, EXIT=0
+  (evidence/01b-c4-matrix-at-committed-subject.txt)
+- extension-typecheck (`cd apps/vscode && bun run check-types`): EXIT=0, working tree clean
+  (evidence/08-extension-typecheck.txt); host verification receipt consumed.
+- repository-hygiene (`bun run verify:repository-hygiene`): PASS EXIT=0 on committed subject;
+  host verification receipt consumed.
+- FINAL_HEAD/TREE: recorded in the evidence-only successor commit that adds this section
+  and evidence/01b, 07, 08; no production participant changed after qualification.
+
+## Host verification receipts and ledger state
+- repository-hygiene: verified (executed_check), receiptId executable-evidence:cmd_mxx6mghuupelo4jl
+- extension-typecheck: verified (executed_check), receiptId executable-evidence:cmd_mxx6ptyo8ou5pz3e
+- root: attested semantically for the executed C4 scope only.
