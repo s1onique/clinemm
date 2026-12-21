@@ -1524,8 +1524,42 @@ export class MessageBuilder {
 	private truncateToolResultContent(
 		content: ToolResultContent["content"],
 	): ToolResultContent["content"] {
+		// ACT-CLINEMM-HAA-04-01: one ordinary all-text tool result (a string or
+		// an ordered array of plain text entries with no special semantic
+		// metadata) is bounded once, as a whole, by `maxToolResultChars`.
+		// Segmentation must not multiply the per-result budget. Structured,
+		// file/sourceRevision-bearing, mixed-media and recovery-notice entries
+		// keep their incumbent per-entry behavior (out of scope for HAA-04-01).
 		if (typeof content === "string") {
-			return this.truncateMiddle(content);
+			const projection = projectEligibleAllText(
+				content,
+				this.maxToolResultChars,
+				TRUNCATE_MARKER_DEFAULT,
+			);
+			return projection.kind === "truncated" ? projection.text : content;
+		}
+		if (
+			content.every(
+				(entry) =>
+					isPlainTextResultEntry(entry) && !this.recoveryNotices.has(entry),
+			)
+		) {
+			const logicalText = content
+				.map((entry) => (entry as TextContent).text)
+				.join("");
+			const projection = projectEligibleAllText(
+				logicalText,
+				this.maxToolResultChars,
+				TRUNCATE_MARKER_DEFAULT,
+			);
+			if (projection.kind === "truncated") {
+				// The logical payload is retained as one ordered plain-text
+				// entry. The provider formatter emits ONE tool-result
+				// occurrence for this block; head/tail order is preserved.
+				return [{ type: "text", text: projection.text }];
+			}
+			// unchanged or explicitly refused: preserve the original entries.
+			return content;
 		}
 		return content.map((entry) => {
 			if (this.recoveryNotices.has(entry)) return entry;
@@ -2040,6 +2074,136 @@ function truncateMiddleByChars(
 	const start = text.slice(0, keep);
 	const end = keep > 0 ? text.slice(-keep) : "";
 	return `${start}${marker}${end}`;
+}
+
+type EligibleAllTextProjection =
+	| { kind: "unchanged"; text: string }
+	| { kind: "truncated"; text: string; omitted: number }
+	| { kind: "refused" };
+
+/**
+ * ACT-CLINEMM-HAA-04-01: an ordinary text entry carries ONLY its `type` and
+ * `text`; any additional key is special semantic metadata and stays on the
+ * incumbent per-entry path.
+ */
+function isPlainTextResultEntry(entry: unknown): entry is TextContent {
+	if (entry === null || typeof entry !== "object") {
+		return false;
+	}
+	const record = entry as Record<string, unknown>;
+	if (record.type !== "text" || typeof record.text !== "string") {
+		return false;
+	}
+	for (const key of Object.keys(record)) {
+		if (key !== "type" && key !== "text") {
+			return false;
+		}
+	}
+	return true;
+}
+
+function isHighSurrogateCodeUnit(code: number): boolean {
+	return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogateCodeUnit(code: number): boolean {
+	return code >= 0xdc00 && code <= 0xdfff;
+}
+
+/**
+ * Deterministic head length that never splits a surrogate pair. A pair is
+ * only ever kept intact or dropped from the head boundary.
+ */
+function safePrefixLength(text: string, keep: number): number {
+	const bounded = Math.max(0, Math.min(keep, text.length));
+	if (
+		bounded > 0 &&
+		bounded < text.length &&
+		isHighSurrogateCodeUnit(text.charCodeAt(bounded - 1)) &&
+		isLowSurrogateCodeUnit(text.charCodeAt(bounded))
+	) {
+		return bounded - 1;
+	}
+	return bounded;
+}
+
+/**
+ * Deterministic tail start index that never splits a surrogate pair and never
+ * overlaps the retained prefix.
+ */
+function safeSuffixStart(text: string, keep: number, prefixLength: number): number {
+	let start = text.length - Math.max(0, Math.min(keep, text.length));
+	if (start < prefixLength) {
+		start = prefixLength;
+	}
+	if (
+		start > 0 &&
+		start < text.length &&
+		isLowSurrogateCodeUnit(text.charCodeAt(start)) &&
+		isHighSurrogateCodeUnit(text.charCodeAt(start - 1))
+	) {
+		return start + 1;
+	}
+	return start;
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-01: the ONE bounded eligible all-text projection.
+ *
+ * Character unit is the JavaScript UTF-16 code unit (`string.length`), not a
+ * token estimate. The returned `text` is at most `maxChars` code units
+ * INCLUDING the omission marker. Deterministic retained head and tail come
+ * from the original logical payload (ordered, disjoint, surrogate-safe);
+ * `omitted` is the exact count of original payload code units not retained.
+ *
+ * Outcomes:
+ *   - unchanged: input length <= cap; exact input, no marker.
+ *   - truncated: marker fits inside cap; bound and omission are exact.
+ *   - refused:   the configured cap cannot hold a truthful marker at all
+ *                (tiny cap below the marker floor). No false bound is
+ *                claimed; the caller keeps the original content and the
+ *                incumbent aggregate/token guards remain in force.
+ *
+ * The two-pass starting arithmetic matches the incumbent
+ * `truncateMiddleByChars` for ordinary caps, so single-string behavior is
+ * preserved while segmentation can no longer multiply the budget.
+ */
+function projectEligibleAllText(
+	text: string,
+	maxChars: number,
+	makeMarker: (omitted: number) => string,
+): EligibleAllTextProjection {
+	if (text.length <= maxChars) {
+		return { kind: "unchanged", text };
+	}
+	const tentativeMarker = makeMarker(text.length - maxChars);
+	let keep = Math.max(
+		0,
+		Math.floor((maxChars - tentativeMarker.length) / 2),
+	);
+	// `keep` strictly decreases; the loop terminates. In practice the
+	// decrement is bounded by the marker-digit growth (a handful of units).
+	while (true) {
+		const prefixLength = safePrefixLength(text, keep);
+		const suffixStart = safeSuffixStart(text, keep, prefixLength);
+		const suffixLength = text.length - suffixStart;
+		const omitted = text.length - prefixLength - suffixLength;
+		const marker = makeMarker(omitted);
+		const total = prefixLength + marker.length + suffixLength;
+		if (marker.length <= maxChars && total <= maxChars) {
+			const prefix = text.slice(0, prefixLength);
+			const suffix = suffixStart < text.length ? text.slice(suffixStart) : "";
+			return {
+				kind: "truncated",
+				text: `${prefix}${marker}${suffix}`,
+				omitted,
+			};
+		}
+		if (keep === 0) {
+			return { kind: "refused" };
+		}
+		keep -= 1;
+	}
 }
 
 function truncateMiddleToBytes(
