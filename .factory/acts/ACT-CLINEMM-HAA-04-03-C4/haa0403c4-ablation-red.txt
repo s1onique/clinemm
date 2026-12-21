@@ -1,0 +1,44 @@
+(node:83817) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:83840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-1: the real dogfood beforeModel preparation carries the ACTUAL runtime preparation identity, joins its physical attempt + usage receipt, and reaches the incident archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-2: the public profile stays OFF, emits no record and leaves the provider-ready outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts (2 tests | 1 failed) 71ms
+     × C4-REAL-1: the real dogfood beforeModel preparation carries the ACTUAL runtime preparation identity, joins its physical attempt + usage receipt, and reaches the incident archive 49ms
+     ✓ C4-REAL-2: the public profile stays OFF, emits no record and leaves the provider-ready outcome unchanged 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-1: the real dogfood beforeModel preparation carries the ACTUAL runtime preparation identity, joins its physical attempt + usage receipt, and reaches the incident archive
+AssertionError: expected 'undefined' to be 'string' // Object.is equality
+
+Expected: "string"
+Received: "undefined"
+
+ ❯ src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts:268:47
+    266|   expect(record?.sessionId).toBe(sessionId)
+    267|   expect(record?.taskId).toBe(sessionId)
+    268|   expect(typeof record?.preparationRequestId).toBe("string")
+       |                                               ^
+    269|   const preparationRequestId = record?.preparationRequestId as string
+    270|   expect(preparationRequestId.length).toBeGreaterThan(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:28:48
+   Duration  3.98s (transform 2.77s, setup 2.94s, import 847ms, tests 71ms, environment 0ms)
+

@@ -1,0 +1,17 @@
+(node:82370) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:82391) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82390) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts (17 tests) 4ms
+ ✓ src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts (3 tests) 11ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  15:28:31
+   Duration  2.49s (transform 1.90s, setup 0ms, import 2.41s, tests 15ms, environment 0ms)
+

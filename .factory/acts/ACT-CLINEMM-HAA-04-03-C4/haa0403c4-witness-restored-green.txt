@@ -1,0 +1,23 @@
+(node:84404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:84420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-1: the real dogfood beforeModel preparation carries the ACTUAL runtime preparation identity, joins its physical attempt + usage receipt, and reaches the incident archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-2: the public profile stays OFF, emits no record and leaves the provider-ready outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts (2 tests) 96ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:28:56
+   Duration  3.82s (transform 2.59s, setup 2.84s, import 767ms, tests 96ms, environment 0ms)
+
