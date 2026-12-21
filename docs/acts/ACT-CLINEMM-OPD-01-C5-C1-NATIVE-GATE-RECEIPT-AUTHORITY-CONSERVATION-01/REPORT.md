@@ -44,8 +44,10 @@ OPD01_OVERALL                        = D2 (for the deferred UI/live/full-roster 
   tracked/staged clean, no active Git operation, no stashes, single worktree.
 - **QUALIFYING SUBJECT (committed C5-C1 source) HEAD/TREE** =
   `15543c954b3b5808a23a578a6aa64a3718def251` / `10576f68c74f00f2d03acec4c7e03427a150bb51`.
-- FINAL (evidence successor) HEAD/TREE = `FILLED AFTER EVIDENCE COMMIT` (evidence-only; qualifying
-  participants unchanged).
+- FINAL (evidence successor) HEAD/TREE = `a5307a653f27b6b3c72442a40d15f1cef8ce9201` /
+  `4576278657d24652a2e7bea7d80fadb7a2d0108c` — the evidence commit containing this REPORT and all
+  C5-C1 evidence. (This REPORT also carries a FINAL-line-update evidence-only successor commit; both
+  are evidence-only with qualifying participants unchanged — see `git log`.)
 - C5's reported `b7056bf7…` is not an object in this object store; per the ACT the actual repository
   files govern. C5 delivered as commits `facd84e58` + `f9a7e03ae` in this lineage.
 - C5 evidence SHA256SUMS: **9/9 OK** (verified from repo root) — predecessor evidence byte-exact.
