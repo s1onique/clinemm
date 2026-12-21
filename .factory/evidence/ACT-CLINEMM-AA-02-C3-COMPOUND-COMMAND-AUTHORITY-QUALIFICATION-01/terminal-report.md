@@ -19,5 +19,5 @@ SUBJECT_HEAD=5a6222ae669022a7baed5eb514be0494841b8aae
 SUBJECT_TREE=8863b5f35024ed05041bc9591efd217a7513b581
 ARTIFACT_IDENTITY=none produced (no VSIX packaged; packaging is operator-owned).
 LIVE_QUALIFICATION=NOT_LIVE
-FINAL_HEAD/TREE=see git log follow-up evidence commit; source SUBJECT_HEAD/TREE above.
+FINAL_HEAD/TREE=3cb2a2f072441de69a0f409d977a164819f49fc3 / 02c1120c6995b0b1a33d0282c0e6ecff39fd6223 (evidence commit; source SUBJECT_HEAD/TREE above)
 REMAINING_SCOPE_AND_REOPEN_CONDITION=Reopen to D1 when the real host-to-coordinator admission/publication + executor-seam lifecycle witness is produced for S1/S2/S3 (zero manual approval UI events, zero awaiting-approval transitions, exactly one admitted lifecycle per request) and operator LIVE verification completes.
