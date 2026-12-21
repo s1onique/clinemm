@@ -1,0 +1,183 @@
+name: ClineMM — Build VSIX artifact
+
+# ACT-CLINEMM-CI-05-B — fork-owned, credential-free manual VSIX artifact route.
+#
+# Purpose: build the ClineMM VSIX from an EXACT source revision and publish it
+# as a downloadable GitHub Actions artifact together with a source/byte manifest
+# and a SHA-256 checksum. This is packaging qualification, NOT a release: the
+# artifact is a MANUAL BUILD and is NOT release-qualified. The reusable
+# ext-vscode-test.yml suite, the E2E workflows and the Elm/VTK formal
+# qualification are NOT executed here (the emitted manifest records exactly
+# which checks ran and which did not).
+#
+# This workflow is deliberately NOT the inherited upstream publisher
+# (ext-vscode-publish*.yml), which asserts the upstream identity
+# saoudrizwan.claude-dev, requires publishing secrets and ends in
+# publish/release jobs. Those workflows are left untouched and unreachable
+# from here. This route references NO secret, publishes to NO registry,
+# creates NO tag/release and installs NOTHING.
+#
+# Invocation: MANUAL ONLY (workflow_dispatch) on main in s1onique/clinemm —
+# the workflow must exist on the default branch to be dispatchable. There are
+# NO inputs: no checkout-ref, command, credential or artifact-path input is
+# accepted. The workflow admits the event/repository/ref itself and fails
+# closed before any build step if the context is outside the admitted set.
+#
+# Permissions: contents: read only (no write, no id-token, no packages, no
+# pull-requests/issues, no releases). No persistent checkout credentials.
+#
+# The real packaging authority is reused: bun install --frozen-lockfile,
+# bun run build:sdk, the canonical source-delivery gate
+# `bun run vscode:prepublish` (sync-parser-helper, lint incl. proto lint,
+# check-types host/compat/webview, build:webview, esbuild --production),
+# scripts/build_elm_policy_kernels.sh (pinned Elm 0.19.2 kernel build used by
+# the reusable suite), the existing runtime build-identity contract
+# (apps/vscode/build-provenance.json) and the lockfile-pinned vsce
+# (@vscode/vsce 3.9.2 from apps/vscode/node_modules/.bin/vsce).
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    package-vsix:
+        name: Package VSIX artifact (manual build — not release-qualified)
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        steps:
+            # Pin the checkout to the exact selected revision: a moving branch
+            # name must never drift past the dispatched github.sha.
+            - name: Checkout exact selected revision
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ github.sha }}
+                  persist-credentials: false
+
+            # Fail closed BEFORE any build step: admit event/repository/ref and
+            # compare the checkout's actual git HEAD/TREE with github.sha, with a
+            # clean tracked/index state.
+            - name: Admit workflow context and checkout identity
+              id: admit
+              run: |
+                  python3 scripts/vsix_artifact.py admit \
+                    --repo-root . \
+                    --github-output "$GITHUB_OUTPUT"
+
+            - name: Record build start instant (UTC)
+              id: build_started
+              run: echo "value=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+            - name: Setup Bun (pinned 1.4.2)
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.2"
+
+            - name: Setup Node.js (pinned 22)
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+
+            - name: Install workspace dependencies (frozen lockfile)
+              run: bun install --frozen-lockfile
+
+            # @cline/* are local workspace symlinks; their dist/ output must
+            # exist before the extension can type-check/compile.
+            - name: Build SDK packages
+              run: bun run build:sdk
+
+            - name: Assert better-sqlite3 native binary present
+              working-directory: apps/vscode
+              run: |
+                  NODE_FILE="node_modules/better-sqlite3/build/Release/better_sqlite3.node"
+                  if [ ! -f "$NODE_FILE" ]; then
+                    echo "ERROR: better-sqlite3 native binary missing at apps/vscode/$NODE_FILE"
+                    echo "(bun trustedDependencies postinstall likely did not run)"
+                    exit 1
+                  fi
+                  echo "Found better-sqlite3 native binary: $NODE_FILE"
+
+            # The ONE canonical source-delivery gate: sync-parser-helper, lint
+            # (proto lint included), check-types (protos + host + compat +
+            # webview), build:webview, esbuild --production. It runs exactly
+            # once; vsce's automatic re-run of vscode:prepublish is neutralized
+            # on the ephemeral checkout by the packaging helper.
+            - name: Run canonical source-delivery gate (vscode:prepublish)
+              working-directory: apps/vscode
+              env:
+                  CLINE_ENVIRONMENT: production
+              run: bun run vscode:prepublish
+
+            # The compiled Elm policy kernels are gitignored build artifacts; a
+            # clean runner has none. Build them from the checked-out sources with
+            # the pinned Elm 0.19.2 compiler (same step the reusable suite uses).
+            - name: Build Elm policy kernels (pinned Elm 0.19.2)
+              run: bash scripts/build_elm_policy_kernels.sh
+
+            # Write the existing runtime build-identity artifact
+            # (apps/vscode/build-provenance.json) binding source HEAD/tree and
+            # the compiled bundle digest. Must run after the gate produced the
+            # bundle and before packaging mutates the manifest.
+            - name: Write runtime build identity (build-provenance.json)
+              run: |
+                  python3 scripts/vsix_artifact.py provenance \
+                    --repo-root . \
+                    --apps-vscode apps/vscode \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --build-started-at "${{ steps.build_started.outputs.value }}"
+
+            # Package-only: lockfile-pinned vsce, unique run-owned staging
+            # directory outside the workspace. Refuses to overwrite an existing
+            # file; stages the Elm kernels into runtime-assets/ exactly as the
+            # canonical dogfood builder does.
+            - name: Package VSIX with the lockfile-pinned vsce
+              id: package
+              env:
+                  STAGING_DIR: ${{ runner.temp }}/vsix-artifact-${{ github.run_id }}-${{ github.run_attempt }}
+                  VSIX_NAME: clinemm-${{ steps.admit.outputs.version }}-${{ steps.admit.outputs.short_sha }}-universal.vsix
+              run: |
+                  python3 scripts/vsix_artifact.py package \
+                    --apps-vscode apps/vscode \
+                    --out "$STAGING_DIR/$VSIX_NAME"
+
+            # Validate the ACTUAL archive bytes and emit the source/byte manifest
+            # plus SHA256SUMS into the staging directory. Any identity, payload,
+            # integrity or binding mismatch fails the step, so the artifact
+            # upload below cannot run.
+            - name: Verify VSIX, emit manifest and checksum
+              id: verify
+              env:
+                  STAGING_DIR: ${{ runner.temp }}/vsix-artifact-${{ github.run_id }}-${{ github.run_attempt }}
+                  VSIX_NAME: clinemm-${{ steps.admit.outputs.version }}-${{ steps.admit.outputs.short_sha }}-universal.vsix
+              run: |
+                  python3 scripts/vsix_artifact.py verify \
+                    --repo-root . \
+                    --apps-vscode apps/vscode \
+                    --vsix "$STAGING_DIR/$VSIX_NAME" \
+                    --staging-dir "$STAGING_DIR" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --event-name "${{ github.event_name }}" \
+                    --repository "${{ github.repository }}" \
+                    --ref "${{ github.ref }}" \
+                    --declared-sha "${{ github.sha }}" \
+                    --workflow-file ".github/workflows/ext-vscode-artifact.yml" \
+                    --workflow-name "ClineMM — Build VSIX artifact" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}" \
+                    --runner-os "${{ runner.os }}" \
+                    --runner-arch "${{ runner.arch }}" \
+                    --github-output "$GITHUB_OUTPUT"
+
+            - name: Upload verified VSIX artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: clinemm-vsix-${{ steps.admit.outputs.version }}-${{ steps.admit.outputs.short_sha }}-universal-run${{ github.run_id }}-attempt${{ github.run_attempt }}
+                  path: |
+                      ${{ steps.verify.outputs.artifact_path }}
+                      ${{ steps.verify.outputs.manifest_path }}
+                      ${{ steps.verify.outputs.checksum_path }}
+                  if-no-files-found: error
+                  retention-days: 14
