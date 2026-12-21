@@ -1,0 +1,51 @@
+# W0 entry custody (captured 2026-12-21 ~11:35 MSK)
+60a164ac3875aef7753df8f66a54bcdaf8e9207b
+1f8f0e67208d1ecdecb6a4d9be4586afc434fc46
+main
+--- status --porcelain (entry: empty)
+--- stashes
+stash@{0}: On main: daf01-wip
+stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+--- worktrees
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm 60a164ac3 [main]
+/private/tmp/c2-baseline                                   5ad8d0a23 (detached HEAD) prunable
+/private/tmp/c3-green-wt                                   ca05e08b5 (detached HEAD) prunable
+/private/tmp/c3-red-wt                                     dc835a4d3 (detached HEAD) prunable
+/private/tmp/c3c5-hist                                     9135d8cc2 (detached HEAD) prunable
+/private/tmp/c4-repro-Za6tYu/worktree                      dc27c0632 (detached HEAD) prunable
+/private/tmp/eac07cont05-entry                             9156bf424 (detached HEAD) prunable
+/private/tmp/psc04-base                                    b0d55fec8 (detached HEAD) prunable
+/private/tmp/psc04-red                                     b0d55fec8 (detached HEAD) prunable
+/private/tmp/psc04c2-subj                                  a52dc40c5 (detached HEAD) prunable
+/private/tmp/toca-green-1797540144/worktree                79270c654 (detached HEAD) prunable
+/private/tmp/toca-repro-1797539738/worktree                4e8ce1009 (detached HEAD) prunable
+/private/tmp/vtk06-c3-baseline                             2f20eb334 (detached HEAD) prunable
+/private/tmp/vtk06-c3-head                                 696b6c129 (detached HEAD) prunable
+--- remotes
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+upstream	https://github.com/cline/cline.git (fetch)
+upstream	https://github.com/cline/cline.git (push)
+--- workflow files at entry
+.github/workflows/cli-publish.yml
+.github/workflows/desktop-publish.yml
+.github/workflows/desktop-test.yml
+.github/workflows/ext-vscode-ab-package.yml
+.github/workflows/ext-vscode-publish-legacy.yml
+.github/workflows/ext-vscode-publish-nightly.yml
+.github/workflows/ext-vscode-publish-stable.yml
+.github/workflows/ext-vscode-publish.yml
+.github/workflows/ext-vscode-test-e2e.yml
+.github/workflows/ext-vscode-test.yml
+.github/workflows/harness-parity-drift.yml
+.github/workflows/quality-floor.yml
+.github/workflows/repo-delete-agent-promo-comments.yml
+.github/workflows/repo-label-issues.yml
+.github/workflows/repo-stale-issues.yml
+.github/workflows/repo-strip-agent-badges.yml
+.github/workflows/sdk-publish.yml
+.github/workflows/sdk-test.yml
+.github/workflows/vtk-qualification-freshness.yml
+--- entry blobs of the changed files
+100644 blob a3ad7809f0df2d833ec8c19f34b0c720befb81a0	.github/workflows/ext-vscode-test-e2e.yml
+100644 blob f0a33a8fc8deaab83b1c22a187c605072680937e	.github/workflows/repo-stale-issues.yml

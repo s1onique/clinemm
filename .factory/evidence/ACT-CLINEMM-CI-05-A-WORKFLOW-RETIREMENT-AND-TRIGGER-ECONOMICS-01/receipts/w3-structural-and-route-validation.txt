@@ -1,0 +1,125 @@
+== STRUCTURAL VALIDATION (ENTRY vs SUBJECT) ==
+ENTRY workflows=19  SUBJECT workflows=18
+  cli-publish.yml: events=['workflow_dispatch'] jobs=['publish-main', 'publish-nightly']
+  desktop-publish.yml: events=['workflow_dispatch'] jobs=['validate', 'build', 'build-windows', 'build-linux', 'release', 'announce-nightly']
+  desktop-test.yml: events=['pull_request', 'push', 'workflow_dispatch'] jobs=['dmg-background', 'windows-installer']
+  ext-vscode-ab-package.yml: events=['workflow_dispatch'] jobs=['preflight', 'test-next', 'test-legacy', 'build', 'publish']
+  ext-vscode-publish-legacy.yml: events=['workflow_dispatch'] jobs=['test', 'publish']
+  ext-vscode-publish-nightly.yml: events=['workflow_dispatch'] jobs=['test', 'publish']
+  ext-vscode-publish-stable.yml: events=['workflow_dispatch'] jobs=['test', 'publish']
+  ext-vscode-publish.yml: events=['workflow_dispatch'] jobs=['preflight', 'test', 'build', 'publish']
+  ext-vscode-test-e2e.yml: events=['pull_request', 'push', 'workflow_dispatch'] jobs=['detect-changes', 'e2e'] ENTRY jobs were ['detect-changes', 'matrix_prep', 'e2e']
+  ext-vscode-test.yml: events=['pull_request', 'push', 'workflow_call', 'workflow_dispatch'] jobs=['detect-changes', 'quality-checks', 'vscode-test', 'test-platform-integration', 'test', 'qlty']
+  harness-parity-drift.yml: events=['schedule', 'workflow_dispatch'] jobs=['drift-report']
+  quality-floor.yml: events=['pull_request', 'push', 'workflow_dispatch'] jobs=['coverage-ratchet', 'board-validator', 'ledger-authority']
+  repo-delete-agent-promo-comments.yml: events=['issue_comment'] jobs=['delete']
+  repo-label-issues.yml: events=['issues'] jobs=['label']
+  repo-stale-issues.yml: REMOVED at subject (was jobs=['close-issues'])
+  repo-strip-agent-badges.yml: events=['pull_request_target'] jobs=['strip']
+  sdk-publish.yml: events=['workflow_dispatch'] jobs=['test', 'publish-sdk']
+  sdk-test.yml: events=['pull_request', 'push', 'workflow_call', 'workflow_dispatch'] jobs=['quality-checks', 'test']
+  vtk-qualification-freshness.yml: events=['pull_request', 'push', 'workflow_dispatch'] jobs=['qualification-freshness', 'qualification-candidate', 'qualification-enrolled-check', 'qualification-enrolled-candidate', 'qualification-enrolled-publication', 'runner-admission']
+validation_problems: 0
+
+== DECLARED JOB COUNTS / SCHEDULED WORKFLOWS ==
+ENTRY: workflows=19 declared_jobs=52
+  scheduled harness-parity-drift.yml: [{'cron': '37 7 * * 1'}]
+  scheduled repo-stale-issues.yml: [{'cron': '30 1 * * *'}]
+SUBJECT: workflows=18 declared_jobs=50
+  scheduled harness-parity-drift.yml: [{'cron': '37 7 * * 1'}]
+
+== ROUTE MATRIX (evaluated from parsed definitions) ==
+
+-- S1 push extension-host src --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S2 push sdk package --
+  ENTRY: triggered_workflows=5 jobs=20 matrix_cells=22
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, sdk-test.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=5 jobs=19 matrix_cells=23
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, sdk-test.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S3 push elm policy --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S4 push workflow file --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S5 push evidence file --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S6 push prose docs only --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S7 push unknown path --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S8 push mixed product+evidence --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S9 pull_request extension-host src --
+  ENTRY: triggered_workflows=4 jobs=18 matrix_cells=19
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=17 matrix_cells=20
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S10 pull_request unknown path --
+  ENTRY: triggered_workflows=4 jobs=12 matrix_cells=12
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=4 jobs=12 matrix_cells=12
+    ext-vscode-test-e2e.yml, ext-vscode-test.yml, quality-floor.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: identical
+
+-- S11 schedule --
+  ENTRY: triggered_workflows=2 jobs=2 matrix_cells=2
+    harness-parity-drift.yml, repo-stale-issues.yml
+  SUBJECT: triggered_workflows=1 jobs=1 matrix_cells=1
+    harness-parity-drift.yml
+  DISCRIMINATOR: repo-stale-issues.yml: triggered/jobs True/1 -> False/0
+
+-- S12 workflow_dispatch on main --
+  ENTRY: triggered_workflows=15 jobs=48 matrix_cells=51
+    cli-publish.yml, desktop-publish.yml, desktop-test.yml, ext-vscode-ab-package.yml, ext-vscode-publish-legacy.yml, ext-vscode-publish-nightly.yml, ext-vscode-publish-stable.yml, ext-vscode-publish.yml, ext-vscode-test-e2e.yml, ext-vscode-test.yml, harness-parity-drift.yml, quality-floor.yml, sdk-publish.yml, sdk-test.yml, vtk-qualification-freshness.yml
+  SUBJECT: triggered_workflows=15 jobs=47 matrix_cells=52
+    cli-publish.yml, desktop-publish.yml, desktop-test.yml, ext-vscode-ab-package.yml, ext-vscode-publish-legacy.yml, ext-vscode-publish-nightly.yml, ext-vscode-publish-stable.yml, ext-vscode-publish.yml, ext-vscode-test-e2e.yml, ext-vscode-test.yml, harness-parity-drift.yml, quality-floor.yml, sdk-publish.yml, sdk-test.yml, vtk-qualification-freshness.yml
+  DISCRIMINATOR: ext-vscode-test-e2e.yml: triggered/jobs True/3 -> True/2
+
+-- S13 workflow_call (publisher callee) --
+  ENTRY: triggered_workflows=2 jobs=8 matrix_cells=10
+    ext-vscode-test.yml, sdk-test.yml
+  SUBJECT: triggered_workflows=2 jobs=8 matrix_cells=10
+    ext-vscode-test.yml, sdk-test.yml
+  DISCRIMINATOR: identical
+
+== CONCURRENCY / PERMISSION / SECRET-NAME CONSERVATION ==
+  REMOVED workflow repo-stale-issues.yml: permissions=None secrets=['GITHUB_TOKEN']

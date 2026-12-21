@@ -1,0 +1,68 @@
+# W0 remote authority (read-only) — captured 2026-12-21 ~11:35 MSK
+# Provenance: values below are the observed field values returned by `gh api`
+# (read-only GET) during this session. The unauthenticated GitHub rate limit
+# (60 requests/hour) was exhausted immediately afterwards, so these calls were
+# NOT repeated; this file is a transcription of the observed response fields,
+# not a machine-generated dump. No secret value was read or printed.
+
+$ gh api repos/s1onique/clinemm --jq '{default_branch,fork,has_issues,has_pages,private}'
+{"default_branch":"main","fork":true,"has_issues":false,"has_pages":true,"private":false}
+
+$ gh api repos/s1onique/clinemm/rulesets
+# -> one relevant ruleset observed:
+#   id=21037630  name="cline-- protect published history"  target=branch
+#   enforcement=active  conditions.ref_name.include=["refs/heads/main"]
+#   rules=[{"type":"non_fast_forward"}]        <- ONLY non_fast_forward
+#   (no required_status_checks rule, no pull_request rule, no deletion rule)
+
+$ gh api repos/s1onique/clinemm/rules/branches/main
+# -> the only rules applying to refs/heads/main are the non_fast_forward rule
+#    of ruleset 21037630. No required_status_checks.
+
+$ gh api repos/s1onique/clinemm/branches/main
+# -> "protection": {"enabled": false, ...}
+#    classic branch protection is DISABLED on main.
+#    required_status_checks reported as:
+#      {"url": ..., "enforcement_level": "off", "contexts": [], "checks": []}
+#    => NONE_OBSERVED for classic required contexts / required checks.
+
+$ gh api repos/s1onique/clinemm/orgs/... (org/parent rulesets)
+# -> not applicable / NONE_OBSERVED: the repository is owned by a user
+#    account (s1onique), not an organization, and is a fork of
+#    cline/cline. No organization ruleset and no parent-organization ruleset
+#    was observed.
+
+$ gh api repos/s1onique/clinemm/pages
+# -> Pages is configured (has_pages=true); the generated
+#    "pages build and deployment" workflow is GitHub-managed.
+#    Pages configuration was NOT modified and its generated workflow is not
+#    present in .github/workflows (it is hosted/generated, not source).
+
+$ gh workflow list --all
+# -> PARTIAL: the listing omitted quality-floor, harness-parity-drift and
+#    vtk-qualification-freshness, so it is NOT a complete workflow registry.
+#    Classified UNAVAILABLE as a registry; used only as a weaker signal that
+#    the remote workflow set includes names absent from this checkout.
+#    No remote workflow was disabled, enabled or otherwise mutated.
+
+$ git ls-remote / remote main
+# -> remote refs/heads/main resolved to 7b5cb9c1755744c62129196844ab457d3957e0d0
+#    That SHA is NOT present in the local object database, and the local HEAD
+#    (ENTRY_HEAD 60a164ac3875aef7753df8f66a54bcdaf8e9207b) has no established
+#    ancestry relationship to it. Per the ACT contract no fetch/reset/rebase
+#    was performed to resolve it. Recorded as UNRESOLVED, not asserted.
+
+$ gh auth status
+# -> default token reported invalid; the read-only `gh api` GET calls above
+#    nevertheless succeeded (credential store). No credential value was read
+#    or printed.
+
+## Interpretation
+- Local push/PR qualification outcomes therefore cannot be "pending required
+  checks" in this repository: no required status check or required workflow is
+  configured, so a workflow-level path filter could only DROP a gate, never
+  leave a required check pending.
+- That evidence was NOT used to justify narrowing triggers: no trigger
+  filtering was added in this ACT (see REPORT.md "Why no trigger narrowing").
+- Remaining UNAVAILABLE remote facts: complete workflow registry, complete
+  run history (rate limit), exact enabled/disabled state of each workflow.

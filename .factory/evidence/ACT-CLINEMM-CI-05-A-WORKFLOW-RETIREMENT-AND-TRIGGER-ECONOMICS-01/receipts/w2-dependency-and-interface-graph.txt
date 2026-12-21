@@ -1,0 +1,238 @@
+$ command -v actionlint
+NOT_AVAILABLE
+$ bunx --bun actionlint --version (not attempted: no install permitted)
+--- local composite actions present:
+.github/actions
+--- grep repo-stale-issues references (tracked files, excluding evidence):
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:.github/workflows/repo-stale-issues.yml:3:name: repo-stale-issues
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:factory/baselines/file-size.csv:2612:".github/workflows/repo-stale-issues.yml",1087,26,2,.yml,root,configuration,0,0,0,8e07b30885d50ff935c47520b1503ffb2023835676751491e69fc06e6b818f70
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:factory/inventories/harness-parity/leaves/clinemm-2767b0f3797b2278df961dd3edd9eeefcbe8f62c.leaves.tsv:13307:.github/workflows/repo-stale-issues.yml	100644	blob	f0a33a8fc8deaab83b1c22a187c605072680937e	1087	BUILD_OR_DISTRIBUTION	clinemm.ci	CI_WORKFLOW
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:factory/inventories/harness-parity/leaves/clinemm-current.leaves.tsv:12802:.github/workflows/repo-stale-issues.yml	100644	blob	f0a33a8fc8deaab83b1c22a187c605072680937e	1087	BUILD_OR_DISTRIBUTION	clinemm.ci	CI_WORKFLOW
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:factory/inventories/harness-parity/leaves/clinemm.leaves.tsv:12736:.github/workflows/repo-stale-issues.yml	100644	blob	f0a33a8fc8deaab83b1c22a187c605072680937e	1087	BUILD_OR_DISTRIBUTION	clinemm.ci	CI_WORKFLOW
+--- grep matrix_prep references at entry:
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:.github/workflows/ext-vscode-test-e2e.yml:62:    matrix_prep:
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:.github/workflows/ext-vscode-test-e2e.yml:74:        needs: [detect-changes, matrix_prep]
+60a164ac3875aef7753df8f66a54bcdaf8e9207b:.github/workflows/ext-vscode-test-e2e.yml:79:                include: ${{ fromJson(needs.matrix_prep.outputs.matrix) }}
+--- workflow_run / workflow_call / cross-workflow references at subject:
+.github/workflows//ext-vscode-ab-package.yml:119:        uses: ./.github/workflows/ext-vscode-test.yml
+.github/workflows//cli-publish.yml:201:        uses: ./.github/actions/sign-windows-cli
+.github/workflows//cli-publish.yml:474:        uses: ./.github/actions/sign-windows-cli
+.github/workflows//ext-vscode-test.yml:11:    workflow_call:
+.github/workflows//ext-vscode-test.yml:27:              if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'
+.github/workflows//ext-vscode-publish-nightly.yml:53:    uses: ./.github/workflows/ext-vscode-test.yml
+.github/workflows//ext-vscode-publish.yml:123:        uses: ./.github/workflows/ext-vscode-test.yml
+.github/workflows//sdk-publish.yml:34:    uses: ./.github/workflows/sdk-test.yml
+.github/workflows//sdk-test.yml:17:    workflow_call:
+.github/workflows//ext-vscode-publish-stable.yml:36:        uses: ./.github/workflows/ext-vscode-test.yml
+--- secrets names per workflow (names only):
+.github/workflows//cli-publish.yml:141:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:142:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:143:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//cli-publish.yml:146:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//cli-publish.yml:147:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//cli-publish.yml:148:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//cli-publish.yml:157:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:158:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:159:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//cli-publish.yml:164:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//cli-publish.yml:165:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//cli-publish.yml:166:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//cli-publish.yml:203:secrets.AZURE_CLIENT_ID
+.github/workflows//cli-publish.yml:204:secrets.AZURE_TENANT_ID
+.github/workflows//cli-publish.yml:205:secrets.AZURE_SUBSCRIPTION_ID
+.github/workflows//cli-publish.yml:206:secrets.AZURE_TRUSTED_SIGNING_ENDPOINT
+.github/workflows//cli-publish.yml:207:secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME
+.github/workflows//cli-publish.yml:208:secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_CLI
+.github/workflows//cli-publish.yml:274:secrets.GITHUB_TOKEN
+.github/workflows//cli-publish.yml:287:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//cli-publish.yml:377:secrets.GITHUB_TOKEN
+.github/workflows//cli-publish.yml:383:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:384:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:385:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//cli-publish.yml:388:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//cli-publish.yml:389:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//cli-publish.yml:390:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//cli-publish.yml:428:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:429:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//cli-publish.yml:430:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//cli-publish.yml:435:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//cli-publish.yml:436:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//cli-publish.yml:437:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//cli-publish.yml:476:secrets.AZURE_CLIENT_ID
+.github/workflows//cli-publish.yml:477:secrets.AZURE_TENANT_ID
+.github/workflows//cli-publish.yml:478:secrets.AZURE_SUBSCRIPTION_ID
+.github/workflows//cli-publish.yml:479:secrets.AZURE_TRUSTED_SIGNING_ENDPOINT
+.github/workflows//cli-publish.yml:480:secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME
+.github/workflows//cli-publish.yml:481:secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_CLI
+.github/workflows//cli-publish.yml:92:secrets.GITHUB_TOKEN
+.github/workflows//desktop-publish.yml:1026:secrets.GITHUB_TOKEN
+.github/workflows//desktop-publish.yml:1031:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:1032:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:1033:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//desktop-publish.yml:1038:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//desktop-publish.yml:1039:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//desktop-publish.yml:1040:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//desktop-publish.yml:1052:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:1053:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:1054:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//desktop-publish.yml:1059:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//desktop-publish.yml:1060:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//desktop-publish.yml:1061:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//desktop-publish.yml:1063:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:1064:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//desktop-publish.yml:1335:secrets.GITHUB_TOKEN
+.github/workflows//desktop-publish.yml:1339:secrets.GITHUB_TOKEN
+.github/workflows//desktop-publish.yml:1394:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//desktop-publish.yml:1489:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//desktop-publish.yml:205:secrets.
+.github/workflows//desktop-publish.yml:232:secrets.APPLE_API_ISSUER
+.github/workflows//desktop-publish.yml:233:secrets.APPLE_API_KEY
+.github/workflows//desktop-publish.yml:234:secrets.APPLE_API_KEY_CONTENT
+.github/workflows//desktop-publish.yml:235:secrets.APPLE_CERTIFICATE
+.github/workflows//desktop-publish.yml:236:secrets.APPLE_CERTIFICATE_PASSWORD
+.github/workflows//desktop-publish.yml:237:secrets.APPLE_SIGNING_IDENTITY
+.github/workflows//desktop-publish.yml:238:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:239:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//desktop-publish.yml:305:secrets.GITHUB_TOKEN
+.github/workflows//desktop-publish.yml:310:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:311:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:312:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//desktop-publish.yml:317:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//desktop-publish.yml:318:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//desktop-publish.yml:319:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//desktop-publish.yml:323:secrets.APPLE_API_KEY_CONTENT
+.github/workflows//desktop-publish.yml:346:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:347:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:348:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//desktop-publish.yml:353:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//desktop-publish.yml:354:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//desktop-publish.yml:355:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//desktop-publish.yml:357:secrets.APPLE_CERTIFICATE
+.github/workflows//desktop-publish.yml:358:secrets.APPLE_CERTIFICATE_PASSWORD
+.github/workflows//desktop-publish.yml:359:secrets.APPLE_SIGNING_IDENTITY
+.github/workflows//desktop-publish.yml:362:secrets.APPLE_API_KEY
+.github/workflows//desktop-publish.yml:364:secrets.APPLE_API_ISSUER
+.github/workflows//desktop-publish.yml:366:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:367:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//desktop-publish.yml:579:secrets.AZURE_CLIENT_ID
+.github/workflows//desktop-publish.yml:580:secrets.AZURE_TENANT_ID
+.github/workflows//desktop-publish.yml:581:secrets.AZURE_SUBSCRIPTION_ID
+.github/workflows//desktop-publish.yml:582:secrets.AZURE_TRUSTED_SIGNING_ENDPOINT
+.github/workflows//desktop-publish.yml:583:secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME
+.github/workflows//desktop-publish.yml:584:secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_DESKTOP
+.github/workflows//desktop-publish.yml:585:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:586:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//desktop-publish.yml:684:secrets.GITHUB_TOKEN
+.github/workflows//desktop-publish.yml:689:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:68:secrets.APPLE_API_ISSUER
+.github/workflows//desktop-publish.yml:690:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:691:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//desktop-publish.yml:696:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//desktop-publish.yml:697:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//desktop-publish.yml:698:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//desktop-publish.yml:69:secrets.APPLE_API_KEY
+.github/workflows//desktop-publish.yml:703:secrets.AZURE_CLIENT_ID
+.github/workflows//desktop-publish.yml:704:secrets.AZURE_TENANT_ID
+.github/workflows//desktop-publish.yml:705:secrets.AZURE_SUBSCRIPTION_ID
+.github/workflows//desktop-publish.yml:70:secrets.APPLE_API_KEY_CONTENT
+.github/workflows//desktop-publish.yml:71:secrets.APPLE_CERTIFICATE
+.github/workflows//desktop-publish.yml:72:secrets.APPLE_CERTIFICATE_PASSWORD
+.github/workflows//desktop-publish.yml:73:secrets.APPLE_SIGNING_IDENTITY
+.github/workflows//desktop-publish.yml:74:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:753:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:754:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//desktop-publish.yml:755:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//desktop-publish.yml:75:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//desktop-publish.yml:760:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//desktop-publish.yml:761:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//desktop-publish.yml:762:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//desktop-publish.yml:765:secrets.AZURE_TRUSTED_SIGNING_ENDPOINT
+.github/workflows//desktop-publish.yml:766:secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME
+.github/workflows//desktop-publish.yml:767:secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_DESKTOP
+.github/workflows//desktop-publish.yml:769:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:770:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//desktop-publish.yml:958:secrets.TAURI_SIGNING_PRIVATE_KEY
+.github/workflows//desktop-publish.yml:959:secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+.github/workflows//ext-vscode-ab-package.yml:164:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-ab-package.yml:277:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-ab-package.yml:278:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-ab-package.yml:284:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-ab-package.yml:289:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-ab-package.yml:290:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-ab-package.yml:291:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-ab-package.yml:308:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-ab-package.yml:309:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-ab-package.yml:312:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-ab-package.yml:315:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-ab-package.yml:316:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-ab-package.yml:317:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-ab-package.yml:323:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-ab-package.yml:453:secrets.VSCE_PAT
+.github/workflows//ext-vscode-ab-package.yml:454:secrets.OVSX_PAT
+.github/workflows//ext-vscode-ab-package.yml:469:secrets.OVSX_PAT
+.github/workflows//ext-vscode-ab-package.yml:559:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-ab-package.yml:567:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//ext-vscode-publish-legacy.yml:202:secrets.VSCE_PAT
+.github/workflows//ext-vscode-publish-legacy.yml:203:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish-legacy.yml:217:secrets.VSCE_PAT
+.github/workflows//ext-vscode-publish-legacy.yml:218:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish-legacy.yml:220:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-legacy.yml:221:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-legacy.yml:223:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-publish-legacy.yml:226:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-publish-legacy.yml:227:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-publish-legacy.yml:228:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-publish-legacy.yml:305:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-publish-legacy.yml:311:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//ext-vscode-publish-legacy.yml:72:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-publish-nightly.yml:154:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-nightly.yml:155:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-nightly.yml:161:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-publish-nightly.yml:166:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-publish-nightly.yml:167:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-publish-nightly.yml:168:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-publish-nightly.yml:185:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-nightly.yml:186:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-nightly.yml:191:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-publish-nightly.yml:194:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-publish-nightly.yml:195:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-publish-nightly.yml:196:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-publish-nightly.yml:202:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-nightly.yml:269:secrets.VSCE_PAT
+.github/workflows//ext-vscode-publish-nightly.yml:270:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish-stable.yml:197:secrets.VSCE_PAT
+.github/workflows//ext-vscode-publish-stable.yml:198:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish-stable.yml:266:secrets.VSCE_PAT
+.github/workflows//ext-vscode-publish-stable.yml:267:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish-stable.yml:269:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-stable.yml:270:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish-stable.yml:272:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-publish-stable.yml:277:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-publish-stable.yml:278:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-publish-stable.yml:279:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-publish-stable.yml:317:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-publish-stable.yml:323:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//ext-vscode-publish.yml:214:secrets.TELEMETRY_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish.yml:215:secrets.ERROR_SERVICE_API_KEY
+.github/workflows//ext-vscode-publish.yml:217:secrets.OTEL_TELEMETRY_ENABLED
+.github/workflows//ext-vscode-publish.yml:222:secrets.OTEL_EXPORTER_OTLP_PROTOCOL
+.github/workflows//ext-vscode-publish.yml:223:secrets.OTEL_EXPORTER_OTLP_ENDPOINT
+.github/workflows//ext-vscode-publish.yml:224:secrets.OTEL_EXPORTER_OTLP_HEADERS
+.github/workflows//ext-vscode-publish.yml:366:secrets.VSCE_PAT
+.github/workflows//ext-vscode-publish.yml:367:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish.yml:399:secrets.OVSX_PAT
+.github/workflows//ext-vscode-publish.yml:488:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-publish.yml:496:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//ext-vscode-test-e2e.yml:114:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-test.yml:107:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-test.yml:169:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-test.yml:318:secrets.GITHUB_TOKEN
+.github/workflows//ext-vscode-test.yml:418:secrets.QLTY_COVERAGE_TOKEN
+.github/workflows//ext-vscode-test.yml:428:secrets.QLTY_COVERAGE_TOKEN
+.github/workflows//ext-vscode-test.yml:448:secrets.QLTY_COVERAGE_TOKEN
+.github/workflows//quality-floor.yml:71:secrets.GITHUB_TOKEN
+.github/workflows//sdk-publish.yml:134:secrets.GITHUB_TOKEN
+.github/workflows//sdk-publish.yml:330:secrets.GITHUB_TOKEN
+.github/workflows//sdk-publish.yml:360:secrets.SLACK_RELEASE_BOT_TOKEN
+.github/workflows//sdk-test.yml:42:secrets.GITHUB_TOKEN
+.github/workflows//sdk-test.yml:82:secrets.GITHUB_TOKEN

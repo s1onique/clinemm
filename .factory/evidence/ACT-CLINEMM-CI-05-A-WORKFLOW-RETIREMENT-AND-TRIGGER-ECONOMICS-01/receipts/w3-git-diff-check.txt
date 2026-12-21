@@ -1,0 +1,6 @@
+$ git diff --check
+DIFF_CHECK_EXIT=0
+
+$ git diff --stat
+ .github/workflows/ext-vscode-test-e2e.yml | 25 ++++++++++++-------------
+ 1 file changed, 12 insertions(+), 13 deletions(-)
