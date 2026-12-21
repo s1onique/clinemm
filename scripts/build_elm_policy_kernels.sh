@@ -27,10 +27,22 @@
 #      version relaxation.
 #   3. Sets ONE explicit `ELM_BIN` and a FRESH, isolated, writable `ELM_HOME`
 #      for the whole build (never an inherited package cache).
-#   4. Builds EVERY kernel selected by the real gate, using each kernel's own
+#   4. ACQUIRES the external package set the committed `elm.json` manifests
+#      declare, with the admitted compiler, into that fresh `ELM_HOME`, from a
+#      DISPOSABLE NON-POLICY project (never a kernel entrypoint). The required
+#      identities are read from the repository-owned commitment
+#      (`apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json`)
+#      and reconciled against the union of the real kernel manifests first.
+#      ACT-CLINEMM-CI-03-C1-UNSEEDED-ELM-DEPENDENCY-BOOTSTRAP-01: without this
+#      step the default (unseeded) CI invocation verified dependencies that had
+#      never been acquired and refused before any kernel could compile.
+#   5. VERIFIES the acquired material content against the unchanged commitment
+#      (`verifyExternalDependencyContents`) — a missing, substituted or
+#      unverified package refuses and no kernel is built.
+#   6. Builds EVERY kernel selected by the real gate, using each kernel's own
 #      `scripts/build-elm.sh`, SEQUENTIALLY: the builders share output paths
 #      and are not established as concurrency-safe.
-#   5. Runs the UNCHANGED real gate `bun run check:elm-policy-kernels`.
+#   7. Runs the UNCHANGED real gate `bun run check:elm-policy-kernels`.
 #
 # The kernel inventory is READ FROM THE GATE SOURCE itself
 # (`ELM_POLICY_KERNELS` in `apps/vscode/scripts/check-elm-policy-kernels.ts`),
@@ -222,6 +234,155 @@ done
 echo "ELM_POLICY_KERNEL_INVENTORY_SOURCE=apps/vscode/scripts/check-elm-policy-kernels.ts (ELM_POLICY_KERNELS)"
 echo "ELM_POLICY_KERNEL_COUNT=${KERNEL_COUNT}"
 echo "ELM_POLICY_KERNELS=$(echo "${KERNELS}" | tr '\n' ' ')"
+
+# ---------------------------------------------------------------------------
+# 5a. Dependency ACQUISITION — the admitted compiler materialises the exact
+#     committed external package set into the fresh ELM_HOME.
+#
+#     ACT-CLINEMM-CI-03-C1-UNSEEDED-ELM-DEPENDENCY-BOOTSTRAP-01.
+#
+#     There is no second dependency authority here. The required package
+#     identities are READ from the repository-owned commitment
+#     (`apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json`)
+#     and reconciled against the UNION of the actual `elm.json` manifests of
+#     every kernel the gate selects. A manifest that declares a dependency
+#     outside the commitment, or a committed package that no manifest declares,
+#     refuses HERE — before any download and before any build.
+#
+#     Acquisition runs in a DISPOSABLE, NON-POLICY project under the
+#     job-private admission root, never through a real kernel entrypoint, so
+#     hydration can never be mistaken for an authoritative kernel build: its
+#     compiled output is deleted and is never published or reused as a policy
+#     artifact. Only the dependency tree (`${ELM_HOME}/0.19.2/packages`, plus
+#     the registry data the compiler needs to resolve) survives. The compiler's
+#     per-package artifact cache (`artifacts.dat`) is dropped afterwards so the
+#     authoritative build below compiles from the VERIFIED package SOURCES
+#     rather than from precompiled cache.
+#
+#     `ELM_DEPENDENCY_CACHE` remains an EXPLICIT, verified opt-in for hosts
+#     that cannot reach the registry; it is never an implicit fallback, and the
+#     seeded content is still verified by 5b.
+# ---------------------------------------------------------------------------
+hydrate_external_dependency_content() {
+    local module_path="${REPO_ROOT}/tools/formal-verification/status/external-dependency-commitment.ts"
+    local commitment_path="${REPO_ROOT}/apps/vscode/elm/task-work-ledger/elm-external-packages.commitment.json"
+    local disposable="${ADMIT_ROOT}/dependency-hydration"
+    local manifests=""
+    local kernel
+
+    if [[ -n "${ELM_DEPENDENCY_CACHE:-}" ]]; then
+        echo "ELM_DEPENDENCY_ACQUISITION=SEEDED_CACHE (explicit opt-in, still verified below): ${ELM_DEPENDENCY_CACHE}"
+        return 0
+    fi
+
+    command -v bun >/dev/null 2>&1 ||
+        halt "bun is required to reconcile and verify the external dependency set"
+    [[ -f "${module_path}" && -f "${commitment_path}" ]] ||
+        halt "external dependency commitment authority is missing"
+
+    for kernel in ${KERNELS}; do
+        [[ -f "${REPO_ROOT}/apps/vscode/elm/${kernel}/elm.json" ]] ||
+            halt "kernel '${kernel}' has no elm.json manifest"
+        manifests="${manifests}${REPO_ROOT}/apps/vscode/elm/${kernel}/elm.json"$'\n'
+    done
+
+    rm -rf "${disposable}"
+    mkdir -p "${disposable}/src"
+
+    # Reconcile the commitment against the union of the real kernel manifests
+    # and emit the disposable project's manifest from the committed identities.
+    bun -e '
+        const mod = await import(process.argv[1]);
+        const parsed = mod.parseExternalDependencyCommitment(
+            await Bun.file(process.argv[2]).text(),
+        );
+        if (!parsed.commitment) {
+            console.error("ELM_DEPENDENCY_AUTHORITY=REFUSED " + JSON.stringify(parsed.reasons));
+            process.exit(1);
+        }
+        const commitment = parsed.commitment;
+        const disposable = process.argv[3];
+        const manifestPaths = process.argv[4].split("\n").filter((p) => p.length > 0);
+        const committed = new Map(commitment.packages.map((p) => [p.name + "@" + p.version, p]));
+        const directNames = new Set();
+        const union = new Set();
+        const reasons = [];
+        for (const manifestPath of manifestPaths) {
+            const text = await Bun.file(manifestPath).text();
+            for (const r of mod.resolvedDependencySetFromElmJson(text)) {
+                const key = r.name + "@" + r.version;
+                if (!committed.has(key)) {
+                    reasons.push({ code: "MANIFEST_DEPENDENCY_UNPINNED", detail: manifestPath + " " + key });
+                }
+                union.add(key);
+            }
+            const json = JSON.parse(text);
+            const directGroup = (json.dependencies ?? {}).direct ?? {};
+            for (const name of Object.keys(directGroup)) directNames.add(name);
+            const testDirect = (json["test-dependencies"] ?? {}).direct ?? {};
+            for (const name of Object.keys(testDirect)) directNames.add(name);
+        }
+        for (const key of committed.keys()) {
+            if (!union.has(key)) reasons.push({ code: "COMMITTED_PACKAGE_NOT_DECLARED", detail: key });
+        }
+        if (reasons.length > 0) {
+            console.error("ELM_DEPENDENCY_AUTHORITY=REFUSED " + JSON.stringify(reasons));
+            process.exit(1);
+        }
+        const keys = [...union].sort();
+        const dependencies = { direct: {}, indirect: {} };
+        for (const key of keys) {
+            const p = committed.get(key);
+            dependencies[directNames.has(p.name) ? "direct" : "indirect"][p.name] = p.version;
+        }
+        const elmJson = {
+            type: "application",
+            "source-directories": ["src"],
+            "elm-version": commitment.elmVersion,
+            dependencies,
+            "test-dependencies": { direct: {}, indirect: {} },
+        };
+        await Bun.write(disposable + "/elm.json", JSON.stringify(elmJson, null, "\t") + "\n");
+        console.log("ELM_DEPENDENCY_AUTHORITY=RECONCILED packages=" + keys.length +
+            " manifests=" + manifestPaths.length + " set_fingerprint=" + parsed.setFingerprint);
+        for (const key of keys) console.log("ELM_DEPENDENCY_REQUIRED=" + key);
+    ' "${module_path}" "${commitment_path}" "${disposable}" "${manifests}" ||
+        halt "kernel elm.json manifests do not reconcile with the committed external dependency set"
+
+    # Minimal disposable non-policy entrypoint: it imports elm/core ONLY, so any
+    # other package is acquired solely because the committed manifest declares it.
+    cat > "${disposable}/src/Main.elm" <<'ELM_MAIN'
+module Main exposing (main)
+
+import Platform
+
+
+main : Program () () ()
+main =
+    Platform.worker
+        { init = \_ -> ( (), Cmd.none )
+        , update = \_ model -> ( model, Cmd.none )
+        , subscriptions = \_ -> Sub.none
+        }
+ELM_MAIN
+
+    echo "ELM_DEPENDENCY_ACQUISITION=DISPOSABLE_NON_POLICY_PROJECT dir=${disposable}"
+    echo "ELM_DEPENDENCY_ACQUISITION_REGISTRY=package.elm-lang.org (default TLS verification)"
+    echo "ELM_DEPENDENCY_ACQUISITION_BEFORE_VERIFICATION=1"
+    ( cd "${disposable}" && ELM_HOME="${ELM_HOME}" "${ELM_BIN}" make src/Main.elm --output="${disposable}/hydration.js" ) ||
+        halt "dependency acquisition failed: the admitted compiler could not materialise the committed package set into ELM_HOME"
+
+    # The disposable project's compiled output is NOT a policy artifact.
+    rm -rf "${disposable}"
+    # Drop the compiler's per-package artifact cache so the authoritative build
+    # below compiles from the VERIFIED package sources.
+    find "${ELM_HOME}/0.19.2/packages" -type f -name 'artifacts.dat' -delete 2>/dev/null || true
+    rm -f "${ELM_HOME}/0.19.2/packages/lock"
+    [[ -d "${ELM_HOME}/0.19.2/packages" ]] ||
+        halt "dependency acquisition produced no package tree: ${ELM_HOME}/0.19.2/packages"
+    echo "ELM_DEPENDENCY_ACQUISITION=COMPLETED packages_dir=${ELM_HOME}/0.19.2/packages"
+}
+hydrate_external_dependency_content
 
 # ---------------------------------------------------------------------------
 # 5b. Dependency content identity — verified with the repository-owned

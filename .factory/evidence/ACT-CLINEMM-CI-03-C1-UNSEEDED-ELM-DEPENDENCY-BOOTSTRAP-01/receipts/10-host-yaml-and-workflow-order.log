@@ -1,0 +1,6 @@
+YAML_OK jobs=detect-changes,quality-checks,vscode-test,test-platform-integration,test,qlty
+QUALITY_CHECKS_RUNS_ON=ubuntu-latest
+QUALITY_CHECKS_STEPS=Checkout code -> Setup Bun -> Install workspace dependencies -> Build SDK packages -> Assert better-sqlite3 native binary present -> Build Elm policy kernels (pinned Elm 0.19.2) -> Run Quality Checks (Parallel)
+ORDERING elm_prep_before_ci_check_all=true
+ELM_STEP_ENV=null
+ELM_STEP_RUN=bash scripts/build_elm_policy_kernels.sh

@@ -1,0 +1,23 @@
+ELM_COMPILER_PIN=0.19.2 (source: scripts/elm_toolchain.sh)
+ELM_ADMITTED_PLATFORM=darwin-arm64
+ELM_ADMITTED_ASSET=elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ASSET_SHA256=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+[admit] downloading https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ARCHIVE_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ARCHIVE_SHA256_OBSERVED=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_BIN=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-FKUkQO/elm-policy-kernels.6Tn8Wx/elm-0.19.2
+ELM_ADMITTED_VERSION=0.19.2
+ELM_ADMITTED_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_HOME=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-FKUkQO/elm-policy-kernels.6Tn8Wx/elm-home
+ELM=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-FKUkQO/elm-policy-kernels.6Tn8Wx/elm-0.19.2
+ELM_VERSION=0.19.2
+ELM_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_RESOLVER_AUTHORITY=scripts/elm_toolchain.sh
+ELM_VERSION=0.19.2
+ELM_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_POLICY_KERNEL_INVENTORY_SOURCE=apps/vscode/scripts/check-elm-policy-kernels.ts (ELM_POLICY_KERNELS)
+ELM_POLICY_KERNEL_COUNT=6
+ELM_POLICY_KERNELS=background-notify-authority completion-authority completion-continuation-control deferred-completion-barrier task-header-orchestration task-work-ledger 
+HALT_ELM_KERNEL_PREPARATION: ELM_HOME has no 0.19.2/packages directory: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-FKUkQO/elm-policy-kernels.6Tn8Wx/elm-home/0.19.2/packages
+EXIT=1

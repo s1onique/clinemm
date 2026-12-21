@@ -1,0 +1,7 @@
+ELM_COMPILER_PIN=0.19.2 (source: scripts/elm_toolchain.sh)
+ELM_ADMITTED_PLATFORM=darwin-arm64
+ELM_ADMITTED_ASSET=elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ASSET_SHA256=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+HALT_ELM_KERNEL_PREPARATION: ELM_DEPENDENCY_CACHE must contain 0.19.2/packages: /tmp/ci03c1-neg-empty
+EXIT=1

@@ -1,0 +1,5 @@
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Success! Compiled 1 module.
+
+    Main ───> /tmp/ci03c1-manifest-check/proj/hydration.js
+

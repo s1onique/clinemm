@@ -1,0 +1,52 @@
+ELM_COMPILER_PIN=0.19.2 (source: scripts/elm_toolchain.sh)
+ELM_ADMITTED_PLATFORM=darwin-arm64
+ELM_ADMITTED_ASSET=elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ASSET_SHA256=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+[admit] downloading https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ARCHIVE_SOURCE=https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-mac-arm.gz
+ELM_ADMITTED_ARCHIVE_SHA256_OBSERVED=8b02a7fac1643b39acb87ae2a8e10f0f1534fe61940ca08ab17dfc2ac98115c8
+ELM_ADMITTED_BIN=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-032Kmk/elm-policy-kernels.Y2mLYh/elm-0.19.2
+ELM_ADMITTED_VERSION=0.19.2
+ELM_ADMITTED_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_HOME=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-032Kmk/elm-policy-kernels.Y2mLYh/elm-home
+ELM=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-032Kmk/elm-policy-kernels.Y2mLYh/elm-0.19.2
+ELM_VERSION=0.19.2
+ELM_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_RESOLVER_AUTHORITY=scripts/elm_toolchain.sh
+ELM_VERSION=0.19.2
+ELM_BIN_SHA256=3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+ELM_POLICY_KERNEL_INVENTORY_SOURCE=apps/vscode/scripts/check-elm-policy-kernels.ts (ELM_POLICY_KERNELS)
+ELM_POLICY_KERNEL_COUNT=6
+ELM_POLICY_KERNELS=background-notify-authority completion-authority completion-continuation-control deferred-completion-barrier task-header-orchestration task-work-ledger 
+ELM_DEPENDENCY_AUTHORITY=RECONCILED packages=8 manifests=6 set_fingerprint=sha256:68d78be1043b4b965dda9b38db93807beb0c7aab01c2e498f701cf24d200686f
+ELM_DEPENDENCY_REQUIRED=elm-explorations/test@2.2.0
+ELM_DEPENDENCY_REQUIRED=elm/bytes@1.0.8
+ELM_DEPENDENCY_REQUIRED=elm/core@1.0.5
+ELM_DEPENDENCY_REQUIRED=elm/html@1.0.1
+ELM_DEPENDENCY_REQUIRED=elm/json@1.1.4
+ELM_DEPENDENCY_REQUIRED=elm/random@1.0.0
+ELM_DEPENDENCY_REQUIRED=elm/time@1.0.0
+ELM_DEPENDENCY_REQUIRED=elm/virtual-dom@1.0.5
+ELM_DEPENDENCY_ACQUISITION=DISPOSABLE_NON_POLICY_PROJECT dir=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-032Kmk/elm-policy-kernels.Y2mLYh/dependency-hydration
+ELM_DEPENDENCY_ACQUISITION_REGISTRY=package.elm-lang.org (default TLS verification)
+ELM_DEPENDENCY_ACQUISITION_BEFORE_VERIFICATION=1
+-- PROBLEM LOADING PACKAGE LIST ------------------------------------------------
+
+I need the list of published packages to verify your dependencies, so I tried to
+fetch:
+
+    https://package.elm-lang.org/all-packages
+
+But my HTTP library is giving me the following error message:
+
+    InternalException (HandshakeFailed (Error_Protocol "certificate has unknown CA" UnknownCa))
+
+Are you somewhere with a slow internet connection? Or no internet? Does the link
+I am trying to fetch work in your browser? Maybe the site is down? Does your
+internet connection have a firewall that blocks certain domains? It is usually
+something like that!
+
+                            Dependencies ready!
+HALT_ELM_KERNEL_PREPARATION: dependency acquisition failed: the admitted compiler could not materialise the committed package set into ELM_HOME
+EXIT=1
