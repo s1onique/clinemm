@@ -32,6 +32,7 @@ import {
 	setDispatchAttributionBindingResolver,
 	setDispatchAttributionMonotonicClock,
 } from "../task-work-ledger/dispatch-attribution-runtime"
+import { exactUtf8ByteLength } from "../task-work-ledger/evolution-timeline"
 
 const SCOPE: DispatchAttributionScope = { sessionId: "sess-c5", taskId: "task-c5", observationEpoch: 2 }
 
@@ -248,17 +249,52 @@ describe("W2 subrecord — the attempt economics is budgeted and truthful", () =
 		expect(JSON.stringify(full.record)).not.toContain("attempt-1")
 
 		// A budget below the minimum envelope is a typed ABSENCE, never an
-		// over-budget subrecord.
+		// over-budget subrecord. The typed result carries the measured MINIMUM
+		// ENVELOPE size, which is the discriminator's lower bound.
 		const tiny = exportAttemptEconomicsEvidence(projection, capture, 10)
 		expect(tiny.kind).toBe("unavailable")
 		if (tiny.kind === "unavailable") {
 			expect(tiny.reason).toBe("export_budget_exceeds_minimum_envelope")
 		}
-		// A tight-but-valid budget degrades DETERMINISTICALLY and discloses omission.
-		const tight = exportAttemptEconomicsEvidence(projection, capture, 700)
+		const minimumEnvelopeBytes = tiny.bytes
+		// ACT-CLINEMM-TDP-03-C9 (P1 repair): the C5/C8 tight-budget branch was
+		// VACUOUS — a fixed budget of 700 sat BELOW the minimum envelope for this
+		// fixture, so the conditional `if (tight.kind === "evidence")` never
+		// exercised omission. The tight budget is now DERIVED from the measured
+		// minimum envelope and the measured FULL record size, so it lies strictly
+		// between them and the omission is DEMANDED, never conditional.
+		const fullBytes = full.bytes
+		expect(minimumEnvelopeBytes).toBeGreaterThan(0)
+		expect(fullBytes).toBeGreaterThan(minimumEnvelopeBytes + 1)
+		const tightBudget = fullBytes - 1
+		expect(tightBudget).toBeGreaterThan(minimumEnvelopeBytes)
+		expect(tightBudget).toBeLessThan(fullBytes)
+		const tight = exportAttemptEconomicsEvidence(projection, capture, tightBudget)
+		expect(tight.kind).toBe("evidence")
 		if (tight.kind === "evidence") {
-			expect(tight.bytes).toBeLessThanOrEqual(700)
-			expect(tight.record.omitted.metrics + tight.record.emitted.metrics).toBe(4)
+			const total = full.record.emitted.metrics + full.record.omitted.metrics
+			// The whole subrecord byte count is the INDEPENDENTLY measured UTF-8
+			// size of the returned record, and it is within the budget.
+			expect(tight.bytes).toBe(exactUtf8ByteLength(tight.record))
+			expect(tight.bytes).toBeLessThanOrEqual(tightBudget)
+			// Real omission: emitted + omitted = the actual total metric count,
+			// omitted > 0, and the emitted coverage is NOT complete.
+			expect(total).toBe(4)
+			expect(tight.record.emitted.metrics + tight.record.omitted.metrics).toBe(total)
+			expect(tight.record.omitted.metrics).toBeGreaterThan(0)
+			expect(tight.record.emitted.metrics).toBeLessThan(total)
+			expect(tight.record.coverage).not.toBe("complete_relative_to_retained")
+			// Every RETAINED metric keeps the exact value/denominator of the full
+			// record: omission is never mistaken for zero or complete usage.
+			for (const emitted of tight.record.metrics) {
+				const reference = full.record.metrics.find((m) => m.metric === emitted.metric)
+				expect(reference).toBeDefined()
+				expect(emitted.knownSubtotal).toBe(reference?.knownSubtotal)
+				expect(emitted.knownCount).toBe(reference?.knownCount)
+				expect(emitted.unknownCount).toBe(reference?.unknownCount)
+				expect(emitted.eligibleUnique).toBe(reference?.eligibleUnique)
+				expect(emitted.partitions).toEqual(reference?.partitions)
+			}
 		}
 		expect(exportAttemptEconomicsEvidence(projection, capture, Number.NaN).kind).toBe("unavailable")
 	})

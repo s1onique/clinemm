@@ -694,18 +694,39 @@ describe("Q06 export budget and exact UTF-8 (SYNTHETIC_REAL)", () => {
 		const canary = "canary-\u03a9-\u6d4b"
 		expect(exactUtf8ByteLength(canary)).toBeGreaterThan(JSON.stringify(canary).length)
 
-		// Canonical exporter: a tight budget omits metrics deterministically and a
-		// budget below the minimum envelope is a typed ABSENCE.
+		// Canonical exporter: a budget below the minimum envelope is a typed
+		// ABSENCE and a budget strictly between the minimum envelope and the full
+		// record omits metrics deterministically.
+		//
+		// ACT-CLINEMM-TDP-03-C9 (P1 repair): the C8 tight-budget comparison used a
+		// FIXED budget of 700 inside a conditional `if (tight.kind === "evidence")`,
+		// which for this fixture sat BELOW the minimum envelope — so the branch
+		// never exercised omission. The budget is now DERIVED from the measured
+		// minimum envelope and the measured full record, and the omission is
+		// DEMANDED, never conditional.
 		const projection = dispatchAttributionProjectionForSession(sessionId)
 		expect(projection).not.toBeNull()
 		if (!projection) return
 		const capture = { origin: "live" as const, capturedLedgerRevision: 1, capturedAt: "2026-01-01T00:00:00.000Z" }
-		const tight = exportAttemptEconomicsEvidence(projection, capture, 700)
-		if (tight.kind === "evidence") {
-			expect(tight.bytes).toBeLessThanOrEqual(700)
-			expect(tight.record.emitted.metrics + tight.record.omitted.metrics).toBe(4)
-		}
 		const tiny = exportAttemptEconomicsEvidence(projection, capture, 10)
 		expect(tiny.kind).toBe("unavailable")
+		if (tiny.kind !== "unavailable") return
+		expect(tiny.reason).toBe("export_budget_exceeds_minimum_envelope")
+		const minimumEnvelopeBytes = tiny.bytes
+		const full = exportAttemptEconomicsEvidence(projection, capture, 8192)
+		expect(full.kind).toBe("evidence")
+		if (full.kind !== "evidence") return
+		expect(full.record.omitted.metrics).toBe(0)
+		expect(full.bytes).toBeGreaterThan(minimumEnvelopeBytes + 1)
+		const tightBudget = full.bytes - 1
+		expect(tightBudget).toBeGreaterThan(minimumEnvelopeBytes)
+		const tight = exportAttemptEconomicsEvidence(projection, capture, tightBudget)
+		expect(tight.kind).toBe("evidence")
+		if (tight.kind !== "evidence") return
+		expect(tight.bytes).toBe(exactUtf8ByteLength(tight.record))
+		expect(tight.bytes).toBeLessThanOrEqual(tightBudget)
+		expect(tight.record.emitted.metrics + tight.record.omitted.metrics).toBe(4)
+		expect(tight.record.omitted.metrics).toBeGreaterThan(0)
+		expect(tight.record.coverage).not.toBe("complete_relative_to_retained")
 	}, 120000)
 })
