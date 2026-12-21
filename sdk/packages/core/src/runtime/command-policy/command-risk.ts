@@ -783,21 +783,23 @@ export function evaluateCommandRiskWithParser(
 		// Anything incomplete or unsafe leaves the C2 conservative ASK in
 		// force. The R5 hard floor and never-auto-approve are untouched.
 		let modeAllOpaqueAuthority = false;
+		const modeAllParser = input.parserResult;
 		if (
+			modeAllParser !== null &&
 			finalSource === "host_mode_all_opaque_authority_indeterminate" &&
 			input.hostAuthorization?.mode === "all" &&
 			finalDecision === "ask" &&
 			finalDisposition !== "never-auto-approve" &&
 			!v2.downgradeToNeverAutoApprove &&
 			v2SourceBound &&
-			input.parserResult.program !== null &&
+			modeAllParser.program !== null &&
 			!pathBearingEvidenceMissing &&
 			pathBearingEvidenceBound
 		) {
 			const a = evaluateModeAllOpaqueAuthority({
-				program: input.parserResult.program,
-				dialect: input.parserResult.dialect,
-				protocolVersion: input.parserResult.protocolVersion,
+				program: modeAllParser.program,
+				dialect: modeAllParser.dialect,
+				protocolVersion: modeAllParser.protocolVersion,
 			});
 			modeAllOpaqueAuthority =
 				a.leafAuthorized &&
