@@ -1,0 +1,12 @@
+haa0403.context-economics-attribution.dfy(179,0): Error: a postcondition could not be proved on this return path
+    |
+179 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(177,58): Related location: this is the postcondition that could not be proved
+    |
+177 |   ensures SignedDelta(Present(a), Present(b), true).delta == a as int - b as int
+    |                                                           ^^
+
+
+Dafny program verifier finished with 48 verified, 1 error

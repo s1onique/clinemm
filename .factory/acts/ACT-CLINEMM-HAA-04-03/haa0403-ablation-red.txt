@@ -1,0 +1,108 @@
+(node:84430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ❯ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts (17 tests | 4 failed) 7ms
+     ✓ conserves a monotone shrink: net == initial-final == sum of signed edges 1ms
+     ✓ preserves GROWTH as a negative edge (never clipped) 0ms
+     ✓ returns no exact net when a stage endpoint is unobserved 0ms
+     ✓ refuses to compare unlike unit/scope observations 0ms
+     ✓ needs at least two observations for any edge 0ms
+     ✓ first observation is not a retry 0ms
+     ✓ same logical request + equal surface is a retry 0ms
+     ✓ distinct logical request + equal surface is NOT a retry 0ms
+     ✓ distinct logical request + append is fresh-append, + replaced is surface-replaced 0ms
+     ✓ same logical id with a CHANGED surface is a CONFLICT, never an inferred retry 0ms
+     ✓ an observed scope change is classified before surface comparison 0ms
+     ✓ unknown surface comparator yields unknown (never inferred) 0ms
+     × absent cacheWrite -> total ABSENT and reuse ratio ABSENT (was coerced to 0) 3ms
+     ✓ present cacheRead+cacheWrite -> exact exclusive total and ratio 0ms
+     × invalid cacheWrite (negative) -> total ABSENT, invalid measurement preserved 0ms
+     × safe-sum overflow is refused, not rounded 0ms
+     × non-safe integer count is rejected as an invalid measurement 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts > E4 — excludes-cache missing/invalid component never becomes zero (SYNTHETIC_REAL) > absent cacheWrite -> total ABSENT and reuse ratio ABSENT (was coerced to 0)
+AssertionError: expected 150 to be undefined
+
+- Expected:
+undefined
+
++ Received:
+150
+
+ ❯ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts:179:30
+    177|    accountingSemantics: "input-excludes-cache",
+    178|   });
+    179|   expect(a.totalInputTokens).toBeUndefined();
+       |                              ^
+    180|   expect(a.cacheReuseRatio).toBeUndefined();
+    181|   expect(a.cacheReadTokens).toBe(50);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts > E4 — excludes-cache missing/invalid component never becomes zero (SYNTHETIC_REAL) > invalid cacheWrite (negative) -> total ABSENT, invalid measurement preserved
+AssertionError: expected 150 to be undefined
+
+- Expected:
+undefined
+
++ Received:
+150
+
+ ❯ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts:208:30
+    206|    accountingSemantics: "input-excludes-cache",
+    207|   });
+    208|   expect(a.totalInputTokens).toBeUndefined();
+       |                              ^
+    209|   expect(a.cacheReuseRatio).toBeUndefined();
+    210|   expect(a.invalidMeasurements?.[0].field).toBe("cacheWriteTokens");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts > E4 — excludes-cache missing/invalid component never becomes zero (SYNTHETIC_REAL) > safe-sum overflow is refused, not rounded
+AssertionError: expected 27021597764222972 to be undefined
+
+- Expected:
+undefined
+
++ Received:
+27021597764222972
+
+ ❯ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts:224:30
+    222|    accountingSemantics: "input-excludes-cache",
+    223|   });
+    224|   expect(a.totalInputTokens).toBeUndefined();
+       |                              ^
+    225|   expect(a.cacheReuseRatio).toBeUndefined();
+    226|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts > E4 — excludes-cache missing/invalid component never becomes zero (SYNTHETIC_REAL) > non-safe integer count is rejected as an invalid measurement
+AssertionError: expected 150 to be undefined
+
+- Expected:
+undefined
+
++ Received:
+150
+
+ ❯ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts:240:30
+    238|    a.invalidMeasurements?.some((m) => m.field === "cacheWriteTokens"),
+    239|   ).toBe(true);
+    240|   expect(a.totalInputTokens).toBeUndefined();
+       |                              ^
+    241|  });
+    242| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 13 passed (17)
+   Start at  14:24:46
+   Duration  97ms (transform 22ms, setup 0ms, import 30ms, tests 7ms, environment 0ms)
+

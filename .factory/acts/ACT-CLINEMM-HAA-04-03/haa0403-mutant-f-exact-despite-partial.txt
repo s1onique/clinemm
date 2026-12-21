@@ -1,0 +1,32 @@
+haa0403.context-economics-attribution.dfy(351,0): Error: a postcondition could not be proved on this return path
+    |
+351 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(349,36): Related location: this is the postcondition that could not be proved
+    |
+349 |   ensures DistinctReceipts(recs) && complete && !ConflictDuplicate(recs)
+    |                                     ^^^^^^^^
+
+haa0403.context-economics-attribution.dfy(358,0): Error: a postcondition could not be proved on this return path
+    |
+358 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(357,10): Related location: this is the postcondition that could not be proved
+    |
+357 |   ensures !Rollup(recs, complete).Exact?
+    |           ^
+
+haa0403.context-economics-attribution.dfy(383,0): Error: a postcondition could not be proved on this return path
+    |
+383 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(381,49): Related location: this is the postcondition that could not be proved
+    |
+381 |   ensures Rollup([AttemptRec(1, 1, 100)], false) == Partial(0)
+    |                                                  ^^
+
+
+Dafny program verifier finished with 46 verified, 3 errors

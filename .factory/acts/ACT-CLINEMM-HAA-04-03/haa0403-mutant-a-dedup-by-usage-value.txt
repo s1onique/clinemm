@@ -1,0 +1,17 @@
+haa0403.context-economics-attribution.dfy(391,0): Error: a postcondition could not be proved on this return path
+    |
+391 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(389,26): Related location: this is the postcondition that could not be proved
+    |
+389 |   ensures DistinctReceipts([AttemptRec(1, 1, 100), AttemptRec(2, 2, 100)])
+    |                           ^
+
+haa0403.context-economics-attribution.dfy(329,2): Related location: this proposition could not be proved
+    |
+329 |   forall i, j :: 0 <= i < j < |recs| ==> recs[i].inputTokens != recs[j].inputTokens
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 48 verified, 1 error

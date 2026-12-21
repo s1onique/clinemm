@@ -1,0 +1,17 @@
+{
+  "act": "ACT-CLINEMM-HAA-04-03",
+  "model_sha256": "dd1321d584cdedf6fd429e92eb0e97efbfbb2162622bc83136ed8317dc0f3f04",
+  "failures": [],
+  "rows": [
+    "BASELINE|before|status=0|errors=0",
+    "MUTANT|(a)|a-dedup-by-usage-value|status=4|errors=1|rejected=true|distinct attempts are not conflated by EQUAL usage (identity is receipt/attempt)",
+    "MUTANT|(b)|b-repeated-receipt-counted-twice|status=4|errors=2|rejected=true|a repeated receipt is counted once (not doubled)",
+    "MUTANT|(c)|c-missing-component-zero|status=4|errors=3|rejected=true|an absent cache component never becomes zero (exclusive total absent)",
+    "MUTANT|(c)|c-overlapping-counted-twice|status=4|errors=1|rejected=true|inclusive total does not double-count the cached components",
+    "MUTANT|(d)|d-retry-by-logical-id-only|status=4|errors=2|rejected=true|retry requires an observed equal surface (not a logical id alone)",
+    "MUTANT|(e)|e-clip-growth|status=4|errors=1|rejected=true|growth is preserved as a negative edge (never clipped)",
+    "MUTANT|(e)|e-duplicate-stage-attribution|status=4|errors=1|rejected=true|signed telescoping counts each edge once",
+    "MUTANT|(f)|f-exact-despite-partial|status=4|errors=3|rejected=true|an exact rollup requires complete membership & measurements",
+    "BASELINE|after|status=0|errors=0"
+  ]
+}

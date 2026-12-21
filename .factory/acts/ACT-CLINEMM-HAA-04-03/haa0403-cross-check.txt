@@ -1,0 +1,87 @@
+DAFNY_VERSION=4.11.0
+MODEL_SHA256=dd1321d584cdedf6fd429e92eb0e97efbfbb2162622bc83136ed8317dc0f3f04
+HARNESS_SHA256=ddc3829e8c82959eba63c0c5e8ea50099ab3c82164a9f00f1686c19e6e719910
+ORACLE_ROWS=38
+CROSS_CHECK_ROWS=38
+FAILURES=0
+--- ORACLE ---
+E4|includes|1000|800|100|T|1000|U|100|R|1
+E4|includes|1000|800|-|T|1000|U|-|R|1
+E4|includes|1000|-|100|T|1000|U|-|R|0
+E4|includes|1000|1200|100|T|1000|U|-|R|0
+E4|includes|100|500|-|T|100|U|-|R|0
+E4|includes|0|0|0|T|0|U|0|R|0
+E4|excludes|100|50|20|T|170|U|100|R|1
+E4|excludes|100|50|-|T|-|U|100|R|0
+E4|excludes|100|-|20|T|-|U|100|R|0
+E4|excludes|100|-|-|T|-|U|100|R|0
+E4|excludes|0|0|0|T|0|U|0|R|0
+E4|unavailable|100|50|20|T|-|U|-|R|0
+E4|includes|-|50|20|T|-|U|-|R|0
+E2|shrink_1000_900_700_650|NET|350|EDGES|100,200,50
+E2|growth_100_140_40|NET|60|EDGES|-40,100
+E2|single_5|NET|0|EDGES|
+E2|zero_zero|NET|0|EDGES|0
+E2E|grow_10_30|exact:-20
+E2E|shrink_30_10|exact:20
+E2E|absent_left|unknown
+E2E|absent_right|unknown
+E2E|incompatible|incompatible
+E3|0|0|0|equal|first-observation
+E3|1|0|1|equal|retry-same-surface
+E3|1|0|0|equal|fresh-identical-surface
+E3|1|0|0|append|fresh-append
+E3|1|0|0|replaced|surface-replaced
+E3|1|0|1|append|conflict
+E3|1|0|1|replaced|conflict
+E3|1|1|1|equal|scope-changed
+E3|1|0|0|unknown|unknown
+E3|1|0|1|unknown|unknown
+E5|distinct_complete|exact:150
+E5|distinct_incomplete|partial
+E5|conflict_duplicate|conflict
+E5|identical_duplicate|partial
+E5|empty_complete|exact:0
+E5|equal_usage_distinct_receipt|exact:200
+--- CROSS-CHECK ---
+E4 OK E4|includes|1000|800|100|T|1000|U|100|R|1
+E4 OK E4|includes|1000|800|-|T|1000|U|-|R|1
+E4 OK E4|includes|1000|-|100|T|1000|U|-|R|0
+E4 OK E4|includes|1000|1200|100|T|1000|U|-|R|0
+E4 OK E4|includes|100|500|-|T|100|U|-|R|0
+E4 OK E4|includes|0|0|0|T|0|U|0|R|0
+E4 OK E4|excludes|100|50|20|T|170|U|100|R|1
+E4 OK E4|excludes|100|50|-|T|-|U|100|R|0
+E4 OK E4|excludes|100|-|20|T|-|U|100|R|0
+E4 OK E4|excludes|100|-|-|T|-|U|100|R|0
+E4 OK E4|excludes|0|0|0|T|0|U|0|R|0
+E4 OK E4|unavailable|100|50|20|T|-|U|-|R|0
+E4 OK E4|includes|-|50|20|T|-|U|-|R|0
+E2 OK E2|shrink_1000_900_700_650|NET|350|EDGES|100,200,50
+E2 OK E2|growth_100_140_40|NET|60|EDGES|-40,100
+E2 OK single_5 (degenerate: exact=false edges empty)
+E2 OK E2|zero_zero|NET|0|EDGES|0
+E2E OK E2E|grow_10_30|exact:-20
+E2E OK E2E|shrink_30_10|exact:20
+E2E OK E2E|absent_left|unknown
+E2E OK E2E|absent_right|unknown
+E2E OK E2E|incompatible|incompatible
+E3 OK E3|0|0|0|equal|first-observation
+E3 OK E3|1|0|1|equal|retry-same-surface
+E3 OK E3|1|0|0|equal|fresh-identical-surface
+E3 OK E3|1|0|0|append|fresh-append
+E3 OK E3|1|0|0|replaced|surface-replaced
+E3 OK E3|1|0|1|append|conflict
+E3 OK E3|1|0|1|replaced|conflict
+E3 OK E3|1|1|1|equal|scope-changed
+E3 OK E3|1|0|0|unknown|unknown
+E3 OK E3|1|0|1|unknown|unknown
+E5 OK E5|distinct_complete|exact:150
+E5 OK E5|distinct_incomplete|partial
+E5 OK E5|conflict_duplicate|conflict
+E5 OK E5|identical_duplicate|partial
+E5 OK E5|empty_complete|exact:0
+E5 OK E5|equal_usage_distinct_receipt|exact:200
+--- FAILURES ---
+(none)
+

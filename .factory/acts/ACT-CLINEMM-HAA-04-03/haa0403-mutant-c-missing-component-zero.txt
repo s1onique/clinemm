@@ -1,0 +1,32 @@
+haa0403.context-economics-attribution.dfy(83,0): Error: a postcondition could not be proved on this return path
+   |
+83 | {
+   | ^
+
+haa0403.context-economics-attribution.dfy(82,53): Related location: this is the postcondition that could not be proved
+   |
+82 |   ensures DeriveTotal(SExcludes, input, read, write).Absent?
+   |                                                      ^^^^^^^
+
+haa0403.context-economics-attribution.dfy(90,0): Error: a postcondition could not be proved on this return path
+   |
+90 | {
+   | ^
+
+haa0403.context-economics-attribution.dfy(89,33): Related location: this is the postcondition that could not be proved
+   |
+89 |   ensures input.Present? && read.Present? && write.Present?
+   |                                  ^^^^^^^^
+
+haa0403.context-economics-attribution.dfy(90,0): Error: a postcondition could not be proved on this return path
+   |
+90 | {
+   | ^
+
+haa0403.context-economics-attribution.dfy(89,51): Related location: this is the postcondition that could not be proved
+   |
+89 |   ensures input.Present? && read.Present? && write.Present?
+   |                                                    ^^^^^^^^
+
+
+Dafny program verifier finished with 47 verified, 3 errors

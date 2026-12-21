@@ -1,0 +1,22 @@
+haa0403.context-economics-attribution.dfy(237,0): Error: a postcondition could not be proved on this return path
+    |
+237 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(236,33): Related location: this is the postcondition that could not be proved
+    |
+236 |   ensures sameLogical && surface == SEqual
+    |                                  ^^
+
+haa0403.context-economics-attribution.dfy(252,0): Error: a postcondition could not be proved on this return path
+    |
+252 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(251,53): Related location: this is the postcondition that could not be proved
+    |
+251 |   ensures ClassifySeries(true, false, true, surface) == Conflict
+    |                                                      ^^
+
+
+Dafny program verifier finished with 47 verified, 2 errors

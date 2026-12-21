@@ -1,0 +1,12 @@
+haa0403.context-economics-attribution.dfy(116,0): Error: a postcondition could not be proved on this return path
+    |
+116 | {
+    | ^
+
+haa0403.context-economics-attribution.dfy(112,49): Related location: this is the postcondition that could not be proved
+    |
+112 |     DeriveTotal(SIncludes, input, read, write).n == input.n &&
+    |                                                  ^^
+
+
+Dafny program verifier finished with 48 verified, 1 error

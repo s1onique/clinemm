@@ -1,0 +1,9 @@
+{
+  "dafnyVersion": "4.11.0",
+  "modelSha256": "dd1321d584cdedf6fd429e92eb0e97efbfbb2162622bc83136ed8317dc0f3f04",
+  "harnessSha256": "ddc3829e8c82959eba63c0c5e8ea50099ab3c82164a9f00f1686c19e6e719910",
+  "oracleRows": 38,
+  "crossCheckRows": 38,
+  "failures": [],
+  "passed": true
+}

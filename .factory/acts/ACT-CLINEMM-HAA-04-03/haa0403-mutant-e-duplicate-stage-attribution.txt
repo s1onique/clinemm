@@ -1,0 +1,12 @@
+haa0403.context-economics-attribution.dfy(169,16): Error: a postcondition could not be proved on this return path
+    |
+169 |   if |vals| > 1 {
+    |                 ^
+
+haa0403.context-economics-attribution.dfy(166,25): Related location: this is the postcondition that could not be proved
+    |
+166 |   ensures SumEdges(vals) == vals[0] as int - vals[|vals| - 1] as int
+    |                          ^^
+
+
+Dafny program verifier finished with 48 verified, 1 error

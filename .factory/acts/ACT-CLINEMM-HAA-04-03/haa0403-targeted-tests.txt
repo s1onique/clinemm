@@ -1,0 +1,26 @@
+(node:79608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts (17 tests) 7ms
+ ✓ src/observability/pck-cache-latency/discriminators.correction01.test.ts (7 tests) 15ms
+ ✓ src/observability/pck-cache-latency/loader-cases.correction01.test.ts (3 tests) 12ms
+ ✓ src/observability/pck-cache-latency/artifact-loader.test.ts (5 tests) 12ms
+ ✓ src/observability/pck-cache-latency/correlator.test.ts (23 tests) 12ms
+ ✓ src/observability/pck-cache-latency/cli.correction01.test.ts (5 tests) 161ms
+ ✓ src/session/services/message-builder-recovery.test.ts (7 tests) 11ms
+ ✓ src/session/services/message-builder-read-dedup.test.ts (35 tests) 32ms
+ ✓ src/session/services/message-builder.test.ts (53 tests) 69ms
+ ✓ src/session/services/message-builder-shape-invariant.haa0401.test.ts (12 tests) 14ms
+ ✓ src/session/services/message-builder-refusal-authority.haa0401c1.test.ts (5 tests) 17ms
+ ✓ src/session/services/message-builder-composed-omission.haa0402c2.test.ts (7 tests) 18ms
+ ✓ src/session/services/message-builder-structured-aggregate.haa0402.test.ts (9 tests) 20ms
+ ✓ src/session/services/message-builder-composed-projection.haa0402c1.test.ts (7 tests) 20ms
+ ✓ src/extensions/context/task-contract-budget-authority.test.ts (9 tests) 263ms
+
+ Test Files  15 passed (15)
+      Tests  204 passed (204)
+   Start at  14:23:46
+   Duration  2.94s (transform 12.99s, setup 0ms, import 19.14s, tests 684ms, environment 3ms)
+
