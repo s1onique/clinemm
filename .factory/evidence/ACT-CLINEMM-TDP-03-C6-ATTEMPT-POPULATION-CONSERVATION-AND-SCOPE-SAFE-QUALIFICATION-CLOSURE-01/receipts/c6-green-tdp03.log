@@ -1,0 +1,67 @@
+(node:72961) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/tdp03c5.attempt-correspondence.test.ts (5 tests) 9ms
+ ✓ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts (4 tests) 11ms
+ ✓ src/sdk/__tests__/tdp03c1.correspondence.test.ts (13 tests) 11ms
+ ✓ src/sdk/__tests__/tdp03c2.accounting-integrity.contract.test.ts (17 tests) 14ms
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts (9 tests) 14ms
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-attribution.contract.test.ts (25 tests) 16ms
+ ✓ src/sdk/__tests__/tdp03c4.adapter-lifecycle.test.ts (5 tests) 45ms
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > freezes the original binding/revision at the real provider dispatch seam through the PRODUCTION adapter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts > W0.2 dispatch authority > freezes the dispatch owner at the real provider-dispatch seam across a later selection and delayed completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits an attempt-basis usage receipt bound to owner A / original revision, not the later owner B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > a before-model STOP performs NO logical dispatch in the production adapter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts > W0.2 dispatch authority > preparation without dispatch is NOT a dispatch: a before-model STOP leaves beforeModel evidence but no dispatch observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits NO receipt when the provider reports no usage (unknown, not zero)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts (2 tests) 46ms
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > a before-model STOP yields no logical dispatch and no bound usage receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > a throwing observer composed alongside the production adapter does not change dispatch or attribution
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts (3 tests) 55ms
+ ✓ src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts (3 tests) 56ms
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > carries the frozen attempt economics on the RETAINED path after disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > reports unknown provider usage as unavailable attempt economics, never zero
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts (4 tests) 238ms
+
+ Test Files  11 passed (11)
+      Tests  90 passed (90)
+   Start at  10:51:14
+   Duration  6.01s (transform 27.44s, setup 52.23s, import 3.00s, tests 516ms, environment 3ms)
+

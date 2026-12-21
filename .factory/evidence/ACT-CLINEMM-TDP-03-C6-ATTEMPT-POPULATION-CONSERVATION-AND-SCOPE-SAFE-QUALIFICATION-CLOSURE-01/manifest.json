@@ -1,0 +1,60 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C6-ATTEMPT-POPULATION-CONSERVATION-AND-SCOPE-SAFE-QUALIFICATION-CLOSURE-01",
+  "parent": "ACT-CLINEMM-TDP-03-C5-ATTEMPT-BASED-ECONOMICS-AND-INCIDENT-EXPORT-CLOSURE-01",
+  "terminalDisposition": "D2 TDP03_C6_ATTEMPT_ECONOMICS_PARTIAL",
+  "entryHead": "f95ec1bcf606070600c144d4d5a0e85910f42b0a",
+  "entryTree": "ef87c9b9bc8a89d64b9502de82f5dadd6d26fad9",
+  "subjectHead": "ea83b01e6b4c7d94c59e3ece073cfb494034e86c",
+  "subjectTree": "25564240858a050f5f8342ba03c15356b040c5f6",
+  "predecessorC5": {
+    "reportedFinalHead": "194c4be458cbb0f4c9e04733c2f83f5c7d68b9d2",
+    "reconciliation": "rebase onto upstream ef1712287; ORIG_HEAD=194c4be",
+    "sourceProvenanceBlobsMatched": "8/8",
+    "evidenceTreeObject": "890600b370efa02b387bff9fb1da0f45daedc162",
+    "evidenceSha256sumsVerified": "9/9 OK",
+    "evidencePreserved": true
+  },
+  "productionDelta": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "submission-authoritative attempt population; certifyAttemptSubmission; admitAttemptReceipt refuses uncertified (attempt_not_submitted); disputed stays in P as unknown; unknownReasons; adapterLoss; truncation coverage downgrade",
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "certify submission at submission boundary; scope-authoritative projection/timing from binding resolver; adapterLoss threaded",
+    "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "C6 P1-P4 abstract attempt subset + non-vacuity",
+    "affectedTests": [
+      "apps/vscode/src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-correspondence.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c1.dispatch-attribution.contract.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c1.correspondence.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c2.accounting-integrity.contract.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c4.adapter-lifecycle.test.ts",
+      "apps/vscode/src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts"
+    ]
+  },
+  "c6Witnesses": {
+    "R01": { "severity": "P0", "class": "SYNTHETIC", "red": "eligible=1", "green": "eligible=2 known=1 unknown=1 subtotal=10 partial" },
+    "R02": { "severity": "P0", "class": "SYNTHETIC", "red": "no adapterLoss; complete", "green": "adapterLoss.attemptObservationDrops=3; degraded coverage" },
+    "R03": { "severity": "P1", "class": "SYNTHETIC", "red": "omitted metrics + complete", "green": "omission -> partial" },
+    "R04": { "severity": "P0", "class": "SYNTHETIC", "red": "returned task-c6/epoch1", "green": "null absence; B-only scope" }
+  },
+  "qMatrix": {
+    "Q01": "PARTIAL",
+    "Q02": "PARTIAL",
+    "Q03": "PARTIAL",
+    "Q04": "PARTIAL",
+    "Q05": "NOT_WITNESSED",
+    "Q06": "PARTIAL",
+    "Q07": "PARTIAL",
+    "Q08": "NOT_WITNESSED",
+    "Q09": "PASS_ABSTRACT"
+  },
+  "sourceGates": {
+    "extension-typecheck": { "command": "cd apps/vscode && bun run check-types", "exit": 0 },
+    "repository-hygiene": { "command": "bun test factory/scripts/repository-hygiene.test.ts", "pass": 9, "fail": 0, "exit": 0 },
+    "tdp03-focused-predecessor-c6": { "files": 11, "testsPassed": 90, "testsFailed": 0, "exit": 0 },
+    "dafny": { "version": "4.11.0", "verified": 106, "errors": 0, "exit": 0, "label": "PROVED_ABSTRACT_CONTRACT" }
+  },
+  "sdkArtifactIdentity": { "provenanceVerification": "UNOBSERVED", "note": "not re-bound for C6" },
+  "evidenceClasses": "SYNTHETIC (core + RED/GREEN); REAL_PRODUCTION_SEAM / SYNTHETIC_REAL (C5 export zip preserved); PROVED_ABSTRACT_CONTRACT (Dafny)",
+  "liveQualification": "PENDING_OPERATOR",
+  "pushReleaseVsixGuiLiveExecution": "NOT_PERFORMED"
+}

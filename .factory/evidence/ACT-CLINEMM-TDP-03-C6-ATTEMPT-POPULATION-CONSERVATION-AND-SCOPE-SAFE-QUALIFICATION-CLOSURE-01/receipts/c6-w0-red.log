@@ -1,0 +1,176 @@
+(node:80692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ❯ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts (4 tests | 4 failed) 17ms
+     × keeps a submitted-but-usage-less attempt in the population as UNKNOWN 9ms
+     × exposes bounded adapter loss in exported evidence and downgrades coverage 2ms
+     × downgrades emitted coverage when the byte budget omits metrics 1ms
+     × refuses the previous task projection after rebinding to a new epoch/task 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts > C6-R01 (P0) — certified submissions define the eligible attempt population > keeps a submitted-but-usage-less attempt in the population as UNKNOWN
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts:105:31
+    103|   expect(projection).not.toBeNull()
+    104|   const row = inputRow(projection as DispatchAttributionProjection)
+    105|   expect(row?.eligibleUnique).toBe(2)
+       |                               ^
+    106|   expect(row?.knownCount).toBe(1)
+    107|   expect(row?.unknownCount).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts > C6-R02 (P0) — adapter observation drops survive to emitted evidence > exposes bounded adapter loss in exported evidence and downgrades coverage
+AssertionError: expected undefined to be 3 // Object.is equality
+
+- Expected:
+3
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts:130:48
+    128|   const parsed = JSON.parse(exported.serialized) as Record<string, unk…
+    129|   const adapterLoss = parsed.adapterLoss as Record<string, unknown> | …
+    130|   expect(adapterLoss?.attemptObservationDrops).toBe(3)
+       |                                                ^
+    131|   const economics = parsed.attemptEconomics as Record<string, unknown>
+    132|   expect(economics.coverage).not.toBe("complete_relative_to_retained")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts > C6-R03 (P1) — truncation cannot retain a complete emitted label > downgrades emitted coverage when the byte budget omits metrics
+AssertionError: expected 'complete_relative_to_retained' not to be 'complete_relative_to_retained' // Object.is equality
+ ❯ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts:181:37
+    179|   if (tiny.kind !== "evidence") return
+    180|   if (tiny.record.omitted.metrics > 0) {
+    181|    expect(tiny.record.coverage).not.toBe("complete_relative_to_retaine…
+       |                                     ^
+    182|   }
+    183|   expect(tiny.record.emitted.metrics + tiny.record.omitted.metrics).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts > C6-R04 (P0) — a capture consumes only the authoritative full scope > refuses the previous task projection after rebinding to a new epoch/task
+AssertionError: expected { scope: { …(3) }, …(2) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "coverage": {
+    "appliedReceipts": 1,
+    "attemptsAdmitted": 1,
+    "attemptsDisputed": 0,
+    "attemptsEvicted": 0,
+    "attemptsRetained": 1,
+    "capacitySaturated": 0,
+    "duplicateCaptures": 0,
+    "duplicateReceipts": 0,
+    "evictedReplayRefused": 0,
+    "foreignScopeCaptures": 0,
+    "foreignScopeReceipts": 0,
+    "identityCoverage": "exact",
+    "invalidInputs": 0,
+    "receiptConflicts": 0,
+    "recordsEvicted": 0,
+    "recordsObserved": 1,
+    "recordsRetained": 1,
+    "tombstonesDropped": 0,
+    "uncertainObservations": 0,
+    "unmatchedReceipts": 0,
+    "unsupportedSemantics": 0,
+  },
+  "invocations": [
+    {
+      "ambiguousReason": null,
+      "attemptCount": 1,
+      "attempts": [
+        {
+          "attemptId": "attempt-A",
+          "finality": "final",
+          "metrics": {
+            "basis": "attempt",
+            "cacheBasis": "inclusive",
+            "cacheReadTokens": {
+              "known": true,
+              "value": 2,
+            },
+            "cacheWriteTokens": {
+              "known": true,
+              "value": 1,
+            },
+            "inputTokens": {
+              "known": true,
+              "value": 10,
+            },
+            "outputTokens": {
+              "known": true,
+              "value": 5,
+            },
+            "providerId": "provider-x",
+            "semantics": "provider_reported",
+          },
+          "serviceDurationMs": {
+            "known": true,
+            "value": 40,
+          },
+        },
+      ],
+      "effective": null,
+      "record": {
+        "boundAtMonotonicMs": 100,
+        "committedLedgerRevision": 7,
+        "identityFreshness": "verified",
+        "key": {
+          "iteration": 1,
+          "observationEpoch": 1,
+          "preparationRequestId": "prep-1",
+          "runId": "run-1",
+          "sessionId": "SESSION-C6-RED",
+          "taskId": "task-c6",
+        },
+        "ownerClassification": "owned",
+        "ownerItemId": "owner-A",
+        "reason": null,
+        "revisionKnown": true,
+      },
+    },
+  ],
+  "scope": {
+    "observationEpoch": 1,
+    "sessionId": "SESSION-C6-RED",
+    "taskId": "task-c6",
+  },
+}
+
+ ❯ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts:197:60
+    195|
+    196|   bind("task-B", 2)
+    197|   expect(dispatchAttributionProjectionForSession(SESSION)).toBeNull()
+       |                                                            ^
+    198|
+    199|   now = 300
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  10:31:47
+   Duration  4.92s (transform 3.37s, setup 4.75s, import 43ms, tests 17ms, environment 0ms)
+
