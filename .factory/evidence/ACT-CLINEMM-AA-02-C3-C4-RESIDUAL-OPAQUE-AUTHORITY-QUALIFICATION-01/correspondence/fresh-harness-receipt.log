@@ -1,0 +1,16 @@
+HARNESS_DIR=/tmp/aa02c3c4-harness-fGhvIV
+BIGNUMBER_ENTRY=node_modules/.bun/bignumber.js@9.3.1/node_modules/bignumber.js
+
+Dafny program verifier finished with 2 verified, 0 errors
+VERIFY_EXIT=0
+
+Dafny program verifier finished with 2 verified, 0 errors
+TRANSLATE_EXIT=0
+total 80
+drwx------    5 chistyakov wheel    160 Dec 22 01:47 .
+drwxrwxrwt 5797 root       wheel 185504 Dec 22 01:47 ..
+-rw-r--r--    1 chistyakov wheel     75 Dec 22 01:47 aa02c3c4witness-js.dtr
+-rw-r--r--    1 chistyakov wheel  76158 Dec 22 01:47 aa02c3c4witness.js
+drwxr-xr-x    3 chistyakov wheel     96 Dec 22 01:47 node_modules
+25a46946c4b7107aab72b2f3f0e75501d7d045d6a25b1f225f15e0caa58d175a  /tmp/aa02c3c4-harness-fGhvIV/aa02c3c4witness.js
+RUN_EXIT=0

@@ -1,0 +1,3 @@
+SUBJECT_HEAD=c038aa3019884107f501910c3ab907773ddbeceb
+SUBJECT_TREE=eb0f19a7f8d7d2c036a59aaa81373a858f57cd88
+FINAL_HEAD=the evidence-only successor commit on top of SUBJECT_HEAD (a commit cannot embed its own object id; hash reported at ACT closure)
