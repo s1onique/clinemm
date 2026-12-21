@@ -1,0 +1,101 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+(node:18771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:18841) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C01 — stale-generation paired witness > SCN_C01_GENERATION_FENCE — stale callback fenced, current callback publishes, phase/writer/generation conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C01 — stale-generation paired witness > SCN_C01_GENERATION_FENCE — stale callback fenced, current callback publishes, phase/writer/generation conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts (1 test | 1 failed) 1990ms
+     × SCN_C01_GENERATION_FENCE — stale callback fenced, current callback publishes, phase/writer/generation conserved 1989ms
+ ❯ src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts (2 tests | 2 failed) 2271ms
+     × SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused 2040ms
+     × SCN_C03_NEW_EPISODE_ADMITS — a genuinely new episode (epoch advance) admits a fresh canonical publication 230ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C01 — stale-generation paired witness > SCN_C01_GENERATION_FENCE — stale callback fenced, current callback publishes, phase/writer/generation conserved
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts:624:92
+    622|   await h.sessionEvents.reevaluateDeferredCompletionBarrier()
+    623|   await flush()
+    624|   expect(getCompletionContinuationUpstreamCounters().blockedOutcomeSta…
+       |                                                                                            ^
+    625|   expect(h.generation()).toBe(1)
+    626|   expect(h.tracker.currentPhase).toBe("error")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts:674:25
+    672|   await h.sessionEvents.reevaluateDeferredCompletionBarrier()
+    673|   await flush()
+    674|   expect(h.publishes()).toBe(1)
+       |                         ^
+    675|   expect(h.markerReasonToken()).toBe(STALLED_REASON_TOKEN)
+    676|   expect(h.tracker.currentPhase).toBe("error")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_NEW_EPISODE_ADMITS — a genuinely new episode (epoch advance) admits a fresh canonical publication
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts:789:25
+    787|   await h.sessionEvents.reevaluateDeferredCompletionBarrier()
+    788|   await flush()
+    789|   expect(h.publishes()).toBe(1)
+       |                         ^
+    790|   expect(h.markerReasonToken()).toBe(STALLED_REASON_TOKEN)
+    791|   expect(h.tracker.currentPhase).toBe("error")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+   Start at  17:27:53
+   Duration  6.35s (transform 5.72s, setup 6.07s, import 1.94s, tests 4.26s, environment 0ms)
+
