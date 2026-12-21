@@ -1652,6 +1652,114 @@ function renderArgv(cmd: StructuredCmd): string {
 	return `${cmd.name} ${cmd.args.join(" ")}`;
 }
 
+/* ---------------------------------------------------------------------- *
+ * ACT-CLINEMM-AA-02-C3: mode-ALL opaque-composition authority           *
+ * ---------------------------------------------------------------------- *
+ *
+ * Under an effective task-scoped ALL grant a DETERMINATE (array-form)
+ * command set is auto-approved by the ALL delegation itself
+ * (`evaluateOne` mode-ALL branch, `host_mode_all`): when no safe rule
+ * matched, and no hard deny / R0 realpath gate fired, the ALL grant is
+ * the authority. AA-02-C2 then added a blanket opaque gate that
+ * returned ASK for ANY opaque rendering, so the OPAQUE (single-string)
+ * representation became STRICTER than its determinate decomposition —
+ * the mirror image of the representation-expansion defect C2 closed.
+ *
+ * This function computes whether a COMPLETE, SOURCE-BOUND structured
+ * decomposition establishes that the opaque composition is
+ * authority-equivalent to its determinate array form:
+ *
+ *   - every reachable leaf is either auto-approve-eligible (a host
+ *     safe rule matched, or a parser-proven family) — which under mode
+ *     ALL is exactly the same ALLOW path as the array form — OR a
+ *     determinate `no-rule-match` leaf, which mode ALL authorizes by
+ *     delegation;
+ *   - NO leaf is structurally unsafe: never-auto-approve (hard floor /
+ *     sensitive redirect), a wrapper (`bash -c`), `eval`, a leaf whose
+ *     own rendering is opaque (e.g. command substitution / redirect),
+ *     a non-neutral write redirect, or a `cd` that is not a
+ *     parser-proven absolute workspace transition;
+ *   - the composition itself is authority-neutral: no `opaque` AST
+ *     node and no `subshell` (a state-isolation boundary we do not
+ *     model).
+ *
+ * The R0 path-authority binding is NOT decided here: the caller
+ * (`command-risk.ts`) still requires `pathBearingOperandsBound` so any
+ * R0 read-only / cd operand must be bound+contained by host evidence.
+ * And when a `cd` transition is present but the composition is not a
+ * single `&&`-chain (Wave-1 grammar), the caller refuses promotion
+ * when an R0 read-only path-bearing leaf exists — because its operand
+ * would resolve against a cwd the evidence did not bind.
+ *
+ * It returns true ONLY for a fully established determination; anything
+ * incomplete or unsafe leaves the C2 conservative ASK in force.
+ */
+export function evaluateModeAllOpaqueAuthority(args: {
+	readonly program: StructuredProgram;
+	readonly dialect: ShellDialect;
+	readonly protocolVersion: number;
+}): {
+	readonly leafAuthorized: boolean;
+	readonly cwdCompositionEligible: boolean;
+	readonly hasR0ReadonlyPathBearingLeaf: boolean;
+} {
+	const { program, dialect, protocolVersion } = args;
+	const dialectCapable = PROMOTION_CAPABLE_DIALECTS.has(dialect);
+	let leafAuthorized = dialectCapable;
+	for (const stmt of program.stmts) {
+		if (!stmtModeAllAuthorized(stmt, dialect, protocolVersion)) {
+			leafAuthorized = false;
+			break;
+		}
+	}
+	const cwdTransitionCount = countCwdTransitions(program);
+	const cwdCompositionEligible =
+		cwdTransitionCount === 0 || isCwdAndComposition(program);
+	const hasR0ReadonlyPathBearingLeaf = collectPathBearingOperands(
+		program,
+		dialect,
+		protocolVersion,
+	).some((e) => isR0PathBearingRuleSource(e.source));
+	return { leafAuthorized, cwdCompositionEligible, hasR0ReadonlyPathBearingLeaf };
+}
+
+/**
+ * Recursive leaf-authorized predicate for the mode-ALL opaque
+ * determination. See `evaluateModeAllOpaqueAuthority`.
+ */
+function stmtModeAllAuthorized(
+	stmt: StructuredStmt,
+	dialect: ShellDialect,
+	protocolVersion: number,
+): boolean {
+	switch (stmt.kind) {
+		case "cmd": {
+			const leaf = classifyCmd(stmt.cmd, 0, dialect, protocolVersion);
+			if (leaf.risk === "never-auto-approve") return false;
+			if (leaf.risk === "auto-approve-eligible") return true;
+			// risk === "ask": admissible only when the leaf is a determinate
+			// command with NO safe-rule match — the exact case mode ALL
+			// authorizes by delegation (`host_mode_all`). Any other ASK
+			// reason (rendered-opaque, wrapper, eval, redirect risk, cd not
+			// auto-approve-eligible, hard-floor) is a structural refusal.
+			return leaf.source === "no-rule-match";
+		}
+		case "and":
+		case "or":
+		case "pipe":
+			return (
+				stmtModeAllAuthorized(stmt.left, dialect, protocolVersion) &&
+				stmtModeAllAuthorized(stmt.rhs, dialect, protocolVersion)
+			);
+		case "subshell":
+			// Conservative: a subshell is a state-isolation boundary whose
+			// cwd/state propagation we do not model.
+			return false;
+		case "opaque":
+			return false;
+	}
+}
+
 /**
  * CORRECTION03: walk the structured program AST and collect every
  * reachable R0 read-only path-bearing leaf's source + extracted

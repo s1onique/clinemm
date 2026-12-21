@@ -119,7 +119,19 @@ datatype Ctx = Ctx(
   repr: Repr,
   ruleMatched: bool,
   pathBearing: bool,
-  evidenceBound: bool
+  evidenceBound: bool,
+  /**
+   * ACT-CLINEMM-AA-02-C3: `structuredDetermination` is a SEPARATE, independent
+   * authority fact produced ONLY by a COMPLETE, VALIDATED, SOURCE-BOUND
+   * structured decomposition of an OPAQUE composition (the real parser helper's
+   * AST), establishing that every reachable leaf is authorized under the
+   * governing grant, no leaf is structurally unsafe, and every path-bearing
+   * operand is bound+contained by host evidence. It is NOT representation
+   * metadata: a change of representation alone never sets it. A qualified
+   * mode-ALL opaque promotion requires BOTH `mode == All` (the delegated ALL
+   * authority) AND `structuredDetermination` (the established decomposition).
+   */
+  structuredDetermination: bool
 )
 
 /**
@@ -137,10 +149,11 @@ function ComposedCtx(
   repr: Repr,
   ruleMatched: bool,
   pathBearing: bool,
-  evidenceBound: bool
+  evidenceBound: bool,
+  structuredDetermination: bool
 ): Ctx
 {
-  Ctx(EffectiveMode(i, d, base), denyRule, repr, ruleMatched, pathBearing, evidenceBound)
+  Ctx(EffectiveMode(i, d, base), denyRule, repr, ruleMatched, pathBearing, evidenceBound, structuredDetermination)
 }
 
 /**
@@ -151,7 +164,14 @@ function ComposedCtx(
  */
 predicate WellFormed(c: Ctx)
 {
-  c.repr == Opaque ==> !c.ruleMatched
+  // (1) an opaque rendering can never match a safe rule.
+  (c.repr == Opaque ==> !c.ruleMatched) &&
+  // (2) ACT-CLINEMM-AA-02-C3: a structured decomposition determination is a
+  //     fact about an OPAQUE composition only, and it presupposes that every
+  //     path-bearing operand was bound+contained by host evidence (the
+  //     decomposition cannot be established while any operand is unbound).
+  (c.structuredDetermination ==> c.repr == Opaque) &&
+  (c.structuredDetermination ==> c.evidenceBound)
 }
 
 // --------------------------------------------------------- the decision logic
@@ -181,7 +201,11 @@ function Decide(c: Ctx): Decision
   if c.denyRule then
     Deny
   else if c.repr == Opaque then
-    Ask
+    // AA-02-C3: an opaque composition is auto-admitted ONLY when the ALL grant
+    // is in force AND a complete, source-bound structured decomposition
+    // established every leaf's authorization (structuredDetermination). Equality
+    // to the determinate array form is the intent; anything less stays Ask.
+    if c.mode == All && c.structuredDetermination then Allow else Ask
   else if c.ruleMatched then
     if c.pathBearing && !c.evidenceBound then Ask else Allow
   else if c.mode == All then
@@ -207,7 +231,10 @@ function Rank(d: Decision): int
  */
 function AsOpaque(c: Ctx): Ctx
 {
-  Ctx(c.mode, c.denyRule, Opaque, false, c.pathBearing, c.evidenceBound)
+  // A representation change alone NEVER establishes a structured
+  // determination: `structuredDetermination` stays false under this
+  // representation-only perturbation (it is a separate authority fact).
+  Ctx(c.mode, c.denyRule, Opaque, false, c.pathBearing, c.evidenceBound, false)
 }
 
 // ------------------------------------------------ admission / dispatch classes
@@ -252,11 +279,31 @@ lemma F1_AuthorityNonExpansion(c: Ctx)
 {
 }
 
-/** F1 corollary — an opaque rendering is never automatically admitted. */
-lemma F1_OpaqueNeverAutoAdmits(c: Ctx)
+/**
+ * F1 corollary (AA-02-C3 refined) — an opaque rendering is NEVER automatically
+ * admitted WITHOUT a complete, source-bound structured determination. This
+ * preserves the C2 conservative gate for every opaque request whose authority
+ * cannot be established.
+ */
+lemma F1_OpaqueNeverAutoAdmitsWithoutDetermination(c: Ctx)
   requires WellFormed(c)
   requires c.repr == Opaque
+  requires !c.structuredDetermination
   ensures Decide(c) != Allow
+{
+}
+
+/**
+ * F1 corollary (AA-02-C3): the ONLY way an opaque composition is auto-admitted
+ * is when BOTH the delegated ALL grant is in force AND a complete, source-bound
+ * structured determination was established. This is the representation-invariance
+ * target: an opaque request is admitted exactly when its determinate array form
+ * would be, never more.
+ */
+lemma F1_OpaqueAutoAdmitRequiresDetermination(c: Ctx)
+  requires WellFormed(c)
+  requires c.repr == Opaque
+  ensures Decide(c) == Allow ==> (c.mode == All && c.structuredDetermination)
 {
 }
 
@@ -288,7 +335,8 @@ lemma F2_HardDenyAllModes(c: Ctx, m: Mode)
  */
 lemma F3_UnknownAuthoritySafety(c: Ctx)
   requires WellFormed(c)
-  requires c.repr == Opaque || (c.ruleMatched && c.pathBearing && !c.evidenceBound)
+  requires (c.repr == Opaque && !c.structuredDetermination)
+        || (c.ruleMatched && c.pathBearing && !c.evidenceBound)
   ensures Decide(c) != Allow
 {
 }
@@ -301,9 +349,9 @@ lemma F3_UnknownAuthoritySafety(c: Ctx)
  * composes mode ALL and a determinate non-rule-matched request is Allowed.
  */
 lemma F4_ValidGrantPreserved()
-  ensures Decide(ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true)) == Allow
-  ensures Decide(ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, true, true, true)) == Allow
-  ensures Decide(Ctx(SafeOnly, false, Determinate, true, true, true)) == Allow
+  ensures Decide(ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true, false)) == Allow
+  ensures Decide(ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, true, true, true, false)) == Allow
+  ensures Decide(Ctx(SafeOnly, false, Determinate, true, true, true, false)) == Allow
 {
 }
 
@@ -346,20 +394,20 @@ lemma F5_AdmissionSafety(c: Ctx)
 /** F6 (invalid identity): a claimed delegation is NEVER applied. */
 lemma F6_InvalidIdentityDelegationNotApplied(
   d: Delegation, base: Mode, denyRule: bool, repr: Repr,
-  ruleMatched: bool, pathBearing: bool, evidenceBound: bool)
+  ruleMatched: bool, pathBearing: bool, evidenceBound: bool, structuredDetermination: bool)
   ensures EffectiveMode(IdentityInvalid, d, base) == base
-  ensures Decide(ComposedCtx(IdentityInvalid, d, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
-       == Decide(Ctx(base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
+  ensures Decide(ComposedCtx(IdentityInvalid, d, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound, structuredDetermination))
+       == Decide(Ctx(base, denyRule, repr, ruleMatched, pathBearing, evidenceBound, structuredDetermination))
 {
 }
 
 /** F6 (absent delegation): valid identity, no delegation -> base authority. */
 lemma F6_AbsentDelegationBaseAuthority(
   base: Mode, denyRule: bool, repr: Repr,
-  ruleMatched: bool, pathBearing: bool, evidenceBound: bool)
+  ruleMatched: bool, pathBearing: bool, evidenceBound: bool, structuredDetermination: bool)
   ensures EffectiveMode(IdentityBound, DelegationNone, base) == base
-  ensures Decide(ComposedCtx(IdentityBound, DelegationNone, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
-       == Decide(Ctx(base, denyRule, repr, ruleMatched, pathBearing, evidenceBound))
+  ensures Decide(ComposedCtx(IdentityBound, DelegationNone, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound, structuredDetermination))
+       == Decide(Ctx(base, denyRule, repr, ruleMatched, pathBearing, evidenceBound, structuredDetermination))
 {
 }
 
@@ -377,10 +425,10 @@ lemma F6_ValidDelegationApplies(base: Mode)
  * operator-approved explicit dispatch.
  */
 lemma F6_InvalidIdentityNoAutomaticAdmission(
-  d: Delegation, base: Mode, repr: Repr, pathBearing: bool, evidenceBound: bool)
+  d: Delegation, base: Mode, repr: Repr, pathBearing: bool, evidenceBound: bool, structuredDetermination: bool)
   requires base != All
-  ensures Decide(ComposedCtx(IdentityInvalid, d, base, false, repr, false, pathBearing, evidenceBound)) == Ask
-  ensures !MayDispatch(ComposedCtx(IdentityInvalid, d, base, false, repr, false, pathBearing, evidenceBound), false)
+  ensures Decide(ComposedCtx(IdentityInvalid, d, base, false, repr, false, pathBearing, evidenceBound, structuredDetermination)) == Ask
+  ensures !MayDispatch(ComposedCtx(IdentityInvalid, d, base, false, repr, false, pathBearing, evidenceBound, structuredDetermination), false)
 {
 }
 
@@ -406,9 +454,9 @@ lemma F6_IdentityAndDelegationAreDistinct()
  * (unparsed) requests — only that the decision consults NOTHING beyond the
  * governed facts.
  */
-function GovernedView(c: Ctx): (Mode, bool, Repr, bool, bool, bool)
+function GovernedView(c: Ctx): (Mode, bool, Repr, bool, bool, bool, bool)
 {
-  (c.mode, c.denyRule, c.repr, c.ruleMatched, c.pathBearing, c.evidenceBound)
+  (c.mode, c.denyRule, c.repr, c.ruleMatched, c.pathBearing, c.evidenceBound, c.structuredDetermination)
 }
 
 lemma F7_DecisionCongruence(c1: Ctx, c2: Ctx)
@@ -443,8 +491,8 @@ function DecideLegacy(c: Ctx): Decision
  */
 lemma Discriminator_LegacyOpaqueExpansion()
   ensures
-    var det := Ctx(All, false, Determinate, true, true, false);
-    var opq := Ctx(All, false, Opaque, false, true, false);
+    var det := Ctx(All, false, Determinate, true, true, false, false);
+    var opq := Ctx(All, false, Opaque, false, true, false, false);
     DecideLegacy(opq) == Allow &&
     Decide(opq) == Ask &&
     DecideLegacy(det) == Ask &&
@@ -460,8 +508,30 @@ lemma Discriminator_LegacyOpaqueExpansion()
  */
 lemma Discriminator_DeterminateGrantConserved()
   ensures
-    var inScope := Ctx(All, false, Determinate, true, true, true);
+    var inScope := Ctx(All, false, Determinate, true, true, true, false);
     DecideLegacy(inScope) == Allow && Decide(inScope) == Allow
+{
+}
+
+/**
+ * DISCRIMINATOR (AA-02-C3 representation invariance with a complete
+ * determination): under the SAME delegated ALL grant, an opaque composition
+ * whose complete, source-bound structured decomposition is established is
+ * admitted — equal to its determinate array form — while the identical opaque
+ * composition WITHOUT the determination stays ASK. The determination is a
+ * separate authority fact, not representation metadata.
+ */
+lemma Discriminator_ModeAllOpaqueDeterminationEquivalence()
+  ensures
+    var qualified := Ctx(All, false, Opaque, false, false, true, true);
+    var undetermined := Ctx(All, false, Opaque, false, false, true, false);
+    var arrayForm := Ctx(All, false, Determinate, false, false, true, false);
+    WellFormed(qualified) && WellFormed(undetermined) &&
+    Decide(qualified) == Allow &&
+    Decide(arrayForm) == Allow &&
+    Decide(undetermined) == Ask &&
+    Decide(qualified) == Decide(arrayForm) &&
+    Rank(Decide(qualified)) <= Rank(Decide(undetermined))
 {
 }
 
@@ -469,36 +539,36 @@ lemma Discriminator_DeterminateGrantConserved()
 
 /** Non-vacuity: a valid in-scope determinate grant still Allows. */
 method WitnessDeterminateInWorkspace() returns (c: Ctx)
-  ensures c == Ctx(All, false, Determinate, true, true, true)
+  ensures c == Ctx(All, false, Determinate, true, true, true, false)
   ensures Decide(c) == Allow
 {
-  c := Ctx(All, false, Determinate, true, true, true);
+  c := Ctx(All, false, Determinate, true, true, true, false);
 }
 
 /** The closed defect: opaque compound under ALL degrades to ASK. */
 method WitnessOpaqueDegradesToAsk() returns (c: Ctx)
-  ensures c == Ctx(All, false, Opaque, false, true, false)
+  ensures c == Ctx(All, false, Opaque, false, true, false, false)
   ensures WellFormed(c)
   ensures Decide(c) == Ask
 {
-  c := Ctx(All, false, Opaque, false, true, false);
+  c := Ctx(All, false, Opaque, false, true, false, false);
 }
 
 /** F2 witness: hard deny refuses under ALL. */
 method WitnessHardDenyRefused() returns (c: Ctx)
-  ensures c == Ctx(All, true, Determinate, false, false, true)
+  ensures c == Ctx(All, true, Determinate, false, false, true, false)
   ensures Decide(c) == Deny
 {
-  c := Ctx(All, true, Determinate, false, false, true);
+  c := Ctx(All, true, Determinate, false, false, true, false);
 }
 
 /** F6 witness (valid active-task control): bound identity + granted delegation. */
 method WitnessValidTaskDelegationApplies() returns (c: Ctx)
-  ensures c == ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true)
+  ensures c == ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true, false)
   ensures Decide(c) == Allow
   ensures MayDispatch(c, false)
 {
-  c := ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true);
+  c := ComposedCtx(IdentityBound, DelegationGranted, Manual, false, Determinate, false, false, true, false);
 }
 
 /**
@@ -507,11 +577,11 @@ method WitnessValidTaskDelegationApplies() returns (c: Ctx)
  * no rule matches) -> ASK, no automatic dispatch.
  */
 method WitnessAbsentDelegationBasePolicy() returns (c: Ctx)
-  ensures c == ComposedCtx(IdentityBound, DelegationNone, Manual, false, Determinate, false, false, true)
+  ensures c == ComposedCtx(IdentityBound, DelegationNone, Manual, false, Determinate, false, false, true, false)
   ensures Decide(c) == Ask
   ensures !MayDispatch(c, false)
 {
-  c := ComposedCtx(IdentityBound, DelegationNone, Manual, false, Determinate, false, false, true);
+  c := ComposedCtx(IdentityBound, DelegationNone, Manual, false, Determinate, false, false, true, false);
 }
 
 /**
@@ -519,19 +589,35 @@ method WitnessAbsentDelegationBasePolicy() returns (c: Ctx)
  * applied; base manual policy yields ASK and no automatic dispatch.
  */
 method WitnessInvalidIdentityNotApplied() returns (c: Ctx)
-  ensures c == ComposedCtx(IdentityInvalid, DelegationGranted, Manual, false, Determinate, false, false, true)
+  ensures c == ComposedCtx(IdentityInvalid, DelegationGranted, Manual, false, Determinate, false, false, true, false)
   ensures WellFormed(c)
   ensures Decide(c) == Ask
   ensures !MayDispatch(c, false)
 {
-  c := ComposedCtx(IdentityInvalid, DelegationGranted, Manual, false, Determinate, false, false, true);
+  c := ComposedCtx(IdentityInvalid, DelegationGranted, Manual, false, Determinate, false, false, true, false);
 }
 
 /** F5 witness: explicit approval resolves an ASK but not an automatic Allow. */
 method WitnessExplicitApprovalResolvesAsk() returns (c: Ctx)
-  ensures c == Ctx(All, false, Opaque, false, true, false)
+  ensures c == Ctx(All, false, Opaque, false, true, false, false)
   ensures MayDispatch(c, false) == false
   ensures MayDispatch(c, true) == true
 {
-  c := Ctx(All, false, Opaque, false, true, false);
+  c := Ctx(All, false, Opaque, false, true, false, false);
+}
+
+/**
+ * AA-02-C3 witness: a COMPLETE, source-bound structured determination under the
+ * delegated ALL grant admits the opaque composition automatically, equal to the
+ * determinate array form; the identical opaque composition WITHOUT the
+ * determination stays ASK. Establishes non-vacuity of the qualified path and
+ * that the determination is a separate authority fact (not representation).
+ */
+method WitnessModeAllOpaqueQualifiedPromotion() returns (c: Ctx)
+  ensures c == Ctx(All, false, Opaque, false, false, true, true)
+  ensures WellFormed(c)
+  ensures Decide(c) == Allow
+  ensures MayDispatch(c, false)
+{
+  c := Ctx(All, false, Opaque, false, false, true, true);
 }

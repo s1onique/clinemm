@@ -52,6 +52,7 @@ import {
 import { isOpaqueShellRendered } from "./command-safe-rules";
 import type { WorkspacePathAuthorityEvidence } from "./path-authority-evidence";
 import {
+	evaluateModeAllOpaqueAuthority,
 	evaluateStructuredCommandRisk,
 	isParserProvenSource,
 	isStructureOnlyPromotableAsk,
@@ -749,6 +750,60 @@ export function evaluateCommandRiskWithParser(
 			pathBearingEvidenceBound &&
 			v2.promoteToAllow;
 		if (isParserProvenPromotion) {
+			finalDecision = "allow";
+			finalDisposition = "auto-approve-eligible";
+			finalSource = "risk_v2_structured_promotion";
+			reasons.push(...v2.reasons);
+		}
+		// ACT-CLINEMM-AA-02-C3: mode-ALL opaque-composition authority.
+		//
+		// AA-02-C2 made the OPAQUE (single-string) representation
+		// STRICTER than its determinate (array-form) decomposition
+		// under mode ALL: any shell-opaque token returned
+		// `host_mode_all_opaque_authority_indeterminate` even when the
+		// complete structured decomposition is authority-equivalent to
+		// the array form the ALL grant auto-approves (`host_mode_all`).
+		//
+		// Promote ONLY when a complete, source-bound structured
+		// determination establishes that:
+		//   - the V1 ASK is specifically the mode-ALL opaque gate, and
+		//     the host grant is really mode ALL;
+		//   - the parser result is source-bound and promotion-capable;
+		//   - EVERY reachable leaf is authorized under ALL (a matched
+		//     safe rule / parser-proven family, OR a determinate
+		//     `no-rule-match` leaf the ALL grant delegates) and NO leaf
+		//     is structurally unsafe (hard floor, wrapper, eval, opaque
+		//     leaf, non-neutral redirect, unproven cd);
+		//   - any R0 / cd path-bearing operand is bound+contained in the
+		//     host path-authority evidence; and
+		//   - when a cd transition is present but NOT a single `&&`
+		//     chain, there is NO R0 read-only path-bearing leaf (whose
+		//     operand would resolve against an unbound cwd).
+		//
+		// Anything incomplete or unsafe leaves the C2 conservative ASK in
+		// force. The R5 hard floor and never-auto-approve are untouched.
+		let modeAllOpaqueAuthority = false;
+		if (
+			finalSource === "host_mode_all_opaque_authority_indeterminate" &&
+			input.hostAuthorization?.mode === "all" &&
+			finalDecision === "ask" &&
+			finalDisposition !== "never-auto-approve" &&
+			!v2.downgradeToNeverAutoApprove &&
+			v2SourceBound &&
+			input.parserResult.program !== null &&
+			!pathBearingEvidenceMissing &&
+			pathBearingEvidenceBound
+		) {
+			const a = evaluateModeAllOpaqueAuthority({
+				program: input.parserResult.program,
+				dialect: input.parserResult.dialect,
+				protocolVersion: input.parserResult.protocolVersion,
+			});
+			modeAllOpaqueAuthority =
+				a.leafAuthorized &&
+				(a.cwdCompositionEligible || !a.hasR0ReadonlyPathBearingLeaf);
+		}
+		if (modeAllOpaqueAuthority) {
 			finalDecision = "allow";
 			finalDisposition = "auto-approve-eligible";
 			finalSource = "risk_v2_structured_promotion";

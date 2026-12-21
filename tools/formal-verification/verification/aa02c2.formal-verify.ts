@@ -26,12 +26,16 @@ const REPO = join(HERE, "../../..")
 const GATE = "tools/formal-verification/verification/aa02c2.formal-verify.ts"
 const MODEL = join(HERE, "aa02c2.authority-conservation.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
-const EXPECTED_MODEL_SHA256 = "b0ce034b9f5dcb1ede412656b80bef68f6f572e0c82ca557e6e99a179099f859"
+const EXPECTED_MODEL_SHA256 = "fc72784e242d8751878d33adbdaade06dc9c33780053ade17da13973619b01d2"
 
 /** The REQUIRED F1..F7 + discriminator lemma roster. */
 const REQUIRED_LEMMAS: ReadonlyArray<string> = [
 	"F1_AuthorityNonExpansion",
-	"F1_OpaqueNeverAutoAdmits",
+	// ACT-CLINEMM-AA-02-C3 refined the C2 corollary: an opaque rendering is
+	// never auto-admitted WITHOUT a complete, source-bound structured
+	// determination; admission requires BOTH mode ALL and the determination.
+	"F1_OpaqueNeverAutoAdmitsWithoutDetermination",
+	"F1_OpaqueAutoAdmitRequiresDetermination",
 	"F2_HardDenyAbsorbing",
 	"F2_HardDenyAllModes",
 	"F3_UnknownAuthoritySafety",
@@ -45,6 +49,7 @@ const REQUIRED_LEMMAS: ReadonlyArray<string> = [
 	"F7_DecisionCongruence",
 	"Discriminator_LegacyOpaqueExpansion",
 	"Discriminator_DeterminateGrantConserved",
+	"Discriminator_ModeAllOpaqueDeterminationEquivalence",
 ]
 
 /** The REQUIRED non-vacuity witness roster. */
@@ -56,6 +61,7 @@ const REQUIRED_WITNESSES: ReadonlyArray<string> = [
 	"WitnessAbsentDelegationBasePolicy",
 	"WitnessInvalidIdentityNotApplied",
 	"WitnessExplicitApprovalResolvesAsk",
+	"WitnessModeAllOpaqueQualifiedPromotion",
 ]
 
 function sha256(text: string): string {

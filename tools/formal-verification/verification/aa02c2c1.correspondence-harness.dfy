@@ -73,7 +73,7 @@ method EmitRow(
   pathBearing: bool,
   evidenceBound: bool
 ) {
-  var c := ComposedCtx(i, d, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound);
+  var c := ComposedCtx(i, d, base, denyRule, repr, ruleMatched, pathBearing, evidenceBound, false);
   print "AA02C2C1_ROW|", id,
     "|identity=", IdentityName(i),
     "|delegation=", DelegationName(d),
