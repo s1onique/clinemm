@@ -1,0 +1,74 @@
+(node:45428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c7.ts:16:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:45457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 2 failed) 911ms
+     × O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds 190ms
+     × O3: B genuinely bound; delayed A start then A terminal cannot rebind/publish B as A; the legitimate B terminal wins 60ms
+     ✓ T1a: a stale identified INTERRUPTED terminal is rejected against a bound successor 64ms
+     ✓ T1b: a stale identified INTERRUPTED terminal is rejected during the pre-bind interval 58ms
+     ✓ T1c: a stale identified ORDINARY terminal is rejected against a bound successor 60ms
+     ✓ T1d: a stale identified ORDINARY terminal is rejected during the pre-bind interval 54ms
+     ✓ T2a: an identified current terminal with no own applicable diagnostic evidence completes the lifecycle with unavailable diagnosis 57ms
+     ✓ T2b: an UNIDENTIFIED terminal is NOT admitted against a bound successor (missing provenance is not lifecycle authority) 56ms
+     ✓ T2c: legacy/unbound compatibility — an unidentified terminal with no accepted owner (idle) still degrades to unavailable 59ms
+     ✓ O4a: a legitimate repeated iteration_start for the SAME current run stays valid; its terminal applies 57ms
+     ✓ O4b: a genuine next activation (via pending_prompt supersession) acquires and closes its own lifecycle 60ms
+     ✓ T3: a superseded deferred A marker cannot mutate current B; a current B marker still releases 55ms
+ ✓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests) 908ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:421:23
+    419|   await ingressAgentEvent(SESSION_A, doneA)
+    420|   const after = boundary()
+    421|   expect(after.phase).toBe("streaming")
+       |                       ^
+    422|   expect(after.pauseReason).toBeUndefined()
+    423|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O3 owner adoption: a bound successor cannot be rebound by a displaced start > O3: B genuinely bound; delayed A start then A terminal cannot rebind/publish B as A; the legitimate B terminal wins
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:458:23
+    456|   await ingressAgentEvent(SESSION_A, doneA)
+    457|   const after = boundary()
+    458|   expect(after.phase).toBe("streaming")
+       |                       ^
+    459|   expect(after.pauseReason).toBeUndefined()
+    460|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 18 passed (20)
+   Start at  11:47:48
+   Duration  9.07s (transform 11.04s, setup 0ms, import 16.01s, tests 1.82s, environment 0ms)
+

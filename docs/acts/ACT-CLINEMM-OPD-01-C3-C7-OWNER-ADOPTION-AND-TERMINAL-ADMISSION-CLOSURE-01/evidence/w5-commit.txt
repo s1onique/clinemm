@@ -1,0 +1,6 @@
+ENTRY_HEAD=4ba13289462f049e721d5c7a6ca5241439c7a2e9
+ENTRY_TREE=fb15b5794d5b0dceb4855739bdfeabffc9b94d68
+SUBJECT_HEAD=64be7be47b2166423e21e669372ed810fd2cc78b
+SUBJECT_TREE=51028e52b3e8fd0c50891fe03b71f0dcc6084f88
+# FINAL_HEAD/TREE = the evidence-only successor commit that adds this ACT's
+# evidence root; not predicted here (recorded in the ACT terminal report).

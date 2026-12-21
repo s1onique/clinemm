@@ -1,0 +1,26 @@
+(node:28148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:28211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28214) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/pause-occurrence-authority.opd01c1.test.ts (7 tests) 11ms
+ ✓ src/sdk/__tests__/authoritative-pause-reason-projection.opd01.test.ts (8 tests) 12ms
+ ✓ src/sdk/__tests__/pause-terminal-application-authority.opd01c2.test.ts (12 tests) 13ms
+ ✓ src/sdk/__tests__/pause-terminal-occurrence-propagation.opd01c3.test.ts (2 tests) 66ms
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  11:44:17
+   Duration  7.35s (transform 15.48s, setup 21.13s, import 2.13s, tests 102ms, environment 0ms)
+

@@ -1,0 +1,58 @@
+(node:48867) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c7.ts:16:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:48948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48949) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests) 665ms
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 1 failed) 853ms
+     ✓ O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds 141ms
+     ✓ O3: B genuinely bound; delayed A start then A terminal cannot rebind/publish B as A; the legitimate B terminal wins 63ms
+     ✓ T1a: a stale identified INTERRUPTED terminal is rejected against a bound successor 61ms
+     ✓ T1b: a stale identified INTERRUPTED terminal is rejected during the pre-bind interval 60ms
+     ✓ T1c: a stale identified ORDINARY terminal is rejected against a bound successor 58ms
+     ✓ T1d: a stale identified ORDINARY terminal is rejected during the pre-bind interval 53ms
+     ✓ T2a: an identified current terminal with no own applicable diagnostic evidence completes the lifecycle with unavailable diagnosis 57ms
+     ✓ T2b: an UNIDENTIFIED terminal is NOT admitted against a bound successor (missing provenance is not lifecycle authority) 56ms
+     ✓ T2c: legacy/unbound compatibility — an unidentified terminal with no accepted owner (idle) still degrades to unavailable 58ms
+     ✓ O4a: a legitimate repeated iteration_start for the SAME current run stays valid; its terminal applies 57ms
+     ✓ O4b: a genuine next activation (via pending_prompt supersession) acquires and closes its own lifecycle 62ms
+     × T3: a superseded deferred A marker cannot mutate current B; a current B marker still releases 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — T3 deferred marker owner binding across supersession > T3: a superseded deferred A marker cannot mutate current B; a current B marker still releases
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:659:38
+    657|   internals().sessionEvents.reevaluateDeferredContinuation?.()
+    658|   const afterObsoleteRelease = boundary()
+    659|   expect(afterObsoleteRelease.phase).toBe("streaming")
+       |                                      ^
+    660|   expect(afterObsoleteRelease.pauseReason).toBeUndefined()
+    661|   expect(afterObsoleteRelease.seq).toBe(beforeRelease.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  11:48:33
+   Duration  9.97s (transform 11.63s, setup 0ms, import 17.91s, tests 1.52s, environment 0ms)
+

@@ -1,0 +1,5 @@
+# Pre-repair (incumbent == C6 post) coordinator hash: 484c7e66f60e810a5873df7c04cc6d78b8e94734206d0ee77a9b45fe70164ce2
+# Post-repair COMMITTED subject (HEAD 64be7be4) hashes:
+06ddaf4bbc6470e2da1a5f87e63d897ba7448233c320fc96da304b0371d181ee  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+7b52aa1e6a625025385eaddf2dcd3677aa1f9adfc57453eedb052ad4f76eb201  apps/vscode/src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts
+f06163302259df4f66bab4efd9fdac234905f6f6f5afecb65efdf711e750e734  apps/vscode/vitest.config.opd01c3c7.ts

@@ -1,0 +1,140 @@
+########## opd01c3c3_m1.session_only_lookup.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m1.session_only_lookup.dfy(40,2): Error: a postcondition could not be proved on this return path
+   |
+40 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m1.session_only_lookup.dfy(39,114): Related location: this is the postcondition that could not be proved
+   |
+39 |               [Snapshot(s, runA, Terminal(AbortedStatus, Applied, StagnationReasonToken, YesEval(1)), [])]).cause == Unavailable
+   |                                                                                                                   ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4
+########## opd01c3c3_m10.invalid_scalar_discards_siblings.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy(35,2): Error: a postcondition could not be proved on this return path
+   |
+35 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy(34,37): Related location: this is the postcondition that could not be proved
+   |
+34 |               [Request(run, e, c)])) == YesDetail(Project(c))
+   |                                      ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4
+########## opd01c3c3_m2.request_treated_as_applied.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m2.request_treated_as_applied.dfy(32,2): Error: a postcondition could not be proved on this return path
+   |
+32 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m2.request_treated_as_applied.dfy(31,111): Related location: this is the postcondition that could not be proved
+   |
+31 |               [Snapshot(s, run, Terminal(AbortedStatus, Requested, StagnationReasonToken, NoEval), [])]).cause == Unavailable
+   |                                                                                                                ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+########## opd01c3c3_m3.false_detail_linkage.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m3.false_detail_linkage.dfy(30,2): Error: a postcondition could not be proved on this return path
+   |
+30 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m3.false_detail_linkage.dfy(29,31): Related location: this is the postcondition that could not be proved
+   |
+29 |     ensures LinkedDetailM3(sn) == NoDetail
+   |                                ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## opd01c3c3_m4.skip_selection_coherence.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m4.skip_selection_coherence.dfy(18,2): Error: a postcondition could not be proved on this return path
+   |
+18 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m4.skip_selection_coherence.dfy(17,93): Related location: this is the postcondition that could not be proved
+   |
+17 |     ensures SelectedCauseM4(Resumable, sq1, t, ep, YesReason(ReasonProj(cause, sq2, t, ep))) == Unavailable
+   |                                                                                              ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+########## opd01c3c3_m5.always_unavailable.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m5.always_unavailable.dfy(18,2): Error: a postcondition could not be proved on this return path
+   |
+18 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m5.always_unavailable.dfy(17,63): Related location: this is the postcondition that could not be proved
+   |
+17 |                  [Request(run, 11, StagnationCounts)])]).cause == StagnationExhausted
+   |                                                                ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## opd01c3c3_m6.diagnostic_changes_lifecycle.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy(24,2): Error: a postcondition could not be proved on this return path
+   |
+24 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy(22,79): Related location: this is the postcondition that could not be proved
+   |
+22 |     ensures StepM6(writer, exp, snaps1, phase, resumeRequested).resumeEligible ==
+   |                                                                                ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+########## opd01c3c3_m7.consumed_run_rejection.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m7.consumed_run_rejection.dfy(31,2): Error: a postcondition could not be proved on this return path
+   |
+31 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m7.consumed_run_rejection.dfy(30,27): Related location: this is the postcondition that could not be proved
+   |
+30 |               {run}).cause == StagnationExhausted
+   |                            ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## opd01c3c3_m8.stale_owner_acceptance.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m8.stale_owner_acceptance.dfy(22,2): Error: a postcondition could not be proved on this return path
+   |
+22 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m8.stale_owner_acceptance.dfy(21,54): Related location: this is the postcondition that could not be proved
+   |
+21 |     ensures DepositM8(st, applicant, w, snaps, phase) == st
+   |                                                       ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## opd01c3c3_m9.owner_expected_unbound.dfy
+tools/formal-verification/verification/mutants/opd01c3c3_m9.owner_expected_unbound.dfy(29,2): Error: a postcondition could not be proved on this return path
+   |
+29 |   { }
+   |   ^
+
+tools/formal-verification/verification/mutants/opd01c3c3_m9.owner_expected_unbound.dfy(28,173): Related location: this is the postcondition that could not be proved
+   |
+28 |               [Snapshot(s, runA, Terminal(AbortedStatus, Applied, StagnationReasonToken, YesEval(11)), [Request(runA, 11, StagnationCounts)])], Resumable).publication.cause == Unavailable
+   |                                                                                                                                                                              ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4

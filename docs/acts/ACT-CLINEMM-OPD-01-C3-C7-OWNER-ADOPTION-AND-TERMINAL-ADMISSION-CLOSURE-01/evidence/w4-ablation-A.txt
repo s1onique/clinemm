@@ -1,0 +1,194 @@
+(node:42909) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c7.ts:16:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:42952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42949) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests | 2 failed) 673ms
+     ✓ C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail 143ms
+     × C2: a late A terminal event cannot stop or mislabel current B streaming in the same session 65ms
+     × R2: independent identity binds B's runId; stale A is rejected; B's own terminal completes with B's cause and occurrence 57ms
+     ✓ C3: a deferred marker commits no phase; the policy release commits the known reason; an obsolete marker cannot claim the current reason 54ms
+     ✓ C3 obsolete marker: a newer epoch discards the deferred marker — it cannot claim the current reason or alter the phase 59ms
+     ✓ C4: controller.cancelTask() commits operator_interruption and replaces a prior stagnation reason 111ms
+     ✓ C4 negative: a FOREIGN session event cannot manufacture a diagnosis or change the active phase 55ms
+     ✓ C4 unknown interruption: an interrupted done with no retained applied evidence degrades to unavailable 55ms
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 7 failed) 859ms
+     × O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds 146ms
+     × O3: B genuinely bound; delayed A start then A terminal cannot rebind/publish B as A; the legitimate B terminal wins 61ms
+     × T1a: a stale identified INTERRUPTED terminal is rejected against a bound successor 64ms
+     × T1b: a stale identified INTERRUPTED terminal is rejected during the pre-bind interval 57ms
+     × T1c: a stale identified ORDINARY terminal is rejected against a bound successor 58ms
+     × T1d: a stale identified ORDINARY terminal is rejected during the pre-bind interval 52ms
+     ✓ T2a: an identified current terminal with no own applicable diagnostic evidence completes the lifecycle with unavailable diagnosis 56ms
+     × T2b: an UNIDENTIFIED terminal is NOT admitted against a bound successor (missing provenance is not lifecycle authority) 56ms
+     ✓ T2c: legacy/unbound compatibility — an unidentified terminal with no accepted owner (idle) still degrades to unavailable 60ms
+     ✓ O4a: a legitimate repeated iteration_start for the SAME current run stays valid; its terminal applies 58ms
+     ✓ O4b: a genuine next activation (via pending_prompt supersession) acquires and closes its own lifecycle 62ms
+     ✓ T3: a superseded deferred A marker cannot mutate current B; a current B marker still releases 55ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C2 owner switch at the REAL SdkController > C2: a late A terminal event cannot stop or mislabel current B streaming in the same session
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts:528:32
+    526|   const turnStateAfter = after.turnState as unknown as { phase: string…
+    527|   // B must keep ownership: not stopped by A's late event, and no A re…
+    528|   expect(turnStateAfter.phase).toBe("streaming")
+       |                                ^
+    529|   expect(turnStateAfter.pauseReason).toBeUndefined()
+    530|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C6 — W1 R2 positive current-owner authority at the REAL SdkController > R2: independent identity binds B's runId; stale A is rejected; B's own terminal completes with B's cause and occurrence
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts:559:29
+    557|   await ingressAgentEvent(SESSION_A, doneA)
+    558|   const afterStaleA = internals().turnStateTracker.get()
+    559|   expect(afterStaleA.phase).toBe("streaming")
+       |                             ^
+    560|   expect(afterStaleA.pauseReason).toBeUndefined()
+    561|   expect(afterStaleA.seq).toBe(seqBeforeStaleA)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:421:23
+    419|   await ingressAgentEvent(SESSION_A, doneA)
+    420|   const after = boundary()
+    421|   expect(after.phase).toBe("streaming")
+       |                       ^
+    422|   expect(after.pauseReason).toBeUndefined()
+    423|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O3 owner adoption: a bound successor cannot be rebound by a displaced start > O3: B genuinely bound; delayed A start then A terminal cannot rebind/publish B as A; the legitimate B terminal wins
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:458:23
+    456|   await ingressAgentEvent(SESSION_A, doneA)
+    457|   const after = boundary()
+    458|   expect(after.phase).toBe("streaming")
+       |                       ^
+    459|   expect(after.pauseReason).toBeUndefined()
+    460|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — T1 stale identified terminals (interrupted + ordinary, bound + pre-bind) > T1a: a stale identified INTERRUPTED terminal is rejected against a bound successor
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:487:23
+    485|   await ingressAgentEvent(SESSION_A, doneA)
+    486|   const after = boundary()
+    487|   expect(after.phase).toBe("streaming")
+       |                       ^
+    488|   expect(after.pauseReason).toBeUndefined()
+    489|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — T1 stale identified terminals (interrupted + ordinary, bound + pre-bind) > T1b: a stale identified INTERRUPTED terminal is rejected during the pre-bind interval
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:501:23
+    499|   await ingressAgentEvent(SESSION_A, doneA)
+    500|   const after = boundary()
+    501|   expect(after.phase).toBe("streaming")
+       |                       ^
+    502|   expect(after.pauseReason).toBeUndefined()
+    503|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — T1 stale identified terminals (interrupted + ordinary, bound + pre-bind) > T1c: a stale identified ORDINARY terminal is rejected against a bound successor
+AssertionError: expected 'awaiting_followup' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "awaiting_followup"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:518:23
+    516|   await ingressAgentEvent(SESSION_A, doneAOrdinary)
+    517|   const after = boundary()
+    518|   expect(after.phase).toBe("streaming")
+       |                       ^
+    519|   expect(after.pauseReason).toBeUndefined()
+    520|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — T1 stale identified terminals (interrupted + ordinary, bound + pre-bind) > T1d: a stale identified ORDINARY terminal is rejected during the pre-bind interval
+AssertionError: expected 'awaiting_followup' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "awaiting_followup"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:532:23
+    530|   await ingressAgentEvent(SESSION_A, doneAOrdinary)
+    531|   const after = boundary()
+    532|   expect(after.phase).toBe("streaming")
+       |                       ^
+    533|   expect(after.pauseReason).toBeUndefined()
+    534|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — T2 terminal admission vs diagnostic provenance > T2b: an UNIDENTIFIED terminal is NOT admitted against a bound successor (missing provenance is not lifecycle authority)
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts:569:23
+    567|   await ingressAgentEvent(SESSION_A, doneNoId)
+    568|   const after = boundary()
+    569|   expect(after.phase).toBe("streaming")
+       |                       ^
+    570|   expect(after.pauseReason).toBeUndefined()
+    571|   expect(after.seq).toBe(before.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 11 passed (20)
+   Start at  11:47:15
+   Duration  10.97s (transform 12.50s, setup 0ms, import 19.81s, tests 1.53s, environment 0ms)
+
