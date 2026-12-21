@@ -1,0 +1,38 @@
+
+=== MIXED-E10 (5.5 | -1 | NaN | 2 | 3 | 4) ===
+  prodCause           : execution_stagnation_exhausted
+  prodDetail(stopCode): "execution_stagnation_recovery_exhausted"
+  prod six (present)  : ["episodeRecoveryLimit","runRecoveryCharged","runRecoveryLimit"]
+  oracle detail       : {"finalUnproductiveRounds":5.5,"unproductiveRoundThreshold":-1,"episodeCharged":null,"episodeLimit":2,"runCharged":3,"runLimit":4}
+  prodSix             : {"finalUnproductiveRounds":null,"unproductiveRoundThreshold":null,"episodeRecoveryCharged":null,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4}
+  oracleSix           : {"finalUnproductiveRounds":5.5,"unproductiveRoundThreshold":-1,"episodeRecoveryCharged":null,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4}
+  MATCH               : false
+
+=== ONE-INVALID-MISSING (5 | undefined | 2 | 2 | 3 | 4) ===
+  prodCause           : execution_stagnation_exhausted
+  prodDetail(stopCode): "execution_stagnation_recovery_exhausted"
+  prod six (present)  : ["finalUnproductiveRounds","episodeRecoveryCharged","episodeRecoveryLimit","runRecoveryCharged","runRecoveryLimit"]
+  oracle detail       : {"finalUnproductiveRounds":5,"episodeCharged":2,"episodeLimit":2,"runCharged":3,"runLimit":4}
+  prodSix             : {"finalUnproductiveRounds":5,"unproductiveRoundThreshold":null,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4}
+  oracleSix           : {"finalUnproductiveRounds":5,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4}
+  MATCH               : false
+
+=== ALL-VALID (5 | 5 | 2 | 2 | 3 | 4) ===
+  prodCause           : execution_stagnation_exhausted
+  prodDetail(stopCode): "execution_stagnation_recovery_exhausted"
+  prod six (present)  : ["finalUnproductiveRounds","unproductiveRoundThreshold","episodeRecoveryCharged","episodeRecoveryLimit","runRecoveryCharged","runRecoveryLimit"]
+  oracle detail       : {"finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeCharged":2,"episodeLimit":2,"runCharged":3,"runLimit":4}
+  prodSix             : {"finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4}
+  oracleSix           : {"finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4}
+  MATCH               : true
+
+=== ALL-INVALID (strings) ===
+  prodCause           : execution_stagnation_exhausted
+  prodDetail(stopCode): "execution_stagnation_recovery_exhausted"
+  prod six (present)  : []
+  oracle detail       : null
+  prodSix             : {"finalUnproductiveRounds":null,"unproductiveRoundThreshold":null,"episodeRecoveryCharged":null,"episodeRecoveryLimit":null,"runRecoveryCharged":null,"runRecoveryLimit":null}
+  oracleSix           : {"finalUnproductiveRounds":null,"unproductiveRoundThreshold":null,"episodeRecoveryCharged":null,"episodeRecoveryLimit":null,"runRecoveryCharged":null,"runRecoveryLimit":null}
+  MATCH               : true
+
+incumbent mixed-validity mismatches: 2/4
