@@ -145,3 +145,11 @@ LIVE_QUALIFICATION=NOT_EXECUTED
 VSIX_INSTALL=NOT_AUTHORIZED
 PUSH=NOT_PERFORMED
 NEXT_SINGLE_STEP=Close the final dispatch/physical-attempt/usage attribution join (preparation identity forwarded on the beforeModel path; E3 retry/fresh/append/replacement from the real final surface), refusal/supersession, archive readback round-trip, then the C1-I1..I4 + C3-A01 Dafny bridge proofs, negative discriminators and the model-to-runtime oracle.
+
+### Extension typecheck
+
+- `haa0403c3-extension-typecheck.txt` — `bunx tsc --noEmit` (apps/vscode) on the
+  committed subject: EXIT=0 (an earlier draft imported the SDK orchestrator by
+  deep relative path, which broke the extension program rootDir; the witness now
+  reads the REAL `SessionRuntime` from the same `@cline/core` namespace the
+  runtime resolves and the typecheck is clean).

@@ -1,5 +1,5 @@
 # ACT-CLINEMM-HAA-04-03-C3 GREEN witness (activation + real beforeModel projection)
-(node:2514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:18937) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
@@ -7,10 +7,10 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
 
- ✓ src/sdk/__tests__/haa0403c3-dogfood-activation-and-projection.witness.test.ts (6 tests) 26ms
+ ✓ src/sdk/__tests__/haa0403c3-dogfood-activation-and-projection.witness.test.ts (6 tests) 23ms
 
  Test Files  1 passed (1)
       Tests  6 passed (6)
-   Start at  15:11:21
-   Duration  5.08s (transform 3.43s, setup 4.81s, import 116ms, tests 26ms, environment 0ms)
+   Start at  15:14:41
+   Duration  4.24s (transform 2.78s, setup 4.03s, import 98ms, tests 23ms, environment 0ms)
 

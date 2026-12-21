@@ -1,0 +1,2 @@
+# extension typecheck (bunx tsc --noEmit, apps/vscode) on committed subject
+EXIT=0
