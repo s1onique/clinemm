@@ -799,6 +799,11 @@ export {
 	getPreparationAttributionRetention,
 	isPreparationAttributionCaptureArmed,
 	observePreparationAttribution,
+	// ACT-CLINEMM-HAA-04-03-C7: the REAL eligible-submission lineage observer,
+	// re-exported from the REAL SDK source so the extension's dispatch
+	// attribution sink and the incident-export reader resolve the SAME module
+	// instance under the base `@cline/core` stub alias.
+	observeSubmittedRequestLineage,
 	readRetainedPreparationAttribution,
 	setPreparationAttributionCaptureArmed,
 } from "../../../../sdk/packages/core/src/observability/context-economics-preparation-capture"

@@ -1,0 +1,32 @@
+haa0403c7.submission-lineage-authority.dfy(71,2): Error: a postcondition could not be proved on this return path
+   |
+71 |   case AdmissionDenied => {}
+   |   ^^^^
+
+haa0403c7.submission-lineage-authority.dfy(64,40): Related location: this is the postcondition that could not be proved
+   |
+64 |   ensures CertifiesSubmission(e) ==> (e.AdapterInvoked? && e.admitted)
+   |                                         ^^^^^^^^^^^^^^^
+
+haa0403c7.submission-lineage-authority.dfy(86,0): Error: a postcondition could not be proved on this return path
+   |
+86 | {
+   | ^
+
+haa0403c7.submission-lineage-authority.dfy(85,10): Related location: this is the postcondition that could not be proved
+   |
+85 |   ensures !CertifiesSubmission(AdmissionDenied)
+   |           ^
+
+haa0403c7.submission-lineage-authority.dfy(460,0): Error: a postcondition could not be proved on this return path
+    |
+460 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(451,10): Related location: this is the postcondition that could not be proved
+    |
+451 |   ensures !CertifiesSubmission(AdmissionDenied)
+    |           ^
+
+
+Dafny program verifier finished with 127 verified, 3 errors

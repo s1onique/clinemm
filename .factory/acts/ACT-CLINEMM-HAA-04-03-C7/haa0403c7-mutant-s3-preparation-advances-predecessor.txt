@@ -1,0 +1,22 @@
+haa0403c7.submission-lineage-authority.dfy(323,0): Error: a postcondition could not be proved on this return path
+    |
+323 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(322,85): Related location: this is the postcondition that could not be proved
+    |
+322 |   ensures !BindsNewSubmission(b) ==> StepSubmission(b, h, identity, scope, cur, pid) == NoChange
+    |                                                                                      ^^
+
+haa0403c7.submission-lineage-authority.dfy(341,0): Error: a postcondition could not be proved on this return path
+    |
+341 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(338,4): Related location: this is the postcondition that could not be proved
+    |
+338 |   ) == NoChange
+    |     ^^
+
+
+Dafny program verifier finished with 128 verified, 2 errors

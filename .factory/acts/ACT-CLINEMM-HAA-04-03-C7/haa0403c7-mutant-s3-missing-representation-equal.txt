@@ -1,0 +1,17 @@
+haa0403c7.submission-lineage-authority.dfy(221,4): Error: a postcondition could not be proved on this return path
+    |
+221 |     case RepAbsent => {}
+    |     ^^^^
+
+haa0403c7.submission-lineage-authority.dfy(211,40): Related location: this is the postcondition that could not be proved
+    |
+211 |   ensures IsComplete(prev) && IsComplete(cur)
+    |                                         ^
+
+haa0403c7.submission-lineage-authority.dfy(178,53): Related location: this proposition could not be proved
+    |
+178 | function IsComplete(r: RepresentationFact): bool { r.RepComplete? }
+    |                                                      ^^^^^^^^^^^^
+
+
+Dafny program verifier finished with 129 verified, 1 error

@@ -10166,6 +10166,18 @@ export class AgentRuntime {
 		let stream: AsyncIterable<AgentModelEvent>;
 		let phase = "provider_request_started";
 		try {
+			// HCE-02: charge a physical provider dispatch attempt before invoking
+			// the transport. Each retry that reaches here counts again.
+			//
+			// ACT-CLINEMM-HAA-04-03-C7 (S1): PHYSICAL ADMISSION MUST PRECEDE
+			// THE SUBMISSION OBSERVATION. A denied attempt (`ResourceAdmissionError`)
+			// never reaches the adapter, so it must NEVER emit a submission-looking
+			// observation (nor certify a physical attempt downstream). The
+			// admission decision, its charging cardinality and the transport call
+			// are unchanged — only the telemetry ordering is corrected so a
+			// refused dispatch cannot be recorded as a submitted request.
+			// The observation remains fire-and-forget and failure-isolated.
+			this.enforcePhysicalAdmission();
 			// ACT-CLINEMM-ROUND-C-HARNESS-02 CORRECTION02 — the provider
 			// request was ACTUALLY SUBMITTED.
 			//
@@ -10178,9 +10190,6 @@ export class AgentRuntime {
 			// The observation is fire-and-forget and failure-isolated: it
 			// cannot influence the provider call or the agent's behaviour.
 			this.observeProviderRequestSubmitted(request);
-			// HCE-02: charge a physical provider dispatch attempt before invoking
-			// the transport. Each retry that reaches here counts again.
-			this.enforcePhysicalAdmission();
 			stream = await this.config.model.stream(request);
 			this.throwIfAborted();
 			phase = "provider_stream_started";

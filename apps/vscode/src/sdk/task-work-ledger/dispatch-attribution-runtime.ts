@@ -37,6 +37,7 @@
  * persistence authority is created. Every entry point is EXCEPTION-ISOLATED.
  */
 
+import { type FinalClientRepresentation, observeSubmittedRequestLineage } from "@cline/core"
 import {
 	DISPATCH_ATTRIBUTION_DEFAULT_INVOCATIONS,
 	DISPATCH_ATTRIBUTION_MAX_ATTEMPTS_PER_INVOCATION,
@@ -290,6 +291,48 @@ function findRetainedDispatch(
 }
 
 /**
+ * ACT-CLINEMM-HAA-04-03-C7 — forward ONE CERTIFIED eligible submission to the
+ * submitted-lineage authority, bound to the exact scope/preparation/attempt
+ * identity and the FINAL client-representation evidence in the payload.
+ *
+ * EXCEPTION-ISOLATED and content-free: only identifiers and the derived
+ * representation equality relation may leave the capture module; the digest
+ * itself is consumed inside the capture module and never retained for export.
+ */
+function notifySubmittedLineage(observation: ProviderSubmissionObservation, key: LogicalInvocationKey): void {
+	try {
+		const payload = observation.payload
+		let finalRepresentation: FinalClientRepresentation | undefined
+		if (payload) {
+			const fingerprint = payload.finalProjectionFingerprint
+			const representation = payload.finalProjectionRepresentation
+			const representationVersion = payload.finalProjectionRepresentationVersion
+			const producer = payload.finalProjectionFingerprintProducer
+			finalRepresentation = {
+				...(typeof fingerprint === "string" && fingerprint.length > 0 ? { fingerprint } : {}),
+				...(typeof representation === "string" && representation.length > 0 ? { representation } : {}),
+				...(typeof representationVersion === "number" && Number.isFinite(representationVersion)
+					? { representationVersion }
+					: {}),
+				...(typeof producer === "string" && producer.length > 0 ? { producer } : {}),
+			}
+		}
+		const modelId = payload && typeof payload.modelId === "string" ? payload.modelId : undefined
+		observeSubmittedRequestLineage({
+			sessionId: key.sessionId,
+			preparationRequestId: key.preparationRequestId,
+			attemptId: observation.modelRequestId,
+			...(typeof observation.providerId === "string" ? { providerId: observation.providerId } : {}),
+			...(modelId !== undefined ? { modelId } : {}),
+			...(finalRepresentation !== undefined ? { finalRepresentation } : {}),
+			observedAt: Date.now(),
+		})
+	} catch {
+		// Observation can never affect execution.
+	}
+}
+
+/**
  * Observe ONE actual provider submission and freeze its dispatch attribution.
  * The committed owner/revision is read SYNCHRONOUSLY at the dispatch instant.
  *
@@ -342,7 +385,16 @@ export function observeDispatchFromProviderSubmission(
 				// ACT-CLINEMM-TDP-03-C6 — certify ONE physical attempt at the ACTUAL
 				// submission boundary. This is the ONLY way an attempt enters the
 				// eligible population P; a completion can never invent it.
-				state.store.certifyAttemptSubmission(retained.key, observation.modelRequestId)
+				const certification = state.store.certifyAttemptSubmission(retained.key, observation.modelRequestId)
+				// ACT-CLINEMM-HAA-04-03-C7 (S1/S2): forward ONLY an ELIGIBLE,
+				// CERTIFIED submission to the submitted-lineage authority, bound to
+				// the exact scope/preparation/attempt identity and the FINAL
+				// client-representation evidence the runtime emitted. A duplicate
+				// certification is idempotent downstream too. Observation can never
+				// affect execution: every step is exception-isolated.
+				if (certification.kind === "certified" || certification.kind === "duplicate_submission") {
+					notifySubmittedLineage(observation, retained.key)
+				}
 			}
 		}
 		pruneState(state)

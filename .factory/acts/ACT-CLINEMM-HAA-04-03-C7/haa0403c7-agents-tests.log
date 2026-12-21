@@ -1,0 +1,13 @@
+(node:13546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/agents
+
+ ✓ src/agent-runtime.haa0403c7-submission-admission-ordering.test.ts (3 tests) 3032ms
+     ✓ C7-RED-PHYSICAL-1: a denied physical attempt past the retry ceiling emits NO submission observation  3025ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:52:49
+   Duration  7.52s (transform 3.11s, setup 0ms, import 4.37s, tests 3.03s, environment 0ms)
+

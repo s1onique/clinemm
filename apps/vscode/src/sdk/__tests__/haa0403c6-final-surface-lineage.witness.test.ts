@@ -288,7 +288,21 @@ describe("ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real rou
 		// (the production seam supplies only taskId/modelId/requestedProviderId).
 		expect(r2?.predecessor).toBe("observed")
 		expect(r2?.identity).toBe("distinct")
-		expect(r2?.surface).toBe("equal")
+		// ACT-CLINEMM-HAA-04-03-C7 CONTRAST: C6 measured the incumbent
+		// MESSAGE-PREFIX relation (`classifySurfaceRelation` over the prepared
+		// message digest chain) and saw `equal`. C7 qualifies submitted lineage
+		// over the AUTHORITATIVE FINAL whole-client-representation fingerprint
+		// emitted at the submission boundary. Those two distinct actual requests
+		// carry different final representations (distinct per-attempt request
+		// metadata), so the FINAL relation is a KNOWN difference disclosed as
+		// `differs`, and the gate surface input is `unknown` — unequal whole
+		// fingerprints cannot establish append-vs-replacement. The message-prefix
+		// relation is a different relation and is never used for submitted lineage.
+		expect(r2?.finalRepresentationRelation).toBe("differs")
+		expect(r2?.surface).toBe("unknown")
+		// An ELIGIBLE ACTUAL SUBMISSION bound this preparation.
+		expect(r1?.submitted).toBe(true)
+		expect(r2?.submitted).toBe(true)
 
 		// THE DEFECT ASSERTION: absent-both required dimensions must NOT be
 		// reported compatible, and the gate must NOT manufacture a positive

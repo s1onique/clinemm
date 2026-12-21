@@ -1,0 +1,32 @@
+haa0403c7.submission-lineage-authority.dfy(202,2): Error: a postcondition could not be proved on this return path
+    |
+202 |   case RDiffers => {}
+    |   ^^^^
+
+haa0403c7.submission-lineage-authority.dfy(197,38): Related location: this is the postcondition that could not be proved
+    |
+197 |   ensures SurfaceOfFinalRelation(rel) != SAppend
+    |                                       ^^
+
+haa0403c7.submission-lineage-authority.dfy(230,0): Error: a postcondition could not be proved on this return path
+    |
+230 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(228,43): Related location: this is the postcondition that could not be proved
+    |
+228 |   ensures SurfaceOfFinalRelation(RDiffers) == SUnknown
+    |                                            ^^
+
+haa0403c7.submission-lineage-authority.dfy(416,0): Error: a postcondition could not be proved on this return path
+    |
+416 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(411,12): Related location: this is the postcondition that could not be proved
+    |
+411 |   ).surface != SAppend
+    |             ^^
+
+
+Dafny program verifier finished with 127 verified, 3 errors

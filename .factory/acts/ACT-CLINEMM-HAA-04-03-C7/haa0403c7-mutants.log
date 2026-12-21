@@ -1,0 +1,15 @@
+BASELINE|before|status=0|errors=0
+MUTANT|S1|s1-certify-denied-before-admission|status=4|errors=3|rejected=true|a DENIED physical attempt (admission denial) can never certify a submission
+MUTANT|S1|s1-certify-preparation|status=4|errors=3|rejected=true|an EVALUATED PREPARATION is not a submitted request
+MUTANT|S1|s1-certify-unadmitted-invocation|status=4|errors=3|rejected=true|only an ADMITTED invocation certifies a submission
+MUTANT|S1|s1-certify-completion|status=4|errors=3|rejected=true|a COMPLETION/usage observation can never create a submission
+MUTANT|S2|s2-conflicting-scope-joins|status=4|errors=1|rejected=true|a CONFLICTING submission fact can never create a join
+MUTANT|S2|s2-foreign-preparation-joins|status=4|errors=2|rejected=true|a FOREIGN (non-pending) preparation identity can never create a join
+MUTANT|S2|s2-replay-advances-twice|status=4|errors=2|rejected=true|a replay of an already submitted preparation does not advance the lineage twice
+MUTANT|S3|s3-missing-representation-equal|status=4|errors=1|rejected=true|absent/incomplete representation evidence is UNKNOWN, never equal
+MUTANT|S3|s3-unequal-digest-asserted-append|status=4|errors=3|rejected=true|an unequal whole fingerprint is never asserted as append/replaced
+MUTANT|S3|s3-history-gap-claimed-first|status=4|errors=1|rejected=true|a LOST predecessor (known history gap) is never reported as first observation
+MUTANT|S3|s3-preparation-advances-predecessor|status=4|errors=2|rejected=true|ONLY a binding eligible submission advances the submitted predecessor
+MUTANT|S4|s4-observer-changes-admission|status=4|errors=1|rejected=true|the physical admission decision is independent of any observer state
+BASELINE|after|status=0|errors=0
+HAA0403C7_MUTANTS mutants=12 failures=0

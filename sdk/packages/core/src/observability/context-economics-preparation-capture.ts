@@ -33,7 +33,6 @@ import {
 	classifyGatedRequestSeries,
 	classifyLogicalIdentityRelation,
 	classifyScopeComparability,
-	classifySurfaceRelation,
 	deriveProjectionStageConservation,
 	type LogicalIdentityRelation,
 	type ObservedScopeFacts,
@@ -88,7 +87,32 @@ export interface PreparationAttributionRecord {
 	readonly predecessor: PredecessorPresence;
 	readonly identity: LogicalIdentityRelation;
 	readonly scope: ScopeComparability;
+	/**
+	 * The kernel GATE input surface relation. For a submitted-lineage
+	 * classification this is derived from the FINAL client representation
+	 * equality relation (`finalRepresentationRelation`): `equal` only when a
+	 * complete comparable same-version whole-representation fingerprint is
+	 * equal, otherwise `unknown`. It is never `append`/`replaced` — an unequal
+	 * whole fingerprint cannot establish append-vs-replacement, and the
+	 * incumbent message-prefix relation (`classifySurfaceRelation`) is a
+	 * DIFFERENT relation that is never used to classify submitted lineage.
+	 */
 	readonly surface: "equal" | "append" | "replaced" | "unknown";
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C7 (S2/S3): the whole FINAL client-representation
+	 * equality relation for one ELIGIBLE SUBMITTED request. `equal` requires a
+	 * complete comparable same-version fingerprint on BOTH sides and equal
+	 * digests; `differs` discloses a known difference WITHOUT asserting an
+	 * append/replacement classification; `unknown` means the evidence is
+	 * absent/incomparable. The digest itself is NEVER retained or exported.
+	 */
+	readonly finalRepresentationRelation?: "equal" | "differs" | "unknown";
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C7 (S1/S3): whether an ELIGIBLE ACTUAL SUBMISSION
+	 * observation was bound to this preparation. An evaluated preparation that
+	 * never dispatched stays `false` and never advances submitted lineage.
+	 */
+	readonly submitted?: boolean;
 	readonly classification: RequestSeriesClass;
 }
 
@@ -110,6 +134,15 @@ export interface RetainedPreparationAttribution {
 
 const DEFAULT_CAPACITY = 256;
 const DEFAULT_SCOPE_CAPACITY = 32;
+/**
+ * ACT-CLINEMM-HAA-04-03-C7 (S2): the bounded pending-preparation index. It
+ * holds the retained record a SUBMISSION observation may bind to by EXACT
+ * identity; an evicted entry makes the later submission UNMATCHED, which is
+ * disclosed as `submitted === false` / `unknown`, never as a first observation.
+ */
+const DEFAULT_PENDING_CAPACITY = 256;
+/** The bounded per-preparation attempt population (distinct certified attempts). */
+const DEFAULT_ATTEMPT_CAPACITY = 8;
 
 interface AttributionRing {
 	capacity: number;
@@ -147,11 +180,106 @@ const ring: AttributionRing = {
 interface ScopeScratch {
 	readonly logicalIdentity?: string;
 	readonly scopeFacts: ObservedScopeFacts;
-	readonly surfaceDigestChain: SurfaceDigestChain;
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C7 (S3): the FINAL client-representation evidence of
+	 * the last ELIGIBLE SUBMITTED request in this scope. The digest stays in
+	 * bounded scratch state and is never retained for export.
+	 */
+	readonly finalRepresentation?: FinalClientRepresentation;
 }
 
 const scopeScratch = new Map<string, ScopeScratch>();
 let scopeScratchEvicted = false;
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C7 (S2): the whole FINAL client-side representation
+ * evidence of ONE request. `fingerprint` is the incumbent versioned producer's
+ * digest (`computeFinalProjectionFingerprint`), and it is NEVER exported — only
+ * the derived equality relation leaves this module.
+ */
+export interface FinalClientRepresentation {
+	readonly fingerprint?: string;
+	readonly representation?: string;
+	readonly representationVersion?: number;
+	readonly producer?: string;
+}
+
+/** The pending-preparation index record a submission may bind to. */
+interface PendingPreparation {
+	readonly context: PreparationObservationContext;
+	readonly scopeKey?: string;
+	record: MutablePreparationAttributionRecord;
+	readonly attempts: Set<string>;
+}
+
+const pendingPreparations = new Map<string, PendingPreparation>();
+let pendingPreparationsEvicted = false;
+
+type MutablePreparationAttributionRecord = {
+	-readonly [K in keyof PreparationAttributionRecord]: PreparationAttributionRecord[K];
+};
+
+/**
+ * The EXACT identity key a pending preparation is indexed by.
+ *
+ * It is the pair (positively established session id, preparation request id).
+ * A missing/empty part yields `undefined`: an observation without an exact
+ * identity can never be joined to a preparation.
+ */
+function preparationKeyFor(
+	sessionId: string | undefined,
+	preparationRequestId: string | undefined,
+): string | undefined {
+	if (
+		typeof sessionId !== "string" ||
+		sessionId.length === 0 ||
+		typeof preparationRequestId !== "string" ||
+		preparationRequestId.length === 0
+	) {
+		return undefined
+	}
+	return `${sessionId}\u0000${preparationRequestId}`
+}
+
+/**
+ * The FINAL whole-representation equality relation between two sides.
+ *
+ * `equal` requires a COMPLETE comparable same-version representation on BOTH
+ * sides and equal digests. `differs` discloses a KNOWN difference WITHOUT
+ * asserting append-vs-replacement. `unknown` covers absent, incomplete or
+ * incomparable evidence (different representation kind/version/producer).
+ */
+function classifyFinalRepresentationRelation(
+	previous: FinalClientRepresentation | undefined,
+	current: FinalClientRepresentation | undefined,
+): "equal" | "differs" | "unknown" {
+	if (previous === undefined || current === undefined) {
+		return "unknown"
+	}
+	const a = previous.fingerprint
+	const b = current.fingerprint
+	if (typeof a !== "string" || a.length === 0 || typeof b !== "string" || b.length === 0) {
+		return "unknown"
+	}
+	if (
+		previous.representation === undefined ||
+		current.representation === undefined ||
+		previous.representation !== current.representation ||
+		previous.representationVersion === undefined ||
+		current.representationVersion === undefined ||
+		previous.representationVersion !== current.representationVersion
+	) {
+		return "unknown"
+	}
+	if (
+		previous.producer !== undefined &&
+		current.producer !== undefined &&
+		previous.producer !== current.producer
+	) {
+		return "unknown"
+	}
+	return a === b ? "equal" : "differs"
+}
 
 /** The capture arming gate. `undefined` means the configuration is NOT KNOWN. */
 let captureArmed: boolean | undefined = undefined;
@@ -181,9 +309,19 @@ export interface PreparationObservation {
 	readonly observedAt: number;
 	/**
 	 * The opaque per-message PREFIX digest chain of the projected surface.
-	 * Retained in bounded scratch state only; never exported.
+	 * Retained in bounded scratch state only; never exported. It is NOT the
+	 * submitted-lineage comparator: the incumbent message-prefix relation is a
+	 * DIFFERENT relation from the FINAL whole-client-representation equality
+	 * ACT-CLINEMM-HAA-04-03-C7 qualifies (see `finalRepresentation`).
 	 */
 	readonly surfaceDigestChain?: SurfaceDigestChain;
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C7 (S3): the FINAL client-side representation
+	 * evidence of the PREPARED request, supplied by the incumbent
+	 * `computeFinalProjectionFingerprint` producer through the actual submission
+	 * channel. Absent evidence stays UNKNOWN.
+	 */
+	readonly finalRepresentation?: FinalClientRepresentation;
 }
 
 /**
@@ -225,40 +363,6 @@ export function observePreparationAttribution(observation: PreparationObservatio
 		return;
 	}
 	const { context } = observation;
-	const key = scopeKeyFor(context);
-	const previous = key === undefined ? undefined : scopeScratch.get(key);
-
-	// PREDECESSOR PRESENCE is a three-valued fact. An unestablished scope key
-	// yields UNKNOWN; an evicted scratch entry yields UNKNOWN (the predecessor
-	// was LOST, not absent); a positively established scope with no prior
-	// entry and no eviction yields NONE.
-	let predecessor: PredecessorPresence;
-	if (key === undefined) {
-		predecessor = "unknown";
-	} else if (previous !== undefined) {
-		predecessor = "observed";
-	} else if (scopeScratchEvicted) {
-		predecessor = "unknown";
-	} else {
-		predecessor = "none";
-	}
-
-	const identity = classifyLogicalIdentityRelation(
-		previous?.logicalIdentity,
-		context.preparationRequestId,
-	);
-	const scope = classifyScopeComparability(previous?.scopeFacts, scopeFactsFor(context));
-	const surface = classifySurfaceRelation(
-		previous?.surfaceDigestChain,
-		observation.surfaceDigestChain,
-	);
-
-	const classified = classifyGatedRequestSeries({
-		predecessor,
-		identity,
-		scope,
-		surface,
-	});
 
 	// E2: the kernel's signed telescoping conservation over the observed
 	// endpoints. An unobserved endpoint yields an ABSENT net, never zero.
@@ -272,7 +376,14 @@ export function observePreparationAttribution(observation: PreparationObservatio
 		compositeEdge: observation.compositeEdge,
 	});
 
-	const record: PreparationAttributionRecord = {
+	// ACT-CLINEMM-HAA-04-03-C7 (S1/S3): an EVALUATED PREPARATION is NOT a
+	// submitted request. This record is retained as the E2 measurement only:
+	// its E3 fields stay UNKNOWN and `submitted` stays FALSE until an ELIGIBLE
+	// ACTUAL SUBMISSION observation binds to THIS exact preparation identity.
+	// The predecessor scratch is NOT advanced here — a preparation that is
+	// stopped, refused, over-budget or denied before the adapter must not
+	// become the lineage predecessor of a later real submission.
+	const record: MutablePreparationAttributionRecord = {
 		...(context.sessionId !== undefined ? { sessionId: context.sessionId } : {}),
 		...(context.taskId !== undefined ? { taskId: context.taskId } : {}),
 		...(context.preparationRequestId !== undefined
@@ -291,17 +402,190 @@ export function observePreparationAttribution(observation: PreparationObservatio
 		stageExact: conservation.exact,
 		...(conservation.net !== undefined ? { stageNet: conservation.net } : {}),
 		stageEdges: conservation.edges,
-		predecessor,
-		identity,
-		scope,
-		surface,
-		classification: classified.classification,
+		predecessor: "unknown",
+		identity: "unknown",
+		scope: "unknown",
+		surface: "unknown",
+		finalRepresentationRelation: "unknown",
+		submitted: false,
+		classification: "unknown",
 	};
 
 	appendToRing(record);
 
-	// The predecessor scratch is updated AFTER the classification so the
-	// CURRENT observation is never compared against itself.
+	// The bounded pending index is what a SUBMISSION observation may bind to.
+	const pendingKey = preparationKeyFor(context.sessionId, context.preparationRequestId);
+	if (pendingKey !== undefined) {
+		pendingPreparations.delete(pendingKey);
+		if (pendingPreparations.size >= DEFAULT_PENDING_CAPACITY) {
+			const oldest = pendingPreparations.keys().next();
+			if (!oldest.done) {
+				pendingPreparations.delete(oldest.value);
+			}
+			pendingPreparationsEvicted = true;
+		}
+		const scopeKey = scopeKeyFor(context);
+		pendingPreparations.set(pendingKey, {
+			context,
+			...(scopeKey !== undefined ? { scopeKey } : {}),
+			record,
+			attempts: new Set<string>(),
+		});
+	}
+}
+
+/** One ELIGIBLE ACTUAL SUBMISSION observation from the incumbent trace channel. */
+export interface SubmittedRequestLineageObservation {
+	readonly sessionId?: string;
+	readonly preparationRequestId?: string;
+	/** The CERTIFIED physical attempt id (`modelRequestId`) of this submission. */
+	readonly attemptId?: string;
+	readonly providerId?: string;
+	readonly modelId?: string;
+	readonly finalRepresentation?: FinalClientRepresentation;
+	readonly observedAt: number;
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C7 (S1/S2/S3): bind ONE ELIGIBLE ACTUAL SUBMISSION
+ * observation to the EXACT preparation it belongs to and advance the submitted
+ * E3 lineage.
+ *
+ * FAIL-CLOSED JOIN: the observation must carry a positively established
+ * session id, preparation request id and certified attempt id, and it must
+ * match a pending preparation by that exact pair. Missing, foreign, evicted or
+ * conflicting facts change NOTHING: no record update, no scratch advance and
+ * no new E2 row.
+ *
+ * IDEMPOTENT BY ATTEMPT: a repeated observation of the SAME certified attempt
+ * changes nothing. A DISTINCT certified attempt of the same preparation is
+ * conserved in the bounded attempt population but adds no second E2 row and
+ * does not re-classify the preparation.
+ *
+ * Returns whether the observation was newly bound to a preparation.
+ */
+export function observeSubmittedRequestLineage(
+	observation: SubmittedRequestLineageObservation,
+): boolean {
+	if (captureArmed !== true) {
+		return false;
+	}
+	const pendingKey = preparationKeyFor(observation.sessionId, observation.preparationRequestId);
+	if (pendingKey === undefined) {
+		return false;
+	}
+	if (typeof observation.attemptId !== "string" || observation.attemptId.length === 0) {
+		// A submission without a CERTIFIED attempt identity cannot bind.
+		return false;
+	}
+	const pending = pendingPreparations.get(pendingKey);
+	if (pending === undefined) {
+		// Foreign / evicted / never observed preparation: no join, no advance.
+		return false;
+	}
+	// CONFLICTING observation facts cannot create a join.
+	if (
+		observation.providerId !== undefined &&
+		pending.context.providerId !== undefined &&
+		observation.providerId.length > 0 &&
+		pending.context.providerId.length > 0 &&
+		observation.providerId !== pending.context.providerId
+	) {
+		return false;
+	}
+	if (
+		observation.modelId !== undefined &&
+		pending.context.modelId !== undefined &&
+		observation.modelId.length > 0 &&
+		pending.context.modelId.length > 0 &&
+		observation.modelId !== pending.context.modelId
+	) {
+		return false;
+	}
+	// DUPLICATE attempt observation: idempotent.
+	if (pending.attempts.has(observation.attemptId)) {
+		return false;
+	}
+	if (pending.attempts.size >= DEFAULT_ATTEMPT_CAPACITY) {
+		// The bounded attempt population is full: this distinct attempt is NOT
+		// admitted to the lineage record (conservative, disclosed by absence).
+		return false;
+	}
+	pending.attempts.add(observation.attemptId);
+
+	if (pending.record.submitted === true) {
+		// A DISTINCT retry attempt of an already submitted preparation: the
+		// attempt is conserved above, the E2 row and its classification are not
+		// rewritten and no second E2 accounting is added.
+		return false;
+	}
+
+	const context = pending.context;
+	const key = pending.scopeKey;
+	const previous = key === undefined ? undefined : scopeScratch.get(key);
+	return bindSubmittedLineage({
+		pending,
+		key,
+		previous,
+		context,
+		finalRepresentation: observation.finalRepresentation,
+	});
+}
+
+function bindSubmittedLineage(args: {
+	readonly pending: PendingPreparation;
+	readonly key: string | undefined;
+	readonly previous: ScopeScratch | undefined;
+	readonly context: PreparationObservationContext;
+	readonly finalRepresentation: FinalClientRepresentation | undefined;
+}): boolean {
+	const { pending, key, previous, context, finalRepresentation } = args;
+
+	// PREDECESSOR PRESENCE is three-valued: an unestablished scope key is
+	// UNKNOWN; an evicted scratch entry is UNKNOWN (lost, not absent); an
+	// established key with no prior SUBMITTED entry and no eviction is NONE.
+	let predecessor: PredecessorPresence;
+	if (key === undefined) {
+		predecessor = "unknown";
+	} else if (previous !== undefined) {
+		predecessor = "observed";
+	} else if (scopeScratchEvicted || pendingPreparationsEvicted) {
+		predecessor = "unknown";
+	} else {
+		predecessor = "none";
+	}
+
+	const identity = classifyLogicalIdentityRelation(
+		previous?.logicalIdentity,
+		context.preparationRequestId,
+	);
+	const scope = classifyScopeComparability(previous?.scopeFacts, scopeFactsFor(context));
+	const finalRepresentationRelation = classifyFinalRepresentationRelation(
+		previous?.finalRepresentation,
+		finalRepresentation,
+	);
+	// The gate's surface input is derived from the FINAL whole-representation
+	// equality relation: `equal` ONLY on a complete comparable same-version
+	// equal fingerprint, otherwise UNKNOWN. Never append/replaced.
+	const surface = finalRepresentationRelation === "equal" ? "equal" : "unknown";
+
+	const classified = classifyGatedRequestSeries({
+		predecessor,
+		identity,
+		scope,
+		surface,
+	});
+
+	pending.record.predecessor = predecessor;
+	pending.record.identity = identity;
+	pending.record.scope = scope;
+	pending.record.surface = surface;
+	pending.record.finalRepresentationRelation = finalRepresentationRelation;
+	pending.record.submitted = true;
+	pending.record.classification = classified.classification;
+
+	// The submitted predecessor scratch is advanced ONLY here, AFTER the
+	// classification, so the CURRENT submission is never compared to itself.
 	if (key !== undefined) {
 		scopeScratch.delete(key);
 		if (scopeScratch.size >= DEFAULT_SCOPE_CAPACITY) {
@@ -316,9 +600,12 @@ export function observePreparationAttribution(observation: PreparationObservatio
 				? { logicalIdentity: context.preparationRequestId }
 				: {}),
 			scopeFacts: scopeFactsFor(context),
-			surfaceDigestChain: observation.surfaceDigestChain ?? [],
+			...(finalRepresentation !== undefined
+				? { finalRepresentation: finalRepresentation }
+				: {}),
 		});
 	}
+	return true;
 }
 
 function appendToRing(record: PreparationAttributionRecord): void {
@@ -395,6 +682,8 @@ export function clearPreparationAttribution(): void {
 	ring.evicted = 0;
 	scopeScratch.clear();
 	scopeScratchEvicted = false;
+	pendingPreparations.clear();
+	pendingPreparationsEvicted = false;
 	captureArmed = undefined;
 }
 
