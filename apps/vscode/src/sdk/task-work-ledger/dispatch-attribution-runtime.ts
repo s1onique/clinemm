@@ -39,6 +39,7 @@
 
 import {
 	DISPATCH_ATTRIBUTION_DEFAULT_INVOCATIONS,
+	DISPATCH_ATTRIBUTION_MAX_ATTEMPTS_PER_INVOCATION,
 	type DispatchAttributionExportResult,
 	type DispatchAttributionProjection,
 	type DispatchAttributionRecord,
@@ -46,11 +47,11 @@ import {
 	DispatchAttributionStore,
 	type DispatchAttributionStoreOptions,
 	exportDispatchAttributionEvidence,
-	type LogicalInvocationKey,
 	knownMetric,
+	type LogicalInvocationKey,
 	type ReceiptAdmission,
-	type UsageReceipt,
 	UNKNOWN_METRIC,
+	type UsageReceipt,
 	validateLogicalInvocationKey,
 } from "./dispatch-attribution"
 
@@ -112,6 +113,26 @@ function readMonotonicMs(): number | null {
 	}
 }
 
+/**
+ * ACT-CLINEMM-TDP-03-C5 (R04) — the hard per-logical cap on the adapter's own
+ * attempt side-indexes. It is the SAME capacity the core applies to certified
+ * attempts per invocation, so the adapter can never retain more attempt
+ * observations for a logical invocation than the core can hold certified
+ * attempts. Beyond it the observation is DROPPED and COUNTED — never retained
+ * in an unbounded map.
+ */
+const MAX_ADAPTER_ATTEMPTS_PER_LOGICAL = DISPATCH_ATTRIBUTION_MAX_ATTEMPTS_PER_INVOCATION
+
+/** Adapter-side coverage loss that is NOT a core counter. */
+interface AdapterCoverageLoss {
+	/** Attempt observations dropped because the per-logical adapter cap was reached. */
+	attemptObservationDrops: number
+	/** Completions refused because the attempt was never observed at submission (R03). */
+	unsubmittedCompletions: number
+	/** Completions refused because the retained logical dispatch match was ambiguous (R03). */
+	ambiguousCompletions: number
+}
+
 interface SessionDispatchState {
 	readonly scope: DispatchAttributionScope
 	readonly store: DispatchAttributionStore
@@ -123,6 +144,7 @@ interface SessionDispatchState {
 	readonly attemptSubmitAt: Map<string, Map<string, number>>
 	/** logical identity canonical -> attempt id -> attempt endpoint monotonic (bounded) */
 	readonly attemptEndpoints: Map<string, Map<string, number>>
+	readonly loss: AdapterCoverageLoss
 }
 
 const sessionStates = new Map<string, SessionDispatchState>()
@@ -132,14 +154,7 @@ function scopeStoreKey(scope: DispatchAttributionScope): string {
 }
 
 function canonicalOf(key: LogicalInvocationKey): string {
-	return JSON.stringify([
-		key.sessionId,
-		key.taskId,
-		key.observationEpoch,
-		key.runId,
-		key.iteration,
-		key.preparationRequestId,
-	])
+	return JSON.stringify([key.sessionId, key.taskId, key.observationEpoch, key.runId, key.iteration, key.preparationRequestId])
 }
 
 function stateFor(scope: DispatchAttributionScope, options?: DispatchAttributionStoreOptions): SessionDispatchState {
@@ -153,6 +168,7 @@ function stateFor(scope: DispatchAttributionScope, options?: DispatchAttribution
 		attempts: new Map(),
 		attemptSubmitAt: new Map(),
 		attemptEndpoints: new Map(),
+		loss: { attemptObservationDrops: 0, unsubmittedCompletions: 0, ambiguousCompletions: 0 },
 	}
 	sessionStates.set(key, state)
 	return state
@@ -175,7 +191,10 @@ function resolveBinding(sessionId: string): DispatchAttributionBindingResolution
 	return resolved
 }
 
-function keyFromObservation(observation: ProviderSubmissionObservation, scope: DispatchAttributionScope): LogicalInvocationKey | null {
+function keyFromObservation(
+	observation: ProviderSubmissionObservation,
+	scope: DispatchAttributionScope,
+): LogicalInvocationKey | null {
 	if (typeof observation.runId !== "string" || observation.runId.length === 0) return null
 	if (typeof observation.iteration !== "number") return null
 	if (typeof observation.preparationRequestId !== "string" || observation.preparationRequestId.length === 0) return null
@@ -212,8 +231,15 @@ function pruneState(state: SessionDispatchState): void {
 	}
 }
 
-function recordAttempt(state: SessionDispatchState, canonical: string, attemptId: string, submitAt: number | null): void {
+function recordAttempt(state: SessionDispatchState, canonical: string, attemptId: string, submitAt: number | null): boolean {
 	const set = state.attempts.get(canonical) ?? new Set<string>()
+	if (!set.has(attemptId) && set.size >= MAX_ADAPTER_ATTEMPTS_PER_LOGICAL) {
+		// R04 — the per-logical adapter attempt index is BOUNDED. A further
+		// attempt is not retained and the loss is disclosed, never hidden in an
+		// unbounded map and never guessed back into authority.
+		state.loss.attemptObservationDrops += 1
+		return false
+	}
 	const isNew = !set.has(attemptId)
 	set.add(attemptId)
 	state.attempts.set(canonical, set)
@@ -222,6 +248,7 @@ function recordAttempt(state: SessionDispatchState, canonical: string, attemptId
 		if (!submitMap.has(attemptId)) submitMap.set(attemptId, submitAt)
 		state.attemptSubmitAt.set(canonical, submitMap)
 	}
+	return true
 }
 
 /**
@@ -234,10 +261,13 @@ function recordAttempt(state: SessionDispatchState, canonical: string, attemptId
 function findRetainedDispatch(
 	sessionId: string,
 	observation: ProviderSubmissionObservation,
-): { state: SessionDispatchState; key: LogicalInvocationKey } | null {
-	if (typeof observation.runId !== "string" || observation.runId.length === 0) return null
-	if (typeof observation.iteration !== "number") return null
-	if (typeof observation.preparationRequestId !== "string" || observation.preparationRequestId.length === 0) return null
+): { kind: "unique"; state: SessionDispatchState; key: LogicalInvocationKey } | { kind: "ambiguous" } | { kind: "none" } {
+	if (typeof observation.runId !== "string" || observation.runId.length === 0) return { kind: "none" }
+	if (typeof observation.iteration !== "number") return { kind: "none" }
+	if (typeof observation.preparationRequestId !== "string" || observation.preparationRequestId.length === 0) {
+		return { kind: "none" }
+	}
+	const matches: Array<{ state: SessionDispatchState; key: LogicalInvocationKey }> = []
 	for (const state of statesForSession(sessionId)) {
 		for (const view of state.store.project().invocations) {
 			const key = view.record.key
@@ -246,11 +276,16 @@ function findRetainedDispatch(
 				key.iteration === observation.iteration &&
 				key.preparationRequestId === observation.preparationRequestId
 			) {
-				return { state, key }
+				matches.push({ state, key })
 			}
 		}
 	}
-	return null
+	// R03 — a FIRST-MATCH lookup across retained states is NOT authority. A
+	// completion that matches more than one retained logical dispatch (for
+	// example two observed epochs of the same tuple) is AMBIGUOUS and refused.
+	if (matches.length === 0) return { kind: "none" }
+	if (matches.length > 1) return { kind: "ambiguous" }
+	return { kind: "unique", state: matches[0].state, key: matches[0].key }
 }
 
 /**
@@ -263,7 +298,9 @@ function findRetainedDispatch(
  * the duplicate logical key. When the core REJECTS the logical dispatch (evicted
  * / degraded identity / foreign scope) no attempt association is added.
  */
-export function observeDispatchFromProviderSubmission(observation: ProviderSubmissionObservation): DispatchAttributionRecord | null {
+export function observeDispatchFromProviderSubmission(
+	observation: ProviderSubmissionObservation,
+): DispatchAttributionRecord | null {
 	try {
 		const sessionId = observation?.sessionId
 		if (typeof sessionId !== "string" || sessionId.length === 0) return null
@@ -349,7 +386,9 @@ function admitUsageFromCompletion(
 			semantics: "provider_reported",
 			providerId,
 		},
-		serviceDurationMs: serviceDurationKnown ? knownMetric((endpointMonotonicMs as number) - (submitAt as number)) : UNKNOWN_METRIC,
+		serviceDurationMs: serviceDurationKnown
+			? knownMetric((endpointMonotonicMs as number) - (submitAt as number))
+			: UNKNOWN_METRIC,
 		finality: "final",
 		revisionSemantics: "unsupported",
 	}
@@ -369,7 +408,11 @@ export function observeProviderRequestEndpoint(observation: ProviderSubmissionOb
 		const sessionId = observation?.sessionId
 		if (typeof sessionId !== "string" || sessionId.length === 0) return false
 		const found = findRetainedDispatch(sessionId, observation)
-		if (!found) return false
+		if (found.kind === "ambiguous") {
+			for (const state of statesForSession(sessionId)) state.loss.ambiguousCompletions += 1
+			return false
+		}
+		if (found.kind !== "unique") return false
 		const { state, key } = found
 		const canonical = canonicalOf(key)
 		if (!state.dispatchedAt.has(canonical)) return false
@@ -377,13 +420,21 @@ export function observeProviderRequestEndpoint(observation: ProviderSubmissionOb
 		if (endpoint === null) return false
 		const attemptId = observation.modelRequestId
 		if (typeof attemptId !== "string" || attemptId.length === 0) return false
+		// R03 — a COMPLETION NEVER INVENTS AN OBSERVED DISPATCH. The physical
+		// attempt must have been CERTIFIED at an actual submission observation
+		// for this logical dispatch. A completion that names an attempt this
+		// adapter never observed being submitted is refused: no attempt
+		// association is created and no certified usage is admitted from it.
+		if (!state.attempts.get(canonical)?.has(attemptId)) {
+			state.loss.unsubmittedCompletions += 1
+			return false
+		}
 		const inner = state.attemptEndpoints.get(canonical) ?? new Map<string, number>()
+		// Preserve the FIRST accepted endpoint observation; a duplicate
+		// completion is not a new service interval.
 		if (!inner.has(attemptId)) inner.set(attemptId, endpoint)
 		state.attemptEndpoints.set(canonical, inner)
-		if (!state.attempts.get(canonical)?.has(attemptId)) {
-			recordAttempt(state, canonical, attemptId, null)
-		}
-		admitUsageFromCompletion(state, key, observation, endpoint)
+		admitUsageFromCompletion(state, key, observation, inner.get(attemptId) as number)
 		pruneState(state)
 		return true
 	} catch {
@@ -463,6 +514,22 @@ export function exportDispatchAttributionEvidenceForSession(
 	} catch {
 		return null
 	}
+}
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 (R03/R04) — the adapter-side coverage loss of a
+ * session's retained scopes. It is disclosed separately from the core counters
+ * (it counts observations the ADAPTER refused or dropped), and it is never
+ * folded into any certified population.
+ */
+export function dispatchAttributionAdapterLossForSession(sessionId: string): AdapterCoverageLoss {
+	const total: AdapterCoverageLoss = { attemptObservationDrops: 0, unsubmittedCompletions: 0, ambiguousCompletions: 0 }
+	for (const state of statesForSession(sessionId)) {
+		total.attemptObservationDrops += state.loss.attemptObservationDrops
+		total.unsubmittedCompletions += state.loss.unsubmittedCompletions
+		total.ambiguousCompletions += state.loss.ambiguousCompletions
+	}
+	return total
 }
 
 /** Release the stores owned by a session at the incumbent disposal boundary. */

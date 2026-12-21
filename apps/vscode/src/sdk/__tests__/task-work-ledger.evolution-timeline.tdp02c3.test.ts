@@ -30,6 +30,7 @@ import { collectEvidenceInventory } from "@/sdk/incident-evidence-inventory"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 import {
 	buildTwlAllocationEvidence,
+	TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION,
 	TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE_BUDGET,
 } from "@/sdk/task-work-ledger/allocation-evidence"
 import {
@@ -635,7 +636,9 @@ describe("ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery corre
 		// The v3 evidence shape comes from the real exported member (the manual
 		// incident carries its evidence inside the seal, not at top level).
 		const currentEvidence = await captureAndExport(sessionId, "legacy-source")
-		expect(currentEvidence.schemaVersion).toBe(3)
+		// ACT-CLINEMM-TDP-03-C5: the CURRENT outer schema version (the optional
+		// `attemptEconomics` member extends the incumbent record).
+		expect(currentEvidence.schemaVersion).toBe(TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION)
 		const graph = currentEvidence.committedDecomposition
 		expect(classifyCommittedDecompositionSchema(graph)).toBe("v2")
 		const subject = { taskId: sessionId, sessionId }
@@ -764,7 +767,7 @@ describe("ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery corre
 		const quickRecord = recordOf(quickPickZip)
 		expect(autoRecord.evolutionTimeline).toEqual(quickRecord.evolutionTimeline)
 		expect(autoRecord.committedDecomposition).toEqual(quickRecord.committedDecomposition)
-		expect(autoRecord.schemaVersion).toBe(3)
+		expect(autoRecord.schemaVersion).toBe(TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION)
 		disposeTaskWorkLedgerBinding(sessionId)
 	})
 })

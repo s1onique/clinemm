@@ -882,4 +882,159 @@ module Tdp03DispatchAttributionC2 {
     assert s3.entries[0].binding.owner == Owned("A");
     assert s3.entries[0].binding.revision == 1;
   }
+
+  // ------------------------------------------------------------------------
+  // ACT-CLINEMM-TDP-03-C5 — BOUNDED ATTEMPT-BASIS ECONOMICS (A1–A5)
+  // ------------------------------------------------------------------------
+  //
+  // The abstract domain is extended with the PHYSICAL ATTEMPT population the
+  // projection represents. The logical-basis semantics above are unchanged;
+  // the attempt basis is DISJOINT from it and never folded into it.
+
+  // A1 — one physical attempt, identified by its own attempt identity, with its
+  // certified metric value and its ORIGINAL owner bucket.
+  datatype PhysicalAttempt = PhysicalAttempt(attemptId: string, bucket: nat, input: Opt)
+
+  function {:fuel 8} AttemptExists(rs: seq<PhysicalAttempt>, id: string): bool {
+    exists i :: 0 <= i < |rs| && rs[i].attemptId == id
+  }
+
+  // A1 — a completion ALONE cannot extend the population: the only way an
+  // attempt enters the certified population is as a CERTIFIED Attempt value.
+  function AddAttempt(rs: seq<PhysicalAttempt>, a: PhysicalAttempt): seq<PhysicalAttempt> {
+    if AttemptExists(rs, a.attemptId) then rs else rs + [a]
+  }
+
+  // A2 — the SAME source receipt replay (same attempt identity) is IDEMPOTENT:
+  // arrival time never decides equality and the population is unchanged.
+  lemma AttemptReplayIdempotent(rs: seq<PhysicalAttempt>, a: PhysicalAttempt)
+    requires AttemptExists(rs, a.attemptId)
+    ensures AddAttempt(rs, a) == rs
+    ensures |AddAttempt(rs, a)| == |rs|
+  { }
+
+  // A2 — a NEW certified attempt identity adds exactly ONE attempt.
+  lemma NewAttemptAddsOne(rs: seq<PhysicalAttempt>, a: PhysicalAttempt)
+    requires !AttemptExists(rs, a.attemptId)
+    ensures |AddAttempt(rs, a)| == |rs| + 1
+  { }
+
+  function HasKnown(a: PhysicalAttempt): bool { a.input.Present? }
+
+  function {:fuel 8} AttemptTotal(rs: seq<PhysicalAttempt>): nat {
+    if rs == [] then 0
+    else (if HasKnown(rs[0]) then rs[0].input.value else 0) + AttemptTotal(rs[1..])
+  }
+
+  function {:fuel 8} AttemptKnownCount(rs: seq<PhysicalAttempt>): nat {
+    if rs == [] then 0 else (if HasKnown(rs[0]) then 1 else 0) + AttemptKnownCount(rs[1..])
+  }
+
+  function {:fuel 8} AttemptUnknownCount(rs: seq<PhysicalAttempt>): nat {
+    if rs == [] then 0 else (if HasKnown(rs[0]) then 0 else 1) + AttemptUnknownCount(rs[1..])
+  }
+
+  function {:fuel 8} AttemptBucket(rs: seq<PhysicalAttempt>, b: nat): nat {
+    if rs == [] then 0
+    else
+      (if rs[0].bucket == b && HasKnown(rs[0]) then rs[0].input.value else 0) + AttemptBucket(rs[1..], b)
+  }
+
+  // A3 — known and unknown PARTITION the represented attempt population.
+  lemma AttemptPartition(rs: seq<PhysicalAttempt>)
+    ensures AttemptKnownCount(rs) + AttemptUnknownCount(rs) == |rs|
+    decreases |rs|
+  {
+    if rs != [] { AttemptPartition(rs[1..]); }
+  }
+
+  // A4 — the mathematical known SUBTOTAL equals the sum over the DISJOINT owner
+  // buckets (the owner classes partition the same population).
+  lemma AttemptBucketCons(a: PhysicalAttempt, rest: seq<PhysicalAttempt>, b: nat)
+    ensures AttemptBucket([a] + rest, b) ==
+      (if a.bucket == b && HasKnown(a) then a.input.value else 0) + AttemptBucket(rest, b)
+  { }
+
+  lemma AttemptSumThree(rs: seq<PhysicalAttempt>)
+    requires forall i :: 0 <= i < |rs| ==> rs[i].bucket < 3
+    ensures AttemptBucket(rs, 0) + AttemptBucket(rs, 1) + AttemptBucket(rs, 2) == AttemptTotal(rs)
+    decreases |rs|
+  {
+    if rs != [] {
+      var rest := rs[1..];
+      assert forall i :: 0 <= i < |rest| ==> rest[i].bucket < 3;
+      AttemptSumThree(rest);
+      var w: nat := (if HasKnown(rs[0]) then rs[0].input.value else 0);
+      if rs[0].bucket == 0 {
+        AttemptBucketCons(rs[0], rest, 0);
+        AttemptBucketCons(rs[0], rest, 1);
+        AttemptBucketCons(rs[0], rest, 2);
+        assert AttemptBucket(rs, 0) == w + AttemptBucket(rest, 0);
+      } else if rs[0].bucket == 1 {
+        AttemptBucketCons(rs[0], rest, 0);
+        AttemptBucketCons(rs[0], rest, 1);
+        AttemptBucketCons(rs[0], rest, 2);
+        assert AttemptBucket(rs, 1) == w + AttemptBucket(rest, 1);
+      } else {
+        AttemptBucketCons(rs[0], rest, 0);
+        AttemptBucketCons(rs[0], rest, 1);
+        AttemptBucketCons(rs[0], rest, 2);
+        assert AttemptBucket(rs, 2) == w + AttemptBucket(rest, 2);
+      }
+      assert AttemptTotal(rs) == w + AttemptTotal(rest);
+    }
+  }
+
+  // A5 — NON-VACUITY. Equal receipt COUNTS do not imply equal ECONOMICS; a
+  // known zero is a value; an unknown is not zero; a disputed/removed attempt
+  // REMOVES (never invents) a known amount; a retry under the same logical
+  // identity is a distinct physical attempt.
+  lemma NonVacuousAttemptEconomics() {
+    var a := PhysicalAttempt("at-1", 0, Present(10));
+    var b := PhysicalAttempt("at-2", 0, Present(100));
+    var z := PhysicalAttempt("at-z", 1, Present(0));
+    var u := PhysicalAttempt("at-u", 2, Absent);
+    // non-empty population with DISTINGUISHABLE economics (10 vs 100)
+    assert AttemptTotal([a]) == 10;
+    assert AttemptTotal([b]) == 100;
+    assert AttemptTotal([a]) != AttemptTotal([b]);
+    // the SAME cardinality and the SAME known count, different economics
+    assert |[a]| == |[b]|;
+    assert AttemptKnownCount([a]) == AttemptKnownCount([b]);
+    assert AttemptKnownCount([a]) == 1;
+    // a known ZERO is a known value; an UNKNOWN is counted unknown, not zero
+    assert HasKnown(z);
+    assert AttemptTotal([z]) == 0;
+    assert AttemptKnownCount([z]) == 1;
+    assert !HasKnown(u);
+    assert AttemptUnknownCount([u]) == 1;
+    assert AttemptKnownCount([u]) == 0;
+    assert AttemptTotal([u]) == 0;
+    // A1/A2 — the same attempt identity replay is idempotent; a new attempt adds one
+    assert [a, b][1].attemptId == "at-2";
+    AttemptReplayIdempotent([a, b], b);
+    assert |AddAttempt([a, b], b)| == 2;
+    NewAttemptAddsOne([a, b], PhysicalAttempt("at-3", 0, Present(5)));
+    assert |AddAttempt([a, b], PhysicalAttempt("at-3", 0, Present(5)))| == 3;
+    // A3 — the partition holds over a mixed population
+    AttemptPartition([a, b, z, u]);
+    assert AttemptKnownCount([a, b, z, u]) == 3;
+    assert AttemptUnknownCount([a, b, z, u]) == 1;
+    assert AttemptKnownCount([a, b, z, u]) + AttemptUnknownCount([a, b, z, u]) == |[a, b, z, u]|;
+    // A4 — the known subtotal conserves over the disjoint owner buckets
+    assert AttemptTotal([a, b, z, u]) == 110;
+    assert AttemptBucket([a, b, z, u], 0) == 110;
+    assert AttemptBucket([a, b, z, u], 1) == 0;
+    assert AttemptBucket([a, b, z, u], 2) == 0;
+    AttemptSumThree([a, b, z, u]);
+    assert AttemptBucket([a, b, z, u], 0) + AttemptBucket([a, b, z, u], 1) +
+      AttemptBucket([a, b, z, u], 2) == AttemptTotal([a, b, z, u]);
+    // RETRY under the same logical identity: two distinct attempts, two rows
+    assert |[a, b]| == 2;
+    assert AttemptTotal([a, b]) == 110;
+    // REMOVAL (dispute/eviction) REMOVES a known amount, never invents one
+    assert AttemptTotal([a, u]) == 10;
+    assert AttemptTotal([u]) == 0;
+    assert AttemptTotal([a, b]) - AttemptTotal([a]) == 100;
+  }
 }

@@ -426,6 +426,41 @@ function receiptContentFingerprint(receipt: UsageReceipt): string {
 	])
 }
 
+/**
+ * ACT-CLINEMM-TDP-03-C5 (R02) — the canonical SOURCE content of an ATTEMPT
+ * receipt.
+ *
+ * The provider-completion observation derives `serviceDurationMs` from the
+ * OBSERVER clock (`endpointInstant - submitInstant`). Two byte-identical
+ * deliveries of the SAME provider result observed at two different observer
+ * instants therefore differed ONLY in that observer-derived duration, which
+ * made the pre-correction core report a CONFLICT for an exact replay.
+ *
+ * Replay identity is the SOURCE content — the revision, the physical attempt
+ * identity and the certified metric values — and NEVER an arrival clock. The
+ * observer-derived duration is retained separately (first accepted observation
+ * wins) and does not decide equality. A genuinely different authoritative
+ * content for the same receipt/revision still disputes.
+ */
+function attemptSourceFingerprint(receipt: UsageReceipt): string {
+	const m = receipt.metrics
+	return JSON.stringify([
+		receipt.receiptRevision,
+		receipt.providerAttemptId,
+		m.basis,
+		m.semantics,
+		m.cacheBasis,
+		metricTuple(m.inputTokens),
+		metricTuple(m.outputTokens),
+		metricTuple(m.cacheReadTokens),
+		metricTuple(m.cacheWriteTokens),
+		receipt.finality,
+		receipt.revisionSemantics,
+		metricTuple(receipt.revisionOrdinal),
+		receipt.revisionOrderCertified,
+	])
+}
+
 function metricTuple(metric: KnownMetric | undefined): readonly [boolean, number | null] {
 	return metric?.known === true && typeof metric.value === "number" ? [true, metric.value] : [false, null]
 }
@@ -477,6 +512,17 @@ interface AttemptEntry {
 	readonly receiptId: string
 	readonly revision: string
 	readonly fingerprint: string
+	/**
+	 * ACT-CLINEMM-TDP-03-C5 (R01) — the VALIDATED, DETACHED metric values of
+	 * this certified physical attempt, retained on the canonical attempt entry.
+	 *
+	 * Before C5, attempt entries carried no metric values at all, so a provider
+	 * attempt with provider-reported inputTokens 10 and one with 100 produced
+	 * IDENTICAL projections. The values stored here are the already-detached
+	 * `UsageReceiptMetrics` admitted by `detachUsageReceipt`; nothing is ever
+	 * re-parsed from the content fingerprint to reconstruct authority.
+	 */
+	readonly metrics: UsageReceiptMetrics
 	readonly serviceDurationMs: KnownMetric
 	readonly finality: ReceiptFinality
 	readonly revisionSemantics: ReceiptRevisionSemantics
@@ -812,7 +858,7 @@ export class DispatchAttributionStore {
 			this.bump("unsupportedSemantics")
 			return { kind: "invalid_input", reason: "attempt_basis_without_attempt_identity" }
 		}
-		const fingerprint = receiptContentFingerprint(receipt)
+		const fingerprint = attemptSourceFingerprint(receipt)
 		const existing = retained.attempts.get(attemptId)
 		if (existing) {
 			if (
@@ -849,6 +895,7 @@ export class DispatchAttributionStore {
 					receiptId: receipt.receiptId,
 					revision: receipt.receiptRevision,
 					fingerprint,
+					metrics: receipt.metrics,
 					serviceDurationMs: receipt.serviceDurationMs,
 					finality: receipt.finality,
 					revisionSemantics: receipt.revisionSemantics,
@@ -870,6 +917,7 @@ export class DispatchAttributionStore {
 			receiptId: receipt.receiptId,
 			revision: receipt.receiptRevision,
 			fingerprint,
+			metrics: receipt.metrics,
 			serviceDurationMs: receipt.serviceDurationMs,
 			finality: receipt.finality,
 			revisionSemantics: receipt.revisionSemantics,
@@ -1050,18 +1098,27 @@ export class DispatchAttributionStore {
 		const invocations: DispatchAttributionInvocationView[] = []
 		for (const retained of this.invocations.values()) {
 			// R01/R04 — a disputed attempt is retained for diagnostics but is not
-			// a certified attempt: attemptCount reflects retained NON-disputed
-			// attempts.
-			let attemptCount = 0
-			for (const attempt of retained.attempts.values()) {
-				if (!attempt.disputed) attemptCount += 1
+			// a certified attempt: attemptCount and `attempts` reflect retained
+			// NON-disputed (certified) attempts.
+			const certifiedAttempts: DispatchAttemptView[] = []
+			for (const [attemptId, attempt] of retained.attempts.entries()) {
+				if (attempt.disputed) continue
+				certifiedAttempts.push(
+					Object.freeze({
+						attemptId,
+						metrics: attempt.metrics,
+						serviceDurationMs: attempt.serviceDurationMs,
+						finality: attempt.finality,
+					}),
+				)
 			}
 			invocations.push(
 				Object.freeze({
 					record: retained.record,
 					effective: retained.effective ? Object.freeze({ ...retained.effective }) : null,
 					ambiguousReason: retained.ambiguousReason,
-					attemptCount,
+					attemptCount: certifiedAttempts.length,
+					attempts: Object.freeze(certifiedAttempts),
 				}),
 			)
 		}
@@ -1073,12 +1130,33 @@ export class DispatchAttributionStore {
 	}
 }
 
+/**
+ * ACT-CLINEMM-TDP-03-C5 — ONE certified physical attempt as projected.
+ *
+ * `attemptId` is the PHYSICAL attempt identity (internal; the export never
+ * emits it — it is allowlisted to an opaque attempt reference or omitted). The
+ * metric values are the certified, detached values admitted at the receipt
+ * boundary; an unknown metric stays unknown (never zero).
+ */
+export interface DispatchAttemptView {
+	readonly attemptId: string
+	readonly metrics: UsageReceiptMetrics
+	readonly serviceDurationMs: KnownMetric
+	readonly finality: ReceiptFinality
+}
+
 /** One retained invocation view: frozen record + its effective logical contribution. */
 export interface DispatchAttributionInvocationView {
 	readonly record: DispatchAttributionRecord
 	readonly effective: EffectiveLogicalContribution | null
 	readonly ambiguousReason: ReceiptConflictReason | null
 	readonly attemptCount: number
+	/**
+	 * ACT-CLINEMM-TDP-03-C5 (R01) — the CERTIFIED physical-attempt population
+	 * retained for this logical invocation, with its validated metric values.
+	 * Empty when no certified attempt survived retention.
+	 */
+	readonly attempts: readonly DispatchAttemptView[]
 }
 
 export interface DispatchAttributionProjection {
@@ -1281,6 +1359,118 @@ export function summarizeAttribution(projection: DispatchAttributionProjection):
 	return reports
 }
 
+/** Why a metric row is UNKNOWN for an eligible CERTIFIED physical attempt. */
+export type DispatchAttemptUnknownReason = "attempt_metric_unknown" | "attempt_semantics_unknown" | "attempt_metric_overflow"
+
+/**
+ * Field-specific normalization of a provider-reported token quantity, as the
+ * actually-resolved runtime producer defines it. It is carried so a consumer can
+ * NEVER add an inclusive cache subset onto an already-inclusive prompt total.
+ */
+export type AttemptMetricNormalization =
+	| "complete_prompt_tokens_including_cache_read_subset"
+	| "generated_output_tokens"
+	| "cache_read_tokens_inclusive_subset_of_input"
+	| "cache_write_tokens_provider_reported"
+
+export const ATTEMPT_METRIC_NORMALIZATION: Readonly<Record<DispatchMetricName, AttemptMetricNormalization>> = Object.freeze({
+	inputTokens: "complete_prompt_tokens_including_cache_read_subset",
+	outputTokens: "generated_output_tokens",
+	cacheReadTokens: "cache_read_tokens_inclusive_subset_of_input",
+	cacheWriteTokens: "cache_write_tokens_provider_reported",
+})
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 (R01) — ONE attempt-basis metric conservation report.
+ *
+ * It is EXACTLY the logical-basis contract restricted to the physical-attempt
+ * population, and the two bases NEVER mix:
+ *
+ *   eligibleUnique     = knownCount + unknownCount
+ *   populationSubtotal = Σ known attempt values
+ *                      == Σ per-owner known + ownerless known + unattributed known
+ *
+ * `logicalBasisIncluded` is always `false` — an attempt subtotal is never a
+ * logical (or task) total.
+ */
+/**
+ * ACT-CLINEMM-TDP-03-C5 — a per-OWNER bucket of the attempt population.
+ *
+ * The bucket preserves the ORIGINAL dispatch revision(s) observed at the
+ * dispatch boundary (a summarized/omitted revision is counted separately and
+ * never guessed). `ownerItemId` is INTERNAL and never exported raw.
+ */
+export interface AttemptOwnerBucket {
+	readonly ownerItemId: string
+	readonly knownCount: number
+	readonly subtotal: CheckedSum
+	/** Distinct sorted committed ledger revisions observed at dispatch (bounded). */
+	readonly dispatchRevisions: readonly number[]
+	/** Attempts in this bucket whose original dispatch revision was UNKNOWN. */
+	readonly revisionUnknownCount: number
+}
+
+export interface AttemptSemanticsPartitionReport {
+	readonly semantics: "provider_reported" | "estimated"
+	readonly knownCount: number
+	readonly populationSubtotal: CheckedSum
+	readonly owned: readonly AttemptOwnerBucket[]
+	readonly ownerlessKnown: CheckedSum
+	readonly unattributedKnown: CheckedSum
+}
+
+export interface AttemptMetricConservationReport {
+	readonly metric: DispatchMetricName
+	readonly basis: "attempt"
+	readonly unit: "tokens"
+	readonly normalization: AttemptMetricNormalization
+	readonly eligibleUnique: number
+	readonly knownCount: number
+	readonly unknownCount: number
+	/** Independently computed SUM over every KNOWN attempt value for this metric. */
+	readonly knownSubtotal: CheckedSum
+	readonly partitions: readonly AttemptSemanticsPartitionReport[]
+	readonly coverage: DispatchCoverageClass
+	readonly replayDetection: "exact" | "degraded"
+	readonly unknownReason: DispatchAttemptUnknownReason | null
+	readonly omitted: DispatchCoverageAccounting
+	readonly costProvenance: "unavailable"
+	readonly logicalBasisIncluded: false
+}
+
+/** Timing subtotal over certified attempts — a SUM of per-attempt service intervals. */
+export interface AttemptServiceDurationReport {
+	readonly clockDomain: "monotonic_process_clock"
+	readonly aggregation: "sum_of_attempt_service_intervals"
+	readonly overlapMeasured: false
+	readonly impliesLogicalWallTime: false
+	readonly knownCount: number
+	readonly unknownCount: number
+	readonly subtotal: CheckedSum
+}
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 — the CONSERVED attempt-basis accounting over the
+ * certified unique retained eligible attempts of the projection.
+ *
+ * One population, one basis, no logical mixing. Disputed attempts are retained
+ * for diagnostics but are NOT certified and are excluded here; an attempt whose
+ * receipt declared a metric unknown stays in the population with that metric
+ * UNKNOWN (never zero).
+ */
+export interface AttemptEconomicsReport {
+	readonly usageBasis: "physical_attempt"
+	readonly eligibleAttempts: number
+	readonly metrics: readonly AttemptMetricConservationReport[]
+	readonly serviceDuration: AttemptServiceDurationReport
+	readonly coverage: DispatchCoverageClass
+	readonly replayDetection: "exact" | "degraded"
+	readonly omitted: DispatchCoverageAccounting
+	readonly costProvenance: "unavailable"
+	readonly logicalBasisIncluded: false
+	readonly logicalAggregate: "unavailable"
+}
+
 /** Typed bounded outer unavailable result for the evidence export. */
 export type DispatchAttributionExportResult =
 	| {
@@ -1297,7 +1487,206 @@ export type DispatchAttributionExportResult =
 			readonly bytes: number
 	  }
 
-export const DISPATCH_ATTRIBUTION_EXPORT_SCHEMA_VERSION = 1
+/**
+ * ACT-CLINEMM-TDP-03-C5 — compute the attempt-basis conservation report.
+ *
+ * PURE: it reads only the detached projection. Every metric is summed
+ * INDEPENDENTLY over the SAME eligible population, and every per-owner bucket
+ * sum is computed independently from the global sum so the two can be compared
+ * for conservation.
+ */
+export function summarizeAttemptAttribution(projection: DispatchAttributionProjection): AttemptEconomicsReport {
+	const coverage = projection.coverage
+	const replayDetection: "exact" | "degraded" = coverage.identityCoverage === "degraded" ? "degraded" : "exact"
+	interface Row {
+		readonly ownerClass: DispatchOwnerClassification
+		readonly ownerItemId: string | null
+		readonly revision: number | null
+		readonly metrics: UsageReceiptMetrics
+		readonly serviceDurationMs: KnownMetric
+	}
+	const rows: Row[] = []
+	for (const view of projection.invocations) {
+		const record = view.record
+		for (const attempt of view.attempts) {
+			rows.push({
+				ownerClass: record.ownerClassification,
+				ownerItemId: record.ownerClassification === "owned" ? record.ownerItemId : null,
+				revision:
+					record.revisionKnown && typeof record.committedLedgerRevision === "number"
+						? record.committedLedgerRevision
+						: null,
+				metrics: attempt.metrics,
+				serviceDurationMs: attempt.serviceDurationMs,
+			})
+		}
+	}
+	const metrics: AttemptMetricConservationReport[] = []
+	for (const metric of METRIC_NAMES) {
+		const partitions = new Map<
+			"provider_reported" | "estimated",
+			{
+				knownCount: number
+				values: number[]
+				byOwner: Map<string, { values: number[]; revisions: Set<number>; unknownRevisions: number }>
+				ownerless: number[]
+				unattributed: number[]
+			}
+		>()
+		let knownCount = 0
+		let unknownCount = 0
+		const allValues: number[] = []
+		let unknownReason: DispatchAttemptUnknownReason | null = null
+		const noteUnknown = (reason: DispatchAttemptUnknownReason) => {
+			unknownCount += 1
+			unknownReason = unknownReason ?? reason
+		}
+		for (const row of rows) {
+			const semantics = row.metrics.semantics
+			if (semantics === "unknown") {
+				noteUnknown("attempt_semantics_unknown")
+				continue
+			}
+			const value = row.metrics[metric]
+			if (value.known !== true || typeof value.value !== "number") {
+				noteUnknown("attempt_metric_unknown")
+				continue
+			}
+			knownCount += 1
+			allValues.push(value.value)
+			const bucket = partitions.get(semantics) ?? {
+				knownCount: 0,
+				values: [],
+				byOwner: new Map<string, { values: number[]; revisions: Set<number>; unknownRevisions: number }>(),
+				ownerless: [],
+				unattributed: [],
+			}
+			bucket.knownCount += 1
+			bucket.values.push(value.value)
+			if (row.ownerClass === "owned" && row.ownerItemId !== null) {
+				const entry = bucket.byOwner.get(row.ownerItemId) ?? {
+					values: [],
+					revisions: new Set<number>(),
+					unknownRevisions: 0,
+				}
+				entry.values.push(value.value)
+				if (row.revision !== null) entry.revisions.add(row.revision)
+				else entry.unknownRevisions += 1
+				bucket.byOwner.set(row.ownerItemId, entry)
+			} else if (row.ownerClass === "ownerless") {
+				bucket.ownerless.push(value.value)
+			} else {
+				bucket.unattributed.push(value.value)
+			}
+			partitions.set(semantics, bucket)
+		}
+		const partitionReports: AttemptSemanticsPartitionReport[] = []
+		for (const semantics of ["provider_reported", "estimated"] as const) {
+			const bucket = partitions.get(semantics)
+			if (!bucket) continue
+			const owned: AttemptOwnerBucket[] = [...bucket.byOwner.entries()]
+				.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+				.map(([ownerItemId, entry]) => ({
+					ownerItemId,
+					knownCount: entry.values.length,
+					subtotal: checkedSum(entry.values),
+					dispatchRevisions: Object.freeze([...entry.revisions].sort((a, b) => a - b)),
+					revisionUnknownCount: entry.unknownRevisions,
+				}))
+			partitionReports.push(
+				Object.freeze({
+					semantics,
+					knownCount: bucket.knownCount,
+					populationSubtotal: checkedSum(bucket.values),
+					owned: Object.freeze(owned),
+					ownerlessKnown: checkedSum(bucket.ownerless),
+					unattributedKnown: checkedSum(bucket.unattributed),
+				}),
+			)
+		}
+		const incomplete =
+			unknownCount > 0 ||
+			coverage.recordsEvicted > 0 ||
+			coverage.tombstonesDropped > 0 ||
+			coverage.uncertainObservations > 0 ||
+			coverage.capacitySaturated > 0 ||
+			coverage.unmatchedReceipts > 0 ||
+			coverage.receiptConflicts > 0 ||
+			coverage.unsupportedSemantics > 0 ||
+			coverage.attemptsDisputed > 0 ||
+			replayDetection === "degraded"
+		metrics.push(
+			Object.freeze({
+				metric,
+				basis: "attempt" as const,
+				unit: "tokens" as const,
+				normalization: ATTEMPT_METRIC_NORMALIZATION[metric],
+				eligibleUnique: knownCount + unknownCount,
+				knownCount,
+				unknownCount,
+				knownSubtotal: checkedSum(allValues),
+				partitions: Object.freeze(partitionReports),
+				coverage:
+					rows.length === 0
+						? ("unavailable" as const)
+						: incomplete
+							? ("partial" as const)
+							: ("complete_relative_to_retained" as const),
+				replayDetection,
+				unknownReason,
+				omitted: coverage,
+				costProvenance: "unavailable" as const,
+				logicalBasisIncluded: false as const,
+			}),
+		)
+	}
+	const knownDurations: number[] = []
+	let unknownDurations = 0
+	for (const row of rows) {
+		if (row.serviceDurationMs.known === true && typeof row.serviceDurationMs.value === "number") {
+			knownDurations.push(row.serviceDurationMs.value)
+		} else {
+			unknownDurations += 1
+		}
+	}
+	const serviceDuration: AttemptServiceDurationReport = Object.freeze({
+		clockDomain: "monotonic_process_clock" as const,
+		aggregation: "sum_of_attempt_service_intervals" as const,
+		overlapMeasured: false as const,
+		impliesLogicalWallTime: false as const,
+		knownCount: knownDurations.length,
+		unknownCount: unknownDurations,
+		subtotal: checkedSum(knownDurations),
+	})
+	const anyIncomplete =
+		metrics.some((report) => report.coverage === "partial") || metrics.some((report) => report.coverage === "unavailable")
+	return Object.freeze({
+		usageBasis: "physical_attempt" as const,
+		eligibleAttempts: rows.length,
+		metrics: Object.freeze(metrics),
+		serviceDuration,
+		coverage:
+			rows.length === 0
+				? ("unavailable" as const)
+				: anyIncomplete
+					? ("partial" as const)
+					: ("complete_relative_to_retained" as const),
+		replayDetection,
+		omitted: coverage,
+		costProvenance: "unavailable" as const,
+		logicalBasisIncluded: false as const,
+		logicalAggregate: "unavailable" as const,
+	})
+}
+
+export const DISPATCH_ATTRIBUTION_EXPORT_SCHEMA_VERSION = 2
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 — version of the `attemptEconomics` subrecord.
+ * v1 adds the certified physical-attempt numeric accounting on top of the
+ * (unchanged) logical-basis report.
+ */
+export const ATTEMPT_ECONOMICS_SCHEMA_VERSION = 1
 
 /** Capture-local opaque owner labels: no raw item id, no exported alias dictionary. */
 function opaqueOwnerLabels(invocations: readonly DispatchAttributionInvocationView[]): Map<string, string> {
@@ -1346,6 +1735,7 @@ function buildExportCandidate(
 ): Record<string, unknown> {
 	const invocations = projection.invocations.slice(0, recordLimit)
 	const metrics = reports.slice(0, metricLimit)
+	const attemptEconomics = summarizeAttemptAttribution(projection)
 	return {
 		schemaVersion: DISPATCH_ATTRIBUTION_EXPORT_SCHEMA_VERSION,
 		kind: "dispatch_attribution_evidence",
@@ -1395,6 +1785,58 @@ function buildExportCandidate(
 				})),
 			})),
 		})),
+		// ACT-CLINEMM-TDP-03-C5 (R01) — the ATTEMPT-basis accounting, carried as
+		// its own structurally allowlisted object. It is versioned
+		// (`attemptEconomicsSchemaVersion`) and carries NO raw identity: the
+		// physical attempt id is never emitted, only opaque owner references and
+		// per-metric subtotals/counts/coverage.
+		attemptEconomics: {
+			schemaVersion: ATTEMPT_ECONOMICS_SCHEMA_VERSION,
+			usageBasis: attemptEconomics.usageBasis,
+			eligibleAttempts: attemptEconomics.eligibleAttempts,
+			coverage: attemptEconomics.coverage,
+			replayDetection: attemptEconomics.replayDetection,
+			costProvenance: attemptEconomics.costProvenance,
+			logicalBasisIncluded: attemptEconomics.logicalBasisIncluded,
+			logicalAggregate: attemptEconomics.logicalAggregate,
+			serviceDuration: {
+				clockDomain: attemptEconomics.serviceDuration.clockDomain,
+				aggregation: attemptEconomics.serviceDuration.aggregation,
+				overlapMeasured: attemptEconomics.serviceDuration.overlapMeasured,
+				impliesLogicalWallTime: attemptEconomics.serviceDuration.impliesLogicalWallTime,
+				knownCount: attemptEconomics.serviceDuration.knownCount,
+				unknownCount: attemptEconomics.serviceDuration.unknownCount,
+				subtotal: attemptEconomics.serviceDuration.subtotal.value,
+				exact: attemptEconomics.serviceDuration.subtotal.exact,
+			},
+			metrics: attemptEconomics.metrics.map((report) => ({
+				metric: report.metric,
+				basis: report.basis,
+				unit: report.unit,
+				normalization: report.normalization,
+				eligibleUnique: report.eligibleUnique,
+				knownCount: report.knownCount,
+				unknownCount: report.unknownCount,
+				coverage: report.coverage,
+				replayDetection: report.replayDetection,
+				unknownReason: report.unknownReason,
+				costProvenance: report.costProvenance,
+				partitions: report.partitions.map((partition) => ({
+					semantics: partition.semantics,
+					knownCount: partition.knownCount,
+					populationSubtotal: partition.populationSubtotal.value,
+					exact: partition.populationSubtotal.exact,
+					ownerlessKnown: partition.ownerlessKnown.value,
+					unattributedKnown: partition.unattributedKnown.value,
+					owned: partition.owned.map((bucket) => ({
+						ownerRef: ownerLabels.get(bucket.ownerItemId) ?? null,
+						knownCount: bucket.knownCount,
+						subtotal: bucket.subtotal.value,
+						exact: bucket.subtotal.exact,
+					})),
+				})),
+			})),
+		},
 	}
 }
 
@@ -1451,4 +1893,203 @@ export function exportDispatchAttributionEvidence(
 		omitted: { records: projection.invocations.length - recordLimit, metrics: reports.length - metricLimit },
 		replayDetection: projection.coverage.identityCoverage === "degraded" ? "degraded" : "exact",
 	}
+}
+
+/** Provenance of the attempt-economics capture boundary. */
+export interface AttemptEconomicsCaptureContext {
+	readonly origin: "live" | "retained" | "unavailable"
+	/** The committed ledger revision at the capture cut (NOT the dispatch revision). */
+	readonly capturedLedgerRevision: number | null
+	readonly capturedAt: string
+}
+
+/** Structural, allowlisted per-metric attempt row for the incident record. */
+export interface AttemptEconomicsMetricEvidence {
+	readonly metric: DispatchMetricName
+	readonly basis: "attempt"
+	readonly unit: "tokens"
+	readonly normalization: AttemptMetricNormalization
+	readonly eligibleUnique: number
+	readonly knownCount: number
+	readonly unknownCount: number
+	readonly knownSubtotal: number | null
+	readonly exact: boolean
+	readonly coverage: DispatchCoverageClass
+	readonly replayDetection: "exact" | "degraded"
+	readonly unknownReason: DispatchAttemptUnknownReason | null
+	readonly costProvenance: "unavailable"
+	readonly partitions: readonly {
+		readonly semantics: "provider_reported" | "estimated"
+		readonly knownCount: number
+		readonly populationSubtotal: number | null
+		readonly exact: boolean
+		readonly ownerlessKnown: number | null
+		readonly unattributedKnown: number | null
+		readonly owned: readonly {
+			readonly ownerRef: string | null
+			readonly knownCount: number
+			readonly subtotal: number | null
+			readonly exact: boolean
+			readonly dispatchRevisions: readonly number[]
+			readonly revisionUnknownCount: number
+		}[]
+	}[]
+}
+
+/** The versioned attempt-economics subrecord carried in the incident record. */
+export interface AttemptEconomicsEvidence {
+	readonly schemaVersion: number
+	readonly attributionBasis: "original_logical_dispatch_owner"
+	readonly usageBasis: "physical_attempt"
+	readonly capture: {
+		readonly origin: "live" | "retained" | "unavailable"
+		readonly capturedLedgerRevision: number | null
+		readonly capturedAt: string
+		readonly observationEpoch: number
+		readonly scopeRef: string
+	}
+	readonly eligibleAttempts: number
+	readonly coverage: DispatchCoverageClass
+	readonly replayDetection: "exact" | "degraded"
+	readonly costProvenance: "unavailable"
+	readonly logicalBasisIncluded: false
+	readonly logicalAggregate: "unavailable"
+	readonly emitted: { readonly metrics: number }
+	readonly omitted: { readonly metrics: number }
+	readonly serviceDuration: {
+		readonly clockDomain: "monotonic_process_clock"
+		readonly aggregation: "sum_of_attempt_service_intervals"
+		readonly overlapMeasured: false
+		readonly impliesLogicalWallTime: false
+		readonly knownCount: number
+		readonly unknownCount: number
+		readonly subtotal: number | null
+		readonly exact: boolean
+	}
+	readonly metrics: readonly AttemptEconomicsMetricEvidence[]
+}
+
+export type AttemptEconomicsExportResult =
+	| { readonly kind: "evidence"; readonly record: AttemptEconomicsEvidence; readonly bytes: number }
+	| {
+			readonly kind: "unavailable"
+			readonly reason: "invalid_budget" | "export_budget_exceeds_minimum_envelope"
+			readonly bytes: number
+	  }
+
+function buildAttemptEconomicsEvidence(
+	projection: DispatchAttributionProjection,
+	capture: AttemptEconomicsCaptureContext,
+	ownerLabels: Map<string, string>,
+	metricLimit: number,
+): AttemptEconomicsEvidence {
+	const report = summarizeAttemptAttribution(projection)
+	const metrics: AttemptEconomicsMetricEvidence[] = report.metrics.slice(0, metricLimit).map((row) => ({
+		metric: row.metric,
+		basis: row.basis,
+		unit: row.unit,
+		normalization: row.normalization,
+		eligibleUnique: row.eligibleUnique,
+		knownCount: row.knownCount,
+		unknownCount: row.unknownCount,
+		knownSubtotal: row.knownSubtotal.value,
+		exact: row.knownSubtotal.exact,
+		coverage: row.coverage,
+		replayDetection: row.replayDetection,
+		unknownReason: row.unknownReason,
+		costProvenance: row.costProvenance,
+		partitions: row.partitions.map((partition) => ({
+			semantics: partition.semantics,
+			knownCount: partition.knownCount,
+			populationSubtotal: partition.populationSubtotal.value,
+			exact: partition.populationSubtotal.exact,
+			ownerlessKnown: partition.ownerlessKnown.value,
+			unattributedKnown: partition.unattributedKnown.value,
+			owned: partition.owned.map((bucket) => ({
+				ownerRef: ownerLabels.get(bucket.ownerItemId) ?? null,
+				knownCount: bucket.knownCount,
+				subtotal: bucket.subtotal.value,
+				exact: bucket.subtotal.exact,
+				dispatchRevisions: bucket.dispatchRevisions,
+				revisionUnknownCount: bucket.revisionUnknownCount,
+			})),
+		})),
+	}))
+	return {
+		schemaVersion: ATTEMPT_ECONOMICS_SCHEMA_VERSION,
+		attributionBasis: "original_logical_dispatch_owner",
+		usageBasis: "physical_attempt",
+		capture: {
+			origin: capture.origin,
+			capturedLedgerRevision: capture.capturedLedgerRevision,
+			capturedAt: capture.capturedAt,
+			observationEpoch: projection.scope.observationEpoch,
+			scopeRef: "scope-1",
+		},
+		eligibleAttempts: report.eligibleAttempts,
+		coverage: report.coverage,
+		replayDetection: report.replayDetection,
+		costProvenance: report.costProvenance,
+		logicalBasisIncluded: report.logicalBasisIncluded,
+		logicalAggregate: report.logicalAggregate,
+		emitted: { metrics: metrics.length },
+		omitted: { metrics: report.metrics.length - metrics.length },
+		serviceDuration: {
+			clockDomain: report.serviceDuration.clockDomain,
+			aggregation: report.serviceDuration.aggregation,
+			overlapMeasured: report.serviceDuration.overlapMeasured,
+			impliesLogicalWallTime: report.serviceDuration.impliesLogicalWallTime,
+			knownCount: report.serviceDuration.knownCount,
+			unknownCount: report.serviceDuration.unknownCount,
+			subtotal: report.serviceDuration.subtotal.value,
+			exact: report.serviceDuration.subtotal.exact,
+		},
+		metrics,
+	}
+}
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 — serialize the attempt-economics subrecord under an
+ * EXACT whole-subrecord UTF-8 byte budget.
+ *
+ * The budget covers the ENTIRE serialized subrecord (envelope, counts,
+ * omissions, scope, reasons, optional fields). Degradation is deterministic:
+ * metric rows are dropped from the END and the omission is DISCLOSED, so a
+ * known amount is never silently discarded under a complete label. A budget
+ * below the minimum envelope yields a typed outer UNAVAILABLE result with a
+ * bounded reason — never an over-budget subrecord.
+ */
+export function exportAttemptEconomicsEvidence(
+	projection: DispatchAttributionProjection,
+	capture: AttemptEconomicsCaptureContext,
+	maxBytes: number,
+): AttemptEconomicsExportResult {
+	if (
+		typeof maxBytes !== "number" ||
+		!Number.isFinite(maxBytes) ||
+		maxBytes <= 0 ||
+		!Number.isSafeInteger(Math.trunc(maxBytes))
+	) {
+		return { kind: "unavailable", reason: "invalid_budget", bytes: 0 }
+	}
+	const budget = Math.trunc(maxBytes)
+	const ownerLabels = opaqueOwnerLabels(projection.invocations)
+	const totalMetrics = summarizeAttemptAttribution(projection).metrics.length
+	const minimum = buildAttemptEconomicsEvidence(projection, capture, ownerLabels, 0)
+	const minimumBytes = exactUtf8ByteLength(minimum)
+	if (minimumBytes > budget) {
+		return { kind: "unavailable", reason: "export_budget_exceeds_minimum_envelope", bytes: minimumBytes }
+	}
+	let metricLimit = totalMetrics
+	let record = buildAttemptEconomicsEvidence(projection, capture, ownerLabels, metricLimit)
+	let bytes = exactUtf8ByteLength(record)
+	while (bytes > budget && metricLimit > 0) {
+		metricLimit -= 1
+		record = buildAttemptEconomicsEvidence(projection, capture, ownerLabels, metricLimit)
+		bytes = exactUtf8ByteLength(record)
+	}
+	if (bytes > budget) {
+		return { kind: "unavailable", reason: "export_budget_exceeds_minimum_envelope", bytes }
+	}
+	return { kind: "evidence", record, bytes }
 }

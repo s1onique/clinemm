@@ -63,6 +63,11 @@ import {
 	TWL_ALLOCATION_EVIDENCE_DECOMPOSITION_UNAVAILABLE,
 	TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING,
 	TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE,
+	TWL_ATTEMPT_ECONOMICS_EXPORT_BUDGET,
+	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_BUDGET,
+	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT,
+	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_NO_OBSERVATION,
+	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_PROJECTION_FAILED,
 	type TwlAllocationAbsence,
 	type TwlAllocationEvidence,
 	twlAllocationTimelineUnavailableReason,
@@ -83,7 +88,12 @@ import {
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 } from "./contracts"
-import { releaseDispatchAttributionForSession, setDispatchAttributionBindingResolver } from "./dispatch-attribution-runtime"
+import { type AttemptEconomicsEvidence, exportAttemptEconomicsEvidence } from "./dispatch-attribution"
+import {
+	dispatchAttributionProjectionForSession,
+	releaseDispatchAttributionForSession,
+	setDispatchAttributionBindingResolver,
+} from "./dispatch-attribution-runtime"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
 import type { TwlEvolutionCut, TwlEvolutionTimelineResult } from "./evolution-timeline"
@@ -1113,6 +1123,42 @@ export function retainedTerminalTelemetryRevisionForTesting(sessionId: string): 
 /** Drop every retained captured snapshot (session deletion / test isolation). */
 export function forgetRetainedTerminalTelemetrySnapshots(): void {
 	lastCommittedSnapshots.clear()
+}
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 — the LAST bounded ATTEMPT-ECONOMICS subrecord frozen
+ * for a session whose binding has since been disposed.
+ *
+ * It is the bounded frozen pair of the incumbent lifecycle: a retained
+ * AFTER-DISPOSAL capture may consume it, and it is bound to the retained
+ * committed snapshot cut it was frozen at (`capturedLedgerRevision`), so a
+ * retained capture can never mix two different cuts. It is released with the
+ * session's other retained host state and is bounded (insertion-eviction).
+ */
+const lastAttemptEconomics = new Map<string, AttemptEconomicsEvidence>()
+
+/** Hard bound on retained frozen attempt-economics subrecords. */
+export const TWL_LAST_ATTEMPT_ECONOMICS_LIMIT = 64
+
+function retainLastAttemptEconomics(sessionId: string, record: AttemptEconomicsEvidence | undefined): void {
+	if (record === undefined) {
+		lastAttemptEconomics.delete(sessionId)
+		return
+	}
+	lastAttemptEconomics.delete(sessionId)
+	lastAttemptEconomics.set(sessionId, record)
+	while (lastAttemptEconomics.size > TWL_LAST_ATTEMPT_ECONOMICS_LIMIT) {
+		const oldest = lastAttemptEconomics.keys().next()
+		if (oldest.done === true) break
+		lastAttemptEconomics.delete(oldest.value)
+	}
+}
+
+/** Testing/diagnostics: whether a frozen attempt-economics record is retained. */
+export function retainedAttemptEconomicsRevisionForTesting(sessionId: string): number | null | undefined {
+	const record = lastAttemptEconomics.get(sessionId)
+	if (record === undefined) return undefined
+	return record.capture.capturedLedgerRevision
 }
 
 /**
@@ -2199,6 +2245,54 @@ export function captureTwlAllocationEvidenceForSession(input: {
 		evolutionTimeline = null
 		evolutionTimelineUnavailableReason = TWL_ALLOCATION_EVIDENCE_TIMELINE_UNAVAILABLE
 	}
+	// ACT-CLINEMM-TDP-03-C5 — the ATTEMPT-basis economics subrecord at the SAME
+	// capture cut. It is read from the session's retained dispatch-attribution
+	// projection (never re-acquired from a different task), budgeted as a WHOLE
+	// serialized subrecord, and a failure or an absent observation is an
+	// EXPLICIT typed absence — never an empty or zero accounting record and
+	// never an exception that could change a task's outcome.
+	let attemptEconomics: TwlAllocationEvidence["attemptEconomics"]
+	let attemptEconomicsUnavailableReason: string | undefined
+	try {
+		const dispatchProjection = dispatchAttributionProjectionForSession(sessionId)
+		if (dispatchProjection === null) {
+			// RETAINED AFTER-DISPOSAL capture: the bounded frozen pair frozen at
+			// disposal may be consumed, but ONLY when it was frozen at the SAME
+			// committed cut the captured snapshot is at. A stale or mismatched
+			// pair is REJECTED (typed absence), never silently joined across
+			// cuts.
+			const retainedEconomics = lastAttemptEconomics.get(sessionId)
+			const cut = snapshot?.revision ?? null
+			if (retainedEconomics !== undefined && retainedEconomics.capture.capturedLedgerRevision === cut) {
+				attemptEconomics = retainedEconomics
+			} else if (retainedEconomics !== undefined) {
+				attemptEconomics = null
+				attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT
+			} else {
+				attemptEconomics = null
+				attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_NO_OBSERVATION
+			}
+		} else {
+			const exported = exportAttemptEconomicsEvidence(
+				dispatchProjection,
+				{
+					origin: snapshotOrigin,
+					capturedLedgerRevision: snapshot?.revision ?? null,
+					capturedAt,
+				},
+				TWL_ATTEMPT_ECONOMICS_EXPORT_BUDGET,
+			)
+			if (exported.kind === "evidence") {
+				attemptEconomics = exported.record
+			} else {
+				attemptEconomics = null
+				attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_BUDGET
+			}
+		}
+	} catch {
+		attemptEconomics = null
+		attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_PROJECTION_FAILED
+	}
 	return buildTwlAllocationEvidence({
 		capturedAt,
 		sessionId: projection?.sessionId ?? snapshot?.sessionId ?? sessionId,
@@ -2225,6 +2319,8 @@ export function captureTwlAllocationEvidenceForSession(input: {
 		...(committedDecompositionUnavailableReason !== undefined ? { committedDecompositionUnavailableReason } : {}),
 		evolutionTimeline,
 		...(evolutionTimelineUnavailableReason !== undefined ? { evolutionTimelineUnavailableReason } : {}),
+		attemptEconomics,
+		...(attemptEconomicsUnavailableReason !== undefined ? { attemptEconomicsUnavailableReason } : {}),
 	})
 }
 
@@ -3787,6 +3883,32 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
 	qualificationDemonstrations.delete(sessionId)
+	// ACT-CLINEMM-TDP-03-C5: freeze the attempt-economics subrecord at the SAME
+	// committed cut the retained snapshot is captured at, just BEFORE the
+	// dispatch-attribution stores are released. A retained AFTER-DISPOSAL
+	// capture may consume this bounded frozen pair; it is validated against the
+	// captured cut and rejected when they differ.
+	try {
+		const frozenProjection = dispatchAttributionProjectionForSession(sessionId)
+		if (frozenProjection === null) {
+			retainLastAttemptEconomics(sessionId, undefined)
+		} else {
+			let frozenRevision: number | null = null
+			try {
+				frozenRevision = binding?.coordinator.model().revision ?? null
+			} catch {
+				frozenRevision = null
+			}
+			const frozen = exportAttemptEconomicsEvidence(
+				frozenProjection,
+				{ origin: "retained", capturedLedgerRevision: frozenRevision, capturedAt: new Date().toISOString() },
+				TWL_ATTEMPT_ECONOMICS_EXPORT_BUDGET,
+			)
+			retainLastAttemptEconomics(sessionId, frozen.kind === "evidence" ? frozen.record : undefined)
+		}
+	} catch {
+		retainLastAttemptEconomics(sessionId, undefined)
+	}
 	// ACT-CLINEMM-TDP-03-C3: the dispatch-attribution observation stores owned
 	// by this session are released WITH the binding. A later activation has a
 	// new epoch and therefore a new store, so an old scope's receipts can never

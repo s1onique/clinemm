@@ -34,6 +34,7 @@
  */
 
 import type { TWLCommittedDecomposition } from "./committed-decomposition"
+import type { AttemptEconomicsEvidence } from "./dispatch-attribution"
 import { exactUtf8ByteLength, type TwlEvolutionTimelineResult, type TwlEvolutionTimelineWindow } from "./evolution-timeline"
 import type { TWLTerminalTelemetry, TWLTerminalTelemetryAllocationBreakdown } from "./terminal-telemetry-projection"
 
@@ -174,6 +175,19 @@ export interface TwlAllocationEvidence {
 	readonly evolutionTimeline?: TwlEvolutionTimelineWindow | null
 	/** Why the evolution timeline is absent, when it is (legacy/older records). */
 	readonly evolutionTimelineUnavailableReason?: string
+	/**
+	 * ACT-CLINEMM-TDP-03-C5 — the OPTIONAL, versioned attempt-basis economics
+	 * subrecord (certified physical-attempt usage attributed to the immutable
+	 * original logical dispatch owner).
+	 *
+	 * It is OPTIONAL for backward compatibility: a v1/v2/v3 record (or a
+	 * capture where no dispatch-attribution observation existed) carries none,
+	 * and `attemptEconomicsUnavailableReason` states WHY — an unavailable
+	 * attempt accounting is NEVER an empty or zero accounting record.
+	 */
+	readonly attemptEconomics?: AttemptEconomicsEvidence | null
+	/** Why the attempt economics subrecord is absent, when it is. */
+	readonly attemptEconomicsUnavailableReason?: string
 }
 
 /**
@@ -186,13 +200,43 @@ export interface TwlAllocationEvidence {
  * `committedDecomposition`, and consumers treat its decomposition coverage as
  * `unavailable` rather than as an empty graph.
  */
-export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 3
+export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 4
+
+/**
+ * ACT-CLINEMM-TDP-03-C5 — the schema that added the OPTIONAL, versioned
+ * `attemptEconomics` member (the certified physical-attempt usage accounting,
+ * attributed to the immutable original logical dispatch owner). A v1/v2/v3
+ * record remains READABLE: it carries no `attemptEconomics`, and a consumer
+ * treats that coverage as `unavailable` rather than as an empty or zero
+ * accounting record.
+ */
+export const TWL_ALLOCATION_EVIDENCE_V3_SCHEMA_VERSION = 3
 
 /** The legacy schema version that predates the committed decomposition. */
 export const TWL_ALLOCATION_EVIDENCE_LEGACY_SCHEMA_VERSION = 1
 
 /** The schema version that carried the committed decomposition but no timeline. */
 export const TWL_ALLOCATION_EVIDENCE_V2_SCHEMA_VERSION = 2
+
+/**
+ * The bounded, allowlisted reasons recorded when the attempt-economics
+ * subrecord is ABSENT from a capture boundary. A raw internal reason is never
+ * echoed into the incident record.
+ */
+export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_NO_OBSERVATION =
+	"no dispatch-attribution observation existed for this session at the capture boundary, so no attempt-basis economics was emitted"
+/**
+ * ACT-CLINEMM-TDP-03-C5 — the WHOLE-SUBRECORD UTF-8 byte budget for the
+ * attempt-economics member. It covers the envelope, counts, omissions, scope,
+ * reasons and optional fields.
+ */
+export const TWL_ATTEMPT_ECONOMICS_EXPORT_BUDGET = 8192
+export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_BUDGET =
+	"the attempt-economics subrecord could not fit its minimum UTF-8 byte envelope at the capture boundary, so no attempt-basis economics was emitted"
+export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_PROJECTION_FAILED =
+	"the attempt-economics projection failed at the capture boundary; no attempt-basis economics was emitted rather than a fabricated one"
+export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT =
+	"the retained attempt-economics record was frozen at a different committed cut than the captured snapshot, so it was rejected as unavailable"
 
 /**
  * The reason recorded when an older (pre-v3) record carries no timeline, or no
@@ -367,6 +411,14 @@ export function buildTwlAllocationEvidence(input: {
 	 */
 	readonly evolutionTimeline?: TwlEvolutionTimelineResult | null
 	readonly evolutionTimelineUnavailableReason?: string
+	/**
+	 * ACT-CLINEMM-TDP-03-C5 — the ALREADY-COMPUTED attempt-economics subrecord
+	 * at the SAME capture cut, carried verbatim (or `null` when unavailable).
+	 * The builder never reads the dispatch store: it carries the value exactly
+	 * like the canonical projection it is handed.
+	 */
+	readonly attemptEconomics?: AttemptEconomicsEvidence | null
+	readonly attemptEconomicsUnavailableReason?: string
 }): TwlAllocationEvidence {
 	const projection = input.projection
 	const committed: TwlAllocationEvidenceCommitted | null =
@@ -434,5 +486,12 @@ export function buildTwlAllocationEvidence(input: {
 		// bounded allowlisted reason. Omitted only for a legacy caller.
 		...(emittedTimeline !== undefined ? { evolutionTimeline: emittedTimeline } : {}),
 		...(timelineUnavailableReason ? { evolutionTimelineUnavailableReason: timelineUnavailableReason } : {}),
+		// ACT-CLINEMM-TDP-03-C5: an attempt-economics subrecord is carried ONLY
+		// when the caller supplied one (or an explicit `null`); a legacy caller
+		// carries none, and a consumer treats its coverage as `unavailable`.
+		...(input.attemptEconomics !== undefined ? { attemptEconomics: input.attemptEconomics } : {}),
+		...(input.attemptEconomicsUnavailableReason
+			? { attemptEconomicsUnavailableReason: input.attemptEconomicsUnavailableReason }
+			: {}),
 	}
 }
