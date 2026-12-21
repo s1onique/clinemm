@@ -143,3 +143,69 @@ FULL_CANONICAL_ADVERSARIAL_ROSTER=INCOMPLETE_PENDING_LONGER_BUDGET_RUN
 DURABILITY=NOT_DELIVERED
 INCIDENT_EXPORT=NOT_DELIVERED
 LIVE_QUALIFICATION=PENDING_OPERATOR
+
+---
+
+## POSTLUDE — ACT-CLINEMM-OPD-01-C4-C3 evidence settlement (2026-12-21)
+
+This postlude is a **clearly marked supplement** appended by the successor ACT
+`ACT-CLINEMM-OPD-01-C4-C3-NEGATIVE-CONTROL-AND-EVIDENCE-SETTLEMENT-01`. The
+original report bytes above (committed at `c5e9214bc`) are preserved byte-exact
+in Git; the original **D2** disposition and the original "NOT RUN" boundaries
+remain historical fact at that commit.
+
+### Recovered native OPD gate receipt (evidence/09-native-opd-gate.log)
+
+Recovered from `/tmp/opd01c4c2/native-gate.log` (1167 bytes, sha256
+`f34327f627f7c24b998f111301ced3a60c9fe2b89529da08f6ec0d47a566b386`) and
+preserved byte-identical as `evidence/09-native-opd-gate.log`. It establishes
+the scoped native target `opd01-canonical-adversarial-gate` (mode=adversarial):
+
+- `OPD_QUALIFICATION_VERDICT=PASS`
+- `OPD_FORMAL`: model c3c3 verified=70 audit clean; model c8 verified=32 audit
+  clean (C3-C3 / C8 Dafny).
+- `OPD_MUTATIONS`: 13/13 semantic mutants rejected on intended postconditions.
+- `OPD_A02`: 40 source subjects admitted (manifest `8aabe68c949dadbd…`).
+- `OPD_AFV`: FRESH_AFTER_REBUILD, subject `0a71d4631a1d…` (prior qualifying
+  subject `0a71d4631a1d35fe2643470b871a46cc91d1ccde` / tree
+  `ea20a8c4272f0a7a17e5420dc464995552f1a3cb`), route
+  `@cline/shared,@cline/llms,@cline/agents,@cline/core`.
+- `OPD_EXTERNAL_GATE`: correspondence executed fresh exit=0, receipt
+  `485b21de576df8d9d9efd0685eadfd2ae00c6c4f235a810d362ee033f30bc13f`.
+
+The historical native PASS remains bound to its **qualifying subject**, not a
+newly executed PASS at this evidence successor.
+
+### Recovered regression receipts (executed after the original commit)
+
+- **C9 host route**: `vitest.config.opd01c3c9.ts` PASS — 4 files, 33/33
+  (`evidence/04-c9-route.txt`).
+- **C4 matrix**: 13/13 (`evidence/06-c4-matrix.txt`).
+- **Header/helpers**: 102/102 (`evidence/07-header-helpers.txt`).
+- **Webview typecheck**: `evidence/08-webview-typecheck.txt`.
+- **Host checks**: repository-hygiene (`evidence/05-repository-hygiene.txt`) and
+  extension-typecheck (`evidence/08-extension-typecheck.txt`).
+
+The original "NOT RUN" entries in the report above were accurate at
+`c5e9214bc` and are superseded by these subsequently executed receipts.
+
+### C6 negative control — executed in C4-C3 (not retrospectively in C4-C2)
+
+C6 was **not** executed in C4-C2. It was executed in
+`ACT-CLINEMM-OPD-01-C4-C3` and is recorded in the successor evidence:
+`evidence/10-c6-receipt.json`, `evidence/11-c6-command.txt`,
+`evidence/12-c6-boundary.txt`. Result: C6-positive/negative GREEN, exit 0.
+
+### Reconciliation and production-runtime delta
+
+- C4-C2 participant patch is byte-identical across `0a71d463` and `c5e9214bc`
+  (sha256 `723938f2d6d315b7811a094ddf8f8d899b61a1c331bdd15eb49cf80d6357a37b`).
+  The difference is concurrent commit `e594dacec` (ACT-CLINEMM-HAA-04-03-C1,
+  7 files), which is disjoint from the 40 OPD admitted source subjects.
+- `production:pause-reason` bytes unchanged:
+  `467fd23c92b9e3f5ed9f5d17a6ae7376a3dc6fb22cc346d8f6964c0e47611242`.
+- **PRODUCTION RUNTIME DELTA = NONE.** Only the ACT-owned host test file changed
+  (bounded C6 addition) plus ACT evidence.
+
+OPD01_OVERALL may remain D2 for independent durability / export / full-roster /
+live scope. Current-session pause diagnostics: CODE COMPLETE / SOURCE QUALIFIED.

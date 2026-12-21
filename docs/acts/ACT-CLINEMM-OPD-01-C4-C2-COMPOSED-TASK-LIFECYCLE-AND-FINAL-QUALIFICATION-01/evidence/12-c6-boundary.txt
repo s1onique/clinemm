@@ -1,0 +1,75 @@
+ACT-CLINEMM-OPD-01-C4-C3 — C6 NEGATIVE CONTROL (real receiver refusal with positive control)
+ACT_ID: ACT-CLINEMM-OPD-01-C4-C3-NEGATIVE-CONTROL-AND-EVIDENCE-SETTLEMENT-01
+Date: 2026-12-21
+
+EVIDENCE CLASS: REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (NOT LIVE).
+
+ROUTE (artifact-aware, established vitest config):
+  cd apps/vscode
+  OPD01C4C1_HOST_PHASE=c6 \
+  OPD01C4C1_OUTBOUND_ARTIFACT_PATH=<C4-C2>/evidence/02-outbound.json \
+  OPD01C4C3_C6_RECEIPT_PATH=<C4-C2>/evidence/10-c6-receipt.json \
+  bunx vitest run --config vitest.config.opd01c4c1.ts \
+    src/sdk/__tests__/opd01c4c1.composed-pause-diagnosis.host.test.ts
+
+RESULT: 3 passed | 2 skipped, EXIT 0  (full log: evidence/11-c6-command.txt)
+  - C6-positive  PASS
+  - C6-negative  PASS
+  - C6-receipt   PASS
+  - produce/receive describe blocks SKIPPED by PHASE gate (default suite unchanged)
+
+CAPTURED REQUEST (unchanged 02-outbound.json C1 grpc_request):
+  service=cline.TaskService method=askResponse responseType=yesButtonClicked
+  request_id=9d4cc8f0-3669-4620-85bb-8177cd0bad6a
+  requestDigest=703b58c77ae65887b5ae43bfd60c968a5b0537784762f11677c368f57a323b63
+  (identical digest for C6-positive and C6-negative rows)
+
+REAL PARTICIPANTS (not mocked): handleGrpcRequest, serviceHandlers["cline.TaskService"].askResponse
+  (core/controller/task/askResponse.ts), the real TaskProxy installed by the genuine lifecycle,
+  controller.askResponse, SdkController/turn-state/publication.
+DOUBLED BOUNDARY (disclosed): VscodeSessionHost.create returns sessionHostDouble (the SDK platform
+  session transport). sessionHostDouble.send is the delegated dispatch observer to the doubled
+  runtime transport. No other participant is doubled. Provider credentials are fixture placeholders.
+
+INCUMBENT INELIGIBILITY BOUNDARY (real, reachable):
+  apps/vscode/src/core/controller/task/askResponse.ts:16-19
+    if (!controller.task) { Logger.warn("askResponse: No active task to receive response"); return Empty.create() }
+  Reached by the incumbent's own lifecycle transition controller.clearTask(), which removes the real
+  TaskProxy (taskControl.clearTask()), so controller.task === undefined.
+
+C6-positive (genuine resumable task installed):
+  prePhase=resumable  prePauseCause=execution_stagnation_exhausted
+  hostAcceptances=1  acceptedResponseType=yesButtonClicked
+  successorPhase=streaming  successorHasPauseReason=false
+  transportDispatchDelta=+1 (real dispatch to doubled runtime transport on accept)
+  postedMessages=1 (grpc_response)
+
+C6-negative (same request bytes, incumbent ineligible context = task cleared):
+  prePhase=idle  postPhase=idle (no unauthorized resumable->streaming transition)
+  taskInstalledAfterClear=false  hostAcceptances=0
+  refusalGuardObserved=["askResponse: No active task to receive response"]  (real receiver + refusal)
+  transportDispatchDelta=0 (no new dispatch to doubled runtime transport)
+  postedMessages=1 (grpc_response Empty, no error), responseRequestId=9d4cc8f0-...
+  no unrelated current task created/affected (controller.task stays undefined)
+
+FIXTURE / CONFIG HASHES (sha256):
+  host test @HEAD c5e9214bc (pre-C6):   6a60a60c356260269ed79a6f7477af9899202e404c3909571cea0170f264720e
+  host test worktree (C6 addition):     8a5038a4eb4d4fbd14641c698455f32526aefe59e071ab1c6f645d7859911fa5
+  webview test (unchanged):             1b43ceb9a62d5c23882383cfe03ba549e3dbeb46b77ee8b1cffa9c7520d35e98
+  vitest.config.opd01c4c1.ts (unchanged): ceeed5529f85e025ed4f709dc4d81f69099ce338bca24cde6444ed8ee3f5a651
+  evidence/02-outbound.json:            59207b2264ae4c64c076eb7c604d61a6519cfc00b8e0aaa24856c4a29b4a5c47
+
+SOURCE EQUIVALENCE / CONSERVATION (relative to prior qualified subject 0a71d4631a1d35fe2643470b871a46cc91d1ccde):
+  - C4-C2 participant patch 0a71d463<->c5e9214bc byte-identical: sha256
+    723938f2d6d315b7811a094ddf8f8d899b61a1c331bdd15eb49cf80d6357a37b (994 lines).
+  - History reconciliation: 0a71d463 (base 4b78b617) is NOT an ancestor of HEAD because concurrent
+    commit e594dacec (ACT-CLINEMM-HAA-04-03-C1, 7 files) landed; C4-C2 re-applied as c5e9214bc.
+  - The 7 concurrent files are DISJOINT from the 40 OPD admitted source subjects (none appear in
+    tools/formal-verification/verification/opd01c5.source-admission.ts; manifest sha unchanged
+    8aabe68c949dadbde1f3d702431c1219d123ea4bcab9fff1dbc72a1f11011312).
+  - production:pause-reason bytes unchanged: 467fd23c92b9e3f5ed9f5d17a6ae7376a3dc6fb22cc346d8f6964c0e47611242.
+  - OPD model/manifest/route/driver/correspondence participants untouched at HEAD.
+  - The historical native PASS remains bound to its qualifying subject (0a71d463 / rebuilt); it is
+    NOT re-executed at this evidence successor.
+  - PRODUCTION RUNTIME DELTA = NONE. Only the ACT-owned host test file changed (C6 addition) plus
+    ACT evidence.

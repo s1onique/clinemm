@@ -1,0 +1,39 @@
+{
+  "act": "ACT-CLINEMM-OPD-01-C4-C3",
+  "receipts": [
+    {
+      "row": "C6-positive",
+      "requestDigest": "703b58c77ae65887b5ae43bfd60c968a5b0537784762f11677c368f57a323b63",
+      "transportMessages": 1,
+      "prePhase": "resumable",
+      "prePauseCause": "execution_stagnation_exhausted",
+      "acceptedTaskId": "1797854801092_875ik",
+      "hostAcceptances": 1,
+      "acceptedResponseType": "yesButtonClicked",
+      "successorPhase": "streaming",
+      "successorHasPauseReason": false,
+      "transportDispatchBefore": 1,
+      "transportDispatchAfter": 2,
+      "transportDispatchDelta": 1,
+      "postedMessages": 1
+    },
+    {
+      "row": "C6-negative",
+      "requestDigest": "703b58c77ae65887b5ae43bfd60c968a5b0537784762f11677c368f57a323b63",
+      "transportMessages": 1,
+      "ineligibleRationale": "controller.clearTask() removed the real TaskProxy so controller.task === undefined; the registered cline.TaskService.askResponse handler refuses with Empty and logs 'askResponse: No active task to receive response'",
+      "prePhase": "idle",
+      "postPhase": "idle",
+      "taskInstalledAfterClear": false,
+      "refusalGuardObserved": [
+        "askResponse: No active task to receive response"
+      ],
+      "hostAcceptances": 0,
+      "transportDispatchBefore": 3,
+      "transportDispatchAfter": 3,
+      "transportDispatchDelta": 0,
+      "postedMessages": 1,
+      "responseRequestId": "9d4cc8f0-3669-4620-85bb-8177cd0bad6a"
+    }
+  ]
+}

@@ -186,6 +186,7 @@ import { ClineEndpoint } from "@/config"
 import { handleGrpcRequest, type PostMessageToWebview } from "@/core/controller/grpc-handler"
 import { StateManager } from "@/core/storage/StateManager"
 import { HostProvider } from "@/hosts/host-provider"
+import { Logger } from "@/shared/services/Logger"
 import { createStorageContext } from "@/shared/storage/storage-context"
 import type { GrpcRequest } from "@/shared/WebviewMessage"
 import {
@@ -503,6 +504,8 @@ const PHASE = process.env.OPD01C4C1_HOST_PHASE ?? "produce"
 const PUBLICATION_PATH = process.env.OPD01C4C1_PUBLICATION_ARTIFACT_PATH
 const OUTBOUND_PATH = process.env.OPD01C4C1_OUTBOUND_ARTIFACT_PATH
 const RECEIPT_PATH = process.env.OPD01C4C1_HOST_RECEIPT_PATH
+const C6_RECEIPT_PATH = process.env.OPD01C4C3_C6_RECEIPT_PATH
+const C6ReceiptCollector: Array<Record<string, unknown>> = []
 
 interface PublicationRow {
 	readonly row: string
@@ -692,6 +695,7 @@ function pauseDiagnosisOf(state: ExtensionState): { cause?: string; seq?: number
 
 const describeProduce = PHASE === "produce" ? describe : describe.skip
 const describeReceive = PHASE === "receive" ? describe : describe.skip
+const describeC6 = PHASE === "c6" ? describe : describe.skip
 
 describeProduce("ACT-CLINEMM-OPD-01-C4-C2 — host producer (genuine lifecycle publications)", () => {
 	it("produces the three genuine publications and writes the artifact with digests", async () => {
@@ -871,5 +875,197 @@ describeReceive("ACT-CLINEMM-OPD-01-C4-C2 — host receiver (real acceptance)", 
 			mkdirSync(dirname(RECEIPT_PATH), { recursive: true })
 			writeFileSync(RECEIPT_PATH, `${JSON.stringify({ act: "ACT-CLINEMM-OPD-01-C4-C2", receipts }, null, 2)}\n`, "utf8")
 		}
+	})
+})
+
+// ---------------------------------------------------------------------------
+// C6 — NEGATIVE CONTROL with positive control (ACT-CLINEMM-OPD-01-C4-C3).
+//
+// The SAME captured `cline.TaskService.askResponse` request bytes the webview
+// half emitted are delivered through the SAME real production receiver
+// (`handleGrpcRequest` -> `serviceHandlers["cline.TaskService"].askResponse`)
+// in two paired, executed contexts:
+//
+//   C6-positive: a genuine resumable task is installed (`controller.task` is
+//     the real TaskProxy the genuine lifecycle built). The incumbent accepts
+//     the resume, clears the pause diagnosis (successor `streaming`, no
+//     `pauseReason`) and dispatches to the doubled runtime transport
+//     (`sessionHostDouble.send`).
+//
+//   C6-negative: the SAME request is delivered after the incumbent's own
+//     ineligibility transition — `controller.clearTask()` removes the
+//     TaskProxy so `controller.task` is undefined. The real handler's guard
+//     (`core/controller/task/askResponse.ts`: `if (!controller.task) {
+//     Logger.warn("askResponse: No active task to receive response"); return
+//     Empty.create() }`) refuses/no-ops: no accepted resume, no dispatch to
+//     the doubled transport, and no resumable->streaming transition; no
+//     unrelated task is affected.
+//
+// EVIDENCE CLASS: REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (no LIVE claim).
+// ---------------------------------------------------------------------------
+
+interface C6OutboundRow {
+	readonly row: RowId
+	readonly grpcRequest: GrpcRequest
+	readonly transportMessages: number
+}
+
+describeC6("ACT-CLINEMM-OPD-01-C4-C3 — C6 real receiver refusal with positive control", () => {
+	function readCapturedC1Request(): { grpcRequest: GrpcRequest; transportMessages: number } {
+		if (!OUTBOUND_PATH) throw new Error("OPD01C4C1_OUTBOUND_ARTIFACT_PATH is required for C6")
+		const outbound = JSON.parse(readFileSync(OUTBOUND_PATH, "utf8")) as { rows: readonly C6OutboundRow[] }
+		const c1 = outbound.rows.find((row) => row.row === "C1")
+		if (!c1) throw new Error("no captured C1 outbound row")
+		return { grpcRequest: c1.grpcRequest, transportMessages: c1.transportMessages }
+	}
+
+	it("C6-positive: the real receiver accepts the captured resume and dispatches to the doubled transport", async () => {
+		const { grpcRequest, transportMessages } = readCapturedC1Request()
+		expect(grpcRequest.service).toBe("cline.TaskService")
+		expect(grpcRequest.method).toBe("askResponse")
+
+		// Genuine resumable task on the real lifecycle (reused C4-C2 route).
+		const built = await buildRowState("C1")
+		const preState = await publishedState()
+		const preTurn = preState.turnState as unknown as { phase?: string; pauseReason?: { cause?: string } }
+		expect(preTurn.phase).toBe("resumable")
+		expect(preTurn.pauseReason?.cause).toBe("execution_stagnation_exhausted")
+		expect(internals().task?.taskId).toBe(built.started.taskId)
+
+		const task = internals().task as {
+			handleWebviewAskResponse: (...args: unknown[]) => Promise<void>
+		}
+		const original = task.handleWebviewAskResponse.bind(task)
+		const accepted: unknown[][] = []
+		task.handleWebviewAskResponse = async (...args: unknown[]) => {
+			accepted.push(args)
+			return original(...args)
+		}
+
+		const posted: unknown[] = []
+		const postMessageToWebview: PostMessageToWebview = async (message) => {
+			posted.push(message)
+			return true
+		}
+
+		const sendBefore = sessionHostDouble.send.mock.calls.length
+		await handleGrpcRequest(controller as never, postMessageToWebview, grpcRequest)
+		const sendAfter = sessionHostDouble.send.mock.calls.length
+
+		expect(accepted.length).toBe(1)
+		expect(accepted[0]?.[0]).toBe("yesButtonClicked")
+
+		const successor = await publishedState()
+		const successorTurn = successor.turnState as unknown as { phase?: string; pauseReason?: unknown }
+		expect(successorTurn.phase).toBe("streaming")
+		expect(successorTurn.pauseReason).toBeUndefined()
+		// the accepted resume actually dispatched to the doubled runtime transport
+		expect(sendAfter - sendBefore).toBeGreaterThanOrEqual(1)
+		expect(posted.length).toBe(1)
+		expect((posted[0] as { type?: string }).type).toBe("grpc_response")
+
+		C6ReceiptCollector.push({
+			row: "C6-positive",
+			requestDigest: sha256(JSON.stringify(grpcRequest)),
+			transportMessages,
+			prePhase: preTurn.phase,
+			prePauseCause: preTurn.pauseReason?.cause,
+			acceptedTaskId: built.started.taskId,
+			hostAcceptances: accepted.length,
+			acceptedResponseType: accepted[0]?.[0],
+			successorPhase: successorTurn.phase,
+			successorHasPauseReason: successorTurn.pauseReason !== undefined,
+			transportDispatchBefore: sendBefore,
+			transportDispatchAfter: sendAfter,
+			transportDispatchDelta: sendAfter - sendBefore,
+			postedMessages: posted.length,
+		})
+	})
+
+	it("C6-negative: the same request under the incumbent ineligible context is refused with no dispatch", async () => {
+		const { grpcRequest, transportMessages } = readCapturedC1Request()
+
+		// A genuine resumable task first — the same request WOULD be accepted here.
+		const built = await buildRowState("C1")
+		const resumable = await publishedState()
+		expect((resumable.turnState as unknown as { phase?: string }).phase).toBe("resumable")
+		expect(internals().task?.taskId).toBe(built.started.taskId)
+
+		// THE INCUMBENT INELIGIBILITY TRANSITION: clearing the task removes the
+		// real TaskProxy, so the registered receiver's guard refuses/no-ops.
+		await controller.clearTask()
+		expect(internals().task).toBeUndefined()
+
+		const preState = await publishedState()
+		const preTurn = preState.turnState as unknown as { phase?: string; pauseReason?: unknown }
+		const prePhase = preTurn.phase
+		expect(prePhase).toBe("idle")
+
+		const posted: unknown[] = []
+		const postMessageToWebview: PostMessageToWebview = async (message) => {
+			posted.push(message)
+			return true
+		}
+		const warnCalls = (Logger.warn as unknown as { mock: { calls: unknown[][] } }).mock.calls
+		const warnBefore = warnCalls.length
+		const sendBefore = sessionHostDouble.send.mock.calls.length
+
+		await handleGrpcRequest(controller as never, postMessageToWebview, grpcRequest)
+
+		const sendAfter = sessionHostDouble.send.mock.calls.length
+		const newWarnings = warnCalls.slice(warnBefore).map((args) => String(args[0]))
+
+		// The REAL registered receiver ran and returned Empty (a grpc_response, no error).
+		expect(posted.length).toBe(1)
+		const response = posted[0] as {
+			type?: string
+			grpc_response?: { message?: unknown; error?: string; request_id?: string }
+		}
+		expect(response.type).toBe("grpc_response")
+		expect(response.grpc_response?.error).toBeUndefined()
+		expect(response.grpc_response?.request_id).toBe(grpcRequest.request_id)
+		// the exact incumbent refusal guard fired (proves real receiver delivery + refusal)
+		expect(newWarnings.some((line) => line.includes("askResponse: No active task to receive response"))).toBe(true)
+
+		// No accepted resume, no dispatch to the doubled transport.
+		expect(sendAfter).toBe(sendBefore)
+		expect(internals().task).toBeUndefined()
+
+		// No unauthorized resumable->streaming transition; the cleared state holds.
+		const postState = await publishedState()
+		const postTurn = postState.turnState as unknown as { phase?: string; pauseReason?: unknown }
+		expect(postTurn.phase).not.toBe("streaming")
+		expect(postTurn.phase).toBe(prePhase)
+		expect(postTurn.pauseReason).toBeUndefined()
+		// no unrelated current task was created or affected
+		expect(internals().task).toBeUndefined()
+
+		C6ReceiptCollector.push({
+			row: "C6-negative",
+			requestDigest: sha256(JSON.stringify(grpcRequest)),
+			transportMessages,
+			ineligibleRationale:
+				"controller.clearTask() removed the real TaskProxy so controller.task === undefined; the registered cline.TaskService.askResponse handler refuses with Empty and logs 'askResponse: No active task to receive response'",
+			prePhase,
+			postPhase: postTurn.phase,
+			taskInstalledAfterClear: internals().task !== undefined,
+			refusalGuardObserved: newWarnings,
+			hostAcceptances: 0,
+			transportDispatchBefore: sendBefore,
+			transportDispatchAfter: sendAfter,
+			transportDispatchDelta: sendAfter - sendBefore,
+			postedMessages: posted.length,
+			responseRequestId: response.grpc_response?.request_id,
+		})
+	})
+
+	it("C6-receipt: writes the paired C6 receipts", async () => {
+		if (!C6_RECEIPT_PATH) return
+		mkdirSync(dirname(C6_RECEIPT_PATH), { recursive: true })
+		writeFileSync(
+			C6_RECEIPT_PATH,
+			`${JSON.stringify({ act: "ACT-CLINEMM-OPD-01-C4-C3", receipts: C6ReceiptCollector }, null, 2)}\n`,
+			"utf8",
+		)
 	})
 })

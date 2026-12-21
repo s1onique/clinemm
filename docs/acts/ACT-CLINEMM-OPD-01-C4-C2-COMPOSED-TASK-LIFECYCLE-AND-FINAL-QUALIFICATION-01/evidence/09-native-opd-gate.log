@@ -1,0 +1,15 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+OPD target qualification  mode=adversarial  target=opd01-canonical-adversarial-gate
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-bm3YHK/nix-shell.xewJe2/vtk-opd-run-Kppycg
+  PASS  [OPD_FORMAL] model c3c3 verified=70 audit clean sha=f0cda86b21523500…
+  PASS  [OPD_FORMAL] model c8 verified=32 audit clean sha=f3eee91e0e6e3257…
+  PASS  [OPD_MUTATIONS] 13/13 semantic mutants rejected on intended postconditions
+  PASS  [OPD_A02] 40 source subjects admitted (manifest 8aabe68c949dadbd…)
+  PASS  [OPD_AFV] FRESH_AFTER_REBUILD subject=0a71d4631a1d… route=@cline/shared,@cline/llms,@cline/agents,@cline/core
+  PASS  [OPD_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=485b21de576df8d9
+
+OPD_QUALIFICATION_VERDICT=PASS
