@@ -1,0 +1,321 @@
+diff --git a/apps/vscode/src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts b/apps/vscode/src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts
+index 08b2498d9..12a61a232 100644
+--- a/apps/vscode/src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts
++++ b/apps/vscode/src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts
+@@ -284,6 +284,27 @@ async function doneEventFromProducer(producer: ProducerResult): Promise<Record<s
+ 	return done
+ }
+ 
++/**
++ * ACT-CLINEMM-OPD-01-C3-C6 — the producer's INDEPENDENT identity publication:
++ * the REAL `RuntimeEventAdapter` translation of the producer's own
++ * `turn-started` event, which now carries the run identity
++ * (`snapshot.runId` -> `iteration_start.runId`). This reaches the host BEFORE
++ * any terminal `done`, so the accepted current owner is bound without relying
++ * on the terminal event itself.
++ */
++async function iterationStartEventFromProducer(producer: ProducerResult): Promise<Record<string, unknown>> {
++	const Adapter = await loadRuntimeEventAdapter()
++	const adapter = new Adapter()
++	for (const event of producer.runtimeEvents) {
++		if (event.type !== "turn-started") continue
++		const translated = adapter.translate(event as never) as unknown as Array<Record<string, unknown>>
++		for (const legacy of translated) {
++			if (legacy.type === "iteration_start") return legacy
++		}
++	}
++	throw new Error("the producer emitted no translatable turn-started event")
++}
++
+ // ---------------------------------------------------------------------------
+ // REAL SdkController harness — the ONLY mocked boundary is the VSCode host.
+ // ---------------------------------------------------------------------------
+@@ -509,6 +530,51 @@ describe("ACT-CLINEMM-OPD-01-C3-C5 — W1 C2 owner switch at the REAL SdkControl
+ 	})
+ })
+ 
++describe("ACT-CLINEMM-OPD-01-C3-C6 — W1 R2 positive current-owner authority at the REAL SdkController", () => {
++	it("R2: independent identity binds B's runId; stale A is rejected; B's own terminal completes with B's cause and occurrence", async () => {
++		const producerA = await produceStagnationStop(SESSION_A)
++		const doneA = await doneEventFromProducer(producerA)
++		installActiveSession(SESSION_A)
++		await ingressAgentEvent(SESSION_A, doneA)
++		expect(internals().turnStateTracker.get().phase).toBe("resumable")
++
++		// B is a GENUINELY DISTINCT run in the same session.
++		const producerB = await produceStagnationStop(SESSION_A)
++		expect(producerB.runId).not.toBe(producerA.runId)
++		const iterationStartB = await iterationStartEventFromProducer(producerB)
++		// The transported independent identity names B's own run.
++		expect(iterationStartB.runId).toBe(producerB.runId)
++
++		// Activation: B's pending prompt supersedes A's ownership (pending-start).
++		await ingressPendingPrompt(SESSION_A, "opdc6-turn-B", "continue with the next task")
++		expect(internals().turnStateTracker.get().phase).toBe("streaming")
++
++		// Independent identity binding: B's own runId arrives BEFORE any terminal.
++		await ingressAgentEvent(SESSION_A, iterationStartB)
++
++		// STALE A terminal arrives while B owns the lifecycle -> NO-OP.
++		const seqBeforeStaleA = internals().turnStateTracker.get().seq
++		await ingressAgentEvent(SESSION_A, doneA)
++		const afterStaleA = internals().turnStateTracker.get()
++		expect(afterStaleA.phase).toBe("streaming")
++		expect(afterStaleA.pauseReason).toBeUndefined()
++		expect(afterStaleA.seq).toBe(seqBeforeStaleA)
++
++		// B's OWN authentic terminal completes with B's cause/occurrence.
++		const doneB = await doneEventFromProducer(producerB)
++		await ingressAgentEvent(SESSION_A, doneB)
++		const stateB = await publishedState()
++		const turnStateB = stateB.turnState as unknown as {
++			phase: string
++			pauseReason?: { cause?: string; sourceOccurrence?: string; detail?: { stopReasonCode?: string } }
++		}
++		expect(turnStateB.phase).toBe("resumable")
++		expect(turnStateB.pauseReason?.cause).toBe("execution_stagnation_exhausted")
++		expect(turnStateB.pauseReason?.sourceOccurrence).toBe(producerB.runId)
++		expect(turnStateB.pauseReason?.detail?.stopReasonCode).toBe("execution_stagnation_recovery_exhausted")
++	})
++})
++
+ describe("ACT-CLINEMM-OPD-01-C3-C5 — W1 C3 deferred continuation at the REAL SdkController", () => {
+ 	it("C3: a deferred marker commits no phase; the policy release commits the known reason; an obsolete marker cannot claim the current reason", async () => {
+ 		const producerA = await produceStagnationStop(SESSION_A)
+diff --git a/apps/vscode/src/sdk/sdk-session-event-coordinator.ts b/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+index 1df858ad9..65ab8e2fb 100644
+--- a/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
++++ b/apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+@@ -1220,6 +1220,87 @@ export class SdkSessionEventCoordinator {
+ 	 */
+ 	private deferredCompletionBarrier: DeferredCompletionBarrier | undefined
+ 
++	/**
++	 * ACT-CLINEMM-OPD-01-C3-C6 — accepted current execution occurrence authority.
++	 *
++	 * `acceptedOwnerRunId` is the execution-run identity of the occurrence
++	 * that currently OWNS the turn lifecycle. It is bound ONLY from an
++	 * INDEPENDENT identity publication transported from the runtime
++	 * (`turn-started` snapshot `runId` -> legacy `iteration_start.runId`) —
++	 * never from the arriving terminal event, the retained interruption
++	 * reason, or the committed phase alone.
++	 *
++	 * `acceptedOwnerPendingStart` records that a NEWER activation
++	 * (`pending_prompt_submitted` -> `streaming`) has SUPERSEDED the prior
++	 * owner even before the successor's own `runId` is bound. During that
++	 * pending-start interval a stale terminal from the displaced occurrence
++	 * must NOT mutate the accepted lifecycle, while the successor's authentic
++	 * terminal (once its own `runId` has bound) completes normally.
++	 */
++	private acceptedOwnerRunId: string | undefined
++	private acceptedOwnerPendingStart = false
++
++	/**
++	 * ACT-CLINEMM-OPD-01-C3-C6 — a newer activation supersedes prior ownership.
++	 * Clears the bound occurrence and marks the pending-start interval.
++	 */
++	private supersedeAcceptedOwner(): void {
++		this.acceptedOwnerRunId = undefined
++		this.acceptedOwnerPendingStart = true
++	}
++
++	/**
++	 * ACT-CLINEMM-OPD-01-C3-C6 — bind the accepted owner to an independently
++	 * published occurrence identity and leave the pending-start interval.
++	 */
++	private bindAcceptedOwnerOccurrence(runId: unknown): void {
++		if (typeof runId === "string" && runId.length > 0) {
++			this.acceptedOwnerRunId = runId
++			this.acceptedOwnerPendingStart = false
++		}
++	}
++
++	/**
++	 * ACT-CLINEMM-OPD-01-C3-C6 — is a terminal transition for `occurrence`
++	 * authorized against the accepted current owner?
++	 *
++	 * - committed `idle` (fresh/cleared task): there is no accepted owner to
++	 *   protect, so the legacy path proceeds.
++	 * - a newer activation already superseded the prior owner: only the
++	 *   successor's OWN bound occurrence may commit a terminal transition; an
++	 *   unbound or mismatched (stale) occurrence is rejected.
++	 * - otherwise (no supersession): the legacy path proceeds unchanged.
++	 */
++	private isTerminalOccurrenceAuthorized(occurrence: string | undefined): boolean {
++		if (this.options.getTurnPhase?.() === "idle") return true
++		if (this.acceptedOwnerRunId !== undefined) {
++			// An accepted current owner is bound: a terminal must match it.
++			// Missing terminal occurrence -> diagnostic provenance unavailable
++			// (allowed: missing identity is NOT unaccepted lifecycle authority,
++			// it degrades the runtime cause to `unavailable`).
++			return occurrence === undefined || occurrence === this.acceptedOwnerRunId
++		}
++		if (this.acceptedOwnerPendingStart) {
++			// A newer activation superseded the prior owner and no successor
++			// runId has bound yet: reject any stale terminal (no-op).
++			return false
++		}
++		return true
++	}
++
++	/**
++	 * ACT-CLINEMM-OPD-01-C3-C6 — the execution-run identity carried by the
++	 * CURRENTLY processed terminal event, read from the event itself (distinct
++	 * from the retained interruption occurrence).
++	 */
++	private terminalEventOccurrence(event: CoreSessionEvent): string | undefined {
++		if (event.type !== "agent_event") return undefined
++		const agentEvent = event.payload.event
++		if (agentEvent.type !== "done") return undefined
++		const runId = (agentEvent as { runId?: unknown }).runId
++		return typeof runId === "string" && runId.length > 0 ? runId : undefined
++	}
++
+ 	/**
+ 	 * ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01
+ 	 * (PTWCR01C01): TRUE iff the CURRENTLY COMMITTED phase is the
+@@ -5582,6 +5663,18 @@ export class SdkSessionEventCoordinator {
+ 				})
+ 			}
+ 
++			// ACT-CLINEMM-OPD-01-C3-C6 — independent accepted-owner identity.
++			// The runtime `turn-started` snapshot `runId` is transported on the
++			// legacy `iteration_start` event. Bind it as the accepted current
++			// owner occurrence (independent of any terminal event, so the
++			// terminal event never proves its own ownership).
++			if (event.type === "agent_event") {
++				const identityEvent = event.payload.event
++				if (identityEvent.type === "iteration_start") {
++					this.bindAcceptedOwnerOccurrence((identityEvent as { runId?: unknown }).runId)
++				}
++			}
++
+ 			const result = this.translateSessionEvent(event, this.options.messageTranslatorState)
+ 			const agentFailure = this.getAgentFailureTelemetry(event)
+ 			if (agentFailure && !this.options.messageTranslatorState.isSuppressedToolApprovalDenial(agentFailure.error)) {
+@@ -5718,6 +5811,11 @@ export class SdkSessionEventCoordinator {
+ 				// `applyBlockedCompletionContinuationOutcome`, while a verdict decided
+ 				// AFTER this admission (a legitimate CURRENT failure) still commits.
+ 				this.bcbSuccessorAdmissionGeneration += 1
++				// ACT-CLINEMM-OPD-01-C3-C6 — a newer activation supersedes the
++				// prior accepted owner, even before the successor's own runId
++				// binds. A late terminal from the displaced occurrence must not
++				// mutate the successor's streaming/pending lifecycle.
++				this.supersedeAcceptedOwner()
+ 				if (barrierHoldsThisTurn && promptIsHostOwnedContinuation) {
+ 					// The held obligation is still outstanding AND the
+ 					// drained prompt is the BCB's OWN continuation.
+@@ -7629,7 +7727,19 @@ export class SdkSessionEventCoordinator {
+ 								const committedPhase = this.options.getTurnPhase?.()
+ 								const authoritativeTerminal =
+ 									committedPhase === "resumable" || committedPhase === "error" || committedPhase === "completed"
+-								if (!authoritativeTerminal) {
++								const interruptedOccurrence = this.options.messageTranslatorState.turnInterruptedOccurrence()
++								// ACT-CLINEMM-OPD-01-C3-C6 — do not let a STALE
++								// interrupted terminal from a superseded occurrence
++								// mutate the successor's accepted lifecycle. The
++								// terminal is authorized only when it matches the
++								// accepted current owner bound from the independent
++								// `iteration_start.runId` identity (see
++								// `isTerminalOccurrenceAuthorized`). Rejection is a
++								// NO-OP: no phase, seq, publication or writer change.
++								const occurrenceAuthorized = this.isTerminalOccurrenceAuthorized(
++									interruptedOccurrence ?? this.terminalEventOccurrence(event),
++								)
++								if (!authoritativeTerminal && occurrenceAuthorized) {
+ 									Logger.warn(
+ 										"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
+ 									)
+@@ -7640,20 +7750,38 @@ export class SdkSessionEventCoordinator {
+ 										"resumable",
+ 										undefined,
+ 										"session-event-turn-complete-interrupted-resumable",
+-										this.options.messageTranslatorState.turnInterruptedOccurrence(),
++										interruptedOccurrence,
+ 									)
+ 									this.bcbHoldResumablePublished = false
++								} else if (!authoritativeTerminal && !occurrenceAuthorized) {
++									Logger.warn(
++										"[SdkController] stale interrupted terminal rejected by accepted-owner authority; preserving current lifecycle",
++									)
+ 								}
+ 							} else {
+-								Logger.warn(
+-									"[SdkController] done with no committed terminal response; yielding turn as awaiting_followup (liveness)",
+-								)
+-								this.options.setTurnPhase?.(
+-									"awaiting_followup",
+-									undefined,
+-									"session-event-turn-complete-resumable-straggler-preserve",
++								// ACT-CLINEMM-OPD-01-C3-C6 — the SAME accepted-owner
++								// authority gates the ordinary-completion
++								// `awaiting_followup` writer, so a stale ordinary
++								// terminal from a superseded occurrence cannot
++								// bypass the guard used for interrupted terminals.
++								const ordinaryAuthorized = this.isTerminalOccurrenceAuthorized(
++									this.terminalEventOccurrence(event),
+ 								)
+-								this.bcbHoldResumablePublished = false
++								if (!ordinaryAuthorized) {
++									Logger.warn(
++										"[SdkController] stale ordinary terminal rejected by accepted-owner authority; preserving current lifecycle",
++									)
++								} else {
++									Logger.warn(
++										"[SdkController] done with no committed terminal response; yielding turn as awaiting_followup (liveness)",
++									)
++									this.options.setTurnPhase?.(
++										"awaiting_followup",
++										undefined,
++										"session-event-turn-complete-resumable-straggler-preserve",
++									)
++									this.bcbHoldResumablePublished = false
++								}
+ 							}
+ 						}
+ 					}
+diff --git a/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts b/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts
+index 7f31f8ef4..116723d75 100644
+--- a/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts
++++ b/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts
+@@ -190,7 +190,17 @@ export class RuntimeEventAdapter {
+ 			case "message-added":
+ 				return [];
+ 			case "turn-started":
+-				return [{ type: "iteration_start", iteration: event.iteration }];
++				return [
++					{
++						type: "iteration_start",
++						iteration: event.iteration,
++						// ACT-CLINEMM-OPD-01-C3-C6 — transport the run identity
++						// (from the turn-started snapshot) onto the legacy
++						// iteration_start so the host can bind the accepted
++						// current owner BEFORE any terminal `done`.
++						...(event.snapshot.runId !== undefined ? { runId: event.snapshot.runId } : {}),
++					},
++				];
+ 			case "turn-finished":
+ 				return [
+ 					{
+diff --git a/sdk/packages/shared/src/agents/types.ts b/sdk/packages/shared/src/agents/types.ts
+index 2c326f914..90666aea0 100644
+--- a/sdk/packages/shared/src/agents/types.ts
++++ b/sdk/packages/shared/src/agents/types.ts
+@@ -198,6 +198,17 @@ export interface AgentIterationStartEvent extends AgentEventMetadata {
+ 	type: "iteration_start";
+ 	/** The iteration number (1-based) */
+ 	iteration: number;
++	/**
++	 * ACT-CLINEMM-OPD-01-C3-C6 — the execution-run identity of the run that
++	 * published this iteration (`AgentRuntimeEvent` `turn-started` snapshot
++	 * `runId`). This is an INDEPENDENT identity publication that reaches the
++	 * host BEFORE any terminal `done` for the same run, so the accepted
++	 * current-occurrence authority never has to infer ownership from the
++	 * terminal event itself. ABSENT for legacy producers that pre-date the
++	 * field; consumers MUST treat absence as "no independent identity
++	 * available", never as a synthesized owner.
++	 */
++	runId?: string;
+ }
+ 
+ export interface AgentIterationEndEvent extends AgentEventMetadata {

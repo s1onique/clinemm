@@ -1,0 +1,11 @@
+# Pre-repair source hashes (git show HEAD:)
+d74c4ac0d10f2cd58bfedbd96064e90f6b9d1f7e25d149658661ffc552381973  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+f0467574001355791f5647fbde8d2b59708de903b9ee9b684995d3714e981182  sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts
+32b856f7aec3727dfd66e4434c558be5db292c9887d1313647de4e75114c7dc1  sdk/packages/shared/src/agents/types.ts
+f70522f9e8582a9e3662e3492420973afaad0c184b31471836aecb011ad153da  apps/vscode/src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts
+
+# Post-repair source hashes (working tree)
+484c7e66f60e810a5873df7c04cc6d78b8e94734206d0ee77a9b45fe70164ce2  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+bee114990d48d2973b086305bc9a890875f2601654b3f47fd52f84a5139f0cb7  sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts
+3cb11ad059c24ef15a15868098b1a39ef965c0d06580889fe478962391b1d79d  sdk/packages/shared/src/agents/types.ts
+1616756fc62657d3400ecd44364f875f92caf5fa1ea38ceade7e54e8f5a35507  apps/vscode/src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts

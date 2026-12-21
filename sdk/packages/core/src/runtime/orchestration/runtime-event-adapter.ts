@@ -190,7 +190,17 @@ export class RuntimeEventAdapter {
 			case "message-added":
 				return [];
 			case "turn-started":
-				return [{ type: "iteration_start", iteration: event.iteration }];
+				return [
+					{
+						type: "iteration_start",
+						iteration: event.iteration,
+						// ACT-CLINEMM-OPD-01-C3-C6 — transport the run identity
+						// (from the turn-started snapshot) onto the legacy
+						// iteration_start so the host can bind the accepted
+						// current owner BEFORE any terminal `done`.
+						...(event.snapshot.runId !== undefined ? { runId: event.snapshot.runId } : {}),
+					},
+				];
 			case "turn-finished":
 				return [
 					{

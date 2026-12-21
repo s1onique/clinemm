@@ -198,6 +198,17 @@ export interface AgentIterationStartEvent extends AgentEventMetadata {
 	type: "iteration_start";
 	/** The iteration number (1-based) */
 	iteration: number;
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6 — the execution-run identity of the run that
+	 * published this iteration (`AgentRuntimeEvent` `turn-started` snapshot
+	 * `runId`). This is an INDEPENDENT identity publication that reaches the
+	 * host BEFORE any terminal `done` for the same run, so the accepted
+	 * current-occurrence authority never has to infer ownership from the
+	 * terminal event itself. ABSENT for legacy producers that pre-date the
+	 * field; consumers MUST treat absence as "no independent identity
+	 * available", never as a synthesized owner.
+	 */
+	runId?: string;
 }
 
 export interface AgentIterationEndEvent extends AgentEventMetadata {

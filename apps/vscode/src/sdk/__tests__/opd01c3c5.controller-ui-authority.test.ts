@@ -284,6 +284,27 @@ async function doneEventFromProducer(producer: ProducerResult): Promise<Record<s
 	return done
 }
 
+/**
+ * ACT-CLINEMM-OPD-01-C3-C6 — the producer's INDEPENDENT identity publication:
+ * the REAL `RuntimeEventAdapter` translation of the producer's own
+ * `turn-started` event, which now carries the run identity
+ * (`snapshot.runId` -> `iteration_start.runId`). This reaches the host BEFORE
+ * any terminal `done`, so the accepted current owner is bound without relying
+ * on the terminal event itself.
+ */
+async function iterationStartEventFromProducer(producer: ProducerResult): Promise<Record<string, unknown>> {
+	const Adapter = await loadRuntimeEventAdapter()
+	const adapter = new Adapter()
+	for (const event of producer.runtimeEvents) {
+		if (event.type !== "turn-started") continue
+		const translated = adapter.translate(event as never) as unknown as Array<Record<string, unknown>>
+		for (const legacy of translated) {
+			if (legacy.type === "iteration_start") return legacy
+		}
+	}
+	throw new Error("the producer emitted no translatable turn-started event")
+}
+
 // ---------------------------------------------------------------------------
 // REAL SdkController harness — the ONLY mocked boundary is the VSCode host.
 // ---------------------------------------------------------------------------
@@ -506,6 +527,51 @@ describe("ACT-CLINEMM-OPD-01-C3-C5 — W1 C2 owner switch at the REAL SdkControl
 		// B must keep ownership: not stopped by A's late event, and no A reason published under B.
 		expect(turnStateAfter.phase).toBe("streaming")
 		expect(turnStateAfter.pauseReason).toBeUndefined()
+	})
+})
+
+describe("ACT-CLINEMM-OPD-01-C3-C6 — W1 R2 positive current-owner authority at the REAL SdkController", () => {
+	it("R2: independent identity binds B's runId; stale A is rejected; B's own terminal completes with B's cause and occurrence", async () => {
+		const producerA = await produceStagnationStop(SESSION_A)
+		const doneA = await doneEventFromProducer(producerA)
+		installActiveSession(SESSION_A)
+		await ingressAgentEvent(SESSION_A, doneA)
+		expect(internals().turnStateTracker.get().phase).toBe("resumable")
+
+		// B is a GENUINELY DISTINCT run in the same session.
+		const producerB = await produceStagnationStop(SESSION_A)
+		expect(producerB.runId).not.toBe(producerA.runId)
+		const iterationStartB = await iterationStartEventFromProducer(producerB)
+		// The transported independent identity names B's own run.
+		expect(iterationStartB.runId).toBe(producerB.runId)
+
+		// Activation: B's pending prompt supersedes A's ownership (pending-start).
+		await ingressPendingPrompt(SESSION_A, "opdc6-turn-B", "continue with the next task")
+		expect(internals().turnStateTracker.get().phase).toBe("streaming")
+
+		// Independent identity binding: B's own runId arrives BEFORE any terminal.
+		await ingressAgentEvent(SESSION_A, iterationStartB)
+
+		// STALE A terminal arrives while B owns the lifecycle -> NO-OP.
+		const seqBeforeStaleA = internals().turnStateTracker.get().seq
+		await ingressAgentEvent(SESSION_A, doneA)
+		const afterStaleA = internals().turnStateTracker.get()
+		expect(afterStaleA.phase).toBe("streaming")
+		expect(afterStaleA.pauseReason).toBeUndefined()
+		expect(afterStaleA.seq).toBe(seqBeforeStaleA)
+
+		// B's OWN authentic terminal completes with B's cause/occurrence.
+		const doneB = await doneEventFromProducer(producerB)
+		await ingressAgentEvent(SESSION_A, doneB)
+		const stateB = await publishedState()
+		const turnStateB = stateB.turnState as unknown as {
+			phase: string
+			pauseReason?: { cause?: string; sourceOccurrence?: string; detail?: { stopReasonCode?: string } }
+		}
+		expect(turnStateB.phase).toBe("resumable")
+		expect(turnStateB.pauseReason?.cause).toBe("execution_stagnation_exhausted")
+		expect(turnStateB.pauseReason?.sourceOccurrence).toBe(producerB.runId)
+		expect(turnStateB.pauseReason?.detail?.stopReasonCode).toBe("execution_stagnation_recovery_exhausted")
 	})
 })
 

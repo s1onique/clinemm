@@ -1221,6 +1221,87 @@ export class SdkSessionEventCoordinator {
 	private deferredCompletionBarrier: DeferredCompletionBarrier | undefined
 
 	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6 — accepted current execution occurrence authority.
+	 *
+	 * `acceptedOwnerRunId` is the execution-run identity of the occurrence
+	 * that currently OWNS the turn lifecycle. It is bound ONLY from an
+	 * INDEPENDENT identity publication transported from the runtime
+	 * (`turn-started` snapshot `runId` -> legacy `iteration_start.runId`) —
+	 * never from the arriving terminal event, the retained interruption
+	 * reason, or the committed phase alone.
+	 *
+	 * `acceptedOwnerPendingStart` records that a NEWER activation
+	 * (`pending_prompt_submitted` -> `streaming`) has SUPERSEDED the prior
+	 * owner even before the successor's own `runId` is bound. During that
+	 * pending-start interval a stale terminal from the displaced occurrence
+	 * must NOT mutate the accepted lifecycle, while the successor's authentic
+	 * terminal (once its own `runId` has bound) completes normally.
+	 */
+	private acceptedOwnerRunId: string | undefined
+	private acceptedOwnerPendingStart = false
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6 — a newer activation supersedes prior ownership.
+	 * Clears the bound occurrence and marks the pending-start interval.
+	 */
+	private supersedeAcceptedOwner(): void {
+		this.acceptedOwnerRunId = undefined
+		this.acceptedOwnerPendingStart = true
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6 — bind the accepted owner to an independently
+	 * published occurrence identity and leave the pending-start interval.
+	 */
+	private bindAcceptedOwnerOccurrence(runId: unknown): void {
+		if (typeof runId === "string" && runId.length > 0) {
+			this.acceptedOwnerRunId = runId
+			this.acceptedOwnerPendingStart = false
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6 — is a terminal transition for `occurrence`
+	 * authorized against the accepted current owner?
+	 *
+	 * - committed `idle` (fresh/cleared task): there is no accepted owner to
+	 *   protect, so the legacy path proceeds.
+	 * - a newer activation already superseded the prior owner: only the
+	 *   successor's OWN bound occurrence may commit a terminal transition; an
+	 *   unbound or mismatched (stale) occurrence is rejected.
+	 * - otherwise (no supersession): the legacy path proceeds unchanged.
+	 */
+	private isTerminalOccurrenceAuthorized(occurrence: string | undefined): boolean {
+		if (this.options.getTurnPhase?.() === "idle") return true
+		if (this.acceptedOwnerRunId !== undefined) {
+			// An accepted current owner is bound: a terminal must match it.
+			// Missing terminal occurrence -> diagnostic provenance unavailable
+			// (allowed: missing identity is NOT unaccepted lifecycle authority,
+			// it degrades the runtime cause to `unavailable`).
+			return occurrence === undefined || occurrence === this.acceptedOwnerRunId
+		}
+		if (this.acceptedOwnerPendingStart) {
+			// A newer activation superseded the prior owner and no successor
+			// runId has bound yet: reject any stale terminal (no-op).
+			return false
+		}
+		return true
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6 — the execution-run identity carried by the
+	 * CURRENTLY processed terminal event, read from the event itself (distinct
+	 * from the retained interruption occurrence).
+	 */
+	private terminalEventOccurrence(event: CoreSessionEvent): string | undefined {
+		if (event.type !== "agent_event") return undefined
+		const agentEvent = event.payload.event
+		if (agentEvent.type !== "done") return undefined
+		const runId = (agentEvent as { runId?: unknown }).runId
+		return typeof runId === "string" && runId.length > 0 ? runId : undefined
+	}
+
+	/**
 	 * ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01
 	 * (PTWCR01C01): TRUE iff the CURRENTLY COMMITTED phase is the
 	 * `resumable` that THIS coordinator published on the BCB hold path
@@ -5582,6 +5663,18 @@ export class SdkSessionEventCoordinator {
 				})
 			}
 
+			// ACT-CLINEMM-OPD-01-C3-C6 — independent accepted-owner identity.
+			// The runtime `turn-started` snapshot `runId` is transported on the
+			// legacy `iteration_start` event. Bind it as the accepted current
+			// owner occurrence (independent of any terminal event, so the
+			// terminal event never proves its own ownership).
+			if (event.type === "agent_event") {
+				const identityEvent = event.payload.event
+				if (identityEvent.type === "iteration_start") {
+					this.bindAcceptedOwnerOccurrence((identityEvent as { runId?: unknown }).runId)
+				}
+			}
+
 			const result = this.translateSessionEvent(event, this.options.messageTranslatorState)
 			const agentFailure = this.getAgentFailureTelemetry(event)
 			if (agentFailure && !this.options.messageTranslatorState.isSuppressedToolApprovalDenial(agentFailure.error)) {
@@ -5718,6 +5811,11 @@ export class SdkSessionEventCoordinator {
 				// `applyBlockedCompletionContinuationOutcome`, while a verdict decided
 				// AFTER this admission (a legitimate CURRENT failure) still commits.
 				this.bcbSuccessorAdmissionGeneration += 1
+				// ACT-CLINEMM-OPD-01-C3-C6 — a newer activation supersedes the
+				// prior accepted owner, even before the successor's own runId
+				// binds. A late terminal from the displaced occurrence must not
+				// mutate the successor's streaming/pending lifecycle.
+				this.supersedeAcceptedOwner()
 				if (barrierHoldsThisTurn && promptIsHostOwnedContinuation) {
 					// The held obligation is still outstanding AND the
 					// drained prompt is the BCB's OWN continuation.
@@ -7629,7 +7727,19 @@ export class SdkSessionEventCoordinator {
 								const committedPhase = this.options.getTurnPhase?.()
 								const authoritativeTerminal =
 									committedPhase === "resumable" || committedPhase === "error" || committedPhase === "completed"
-								if (!authoritativeTerminal) {
+								const interruptedOccurrence = this.options.messageTranslatorState.turnInterruptedOccurrence()
+								// ACT-CLINEMM-OPD-01-C3-C6 — do not let a STALE
+								// interrupted terminal from a superseded occurrence
+								// mutate the successor's accepted lifecycle. The
+								// terminal is authorized only when it matches the
+								// accepted current owner bound from the independent
+								// `iteration_start.runId` identity (see
+								// `isTerminalOccurrenceAuthorized`). Rejection is a
+								// NO-OP: no phase, seq, publication or writer change.
+								const occurrenceAuthorized = this.isTerminalOccurrenceAuthorized(
+									interruptedOccurrence ?? this.terminalEventOccurrence(event),
+								)
+								if (!authoritativeTerminal && occurrenceAuthorized) {
 									Logger.warn(
 										"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
 									)
@@ -7640,20 +7750,38 @@ export class SdkSessionEventCoordinator {
 										"resumable",
 										undefined,
 										"session-event-turn-complete-interrupted-resumable",
-										this.options.messageTranslatorState.turnInterruptedOccurrence(),
+										interruptedOccurrence,
+									)
+									this.bcbHoldResumablePublished = false
+								} else if (!authoritativeTerminal && !occurrenceAuthorized) {
+									Logger.warn(
+										"[SdkController] stale interrupted terminal rejected by accepted-owner authority; preserving current lifecycle",
+									)
+								}
+							} else {
+								// ACT-CLINEMM-OPD-01-C3-C6 — the SAME accepted-owner
+								// authority gates the ordinary-completion
+								// `awaiting_followup` writer, so a stale ordinary
+								// terminal from a superseded occurrence cannot
+								// bypass the guard used for interrupted terminals.
+								const ordinaryAuthorized = this.isTerminalOccurrenceAuthorized(
+									this.terminalEventOccurrence(event),
+								)
+								if (!ordinaryAuthorized) {
+									Logger.warn(
+										"[SdkController] stale ordinary terminal rejected by accepted-owner authority; preserving current lifecycle",
+									)
+								} else {
+									Logger.warn(
+										"[SdkController] done with no committed terminal response; yielding turn as awaiting_followup (liveness)",
+									)
+									this.options.setTurnPhase?.(
+										"awaiting_followup",
+										undefined,
+										"session-event-turn-complete-resumable-straggler-preserve",
 									)
 									this.bcbHoldResumablePublished = false
 								}
-							} else {
-								Logger.warn(
-									"[SdkController] done with no committed terminal response; yielding turn as awaiting_followup (liveness)",
-								)
-								this.options.setTurnPhase?.(
-									"awaiting_followup",
-									undefined,
-									"session-event-turn-complete-resumable-straggler-preserve",
-								)
-								this.bcbHoldResumablePublished = false
 							}
 						}
 					}
