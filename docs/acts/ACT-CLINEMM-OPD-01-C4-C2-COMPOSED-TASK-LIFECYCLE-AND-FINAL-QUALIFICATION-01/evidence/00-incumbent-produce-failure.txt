@@ -1,0 +1,42 @@
+(node:90188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c4c1.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:90230) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c4c1.composed-pause-diagnosis.host.test.ts > ACT-CLINEMM-OPD-01-C4-C1 — W2 host producer (real publication bytes) > produces the three genuine publications and writes the artifact with digests
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd01c4c1.composed-pause-diagnosis.host.test.ts (2 tests | 1 failed | 1 skipped) 345ms
+     × produces the three genuine publications and writes the artifact with digests 290ms
+     ↓ accepts exactly one real resume per row from the unchanged outbound request bytes
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c4c1.composed-pause-diagnosis.host.test.ts > ACT-CLINEMM-OPD-01-C4-C1 — W2 host producer (real publication bytes) > produces the three genuine publications and writes the artifact with digests
+AssertionError: expected 'streaming' to be 'resumable' // Object.is equality
+
+Expected: "resumable"
+Received: "streaming"
+
+ ❯ src/sdk/__tests__/opd01c4c1.composed-pause-diagnosis.host.test.ts:619:20
+    617|   const c3 = publicationRow("C3", await buildRowState("C3"))
+    618|   rows.push(c3)
+    619|   expect(c3.phase).toBe("resumable")
+       |                    ^
+    620|   expect(c3.pauseCause).toBe("unavailable")
+    621|   expect(c3.pauseReasonSeq).toBe(c3.seq)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  14:47:28
+   Duration  7.98s (transform 5.20s, setup 0ms, import 7.44s, tests 345ms, environment 0ms)
+

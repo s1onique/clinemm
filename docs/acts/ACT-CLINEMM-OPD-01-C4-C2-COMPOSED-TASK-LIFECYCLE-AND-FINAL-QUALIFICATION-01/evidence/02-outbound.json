@@ -1,0 +1,54 @@
+{
+  "act": "ACT-CLINEMM-OPD-01-C4-C1",
+  "fixture": "webview-half",
+  "rows": [
+    {
+      "row": "C1",
+      "transportMessages": 1,
+      "grpcRequest": {
+        "service": "cline.TaskService",
+        "method": "askResponse",
+        "message": {
+          "responseType": "yesButtonClicked",
+          "text": "",
+          "images": [],
+          "files": []
+        },
+        "request_id": "9d4cc8f0-3669-4620-85bb-8177cd0bad6a",
+        "is_streaming": false
+      }
+    },
+    {
+      "row": "C2",
+      "transportMessages": 1,
+      "grpcRequest": {
+        "service": "cline.TaskService",
+        "method": "askResponse",
+        "message": {
+          "responseType": "yesButtonClicked",
+          "text": "",
+          "images": [],
+          "files": []
+        },
+        "request_id": "829fed4d-3cbc-41fa-b46e-47095b94c225",
+        "is_streaming": false
+      }
+    },
+    {
+      "row": "C3",
+      "transportMessages": 1,
+      "grpcRequest": {
+        "service": "cline.TaskService",
+        "method": "askResponse",
+        "message": {
+          "responseType": "yesButtonClicked",
+          "text": "",
+          "images": [],
+          "files": []
+        },
+        "request_id": "370db5ca-6be5-46d9-9c05-5050bb9b6bd1",
+        "is_streaming": false
+      }
+    }
+  ]
+}

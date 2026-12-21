@@ -54,11 +54,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { dirname, join, resolve as resolveNodePath } from "node:path"
 import { AgentRuntime } from "@cline/agents"
-import {
-	_resetSdkAbortCauseRetention,
-	createHostExecutionProgressClassifier,
-	setSdkAbortCauseRecordProvider,
-} from "@cline/core"
+import { _resetSdkAbortCauseRetention, createHostExecutionProgressClassifier, setSdkAbortCauseRecordProvider } from "@cline/core"
 import type {
 	AgentModel,
 	AgentModelEvent,
@@ -149,6 +145,40 @@ vi.mock("@core/storage/disk", () => ({
 	resolveDefaultMcpSettingsPath: vi.fn(() => "/tmp/mock-mcp-settings.json"),
 }))
 
+// ACT-CLINEMM-OPD-01-C4-C2 — THE SDK PLATFORM TRANSPORT DOUBLE.
+//
+// The genuine task-start lifecycle (`controller.initTask`) ends in
+// `SdkSessionLifecycle.getOrCreateSharedHost()` -> `VscodeSessionHost.create`.
+// That is the ONLY boundary doubled here: the session transport to the
+// `@cline/core` runtime host. Every other production object (SdkController,
+// SdkSessionLifecycle, SdkTaskStartCoordinator, SdkMessageCoordinator, the
+// real TaskProxy, the real transcript, TaskTelemetryTracker, the real
+// session-event coordinator / turn-state tracker / publication) is REAL.
+const sessionHostDouble = vi.hoisted(() => ({
+	start: vi.fn(async (input: { config?: { sessionId?: string } }) => ({
+		sessionId: input?.config?.sessionId ?? "opd01c4c2-session",
+	})),
+	subscribe: vi.fn(() => () => {}),
+	send: vi.fn(async () => {}),
+	abort: vi.fn(async () => {}),
+	stop: vi.fn(async () => {}),
+	dispose: vi.fn(async () => {}),
+	pendingPrompts: vi.fn(async () => []),
+	subscribeRecoveryStateChange: vi.fn(() => () => {}),
+	subscribeRuntimeEvents: vi.fn(() => () => {}),
+	listHistory: vi.fn(async () => []),
+	get: vi.fn(async () => undefined),
+	update: vi.fn(async (record: unknown) => record),
+	delete: vi.fn(async () => true),
+}))
+
+vi.mock("../vscode-session-host", () => ({
+	VscodeSessionHost: {
+		create: vi.fn(async () => sessionHostDouble),
+		isBackgroundJobActive: vi.fn(() => false),
+	},
+}))
+
 // Imports placed AFTER vi.mock so the mocked versions resolve.
 import { createHash } from "node:crypto"
 import type { ExtensionState } from "@shared/ExtensionMessage"
@@ -164,7 +194,6 @@ import {
 	setModelBehaviorTraceEnabled,
 } from "../model-behavior-trace-runtime"
 import { Controller } from "../SdkController"
-import { createTaskProxy } from "../task-proxy"
 
 const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
 	__dirname,
@@ -322,6 +351,26 @@ async function doneEventFromProducer(producer: ProducerResult): Promise<Record<s
 	return done
 }
 
+/**
+ * The producer's INDEPENDENT identity publication: the REAL
+ * `RuntimeEventAdapter` translation of the producer's own `turn-started`
+ * event, which carries the run identity (`iteration_start.runId`). It reaches
+ * the host BEFORE any terminal `done`, so the accepted current owner binds
+ * without relying on the terminal event (C3-C6/C8 owner-admission contract).
+ */
+async function iterationStartEventFromProducer(producer: ProducerResult): Promise<Record<string, unknown>> {
+	const Adapter = await loadRuntimeEventAdapter()
+	const adapter = new Adapter()
+	for (const event of producer.runtimeEvents) {
+		if (event.type !== "turn-started") continue
+		const translated = adapter.translate(event as never) as unknown as Array<Record<string, unknown>>
+		for (const legacy of translated) {
+			if (legacy.type === "iteration_start") return legacy
+		}
+	}
+	throw new Error("the producer emitted no translatable turn-started event")
+}
+
 // ---------------------------------------------------------------------------
 // REAL SdkController harness — the ONLY mocked boundary is the VSCode host.
 // ---------------------------------------------------------------------------
@@ -382,43 +431,50 @@ interface ControllerInternals {
 		currentPhase: string
 		currentWriterId: string | undefined
 	}
-	task?: unknown
+	task?: { taskId?: string }
 }
 
 function internals(): ControllerInternals {
 	return controller as unknown as ControllerInternals
 }
 
-function installActiveSession(sessionId: string): Record<string, unknown> {
-	const activeSession: Record<string, unknown> = {
-		sessionId,
-		sdkHost: {
-			subscribe: () => () => {},
-			stop: async () => {},
-			dispose: async () => {},
-			pendingPrompts: async () => [],
-			send: async () => {},
-		},
-		unsubscribe: () => {},
-		isRunning: false,
-	}
-	internals().sessions.activeSession = activeSession
-	return activeSession
+// ACT-CLINEMM-OPD-01-C4-C2 — THE GENUINE TASK LIFECYCLE.
+//
+// Replaces the C4-C1 hand-installed session/proxy scaffold with the REAL
+// production task-start route on the REAL `SdkController`:
+//
+//   controller.initTask(prompt)
+//     -> SdkTaskStartCoordinator.initTask
+//       -> sessionConfigBuilder.build (real, provider from StateManager)
+//       -> createAndSetTask            (REAL TaskProxy, real askResponse/cancel binding)
+//       -> emitInitialTaskMessage      (REAL `say:"task"` transcript entry)
+//       -> sessions.startNewSession    (REAL SdkSessionLifecycle; host transport doubled)
+//       -> setTurnPhase("streaming","task-start-init-task")
+//       -> createHistoryItemFromSession / updateTaskHistoryItem
+//     -> taskTelemetry.startTask(sessionId, persistedTs)   (REAL tracker)
+//     -> attachRecoveryTelemetrySubscription / attachCanonicalRuntimeEventSubscription
+//
+// Nothing is hand-filled afterwards: the transcript, the telemetry window, the
+// active-session binding and the TaskProxy are all produced by that route.
+interface StartedTask {
+	readonly sessionId: string
+	readonly taskId: string
 }
 
-/**
- * FIXTURE JOIN (disclosed): install the production TaskProxy binding the same
- * way `SdkController` does after a session starts. `onAskResponse` delegates to
- * the REAL `controller.askResponse`; nothing is stubbed.
- */
-function installTaskBinding(sessionId: string): void {
-	const task = createTaskProxy(
-		sessionId,
-		(text?: string, images?: string[], files?: string[], approvalRequestId?: string) =>
-			controller.askResponse(text, images, files, approvalRequestId),
-		() => controller.cancelTask(),
-	)
-	internals().task = task
+async function startRealTask(prompt: string): Promise<StartedTask> {
+	const sessionId = await controller.initTask(prompt)
+	if (!sessionId) {
+		throw new Error("the genuine controller.initTask route returned no session id")
+	}
+	const taskId = internals().task?.taskId
+	if (taskId !== sessionId) {
+		throw new Error(`the genuine task binding is incoherent: taskId=${String(taskId)} sessionId=${sessionId}`)
+	}
+	const active = internals().sessions.getActiveSession?.()
+	if (!active || (active as { sessionId?: string }).sessionId !== sessionId) {
+		throw new Error("the genuine task start did not bind the active session")
+	}
+	return { sessionId, taskId }
 }
 
 function publishedState(): Promise<ExtensionState> {
@@ -459,6 +515,18 @@ interface PublicationRow {
 	readonly pauseReasonSeq: number | undefined
 	readonly taskHeaderPresentationPhase: string | undefined
 	readonly taskHeaderPresentationSeq: number | undefined
+	// ACT-CLINEMM-OPD-01-C4-C2 — the genuine-lifecycle observations. A missing
+	// transcript or telemetry strip at this point is a FAILED fixture
+	// precondition, never a green row.
+	readonly sessionId: string | undefined
+	readonly taskId: string | undefined
+	readonly sourceOccurrence: string | undefined
+	readonly epoch: number | undefined
+	readonly transcriptMessageCount: number
+	readonly transcriptFirstSay: string | undefined
+	readonly transcriptFirstText: string | undefined
+	readonly taskTelemetryStartedAt: number | undefined
+	readonly taskTelemetryToolCalls: number | undefined
 }
 
 interface PublicationArtifact {
@@ -468,12 +536,19 @@ interface PublicationArtifact {
 	readonly rows: readonly PublicationRow[]
 }
 
-function publicationRow(row: string, state: ExtensionState): PublicationRow {
+function publicationRow(row: string, state: ExtensionState, started: StartedTask): PublicationRow {
 	const stateJson = JSON.stringify(state)
 	const turnState = state.turnState as unknown as
-		| { phase?: string; seq?: number; pauseReason?: { cause?: string; seq?: number } | undefined }
+		| {
+				phase?: string
+				seq?: number
+				pauseReason?: { cause?: string; seq?: number; sourceOccurrence?: string } | undefined
+		  }
 		| undefined
 	const presentation = state.taskHeaderPresentation as unknown as { phase?: string; seq?: number } | undefined
+	const messages = state.clineMessages ?? []
+	const first = messages[0] as { say?: string; text?: string } | undefined
+	const telemetry = state.taskTelemetry as unknown as { startedAt?: number; toolCalls?: number } | undefined
 	return {
 		row,
 		stateJson,
@@ -485,6 +560,15 @@ function publicationRow(row: string, state: ExtensionState): PublicationRow {
 		pauseReasonSeq: turnState?.pauseReason?.seq,
 		taskHeaderPresentationPhase: presentation?.phase,
 		taskHeaderPresentationSeq: presentation?.seq,
+		sessionId: started.sessionId,
+		taskId: started.taskId,
+		sourceOccurrence: turnState?.pauseReason?.sourceOccurrence,
+		epoch: (state as unknown as { epoch?: number }).epoch,
+		transcriptMessageCount: messages.length,
+		transcriptFirstSay: first?.say,
+		transcriptFirstText: first?.text,
+		taskTelemetryStartedAt: telemetry?.startedAt,
+		taskTelemetryToolCalls: telemetry?.toolCalls,
 	}
 }
 
@@ -552,38 +636,54 @@ beforeEach(async () => {
 
 type RowId = "C1" | "C2" | "C3"
 
-async function buildRowState(row: RowId): Promise<ExtensionState> {
+interface BuiltRow {
+	readonly state: ExtensionState
+	readonly started: StartedTask
+}
+
+async function buildRowState(row: RowId): Promise<BuiltRow> {
+	// The GENUINE task lifecycle: real TaskProxy, real `say:"task"` transcript,
+	// real taskTelemetry window, real active-session binding, phase streaming.
+	const started = await startRealTask(`opd01c4c2 ${row} observed task prompt`)
+
 	if (row === "C1") {
-		const producer = await produceStagnationStop(SESSION_A)
+		// Actual current-run stagnation producer (5/2/4 policy + real applied
+		// evidence). The host activation (`pending_prompt_submitted`) supersedes
+		// any previously accepted owner for this session; the owner identity then
+		// binds from the producer's own `iteration_start` BEFORE the terminal,
+		// and the producer's own `done` applies (C3-C6/C8 owner-admission).
+		await ingressPendingPrompt(started.sessionId, `opd01c4c2-${row}`, `opd01c4c2 ${row} continued prompt`)
+		const producer = await produceStagnationStop(started.sessionId)
 		expect(producer.status).toBe("aborted")
 		expect(producer.terminations[0]).toBe("execution_stagnation_recovery_exhausted")
-		installActiveSession(SESSION_A)
-		installTaskBinding(SESSION_A)
-		const done = await doneEventFromProducer(producer)
-		await ingressAgentEvent(SESSION_A, done)
-		return publishedState()
+		await ingressAgentEvent(started.sessionId, await iterationStartEventFromProducer(producer))
+		await ingressAgentEvent(started.sessionId, await doneEventFromProducer(producer))
+		return { state: await publishedState(), started }
 	}
 	if (row === "C2") {
-		installActiveSession(SESSION_A)
-		installTaskBinding(SESSION_A)
-		await ingressPendingPrompt(SESSION_A, "opdc4c1-turn-C2", "begin the turn that will be cancelled")
+		// Real accepted manual cancel of the genuinely active task.
 		expect(internals().turnStateTracker.get().phase).toBe("streaming")
 		await controller.cancelTask()
-		return publishedState()
+		return { state: await publishedState(), started }
 	}
-	installActiveSession(SESSION_A)
-	installTaskBinding(SESSION_A)
-	// A real interrupted turn HAS a transcript: activate the turn first (the
-	// production pending-prompt ingress), then deliver the unknown interruption.
-	await ingressPendingPrompt(SESSION_A, "opdc4c1-turn-C3", "begin the turn that will be interrupted")
-	await ingressAgentEvent(SESSION_A, {
-		type: "done",
-		reason: "aborted",
-		text: "",
-		iterations: 0,
-		runId: "run_unretained_occurrence_opd01c4c1",
-	})
-	return publishedState()
+
+	// C3 — a LEGITIMATE current-owner interruption WITHOUT retained applied-stop
+	// attribution. Host activation supersedes the prior accepted owner, the
+	// producer's own `iteration_start` binds the current owner, and the
+	// producer's own terminal is admitted as an interruption. The model-
+	// behaviour trace is disabled for this producer so no abort-cause record is
+	// retained for it: the interruption is not attributable => explicit
+	// `unavailable`.
+	await ingressPendingPrompt(started.sessionId, `opd01c4c2-${row}`, `opd01c4c2 ${row} continued prompt`)
+	setModelBehaviorTraceEnabled(false)
+	try {
+		const producer = await produceStagnationStop(started.sessionId)
+		await ingressAgentEvent(started.sessionId, await iterationStartEventFromProducer(producer))
+		await ingressAgentEvent(started.sessionId, await doneEventFromProducer(producer))
+	} finally {
+		setModelBehaviorTraceEnabled(true)
+	}
+	return { state: await publishedState(), started }
 }
 
 function pauseDiagnosisOf(state: ExtensionState): { cause?: string; seq?: number } | undefined {
@@ -593,35 +693,57 @@ function pauseDiagnosisOf(state: ExtensionState): { cause?: string; seq?: number
 const describeProduce = PHASE === "produce" ? describe : describe.skip
 const describeReceive = PHASE === "receive" ? describe : describe.skip
 
-describeProduce("ACT-CLINEMM-OPD-01-C4-C1 — W2 host producer (real publication bytes)", () => {
+describeProduce("ACT-CLINEMM-OPD-01-C4-C2 — host producer (genuine lifecycle publications)", () => {
 	it("produces the three genuine publications and writes the artifact with digests", async () => {
 		if (!PUBLICATION_PATH) throw new Error("OPD01C4C1_PUBLICATION_ARTIFACT_PATH is required in produce phase")
 		const rows: PublicationRow[] = []
 
-		const c1 = publicationRow("C1", await buildRowState("C1"))
+		const builtC1 = await buildRowState("C1")
+		const c1 = publicationRow("C1", builtC1.state, builtC1.started)
 		rows.push(c1)
 		expect(c1.phase).toBe("resumable")
 		expect(c1.pauseCause).toBe("execution_stagnation_exhausted")
 		expect(c1.pauseReasonSeq).toBe(c1.seq)
 		expect(c1.taskHeaderPresentationPhase).toBe("resumable")
 		expect(c1.taskHeaderPresentationSeq).toBe(c1.seq)
+		// genuine transcript + genuine telemetry (fixture preconditions)
+		expect(c1.transcriptMessageCount).toBeGreaterThan(0)
+		expect(c1.transcriptFirstSay).toBe("task")
+		expect(c1.transcriptFirstText).toContain("C1")
+		expect(typeof c1.taskTelemetryStartedAt).toBe("number")
+		expect(c1.taskId).toBe(c1.sessionId)
 
 		await controller.clearTask()
-		const c2 = publicationRow("C2", await buildRowState("C2"))
+		const builtC2 = await buildRowState("C2")
+		const c2 = publicationRow("C2", builtC2.state, builtC2.started)
 		rows.push(c2)
 		expect(c2.phase).toBe("resumable")
 		expect(c2.pauseCause).toBe("operator_interruption")
 		expect(c2.pauseReasonSeq).toBe(c2.seq)
+		expect(c2.taskHeaderPresentationPhase).toBe("resumable")
+		expect(c2.taskHeaderPresentationSeq).toBe(c2.seq)
+		expect(c2.transcriptMessageCount).toBeGreaterThan(0)
+		expect(c2.transcriptFirstSay).toBe("task")
+		expect(typeof c2.taskTelemetryStartedAt).toBe("number")
 
 		await controller.clearTask()
-		const c3 = publicationRow("C3", await buildRowState("C3"))
+		const builtC3 = await buildRowState("C3")
+		const c3 = publicationRow("C3", builtC3.state, builtC3.started)
 		rows.push(c3)
 		expect(c3.phase).toBe("resumable")
 		expect(c3.pauseCause).toBe("unavailable")
 		expect(c3.pauseReasonSeq).toBe(c3.seq)
+		expect(c3.taskHeaderPresentationPhase).toBe("resumable")
+		expect(c3.taskHeaderPresentationSeq).toBe(c3.seq)
+		expect(c3.transcriptMessageCount).toBeGreaterThan(0)
+		expect(c3.transcriptFirstSay).toBe("task")
+		expect(typeof c3.taskTelemetryStartedAt).toBe("number")
+
+		// distinct genuine task identities per row
+		expect(new Set([c1.sessionId, c2.sessionId, c3.sessionId]).size).toBe(3)
 
 		const artifact: PublicationArtifact = {
-			act: "ACT-CLINEMM-OPD-01-C4-C1-UI-COMPOSITION-AND-FORMAL-SOURCE-BINDING-CLOSURE-01",
+			act: "ACT-CLINEMM-OPD-01-C4-C2-COMPOSED-TASK-LIFECYCLE-AND-FINAL-QUALIFICATION-01",
 			fixture: "opd01c4c1.composed-pause-diagnosis.host",
 			sessionId: SESSION_A,
 			rows,
@@ -653,7 +775,7 @@ interface OutboundArtifact {
 	readonly rows: readonly OutboundRow[]
 }
 
-describeReceive("ACT-CLINEMM-OPD-01-C4-C1 — W2 host receiver (real acceptance)", () => {
+describeReceive("ACT-CLINEMM-OPD-01-C4-C2 — host receiver (real acceptance)", () => {
 	it("accepts exactly one real resume per row from the unchanged outbound request bytes", async () => {
 		if (!PUBLICATION_PATH) throw new Error("OPD01C4C1_PUBLICATION_ARTIFACT_PATH is required")
 		if (!OUTBOUND_PATH) throw new Error("OPD01C4C1_OUTBOUND_ARTIFACT_PATH is required in receive phase")
@@ -668,16 +790,33 @@ describeReceive("ACT-CLINEMM-OPD-01-C4-C1 — W2 host receiver (real acceptance)
 			const published = publication.rows.find((r) => r.row === out.row)
 			if (!published) throw new Error(`no publication row ${out.row}`)
 
-			// Same deterministic production route; the digest must equal the
-			// digest the webview half consumed.
+			// A FRESH genuine lifecycle on the SAME production route. The
+			// generated identity (sessionId, startedAt, turnState.seq) is
+			// fixture-owned and legitimately differs from the produce run; the
+			// LIFECYCLE must be equivalent — documented field-by-field below.
 			await controller.clearTask()
-			const state = await buildRowState(out.row)
+			const built = await buildRowState(out.row)
+			const state = built.state
 			const stateJson = JSON.stringify(state)
-			expect(sha256(stateJson)).toBe(published.digest)
+			const regenerated = publicationRow(out.row, state, built.started)
+
+			// LIFECYCLE EQUIVALENCE (every field used by admission/dispatch):
+			expect(regenerated.phase).toBe(published.phase)
+			expect(regenerated.pauseCause).toBe(published.pauseCause)
+			expect(regenerated.taskHeaderPresentationPhase).toBe(published.taskHeaderPresentationPhase)
+			// occurrence-to-selected-publication binding (internal relation, not a value)
+			expect(regenerated.pauseReasonSeq).toBe(regenerated.seq)
+			expect(regenerated.taskHeaderPresentationSeq).toBe(regenerated.seq)
+			// genuine transcript + telemetry still present in the rebuilt lifecycle
+			expect(regenerated.transcriptMessageCount).toBeGreaterThan(0)
+			expect(regenerated.transcriptFirstSay).toBe("task")
+			expect(regenerated.transcriptFirstText).toBe(published.transcriptFirstText)
+			expect(typeof regenerated.taskTelemetryStartedAt).toBe("number")
+			expect(regenerated.taskId).toBe(regenerated.sessionId)
 			expect(pauseDiagnosisOf(state)?.cause).toBe(published.pauseCause)
 
-			// Production TaskProxy binding (delegating to the REAL askResponse).
-			installTaskBinding(SESSION_A)
+			// The REAL TaskProxy the genuine lifecycle installed — observed via a
+			// wrapper that DELEGATES to the original implementation.
 			const task = internals().task as {
 				handleWebviewAskResponse: (...args: unknown[]) => Promise<void>
 			}
@@ -711,11 +850,17 @@ describeReceive("ACT-CLINEMM-OPD-01-C4-C1 — W2 host receiver (real acceptance)
 			receipts.push({
 				row: out.row,
 				publicationDigest: published.digest,
-				reconstructedDigest: sha256(stateJson),
+				regeneratedDigest: sha256(stateJson),
+				regeneratedPhase: regenerated.phase,
+				regeneratedPauseCause: regenerated.pauseCause,
+				regeneratedSessionId: regenerated.sessionId,
+				regeneratedSeq: regenerated.seq,
+				regeneratedTranscriptMessageCount: regenerated.transcriptMessageCount,
+				regeneratedTaskTelemetryStartedAt: regenerated.taskTelemetryStartedAt,
 				transportMessages: out.transportMessages,
 				hostAcceptances: accepted.length,
 				acceptedResponseType: accepted[0]?.[0],
-				acceptedTaskId: SESSION_A,
+				acceptedTaskId: built.started.taskId,
 				successorPhase: successorTurn.phase,
 				successorHasPauseReason: successorTurn.pauseReason !== undefined,
 				postedMessages: posted.length,
@@ -724,7 +869,7 @@ describeReceive("ACT-CLINEMM-OPD-01-C4-C1 — W2 host receiver (real acceptance)
 
 		if (RECEIPT_PATH) {
 			mkdirSync(dirname(RECEIPT_PATH), { recursive: true })
-			writeFileSync(RECEIPT_PATH, `${JSON.stringify({ act: "ACT-CLINEMM-OPD-01-C4-C1", receipts }, null, 2)}\n`, "utf8")
+			writeFileSync(RECEIPT_PATH, `${JSON.stringify({ act: "ACT-CLINEMM-OPD-01-C4-C2", receipts }, null, 2)}\n`, "utf8")
 		}
 	})
 })

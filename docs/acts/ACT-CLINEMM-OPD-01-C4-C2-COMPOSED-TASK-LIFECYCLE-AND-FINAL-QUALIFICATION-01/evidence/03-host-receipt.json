@@ -1,0 +1,59 @@
+{
+  "act": "ACT-CLINEMM-OPD-01-C4-C2",
+  "receipts": [
+    {
+      "row": "C1",
+      "publicationDigest": "e72fc147f3dde529468ac8b8c008e07f2b7450de981ba8c67b5e97a6274061d3",
+      "regeneratedDigest": "eff647d59bdae98facdd77a0a1fef6054b075935c6ac4180e982c32e8ab58926",
+      "regeneratedPhase": "resumable",
+      "regeneratedPauseCause": "execution_stagnation_exhausted",
+      "regeneratedSessionId": "1797854044366_ybj6l",
+      "regeneratedSeq": 18,
+      "regeneratedTranscriptMessageCount": 3,
+      "regeneratedTaskTelemetryStartedAt": 1797854044427,
+      "transportMessages": 1,
+      "hostAcceptances": 1,
+      "acceptedResponseType": "yesButtonClicked",
+      "acceptedTaskId": "1797854044366_ybj6l",
+      "successorPhase": "streaming",
+      "successorHasPauseReason": false,
+      "postedMessages": 1
+    },
+    {
+      "row": "C2",
+      "publicationDigest": "fe0980f64265e7ed565ecd7a322744969b7c5619d73bdf20cff1e0dfdcdb39a3",
+      "regeneratedDigest": "10a5a39035cfc6491ea00bf43d54a7b8f82969786f7d96a97547b3b307c1d356",
+      "regeneratedPhase": "resumable",
+      "regeneratedPauseCause": "operator_interruption",
+      "regeneratedSessionId": "1797854044481_fzk4r",
+      "regeneratedSeq": 40,
+      "regeneratedTranscriptMessageCount": 2,
+      "regeneratedTaskTelemetryStartedAt": 1797854044535,
+      "transportMessages": 1,
+      "hostAcceptances": 1,
+      "acceptedResponseType": "yesButtonClicked",
+      "acceptedTaskId": "1797854044481_fzk4r",
+      "successorPhase": "streaming",
+      "successorHasPauseReason": false,
+      "postedMessages": 1
+    },
+    {
+      "row": "C3",
+      "publicationDigest": "880bdd9a31bf68f65ca1bd7fd849d37fec939f325106c63f9e9cf9ded354c96b",
+      "regeneratedDigest": "7c36002df289c960494842c2623f025af8b3cd6d3d6a1b7bcdd3e9a862dd7d67",
+      "regeneratedPhase": "resumable",
+      "regeneratedPauseCause": "unavailable",
+      "regeneratedSessionId": "1797854044645_3g5nj",
+      "regeneratedSeq": 70,
+      "regeneratedTranscriptMessageCount": 3,
+      "regeneratedTaskTelemetryStartedAt": 1797854044701,
+      "transportMessages": 1,
+      "hostAcceptances": 1,
+      "acceptedResponseType": "yesButtonClicked",
+      "acceptedTaskId": "1797854044645_3g5nj",
+      "successorPhase": "streaming",
+      "successorHasPauseReason": false,
+      "postedMessages": 1
+    }
+  ]
+}

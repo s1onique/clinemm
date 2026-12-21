@@ -44,15 +44,7 @@ import { useMessageHandlers } from "../hooks/useMessageHandlers"
 
 // Render VSCodeButton as a native button so `disabled` + click are observable.
 vi.mock("@vscode/webview-ui-toolkit/react", () => ({
-	VSCodeButton: ({
-		children,
-		disabled,
-		onClick,
-	}: {
-		children?: React.ReactNode
-		disabled?: boolean
-		onClick?: () => void
-	}) => (
+	VSCodeButton: ({ children, disabled, onClick }: { children?: React.ReactNode; disabled?: boolean; onClick?: () => void }) => (
 		<button disabled={disabled} onClick={onClick} type="button">
 			{children}
 		</button>
@@ -195,26 +187,39 @@ function mount(): ReturnType<typeof render> {
 }
 
 /**
- * The TaskHeader surface diagnosis, evaluated through the REAL production
- * selector (`taskHeaderPresentationStateLabel` — the exact predicate
- * `TaskHeaderTelemetry` calls at render) over the COMMITTED state.
+ * ACT-CLINEMM-OPD-01-C4-C2 — the ACTUAL TaskHeader DOM.
  *
- * NOTE (honest limitation): the telemetry strip only renders its DOM label when
- * the host publishes a `taskTelemetry` strip. The C9 route used by this
- * fixture does not start the task-telemetry tracker (no real task start), so
- * the published state carries no `taskTelemetry` and `TaskHeaderTelemetry`
- * renders its canonical placeholder. The header DIAGNOSIS is therefore
- * observed through the same production selector the strip renders from, while
- * the rendered panel diagnosis is observed in the real DOM.
+ * The C4-C1 scaffold could only assert the header diagnosis through the
+ * production selector, because its fixture never started a task and the
+ * published state carried no `taskTelemetry` (so `TaskHeaderTelemetry` rendered
+ * its canonical empty placeholder). The repaired genuine task lifecycle
+ * publishes a real `taskTelemetry` strip, so the REAL strip renders and the
+ * header diagnosis is now asserted from the COMMITTED DOM element
+ * (`data-testid="task-header-state"`) — not from a helper.
  */
-function headerDiagnosis(): { label: string } {
-	const state = committed
-	if (!state) throw new Error("no committed state")
-	return taskHeaderPresentationStateLabel(state.taskHeaderPresentation, state.turnState)
+function headerStateElement(): HTMLElement | null {
+	return document.querySelector('[data-testid="task-header-state"]')
 }
 
+/** The real committed header DOM label. */
 function headerLabel(): string {
-	return headerDiagnosis().label
+	return headerStateElement()?.textContent ?? ""
+}
+
+/** The production selector over committed state — kept as a cross-check. */
+function headerSelectorLabel(): string {
+	const state = committed
+	if (!state) throw new Error("no committed state")
+	return taskHeaderPresentationStateLabel(state.taskHeaderPresentation, state.turnState).label
+}
+
+/** The real telemetry strip vs its canonical empty placeholder. */
+function headerTelemetryStrip(): HTMLElement | null {
+	return document.querySelector('[data-testid="task-header-telemetry"]')
+}
+
+function headerTelemetryPlaceholder(): HTMLElement | null {
+	return document.querySelector('[data-testid="task-header-telemetry-empty"]')
 }
 
 function panelDiagnosis(): HTMLElement | null {
@@ -258,6 +263,13 @@ describeComposed("ACT-CLINEMM-OPD-01-C4-C1 — composed publication -> React -> 
 		await waitFor(() => {
 			expect(headerLabel()).toContain("Paused due to stagnation")
 		})
+		// ACTUAL header DOM: the real telemetry strip rendered (genuine
+		// taskTelemetry from the real task lifecycle), not the empty placeholder;
+		// the DOM label agrees with the production selector over committed state.
+		expect(headerTelemetryStrip()).not.toBeNull()
+		expect(headerTelemetryPlaceholder()).toBeNull()
+		expect(headerStateElement()?.getAttribute("aria-label")).toContain("Task state:")
+		expect(headerSelectorLabel()).toContain("Paused due to stagnation")
 		const panel = panelDiagnosis()
 		expect(panel).not.toBeNull()
 		expect(panel?.getAttribute("data-pause-reason")).toBe("execution_stagnation_exhausted")
