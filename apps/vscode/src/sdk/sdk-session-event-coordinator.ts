@@ -1056,6 +1056,15 @@ interface DeferredContinuation {
 	 * `unavailable`.
 	 */
 	readonly interruptionOccurrence?: string
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C7 — the accepted-owner GENERATION at deposit-time.
+	 *
+	 * Binds this marker to the owner authority that was current when the
+	 * deferral was deposited. A newer activation (supersession) or a successor
+	 * owner advances `acceptedOwnerGeneration`, so an obsolete marker is
+	 * discarded at release and cannot mutate the current lifecycle (T3).
+	 */
+	readonly ownerGeneration: number
 }
 
 /**
@@ -1241,23 +1250,67 @@ export class SdkSessionEventCoordinator {
 	private acceptedOwnerPendingStart = false
 
 	/**
-	 * ACT-CLINEMM-OPD-01-C3-C6 — a newer activation supersedes prior ownership.
-	 * Clears the bound occurrence and marks the pending-start interval.
+	 * ACT-CLINEMM-OPD-01-C3-C7 — the occurrence that was DISPLACED by the most
+	 * recent supersession. Remembered (bounded, single entry) so that the
+	 * displaced occurrence's own late/retransmitted `iteration_start` cannot
+	 * re-acquire ownership during the pending-start interval. This is NOT a
+	 * consumed-run cache: it is cleared the moment the successor binds.
 	 */
+	private displacedOwnerRunId: string | undefined
+
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C6/C7 — a newer activation supersedes prior ownership.
+	 * Clears the bound occurrence, remembers the displaced occurrence and marks
+	 * the pending-start interval.
+	 */
+	/**
+	 * ACT-CLINEMM-OPD-01-C3-C7 — monotonic accepted-owner generation. Advanced
+	 * on EVERY supersession and on adopting a NEW owner (never on a same-run
+	 * repeated iteration). A deferred marker captured at deposit with an older
+	 * generation is obsolete and cannot mutate the current lifecycle (T3).
+	 */
+	private acceptedOwnerGeneration = 0
+
 	private supersedeAcceptedOwner(): void {
+		this.displacedOwnerRunId = this.acceptedOwnerRunId ?? this.displacedOwnerRunId
 		this.acceptedOwnerRunId = undefined
 		this.acceptedOwnerPendingStart = true
+		this.acceptedOwnerGeneration += 1
 	}
 
 	/**
-	 * ACT-CLINEMM-OPD-01-C3-C6 — bind the accepted owner to an independently
+	 * ACT-CLINEMM-OPD-01-C3-C6/C7 — bind the accepted owner to an independently
 	 * published occurrence identity and leave the pending-start interval.
+	 *
+	 * Authority rule (C7): the event that proposes ownership must NOT certify its
+	 * own acceptance merely because it carries a runId. A new occurrence may take
+	 * ownership ONLY across a supersession boundary (`supersedeAcceptedOwner`):
+	 *
+	 *  - while a current owner is bound, a repeated `iteration_start` for the
+	 *    SAME run stays valid (mid-run iteration); a DIFFERENT occurrence cannot
+	 *    rebind (a genuine successor must supersede first) — O3;
+	 *  - during the pending-start interval the DISPLACED occurrence cannot take
+	 *    ownership back — O2; the successor's own start binds;
+	 *  - with no bound owner and no pending supersession this is the first bind.
 	 */
 	private bindAcceptedOwnerOccurrence(runId: unknown): void {
-		if (typeof runId === "string" && runId.length > 0) {
+		if (typeof runId !== "string" || runId.length === 0) return
+		if (this.acceptedOwnerRunId !== undefined) {
+			if (runId === this.acceptedOwnerRunId) {
+				this.acceptedOwnerPendingStart = false
+			}
+			return
+		}
+		if (this.acceptedOwnerPendingStart) {
+			if (this.displacedOwnerRunId !== undefined && runId === this.displacedOwnerRunId) return
 			this.acceptedOwnerRunId = runId
 			this.acceptedOwnerPendingStart = false
+			this.displacedOwnerRunId = undefined
+			this.acceptedOwnerGeneration += 1
+			return
 		}
+		this.acceptedOwnerRunId = runId
+		this.acceptedOwnerGeneration += 1
 	}
 
 	/**
@@ -1274,17 +1327,19 @@ export class SdkSessionEventCoordinator {
 	private isTerminalOccurrenceAuthorized(occurrence: string | undefined): boolean {
 		if (this.options.getTurnPhase?.() === "idle") return true
 		if (this.acceptedOwnerRunId !== undefined) {
-			// An accepted current owner is bound: a terminal must match it.
-			// Missing terminal occurrence -> diagnostic provenance unavailable
-			// (allowed: missing identity is NOT unaccepted lifecycle authority,
-			// it degrades the runtime cause to `unavailable`).
-			return occurrence === undefined || occurrence === this.acceptedOwnerRunId
+			// ACT-CLINEMM-OPD-01-C3-C7 — an accepted current owner is bound: ONLY
+			// its own IDENTIFIED occurrence may commit a terminal transition.
+			// Missing provenance is NOT lifecycle authority and is no longer
+			// admitted against a bound successor (T2b).
+			return occurrence !== undefined && occurrence === this.acceptedOwnerRunId
 		}
 		if (this.acceptedOwnerPendingStart) {
 			// A newer activation superseded the prior owner and no successor
-			// runId has bound yet: reject any stale terminal (no-op).
+			// runId has bound yet: reject any stale/unidentified terminal (no-op).
 			return false
 		}
+		// Legacy/no-owner compatibility: no accepted owner has been bound in this
+		// coordinator since the last reset and no supersession is pending.
 		return true
 	}
 
@@ -2170,6 +2225,18 @@ export class SdkSessionEventCoordinator {
 		const currentEpoch = this.options.messageTranslatorState.getMinter().epoch
 		if (marker.epoch !== currentEpoch) {
 			// newer epoch supersedes the old deferral
+			this.deferredContinuation = undefined
+			return
+		}
+		// ACT-CLINEMM-OPD-01-C3-C7 — accepted-owner fence: the owner generation
+		// captured at deposit binds this marker. A newer activation that
+		// superseded the owner (or a successor owner that bound) advanced the
+		// generation, so the obsolete marker is DISCARDED (no phase write, no
+		// reason, no seq) and cannot mutate the current lifecycle (T3).
+		if (marker.ownerGeneration !== this.acceptedOwnerGeneration) {
+			Logger.warn(
+				`[SdkController] discarding superseded deferred Q5 completion for session ${activeSession.sessionId}: owner generation changed (deposit=${marker.ownerGeneration}, current=${this.acceptedOwnerGeneration}) (C7 owner fence)`,
+			)
 			this.deferredContinuation = undefined
 			return
 		}
@@ -7697,6 +7764,9 @@ export class SdkSessionEventCoordinator {
 													this.options.messageTranslatorState.turnInterruptedOccurrence(),
 											}
 										: {}),
+									// ACT-CLINEMM-OPD-01-C3-C7 — bind the marker to the
+									// current accepted-owner generation at deposit.
+									ownerGeneration: this.acceptedOwnerGeneration,
 								}
 							} else if (this.options.messageTranslatorState.wasTurnInterrupted()) {
 								// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01):
