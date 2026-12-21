@@ -1,0 +1,26 @@
+(node:55173) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:55193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > freezes the original binding/revision at the real provider dispatch seam through the PRODUCTION adapter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > a before-model STOP performs NO logical dispatch in the production adapter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > a throwing observer composed alongside the production adapter does not change dispatch or attribution
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts (3 tests) 114ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:26:03
+   Duration  3.63s (transform 2.42s, setup 2.93s, import 447ms, tests 114ms, environment 0ms)
+
