@@ -135,7 +135,7 @@ describe("C5 correspondence — abstract A1–A5 mapped to the real store/projec
 		expect(exported.kind).toBe("evidence")
 		if (exported.kind !== "evidence") return
 		const input = exported.record.metrics.find((m) => m.metric === "inputTokens")
-		expect(input?.knownCount + (input?.unknownCount ?? 0)).toBe(input?.eligibleUnique)
+		expect((input?.knownCount ?? 0) + (input?.unknownCount ?? 0)).toBe(input?.eligibleUnique)
 		expect(input?.eligibleUnique).toBe(exported.record.eligibleAttempts)
 		const partition = input?.partitions[0]
 		const bucketSum =
@@ -144,6 +144,7 @@ describe("C5 correspondence — abstract A1–A5 mapped to the real store/projec
 			(partition?.unattributedKnown ?? 0)
 		expect(bucketSum).toBe(partition?.populationSubtotal)
 		expect(input?.knownSubtotal).toBe(10)
-		expect(exported.record.attemptBasisLabel).toBeUndefined()
+		expect(exported.record.usageBasis).toBe("physical_attempt")
+		expect(exported.record.logicalBasisIncluded).toBe(false)
 	})
 })
