@@ -1,0 +1,36 @@
+{
+  "scenarioId": "q06-real-capture-truncation-8192",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "expectedEvidenceClass": "omitted.metrics = 0 (complete)",
+  "observedEvidenceClass": "omitted.metrics > 0 with coverage partial",
+  "subject": {
+    "head": "1b54aef8071ac4ba319690534cf1fbe24dfbf997",
+    "tree": "08f6d5e2479f88044d27096c17f56917bf8f2cbb"
+  },
+  "archive": {
+    "path": "incident-c9-trunc.zip",
+    "bytes": 21140,
+    "sha256": "64a15903b100fc56b7890dbd6314fde5da91d10ac74c51d2db7aff12e148931e"
+  },
+  "member": {
+    "name": "evidence-twl-allocation.jsonl",
+    "bytes": 41778,
+    "sha256": "e5d2885cad3dd93fac53c00eb1794089e7fc0762e2ef1dce257d8925365da0e7"
+  },
+  "facts": {
+    "population": {
+      "owners": 20,
+      "eligibleAttempts": 20
+    },
+    "coverage": "partial",
+    "omission": {
+      "emitted": 2,
+      "omitted": 2,
+      "total": 4
+    },
+    "exactUtf8Bytes": 6366,
+    "budget": 8192,
+    "schemaVersion": 2,
+    "populationBasis": "certified_physical_submission_population"
+  }
+}

@@ -1,0 +1,134 @@
+(node:43288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/tdp03c5.attempt-correspondence.test.ts (5 tests) 8ms
+ ✓ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts (4 tests) 14ms
+ ✓ src/sdk/__tests__/tdp03c1.correspondence.test.ts (13 tests) 14ms
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-attribution.contract.test.ts (25 tests) 16ms
+ ✓ src/sdk/__tests__/tdp03c2.accounting-integrity.contract.test.ts (17 tests) 18ms
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts (9 tests) 22ms
+ ✓ src/sdk/__tests__/tdp03c4.adapter-lifecycle.test.ts (5 tests) 59ms
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > freezes the original binding/revision at the real provider dispatch seam through the PRODUCTION adapter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts > W0.2 dispatch authority > freezes the dispatch owner at the real provider-dispatch seam across a later selection and delayed completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits an attempt-basis usage receipt bound to owner A / original revision, not the later owner B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts > W0.2 dispatch authority > preparation without dispatch is NOT a dispatch: a before-model STOP leaves beforeModel evidence but no dispatch observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > a before-model STOP performs NO logical dispatch in the production adapter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits NO receipt when the provider reports no usage (unknown, not zero)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts (2 tests) 68ms
+stderr | src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts > W1 production dispatch attribution composition > a throwing observer composed alongside the production adapter does not change dispatch or attribution
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > a before-model STOP yields no logical dispatch and no bound usage receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c3.production-dispatch-composition.test.ts (3 tests) 86ms
+ ✓ src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts (3 tests) 90ms
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W1 baseline v2 — real ZIP numeric and normalization (SYNTHETIC_REAL) > distinguishes provider input 10 vs 100 with schema v2 and intact cache normalization
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts > Q06 real capture truncation at the incumbent 8192-byte budget (SYNTHETIC_REAL) > omits metrics, discloses the omission and downgrades coverage in the actual exported JSONL
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S1 (REAL_PRODUCTION_SEAM) — the actual exported member declares schema v2 > carries schemaVersion 2 and the certified-submission marker in the real ZIP/JSONL
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W1 baseline v2 — real ZIP numeric and normalization (SYNTHETIC_REAL) > distinguishes provider input 10 vs 100 with schema v2 and intact cache normalization
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S2 (P0) — retained capture is bound to full scope AND cut > refuses retained task-A economics for a rebind at the SAME revision with no B observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts > Q06 privacy — multibyte source canary never reaches the emitted bytes (SYNTHETIC_REAL) > keeps the opaque identity canary out of the emitted subrecord and measures the exact UTF-8 bytes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W1 mixed retry — real SDK provider retry through the real ZIP (SYNTHETIC_REAL) > a failed attempt is UNKNOWN (no provider usage) and the successful retry is KNOWN
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > carries the frozen attempt economics on the RETAINED path after disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S2 (P0) — retained capture is bound to full scope AND cut > refuses retained task-A economics for a rebind at the SAME revision with no B observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > reports unknown provider usage as unavailable attempt economics, never zero
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts (4 tests) 538ms
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts (4 tests) 554ms
+stderr | src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts > Q08 noninterference — genuine charge, cardinality, canonical and persisted identity (SYNTHETIC_REAL) > keeps authority, cardinality, canonical charge and persistence identical; differences stay in diagnostic evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts > Q08 noninterference — genuine charge, cardinality, canonical and persisted identity (SYNTHETIC_REAL) > keeps authority, cardinality, canonical charge and persistence identical; differences stay in diagnostic evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts > Q08 noninterference — genuine charge, cardinality, canonical and persisted identity (SYNTHETIC_REAL) > keeps authority, cardinality, canonical charge and persistence identical; differences stay in diagnostic evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts (4 tests) 793ms
+     ✓ omits metrics, discloses the omission and downgrades coverage in the actual exported JSONL  366ms
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W1 mixed retry — real SDK provider retry through the real ZIP (SYNTHETIC_REAL) > one logical preparation with two certified submissions keeps one unknown and one known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W1 adapter loss — 35 distinct submissions disclose exactly 3 drops (SYNTHETIC_REAL) > discloses the bounded per-logical attempt drops and a non-complete coverage in the real ZIP
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W1 accounting conservation — unknown provider usage is never zero (SYNTHETIC_REAL) > reports a submitted-but-usage-less attempt as UNKNOWN and partial, never zero
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W2 mutation isolation — a captured retained economics value is detached > mutating a captured nested retained value does not change later recaptures or the ZIP
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W2 timing — controlled monotonic endpoint, replay and honest absence > records a first-accepted interval, keeps it on replay, and never infers a logical terminal from one attempt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W2 noninterference — diagnostic seam leaves execution and canonical accounting unchanged > provider cardinality, committed owner selection and canonical charged rounds are identical across modes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W2 noninterference — diagnostic seam leaves execution and canonical accounting unchanged > provider cardinality, committed owner selection and canonical charged rounds are identical across modes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > W2 noninterference — diagnostic seam leaves execution and canonical accounting unchanged > provider cardinality, committed owner selection and canonical charged rounds are identical across modes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts > Q06 export budget and exact UTF-8 (SYNTHETIC_REAL) > emitted ZIP subrecord is within the exact UTF-8 byte budget and ASCII-only; the UTF-8 helper counts multibyte
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts (9 tests) 2040ms
+     ✓ distinguishes provider input 10 vs 100 with schema v2 and intact cache normalization  395ms
+     ✓ a failed attempt is UNKNOWN (no provider usage) and the successful retry is KNOWN  1068ms
+
+ Test Files  14 passed (14)
+      Tests  107 passed (107)
+   Start at  12:06:08
+   Duration  10.00s (transform 45.85s, setup 88.58s, import 8.09s, tests 4.32s, environment 5ms)
+
+EXIT=0

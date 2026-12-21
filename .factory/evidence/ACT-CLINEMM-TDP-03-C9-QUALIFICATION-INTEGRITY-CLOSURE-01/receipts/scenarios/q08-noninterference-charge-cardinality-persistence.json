@@ -1,0 +1,48 @@
+{
+  "scenarioId": "q08-noninterference-charge-cardinality-persistence",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "expectedEvidenceClass": "identical authority/cardinality/charge/persistence; diagnostic difference only",
+  "observedEvidenceClass": "identical authority/cardinality/charge/persistence; attribution vs explicit absence",
+  "subject": {
+    "head": "1b54aef8071ac4ba319690534cf1fbe24dfbf997",
+    "tree": "08f6d5e2479f88044d27096c17f56917bf8f2cbb"
+  },
+  "archive": {
+    "path": "incident-c9-nonint-normal.zip",
+    "bytes": 19339,
+    "sha256": "3d827feb1d2c5d81e13362812391266ba473c1eb6f590e534fd6a5262f6b542d"
+  },
+  "member": {
+    "name": "evidence-twl-allocation.jsonl",
+    "bytes": 9189,
+    "sha256": "28ac0087f260d2f0f03ec1c8d71ae80345ca7fcc4112aafef108f522ff23205b"
+  },
+  "facts": {
+    "modes": {
+      "normal": {
+        "requests": 1,
+        "chargedRounds": 1,
+        "toolStarts": 0,
+        "revision": 3,
+        "persistedRevision": 3,
+        "economics": "valid attribution (schema v2, inputTokens 10, eligibleAttempts 1)"
+      },
+      "absent": {
+        "requests": 1,
+        "chargedRounds": 1,
+        "toolStarts": 0,
+        "revision": 3,
+        "persistedRevision": 3,
+        "economics": "explicit typed absence"
+      },
+      "throwing": {
+        "requests": 1,
+        "chargedRounds": 1,
+        "toolStarts": 0,
+        "revision": 3,
+        "persistedRevision": 3,
+        "economics": "valid attribution (schema v2, inputTokens 10, eligibleAttempts 1)"
+      }
+    }
+  }
+}

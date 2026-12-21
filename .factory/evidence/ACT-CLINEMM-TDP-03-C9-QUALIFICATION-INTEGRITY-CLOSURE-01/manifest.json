@@ -1,0 +1,103 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C9-QUALIFICATION-INTEGRITY-CLOSURE-01",
+  "parent": "ACT-CLINEMM-TDP-03-C8-FROZEN-SUBJECT-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "terminalDisposition": "D1 TDP03_C9_QUALIFICATION_INTEGRITY_CLOSED",
+  "entry": {
+    "head": "e4c79db04b0badd4a262fedaa3520a2d89207506",
+    "tree": "544c58977b9cccd3c9397a2716f4954d1fc2e4d0",
+    "clean": true,
+    "protectedStash": "stash@{0} SEP01-baseline-vscode (preserved)",
+    "activeGitOperation": "none"
+  },
+  "subject": {
+    "head": "1b54aef8071ac4ba319690534cf1fbe24dfbf997",
+    "tree": "08f6d5e2479f88044d27096c17f56917bf8f2cbb"
+  },
+  "predecessorC8": {
+    "evidenceRoot": ".factory/evidence/ACT-CLINEMM-TDP-03-C8-FROZEN-SUBJECT-EXECUTABLE-QUALIFICATION-CLOSURE-01/",
+    "checksumsVerified": "9/9 OK",
+    "evidenceEdited": false,
+    "declaredSubjectHead": "7b5cb9c1755744c62129196844ab457d3957e0d0",
+    "declaredSubjectTree": "3eed63698e4c2d15fa060dec6b81852920584b4d",
+    "declarationClassification": "STALE_SUBJECT_DECLARATION",
+    "reportedFinalHeadPresent": false,
+    "reportedFinalHead": "aa7d42d85fe898d4647fbd0f1a9c2472d1f4ca99",
+    "reportedFinalTree": "0e32bae4dbaad61924349d5c2401dffb128dcadc",
+    "actualCommittedC8RepairedSubject": {
+      "head": "8f26dc2572caf28866a6d1f40a211386c108700d",
+      "tree": "22312a20ff560f772b675bc73411705858c1b606",
+      "verifiedByBytes": "session-host.ts blob c19a816f7a9d7df82f63fe443f72aaabbc2fed90 + tdp03c8 test file present at that commit"
+    },
+    "supersededBy": "this evidence root (fresh C9 evidence on the actual committed subject)"
+  },
+  "frozenInventory": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "d619eb2242442442c41c8f9fcaa5ee37c739669b",
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "327f89dd830b9cca074f2f54855118e8523ba5ef",
+    "apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts": "f86fde9e73f2aa66ded6aae0f907672990f02077",
+    "apps/vscode/src/sdk/task-work-ledger/session-host.ts": "c19a816f7a9d7df82f63fe443f72aaabbc2fed90",
+    "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "556a4095ce7058322faec18420897e003fa0b39f",
+    "apps/vscode/src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts": "e73c27bd4771fb318332e6acfceb80b43cc34adb",
+    "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts": "4a783fbca0e38a64f1817ef20aaecc5f1a26f00d",
+    "apps/vscode/src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts": "7047f380f94b3bce2cb66b8e411fcafa5164c207"
+  },
+  "deltas": {
+    "productionRuntimeDelta": "NONE",
+    "dafnyModelDelta": "NONE",
+    "testOnlyChanges": [
+      "tdp03c5.attempt-economics.core.test.ts (vacuous budget branch replaced by derived discriminator)",
+      "tdp03c8.frozen-subject-qualification.test.ts (vacuous budget branch replaced by derived discriminator)",
+      "tdp03c9.qualification-integrity.test.ts (new witnesses)"
+    ]
+  },
+  "sdkBinding": {
+    "resolvedWorkspaceSymlink": "apps/vscode/node_modules/@cline/agents -> ../../../../sdk/packages/agents",
+    "entry": "sdk/packages/agents/dist/index.js",
+    "sourceTreeAtSubject": "88f647d8d2eb90ec6a56d580a74f9075e7ad59b1",
+    "sourceDeltaSinceC8Commit": "0 files",
+    "distBeforeRebuild": { "bytes": 504214, "sha256": "3824b5d1f6722b526b2dcb5efc20f282b0d26e53defc476130aeb7fc7fe57d96" },
+    "distAfterRebuild": { "bytes": 503970, "sha256": "239c42bb58789b54e8638ae071201b44dcdb4fc3895b85ad9afb81cbf21def77" },
+    "distAfterCampaign": { "bytes": 503970, "sha256": "239c42bb58789b54e8638ae071201b44dcdb4fc3895b85ad9afb81cbf21def77" },
+    "rebuildCommand": "cd sdk/packages/agents && bun run build",
+    "rebuildExit": 0,
+    "c8ReportedHashReproduced": false
+  },
+  "scenarios": [
+    "receipts/scenarios/q06-real-capture-truncation-8192.json",
+    "receipts/scenarios/q06-privacy-multibyte-utf8.json",
+    "receipts/scenarios/q07-legacy-v1-inventory-zip-reader.json",
+    "receipts/scenarios/q08-noninterference-charge-cardinality-persistence.json"
+  ],
+  "receipts": {
+    "tdp03c1c9": { "file": "receipts/c9-tdp03-c1-c9.log", "files": 14, "tests": 107, "exit": 0 },
+    "canonicalRegressions": { "file": "receipts/c9-canonical-regressions.log", "files": 9, "tests": 55, "exit": 0 },
+    "extensionTypecheck": { "file": "receipts/c9-extension-typecheck.log", "exit": 0 },
+    "repositoryHygiene": { "file": "receipts/c9-repository-hygiene.log", "exit": 0 },
+    "scopedBiomeLint": { "file": "receipts/c9-scoped-biome-lint.log", "exit": 0 },
+    "gitDiffCheck": { "file": "receipts/c9-git-diff-check.log", "exit": 0 },
+    "dafny": {
+      "file": "receipts/c9-dafny-tdp03.log",
+      "versionFile": "receipts/c9-dafny-version.txt",
+      "version": "4.11.0",
+      "verified": 106,
+      "errors": 0,
+      "exit": 0
+    }
+  },
+  "qualification": {
+    "FORMAL_QUALIFICATION": "PROVED_ABSTRACT_CONTRACT",
+    "RUNTIME_CORRESPONDENCE": "EXECUTED_PASS",
+    "LIVE_QUALIFICATION": "PENDING_OPERATOR",
+    "PUSH_RELEASE_VSIX_GUI_LIVE_EXECUTION": "NOT_PERFORMED",
+    "q01": "GREEN",
+    "q02": "GREEN",
+    "q03": "GREEN",
+    "q04": "GREEN",
+    "q05": "GREEN",
+    "q06": "GREEN",
+    "q07": "GREEN",
+    "q08": "GREEN",
+    "q09": "GREEN"
+  },
+  "evidenceClass": "SYNTHETIC_REAL (no LIVE scenario)",
+  "ledgerSettlement": "recorded through the task work ledger for this act; host settlement is not D1"
+}

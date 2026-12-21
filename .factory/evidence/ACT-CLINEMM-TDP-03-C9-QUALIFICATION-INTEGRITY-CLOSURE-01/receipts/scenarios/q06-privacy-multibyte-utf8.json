@@ -1,0 +1,35 @@
+{
+  "scenarioId": "q06-privacy-multibyte-utf8",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "expectedEvidenceClass": "no raw canary/identity in emitted bytes, exact UTF-8 bytes within budget",
+  "observedEvidenceClass": "no raw canary/identity, ASCII-only emitted structure, exact bytes measured",
+  "subject": {
+    "head": "1b54aef8071ac4ba319690534cf1fbe24dfbf997",
+    "tree": "08f6d5e2479f88044d27096c17f56917bf8f2cbb"
+  },
+  "archive": {
+    "path": "incident-c9-utf8.zip",
+    "bytes": 19260,
+    "sha256": "07e2e38558f74de3d8098444b172d03a0ba69c6d57c87522836f181cae8d0125"
+  },
+  "member": {
+    "name": "evidence-twl-allocation.jsonl",
+    "bytes": 8846,
+    "sha256": "e98e3dce6481b089e8c77a71eb059f7781a644f5510780dfcd2ba5d582db1ae6"
+  },
+  "facts": {
+    "canaryFields": [
+      "preparationRequestId",
+      "modelRequestId"
+    ],
+    "canaryAbsent": true,
+    "emittedAsciiOnly": true,
+    "exactUtf8Bytes": 3712,
+    "omission": {
+      "emitted": 4,
+      "omitted": 0
+    },
+    "coverage": "complete_relative_to_retained",
+    "ownerOpaqueLabelsOnly": true
+  }
+}

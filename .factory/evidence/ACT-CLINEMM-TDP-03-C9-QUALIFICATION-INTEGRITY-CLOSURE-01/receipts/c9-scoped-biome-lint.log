@@ -1,0 +1,50 @@
+src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts:357:38 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    355 │ 		expect(dispatchAttributionAdapterLossForSession(SESSION).unsubmittedCompletions).toBe(1)
+    356 │ 		// The refused completion admitted NO numeric usage.
+  > 357 │ 		expect(summarizeAttemptAttribution(projection!).metrics[0]?.knownCount).toBe(0)
+        │ 		                                   ^^^^^^^^^^^
+    358 │ 
+    359 │ 		// The SUBMITTED attempt's own completion is accepted and admits its usage.
+  
+
+src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts:364:38 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    362 │ 		const after = dispatchAttributionProjectionForSession(SESSION)
+    363 │ 		expect(after?.invocations[0]?.attemptCount).toBe(1)
+  > 364 │ 		expect(summarizeAttemptAttribution(after!).metrics[0]?.knownSubtotal.value).toBe(10)
+        │ 		                                   ^^^^^^
+    365 │ 	})
+    366 │ 
+  
+
+src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts:169:16 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This function runOneAttempt is unused.
+  
+    168 │ /** Run ONE harmless provider attempt through the REAL runtime + sink. */
+  > 169 │ async function runOneAttempt(sessionId: string, usage: Record<string, number> | null): Promise<void> {
+        │                ^^^^^^^^^^^^^
+    170 │ 	const { model, requests } = usageModel(usage)
+    171 │ 	const runtime = new AgentRuntime({
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend runOneAttempt with an underscore.
+  
+     167  167 │   
+     168  168 │   /** Run ONE harmless provider attempt through the REAL runtime + sink. */
+     169      │ - async·function·runOneAttempt(sessionId:·string,·usage:·Record<string,·number>·|·null):·Promise<void>·{
+          169 │ + async·function·_runOneAttempt(sessionId:·string,·usage:·Record<string,·number>·|·null):·Promise<void>·{
+     170  170 │   	const { model, requests } = usageModel(usage)
+     171  171 │   	const runtime = new AgentRuntime({
+  
+
+Checked 3 files in 69ms. No fixes applied.
+Found 1 warning.
+Found 2 infos.
+EXIT=0

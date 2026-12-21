@@ -1,0 +1,8 @@
+apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts  d619eb2242442442c41c8f9fcaa5ee37c739669b
+apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts  327f89dd830b9cca074f2f54855118e8523ba5ef
+apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts  f86fde9e73f2aa66ded6aae0f907672990f02077
+apps/vscode/src/sdk/task-work-ledger/session-host.ts  c19a816f7a9d7df82f63fe443f72aaabbc2fed90
+tools/formal-verification/verification/tdp03.dispatch-attribution.dfy  556a4095ce7058322faec18420897e003fa0b39f
+apps/vscode/src/sdk/__tests__/tdp03c9.qualification-integrity.test.ts  e73c27bd4771fb318332e6acfceb80b43cc34adb
+apps/vscode/src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts  4a783fbca0e38a64f1817ef20aaecc5f1a26f00d
+apps/vscode/src/sdk/__tests__/tdp03c8.frozen-subject-qualification.test.ts  7047f380f94b3bce2cb66b8e411fcafa5164c207

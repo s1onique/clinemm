@@ -1,0 +1,41 @@
+{
+  "scenarioId": "q07-legacy-v1-inventory-zip-reader",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "expectedEvidenceClass": "legacy v1 readable + non-comparable; old outer record explicitly unavailable",
+  "observedEvidenceClass": "legacy v1 readable + non-comparable; no shape promotion; old outer record absent accounting",
+  "subject": {
+    "head": "1b54aef8071ac4ba319690534cf1fbe24dfbf997",
+    "tree": "08f6d5e2479f88044d27096c17f56917bf8f2cbb"
+  },
+  "archive": {
+    "path": "incident-c9-legacy.zip",
+    "bytes": 10552,
+    "sha256": "b4883655f111c24e8fd307f35ee80de3ad5f12e4fa6e00b05ed855c5c4f1c7ef"
+  },
+  "member": {
+    "name": "evidence-twl-allocation.jsonl",
+    "bytes": 2323,
+    "sha256": "b64ecec40f943604ede437fc92ad3c8d114dd5d93248b04b7367360214ffea38"
+  },
+  "facts": {
+    "records": 3,
+    "c5v1": {
+      "declaredVersion": 1,
+      "populationSemantics": "legacy_receipt_population",
+      "comparableAsSubmittedAttemptDenominator": false,
+      "eligibleAttempts": 1,
+      "coverage": "complete_relative_to_retained"
+    },
+    "c6LegacySubmissionShaped": {
+      "declaredVersion": 1,
+      "populationSemantics": "legacy_receipt_population",
+      "comparableAsSubmittedAttemptDenominator": false,
+      "markerPresent": true,
+      "eligibleAttempts": 2
+    },
+    "oldOuterWithoutEconomics": {
+      "schemaVersion": 1,
+      "attemptEconomicsPresent": false
+    }
+  }
+}

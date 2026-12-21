@@ -1,0 +1,4 @@
+workspace_symlink: ../../../../sdk/packages/agents
+package_main: 	"main": "dist/index.js",
+package_exports_dot: 		".": {			"browser": "./dist/index.js",			"types": "./dist/index.d.ts",
+entry_file_exists: yes

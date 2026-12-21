@@ -1,0 +1,8 @@
+resolved: sdk/packages/agents/dist/index.js
+size_bytes: 503970
+sha256_after_rebuild: 239c42bb58789b54e8638ae071201b44dcdb4fc3895b85ad9afb81cbf21def77
+sha256_before_rebuild: 3824b5d1f6722b526b2dcb5efc20f282b0d26e53defc476130aeb7fc7fe57d96 (504214 bytes, pre-existing dist)
+source_tree_sdk_agents: 88f647d8d2eb90ec6a56d580a74f9075e7ad59b1
+source_delta_since_C8_commit_8f26dc257: 0 files
+module_sha256_after_campaign: 239c42bb58789b54e8638ae071201b44dcdb4fc3895b85ad9afb81cbf21def77
+rebuild_receipt: receipts/sdk-rebuild.log (bun run bun.mts && bun tsc -p tsconfig.build.json, exit 0)
