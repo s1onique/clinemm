@@ -1,0 +1,13 @@
+# ACT-CLINEMM-HAA-04-03-C3 production activation scan (apps/ sdk/ excluding dist)
+## setPreparationAttributionCaptureArmed callers
+apps/vscode/src/test/cline-core-vitest-stub.ts:828:	setPreparationAttributionCaptureArmed,
+apps/vscode/src/sdk/dogfood-feature-activation.ts:35:import { setPreparationAttributionCaptureArmed } from "@cline/core"
+apps/vscode/src/sdk/dogfood-feature-activation.ts:412:	// module (`setPreparationAttributionCaptureArmed` had NO production caller
+apps/vscode/src/sdk/dogfood-feature-activation.ts:422:	setPreparationAttributionCaptureArmed(state.haaContextAttributionCapture)
+sdk/packages/core/src/observability/context-economics-preparation-capture.ts:166:export function setPreparationAttributionCaptureArmed(armed: boolean | undefined): void {
+sdk/packages/core/src/index.ts:1634:	setPreparationAttributionCaptureArmed,
+## registry feature id
+apps/vscode/src/sdk/dogfood-feature-profile.ts:1054:		id: "haa0403-context-economics-attribution-capture",
+apps/vscode/src/sdk/dogfood-feature-activation.ts:176:export const HAA_CONTEXT_ATTRIBUTION_CAPTURE_FEATURE_ID = "haa0403-context-economics-attribution-capture"
+## beforeModel observation context
+2320:					await this.prepareMessagesForModelRequest(messages, {

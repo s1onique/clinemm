@@ -1,0 +1,14 @@
+# core HAA-04-03 kernel + C2 historical witness
+(node:3168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/observability/pck-cache-latency/context-economics-attribution.haa0403.test.ts (17 tests) 19ms
+ ✓ src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts (3 tests) 24ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  15:11:30
+   Duration  3.15s (transform 2.32s, setup 0ms, import 3.09s, tests 43ms, environment 0ms)
+
