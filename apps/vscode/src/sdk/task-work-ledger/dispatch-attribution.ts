@@ -293,6 +293,23 @@ export interface UsageReceipt {
 	readonly serviceDurationMs: KnownMetric
 	readonly finality: ReceiptFinality
 	readonly revisionSemantics: ReceiptRevisionSemantics
+	/**
+	 * ACT-CLINEMM-TDP-03-C2 (R03) — the SOURCE-CERTIFIED monotonic revision
+	 * ordinal, when the producer actually exposes one.
+	 *
+	 * Receipt revision strings are OPAQUE unless the incumbent producer proves
+	 * an order. A synthetic numeric string ("1" < "2") is NOT a source
+	 * certification: without this ordinal a cumulative replacement is
+	 * UNORDERABLE and cannot masquerade as an authoritative newer quantity.
+	 * Absent/unknown means ordering is not certified.
+	 */
+	readonly revisionOrdinal?: KnownMetric
+	/**
+	 * ACT-CLINEMM-TDP-03-C2 (R03) — whether the incumbent producer CERTIFIES
+	 * that `revisionOrdinal` is a monotonic ordering authority. Absent/false
+	 * means a cumulative replacement cannot be ordered and is refused.
+	 */
+	readonly revisionOrderCertified?: boolean
 }
 
 function normalizeCacheBasis(value: unknown): CacheBasis {
@@ -303,8 +320,16 @@ function normalizeSemantics(value: unknown): UsageSemantics {
 	return value === "provider_reported" || value === "estimated" ? value : "unknown"
 }
 
-function normalizeBasis(value: unknown): UsageBasis {
-	return value === "attempt" ? "attempt" : "logical"
+/**
+ * ACT-CLINEMM-TDP-03-C2 (R05) — CLOSED accounting basis.
+ *
+ * C1 defaulted anything other than "attempt" to "logical", so an invalid or
+ * unknown basis was silently admitted as an eligible logical receipt. The
+ * basis is now CLOSED: only `"logical"` and `"attempt"` are accepted, and any
+ * other value is REFUSED at the boundary rather than normalized.
+ */
+function normalizeBasis(value: unknown): UsageBasis | null {
+	return value === "logical" || value === "attempt" ? value : null
 }
 
 function normalizeFinality(value: unknown): ReceiptFinality {
@@ -320,14 +345,17 @@ function detachMetric(metric: KnownMetric | undefined): KnownMetric {
 	return knownMetric(metric.value as number)
 }
 
-function detachReceiptMetrics(metrics: UsageReceiptMetrics): UsageReceiptMetrics {
+function detachReceiptMetrics(metrics: UsageReceiptMetrics): UsageReceiptMetrics | null {
+	if (!metrics || typeof metrics !== "object") return null
+	const basis = normalizeBasis(metrics.basis)
+	if (basis === null) return null
 	return Object.freeze({
 		inputTokens: detachMetric(metrics.inputTokens),
 		outputTokens: detachMetric(metrics.outputTokens),
 		cacheReadTokens: detachMetric(metrics.cacheReadTokens),
 		cacheWriteTokens: detachMetric(metrics.cacheWriteTokens),
 		cacheBasis: normalizeCacheBasis(metrics.cacheBasis),
-		basis: normalizeBasis(metrics.basis),
+		basis,
 		semantics: normalizeSemantics(metrics.semantics),
 		providerId: isBoundedIdentityString(metrics.providerId) ? metrics.providerId : null,
 	})
@@ -353,6 +381,11 @@ export function detachUsageReceipt(receipt: UsageReceipt): UsageReceipt | null {
 				? receipt.providerAttemptId
 				: null
 	const metrics = detachReceiptMetrics(receipt.metrics)
+	// R05 — an invalid/unsupported accounting basis or a malformed metrics
+	// structure is REFUSED, never silently normalized into a logical receipt.
+	if (metrics === null) return null
+	const revisionOrdinal = detachMetric(receipt.revisionOrdinal)
+	const revisionOrderCertified = receipt.revisionOrderCertified === true && revisionOrdinal.known === true
 	return Object.freeze({
 		receiptId: receipt.receiptId,
 		receiptRevision: receipt.receiptRevision,
@@ -362,6 +395,8 @@ export function detachUsageReceipt(receipt: UsageReceipt): UsageReceipt | null {
 		serviceDurationMs: detachMetric(receipt.serviceDurationMs),
 		finality: normalizeFinality(receipt.finality),
 		revisionSemantics: normalizeRevisionSemantics(receipt.revisionSemantics),
+		revisionOrdinal,
+		revisionOrderCertified,
 	})
 }
 
@@ -386,6 +421,8 @@ function receiptContentFingerprint(receipt: UsageReceipt): string {
 		metricTuple(receipt.serviceDurationMs),
 		receipt.finality,
 		receipt.revisionSemantics,
+		metricTuple(receipt.revisionOrdinal),
+		receipt.revisionOrderCertified,
 	])
 }
 
@@ -399,6 +436,8 @@ export type ReceiptConflictReason =
 	| "multiple_logical_receipts"
 	| "multiple_attempt_receipts"
 	| "revision_semantics_unsupported"
+	| "revision_ordering_unsupported"
+	| "terminal_finality_superseded"
 	| "metric_accumulation_overflow"
 	| "semantics_basis_mismatch"
 
@@ -429,6 +468,9 @@ export interface EffectiveLogicalContribution {
 	readonly serviceDurationMs: KnownMetric
 	readonly finality: ReceiptFinality
 	readonly revisionSemantics: ReceiptRevisionSemantics
+	/** R03 — source-certified revision ordering carried with the contribution. */
+	readonly revisionOrdinal: KnownMetric
+	readonly revisionOrderCertified: boolean
 }
 
 interface AttemptEntry {
@@ -438,6 +480,10 @@ interface AttemptEntry {
 	readonly serviceDurationMs: KnownMetric
 	readonly finality: ReceiptFinality
 	readonly revisionSemantics: ReceiptRevisionSemantics
+	readonly revisionOrdinal: KnownMetric
+	readonly revisionOrderCertified: boolean
+	/** R01 — a disputed attempt (content conflict) is not a certified attempt. */
+	readonly disputed: boolean
 }
 
 interface RetainedInvocation {
@@ -471,9 +517,40 @@ function saturatingIncrement(counter: number): number {
 	return counter >= DISPATCH_ATTRIBUTION_MAX_SAFE_INTEGER ? DISPATCH_ATTRIBUTION_MAX_SAFE_INTEGER : counter + 1
 }
 
+function saturatingIncrementBy(counter: number, delta: number): number {
+	if (typeof delta !== "number" || !Number.isSafeInteger(delta) || delta <= 0) return counter
+	const next = counter + delta
+	return next >= DISPATCH_ATTRIBUTION_MAX_SAFE_INTEGER ? DISPATCH_ATTRIBUTION_MAX_SAFE_INTEGER : next
+}
+
 function checkedAdd(a: KnownMetric, b: KnownMetric): KnownMetric {
 	if (a.known !== true || b.known !== true) return UNKNOWN_METRIC
 	return knownMetric((a.value as number) + (b.value as number))
+}
+
+/**
+ * ACT-CLINEMM-TDP-03-C2 (R03) — SOURCE-CERTIFIED revision ordering.
+ *
+ * A cumulative replacement may only replace an effective contribution when the
+ * incumbent producer certified a monotonic ordinal on BOTH receipts and the
+ * incoming ordinal is strictly greater. Opaque revision strings are never
+ * ordered; a synthetic numeric string is not a source certification.
+ */
+function orderingCertified(
+	current: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
+	incoming: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
+): boolean {
+	if (!current.revisionOrderCertified || !incoming.revisionOrderCertified) return false
+	if (current.revisionOrdinal.known !== true || incoming.revisionOrdinal.known !== true) return false
+	return typeof current.revisionOrdinal.value === "number" && typeof incoming.revisionOrdinal.value === "number"
+}
+
+function orderedUpdateAllowed(
+	current: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
+	incoming: { revisionOrdinal: KnownMetric; revisionOrderCertified: boolean },
+): boolean {
+	if (!orderingCertified(current, incoming)) return false
+	return (incoming.revisionOrdinal.value as number) > (current.revisionOrdinal.value as number)
 }
 
 /** Accounting of everything the store observed, retained and lost. */
@@ -481,7 +558,16 @@ export interface DispatchCoverageAccounting {
 	readonly recordsObserved: number
 	readonly recordsRetained: number
 	readonly recordsEvicted: number
+	/** R04 — CURRENT retained attempt entries (NOT a lifetime count). */
 	readonly attemptsRetained: number
+	/** R04 — lifetime attempts admitted (separate from the retained population). */
+	readonly attemptsAdmitted: number
+	/** R04 — lifetime attempts dropped with an evicted invocation. */
+	readonly attemptsEvicted: number
+	/** R01 — lifetime attempt content conflicts (disputed, not certified). */
+	readonly attemptsDisputed: number
+	/** R02 — observations REFUSED because identity knowledge was lost. */
+	readonly uncertainObservations: number
 	readonly duplicateCaptures: number
 	readonly evictedReplayRefused: number
 	readonly foreignScopeCaptures: number
@@ -502,6 +588,10 @@ const ZERO_COVERAGE: DispatchCoverageAccounting = Object.freeze({
 	recordsRetained: 0,
 	recordsEvicted: 0,
 	attemptsRetained: 0,
+	attemptsAdmitted: 0,
+	attemptsEvicted: 0,
+	attemptsDisputed: 0,
+	uncertainObservations: 0,
 	duplicateCaptures: 0,
 	evictedReplayRefused: 0,
 	foreignScopeCaptures: 0,
@@ -517,8 +607,12 @@ const ZERO_COVERAGE: DispatchCoverageAccounting = Object.freeze({
 	capacitySaturated: 0,
 })
 
-/** The numeric coverage counters (identityCoverage is a separate flag). */
-type CoverageCounterKey = Exclude<keyof DispatchCoverageAccounting, "identityCoverage">
+/**
+ * The numeric coverage counters (identityCoverage is a separate flag; the two
+ * RETENTION-DERIVED counters `recordsRetained` and `attemptsRetained` are
+ * computed from the live maps, not stored as lifetime bumps — R04).
+ */
+type CoverageCounterKey = Exclude<keyof DispatchCoverageAccounting, "identityCoverage" | "recordsRetained" | "attemptsRetained">
 
 type CoverageCounterState = Record<CoverageCounterKey, number> & {
 	identityCoverage: "exact" | "degraded"
@@ -597,8 +691,16 @@ export class DispatchAttributionStore {
 	 *
 	 * A second capture for a retained key, and a capture for an EVICTED key, are
 	 * both refused: a late replay after eviction can never create a new certified
-	 * dispatch. Once identity knowledge was lost (degraded coverage) a captured
-	 * record is explicitly marked `unverified_after_identity_loss`.
+	 * dispatch.
+	 *
+	 * ACT-CLINEMM-TDP-03-C2 (R02) — DEGRADED IDENTITY IS NOT CERTIFIED
+	 * UNIQUENESS. Once bounded tombstones are lost (identity knowledge is
+	 * degraded) a later capture can no longer be certified as a NEW unique
+	 * invocation: an oblivious replay of a forgotten identity must not regain
+	 * certified uniqueness nor a fresh authoritative owner binding. The
+	 * conservative policy is to REFUSE the uncertain observation (counted in its
+	 * own `uncertainObservations` namespace, with no certified owner or usage
+	 * contribution). Verified records retained BEFORE degradation stay qualified.
 	 */
 	captureDispatch(input: DispatchAttributionInput): DispatchAttributionRecord | null {
 		const validatedKey = validateLogicalInvocationKey(input.key)
@@ -619,8 +721,14 @@ export class DispatchAttributionStore {
 			this.bump("evictedReplayRefused")
 			return null
 		}
-		const freshness: DispatchIdentityFreshness =
-			this.counters.identityCoverage === "degraded" ? "unverified_after_identity_loss" : "verified"
+		if (this.counters.identityCoverage === "degraded") {
+			// R02 — refuse to certify a new unique invocation whose identity may
+			// have been seen and forgotten. Explicit coverage loss, no
+			// contribution.
+			this.bump("uncertainObservations")
+			return null
+		}
+		const freshness: DispatchIdentityFreshness = "verified"
 		const record = captureDispatchAttribution({ ...input, key: validatedKey, identityFreshness: freshness })
 		if (!record) {
 			this.bump("invalidInputs")
@@ -639,6 +747,9 @@ export class DispatchAttributionStore {
 		while (this.invocations.size > this.capacityInvocations) {
 			const oldest = this.invocations.keys().next()
 			if (oldest.done) break
+			const evicted = this.invocations.get(oldest.value)
+			if (evicted)
+				this.counters.attemptsEvicted = saturatingIncrementBy(this.counters.attemptsEvicted, evicted.attempts.size)
 			this.invocations.delete(oldest.value)
 			this.bump("recordsEvicted")
 			this.rememberTombstone(oldest.value)
@@ -654,7 +765,17 @@ export class DispatchAttributionStore {
 	}
 
 	coverage(): DispatchCoverageAccounting {
-		return Object.freeze({ ...this.counters, recordsRetained: this.invocations.size })
+		// R04 — `attemptsRetained` reflects the ACTUAL current retained attempt
+		// entries, never a lifetime counter that survives eviction.
+		let attemptsRetained = 0
+		for (const retained of this.invocations.values()) {
+			attemptsRetained += retained.attempts.size
+		}
+		return Object.freeze({
+			...this.counters,
+			recordsRetained: this.invocations.size,
+			attemptsRetained,
+		})
 	}
 
 	admitReceipt(input: UsageReceipt): ReceiptAdmission {
@@ -701,10 +822,16 @@ export class DispatchAttributionStore {
 			) {
 				if (existing.receiptId !== receipt.receiptId) {
 					this.bump("receiptConflicts")
+					this.bump("attemptsDisputed")
+					this.markAttemptDisputed(retained, attemptId, existing)
 					return { kind: "conflict", reason: "multiple_attempt_receipts" }
 				}
 				if (existing.revision === receipt.receiptRevision) {
+					// R01 — a disputed attempt is not a certified physical attempt:
+					// preserve it for diagnostics but mark it DISPUTED.
 					this.bump("receiptConflicts")
+					this.bump("attemptsDisputed")
+					this.markAttemptDisputed(retained, attemptId, existing)
 					return { kind: "conflict", reason: "content_mismatch_same_revision" }
 				}
 				if (
@@ -714,6 +841,10 @@ export class DispatchAttributionStore {
 					this.bump("unsupportedSemantics")
 					return { kind: "unsupported_semantics", reason: "revision_semantics_unsupported" }
 				}
+				if (!orderedUpdateAllowed(existing, receipt)) {
+					this.bump("unsupportedSemantics")
+					return { kind: "unsupported_semantics", reason: "revision_ordering_unsupported" }
+				}
 				retained.attempts.set(attemptId, {
 					receiptId: receipt.receiptId,
 					revision: receipt.receiptRevision,
@@ -721,6 +852,9 @@ export class DispatchAttributionStore {
 					serviceDurationMs: receipt.serviceDurationMs,
 					finality: receipt.finality,
 					revisionSemantics: receipt.revisionSemantics,
+					revisionOrdinal: receipt.revisionOrdinal,
+					revisionOrderCertified: receipt.revisionOrderCertified,
+					disputed: false,
 				})
 				this.bump("appliedReceipts")
 				return { kind: "update_applied", record: retained.record, receipt }
@@ -739,11 +873,23 @@ export class DispatchAttributionStore {
 			serviceDurationMs: receipt.serviceDurationMs,
 			finality: receipt.finality,
 			revisionSemantics: receipt.revisionSemantics,
+			revisionOrdinal: receipt.revisionOrdinal,
+			revisionOrderCertified: receipt.revisionOrderCertified,
+			disputed: false,
 		})
 		retained.attemptSlots += 1
-		this.bump("attemptsRetained")
+		this.bump("attemptsAdmitted")
 		this.bump("appliedReceipts")
 		return { kind: "applied", record: retained.record, receipt }
+	}
+
+	/** R01 — mark a retained attempt as disputed (not a certified physical attempt). */
+	private markAttemptDisputed(retained: RetainedInvocation, attemptId: string, existing: AttemptEntry): void {
+		if (existing.disputed) return
+		retained.attempts.set(attemptId, {
+			...existing,
+			disputed: true,
+		})
 	}
 
 	private admitLogicalReceipt(retained: RetainedInvocation, receipt: UsageReceipt): ReceiptAdmission {
@@ -757,6 +903,11 @@ export class DispatchAttributionStore {
 				return { kind: "duplicate" }
 			}
 			// Same identity AND same revision, DIFFERENT canonical content.
+			// R01 — the disputed quantity must NOT continue as certified exact
+			// known usage: mark the invocation ambiguous (unknown) so the affected
+			// metric is omitted from the certified known subtotal while the
+			// originally observed value stays available for diagnostics.
+			retained.ambiguousReason = retained.ambiguousReason ?? "content_mismatch_same_revision"
 			this.bump("receiptConflicts")
 			return { kind: "conflict", reason: "content_mismatch_same_revision" }
 		}
@@ -774,6 +925,8 @@ export class DispatchAttributionStore {
 				serviceDurationMs: receipt.serviceDurationMs,
 				finality: receipt.finality,
 				revisionSemantics: receipt.revisionSemantics,
+				revisionOrdinal: receipt.revisionOrdinal,
+				revisionOrderCertified: receipt.revisionOrderCertified,
 			}
 			this.bump("appliedReceipts")
 			return { kind: "applied", record: retained.record, receipt }
@@ -806,6 +959,29 @@ export class DispatchAttributionStore {
 			return { kind: "unsupported_semantics", reason: "revision_semantics_unsupported" }
 		}
 		if (semantics === "cumulative_replacement") {
+			// R03 — an ordered, terminal-safe replacement only. A certified newer
+			// final receipt is NEVER silently replaced by an older/provisional one;
+			// an unordered update cannot masquerade as authoritative.
+			if (effective.finality === "final" && receipt.finality === "provisional") {
+				// A provisional observation cannot supersede a certified final one.
+				// The certified final value stays authoritative (NOT ambiguous).
+				this.bump("unsupportedSemantics")
+				return { kind: "unsupported_semantics", reason: "terminal_finality_superseded" }
+			}
+			if (!orderingCertified(effective, receipt)) {
+				// UNORDERABLE: neither side carries a source-certified ordinal, so we
+				// cannot know which quantity is authoritative — the invocation is
+				// ambiguous and no exact total is claimed.
+				retained.ambiguousReason = retained.ambiguousReason ?? "revision_ordering_unsupported"
+				this.bump("unsupportedSemantics")
+				return { kind: "unsupported_semantics", reason: "revision_ordering_unsupported" }
+			}
+			if (!orderedUpdateAllowed(effective, receipt)) {
+				// Ordering IS certified and the incoming revision is OLDER / out of
+				// order: refuse it, keep the certified newer value intact.
+				this.bump("unsupportedSemantics")
+				return { kind: "unsupported_semantics", reason: "revision_ordering_unsupported" }
+			}
 			retained.seen.set(seenKey, fingerprint)
 			retained.effective = {
 				receiptId: receipt.receiptId,
@@ -814,6 +990,8 @@ export class DispatchAttributionStore {
 				serviceDurationMs: receipt.serviceDurationMs,
 				finality: receipt.finality,
 				revisionSemantics: semantics,
+				revisionOrdinal: receipt.revisionOrdinal,
+				revisionOrderCertified: receipt.revisionOrderCertified,
 			}
 			this.bump("appliedReceipts")
 			return { kind: "update_applied", record: retained.record, receipt }
@@ -852,6 +1030,8 @@ export class DispatchAttributionStore {
 			serviceDurationMs: checkedAdd(effective.serviceDurationMs, receipt.serviceDurationMs),
 			finality: receipt.finality,
 			revisionSemantics: semantics,
+			revisionOrdinal: receipt.revisionOrdinal,
+			revisionOrderCertified: receipt.revisionOrderCertified,
 		}
 		if (overflowed) {
 			this.bump("unsupportedSemantics")
@@ -869,12 +1049,19 @@ export class DispatchAttributionStore {
 	project(): DispatchAttributionProjection {
 		const invocations: DispatchAttributionInvocationView[] = []
 		for (const retained of this.invocations.values()) {
+			// R01/R04 — a disputed attempt is retained for diagnostics but is not
+			// a certified attempt: attemptCount reflects retained NON-disputed
+			// attempts.
+			let attemptCount = 0
+			for (const attempt of retained.attempts.values()) {
+				if (!attempt.disputed) attemptCount += 1
+			}
 			invocations.push(
 				Object.freeze({
 					record: retained.record,
 					effective: retained.effective ? Object.freeze({ ...retained.effective }) : null,
 					ambiguousReason: retained.ambiguousReason,
-					attemptCount: retained.attemptSlots,
+					attemptCount,
 				}),
 			)
 		}
@@ -1063,6 +1250,7 @@ export function summarizeAttribution(projection: DispatchAttributionProjection):
 			unknownCount > 0 ||
 			coverage.recordsEvicted > 0 ||
 			coverage.tombstonesDropped > 0 ||
+			coverage.uncertainObservations > 0 ||
 			coverage.capacitySaturated > 0 ||
 			coverage.unmatchedReceipts > 0 ||
 			coverage.receiptConflicts > 0 ||
@@ -1130,6 +1318,10 @@ function exportedCounts(coverage: DispatchCoverageAccounting): Record<string, nu
 		recordsRetained: coverage.recordsRetained,
 		recordsEvicted: coverage.recordsEvicted,
 		attemptsRetained: coverage.attemptsRetained,
+		attemptsAdmitted: coverage.attemptsAdmitted,
+		attemptsEvicted: coverage.attemptsEvicted,
+		attemptsDisputed: coverage.attemptsDisputed,
+		uncertainObservations: coverage.uncertainObservations,
 		duplicateCaptures: coverage.duplicateCaptures,
 		evictedReplayRefused: coverage.evictedReplayRefused,
 		foreignScopeCaptures: coverage.foreignScopeCaptures,

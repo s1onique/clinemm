@@ -1,44 +1,28 @@
-// ACT-CLINEMM-TDP-03-C1-DISPATCH-AUTHORITY-ACCOUNTING-CONTRACT-AND-COMPOSED-QUALIFICATION-01
+// ACT-CLINEMM-TDP-03-C2-ACCOUNTING-INTEGRITY-AND-PRODUCTION-COMPOSITION-CLOSURE-01
 //
 // BOUNDED ABSTRACT CONTRACT for dispatch-bound inference attribution and
-// conservation, CORRECTED to match the repaired runtime contract
-// (apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts).
+// conservation, CORRECTED (C2) for:
+//   - R01 content conflict => the disputed quantity is AMBIGUOUS (not certified);
+//   - R02 degraded identity coverage REFUSES a new certified unique binding;
+//   - R03 source-certified revision ordering + finality guard;
+//   - R05 closed accounting basis (an invalid basis is refused, never Logical);
+//   - W2.1 the C1 attempt FALL-THROUGH is removed: a valid Attempt receipt
+//     (present attemptId) NEVER touches the logical effective/seen state.
 //
-// The abstraction is deliberately finite: it models the RUNTIME's own logical
-// dispatch identity (W0 authority map), the frozen dispatch binding, the
-// admission transitions of a producer usage receipt, and the conserved metric
-// partition. Integers are mathematical quantities; the safe-integer ceiling and
-// exact UTF-8 byte budgets remain executable TypeScript obligations.
+// PREDECESSOR NEGATIVE WITNESS: PredecessorAttemptFallthroughMismatch() proves
+// that C1's fall-through let a valid Attempt receipt become the effective
+// LOGICAL contribution; the corrected AdmitInto cannot.
 //
-// PREDECESSOR NEGATIVE WITNESS (preserved, NOT re-asserted here).
-// The predecessor asserted on the fixture
-//   a = Row(0, Present(0), Logical)   b = Row(0, Present(10), Logical)
-//   u = Row(1, Absent, Logical)       at = Row(0, Present(40), Attempt)
-//   assert CountUnknown([a, b, u, at]) == 2;        // FALSE under the declared functions
-//   assert LogicalRows([a, b, u, at]) == [a, b];    // FALSE under the declared functions
-// The CORRECT expectations are 1 and [a, b, u] (unknown usage does NOT erase the
-// certified logical row; an Attempt row does not belong to the logical
-// population). PredecessorExpectationsAreFalse() below records the negative
-// witness; NonVacuousMetricPartition() proves the corrected values.
+// The abstraction is finite. The safe-integer ceiling, exact UTF-8 byte budgets,
+// serialization, clocks and real producer truth remain executable TS obligations.
 
-module Tdp03DispatchAttributionC1 {
-
-  // ----------------------------------------------------------------- identity
+module Tdp03DispatchAttributionC2 {
 
   datatype Owner = Owned(item: string) | Ownerless | Unattributed
 
-  // W0: the LOGICAL request identity is the runtime PREPARATION identity
-  // (preparationRequestId), scoped by the activation scope and the run.
-  datatype Key = Key(
-    sessionId: string,
-    taskId: string,
-    epoch: int,
-    runId: string,
-    iteration: int,
-    preparationRequestId: string
-  )
+  datatype Key = Key(sessionId: string, taskId: string, epoch: int, runId: string, iteration: int, preparationRequestId: string)
 
-  datatype Basis = Logical | Attempt
+  datatype Basis = Logical | Attempt | BasisInvalid
   datatype CacheBasis = CacheInclusive | CacheDisjoint | CacheUnknown
   datatype Semantics = Reported | Estimated | SemanticsUnknown
   datatype Finality = Final | Provisional | FinalityUnknown
@@ -64,36 +48,33 @@ module Tdp03DispatchAttributionC1 {
   }
 
   function SameKey(a: Key, b: Key): bool {
-    SameScope(a, b) && a.runId == b.runId && a.iteration == b.iteration &&
-      a.preparationRequestId == b.preparationRequestId
+    SameScope(a, b) && a.runId == b.runId && a.iteration == b.iteration && a.preparationRequestId == b.preparationRequestId
   }
-
-  // ---------------------------------------------------------------- receipts
 
   datatype Receipt = Receipt(
     rid: string,
     revision: string,
     key: Key,
-    // Separately typed PHYSICAL attempt identity: Absent when not exposed.
+    basis: Basis,
     attemptId: Opt,
     input: Opt,
-    basis: Basis,
     semantics: Semantics,
     cacheBasis: CacheBasis,
     finality: Finality,
-    revSemantics: RevSemantics
+    revSemantics: RevSemantics,
+    ordinal: Opt,
+    orderCertified: bool
   )
 
   predicate SameIdRev(a: Receipt, b: Receipt) {
     a.rid == b.rid && a.revision == b.revision
   }
 
-  // Canonical content equality: the exact same delivery, nothing else.
   predicate SameContent(a: Receipt, b: Receipt) {
-    SameIdRev(a, b) && a.key == b.key && a.attemptId == b.attemptId &&
-      a.input == b.input && a.basis == b.basis && a.semantics == b.semantics &&
-      a.cacheBasis == b.cacheBasis && a.finality == b.finality &&
-      a.revSemantics == b.revSemantics
+    SameIdRev(a, b) && a.key == b.key && a.basis == b.basis && a.attemptId == b.attemptId &&
+      a.input == b.input && a.semantics == b.semantics && a.cacheBasis == b.cacheBasis &&
+      a.finality == b.finality && a.revSemantics == b.revSemantics &&
+      a.ordinal == b.ordinal && a.orderCertified == b.orderCertified
   }
 
   function HasSeenContent(seen: seq<Receipt>, r: Receipt): bool {
@@ -104,7 +85,13 @@ module Tdp03DispatchAttributionC1 {
     exists i :: 0 <= i < |seen| && SameIdRev(seen[i], r)
   }
 
-  // ------------------------------------------------------------- ledger model
+  function OrderingCertified(a: Receipt, b: Receipt): bool {
+    a.orderCertified && b.orderCertified && a.ordinal.Present? && b.ordinal.Present?
+  }
+
+  function OrderedUpdateAllowed(current: Receipt, incoming: Receipt): bool {
+    OrderingCertified(current, incoming) && incoming.ordinal.value > current.ordinal.value
+  }
 
   datatype Ledger = Ledger(
     key: Key,
@@ -112,8 +99,12 @@ module Tdp03DispatchAttributionC1 {
     effective: Receipt,
     ambiguous: bool,
     seen: seq<Receipt>,
-    attempts: seq<(string, string, string)> // (attemptId, rid, revision)
+    attempts: seq<Receipt>
   )
+
+  function EmptyReceipt(k: Key): Receipt {
+    Receipt("", "", k, Logical, Absent, Absent, SemanticsUnknown, CacheUnknown, FinalityUnknown, RevUnsupported, Absent, false)
+  }
 
   function EmptyLedger(k: Key): Ledger {
     Ledger(k, false, EmptyReceipt(k), false, [], [])
@@ -126,32 +117,61 @@ module Tdp03DispatchAttributionC1 {
     else l.effective.input
   }
 
-  function EmptyReceipt(k: Key): Receipt {
-    Receipt("", "", k, Absent, Absent, Logical, SemanticsUnknown, CacheUnknown, FinalityUnknown, RevUnsupported)
-  }
-
   function SemanticsOf(l: Ledger): Semantics {
     if l.hasEffective then l.effective.semantics else SemanticsUnknown
   }
 
-  // ------------------------------------------------------------- transitions
-
   datatype AdmissionClass =
-    Applied |
-    UpdateApplied |
-    Duplicate |
-    ConflictContentMismatch |
-    ConflictMultipleLogical |
-    UnsupportedRevisionSemantics |
-    UnsupportedSemanticsBasis |
-    UnsupportedAttemptIdentity |
-    UnsupportedOverflow
+    Applied | UpdateApplied | Duplicate | ConflictContentMismatch | ConflictMultipleLogical |
+    UnsupportedRevisionSemantics | UnsupportedSemanticsBasis | UnsupportedBasis |
+    UnsupportedAttemptIdentity | AttemptApplied | UnsupportedOverflow
 
-  // I03: identical canonical replay is idempotent; a same-identity same-revision
-  // delivery with DIFFERENT content is a classified conflict; a distinct logical
-  // receipt for the same invocation is ambiguous; a changed revision is accepted
-  // ONLY with source-established semantics.
+  // W2.1 CORRECTED: an Attempt-basis receipt is handled on its OWN path and
+  // NEVER mutates the logical effective / seen / ambiguous state.
+  function AdmitAttempt(l: Ledger, r: Receipt): (Ledger, AdmissionClass) {
+    if r.attemptId.Absent? then (l, UnsupportedAttemptIdentity)
+    else (Ledger(l.key, l.hasEffective, l.effective, l.ambiguous, l.seen, l.attempts + [r]), AttemptApplied)
+  }
+
+  function AdmitLogical(l: Ledger, r: Receipt): (Ledger, AdmissionClass) {
+    if HasSeenContent(l.seen, r) then (l, Duplicate)
+    else if HasIdRev(l.seen, r) then
+      (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), ConflictContentMismatch)
+    else if !l.hasEffective then
+      (Ledger(l.key, true, r, l.ambiguous, l.seen + [r], l.attempts), Applied)
+    else if l.effective.rid != r.rid then
+      (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), ConflictMultipleLogical)
+    else if l.ambiguous || r.revSemantics == RevUnsupported || l.effective.revSemantics == RevUnsupported || r.revSemantics != l.effective.revSemantics then
+      (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), UnsupportedRevisionSemantics)
+    else if r.revSemantics == CumulativeReplacement then
+      if l.effective.finality == Final && r.finality == Provisional then
+        (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), UnsupportedRevisionSemantics)
+      else if !OrderedUpdateAllowed(l.effective, r) then
+        (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), UnsupportedRevisionSemantics)
+      else
+        (Ledger(l.key, true, r, l.ambiguous, l.seen + [r], l.attempts), UpdateApplied)
+    else if l.effective.semantics != r.semantics || l.effective.cacheBasis != r.cacheBasis then
+      (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), UnsupportedSemanticsBasis)
+    else
+      var summed := Receipt(r.rid, r.revision, r.key, Logical, Absent, SafeAdd(l.effective.input, r.input), r.semantics, r.cacheBasis, r.finality, r.revSemantics, r.ordinal, r.orderCertified);
+      if Overflowed(l.effective.input, r.input) then
+        (Ledger(l.key, l.hasEffective, l.effective, true, l.seen + [r], l.attempts), UnsupportedOverflow)
+      else
+        (Ledger(l.key, true, summed, l.ambiguous, l.seen + [r], l.attempts), UpdateApplied)
+  }
+
+  // The ONE admission transition: BasisInvalid and Attempt are routed AWAY from
+  // the logical path (R05 + W2.1).
   function AdmitInto(l: Ledger, r: Receipt): (Ledger, AdmissionClass) {
+    if r.basis == BasisInvalid then (l, UnsupportedBasis)
+    else if r.basis == Attempt then AdmitAttempt(l, r)
+    else AdmitLogical(l, r)
+  }
+
+  // PREDECESSOR (C1) admission, faithfully preserving its attempt FALL-THROUGH:
+  // a valid Attempt receipt with a present attemptId falls through to the
+  // logical branches and can become the effective logical receipt.
+  function PredecessorAdmitInto(l: Ledger, r: Receipt): (Ledger, AdmissionClass) {
     if r.basis == Attempt && r.attemptId.Absent? then (l, UnsupportedAttemptIdentity)
     else if HasSeenContent(l.seen, r) then (l, Duplicate)
     else if HasIdRev(l.seen, r) then (l, ConflictContentMismatch)
@@ -159,25 +179,10 @@ module Tdp03DispatchAttributionC1 {
       (Ledger(l.key, true, r, l.ambiguous, l.seen + [r], l.attempts), Applied)
     else if l.effective.rid != r.rid then
       (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), ConflictMultipleLogical)
-    else if l.ambiguous ||
-            r.revSemantics == RevUnsupported ||
-            l.effective.revSemantics == RevUnsupported ||
-            r.revSemantics != l.effective.revSemantics then
-      (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), UnsupportedRevisionSemantics)
     else if r.revSemantics == CumulativeReplacement then
       (Ledger(l.key, true, r, l.ambiguous, l.seen + [r], l.attempts), UpdateApplied)
-    else if l.effective.semantics != r.semantics ||
-            l.effective.cacheBasis != r.cacheBasis then
-      (Ledger(l.key, l.hasEffective, l.effective, true, l.seen, l.attempts), UnsupportedSemanticsBasis)
     else
-      var summed := Receipt(
-        r.rid, r.revision, r.key, r.attemptId,
-        SafeAdd(l.effective.input, r.input),
-        Logical, r.semantics, r.cacheBasis, r.finality, r.revSemantics);
-      if Overflowed(l.effective.input, r.input) then
-        (Ledger(l.key, l.hasEffective, l.effective, true, l.seen + [r], l.attempts), UnsupportedOverflow)
-      else
-        (Ledger(l.key, true, summed, l.ambiguous, l.seen + [r], l.attempts), UpdateApplied)
+      (l, UnsupportedOverflow)
   }
 
   // ------------------------------------------------------------- state model
@@ -205,12 +210,13 @@ module Tdp03DispatchAttributionC1 {
     exists i :: 0 <= i < |es| && SameKey(es[i].binding.key, k)
   }
 
-  // The ONE dispatch transition: it CREATES a binding (and an empty ledger)
-  // unless the identity is already retained or was EVICTED. Nothing else
-  // creates a binding — in particular no receipt admission does.
+  // I02 + R02: dispatch scope is enforced and a degraded identity store REFUSES
+  // to certify a new unique binding (a forgotten identity cannot be revived).
   function Dispatch(s: State, b: Binding): State {
-    if HasBinding(s.entries, b.key) then s
+    if !SameScope(b.key, s.scope) then s
+    else if HasBinding(s.entries, b.key) then s
     else if b.key in s.tombstones then s
+    else if s.coverageDegraded then s
     else
       State(
         s.scope,
@@ -222,9 +228,6 @@ module Tdp03DispatchAttributionC1 {
       )
   }
 
-  // Receipt admission touches ONLY the ledger of the invocation whose FULL key
-  // (including preparationRequestId) matches; every other entry is rebuilt
-  // verbatim, so no binding and no other ledger can change.
   function AdmitEntries(es: seq<Entry>, r: Receipt): seq<Entry> {
     if |es| == 0 then []
     else if SameKey(es[0].binding.key, r.key) then
@@ -254,8 +257,6 @@ module Tdp03DispatchAttributionC1 {
     State(s.scope, s.entries, s.tombstones, s.coverageDegraded, s.selections, s.completions + [k])
   }
 
-  // Eviction is an explicit OMISSION: the entry is dropped and its identity is
-  // remembered in the bounded tombstone ring.
   function Evict(s: State, k: Key): State {
     if !HasBinding(s.entries, k) then s
     else
@@ -283,20 +284,15 @@ module Tdp03DispatchAttributionC1 {
 
   datatype Row = Row(bucket: nat, input: Opt, basis: Basis, semantics: Semantics)
 
-  function KnownVal(r: Row): nat {
-    if r.input.Present? then r.input.value else 0
-  }
-
+  function KnownVal(r: Row): nat { if r.input.Present? then r.input.value else 0 }
   function IsKnown(r: Row): bool { r.input.Present? }
 
   function CountKnown(rs: seq<Row>): nat {
-    if rs == [] then 0
-    else (if IsKnown(rs[0]) then 1 else 0) + CountKnown(rs[1..])
+    if rs == [] then 0 else (if IsKnown(rs[0]) then 1 else 0) + CountKnown(rs[1..])
   }
 
   function CountUnknown(rs: seq<Row>): nat {
-    if rs == [] then 0
-    else (if IsKnown(rs[0]) then 0 else 1) + CountUnknown(rs[1..])
+    if rs == [] then 0 else (if IsKnown(rs[0]) then 0 else 1) + CountUnknown(rs[1..])
   }
 
   function LogicalRows(rs: seq<Row>): seq<Row> {
@@ -321,11 +317,6 @@ module Tdp03DispatchAttributionC1 {
     if rs == [] then []
     else if rs[0].semantics == SemanticsUnknown then [rs[0]] + UnknownSemanticsRows(rs[1..])
     else UnknownSemanticsRows(rs[1..])
-  }
-
-  function AttemptTotal(rs: seq<Row>): nat {
-    if rs == [] then 0
-    else (if rs[0].basis == Attempt then KnownVal(rs[0]) else 0) + AttemptTotal(rs[1..])
   }
 
   function KnownTotal(rs: seq<Row>): nat {
@@ -353,61 +344,45 @@ module Tdp03DispatchAttributionC1 {
     if es == [] then [] else [RowOf(es[0])] + RowsOf(es[1..])
   }
 
+  // R04 — current retained attempts (a projection of live entries, NOT a
+  // lifetime counter).
+  function AttemptsIn(es: seq<Entry>): nat {
+    if es == [] then 0 else |es[0].ledger.attempts| + AttemptsIn(es[1..])
+  }
+
   // ---------------------------------------------------------------- lemmas
 
   lemma KnownZeroIsKnown(b: nat)
     ensures IsKnown(Row(b, Present(0), Logical, Reported))
   { }
 
-  // I05 — known and unknown partition the eligible population (including a
-  // known zero, which is a value, not an absence).
+  // I05 — known and unknown partition the eligible population.
   lemma KnownUnknownPartition(rs: seq<Row>)
     ensures CountKnown(rs) + CountUnknown(rs) == |rs|
     decreases |rs|
   {
-    if rs != [] {
-      KnownUnknownPartition(rs[1..]);
-    }
+    if rs != [] { KnownUnknownPartition(rs[1..]); }
   }
 
-  // I04 — only logical-basis rows contribute to the logical subtotal, and an
-  // attempt row never double-counts included usage.
-  lemma LogicalAttemptSeparation(rs: seq<Row>)
-    ensures KnownTotal(LogicalRows(rs)) + AttemptTotal(rs) == KnownTotal(rs)
-    ensures LogicalRows(LogicalRows(rs)) == LogicalRows(rs)
-    decreases |rs|
-  {
-    if rs != [] {
-      LogicalAttemptSeparation(rs[1..]);
-    }
-  }
-
-  // I07 — reported, estimated and unknown-semantics rows partition the total;
-  // incompatible bases are never silently combined into one authoritative sum.
+  // I07 — reported, estimated and unknown-semantics rows partition the total.
   lemma SemanticsPartition(rs: seq<Row>)
     ensures KnownTotal(ReportedRows(rs)) + KnownTotal(EstimatedRows(rs)) +
       KnownTotal(UnknownSemanticsRows(rs)) == KnownTotal(rs)
     decreases |rs|
   {
-    if rs != [] {
-      SemanticsPartition(rs[1..]);
-    }
+    if rs != [] { SemanticsPartition(rs[1..]); }
   }
 
-  // ------------------------------------------------------- I06 conservation
-
+  // I06 conservation over disjoint owner buckets.
   lemma BucketCons(r: Row, rest: seq<Row>, b: nat)
-    ensures BucketN([r] + rest, b) ==
-      (if r.bucket == b then KnownVal(r) else 0) + BucketN(rest, b)
+    ensures BucketN([r] + rest, b) == (if r.bucket == b then KnownVal(r) else 0) + BucketN(rest, b)
   { }
 
   lemma SumBucketsEmpty(n: nat)
     ensures SumBucketsN([], n) == 0
     decreases n
   {
-    if n != 0 {
-      SumBucketsEmpty(n - 1);
-    }
+    if n != 0 { SumBucketsEmpty(n - 1); }
   }
 
   lemma SumBucketsIgnored(r: Row, rest: seq<Row>, n: nat)
@@ -428,16 +403,11 @@ module Tdp03DispatchAttributionC1 {
   {
     if n != 0 {
       BucketCons(r, rest, n - 1);
-      if r.bucket == n - 1 {
-        SumBucketsIgnored(r, rest, n - 1);
-      } else {
-        SumBucketsCons(r, rest, n - 1);
-      }
+      if r.bucket == n - 1 { SumBucketsIgnored(r, rest, n - 1); }
+      else { SumBucketsCons(r, rest, n - 1); }
     }
   }
 
-  // I06 — the known subtotal equals the sum over the DISJOINT owner buckets of
-  // the SAME certified population.
   lemma ConservationBounded(rs: seq<Row>, n: nat)
     requires forall i :: 0 <= i < |rs| ==> rs[i].bucket < n
     ensures KnownTotal(rs) == SumBucketsN(rs, n)
@@ -484,9 +454,7 @@ module Tdp03DispatchAttributionC1 {
     ensures KnownTotal(rs) == KnownTotal(Keep(rs, p)) + KnownTotal(Drop(rs, p))
     decreases |rs|
   {
-    if rs != [] {
-      CoverageAndOmission(rs[1..], p);
-    }
+    if rs != [] { CoverageAndOmission(rs[1..], p); }
   }
 
   // ------------------------------------------------ I01/I02 state lemmas
@@ -511,9 +479,7 @@ module Tdp03DispatchAttributionC1 {
     ensures BindingsOf(AdmitState(s, r).entries) == BindingsOf(s.entries)
     ensures |AdmitState(s, r).entries| == |s.entries|
   {
-    if SameScope(r.key, s.scope) {
-      BindingsOfAdmitEntries(s.entries, r);
-    }
+    if SameScope(r.key, s.scope) { BindingsOfAdmitEntries(s.entries, r); }
   }
 
   // I02 — a foreign-scope receipt changes NOTHING in the state.
@@ -522,7 +488,13 @@ module Tdp03DispatchAttributionC1 {
     ensures AdmitState(s, r) == s
   { }
 
-  // I02 — an unmatched (same-scope but unknown full key) receipt changes nothing.
+  // I02 — a foreign-scope DISPATCH changes NOTHING (dispatch scope enforced).
+  lemma ScopedDispatchRefused(s: State, b: Binding)
+    requires !SameScope(b.key, s.scope)
+    ensures Dispatch(s, b) == s
+  { }
+
+  // I02 — an unmatched (same-scope, unknown full key) receipt changes nothing.
   lemma UnmatchedReceiptUnchanged(es: seq<Entry>, r: Receipt)
     requires !HasBinding(es, r.key)
     ensures AdmitEntries(es, r) == es
@@ -535,59 +507,68 @@ module Tdp03DispatchAttributionC1 {
     }
   }
 
-  // I01/I04 — no receipt admission ever creates a binding (a receipt alone never
-  // fabricates a dispatch), and the attempt-basis guard refuses a missing attempt id.
-  lemma ReceiptDoesNotCreateBinding(s: State, r: Receipt)
-    ensures |AdmitState(s, r).entries| == |s.entries|
-  {
-    AdmitStatePreservesBindings(s, r);
-  }
+  // W2.1 — an Attempt-basis receipt NEVER mutates the logical effective state.
+  lemma AttemptIsolation(l: Ledger, r: Receipt)
+    requires r.basis == Attempt
+    ensures AdmitInto(l, r).0.hasEffective == l.hasEffective
+    ensures AdmitInto(l, r).0.effective == l.effective
+    ensures AdmitInto(l, r).0.ambiguous == l.ambiguous
+    ensures AdmitInto(l, r).0.seen == l.seen
+    ensures AdmitInto(l, r).0.key == l.key
+    ensures Contribution(AdmitInto(l, r).0) == Contribution(l)
+  { }
+
+  // R05 — an invalid accounting basis cannot create a logical contribution.
+  lemma InvalidBasisRefused(l: Ledger, r: Receipt)
+    requires r.basis == BasisInvalid
+    ensures AdmitInto(l, r) == (l, UnsupportedBasis)
+    ensures Contribution(AdmitInto(l, r).0) == Contribution(l)
+  { }
 
   lemma SameContentReflexive(a: Receipt)
     ensures SameContent(a, a)
   { }
 
-  lemma SeenHeadContent(seen: seq<Receipt>, r: Receipt)
-    requires |seen| > 0 && SameContent(seen[0], r)
-    ensures HasSeenContent(seen, r)
+  // I03 — a content conflict marks the invocation AMBIGUOUS: the disputed
+  // quantity is NOT certified as an exact known subtotal.
+  lemma ConflictMakesAmbiguous(l: Ledger, r: Receipt)
+    requires r.basis == Logical
+    requires !HasSeenContent(l.seen, r) && HasIdRev(l.seen, r)
+    ensures AdmitInto(l, r).1 == ConflictContentMismatch
+    ensures AdmitInto(l, r).0.ambiguous
+    ensures Contribution(AdmitInto(l, r).0) == Absent
   { }
 
-  lemma HeadBinding(es: seq<Entry>, k: Key)
-    requires |es| > 0 && SameKey(es[0].binding.key, k)
-    ensures HasBinding(es, k)
-  { }
-
-  lemma AttemptBasisNeedsIdentity(l: Ledger, r: Receipt)
-    requires r.basis == Attempt && r.attemptId.Absent?
-    ensures AdmitInto(l, r) == (l, UnsupportedAttemptIdentity)
-  { }
-
-  // I03 — an identical canonical replay is idempotent for accounting.
+  // I03 — identical canonical replay is idempotent for accounting.
   lemma DuplicateReplayIdempotent(l: Ledger, r: Receipt)
-    requires !(r.basis == Attempt && r.attemptId.Absent?)
+    requires r.basis == Logical
     requires HasSeenContent(l.seen, r)
     ensures AdmitInto(l, r) == (l, Duplicate)
     ensures Contribution(AdmitInto(l, r).0) == Contribution(l)
   { }
 
-  // I03 — a same-identity same-revision delivery with DIFFERENT content is a
-  // classified conflict that does NOT alter the effective contribution.
-  lemma ConflictPreservesEffective(l: Ledger, r: Receipt)
-    requires !(r.basis == Attempt && r.attemptId.Absent?)
-    requires HasIdRev(l.seen, r) && !HasSeenContent(l.seen, r)
-    ensures AdmitInto(l, r) == (l, ConflictContentMismatch)
+  // I03 — only a source-certified ORDERED update changes the effective receipt.
+  lemma OrderedUpdateApplied(l: Ledger, r: Receipt)
+    requires r.basis == Logical
+    requires !HasSeenContent(l.seen, r) && !HasIdRev(l.seen, r)
+    requires l.hasEffective && !l.ambiguous && l.effective.rid == r.rid
+    requires r.revSemantics == CumulativeReplacement && l.effective.revSemantics == CumulativeReplacement
+    requires !(l.effective.finality == Final && r.finality == Provisional)
+    requires OrderedUpdateAllowed(l.effective, r)
+    ensures AdmitInto(l, r).1 == UpdateApplied
+    ensures AdmitInto(l, r).0.effective == r
   { }
 
-  // I03 — only a source-authorized revision update changes the effective receipt.
-  lemma UnsupportedRevisionDoesNotChangeEffective(l: Ledger, r: Receipt)
-    requires !(r.basis == Attempt && r.attemptId.Absent?)
-    requires l.hasEffective
-    requires l.effective.rid == r.rid
+  // I03 — an UNORDERED (or older) update cannot masquerade as authoritative.
+  lemma UnorderedUpdateRefused(l: Ledger, r: Receipt)
+    requires r.basis == Logical
     requires !HasSeenContent(l.seen, r) && !HasIdRev(l.seen, r)
-    requires l.ambiguous || r.revSemantics == RevUnsupported ||
-      l.effective.revSemantics == RevUnsupported ||
-      r.revSemantics != l.effective.revSemantics
-    ensures AdmitInto(l, r).0.effective == l.effective
+    requires l.hasEffective && !l.ambiguous && l.effective.rid == r.rid
+    requires r.revSemantics == CumulativeReplacement && l.effective.revSemantics == CumulativeReplacement
+    requires !(l.effective.finality == Final && r.finality == Provisional)
+    requires !OrderedUpdateAllowed(l.effective, r)
+    ensures AdmitInto(l, r).1 == UnsupportedRevisionSemantics
+    ensures AdmitInto(l, r).0.ambiguous
   { }
 
   // I01 — a later selection or completion never rewrites a frozen binding.
@@ -610,20 +591,26 @@ module Tdp03DispatchAttributionC1 {
     }
   }
 
-  // I01 — the dispatch transition adds at most ONE binding and never rebinds an
-  // existing identity.
+  // I01 — the dispatch transition adds at most ONE binding and never rebinds.
   lemma DispatchCreatesAtMostOneBinding(s: State, b: Binding)
     ensures BindingsOf(Dispatch(s, b).entries) == BindingsOf(s.entries) ||
       BindingsOf(Dispatch(s, b).entries) == BindingsOf(s.entries) + [b]
   {
-    if !HasBinding(s.entries, b.key) && !(b.key in s.tombstones) {
+    if SameScope(b.key, s.scope) && !HasBinding(s.entries, b.key) && !(b.key in s.tombstones) && !s.coverageDegraded {
       BindingsOfAppend(s.entries, Entry(b, EmptyLedger(b.key)));
     }
   }
 
-  // I08 — a replay of an EVICTED identity is refused and cannot revive a dispatch.
+  // I08 — a replay of an EVICTED identity is refused.
   lemma EvictedReplayRefused(s: State, b: Binding)
     requires b.key in s.tombstones
+    ensures Dispatch(s, b) == s
+  { }
+
+  // I08/R02 — a degraded identity store refuses to certify a new unique
+  // binding (an oblivious replay cannot regain certified uniqueness).
+  lemma DegradedIdentityRefusesCertification(s: State, b: Binding)
+    requires s.coverageDegraded
     ensures Dispatch(s, b) == s
   { }
 
@@ -663,138 +650,135 @@ module Tdp03DispatchAttributionC1 {
 
   // ------------------------------------------------------------- non-vacuity
 
-  // A reachable A -> B binding transition: dispatch frozen under A, later
-  // selection of B and a later completion never relabel the dispatch owner.
-  lemma NonVacuousBindingTransition() {
-    var kA := Key("s1", "t1", 0, "run-1", 1, "req-1");
-    var s0 := Dispatch(
-      State(kA, [], [], false, [], []),
-      Binding(kA, 1, true, Owned("A"), Verified));
-    var rA := Receipt("r-a", "1", kA, Absent, Present(120), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    var lAdmit := AdmitInto(EmptyLedger(kA), rA);
-    assert lAdmit.1 == Applied;
-    assert lAdmit.0.seen == [rA];
-    SameContentReflexive(rA);
-    assert lAdmit.0.seen[0] == rA;
-    SeenHeadContent(lAdmit.0.seen, rA);
-    assert HasSeenContent(lAdmit.0.seen, rA);
-    var s1 := AdmitState(s0, rA);
-    assert s1.entries == [Entry(Binding(kA, 1, true, Owned("A"), Verified), lAdmit.0)];
-    assert |s1.entries| == 1;
-    assert Contribution(s1.entries[0].ledger) == Present(120);
-    var s2 := Select(s1, ["B"]);
-    var s3 := Complete(s2, kA);
-    assert BindingsOf(s3.entries) == BindingsOf(s0.entries);
-    assert s3.entries[0].binding.owner == Owned("A");
-    assert s3.entries[0].binding.revision == 1;
-    // idempotent replay
-    DuplicateReplayIdempotent(lAdmit.0, rA);
-    assert AdmitEntries(s1.entries, rA) == s1.entries;
-    assert AdmitState(s1, rA) == s1;
-    // foreign scope refused
-    var foreign := Receipt("r-x", "1", Key("s2", "t1", 0, "run-1", 1, "req-1"), Absent,
-      Present(9), Logical, Reported, CacheInclusive, Final, CumulativeReplacement);
-    assert AdmitState(s1, foreign) == s1;
+  // W2.1 NEGATIVE WITNESS — the C1 attempt fall-through made a valid Attempt
+  // receipt (present attemptId) the effective LOGICAL contribution. The
+  // corrected AdmitInto cannot.
+  lemma PredecessorAttemptFallthroughMismatch() {
+    var k := Key("s", "t", 0, "r", 1, "p");
+    var l0 := EmptyLedger(k);
+    var att := Receipt("att", "1", k, Attempt, Present(3), Present(500), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Absent, false);
+    // Predecessor: the attempt falls through and becomes the effective logical row.
+    var pred := PredecessorAdmitInto(l0, att);
+    assert pred.1 == Applied;
+    assert pred.0.hasEffective;
+    assert pred.0.effective == att;
+    assert Contribution(pred.0) == Present(500);
+    // Corrected: the attempt is isolated on its own path.
+    var corr := AdmitInto(l0, att);
+    assert corr.1 == AttemptApplied;
+    assert !corr.0.hasEffective;
+    assert Contribution(corr.0) == Absent;
+    assert |corr.0.attempts| == 1;
+    assert AttemptsIn([Entry(Binding(k, 1, true, Owned("A"), Verified), corr.0)]) == 1;
   }
 
-  // A reachable same-scope UNMATCHED receipt (same session and same receiptId,
-  // but a different preparationRequestId) is refused: the certified namespace is
-  // the FULL logical key, never just the session or a global receiptId.
-  lemma NonVacuousScopedAndUnmatchedAdmission() {
-    var kA := Key("s1", "t1", 0, "run-1", 1, "req-1");
-    var s0 := Dispatch(
-      State(kA, [], [], false, [], []),
-      Binding(kA, 1, true, Owned("A"), Verified));
-    var otherReq := Receipt("r-a", "1", Key("s1", "t1", 0, "run-1", 1, "req-2"), Absent,
-      Present(50), Logical, Reported, CacheInclusive, Final, CumulativeReplacement);
-    assert s0.entries == [Entry(Binding(kA, 1, true, Owned("A"), Verified), EmptyLedger(kA))];
-    assert !SameKey(kA, otherReq.key);
-    assert AdmitEntries(s0.entries, otherReq) == s0.entries;
-    assert AdmitState(s0, otherReq) == s0;
-    // same full key, first receipt applied
-    var r1 := Receipt("r-a", "1", kA, Absent, Present(10), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    var s1 := AdmitState(s0, r1);
-    // a DIFFERENT logical receipt id for the same invocation is a conflict
-    var r2 := Receipt("r-b", "1", kA, Absent, Present(11), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    var res := AdmitInto(s1.entries[0].ledger, r2);
-    assert res.1 == ConflictMultipleLogical;
-    assert res.0.ambiguous;
+  // Attempt-first then logical: the attempt does not pre-empt the logical row.
+  lemma NonVacuousAttemptBeforeLogical() {
+    var k := Key("s", "t", 0, "r", 1, "p");
+    var att := Receipt("att", "1", k, Attempt, Present(3), Present(500), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Absent, false);
+    var a1 := AdmitInto(EmptyLedger(k), att);
+    assert a1.1 == AttemptApplied;
+    assert !a1.0.hasEffective;
+    var log := Receipt("rcpt", "1", k, Logical, Absent, Present(10), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(1), true);
+    var a2 := AdmitInto(a1.0, log);
+    assert a2.1 == Applied;
+    assert Contribution(a2.0) == Present(10);
+    assert a2.0.hasEffective;
+  }
+
+  // R05 — an invalid basis cannot create a logical contribution, even when the
+  // receipt otherwise looks complete.
+  lemma NonVacuousInvalidBasisRefused() {
+    var k := Key("s", "t", 0, "r", 1, "p");
+    var bad := Receipt("rcpt", "1", k, BasisInvalid, Absent, Present(10), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(1), true);
+    var res := AdmitInto(EmptyLedger(k), bad);
+    assert res.1 == UnsupportedBasis;
+    assert !res.0.hasEffective;
     assert Contribution(res.0) == Absent;
   }
 
-  // A reachable conflict, an authorized update, an attempt-basis separation and a
-  // known-zero versus absent distinction.
-  lemma NonVacuousReceiptAdmission() {
-    var kA := Key("s1", "t1", 0, "run-1", 1, "req-1");
-    var l0 := EmptyLedger(kA);
-    var r1 := Receipt("r-a", "1", kA, Absent, Present(0), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    var a1 := AdmitInto(l0, r1);
+  // R01 — a content conflict makes the disputed quantity ambiguous (unknown).
+  lemma NonVacuousConflictBecomesAmbiguous() {
+    var k := Key("s", "t", 0, "r", 1, "p");
+    var r1 := Receipt("rcpt", "1", k, Logical, Absent, Present(10), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(1), true);
+    var a1 := AdmitInto(EmptyLedger(k), r1);
     assert a1.1 == Applied;
-    // known zero is a KNOWN value
-    assert Contribution(a1.0) == Present(0);
-    assert IsKnown(RowOf(Entry(Binding(kA, 1, true, Owned("A"), Verified), a1.0)));
-    // identical replay is idempotent
     assert a1.0.seen == [r1];
+    assert Contribution(a1.0) == Present(10);
+    var rConflict := Receipt("rcpt", "1", k, Logical, Absent, Present(11), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(1), true);
+    assert SameIdRev(r1, rConflict);
+    assert !SameContent(r1, rConflict);
+    assert |a1.0.seen| == 1;
+    assert SameIdRev(a1.0.seen[0], rConflict);
+    assert HasIdRev(a1.0.seen, rConflict);
+    assert !HasSeenContent(a1.0.seen, rConflict);
+    var cf := AdmitInto(a1.0, rConflict);
+    assert cf.1 == ConflictContentMismatch;
+    assert cf.0.ambiguous;
+    assert Contribution(cf.0) == Absent;
+    // known replay is still idempotent
     SameContentReflexive(r1);
-    assert a1.0.seen[0] == r1;
-    SeenHeadContent(a1.0.seen, r1);
+    assert SameContent(a1.0.seen[0], r1);
     assert HasSeenContent(a1.0.seen, r1);
-    DuplicateReplayIdempotent(a1.0, r1);
-    assert AdmitInto(a1.0, r1) == (a1.0, Duplicate);
-    // same identity+revision with DIFFERENT content is a conflict
-    var rConflict := Receipt("r-a", "1", kA, Absent, Present(99), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    assert AdmitInto(a1.0, rConflict).1 == ConflictContentMismatch;
-    assert AdmitInto(a1.0, rConflict).0 == a1.0;
-    // an authorized cumulative replacement update changes the contribution
-    var r2 := Receipt("r-a", "2", kA, Absent, Present(150), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    assert AdmitInto(a1.0, r2).1 == UpdateApplied;
-    assert Contribution(AdmitInto(a1.0, r2).0) == Present(150);
-    // an attempt-basis receipt without an attempt identity is refused
-    var rAttempt := Receipt("r-att", "1", kA, Absent, Present(70), Attempt, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    assert AdmitInto(a1.0, rAttempt) == (a1.0, UnsupportedAttemptIdentity);
+    var dup := AdmitInto(a1.0, r1);
+    assert dup.1 == Duplicate;
+    assert Contribution(dup.0) == Present(10);
   }
 
-  // A reachable eviction / coverage-loss sequence: the evicted identity is
-  // refused on replay, and identity coverage loss is disclosed, not hidden.
-  lemma NonVacuousEvictionAndCoverage() {
-    var kA := Key("s1", "t1", 0, "run-1", 1, "req-1");
-    var kB := Key("s1", "t1", 0, "run-1", 1, "req-2");
+  // R03 — ordered update accepted; unordered/older refused.
+  lemma NonVacuousOrderingGuards() {
+    var k := Key("s", "t", 0, "r", 1, "p");
+    var r1 := Receipt("rcpt", "1", k, Logical, Absent, Present(10), Reported,
+      CacheInclusive, Provisional, CumulativeReplacement, Present(1), true);
+    var a1 := AdmitInto(EmptyLedger(k), r1);
+    assert a1.1 == Applied;
+    var r2 := Receipt("rcpt", "2", k, Logical, Absent, Present(30), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(2), true);
+    var up := AdmitInto(a1.0, r2);
+    assert up.1 == UpdateApplied;
+    assert Contribution(up.0) == Present(30);
+    // an OLDER revision (ordinal 1) is refused and keeps the certified value
+    var rOld := Receipt("rcpt", "3", k, Logical, Absent, Present(20), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(1), true);
+    var rej := AdmitInto(up.0, rOld);
+    assert rej.1 == UnsupportedRevisionSemantics;
+    // an UNCERTIFIED order (no certification) is refused
+    var rUncert := Receipt("rcpt", "4", k, Logical, Absent, Present(20), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Absent, false);
+    var rejU := AdmitInto(up.0, rUncert);
+    assert rejU.1 == UnsupportedRevisionSemantics;
+  }
+
+  // R02/I08 — degraded identity store refuses a new binding; retained verified
+  // binding stays; evicted replay refused.
+  lemma NonVacuousDegradedRefusal() {
+    var kA := Key("s", "t", 0, "r", 1, "req-1");
+    var kB := Key("s", "t", 0, "r", 1, "req-2");
     var s0 := Dispatch(State(kA, [], [], false, [], []), Binding(kA, 1, true, Owned("A"), Verified));
-    var s1 := Dispatch(s0, Binding(kB, 2, true, Owned("B"), Verified));
     assert s0.entries == [Entry(Binding(kA, 1, true, Owned("A"), Verified), EmptyLedger(kA))];
-    assert HasBinding(s0.entries, kB) == false;
-    assert !(kB in s0.tombstones);
-    assert s1.entries == [
-      Entry(Binding(kA, 1, true, Owned("A"), Verified), EmptyLedger(kA)),
-      Entry(Binding(kB, 2, true, Owned("B"), Verified), EmptyLedger(kB))
-    ];
-    assert s1.entries[0].binding.key == kA;
-    HeadBinding(s1.entries, kA);
-    assert HasBinding(s1.entries, kA);
-    var s2 := Evict(s1, kA);
-    assert RemoveEntry(s1.entries, kA) ==
-      [Entry(Binding(kB, 2, true, Owned("B"), Verified), EmptyLedger(kB))];
-    assert |s2.entries| == 1;
-    assert kA in s2.tombstones;
-    assert Dispatch(s2, Binding(kA, 1, true, Owned("A"), Verified)) == s2;
-    // an unmatched receipt for the evicted invocation cannot revive it
-    var rEvicted := Receipt("r-a", "1", kA, Absent, Present(5), Logical, Reported,
-      CacheInclusive, Final, CumulativeReplacement);
-    assert !HasBinding(s2.entries, rEvicted.key);
-    UnmatchedReceiptUnchanged(s2.entries, rEvicted);
-    assert AdmitEntries(s2.entries, rEvicted) == s2.entries;
-    assert AdmitState(s2, rEvicted) == s2;
+    assert |s0.entries| == 1;
+    assert SameKey(s0.entries[0].binding.key, kA);
+    assert HasBinding(s0.entries, kA);
+    // evict kA -> tombstone, then degrade coverage
+    var s1 := Evict(s0, kA);
+    assert s1.tombstones == [kA];
+    assert kA in s1.tombstones;
+    assert s1.entries == [];
+    assert AttemptsIn(s1.entries) == 0;
+    var sDeg := State(s1.scope, s1.entries, s1.tombstones, true, s1.selections, s1.completions);
+    // a new (or replayed) capture under a degraded store is refused
+    assert Dispatch(sDeg, Binding(kB, 2, true, Owned("B"), Verified)) == sDeg;
+    assert Dispatch(sDeg, Binding(kA, 1, true, Owned("B"), Verified)) == sDeg;
+    assert |sDeg.entries| == 0;
   }
 
-  // I05/I07 — the reachable metric partition, with the CORRECTED expectations
-  // (and the preserved predecessor negative witness below).
+  // I06/I05/I07 — reachable metric partition over LOGICAL rows only.
   lemma NonVacuousMetricPartition() {
     var a := Row(0, Present(0), Logical, Reported);
     var b := Row(0, Present(10), Logical, Reported);
@@ -803,60 +787,99 @@ module Tdp03DispatchAttributionC1 {
     assert IsKnown(a);
     assert IsKnown(b);
     assert !IsKnown(u);
-    assert IsKnown(at);
-    assert CountKnown([a]) == 1;
-    assert CountKnown([b]) == 1;
-    assert CountKnown([u]) == 0;
-    assert CountKnown([a, b]) == 2;
-    assert CountKnown([a, b, u]) == 2;
-    assert CountUnknown([a]) == 0;
-    assert CountUnknown([u]) == 1;
-    assert CountUnknown([at]) == 0;
-    assert CountUnknown([a, b, u]) == 1;
-    assert CountUnknown([u, at]) == 1;
-    assert CountUnknown([b, u, at]) == 1;
-    // CORRECTED: the attempt row is the only other known row; u is the single
-    // unknown row. Unknown usage does NOT erase the certified logical row.
-    assert CountUnknown([a, b, u, at]) == 1;
     assert LogicalRows([at]) == [];
     assert LogicalRows([u, at]) == [u] + LogicalRows([at]);
     assert LogicalRows([b, u, at]) == [b] + LogicalRows([u, at]);
     assert LogicalRows([a, b, u, at]) == [a] + LogicalRows([b, u, at]);
     assert LogicalRows([a, b, u, at]) == [a, b, u];
+    assert CountUnknown([at]) == 0;
+    assert CountUnknown([u]) == 1;
+    assert CountUnknown([a]) == 0;
+    assert CountUnknown([b]) == 0;
+    assert CountUnknown([u, at]) == 1;
+    assert CountUnknown([b, u, at]) == 1;
+    assert CountUnknown([a, b, u, at]) == 1;
+    assert CountKnown([a]) == 1;
+    assert CountKnown([b]) == 1;
+    assert CountKnown([u]) == 0;
+    assert CountKnown([at]) == 1;
+    assert CountKnown([a, b]) == 2;
+    assert CountKnown([a, b, u]) == 2;
+    assert CountKnown([u, at]) == 1;
+    assert CountKnown([b, u, at]) == 2;
+    assert CountKnown([a, b, u, at]) == 3;
+    assert CountUnknown([a, b, u]) == 1;
+    assert CountKnown([a, b, u]) == 2;
+    KnownUnknownPartition([a, b, u, at]);
+    SemanticsPartition([a, b, u, at]);
+    assert CountKnown(LogicalRows([a, b, u, at])) + CountUnknown(LogicalRows([a, b, u, at])) == 3;
     assert KnownVal(a) == 0;
     assert KnownVal(b) == 10;
+    assert KnownTotal([u]) == 0;
     assert KnownTotal([b]) == 10;
     assert KnownTotal([a, b]) == 10;
-    assert IsKnown(Row(0, Present(0), Logical, Reported));
-    KnownUnknownPartition([a, b, u, at]);
-    LogicalAttemptSeparation([a, b, u, at]);
-    SemanticsPartition([a, b, u, at]);
+    assert KnownTotal([a, b, u]) == 10;
     assert DerivedTotal(100, 30, CacheInclusive) == Present(100);
     assert DerivedTotal(100, 30, CacheDisjoint) == Present(130);
     assert DerivedTotal(100, 30, CacheUnknown).Absent?;
   }
 
-  // The preserved NEGATIVE witness: the predecessor's two expectations are
-  // mathematically false under the declared functions.
-  lemma PredecessorExpectationsAreFalse() {
+  // The C1 predecessor metric expectations were false; preserved as the
+  // predecessor negative witness.
+  lemma PredecessorMetricExpectationsAreFalse() {
     var a := Row(0, Present(0), Logical, Reported);
     var b := Row(0, Present(10), Logical, Reported);
     var u := Row(1, Absent, Logical, Reported);
     var at := Row(0, Present(40), Attempt, Reported);
-    assert IsKnown(a);
-    assert IsKnown(b);
-    assert !IsKnown(u);
-    assert IsKnown(at);
+    assert LogicalRows([at]) == [];
+    assert LogicalRows([u, at]) == [u] + LogicalRows([at]);
+    assert LogicalRows([b, u, at]) == [b] + LogicalRows([u, at]);
+    assert LogicalRows([a, b, u, at]) == [a] + LogicalRows([b, u, at]);
     assert CountUnknown([at]) == 0;
     assert CountUnknown([u, at]) == 1;
     assert CountUnknown([b, u, at]) == 1;
     assert CountUnknown([a, b, u, at]) == 1;
     assert CountUnknown([a, b, u, at]) != 2;
-    assert LogicalRows([at]) == [];
-    assert LogicalRows([u, at]) == [u] + LogicalRows([at]);
-    assert LogicalRows([b, u, at]) == [b] + LogicalRows([u, at]);
-    assert LogicalRows([a, b, u, at]) == [a] + LogicalRows([b, u, at]);
     assert LogicalRows([a, b, u, at]) == [a, b, u];
     assert LogicalRows([a, b, u, at]) != [a, b];
+  }
+
+  // R04 — eviction drops retained attempt entries; a lifetime counter is a
+  // separate projection, so the retained population is the live map only.
+  lemma NonVacuousRetainedAttemptCount() {
+    var kA := Key("s", "t", 0, "r", 1, "req-1");
+    var kB := Key("s", "t", 0, "r", 1, "req-2");
+    var att := Receipt("att", "1", kA, Attempt, Present(1), Present(40), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Absent, false);
+    var led := AdmitInto(EmptyLedger(kA), att).0;
+    var eA := Entry(Binding(kA, 1, true, Owned("A"), Verified), led);
+    assert AttemptsIn([eA]) == 1;
+    // an eviction by another invocation drops the retained attempt count to 0
+    var s0 := State(kA, [eA], [], false, [], []);
+    var s1 := Dispatch(s0, Binding(kB, 2, true, Owned("B"), Verified));
+    assert |s1.entries| == 2;
+    var s2 := Evict(s1, kA);
+    assert AttemptsIn(s2.entries) == 0;
+  }
+
+  // A reachable A -> B binding transition: dispatch frozen under A, later
+  // selection of B and completion never relabel the dispatch owner.
+  lemma NonVacuousBindingTransition() {
+    var kA := Key("s", "t", 0, "r", 1, "req-1");
+    var s0 := Dispatch(
+      State(kA, [], [], false, [], []),
+      Binding(kA, 1, true, Owned("A"), Verified));
+    var rA := Receipt("r-a", "1", kA, Logical, Absent, Present(120), Reported,
+      CacheInclusive, Final, CumulativeReplacement, Present(1), true);
+    var lAdmit := AdmitInto(EmptyLedger(kA), rA);
+    assert lAdmit.1 == Applied;
+    var s1 := AdmitState(s0, rA);
+    assert |s1.entries| == 1;
+    assert Contribution(s1.entries[0].ledger) == Present(120);
+    var s2 := Select(s1, ["B"]);
+    var s3 := Complete(s2, kA);
+    assert BindingsOf(s3.entries) == BindingsOf(s0.entries);
+    assert s3.entries[0].binding.owner == Owned("A");
+    assert s3.entries[0].binding.revision == 1;
   }
 }

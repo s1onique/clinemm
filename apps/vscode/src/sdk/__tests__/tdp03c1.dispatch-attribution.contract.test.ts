@@ -193,9 +193,14 @@ describe("R02 deduplication and normalization", () => {
 		expect(conflict.kind).toBe("conflict")
 		expect(conflict.kind === "conflict" && conflict.reason).toBe("content_mismatch_same_revision")
 		expect(store.coverage().receiptConflicts).toBe(1)
-		// the retained contribution is unchanged (no first/last-wins substitution)
+		// C2 R01 — the disputed quantity is NOT certified as an exact known
+		// subtotal: the invocation is unknown (knownCount 0, unknown conserved).
 		const report = summarizeAttribution(store.project())[0]
-		expect(report.partitions[0]?.populationSubtotal.value).toBe(100)
+		expect(report.knownCount).toBe(0)
+		expect(report.unknownCount).toBe(1)
+		expect(report.eligibleUnique).toBe(1)
+		expect(report.partitions).toHaveLength(0)
+		expect(report.unknownReason).toBe("receipt_ambiguous")
 	})
 
 	it("refuses a distinct logical receipt for one logical invocation as ambiguous (no first-receipt choice)", () => {
@@ -213,17 +218,22 @@ describe("R02 deduplication and normalization", () => {
 	it("applies a cumulative replacement revision and keeps an older replay idempotent", () => {
 		const store = newStore()
 		capture(store)
-		store.admitReceipt(receiptOf())
+		// C2 R03 — source-certified ordinal on both receipts
+		store.admitReceipt(receiptOf({ revisionOrdinal: knownMetric(1), revisionOrderCertified: true }))
 		const updated = store.admitReceipt(
 			receiptOf({
 				receiptRevision: "2",
+				revisionOrdinal: knownMetric(2),
+				revisionOrderCertified: true,
 				metrics: { ...receiptOf().metrics, inputTokens: knownMetric(150) },
 			}),
 		)
 		expect(updated.kind).toBe("update_applied")
 		expect(summarizeAttribution(store.project())[0]?.partitions[0]?.populationSubtotal.value).toBe(150)
 		// relay of the earlier revision is a duplicate, NOT a regression to 100
-		expect(store.admitReceipt(receiptOf()).kind).toBe("duplicate")
+		expect(store.admitReceipt(receiptOf({ revisionOrdinal: knownMetric(1), revisionOrderCertified: true })).kind).toBe(
+			"duplicate",
+		)
 		expect(summarizeAttribution(store.project())[0]?.partitions[0]?.populationSubtotal.value).toBe(150)
 	})
 
@@ -319,9 +329,14 @@ describe("R03 bounded storage and replay", () => {
 		const cov = store.coverage()
 		expect(cov.identityCoverage).toBe("degraded")
 		expect(cov.tombstonesDropped).toBe(1)
-		// a fresh capture after identity loss is marked unverified, never certified fresh
-		const late = capture(store, keyOf({ preparationRequestId: "req-1" }), "A")
-		expect(late?.identityFreshness).toBe("unverified_after_identity_loss")
+		// C2 R02 — after identity loss a later capture can NOT regain certified
+		// uniqueness or a fresh authoritative owner binding: it is REFUSED and
+		// counted in the separate uncertain namespace.
+		const late = capture(store, keyOf({ preparationRequestId: "req-1" }), "B")
+		expect(late).toBeNull()
+		expect(store.coverage().uncertainObservations).toBe(1)
+		// the live certified population is unchanged (retained verified record)
+		expect(store.coverage().recordsRetained).toBe(1)
 		const report = summarizeAttribution(store.project())[0]
 		expect(report.replayDetection).toBe("degraded")
 		expect(report.coverage).toBe("partial")
@@ -330,9 +345,12 @@ describe("R03 bounded storage and replay", () => {
 	it("bounds per-invocation receipts and reports saturation", () => {
 		const store = newStore({ capacityReceiptsPerInvocation: 2 })
 		capture(store)
-		store.admitReceipt(receiptOf({ receiptRevision: "1" }))
-		store.admitReceipt(receiptOf({ receiptRevision: "2" }))
-		const third = store.admitReceipt(receiptOf({ receiptRevision: "3" }))
+		// C2 R03 — ordered revisions to fill the retention budget
+		store.admitReceipt(receiptOf({ receiptRevision: "1", revisionOrdinal: knownMetric(1), revisionOrderCertified: true }))
+		store.admitReceipt(receiptOf({ receiptRevision: "2", revisionOrdinal: knownMetric(2), revisionOrderCertified: true }))
+		const third = store.admitReceipt(
+			receiptOf({ receiptRevision: "3", revisionOrdinal: knownMetric(3), revisionOrderCertified: true }),
+		)
 		expect(third.kind).toBe("capacity_saturated")
 		expect(store.coverage().capacitySaturated).toBe(1)
 	})

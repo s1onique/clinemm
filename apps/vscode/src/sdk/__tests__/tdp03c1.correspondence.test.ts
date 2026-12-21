@@ -163,15 +163,40 @@ describe("I03 UniqueDeliveryAccounting", () => {
 		expect(s.admitReceipt(receipt(k)).kind).toBe("duplicate")
 		const conflict = s.admitReceipt(receipt(k, { metrics: { ...receipt(k).metrics, inputTokens: knownMetric(99) } }))
 		expect(conflict.kind).toBe("conflict")
-		expect(summarizeAttribution(s.project())[0]?.partitions[0]?.populationSubtotal.value).toBe(10)
+		// C2 R01 — the disputed quantity is NOT certified as an exact known
+		// subtotal: the invocation is unknown (knownCount 0, unknown conserved).
+		const report = summarizeAttribution(s.project())[0]
+		expect(report?.knownCount).toBe(0)
+		expect(report?.unknownCount).toBe(1)
+		expect(report?.eligibleUnique).toBe(1)
+		expect(report?.partitions).toHaveLength(0)
+		expect(report?.unknownReason).toBe("receipt_ambiguous")
 	})
 	it("only a source-authorized revision update changes the effective contribution", () => {
 		const s = store()
 		const k = key("req-1")
 		capture(s, k)
-		s.admitReceipt(receipt(k))
-		s.admitReceipt(receipt(k, { receiptRevision: "2", metrics: { ...receipt(k).metrics, inputTokens: knownMetric(25) } }))
+		// C2 R03 — a cumulative replacement requires a SOURCE-CERTIFIED ordinal
+		// on both receipts; numeric revision strings alone are not authority.
+		s.admitReceipt(receipt(k, { revisionOrdinal: knownMetric(1), revisionOrderCertified: true }))
+		const ordered = s.admitReceipt(
+			receipt(k, {
+				receiptRevision: "2",
+				revisionOrdinal: knownMetric(2),
+				revisionOrderCertified: true,
+				metrics: { ...receipt(k).metrics, inputTokens: knownMetric(25) },
+			}),
+		)
+		expect(ordered.kind).toBe("update_applied")
 		expect(summarizeAttribution(s.project())[0]?.partitions[0]?.populationSubtotal.value).toBe(25)
+		// an UNCERTIFIED (unorderable) revision cannot replace a certified value
+		const unordered = store()
+		capture(unordered, k)
+		unordered.admitReceipt(receipt(k))
+		const refusedUnordered = unordered.admitReceipt(
+			receipt(k, { receiptRevision: "2", metrics: { ...receipt(k).metrics, inputTokens: knownMetric(20) } }),
+		)
+		expect(refusedUnordered.kind).toBe("unsupported_semantics")
 		const u = store()
 		capture(u, k)
 		u.admitReceipt(receipt(k, { revisionSemantics: "unsupported" }))
