@@ -1,0 +1,187 @@
+tools/formal-verification/verification/aa03c1.formal-correspondence.ts:21:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━
+
+  × The imports and exports are not sorted.
+  
+    19 │ //   AA03C1_EVIDENCE_OUT=<fresh dir> \
+    20 │ //     bun tools/formal-verification/verification/aa03c1.formal-correspondence.ts
+  > 21 │ import { spawnSync } from "node:child_process"
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    22 │ import { createHash } from "node:crypto"
+    23 │ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+  
+  i Safe fix: Organize Imports (Biome)
+  
+     21  21 │   import { spawnSync } from "node:child_process"
+     22  22 │   import { createHash } from "node:crypto"
+     23     │ - import·{·existsSync,·mkdirSync,·mkdtempSync,·readFileSync,·readdirSync,·rmSync,·symlinkSync,·writeFileSync·}·from·"node:fs"
+         23 │ + import·{·existsSync,·mkdirSync,·mkdtempSync,·readdirSync,·readFileSync,·rmSync,·symlinkSync,·writeFileSync·}·from·"node:fs"
+     24  24 │   import { tmpdir } from "node:os"
+     25  25 │   import { dirname, join, resolve } from "node:path"
+  
+
+tools/formal-verification/verification/aa03c1.formal-correspondence.ts format ━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     19  19 │   //   AA03C1_EVIDENCE_OUT=<fresh dir> \
+     20  20 │   //     bun tools/formal-verification/verification/aa03c1.formal-correspondence.ts
+     21     │ - import·{·spawnSync·}·from·"node:child_process"
+     22     │ - import·{·createHash·}·from·"node:crypto"
+     23     │ - import·{·existsSync,·mkdirSync,·mkdtempSync,·readFileSync,·readdirSync,·rmSync,·symlinkSync,·writeFileSync·}·from·"node:fs"
+     24     │ - import·{·tmpdir·}·from·"node:os"
+     25     │ - import·{·dirname,·join,·resolve·}·from·"node:path"
+     26     │ - import·{·fileURLToPath·}·from·"node:url"
+         21 │ + import·{·spawnSync·}·from·"node:child_process";
+         22 │ + import·{·createHash·}·from·"node:crypto";
+         23 │ + import·{
+         24 │ + → existsSync,
+         25 │ + → mkdirSync,
+         26 │ + → mkdtempSync,
+         27 │ + → readFileSync,
+         28 │ + → readdirSync,
+         29 │ + → rmSync,
+         30 │ + → symlinkSync,
+         31 │ + → writeFileSync,
+         32 │ + }·from·"node:fs";
+         33 │ + import·{·tmpdir·}·from·"node:os";
+         34 │ + import·{·dirname,·join,·resolve·}·from·"node:path";
+         35 │ + import·{·fileURLToPath·}·from·"node:url";
+     27  36 │   
+     28     │ - const·HERE·=·dirname(fileURLToPath(import.meta.url))
+     29     │ - const·REPO·=·resolve(HERE,·"../../..")
+     30     │ - const·APPS·=·join(REPO,·"apps/vscode")
+     31     │ - const·MODEL·=·join(HERE,·"aa03c1.grant-commit.dfy")
+     32     │ - const·HARNESS·=·join(HERE,·"aa03c1.correspondence-harness.dfy")
+     33     │ - const·CORRESPONDENCE_TEST·=·"src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts"
+     34     │ - const·DAFNY·=·process.env.DAFNY_BIN·??·"dafny"
+     35     │ - const·HOME_BUN·=·join(process.env.HOME·??·"",·".bun/bin/bun")
+     36     │ - const·BUN·=·process.env.BUN_BIN·??·(existsSync(HOME_BUN)·?·HOME_BUN·:·"/opt/homebrew/bin/bun")
+     37     │ - const·EXPECTED_ROWS·=·15
+         37 │ + const·HERE·=·dirname(fileURLToPath(import.meta.url));
+         38 │ + const·REPO·=·resolve(HERE,·"../../..");
+         39 │ + const·APPS·=·join(REPO,·"apps/vscode");
+         40 │ + const·MODEL·=·join(HERE,·"aa03c1.grant-commit.dfy");
+         41 │ + const·HARNESS·=·join(HERE,·"aa03c1.correspondence-harness.dfy");
+         42 │ + const·CORRESPONDENCE_TEST·=
+         43 │ + → "src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts";
+         44 │ + const·DAFNY·=·process.env.DAFNY_BIN·??·"dafny";
+         45 │ + const·HOME_BUN·=·join(process.env.HOME·??·"",·".bun/bin/bun");
+         46 │ + const·BUN·=
+         47 │ + → process.env.BUN_BIN·??
+         48 │ + → (existsSync(HOME_BUN)·?·HOME_BUN·:·"/opt/homebrew/bin/bun");
+         49 │ + const·EXPECTED_ROWS·=·15;
+     38  50 │   
+     39     │ - const·outDirRaw·=·(process.env.AA03C1_EVIDENCE_OUT·??·"").trim()
+         51 │ + const·outDirRaw·=·(process.env.AA03C1_EVIDENCE_OUT·??·"").trim();
+     40  52 │   if (outDirRaw.length === 0) {
+     41     │ - → process.stderr.write("AA03C1_EVIDENCE_OUT·is·required·(fresh·evidence·directory)\n")
+     42     │ - → process.exit(2)
+         53 │ + → process.stderr.write(
+         54 │ + → → "AA03C1_EVIDENCE_OUT·is·required·(fresh·evidence·directory)\n",
+         55 │ + → );
+         56 │ + → process.exit(2);
+     43  57 │   }
+     44     │ - const·outDir·=·resolve(outDirRaw)
+         58 │ + const·outDir·=·resolve(outDirRaw);
+     45  59 │   if (existsSync(outDir) && readdirSync(outDir).length > 0) {
+     46     │ - → process.stderr.write(`AA03C1_EVIDENCE_OUT·'${outDir}'·already·holds·evidence:·refusing·to·overwrite\n`)
+     47     │ - → process.exit(2)
+         60 │ + → process.stderr.write(
+         61 │ + → → `AA03C1_EVIDENCE_OUT·'${outDir}'·already·holds·evidence:·refusing·to·overwrite\n`,
+         62 │ + → );
+         63 │ + → process.exit(2);
+     48  64 │   }
+     49     │ - mkdirSync(join(outDir,·"raw"),·{·recursive:·true·})
+         65 │ + mkdirSync(join(outDir,·"raw"),·{·recursive:·true·});
+     50  66 │   
+     51     │ - const·sha256·=·(value:·string·|·Buffer):·string·=>·createHash("sha256").update(value).digest("hex")
+         67 │ + const·sha256·=·(value:·string·|·Buffer):·string·=>
+         68 │ + → createHash("sha256").update(value).digest("hex");
+     52  69 │   
+     53  70 │   interface ToolResult {
+     54     │ - → status:·number·|·null
+     55     │ - → out:·string
+         71 │ + → status:·number·|·null;
+         72 │ + → out:·string;
+     56  73 │   }
+     57     │ - function·run(cmd:·string[],·cwd:·string,·timeout·=·900_000,·env:·NodeJS.ProcessEnv·=·process.env):·ToolResult·{
+     58     │ - → const·proc·=·spawnSync(cmd[0]!,·cmd.slice(1),·{·cwd,·encoding:·"utf8",·timeout,·env·})
+     59     │ - → return·{·status:·proc.status,·out:·`${proc.stdout·??·""}${proc.stderr·??·""}`·}
+         74 │ + function·run(
+         75 │ + → cmd:·string[],
+         76 │ + → cwd:·string,
+         77 │ + → timeout·=·900_000,
+         78 │ + → env:·NodeJS.ProcessEnv·=·process.env,
+         79 │ + ):·ToolResult·{
+         80 │ + → const·proc·=·spawnSync(cmd[0]!,·cmd.slice(1),·{
+         81 │ + → → cwd,
+         82 │ + → → encoding:·"utf8",
+         83 │ + → → timeout,
+         84 │ + → → env,
+         85 │ + → });
+         86 │ + → return·{
+         87 │ + → → status:·proc.status,
+         88 │ + → → out:·`${proc.stdout·??·""}${proc.stderr·??·""}`,
+         89 │ + → };
+     60  90 │   }
+     61  91 │   
+     62     │ - const·failures:·string[]·=·[]
+         92 │ + const·failures:·string[]·=·[];
+     63  93 │   const check = (ok: boolean, message: string): void => {
+     64     │ - → if·(!ok)·failures.push(message)
+     65     │ - }
+         94 │ + → if·(!ok)·failures.push(message);
+         95 │ + };
+     66  96 │   
+     67  97 │   // ---- 1. subject identity -------------------------------------------------
+     68  98 │   const git = (args: string[]): string => {
+     69     │ - → const·r·=·run(["git",·...args],·REPO,·30_000)
+     70     │ - → return·r.status·===·0·?·r.out.trim()·:·""
+     71     │ - }
+     72     │ - const·subjectHead·=·git(["rev-parse",·"HEAD"])
+     73     │ - const·subjectTree·=·git(["rev-parse",·"HEAD^{tree}"])
+     74     │ - const·trackedDirty·=·git(["status",·"--porcelain",·"--untracked-files=no"])
+     75     │ - check(/^[0-9a-f]{40}$/.test(subjectHead),·`SUBJECT_HEAD:·${subjectHead}`)
+     76     │ - check(/^[0-9a-f]{40}$/.test(subjectTree),·`SUBJECT_TREE:·${subjectTree}`)
+     77     │ - check(trackedDirty.length·===·0,·`TRACKED_WORKTREE_DIRTY:·${trackedDirty.split("\n")[0]·??·""}`)
+         99 │ + → const·r·=·run(["git",·...args],·REPO,·30_000);
+        100 │ + → return·r.status·===·0·?·r.out.trim()·:·"";
+        101 │ + };
+        102 │ + const·subjectHead·=·git(["rev-parse",·"HEAD"]);
+        103 │ + const·subjectTree·=·git(["rev-parse",·"HEAD^{tree}"]);
+        104 │ + const·trackedDirty·=·git(["status",·"--porcelain",·"--untracked-files=no"]);
+        105 │ + check(/^[0-9a-f]{40}$/.test(subjectHead),·`SUBJECT_HEAD:·${subjectHead}`);
+        106 │ + check(/^[0-9a-f]{40}$/.test(subjectTree),·`SUBJECT_TREE:·${subjectTree}`);
+        107 │ + check(
+        108 │ + → trackedDirty.length·===·0,
+        109 │ + → `TRACKED_WORKTREE_DIRTY:·${trackedDirty.split("\n")[0]·??·""}`,
+        110 │ + );
+     78 111 │   
+     79 112 │   // ---- 2. no-bypass static scan (model + harness) -------------------------
+     80     │ - const·modelSource·=·readFileSync(MODEL,·"utf8")
+     81     │ - const·harnessSource·=·readFileSync(HARNESS,·"utf8")
+     82     │ - const·modelSha·=·sha256(modelSource)
+     83     │ - const·harnessSha·=·sha256(harnessSource)
+        113 │ + const·modelSource·=·readFileSync(MODEL,·"utf8");
+        114 │ + const·harnessSource·=·readFileSync(HARNESS,·"utf8");
+        115 │ + const·modelSha·=·sha256(modelSource);
+        116 │ + const·harnessSha·=·sha256(harnessSource);
+     84 117 │   const forbidden: ReadonlyArray<readonly [RegExp, string]> = [
+     85 118 │   	[/\bassume\b/, "assume"],
+    ······· │ 
+     88 121 │   	[/\bexpect\b/, "expect"],
+     89 122 │   	[/\{:extern\b/, "extern"],
+     90     │ - ]
+        123 │ + ];
+     91 124 │   for (const [label, source] of [
+  271 more lines truncated
+  
+
+Checked 1 file in 8ms. No fixes applied.
+Found 2 errors.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+BIOME_EXIT=1

@@ -1,0 +1,117 @@
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.1 — authorized positive control (real registration + real grant) > a valid operator-granted current-task view returns allowlisted facts with the correct revision and status
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R1 — the operator control is really registered and really reaches the ingress > positive chain: control exposed -> view selected -> explicit confirmation -> scoped grant -> ordinary tool disclosure
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.1 — authorized positive control (real registration + real grant) > obligation_summaries and qualification_status are admitted for their own granted view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R1 — the operator control is really registered and really reaches the ingress > cancelling the view selection records nothing and discloses nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.1 — authorized positive control (real registration + real grant) > W3.8 operational usefulness: the view conveys obligation/qualification facts without shell access
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R1 — the operator control is really registered and really reaches the ingress > declining the confirmation records nothing; unavailable task contexts refuse before asking
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.4 — read-only conservation > an admitted inspection mutates no ledger revision, no obligation outcome and no grant state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R1 — the operator control is really registered and really reaches the ingress > revocation control is reachable and truthful; a declined revocation changes nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > a disabled capability discloses nothing, even with a valid grant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R1 — the operator control is really registered and really reaches the ingress > enabling the flag alone is still NOT authority: the registry must hold the grant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > enabling the flag alone (no grant) discloses nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R2 — the grant lifecycle is revalidated at the confirmation commitment boundary > a binding disposed while the confirmation is open commits NO grant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > a revoked grant, an expired grant and a task-mismatched grant each refuse without data
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R2 — the grant lifecycle is revalidated at the confirmation commitment boundary > a binding REPLACED while the confirmation is open is a different lifecycle occurrence: superseded, no grant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > a grant scoped to one view cannot authorize a different view or an unadmitted category
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R2 — the grant lifecycle is revalidated at the confirmation commitment boundary > a binding REPLACED while the confirmation is open is a different lifecycle occurrence: superseded, no grant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.2 — grant and lifecycle conservation > an invalid host task identity refuses before any grant decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R2 — the grant lifecycle is revalidated at the confirmation commitment boundary > an unrelated standing grant is never overwritten or widened by a different view request
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.3 — isolation by construction > the input schema admits only the closed view category — no path, id, URL or filter
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts > R2 — the grant lifecycle is revalidated at the confirmation commitment boundary > legitimate repeated reads under an unchanged valid grant stay available, and disposal conserves revocation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.3 — isolation by construction > fabricated sentinel free-form bodies never appear in the projection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-03-c1.operator-ingress.test.ts (15 tests) 54ms
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.5 — evidence truthfulness and bounds > absent qualification facts stay null (unknown) and are never promoted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.6 — real integration witness: registration, trusted ingress, disclosure boundary > the tool is registered through createVscodeExtraTools only when the capability bit is ON
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.6 — real integration witness: registration, trusted ingress, disclosure boundary > the trusted operator ingress records a grant only on a deliberate confirmation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts > W3.6 — real integration witness: registration, trusted ingress, disclosure boundary > a disposed binding's grant cannot authorize a subsequent view (lifecycle at the disclosure boundary)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-03.task-evidence-view.test.ts (20 tests) 75ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  08:27:02
+   Duration  5.71s (transform 7.64s, setup 4.65s, import 6.49s, tests 130ms, environment 0ms)
+
+VITEST_EXIT=0
