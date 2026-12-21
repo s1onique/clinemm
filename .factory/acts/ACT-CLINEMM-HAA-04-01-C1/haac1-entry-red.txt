@@ -1,0 +1,74 @@
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+ ❯ src/session/services/message-builder-refusal-authority.haa0401c1.test.ts (5 tests | 2 failed) 22ms
+     × cap 10: refuses oversized ordinary all-text result (string) before provider dispatch 16ms
+     × cap 10: refuses split ordinary all-text result (total 100) before provider dispatch 1ms
+     ✓ cap 8000 positive control: split [7000,7000] admitted, bounded, marked; provider dispatched once 1ms
+     ✓ cap 8000 single-14000 control: admitted, bounded, marked; provider dispatched once 1ms
+     ✓ cap 10 under-limit control: 5-code-unit ordinary result admitted unchanged; provider dispatched once 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/session/services/message-builder-refusal-authority.haa0401c1.test.ts > ACT-CLINEMM-HAA-04-01-C1 refusal authority — selected provider path > cap 10: refuses oversized ordinary all-text result (string) before provider dispatch
+AssertionError: expected [ { type: 'tool-result', …(3) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/session/services/message-builder-refusal-authority.haa0401c1.test.ts:225:29
+    223|   });
+    224|   // REFUSED(result) => containing request cannot be dispatched with i…
+    225|   expect(driven.dispatched).toHaveLength(0);
+       |                             ^
+    226|   expect(driven.requests).toBe(0);
+    227|   expect(driven.status).not.toBe("completed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/session/services/message-builder-refusal-authority.haa0401c1.test.ts > ACT-CLINEMM-HAA-04-01-C1 refusal authority — selected provider path > cap 10: refuses split ordinary all-text result (total 100) before provider dispatch
+AssertionError: expected [ { type: 'tool-result', …(3) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/session/services/message-builder-refusal-authority.haa0401c1.test.ts:236:29
+    234|   });
+    235|   // No segmentation bypass: same authority as the string shape.
+    236|   expect(driven.dispatched).toHaveLength(0);
+       |                             ^
+    237|   expect(driven.requests).toBe(0);
+    238|   expect(driven.status).not.toBe("completed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  11:21:45
+   Duration  3.33s (transform 2.47s, setup 0ms, import 3.20s, tests 22ms, environment 0ms)
+

@@ -1,0 +1,27 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-39oKZR/tmp.3XSwDrhg9W/model.dfy(648,4): Error: assertion might not hold
+    |
+648 |     assert d == DispatchRefused(content, cap);
+    |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-39oKZR/tmp.3XSwDrhg9W/model.dfy(675,4): Error: assertion might not hold
+    |
+675 |     assert d == DispatchRefused(c, cap);
+    |     ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-39oKZR/tmp.3XSwDrhg9W/model.dfy(698,0): Error: a postcondition could not be proved on this return path
+    |
+698 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-39oKZR/tmp.3XSwDrhg9W/model.dfy(694,22): Related location: this is the postcondition that could not be proved
+    |
+694 |   ensures !MayDispatch(StringContent(Repeat(65, 100)), 10)
+    |                       ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-39oKZR/tmp.3XSwDrhg9W/model.dfy(744,4): Error: assertion might not hold
+    |
+744 |     assert d == DispatchRefused(c, cap);
+    |     ^^^^^^
+
+
+Dafny program verifier finished with 48 verified, 4 errors
