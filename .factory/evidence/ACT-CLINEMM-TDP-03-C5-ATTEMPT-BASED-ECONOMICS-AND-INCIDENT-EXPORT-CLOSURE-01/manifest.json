@@ -1,0 +1,72 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C5-ATTEMPT-BASED-ECONOMICS-AND-INCIDENT-EXPORT-CLOSURE-01",
+  "parent": "ACT-CLINEMM-TDP-03-C4-USAGE-RECEIPT-PROVENANCE-AND-BOUNDED-RUNTIME-COMPOSITION-CLOSURE-01",
+  "terminalDisposition": "D2 TDP03_C5_ATTEMPT_ECONOMICS_PARTIAL",
+  "entryHead": "206f3e6234a32a7a5b2483df1be741220e605bed",
+  "entryTree": "1e62ae7768f3de85dc7f4758962474a325057033",
+  "subjectHead": "dc1a838f842ab8b331e66358a0638be351b80434",
+  "subjectTree": "7714f0ac73cd2a4648105f964f23614b88eb3e20",
+  "subjectCommits": [
+    "2e7f6a0d9e268e7973925f6e854173da9187f436",
+    "dc1a838f842ab8b331e66358a0638be351b80434"
+  ],
+  "predecessorC4": {
+    "subjectHead": "6db9fc0bc3f98433c6a072507913f6737dc00466",
+    "subjectTree": "19710d3a42f54d118f1412de7cd1e3f3fe3c9996",
+    "evidenceSha256sumsVerified": "8/8 OK",
+    "evidencePreserved": true
+  },
+  "sourceBlobs": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "86048f24f5e608306733fe8932bf53463decb955",
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "d56dc1d8df89b4897a9997b8f36cf561bf793e04",
+    "apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts": "ef56d948da86ef4fda4b6dd009a57edfb7b6b0ee",
+    "apps/vscode/src/sdk/task-work-ledger/session-host.ts": "843b4bf7ff627436d6a7a053073f777cb706de27",
+    "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "220d4893efc14debc6a2ea059f1f761cc85e7b6f",
+    "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts": "84f33a8c25e85c08e2c316ab16c958807ccb785a",
+    "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts": "760dca2ce97c6d4146f780c8e1269b586cbbff6c",
+    "apps/vscode/src/sdk/__tests__/tdp03c5.attempt-correspondence.test.ts": "c61145f7c6e6374ce36df8398866da4654dd3445"
+  },
+  "sdkArtifactIdentity": {
+    "package": "@cline/agents",
+    "resolved": "sdk/packages/agents/dist/index.js",
+    "bytes": 504214,
+    "sha256": "3824b5d1f6722b526b2dcb5efc20f282b0d26e53defc476130aeb7fc7fe57d96",
+    "provenanceVerification": "UNOBSERVED"
+  },
+  "outerSchema": {
+    "twlAllocationEvidenceSchemaVersion": 4,
+    "attemptEconomicsSubrecordVersion": 1,
+    "attemptEconomicsExportBudgetBytes": 8192
+  },
+  "sourceGates": {
+    "c5-focused-and-predecessor": {
+      "files": 9,
+      "testsPassed": 84,
+      "testsFailed": 0
+    },
+    "extension-typecheck": { "command": "cd apps/vscode && bun run check-types", "exit": 0 },
+    "repository-hygiene": { "command": "bun test factory/scripts/repository-hygiene.test.ts", "pass": 9, "fail": 0 },
+    "dafny": {
+      "version": "4.11.0",
+      "command": "dafny verify tools/formal-verification/verification/tdp03.dispatch-attribution.dfy",
+      "verified": 83,
+      "errors": 0,
+      "exit": 0
+    }
+  },
+  "evidenceClasses": "REAL_PRODUCTION_SEAM / SYNTHETIC_REAL (paired export witness); SYNTHETIC (core + correspondence)",
+  "qMatrix": {
+    "Q01": "PASS",
+    "Q02": "PARTIAL",
+    "Q03": "PARTIAL",
+    "Q04": "PASS_BOUNDED",
+    "Q05": "PARTIAL",
+    "Q06": "PARTIAL",
+    "Q07": "PARTIAL",
+    "Q08": "PARTIAL",
+    "Q09": "PASS"
+  },
+  "liveQualification": "PENDING_OPERATOR",
+  "pushReleaseVsixGuiLiveExecution": "NOT_PERFORMED",
+  "notes": "Principal executable milestone delivered: paired provider input 10 vs 100 yields distinguishable attempt-basis numeric subtotals (10 vs 100, output 5, cacheRead 2) in a REAL incident ZIP evidence-twl-allocation.jsonl member, live and retained, with immutable original ownership and truthful coverage; fresh Dafny 83 verified / 0 errors and executed TS correspondence. D2 (not D1) because Q02/Q03/Q05/Q06/Q07/Q08 rows remain partially witnessed; gaps and exact reopen conditions are listed in REPORT.md."
+}
