@@ -14,7 +14,8 @@
  */
 
 import { readFileSync } from "node:fs"
-import { profileRecord, type Provenance } from "../../apps/vscode/src/sdk/tdp04/profile"
+import { assembleProvenance, resolveRecordIndex } from "../../apps/vscode/src/sdk/tdp04/adapter"
+import { profileRecord } from "../../apps/vscode/src/sdk/tdp04/profile"
 import { readIncidentInput, type ReadResult } from "../../apps/vscode/src/sdk/tdp04/reader"
 import { renderJson, renderReport } from "../../apps/vscode/src/sdk/tdp04/render"
 
@@ -59,76 +60,22 @@ function emitError(status: string, reason: string): never {
 	process.exit(1)
 }
 
-function lineageFromRecord(record: Record<string, unknown>): {
-	capturedAt: string | null
-	scope: { sessionId: string | null; taskId: string | null; observationEpoch: string | null }
-	captureOrigin: string | null
-	ledgerRevision: number | null
-} {
-	const identity = record.identity
-	const scope: { sessionId: string | null; taskId: string | null; observationEpoch: string | null } = {
-		sessionId: null,
-		taskId: null,
-		observationEpoch: null,
-	}
-	if (identity !== null && typeof identity === "object") {
-		const id = identity as Record<string, unknown>
-		if (typeof id.sessionId === "string") scope.sessionId = id.sessionId
-		if (typeof id.taskId === "string") scope.taskId = id.taskId
-	}
-	const timeline = record.evolutionTimeline
-	if (timeline !== null && typeof timeline === "object") {
-		const s = (timeline as Record<string, unknown>).scope
-		if (s !== null && typeof s === "object" && typeof (s as Record<string, unknown>).observationEpoch === "string") {
-			scope.observationEpoch = (s as Record<string, unknown>).observationEpoch as string
-		}
-	}
-	const committed = record.committed
-	const ledgerRevision = committed !== null && typeof committed === "object" ? ((committed as Record<string, unknown>).ledgerRevision as number | undefined) ?? null : null
-	const econ = record.attemptEconomics
-	const capture = econ !== null && typeof econ === "object" ? ((econ as Record<string, unknown>).capture as Record<string, unknown> | undefined) : undefined
-	const captureOrigin = capture && typeof capture.origin === "string" ? capture.origin : null
-	const capturedAt = typeof record.capturedAt === "string" ? record.capturedAt : null
-	return { capturedAt, scope, captureOrigin, ledgerRevision: typeof ledgerRevision === "number" ? ledgerRevision : null }
-}
-
 function main(): void {
 	const parsed = parseArgs(process.argv.slice(2))
 	if ("error" in parsed) emitError("cli_argument_error", parsed.error)
 	const { options } = parsed as { options: CliOptions }
 	const result: ReadResult = readIncidentInput(options.inputPath, (p) => readFileSync(p))
 	if (result.status !== "ok") emitError(result.status, result.reason ?? "unknown")
-	if (result.records.length === 0) emitError("input_parse_failed", "no_records_in_member")
 
-	let index: number
-	if (options.recordIndex !== null) {
-		if (options.recordIndex < 0 || options.recordIndex >= result.records.length) {
-			emitError("cli_argument_error", "record_index_out_of_range")
-		}
-		index = options.recordIndex
-	} else if (result.records.length === 1) {
-		index = 0
-	} else {
-		// Never silently choose latest; require explicit ordinal selection.
-		emitError("ambiguous_record_selection", "multiple_records_require_record_index")
-		index = 0
-	}
+	// ACT-CLINEMM-TDP-04-UI: record selection and provenance assembly now live
+	// in the ONE shared adapter the host action also consumes. Every reason
+	// code and every provenance field is byte-identical to the qualified CLI.
+	const selection = resolveRecordIndex(result, options.recordIndex)
+	if (!selection.ok) emitError(selection.status, selection.reason)
+	const index = selection.index
 
 	const record = result.records[index]
-	const lineage = lineageFromRecord(record)
-	const provenance: Provenance = {
-		inputType: result.inputType ?? "jsonl",
-		memberName: result.memberName,
-		memberBytes: result.memberBytes,
-		memberSha256: result.memberSha256,
-		recordIndex: index,
-		recordCount: result.records.length,
-		recordSha256: result.recordSha256[index] ?? null,
-		capturedAt: lineage.capturedAt,
-		scope: lineage.scope,
-		captureOrigin: lineage.captureOrigin,
-		ledgerRevision: lineage.ledgerRevision,
-	}
+	const provenance = assembleProvenance(result, index)
 	const profile = profileRecord(record, provenance)
 	if (options.json) {
 		process.stdout.write(renderJson(profile))

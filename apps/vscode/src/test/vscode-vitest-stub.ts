@@ -48,6 +48,18 @@ export const __testQuickPick = {
 	openDialogCalls: 0,
 	/** The option objects the file-open dialog was presented with. */
 	presentedOpenDialogOptions: [] as unknown[],
+	/**
+	 * ACT-CLINEMM-TDP-04-UI — the editor/progress surface.
+	 *
+	 * The native report display is the incumbent `window.showTextDocument`.
+	 * Recording the shown document lets a witness observe WHICH document (and
+	 * which literal text) the host actually displayed. `withProgress` runs the
+	 * task inline with a non-cancellable token, exactly as the production
+	 * code expects.
+	 */
+	shownDocuments: [] as unknown[],
+	/** How many times `window.withProgress` ran a task. */
+	withProgressCalls: 0,
 	reset(): void {
 		this.answers = []
 		this.quickPickCalls = 0
@@ -62,6 +74,8 @@ export const __testQuickPick = {
 		this.openDialogAnswer = undefined
 		this.openDialogCalls = 0
 		this.presentedOpenDialogOptions = []
+		this.shownDocuments = []
+		this.withProgressCalls = 0
 	},
 }
 
@@ -162,7 +176,20 @@ export const window = {
 		__testQuickPick.infoMessages.push(message)
 		return undefined
 	},
-	showTextDocument: async () => undefined,
+	showTextDocument: async (document?: unknown) => {
+		__testQuickPick.shownDocuments.push(document)
+		return undefined
+	},
+	withProgress: async (
+		_options: unknown,
+		task: (
+			progress: { report: (value: unknown) => void },
+			token: { isCancellationRequested: boolean; onCancellationRequested: () => { dispose: () => void } },
+		) => Promise<unknown>,
+	) => {
+		__testQuickPick.withProgressCalls++
+		return task({ report: noop }, { isCancellationRequested: false, onCancellationRequested: () => ({ dispose: noop }) })
+	},
 	createOutputChannel: () => ({
 		appendLine: noop,
 		append: noop,
@@ -239,6 +266,8 @@ export class MarkdownString {
 	constructor(public value = "") {}
 }
 
+export const ProgressLocation = { SourceControl: 1, Window: 10, Notification: 15 }
+export const ViewColumn = { Active: -1, Beside: -2, One: 1, Two: 2, Three: 3 }
 export const ExtensionKind = { UI: 1, Workspace: 2 }
 export const ExtensionMode = { Production: 1, Development: 2, Test: 3 }
 export const ColorThemeKind = { Light: 1, Dark: 2, HighContrast: 3, HighContrastLight: 4 }

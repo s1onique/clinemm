@@ -81,6 +81,14 @@ const ClineCommands = {
 	// The two existing developer dump commands below are NOT replaced:
 	// they remain operational and keep their output contracts.
 	ReportTaskProblem: `${prefix}.reportTaskProblem`,
+	// ACT-CLINEMM-TDP-04-UI: the operator "Analyze Incident…" action. It opens
+	// the NATIVE single-file Open dialog, runs the qualified TDP-04 profiler
+	// in-process over the explicitly selected historical incident and opens the
+	// literal Markdown report in an editor. It is the SAME handler as the
+	// task-header button (no separate analysis implementation), and it also
+	// makes the action reachable when the task header is collapsed. The model
+	// can never invoke it and it never mutates task/ledger/incident state.
+	AnalyzeIncident: `${prefix}.analyzeIncident`,
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5):
 	// the TWO PRIMARY diagnostic commands.
 	//

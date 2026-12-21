@@ -319,6 +319,18 @@ service UiService {
   // was processed. The observed id is DIAGNOSTIC-ONLY: it never
   // influences execution authority.
   rpc reportTaskProblem(ReportTaskProblemRequest) returns (ReportTaskProblemResponse);
+
+  // ACT-CLINEMM-TDP-04-UI — the operator "Analyze Incident…" action.
+  //
+  // The webview sends ONLY the operator intent: an EmptyRequest. It NEVER
+  // sends a filesystem path and the model can never invoke this RPC. The
+  // extension host owns the native single-file Open dialog, the bounded
+  // local read and the literal Markdown report document. Nothing is
+  // uploaded and no model/provider is called.
+  //
+  // The response is a small typed status only: it never carries a file
+  // path, archive bytes or report content.
+  rpc analyzeIncident(EmptyRequest) returns (AnalyzeIncidentResponse);
 }
 
 // ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02)
@@ -359,4 +371,21 @@ message ReportTaskProblemResponse {
   // generic "Capture details" label instead of inventing a count. The
   // webview NEVER derives this number from the human-readable message.
   int32 gap_count = 4;
+}
+
+// ACT-CLINEMM-TDP-04-UI — the small typed outcome of the operator
+// "Analyze Incident…" action.
+//
+// It carries a status and a FINITE SAFE reason code and NOTHING else: no
+// filesystem path, no archive bytes and no report content. The report itself
+// is opened by the host in an editor document.
+//
+// The status NEVER claims more than happened:
+//   - "opened"    — the report document was opened for the operator.
+//   - "cancelled" — the operator cancelled the dialog or the record selector.
+//   - "busy"      — another operator analysis is already in progress.
+//   - "failed"    — the input could not be analyzed (see `reason`).
+message AnalyzeIncidentResponse {
+  string status = 1;
+  string reason = 2;
 }

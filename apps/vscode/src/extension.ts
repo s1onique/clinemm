@@ -17,6 +17,7 @@ import {
 import { isTurnStateWriterProvenanceDiagnosticEnabled } from "@shared/turn-state-writer-provenance"
 import * as vscode from "vscode"
 import { openDiagnosticsQuickPick } from "@/hosts/vscode/diagnostics-quick-pick"
+import { runOperatorIncidentAnalysis } from "@/hosts/vscode/incident-profiler-operator-action"
 import {
 	buildBuildRuntimeIdentity,
 	readBuildProvenance,
@@ -1881,6 +1882,16 @@ ${ctx.cellJson || "{}"}
 					`ClineMM: the incident report could not be produced: ${err instanceof Error ? err.message : String(err)}`,
 				)
 			}
+		}),
+		// ACT-CLINEMM-TDP-04-UI: the operator-facing "ClineMM: Analyze
+		// Incident…" command. It is the SAME host action as the task-header
+		// button (no separate analysis implementation): native single-file
+		// Open dialog -> bounded local read -> qualified TDP-04 profiler ->
+		// literal Markdown report in an editor. No model, no network, no
+		// shell and no task/ledger/incident mutation. It also makes the
+		// action reachable while the task header is collapsed.
+		vscode.commands.registerCommand(commands.AnalyzeIncident, async () => {
+			await runOperatorIncidentAnalysis()
 		}),
 		// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 		// the user's EXPLICIT opt-in to DETAILED local diagnostics.

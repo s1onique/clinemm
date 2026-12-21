@@ -1,3 +1,4 @@
+import type { CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 import type {
 	ClineMessage,
 	TaskHeaderPresentationProjection,
@@ -5,7 +6,6 @@ import type {
 	TurnState,
 } from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
-import type { CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import React, { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import { CloudTaskBadge } from "@/components/cloud/CloudTaskBadge"
@@ -16,6 +16,7 @@ import { useNormalizedApiConfiguration } from "@/hooks/useNormalizedApiConfigura
 import { useProviderUsageCostDisplay } from "@/hooks/useProviderUsageCostDisplay"
 import { cn } from "@/lib/utils"
 import { getEnvironmentColor } from "@/utils/environmentColors"
+import AnalyzeIncidentButton from "./buttons/AnalyzeIncidentButton"
 import CopyTaskButton from "./buttons/CopyTaskButton"
 import DeleteTaskButton from "./buttons/DeleteTaskButton"
 import NewTaskButton from "./buttons/NewTaskButton"
@@ -318,6 +319,13 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 									    always discoverable in the expanded task header, so
 									    the user can reach it while the task is `Paused`. */}
 									<ReportTaskProblemButton className={BUTTON_CLASS} />
+									{/* ACT-CLINEMM-TDP-04-UI: the operator "Analyze Incident…"
+									    action, immediately to the RIGHT of the bug button and
+									    BEFORE Delete. It analyzes an explicitly selected
+									    HISTORICAL incident (native Open dialog) and is
+									    independent of the active task. The bug button above
+									    is unchanged: one-click capture, no chooser. */}
+									<AnalyzeIncidentButton className={BUTTON_CLASS} />
 									<DeleteTaskButton
 										className={BUTTON_CLASS}
 										taskId={currentTaskItem?.id}

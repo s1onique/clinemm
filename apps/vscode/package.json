@@ -247,6 +247,11 @@
 				"category": "ClineMM"
 			},
 			{
+				"command": "cline.analyzeIncident",
+				"title": "ClineMM: Analyze Incident…",
+				"category": "ClineMM"
+			},
+			{
 				"command": "cline.captureTaskIncident",
 				"title": "ClineMM: Capture Task Incident",
 				"category": "ClineMM"
