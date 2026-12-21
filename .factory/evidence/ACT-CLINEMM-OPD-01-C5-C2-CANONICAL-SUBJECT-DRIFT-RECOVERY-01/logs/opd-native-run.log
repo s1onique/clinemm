@@ -1,0 +1,22 @@
+OPD target qualification  mode=adversarial  target=opd01-canonical-adversarial-gate
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-68B6jN/tmp.Ay0yVGM2Ah/opd-run
+  PASS  [OPD_FORMAL] model c3c3 verified=70 audit clean sha=f0cda86b21523500…
+  PASS  [OPD_FORMAL] model c8 verified=32 audit clean sha=f3eee91e0e6e3257…
+  PASS  [OPD_MUTATIONS] 13/13 semantic mutants rejected on intended postconditions
+  PASS  [OPD_A02] 40 source subjects admitted (manifest 3c1e9687f051433e…)
+
+  FAIL  OPD_EXTERNAL_GATE_EXECUTION: gate 'correspondence' exited 1; a child PASS string cannot override a failed exit: D=27
+CORP_ROWS_TOTAL=27
+CORP_ROWS_PASSED=27
+CORP_RESULT=PASS
+SEAM_WITNESSES_EXPECTED=33
+SEAM_WITNESSES_MATCHED=0
+SEAM_WITNESSES_OBSERVED=0
+SEAM_VITEST_EXIT=-1
+OPD_C5_CORRESPONDENCE=FAIL
+FAILURE=SEAM_VITEST_EXIT: vitest exited -1: 
+GATE=tools/formal-verification/verification/opd01c5.formal-verify.ts
+
+
+OPD_QUALIFICATION_VERDICT=FAIL
+EXIT=1

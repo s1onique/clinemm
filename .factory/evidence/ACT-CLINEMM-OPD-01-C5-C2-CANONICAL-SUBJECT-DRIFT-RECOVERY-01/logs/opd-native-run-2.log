@@ -1,0 +1,11 @@
+OPD target qualification  mode=adversarial  target=opd01-canonical-adversarial-gate
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-W6xi05/tmp.CUgbYM33LK/opd-run
+  PASS  [OPD_FORMAL] model c3c3 verified=70 audit clean sha=f0cda86b21523500…
+  PASS  [OPD_FORMAL] model c8 verified=32 audit clean sha=f3eee91e0e6e3257…
+  PASS  [OPD_MUTATIONS] 13/13 semantic mutants rejected on intended postconditions
+  PASS  [OPD_A02] 40 source subjects admitted (manifest 3c1e9687f051433e…)
+  PASS  [OPD_AFV] FRESH_AFTER_REBUILD subject=d46288a91868… route=@cline/shared,@cline/llms,@cline/agents,@cline/core
+  PASS  [OPD_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=f62004eda982689d
+
+OPD_QUALIFICATION_VERDICT=PASS
+EXIT=0
