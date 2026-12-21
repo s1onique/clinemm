@@ -1,0 +1,12 @@
+(node:17711) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts (3 tests) 14ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:53:29
+   Duration  2.44s (transform 1.76s, setup 0ms, import 2.37s, tests 14ms, environment 0ms)
+

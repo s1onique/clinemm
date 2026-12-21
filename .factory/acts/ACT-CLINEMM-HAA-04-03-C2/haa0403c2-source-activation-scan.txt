@@ -1,0 +1,34 @@
+# Source scan: production callers of the capture arming setters
+## setPreparationAttributionCaptureArmed (apps/ sdk/ excluding dist)
+sdk/packages/core/src/observability/context-economics-preparation-capture.ts:166:export function setPreparationAttributionCaptureArmed(armed: boolean | undefined): void {
+sdk/packages/core/src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts:8: *   - the exported `setPreparationAttributionCaptureArmed` with NO production
+sdk/packages/core/src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts:38:	setPreparationAttributionCaptureArmed,
+sdk/packages/core/src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts:151:		setPreparationAttributionCaptureArmed(true);
+sdk/packages/core/src/index.ts:1634:	setPreparationAttributionCaptureArmed,
+
+## setRetainedCacheUsageCaptureArmed (apps/ sdk/ excluding dist)
+apps/vscode/src/sdk/cache-usage-evidence-source.ts:248:export function setRetainedCacheUsageCaptureArmed(armed: boolean | undefined): void {
+apps/vscode/src/sdk/__tests__/cache-economics-production-boundary01.ce01c02.test.ts:46:	setRetainedCacheUsageCaptureArmed,
+apps/vscode/src/sdk/__tests__/cache-economics-production-boundary01.ce01c02.test.ts:135:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-production-boundary01.ce01c02.test.ts:265:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-production-boundary01.ce01c02.test.ts:380:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:32:	setRetainedCacheUsageCaptureArmed,
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:101:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:126:		setRetainedCacheUsageCaptureArmed(false)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:138:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:170:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:200:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:258:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:294:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:364:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:380:		setRetainedCacheUsageCaptureArmed(true)
+apps/vscode/src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:413:		setRetainedCacheUsageCaptureArmed(true)
+
+## observePreparationAttribution callers
+sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts:118:	observePreparationAttribution,
+sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts:2563:				observePreparationAttribution({
+sdk/packages/core/src/observability/context-economics-preparation-capture.ts:223:export function observePreparationAttribution(observation: PreparationObservation): void {
+sdk/packages/core/src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts:6: *   - `observePreparationAttribution` returning immediately unless
+sdk/packages/core/src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts:36:	observePreparationAttribution,
+sdk/packages/core/src/observability/context-economics-preparation-capture.haa0403c2.witness.test.ts:153:		observePreparationAttribution({
+sdk/packages/core/src/index.ts:1632:	observePreparationAttribution,
