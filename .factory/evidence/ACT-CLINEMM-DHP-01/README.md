@@ -8,6 +8,15 @@ Primary epistemic purpose: RECON_AND_SOURCE_INVENTORY
 
 TERMINAL_DISPOSITION=D1 DHP01_SOURCE_INVENTORY_BASELINE_COMPLETE
 
+## Commit identity
+
+ENTRY_HEAD=272818ad212bce0b87f4530136c2d901f73f9a06
+ENTRY_TREE=5a6413cda61e1c6bfe309fee06581843f3167a60
+SUBJECT_HEAD=2db0b80a1bf85cb6bf419fe840b7cbd2ff153512
+SUBJECT_TREE=528afa909c6197bf917576c4fc9633353b85ec1d
+FINAL_HEAD=the evidence-settlement commit that contains this report (a report cannot
+carry the hash of the commit that contains it); its parent is SUBJECT_HEAD.
+
 ## What this ACT established
 
 A source-bound DeepSeek Harness (DSH) capability inventory compatible with the
