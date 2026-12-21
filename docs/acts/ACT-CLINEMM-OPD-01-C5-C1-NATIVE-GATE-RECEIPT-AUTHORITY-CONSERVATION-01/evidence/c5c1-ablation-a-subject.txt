@@ -1,0 +1,28 @@
+$ ABLATION A (subject compare -> false) : bun test -t R-AFV
+bun test v1.4.4 (38afee6c8)
+
+tools/formal-verification/gate/opd01c5-gate-integration.test.ts:
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > positive: a valid current-subject, current-route, current-artifact receipt is admissible [10.19ms]
+298 | 		expect(r.subjectTree).toBe(subject.tree)
+299 | 	})
+300 | 
+301 | 	it("R-AFV RED: a structurally valid but WRONG-subject receipt is rejected at the native admission boundary", () => {
+302 | 		const payload = afvPayload(subject, { subjectHead: "f".repeat(40), subjectTree: "e".repeat(40) })
+303 | 		expect(thrownBoundary(attempt(payload))).toBe("OPD_AFV_ADMISSION")
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "OPD_AFV_ADMISSION"
+Received: "NO_THROW"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:303:44)
+✗ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV RED: a structurally valid but WRONG-subject receipt is rejected at the native admission boundary [7.94ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: missing/null/malformed subject identities are rejected [12.43ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: non-qualifying outcome / nonzero exit are rejected [7.33ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: wrong route config, wrong specifiers or incomplete artifact identities are rejected [17.66ms]
+
+ 4 pass
+ 20 filtered out
+ 1 fail
+ 15 expect() calls
+Ran 5 tests across 1 file. [258.00ms]

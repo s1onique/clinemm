@@ -1,0 +1,36 @@
+$ bun test tools/formal-verification/gate/opd01c5-gate-integration.test.ts
+bun test v1.4.4 (38afee6c8)
+
+tools/formal-verification/gate/opd01c5-gate-integration.test.ts:
+✓ OPD C5 — exact witness-set validator (W2) > accepts the exact 33 expected witnesses with status passed [0.54ms]
+✓ OPD C5 — exact witness-set validator (W2) > rejects a MISSING witness (count 32, same expectation otherwise) [0.14ms]
+✓ OPD C5 — exact witness-set validator (W2) > rejects a DUPLICATE witness identity (count 34) [0.12ms]
+✓ OPD C5 — exact witness-set validator (W2) > rejects an UNMAPPED/unknown extra witness (never silently counted) [0.10ms]
+✓ OPD C5 — exact witness-set validator (W2) > rejects a SKIPPED/pending/todo witness (status not passed) [0.09ms]
+✓ OPD C5 — exact witness-set validator (W2) > rejects a SUBSTITUTED witness with the same total count (missing + unexpected) [0.14ms]
+✓ OPD C5 — exact witness-set validator (W2) > rejects a malformed observation and reports malformed JSON report schema [0.30ms]
+✓ OPD C5 — A02 REAL source admission > accepts the canonical manifest (positive, all required subjects) [5.49ms]
+✓ OPD C5 — A02 REAL source admission > rejects a TAMPERED expected hash (mismatch) — the real rejection path [5.56ms]
+✓ OPD C5 — A02 REAL source admission > rejects a MISSING / EXTRA / MALFORMED / DUPLICATE subject [17.07ms]
+✓ OPD C5 — native gate receipt acceptance + failure propagation > accepts the exact receipt and rejects corruption arms [1.73ms]
+✓ OPD C5 — native gate receipt acceptance + failure propagation > propagates a child failure to a non-success native stage (never a silent pass) [1.46ms]
+✓ OPD C5 — native gate receipt acceptance + failure propagation > selection: unscoped includes OPD, scoped excludes it [0.05ms]
+✓ OPD C5 — real driver A02 rejection through a subprocess exit > the real driver exits non-zero and records FAILURE on a tampered manifest (not a relabelled pass) [1017.28ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > positive: a valid current-subject, current-route, current-artifact receipt is admissible [14.90ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV RED: a structurally valid but WRONG-subject receipt is rejected at the native admission boundary [6.12ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: missing/null/malformed subject identities are rejected [15.19ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: non-qualifying outcome / nonzero exit are rejected [10.38ms]
+✓ OPD C5-C1 — R-AFV: subject/route/artifact authority through native admission > R-AFV: wrong route config, wrong specifiers or incomplete artifact identities are rejected [21.95ms]
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > positive: the exact CORP 27 + SEAM 33 sets are accepted (order-insensitive set contract) [0.35ms]
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count CORP substitution is rejected [0.13ms]
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count SEAM substitution is rejected [0.08ms]
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count duplicate replacing a different expected id is rejected [0.19ms]
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER: missing/absent/malformed id lists are rejected [0.21ms]
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER: native stage cannot qualify from an invalid receipt even if the child reports exit 0 [0.48ms]
+✓ OPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV > a wrong-subject AFV receipt prevents ANY correspondence child from launching [4.96ms]
+✓ OPD C5-C1 — pre-import admission: no correspondence launch on invalid AFV > a valid current AFV receipt launches the correspondence gate exactly once (positive) [37.90ms]
+
+ 27 pass
+ 0 fail
+ 69 expect() calls
+Ran 27 tests across 1 file. [1436.00ms]

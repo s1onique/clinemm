@@ -1,0 +1,81 @@
+$ ABLATION B (exact CORP/SEAM set -> cardinality-only): bun test -t R-ROSTER
+bun test v1.4.4 (38afee6c8)
+
+tools/formal-verification/gate/opd01c5-gate-integration.test.ts:
+✓ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > positive: the exact CORP 27 + SEAM 33 sets are accepted (order-insensitive set contract) [0.94ms]
+367 | 	})
+368 | 
+369 | 	it("R-ROSTER RED: a same-count CORP substitution is rejected", () => {
+370 | 		const corp = [...OPD_CORP_EXPECTED_ROW_IDS]
+371 | 		corp[0] = "ZZZ"
+372 | 		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: corp.join(",") })))).toBe(
+                                                                                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "OPD_EXTERNAL_GATE_RECEIPT"
+Received: "NO_THROW"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:372:109)
+✗ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count CORP substitution is rejected [0.46ms]
+375 | 	})
+376 | 
+377 | 	it("R-ROSTER RED: a same-count SEAM substitution is rejected", () => {
+378 | 		const seam = [...OPD_EXPECTED_SEAM_WITNESS_IDS]
+379 | 		seam[0] = "ZZZ"
+380 | 		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ seam: seam.join(",") })))).toBe(
+                                                                                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "OPD_EXTERNAL_GATE_RECEIPT"
+Received: "NO_THROW"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:380:109)
+✗ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count SEAM substitution is rejected [0.23ms]
+383 | 	})
+384 | 
+385 | 	it("R-ROSTER RED: a same-count duplicate replacing a different expected id is rejected", () => {
+386 | 		const corp = [...OPD_CORP_EXPECTED_ROW_IDS]
+387 | 		corp[corp.length - 1] = corp[0]!
+388 | 		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: corp.join(",") })))).toBe(
+                                                                                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "OPD_EXTERNAL_GATE_RECEIPT"
+Received: "NO_THROW"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:388:109)
+✗ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER RED: a same-count duplicate replacing a different expected id is rejected [0.20ms]
+406 | 		)
+407 | 		expect(
+408 | 			thrownBoundary(() =>
+409 | 				validateOpdGateReceipt(gate, OPD_TARGET, receipt({ corp: `${OPD_CORP_EXPECTED_ROW_IDS.join(",")},` })),
+410 | 			),
+411 | 		).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+          ^
+error: expect(received).toBe(expected)
+
+Expected: "OPD_EXTERNAL_GATE_RECEIPT"
+Received: "NO_THROW"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:411:5)
+✗ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER: missing/absent/malformed id lists are rejected [0.36ms]
+423 | 					signal: null,
+424 | 					spawnFailed: false,
+425 | 					out: "OPD_C5_CORRESPONDENCE=PASS",
+426 | 				})),
+427 | 			),
+428 | 		).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+          ^
+error: expect(received).toBe(expected)
+
+Expected: "OPD_EXTERNAL_GATE_RECEIPT"
+Received: "NO_THROW"
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/opd01c5-gate-integration.test.ts:428:5)
+✗ OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the native consumer > R-ROSTER: native stage cannot qualify from an invalid receipt even if the child reports exit 0 [1.03ms]
+
+ 1 pass
+ 19 filtered out
+ 5 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [285.00ms]
