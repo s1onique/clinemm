@@ -61,12 +61,12 @@ import {
 // ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01 (AMENDMENT-01): the
 // OPT-IN, operator-local R2 selection-RESPONSE capture sink.
 import { installSelectionResponseCaptureSink } from "./bounded-objective-selection-capture"
-import { type CommandJobLifecycleEvent, CommandJobManager, type CommandJobState } from "./command-job-manager"
-import { createProductionPendingPromptCapture } from "./continuation-cardinality-authority.session-host-capture"
 import {
 	createSessionCodeIntelligenceReadAuthority,
 	type SessionCodeIntelligenceReadAuthority,
 } from "./code-intelligence-session-authority"
+import { type CommandJobLifecycleEvent, CommandJobManager, type CommandJobState } from "./command-job-manager"
+import { createProductionPendingPromptCapture } from "./continuation-cardinality-authority.session-host-capture"
 // ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
 // feature-default registry's resolved activation decision.
 import {
@@ -117,6 +117,7 @@ import {
 	resolveSessionExecutionPolicy,
 } from "./task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./task-work-ledger/contracts"
+import { TDP03_DISPATCH_ATTRIBUTION_SINK } from "./task-work-ledger/dispatch-attribution-runtime"
 import {
 	resolveDogfoodEngineeringScope,
 	resolveLocalQualificationActivation,
@@ -946,9 +947,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			const previousAuthority = codeIntelligenceAuthority.current
 			codeIntelligenceAuthority.current = undefined
 			if (previousAuthority !== undefined) await previousAuthority.dispose()
-			let codeIntelligenceReadAuthority:
-				| ((absolutePath: string) => boolean | "unavailable" | undefined)
-				| undefined
+			let codeIntelligenceReadAuthority: ((absolutePath: string) => boolean | "unavailable" | undefined) | undefined
 			let codeIntelligenceAuthorityRevision: (() => number | undefined) | undefined
 			if (resolveCodeIntelligenceEnabled()) {
 				const authority = createSessionCodeIntelligenceReadAuthority(inputWithRemoteConfig.config.cwd)
@@ -1166,9 +1165,19 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// observers see the SAME production boundaries. In the
 				// public profile `roundcLatencyTraceSink` is `undefined`
 				// and this expression is EXACTLY the pre-ACT value.
+				// ACT-CLINEMM-TDP-03-C3: the dispatch-attribution observation
+				// sink is composed into the SAME production sink the runtime
+				// already reports to. It observes the runtime's own provider
+				// submission/completion boundaries; it is authority-free and
+				// failure-isolated, so this line changes nothing about execution.
 				modelBehaviorTraceSink: roundcLatencyTraceSink
-					? observeRoundcCaptureIdentity(composeModelBehaviorTraceSinks(modelBehaviorTraceSink, roundcLatencyTraceSink))
-					: modelBehaviorTraceSink,
+					? observeRoundcCaptureIdentity(
+							composeModelBehaviorTraceSinks(
+								composeModelBehaviorTraceSinks(modelBehaviorTraceSink, TDP03_DISPATCH_ATTRIBUTION_SINK),
+								roundcLatencyTraceSink,
+							),
+						)
+					: composeModelBehaviorTraceSinks(modelBehaviorTraceSink, TDP03_DISPATCH_ATTRIBUTION_SINK),
 				// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1
 				// (AMENDMENT A1 / TANC-01-C1-AD01): the COMMITTED tool-result
 				// handoff that authorizes the DEFERRED canonical-observation

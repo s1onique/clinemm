@@ -83,6 +83,7 @@ import {
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 } from "./contracts"
+import { releaseDispatchAttributionForSession, setDispatchAttributionBindingResolver } from "./dispatch-attribution-runtime"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
 import type { TwlEvolutionCut, TwlEvolutionTimelineResult } from "./evolution-timeline"
@@ -2455,6 +2456,45 @@ export function setTaskWorkLedgerSessionEpochResolver(resolver: ((sessionId: str
 }
 
 /**
+ * ACT-CLINEMM-TDP-03-C3 — THE PRODUCTION BINDING RESOLVER for the dispatch
+ * attribution adapter.
+ *
+ * It reads the LIVE bound coordinator SYNCHRONOUSLY at the provider dispatch
+ * instant (the adapter calls it from the runtime's own provider-submission
+ * observation). It is an OBSERVATION resolver only: it grants no authority and
+ * changes no execution behaviour.
+ *
+ * An ABSENT binding, or an epoch the host cannot resolve, means the scope
+ * cannot be established — the resolver returns `null` so no certified dispatch
+ * is fabricated. A readable binding that throws is reported as
+ * `bindingReadable: false` (UNATTRIBUTED), never as a positive ownerless fact.
+ */
+setDispatchAttributionBindingResolver((sessionId) => {
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	const epoch = currentEpochForSession(sessionId)
+	if (typeof epoch !== "number") return null
+	try {
+		const model = binding.coordinator.model()
+		return {
+			taskId: binding.taskId,
+			observationEpoch: epoch,
+			committedLedgerRevision: typeof model.revision === "number" ? model.revision : null,
+			activeItemId: typeof model.activeItemId === "string" ? model.activeItemId : null,
+			bindingReadable: true,
+		}
+	} catch {
+		return {
+			taskId: binding.taskId,
+			observationEpoch: epoch,
+			committedLedgerRevision: null,
+			activeItemId: null,
+			bindingReadable: false,
+		}
+	}
+})
+
+/**
  * Open and attach exactly one TWL binding for a session.
  *
  * Returns `null` when the operator has not opted in AND `options.enabled` does
@@ -3747,6 +3787,11 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
 	qualificationDemonstrations.delete(sessionId)
+	// ACT-CLINEMM-TDP-03-C3: the dispatch-attribution observation stores owned
+	// by this session are released WITH the binding. A later activation has a
+	// new epoch and therefore a new store, so an old scope's receipts can never
+	// be admitted into the new binding.
+	releaseDispatchAttributionForSession(sessionId)
 	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01/A1, A1.5): the trusted
 	// operator disposition authorization is released WITH the session binding,
 	// exactly like the incumbent qualification authorizations, so it can never
