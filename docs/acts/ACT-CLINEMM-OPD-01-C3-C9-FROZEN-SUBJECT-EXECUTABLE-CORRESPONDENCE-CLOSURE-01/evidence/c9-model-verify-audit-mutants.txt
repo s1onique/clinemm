@@ -1,0 +1,197 @@
+=== C3-C3 verify ===
+
+Dafny program verifier finished with 70 verified, 0 errors
+=== C3-C3 audit ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+=== C8 verify ===
+
+Dafny program verifier finished with 32 verified, 0 errors
+=== C8 audit ===
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+=== 13 mutants ===
+########## mutants/opd01c3c3_m1.session_only_lookup.dfy
+mutants/opd01c3c3_m1.session_only_lookup.dfy(40,2): Error: a postcondition could not be proved on this return path
+   |
+40 |   { }
+   |   ^
+
+mutants/opd01c3c3_m1.session_only_lookup.dfy(39,114): Related location: this is the postcondition that could not be proved
+   |
+39 |               [Snapshot(s, runA, Terminal(AbortedStatus, Applied, StagnationReasonToken, YesEval(1)), [])]).cause == Unavailable
+   |                                                                                                                   ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m2.request_treated_as_applied.dfy
+mutants/opd01c3c3_m2.request_treated_as_applied.dfy(32,2): Error: a postcondition could not be proved on this return path
+   |
+32 |   { }
+   |   ^
+
+mutants/opd01c3c3_m2.request_treated_as_applied.dfy(31,111): Related location: this is the postcondition that could not be proved
+   |
+31 |               [Snapshot(s, run, Terminal(AbortedStatus, Requested, StagnationReasonToken, NoEval), [])]).cause == Unavailable
+   |                                                                                                                ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m3.false_detail_linkage.dfy
+mutants/opd01c3c3_m3.false_detail_linkage.dfy(30,2): Error: a postcondition could not be proved on this return path
+   |
+30 |   { }
+   |   ^
+
+mutants/opd01c3c3_m3.false_detail_linkage.dfy(29,31): Related location: this is the postcondition that could not be proved
+   |
+29 |     ensures LinkedDetailM3(sn) == NoDetail
+   |                                ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m4.skip_selection_coherence.dfy
+mutants/opd01c3c3_m4.skip_selection_coherence.dfy(18,2): Error: a postcondition could not be proved on this return path
+   |
+18 |   { }
+   |   ^
+
+mutants/opd01c3c3_m4.skip_selection_coherence.dfy(17,93): Related location: this is the postcondition that could not be proved
+   |
+17 |     ensures SelectedCauseM4(Resumable, sq1, t, ep, YesReason(ReasonProj(cause, sq2, t, ep))) == Unavailable
+   |                                                                                              ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m5.always_unavailable.dfy
+mutants/opd01c3c3_m5.always_unavailable.dfy(18,2): Error: a postcondition could not be proved on this return path
+   |
+18 |   { }
+   |   ^
+
+mutants/opd01c3c3_m5.always_unavailable.dfy(17,63): Related location: this is the postcondition that could not be proved
+   |
+17 |                  [Request(run, 11, StagnationCounts)])]).cause == StagnationExhausted
+   |                                                                ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy
+mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy(24,2): Error: a postcondition could not be proved on this return path
+   |
+24 |   { }
+   |   ^
+
+mutants/opd01c3c3_m6.diagnostic_changes_lifecycle.dfy(22,79): Related location: this is the postcondition that could not be proved
+   |
+22 |     ensures StepM6(writer, exp, snaps1, phase, resumeRequested).resumeEligible ==
+   |                                                                                ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m7.consumed_run_rejection.dfy
+mutants/opd01c3c3_m7.consumed_run_rejection.dfy(31,2): Error: a postcondition could not be proved on this return path
+   |
+31 |   { }
+   |   ^
+
+mutants/opd01c3c3_m7.consumed_run_rejection.dfy(30,27): Related location: this is the postcondition that could not be proved
+   |
+30 |               {run}).cause == StagnationExhausted
+   |                            ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m8.stale_owner_acceptance.dfy
+mutants/opd01c3c3_m8.stale_owner_acceptance.dfy(22,2): Error: a postcondition could not be proved on this return path
+   |
+22 |   { }
+   |   ^
+
+mutants/opd01c3c3_m8.stale_owner_acceptance.dfy(21,54): Related location: this is the postcondition that could not be proved
+   |
+21 |     ensures DepositM8(st, applicant, w, snaps, phase) == st
+   |                                                       ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m9.owner_expected_unbound.dfy
+mutants/opd01c3c3_m9.owner_expected_unbound.dfy(29,2): Error: a postcondition could not be proved on this return path
+   |
+29 |   { }
+   |   ^
+
+mutants/opd01c3c3_m9.owner_expected_unbound.dfy(28,173): Related location: this is the postcondition that could not be proved
+   |
+28 |               [Snapshot(s, runA, Terminal(AbortedStatus, Applied, StagnationReasonToken, YesEval(11)), [Request(runA, 11, StagnationCounts)])], Resumable).publication.cause == Unavailable
+   |                                                                                                                                                                              ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy
+mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy(35,2): Error: a postcondition could not be proved on this return path
+   |
+35 |   { }
+   |   ^
+
+mutants/opd01c3c3_m10.invalid_scalar_discards_siblings.dfy(34,37): Related location: this is the postcondition that could not be proved
+   |
+34 |               [Request(run, e, c)])) == YesDetail(Project(c))
+   |                                      ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c8_m1.late_filter_after_translation.dfy
+mutants/opd01c3c8_m1.late_filter_after_translation.dfy(178,2): Error: a postcondition could not be proved on this return path
+    |
+178 |   { }
+    |   ^
+
+mutants/opd01c3c8_m1.late_filter_after_translation.dfy(171,76): Related location: this is the postcondition that could not be proved
+    |
+171 |     ensures ApplyTerminal(st, arriving, interrupted, cause, committedPhase) == st
+    |                                                                             ^^
+
+
+Dafny program verifier finished with 31 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c8_m2.wrong_generation_marker.dfy
+mutants/opd01c3c8_m2.wrong_generation_marker.dfy(219,2): Error: a postcondition could not be proved on this return path
+    |
+219 |   { }
+    |   ^
+
+mutants/opd01c3c8_m2.wrong_generation_marker.dfy(216,67): Related location: this is the postcondition that could not be proved
+    |
+216 |     ensures Deposit(st, arriving, interrupted).marker.m.generation == st.generation
+    |                                                                    ^^
+
+
+Dafny program verifier finished with 31 verified, 1 error
+EXIT=4
+########## mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy
+mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy(290,2): Error: a postcondition could not be proved on this return path
+    |
+290 |   { }
+    |   ^
+
+mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy(289,29): Related location: this is the postcondition that could not be proved
+    |
+289 |     ensures BindStart(st, r) == st
+    |                              ^^
+
+
+Dafny program verifier finished with 31 verified, 1 error
+EXIT=4

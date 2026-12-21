@@ -1,0 +1,58 @@
+(node:5183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c9.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:5254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests | 8 skipped)
+ ↓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests | 10 skipped)
+ ↓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 12 skipped)
+ ❯ src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts (3 tests | 1 failed | 2 skipped) 206ms
+     ↓ E1: a single real runtime driven A→B→C through the REAL subscribe→adapter→ingress path: activation (pending_prompt_submitted) supersedes BEFORE the authentic start binds, the accepted owner tracks the producer's live run identity, and the producer never emits an occurrence's start after it finished
+     × E2-a isolated pending-start discriminator: fresh Controller with no accepted occurrence; a terminal during pending-start under the Q5 deferral condition deposits NO marker, mutates NO current-owner state, and release stays a no-op 194ms
+     ↓ E2-b paired positive control: a legitimate B marker (admitted generation, B occurrence) deposited under the Q5 deferral condition survives a stale A terminal and releases B's own reason/occurrence
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts > ACT-CLINEMM-OPD-01-C3-C9 — E2 A2c isolated necessity (fresh Controller, no prior case state) > E2-a isolated pending-start discriminator: fresh Controller with no accepted occurrence; a terminal during pending-start under the Q5 deferral condition deposits NO marker, mutates NO current-owner state, and release stays a no-op
+AssertionError: expected { …(5) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "epoch": 0,
+  "interrupted": true,
+  "interruptionOccurrence": "run_XkuUxkyB",
+  "ownerGeneration": 1,
+  "sessionId": "1797838912001_opdc9A",
+}
+
+ ❯ src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts:623:29
+    621|   // ablation of the admission gate this very assertion changes (a mar…
+    622|   // translate effect appears AFTER delivery).
+    623|   expect(deferredMarker(c)).toBeUndefined()
+       |                             ^
+    624|   expect(currentOwnerSnapshot(c)).toEqual(before)
+    625|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 skipped (4)
+      Tests  1 failed | 32 skipped (33)
+   Start at  12:41:10
+   Duration  19.21s (transform 45.08s, setup 0ms, import 75.22s, tests 206ms, environment 0ms)
+

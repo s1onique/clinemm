@@ -1,0 +1,27 @@
+(node:7126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c9.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:7155) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7157) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests | 10 skipped)
+ ↓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests | 12 skipped)
+ ↓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests | 8 skipped)
+ ✓ src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts (3 tests | 2 skipped) 146ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 32 skipped (33)
+   Start at  12:41:36
+   Duration  14.11s (transform 36.86s, setup 0ms, import 55.24s, tests 146ms, environment 1ms)
+
