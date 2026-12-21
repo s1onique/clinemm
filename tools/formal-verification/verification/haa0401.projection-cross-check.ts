@@ -25,6 +25,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MessageBuilder } from "../../../sdk/packages/core/src/session/services/message-builder";
+import { SessionRuntime } from "../../../sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator";
+import { AgentRuntime } from "../../../sdk/packages/agents/src/index";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../..");
@@ -60,6 +62,97 @@ function run(cmd: string[], cwd: string) {
 const failures: string[] = [];
 function check(ok: boolean, message: string) {
 	if (!ok) failures.push(message);
+}
+
+// ACT-CLINEMM-HAA-04-01-C1 — REAL selected-path dispatch probe.
+// Drives the installed SessionRuntime.beforeModel admission authority through
+// AgentRuntime with a non-network synthetic provider spy and reports the ACTUAL
+// provider dispatch count and terminal status for the given cap/output. This is
+// how a projection-level refusal is observed as real non-admission/dispatch
+// rather than inferred from input length.
+const MAX_TOOL_RESULT_ENV = "CLINE_MESSAGE_BUILDER_MAX_TOOL_RESULT_CHARS";
+
+class DispatchSpyModel {
+	public readonly requests: unknown[] = [];
+	async stream(request: unknown) {
+		this.requests.push(request);
+		return (async function* () {
+			yield { type: "text-delta", text: "ok" };
+			yield { type: "finish", reason: "stop" };
+		})();
+	}
+}
+
+function agentConversation(output: unknown): unknown[] {
+	return [
+		{
+			id: "msg_assistant",
+			role: "assistant",
+			createdAt: 1,
+			content: [
+				{
+					type: "tool-call",
+					toolCallId: "tool_1",
+					toolName: "custom_tool",
+					input: {},
+				},
+			],
+		},
+		{
+			id: "msg_tool",
+			role: "tool",
+			createdAt: 2,
+			content: [
+				{
+					type: "tool-result",
+					toolCallId: "tool_1",
+					toolName: "custom_tool",
+					output,
+					isError: false,
+				},
+			],
+		},
+	];
+}
+
+async function observeSelectedDispatch(
+	cap: number,
+	output: unknown,
+): Promise<{ status: string; dispatchCount: number }> {
+	const originalEnv = process.env[MAX_TOOL_RESULT_ENV];
+	process.env[MAX_TOOL_RESULT_ENV] = String(cap);
+	try {
+		const session = new SessionRuntime({
+			providerId: "anthropic",
+			modelId: "claude-3-5-sonnet",
+			apiKey: "test-key",
+			systemPrompt: "You are a helpful assistant.",
+			tools: [],
+			hooks: {
+				beforeModel: async () => ({ messages: agentConversation(output) }),
+			},
+		} as never);
+		await (
+			session as unknown as { ensureExtensionsInitialized(): Promise<void> }
+		).ensureExtensionsInitialized();
+		const installed = (
+			session as unknown as { createRuntimeHooks(): { beforeModel: unknown } }
+		).createRuntimeHooks();
+		const model = new DispatchSpyModel();
+		const runtime = new AgentRuntime({
+			model,
+			prepareTurn: async () => ({}),
+			hooks: { beforeModel: installed.beforeModel },
+		} as never);
+		const result = await runtime.run("hello");
+		return { status: result.status, dispatchCount: model.requests.length };
+	} finally {
+		if (originalEnv === undefined) {
+			delete process.env[MAX_TOOL_RESULT_ENV];
+		} else {
+			process.env[MAX_TOOL_RESULT_ENV] = originalEnv;
+		}
+	}
 }
 
 const modelSource = readFileSync(MODEL, "utf8");
@@ -212,15 +305,19 @@ interface OracleRow {
 	readonly class: string;
 	readonly omitted: number;
 	readonly text: string;
+	readonly admit: boolean;
+	readonly dispatch: string;
 }
 const oracleById = new Map<string, OracleRow>();
 for (const row of oracleRows) {
 	const parts = row.split("|");
-	// CASE|<id>|CAP|<cap>|CLASS|<cls>|OMITTED|<n>|TEXT|<units>
+	// CASE|<id>|CAP|<cap>|CLASS|<cls>|OMITTED|<n>|TEXT|<units>|ADMIT|<bool>|DISPATCH|<status>
 	oracleById.set(parts[1] ?? "", {
 		class: parts[5] ?? "",
 		omitted: Number(parts[7] ?? ""),
 		text: parts[9] ?? "",
+		admit: parts[11] === "true",
+		dispatch: parts[13] ?? "",
 	});
 }
 
@@ -257,9 +354,13 @@ for (const tsCase of CASES) {
 			],
 		},
 	];
-	const projected = new MessageBuilder({
+	const builder = new MessageBuilder({
 		maxToolResultChars: tsCase.cap,
-	}).buildForApi(messages as never);
+	});
+	const projected = builder.buildForApi(messages as never);
+	// ACT-CLINEMM-HAA-04-01-C1: observe the REAL production refusal outcome
+	// recorded by the MessageBuilder (not inferred from input length/cap).
+	const runtimeRefused = builder.getRefusedEligibleToolResults().length > 0;
 	const block = (
 		projected[1]?.content as Array<{
 			type?: string;
@@ -288,8 +389,10 @@ for (const tsCase of CASES) {
 
 	let actualClass: string;
 	let actualOmitted = -1;
-	if (shapePreserved && outputLogical === originalLogical) {
-		actualClass = originalLogical.length <= tsCase.cap ? "UNCHANGED" : "REFUSED";
+	if (runtimeRefused) {
+		actualClass = "REFUSED";
+	} else if (shapePreserved && outputLogical === originalLogical) {
+		actualClass = "UNCHANGED";
 	} else {
 		actualClass = "TRUNCATED";
 		const markerPattern = /\n\n\.\.\.\[truncated (\d+) chars\]\.\.\.\n\n/;
@@ -331,8 +434,36 @@ for (const tsCase of CASES) {
 		codeUnits(outputLogical) === oracle.text,
 		`TEXT: ${tsCase.id} TS code units differ from Dafny reference`,
 	);
+	const actualAdmitted = !runtimeRefused;
+	check(
+		actualAdmitted === oracle.admit,
+		`ADMIT: ${tsCase.id} TS=${actualAdmitted} DAFNY=${oracle.admit}`,
+	);
+	let dispatchCount = -1;
+	let terminal = "NOT_PROBED";
+	const isPositiveControl = tsCase.id === "under_string";
+	if (!oracle.admit || isPositiveControl) {
+		const observed = await observeSelectedDispatch(tsCase.cap, content);
+		dispatchCount = observed.dispatchCount;
+		terminal = observed.status;
+		if (!oracle.admit) {
+			check(
+				dispatchCount === 0,
+				`DISPATCH: ${tsCase.id} refused content dispatched count=${dispatchCount}`,
+			);
+			check(
+				terminal !== "completed",
+				`TERMINAL: ${tsCase.id} refused request ended completed`,
+			);
+		} else {
+			check(
+				dispatchCount === 1,
+				`POSITIVE_CONTROL: ${tsCase.id} admitted expected dispatch 1 got ${dispatchCount}`,
+			);
+		}
+	}
 	rows.push(
-		`CROSSCHECK|${tsCase.id}|TS_CLASS=${actualClass}|DAFNY_CLASS=${oracle.class}|TS_OMITTED=${actualOmitted}|DAFNY_OMITTED=${oracle.omitted}|TEXT_MATCH=${codeUnits(outputLogical) === oracle.text}`,
+		`CROSSCHECK|${tsCase.id}|TS_CLASS=${actualClass}|DAFNY_CLASS=${oracle.class}|TS_OMITTED=${actualOmitted}|DAFNY_OMITTED=${oracle.omitted}|TEXT_MATCH=${codeUnits(outputLogical) === oracle.text}|TS_ADMIT=${actualAdmitted}|DAFNY_ADMIT=${oracle.admit}|DISPATCH_COUNT=${dispatchCount}|TERMINAL=${terminal}`,
 	);
 }
 

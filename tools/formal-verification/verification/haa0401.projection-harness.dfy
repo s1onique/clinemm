@@ -59,6 +59,14 @@ method PrintOutcome(id: string, content: EligibleContent, cap: nat) {
       print "|CLASS|REFUSED|OMITTED|-1|TEXT|";
       PrintUnits(LogicalText(content));
   }
+  // C1 composed admission decision on the modeled selected path. Appended after
+  // TEXT so the parent CASE row layout (id/cap/class/omitted/text indices) is
+  // unchanged; the cross-check reads these trailing fields.
+  if MayDispatch(content, cap) {
+    print "|ADMIT|true|DISPATCH|DISPATCHED";
+  } else {
+    print "|ADMIT|false|DISPATCH|NOT_DISPATCHED";
+  }
   print "\n";
 }
 

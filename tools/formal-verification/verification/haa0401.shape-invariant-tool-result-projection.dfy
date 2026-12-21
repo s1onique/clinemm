@@ -573,6 +573,177 @@ lemma Theorem_F6_PureProjection(text: seq<nat>, cap: nat)
 {
 }
 
+// ---------------------------------------------------------------------------
+// 6. C1 — ADMISSION COMPOSITION ON THE MODELED SELECTED PATH
+//
+// The parent fragment (sections 0-5, F1..F6) is the proven projection KERNEL.
+// The parent defect was that a `ContentRefused` helper result did NOT refuse
+// the containing request — the production caller passed the original oversized
+// content through as if admitted. This section models the selected
+// request-preparation admission authority: the beforeModel composition consumes
+// the helper outcome and decides whether the containing request may be
+// dispatched. `ContentRefused` MUST become `DispatchRefused` (never dispatched
+// to a provider); `Unchanged`/`Truncated` becomes `DispatchAdmitted` with
+// exactly the projected model-facing text.
+//
+// Both branches retain the ORIGINAL canonical content for evidence purposes.
+// For `DispatchRefused` that retained content is explicitly NOT a model-facing
+// admitted result: no dispatch is permitted and `DispatchedText` is empty. A
+// helper return tag alone does not prove no provider invocation in production;
+// the TypeScript witness establishes the actual selected provider spy count and
+// terminal semantics.
+// ---------------------------------------------------------------------------
+
+datatype Admission =
+  | DispatchAdmitted(projected: seq<nat>, representation: EligibleContent)
+  | DispatchRefused(original: EligibleContent, cap: nat)
+
+function ModelFacingText(a: Admission): seq<nat> {
+  match a
+  case DispatchAdmitted(projected, _) => projected
+  case DispatchRefused(_, _) => []
+}
+
+function DecideAdmission(content: EligibleContent, cap: nat): Admission {
+  var projection := ApplyContent(content, cap);
+  match projection
+  case ContentUnchanged(_, logical) => DispatchAdmitted(logical, content)
+  case ContentTruncated(t, _) => DispatchAdmitted(t, content)
+  case ContentRefused(c) => DispatchRefused(c, cap)
+}
+
+predicate MayDispatch(content: EligibleContent, cap: nat) {
+  match DecideAdmission(content, cap)
+  case DispatchAdmitted(_, _) => true
+  case DispatchRefused(_, _) => false
+}
+
+function DispatchedText(content: EligibleContent, cap: nat): seq<nat> {
+  ModelFacingText(DecideAdmission(content, cap))
+}
+
+// C1-F1 — Admission bound: every ADMITTED eligible result's actual projected
+// text (including any truthful omission marker) is <= cap for all caps.
+// String/split segmentation cannot evade the bound: both shapes route through
+// LogicalText and the same single admission decision.
+lemma Theorem_C1_F1_AdmissionBound(
+  content: EligibleContent,
+  cap: nat
+)
+  ensures MayDispatch(content, cap) ==> |DispatchedText(content, cap)| <= cap
+{
+  Theorem_F2_Bound(content, cap);
+  var p := ApplyContent(content, cap);
+  var d := DecideAdmission(content, cap);
+  match p
+  case ContentUnchanged(_, logical) =>
+    assert d == DispatchAdmitted(logical, content);
+    assert DispatchedText(content, cap) == logical;
+    assert |logical| <= cap;
+  case ContentTruncated(t, _) =>
+    assert d == DispatchAdmitted(t, content);
+    assert DispatchedText(content, cap) == t;
+    assert |t| <= cap;
+  case ContentRefused(_) =>
+    assert d == DispatchRefused(content, cap);
+    assert !MayDispatch(content, cap);
+}
+
+// C1-F2 — Refusal conservation: projection-level refusal implies non-admission
+// of the containing request. No dispatch is permitted from refused content, and
+// the original canonical content is retained only as non-admitted evidence
+// (DispatchedText is empty) — it cannot be silently reinterpreted as unchanged
+// or admitted by a later stage, because DecideAdmission is the single authority.
+lemma Theorem_C1_F2_RefusalConservation(
+  content: EligibleContent,
+  cap: nat
+)
+  ensures ApplyContent(content, cap).ContentRefused? ==>
+          !MayDispatch(content, cap)
+  ensures ApplyContent(content, cap).ContentRefused? ==>
+          DecideAdmission(content, cap) == DispatchRefused(content, cap)
+  ensures ApplyContent(content, cap).ContentRefused? ==>
+          DispatchedText(content, cap) == []
+{
+  var p := ApplyContent(content, cap);
+  var d := DecideAdmission(content, cap);
+  match p
+  case ContentUnchanged(_, _) => {}
+  case ContentTruncated(_, _) => {}
+  case ContentRefused(c) =>
+    assert c == content;
+    assert d == DispatchRefused(c, cap);
+    assert !MayDispatch(content, cap);
+    assert DispatchedText(content, cap) == [];
+}
+
+// C1-F3 — Non-vacuity and transparency: under-limit, exact-limit and feasible
+// over-limit cases admit with the PARENT projection behavior (verbatim parent
+// text/omitted); the impossible-marker tiny case refuses; segmentation cannot
+// evade the refusal. No blanket refusal, and no precondition excludes the
+// observed tiny case.
+lemma Theorem_C1_F3_NonVacuity()
+  ensures MayDispatch(StringContent(Repeat(65, 4)), 5)
+  ensures DispatchedText(StringContent(Repeat(65, 4)), 5) == Repeat(65, 4)
+  ensures MayDispatch(StringContent(Repeat(65, 5)), 5)
+  ensures DispatchedText(StringContent(Repeat(65, 5)), 5) == Repeat(65, 5)
+  ensures MayDispatch(StringContent(Repeat(65, 35)), 31)
+  ensures exists t: seq<nat>, o: nat ::
+    DispatchedText(StringContent(Repeat(65, 35)), 31) == t &&
+    IsValidTruncated(Repeat(65, 35), 31, t, o)
+  ensures !MayDispatch(StringContent(Repeat(65, 100)), 10)
+  ensures DispatchedText(StringContent(Repeat(65, 100)), 10) == []
+  ensures !MayDispatch(BlockContent([Repeat(65, 100)]), 10)
+  ensures DispatchedText(BlockContent([Repeat(65, 100)]), 10) == []
+{
+  Theorem_F3_Transparency(StringContent(Repeat(65, 4)), 5);
+  Theorem_F3_Transparency(StringContent(Repeat(65, 5)), 5);
+  Witness_F5_AdmittedTruncation();
+  var c := StringContent(Repeat(65, 35));
+  var t: seq<nat>, o: nat :|
+    Project(Repeat(65, 35), 31) == Truncated(t, o) &&
+    IsValidTruncated(Repeat(65, 35), 31, t, o);
+  assert LogicalText(c) == Repeat(65, 35);
+  assert ApplyContent(c, 31) == ContentTruncated(t, o);
+  assert DecideAdmission(c, 31) == DispatchAdmitted(t, c);
+  assert DispatchedText(c, 31) == t;
+  assert MayDispatch(c, 31);
+  Theorem_F5_NonVacuity();
+  assert LogicalText(BlockContent([Repeat(65, 100)])) == Repeat(65, 100);
+}
+
+// C1-F4 — Conservation and identity: the composed outcome never mutates the
+// canonical logical source/result identity. In both branches the retained
+// canonical content equals the input; the admitted projected text is exactly
+// the parent projection; refusal retains the original only as non-admitted
+// evidence. Runtime occurrence/settlement and canonical bytes remain
+// production witness obligations (TypeScript), not claimed here.
+lemma Theorem_C1_F4_CanonicalIdentity(
+  content: EligibleContent,
+  cap: nat
+)
+  ensures match DecideAdmission(content, cap)
+    case DispatchAdmitted(projected, representation) =>
+      representation == content &&
+      (match ApplyContent(content, cap)
+       case ContentUnchanged(_, logical) => projected == logical
+       case ContentTruncated(t, _) => projected == t
+       case ContentRefused(_) => false)
+    case DispatchRefused(original, c) =>
+      original == content && c == cap &&
+      ApplyContent(content, cap).ContentRefused?
+{
+  var p := ApplyContent(content, cap);
+  var d := DecideAdmission(content, cap);
+  match p
+  case ContentUnchanged(_, logical) =>
+    assert d == DispatchAdmitted(logical, content);
+  case ContentTruncated(t, _) =>
+    assert d == DispatchAdmitted(t, content);
+  case ContentRefused(c) =>
+    assert d == DispatchRefused(c, cap);
+}
+
 lemma ValidSlice(s: seq<nat>, lo: nat, hi: nat)
   requires ValidCodeUnits(s)
   requires lo <= hi <= |s|

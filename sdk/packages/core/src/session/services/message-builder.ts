@@ -134,6 +134,24 @@ export interface MessageBuilderOptions {
 	minOutdatedRewriteBytes?: number;
 }
 
+/**
+ * ACT-CLINEMM-HAA-04-01-C1: one ordinary eligible all-text tool result whose
+ * truthful projection was REFUSED (the configured cap cannot hold the omission
+ * marker at all). A refused occurrence must NOT be admitted to a provider
+ * request: the provider-preparation/admission boundary consumes this record and
+ * refuses the containing request before dispatch.
+ */
+export interface RefusedEligibleToolResult {
+	/** Canonical tool_use_id of the refused tool-result occurrence. */
+	readonly toolUseId: string;
+	/** Effective per-result cap (UTF-16 code units) that could not hold a marker. */
+	readonly cap: number;
+	/** Logical payload length in UTF-16 code units that was refused. */
+	readonly logicalLength: number;
+	/** Which eligible representation was refused. */
+	readonly representation: "string" | "split-array";
+}
+
 export function getMessageBuilderOptionsFromEnv(
 	env: Record<string, string | undefined> = process.env,
 ): MessageBuilderOptions {
@@ -159,6 +177,11 @@ export class MessageBuilder {
 	private readonly recoveryNotices = new WeakSet<object>();
 	private readonly getToolResultRecovery?: MessageBuilderOptions["getToolResultRecovery"];
 	private recoveryNoticeBytes = 0;
+	// ACT-CLINEMM-HAA-04-01-C1: per-build eligible all-text refusals. Reset at
+	// the start of `buildForApi`; consumed by the provider-preparation/admission
+	// boundary so a projection REFUSAL is an admission REFUSAL rather than a
+	// disguised unchanged projection.
+	private refusedEligibleResults: RefusedEligibleToolResult[] = [];
 	private indexedMessageCount = 0;
 	private indexedTailRef: Message | undefined;
 	private readonly toolNameByIdCache = new Map<string, string>();
@@ -219,6 +242,7 @@ export class MessageBuilder {
 
 	buildForApi(messages: Message[]): Message[] {
 		this.recoveryNoticeBytes = 0;
+		this.refusedEligibleResults = [];
 		this.reindex(messages);
 		const projection = this.projectDuplicateReadResults(messages);
 		this.commitOutdatedRewrites(messages);
@@ -372,7 +396,10 @@ export class MessageBuilder {
 		// Truncation is default-on for every tool result: MCP and custom SDK
 		// tools produce payloads just as large as the built-in ones, and any
 		// allowlist gate silently exempts them.
-		nextContent = this.truncateToolResultContent(nextContent);
+		nextContent = this.truncateToolResultContent(
+			nextContent,
+			block.tool_use_id,
+		);
 
 		return nextContent === block.content
 			? block
@@ -1523,6 +1550,7 @@ export class MessageBuilder {
 
 	private truncateToolResultContent(
 		content: ToolResultContent["content"],
+		toolUseId: string,
 	): ToolResultContent["content"] {
 		// ACT-CLINEMM-HAA-04-01: one ordinary all-text tool result (a string or
 		// an ordered array of plain text entries with no special semantic
@@ -1536,6 +1564,14 @@ export class MessageBuilder {
 				this.maxToolResultChars,
 				TRUNCATE_MARKER_DEFAULT,
 			);
+			if (projection.kind === "refused") {
+				this.recordRefusedEligibleResult(
+					toolUseId,
+					content.length,
+					"string",
+				);
+				return content;
+			}
 			return projection.kind === "truncated" ? projection.text : content;
 		}
 		if (
@@ -1552,13 +1588,21 @@ export class MessageBuilder {
 				this.maxToolResultChars,
 				TRUNCATE_MARKER_DEFAULT,
 			);
+			if (projection.kind === "refused") {
+				this.recordRefusedEligibleResult(
+					toolUseId,
+					logicalText.length,
+					"split-array",
+				);
+				return content;
+			}
 			if (projection.kind === "truncated") {
 				// The logical payload is retained as one ordered plain-text
 				// entry. The provider formatter emits ONE tool-result
 				// occurrence for this block; head/tail order is preserved.
 				return [{ type: "text", text: projection.text }];
 			}
-			// unchanged or explicitly refused: preserve the original entries.
+			// unchanged: preserve the original entries.
 			return content;
 		}
 		return content.map((entry) => {
@@ -1576,6 +1620,34 @@ export class MessageBuilder {
 			}
 			return entry;
 		});
+	}
+
+	/**
+	 * ACT-CLINEMM-HAA-04-01-C1: record one eligible all-text projection REFUSAL
+	 * for the current build. The caller keeps the original content (canonical
+	 * bytes preserved) but the containing request must NOT be admitted; the
+	 * provider-preparation/admission boundary consumes this record.
+	 */
+	private recordRefusedEligibleResult(
+		toolUseId: string,
+		logicalLength: number,
+		representation: RefusedEligibleToolResult["representation"],
+	): void {
+		this.refusedEligibleResults.push({
+			toolUseId,
+			cap: this.maxToolResultChars,
+			logicalLength,
+			representation,
+		});
+	}
+
+	/**
+	 * ACT-CLINEMM-HAA-04-01-C1: the eligible all-text tool-result refusals
+	 * recorded by the most recent `buildForApi` call. Read-only snapshot; the
+	 * production admission boundary consumes it before provider dispatch.
+	 */
+	getRefusedEligibleToolResults(): readonly RefusedEligibleToolResult[] {
+		return this.refusedEligibleResults;
 	}
 
 	/**

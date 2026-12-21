@@ -2303,6 +2303,26 @@ export class SessionRuntime {
 				const messages = control?.messages ?? ctx.request.messages;
 				const preparedMessages =
 					await this.prepareMessagesForModelRequest(messages);
+				// ACT-CLINEMM-HAA-04-01-C1: a projection-level REFUSAL of an
+				// ordinary eligible all-text tool result is an ADMISSION
+				// REFUSAL. The refused content must not be dispatched to the
+				// provider. The refusal is consumed through the EXISTING typed
+				// admission refusal (`AgentBeforeModelResult.stop`), which the
+				// runtime turns into a `ControlledStopError` (terminal
+				// `aborted`) BEFORE any provider dispatch — never a disguised
+				// unchanged projection, a fabricated result, or a provider
+				// error. Canonical conversation bytes and tool-call identity
+				// are preserved (the production builder never mutates input).
+				const refused = this.messageBuilder.getRefusedEligibleToolResults();
+				if (refused.length > 0) {
+					const first = refused[0];
+					const ids = refused.map((entry) => entry.toolUseId).join(",");
+					return {
+						...control,
+						stop: true,
+						reason: `eligible_tool_result_projection_refused: tool_use_ids=${ids}; cap=${first?.cap ?? 0}; logical_length=${first?.logicalLength ?? 0}; representation=${first?.representation ?? "unknown"}`,
+					};
+				}
 				return {
 					...control,
 					messages: preparedMessages,
