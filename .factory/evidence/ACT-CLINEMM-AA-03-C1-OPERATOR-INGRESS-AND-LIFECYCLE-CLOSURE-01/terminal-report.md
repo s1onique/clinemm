@@ -159,3 +159,24 @@ REOPEN_CONDITION_OR_OPERATOR_NEXT_STEP=Source qualification complete. Operator-o
  live model read bounded at <= 4096 UTF-16 code units, then revoke through
  `ClineMM: Revoke Task Evidence View Grant`. Promotion of the default-off feature
  remains a separate operator decision.
+
+LEDGER_VERIFICATION_STATE=
+ Child `repository-hygiene`: HOST-VERIFIED (verdict verified, cause executed_check,
+ receipt executable-evidence:cmd_mxwu3cyilucwxoul).
+ Child `extension-typecheck`: BLOCKED — `request_verification` returned
+ `executable_evidence_unavailable:oracle_not_authorized` twice (revisions 132 and
+ 136/139); the host does not authorize an agent-produced command output as the
+ oracle for this executable_verification obligation (the same condition class is
+ already recorded in the ledger as BJCC-08-Q4). The check ITSELF was executed
+ directly on the committed subject: `cd apps/vscode && bun x tsc --noEmit -p
+ tsconfig.json` -> exit 0 (command-job cmd_mxwu3i5wz08ge9r1), and its terminal
+ output is in raw/02-extension-typecheck.log.
+ Because the child remains outstanding, the host refuses the parent (root)
+ `attest_completion` with `unresolved_children:root` (attempted at revisions 140,
+ 147). No fabricated verification, no weakened contract, no ledger settlement on
+ agent output: the semantic parent obligation is left UN-SETTLED and this state is
+ reported rather than worked around.
+ The delivered source and evidence are unaffected by that bookkeeping gap.
+ ENGINEERING_QUALIFICATION=COMPLETE (tests, typecheck, executed correspondence,
+ hygiene, conservation gates all executed with recorded exits).
+ LEDGER_SETTLEMENT=INCOMPLETE (host verification oracle unavailable for one child).
