@@ -12,4 +12,5 @@ ba23adeb075b21943e49225f5023c0706e484ea6e0da46d2a040e69554a381cb  ./corresponden
 c9c57a72884ec71203118ea0319e48dd0ec3139cabf4e40ebef6c9ac84af1c55  ./raw/gate-03-aa02-regression.log
 f28792c37ff7713a1ffaf5c99aa13baf109e3cbfd67040009944a19727ead232  ./raw/gate-04-formal-verify.log
 c995f1435a0453c3469899d1cd709a7844763caf38b6446b81aa1e5bae100269  ./raw/gate-05-w0-residual-opaque-authority.log
-0fdc6ac86f86630a4576a6ddfbb8f617465aa49e0319cddc6a3c5b91c0698cd3  ./terminal-report.md
+736413d0ff1074fbb7194e210a985c601ed694e187f437262076cf44f6e1cee9  ./raw/gate-06-repository-hygiene-final.log
+219065b160a9b001144bdf637469b6d2f3ff8b63fbc92e391e34ba4f0434e75e  ./terminal-report.md

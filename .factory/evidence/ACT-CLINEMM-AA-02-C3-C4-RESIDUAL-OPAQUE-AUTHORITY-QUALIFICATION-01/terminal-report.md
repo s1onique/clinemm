@@ -245,3 +245,13 @@ items still open are:
    re-run and the C3-C4 correspondence suite re-executed.
 No new authorization policy, no shell permission expansion and no change to the
 frozen latent ASK behaviour is proposed.
+
+## Addendum (evidence-only)
+
+- `raw/gate-06-repository-hygiene-final.log` — repository-hygiene re-verified on the
+  committed working copy at HEAD `28414f8f37ca7fb64630251100e045af7274f7bb`
+  (tree `42ff59f2ab660332ca17207efa775efcb5bcc226`, the evidence-only successor of
+  QUALIFYING_COMMITTED_SUBJECT_HEAD): PASS exit 0, 24310 tracked paths, 0 ephemeral
+  root fixtures, 0 non-portable tracked paths.
+- SHA256SUMS regenerated to include this addendum log; `shasum -a 256 -c SHA256SUMS`
+  re-verified OK after the addendum commit.
