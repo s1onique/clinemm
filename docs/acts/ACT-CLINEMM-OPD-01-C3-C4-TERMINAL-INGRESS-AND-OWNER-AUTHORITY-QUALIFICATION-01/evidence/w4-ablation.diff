@@ -1,0 +1,25 @@
+diff --git a/apps/vscode/src/sdk/turn-abort-origin.ts b/apps/vscode/src/sdk/turn-abort-origin.ts
+index b7bc4c92a..508e7f578 100644
+--- a/apps/vscode/src/sdk/turn-abort-origin.ts
++++ b/apps/vscode/src/sdk/turn-abort-origin.ts
+@@ -202,16 +202,14 @@ function linkedRequestPayload(snapshot: RetainedSnapshot, appliedEvaluationSeq:
+ 			continue
+ 		}
+ 		const payload = event.payload as Record<string, unknown>
+-		if (payload.stagnationTerminalEvaluationSeq !== appliedEvaluationSeq) {
++		// W4 ABLATION (pre-C3 detail linkage): numeric presence + last request
++		// of the same run wins; the evaluation identity is NOT compared.
++		if (typeof payload.stagnationTerminalEvaluationSeq !== "number") {
+ 			continue
+ 		}
+-		if (linked !== undefined) {
+-			// Two requests claim the SAME applied evaluation: the linkage is
+-			// ambiguous and therefore donates nothing.
+-			return undefined
+-		}
+ 		linked = payload
+ 	}
++	void appliedEvaluationSeq
+ 	return linked
+ }
+ 

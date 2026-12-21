@@ -653,6 +653,16 @@ export default defineConfig({
 			// `vitest.config.c2-4-c-bridge.ts` only. Excluded here so the
 			// base `@cline/core` stub alias stays in scope.
 			"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-OPD-01-C3-C4: the terminal-ingress/owner-authority
+			// witness runs ONLY under its OWN dedicated route config
+			// `vitest.config.opd01c3c4.ts`, which aliases `@cline/core` to the
+			// COMPILED dist artifact (producer / sink / retention / resolver
+			// must share ONE module instance) and imports the REAL
+			// `RuntimeEventAdapter` by deep relative path. The base config's
+			// `@cline/core` stub alias is a DIFFERENT module instance, so the
+			// route-identity witness would fail here. Kept in sync with the
+			// `apps/vscode/tsconfig.json` exclude entry.
+			"src/sdk/__tests__/opd01c3c4.terminal-ingress-owner-authority.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

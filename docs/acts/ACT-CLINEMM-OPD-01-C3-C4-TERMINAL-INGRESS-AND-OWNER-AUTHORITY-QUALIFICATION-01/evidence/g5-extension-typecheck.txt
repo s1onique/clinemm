@@ -1,0 +1,1 @@
+src/sdk/__tests__/darwin-seatbelt-yolo-approval-friction-recon01.c1-inventory.test.ts(211,10): error TS2322: Type '"host_mode_all_opaque_authority_indeterminate"' is not assignable to type 'never'.
