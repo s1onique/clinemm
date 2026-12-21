@@ -147,7 +147,7 @@ SOURCE_QUALIFIED — the single outstanding source-qualification dimension recor
 executor lifecycle with zero unnecessary manual approval publication/phase transitions and exactly one admitted lifecycle per occurrence)
 is now exercised (W1) and formally proved + corresponded (W2). Parent's two already-closed dimensions were re-verified, not re-claimed.
 
-FINAL_HEAD/TREE=FINAL_EVIDENCE_COMMIT_PENDING (filled by the evidence commit that contains this report; see git log)
+FINAL_HEAD/TREE=73619462fc0c6cd756da782b84319eb717291c03 / 3b2c4730947c8f8721f9b1719d82663773fae0de (evidence commit holding this report and the SHA256SUMS; the identity-note commit recording this line follows it)
 
 REMAINING_SCOPE_AND_EXACT_REOPEN_CONDITION=
 - LIVE witness remains operator-owned and NOT performed: in the exact dogfood build, repeat the safe HAA-04-style recon and observe no
