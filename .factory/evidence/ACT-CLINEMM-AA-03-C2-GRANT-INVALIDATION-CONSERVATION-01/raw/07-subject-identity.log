@@ -1,0 +1,17 @@
+SUBJECT_HEAD=be5cc41eda7fe21d56066345279a8f92d5c25d14
+SUBJECT_TREE=40ae7ec0a868ac6c426346f62c7955a6ccb95e65
+ENTRY_HEAD=9a8abd3e788c8b2ca85cad83c2b846145021efd2
+ENTRY_TREE=8959cbd03f77185c8d1d35cba3f75c1ff0e288dd
+be5cc41ed ACT-CLINEMM-AA-03-C2: grant invalidation conservation and disabled-capability issuance semantics at the commitment boundary
+ ...-clinemm-aa-03-c1.formal-correspondence.test.ts |  15 +-
+ ...a-03-c2.grant-invalidation-conservation.test.ts | 435 +++++++++++++++++++++
+ .../task-evidence-grant-ingress.ts                 |  68 +++-
+ .../sdk/task-work-ledger/task-evidence-grant.ts    |  22 ++
+ .../task-evidence-operator-surface.ts              |  17 +-
+ .../verification/aa03c1.correspondence-harness.dfy |  51 ++-
+ .../verification/aa03c1.formal-correspondence.ts   |   2 +-
+ .../verification/aa03c1.grant-commit.dfy           | 131 ++++++-
+ 8 files changed, 708 insertions(+), 33 deletions(-)
+--- parent C1 manifest ---
+16
+STASH=stash@{0}: On main: SEP01-baseline-vscode

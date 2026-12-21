@@ -1,0 +1,180 @@
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:60:14 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    58 │ 		if (!line.startsWith("AA03C1_ROW|")) continue
+    59 │ 		const parts = line.split("|")
+  > 60 │ 		const id = parts[1]!
+       │ 		           ^^^^^^^^^
+    61 │ 		const kv = parseKv(parts.slice(2), id)
+    62 │ 		rows.push({
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:65:34 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    63 │ 			id,
+    64 │ 			facts: {
+  > 65 │ 				operatorConfirmed: parseBool(kv.confirmed!, id, "confirmed"),
+       │ 				                             ^^^^^^^^^^^^^
+    66 │ 				capabilityEnabled: parseBool(kv.capabilityEnabled!, id, "capabilityEnabled"),
+    67 │ 				bindingPresent: parseBool(kv.bindingPresent!, id, "bindingPresent"),
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:66:34 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    64 │ 			facts: {
+    65 │ 				operatorConfirmed: parseBool(kv.confirmed!, id, "confirmed"),
+  > 66 │ 				capabilityEnabled: parseBool(kv.capabilityEnabled!, id, "capabilityEnabled"),
+       │ 				                             ^^^^^^^^^^^^^^^^^^^^^
+    67 │ 				bindingPresent: parseBool(kv.bindingPresent!, id, "bindingPresent"),
+    68 │ 				bindingOccurrenceCurrent: parseBool(kv.occurrenceCurrent!, id, "occurrenceCurrent"),
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:67:31 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    65 │ 				operatorConfirmed: parseBool(kv.confirmed!, id, "confirmed"),
+    66 │ 				capabilityEnabled: parseBool(kv.capabilityEnabled!, id, "capabilityEnabled"),
+  > 67 │ 				bindingPresent: parseBool(kv.bindingPresent!, id, "bindingPresent"),
+       │ 				                          ^^^^^^^^^^^^^^^^^^
+    68 │ 				bindingOccurrenceCurrent: parseBool(kv.occurrenceCurrent!, id, "occurrenceCurrent"),
+    69 │ 				taskIdentityUnchanged: parseBool(kv.identityUnchanged!, id, "identityUnchanged"),
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:68:41 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    66 │ 				capabilityEnabled: parseBool(kv.capabilityEnabled!, id, "capabilityEnabled"),
+    67 │ 				bindingPresent: parseBool(kv.bindingPresent!, id, "bindingPresent"),
+  > 68 │ 				bindingOccurrenceCurrent: parseBool(kv.occurrenceCurrent!, id, "occurrenceCurrent"),
+       │ 				                                    ^^^^^^^^^^^^^^^^^^^^^
+    69 │ 				taskIdentityUnchanged: parseBool(kv.identityUnchanged!, id, "identityUnchanged"),
+    70 │ 				grantLifecycleUnchanged: parseBool(kv.lifecycleUnchanged!, id, "lifecycleUnchanged"),
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:69:38 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    67 │ 				bindingPresent: parseBool(kv.bindingPresent!, id, "bindingPresent"),
+    68 │ 				bindingOccurrenceCurrent: parseBool(kv.occurrenceCurrent!, id, "occurrenceCurrent"),
+  > 69 │ 				taskIdentityUnchanged: parseBool(kv.identityUnchanged!, id, "identityUnchanged"),
+       │ 				                                 ^^^^^^^^^^^^^^^^^^^^^
+    70 │ 				grantLifecycleUnchanged: parseBool(kv.lifecycleUnchanged!, id, "lifecycleUnchanged"),
+    71 │ 				conflictingStandingGrant: parseBool(kv.conflict!, id, "conflict"),
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:70:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    68 │ 				bindingOccurrenceCurrent: parseBool(kv.occurrenceCurrent!, id, "occurrenceCurrent"),
+    69 │ 				taskIdentityUnchanged: parseBool(kv.identityUnchanged!, id, "identityUnchanged"),
+  > 70 │ 				grantLifecycleUnchanged: parseBool(kv.lifecycleUnchanged!, id, "lifecycleUnchanged"),
+       │ 				                                   ^^^^^^^^^^^^^^^^^^^^^^
+    71 │ 				conflictingStandingGrant: parseBool(kv.conflict!, id, "conflict"),
+    72 │ 			},
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:71:41 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    69 │ 				taskIdentityUnchanged: parseBool(kv.identityUnchanged!, id, "identityUnchanged"),
+    70 │ 				grantLifecycleUnchanged: parseBool(kv.lifecycleUnchanged!, id, "lifecycleUnchanged"),
+  > 71 │ 				conflictingStandingGrant: parseBool(kv.conflict!, id, "conflict"),
+       │ 				                                    ^^^^^^^^^^^^
+    72 │ 			},
+    73 │ 			decision: kv.decision!,
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:73:14 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    71 │ 				conflictingStandingGrant: parseBool(kv.conflict!, id, "conflict"),
+    72 │ 			},
+  > 73 │ 			decision: kv.decision!,
+       │ 			          ^^^^^^^^^^^^
+    74 │ 		})
+    75 │ 	}
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:139:26 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    137 │ 		expect(commitRow, "roster must contain a positive commit control (L5)").toBeDefined()
+    138 │ 		// A deliberate mismatch must be detected by the SAME comparator.
+  > 139 │ 		expect(compareDecision(commitRow!.decision, "refused:operator_declined")).toBe(false)
+        │ 		                       ^^^^^^^^^^
+    140 │ 		expect(compareDecision("refused:binding_superseded", "refused:task_identity_changed")).toBe(false)
+    141 │ 		// And the genuine row must compare equal.
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    137 137 │   		expect(commitRow, "roster must contain a positive commit control (L5)").toBeDefined()
+    138 138 │   		// A deliberate mismatch must be detected by the SAME comparator.
+    139     │ - → → expect(compareDecision(commitRow!.decision,·"refused:operator_declined")).toBe(false)
+        139 │ + → → expect(compareDecision(commitRow?.decision,·"refused:operator_declined")).toBe(false)
+    140 140 │   		expect(compareDecision("refused:binding_superseded", "refused:task_identity_changed")).toBe(false)
+    141 141 │   		// And the genuine row must compare equal.
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:142:26 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    140 │ 		expect(compareDecision("refused:binding_superseded", "refused:task_identity_changed")).toBe(false)
+    141 │ 		// And the genuine row must compare equal.
+  > 142 │ 		expect(compareDecision(commitRow!.decision, productionDecisionLabel(commitRow!))).toBe(true)
+        │ 		                       ^^^^^^^^^^
+    143 │ 	})
+    144 │ })
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    140 140 │   		expect(compareDecision("refused:binding_superseded", "refused:task_identity_changed")).toBe(false)
+    141 141 │   		// And the genuine row must compare equal.
+    142     │ - → → expect(compareDecision(commitRow!.decision,·productionDecisionLabel(commitRow!))).toBe(true)
+        142 │ + → → expect(compareDecision(commitRow?.decision,·productionDecisionLabel(commitRow!))).toBe(true)
+    143 143 │   	})
+    144 144 │   })
+  
+
+src/sdk/__tests__/act-clinemm-aa-03-c1.formal-correspondence.test.ts:142:71 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    140 │ 		expect(compareDecision("refused:binding_superseded", "refused:task_identity_changed")).toBe(false)
+    141 │ 		// And the genuine row must compare equal.
+  > 142 │ 		expect(compareDecision(commitRow!.decision, productionDecisionLabel(commitRow!))).toBe(true)
+        │ 		                                                                    ^^^^^^^^^^
+    143 │ 	})
+    144 │ })
+  
+
+Checked 5 files in 43ms. No fixes applied.
+Found 12 infos.
+APPS_BIOME_EXIT=0
+tools/formal-verification/verification/aa03c1.formal-correspondence.ts:80:25 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    78 │ 	env: NodeJS.ProcessEnv = process.env,
+    79 │ ): ToolResult {
+  > 80 │ 	const proc = spawnSync(cmd[0]!, cmd.slice(1), {
+       │ 	                       ^^^^^^^
+    81 │ 		cwd,
+    82 │ 		encoding: "utf8",
+  
+
+Checked 1 file in 11ms. No fixes applied.
+Found 1 warning.
+TOOLS_BIOME_EXIT=0
