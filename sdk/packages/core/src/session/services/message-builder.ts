@@ -1916,8 +1916,21 @@ export class MessageBuilder {
 					});
 					continue;
 				}
+				// ACT-CLINEMM-HAA-04-02-C1: when the whole tool_result content is
+				// a QUALIFIED structured occurrence (every entry is an eligible
+				// ToolOperationResult-shaped record), the aggregate byte budget
+				// may rewrite ONLY the mutable payload slots (result/error).
+				// Protected operation identity — query, status, recognized facts,
+				// retained sourceRevision — is never a rewriting candidate.
+				const qualifiedStructured =
+					block.content.length > 0 &&
+					block.content.every((entry) => isEligibleOperationRecord(entry));
 				for (const entry of block.content) {
 					if (this.recoveryNotices.has(entry)) continue;
+					if (qualifiedStructured && isEligibleOperationRecord(entry)) {
+						collectStructuredMutableCandidates(entry, resultCandidates);
+						continue;
+					}
 					if (entry.type === "text") {
 						resultCandidates.push({
 							byteLength: utf8ByteLength(entry.text),
@@ -2411,6 +2424,31 @@ interface MutableOperationSlot {
 	text: string;
 }
 
+/**
+ * ACT-CLINEMM-HAA-04-02-C1: the smallest truthful cost a mutable slot of
+ * `text.length` UTF-16 code units can occupy in the supported deterministic
+ * representation (unchanged or omission-marked).
+ *
+ *   - empty slot: 0 (unchanged, no marker).
+ *   - `L <= |makeMarker(L)|`: the slot is kept UNCHANGED for `L` units — a
+ *     truthful omission marker would only be larger, so `L` is achievable and
+ *     is the minimum.
+ *   - otherwise: the slot is shaped with `keep = 0`, whose truthful omission
+ *     marker (`makeMarker(L)`) costs `|makeMarker(L)|` units. Any truthful
+ *     representation of the slot must carry either the original text or an
+ *     omission marker, so this is also a lower bound.
+ */
+function minimumStructuredSlotCost(
+	text: string,
+	makeMarker: (omitted: number) => string,
+): number {
+	if (text.length === 0) {
+		return 0;
+	}
+	const markerFloor = makeMarker(text.length).length;
+	return Math.min(text.length, markerFloor);
+}
+
 interface StructuredOmission {
 	recordIndex: number;
 	key: "result" | "error";
@@ -2500,21 +2538,63 @@ function projectEligibleStructuredOperations(
 		return { kind: "refused", logicalLength: protectedChars + totalMutable };
 	}
 
-	const base = Math.floor(budget / slots.length);
-	const remainder = budget % slots.length;
+	// ACT-CLINEMM-HAA-04-02-C1 (feasibility): reserve each mutable slot's
+	// realizable MINIMUM representation before allocating any remainder. The
+	// equal-share partition this replaces could refuse a feasible occurrence
+	// merely because an empty/short slot was handed a quota it never used.
+	//
+	// minimumSlotCost(L) is the smallest truthful cost a slot of L code units
+	// can occupy in the supported deterministic representation:
+	//   - L <= |makeMarker(L)| : the slot can be kept UNCHANGED for L units
+	//                            (a marker could only be larger), or
+	//   - otherwise            : the slot is shaped with keep=0, whose truthful
+	//                            omission marker costs |makeMarker(L)| units.
+	// It is therefore both achievable and a lower bound on any truthful
+	// representation of the slot.
+	const minimums = slots.map((slot) =>
+		minimumStructuredSlotCost(slot.text, makeMarker),
+	);
+	let minimumTotal = 0;
+	for (const minimum of minimums) {
+		minimumTotal += minimum;
+	}
+	if (minimumTotal > budget) {
+		// No truthful bounded representation exists under the frozen protected
+		// reservation: this is a genuine (not avoidable) refusal.
+		return { kind: "refused", logicalLength: protectedChars + totalMutable };
+	}
+	// Deterministic remainder allocation: every slot starts at its feasible
+	// minimum, then the remaining budget is handed out in record/slot order to
+	// slots that can still absorb more, never exceeding the original length
+	// and never exceeding the ceiling.
+	const allocation = minimums.slice();
+	let remaining = budget - minimumTotal;
+	for (let index = 0; index < slots.length && remaining > 0; index += 1) {
+		const slot = slots[index] as MutableOperationSlot;
+		const capacity = slot.text.length - (allocation[index] as number);
+		if (capacity <= 0) {
+			continue;
+		}
+		const add = Math.min(remaining, capacity);
+		allocation[index] = (allocation[index] as number) + add;
+		remaining -= add;
+	}
+
 	const projectedSlots = new Map<string, string>();
 	const shapedRecords = new Set<number>();
 	const omissions: StructuredOmission[] = [];
 
 	for (let index = 0; index < slots.length; index += 1) {
 		const slot = slots[index] as MutableOperationSlot;
-		const share = base + (index < remainder ? 1 : 0);
+		const share = allocation[index] as number;
 		if (slot.text.length <= share) {
 			// Unchanged slot: exact original text, no marker.
 			continue;
 		}
 		const projection = projectEligibleAllText(slot.text, share, makeMarker);
 		if (projection.kind === "refused") {
+			// Unreachable by construction (share >= the marker floor), kept as
+			// a conservative safety net so the aggregate never silently lies.
 			return {
 				kind: "refused",
 				logicalLength: protectedChars + totalMutable,
@@ -2714,6 +2794,46 @@ function collectNestedStringCandidates(
 				collectNestedStringCandidates(item, candidates);
 			}
 		}
+	}
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-02-C1: aggregate byte-budget candidates for ONE qualified
+ * structured operation record. Only the mutable payload slots (`result`,
+ * `error`) are eligible for rewriting; `query`, `success`, `duration`,
+ * recognized facts and a retained `sourceRevision` are PROTECTED identity and
+ * are never offered as candidates.
+ *
+ * Composed revision invalidation (S5/C1-F3): when the aggregate shaping
+ * ACTUALLY changes a mutable slot, the supporting observation is no longer
+ * delivered whole, so the record's `sourceRevision` assertion is dropped.
+ * Rewriting a slot that was already validated unchanged must not drop it.
+ */
+function collectStructuredMutableCandidates(
+	record: Record<string, unknown>,
+	candidates: TruncationCandidate[],
+): void {
+	for (const key of ["result", "error"] as const) {
+		const value = record[key];
+		if (typeof value !== "string") {
+			continue;
+		}
+		candidates.push({
+			byteLength: utf8ByteLength(value),
+			minBytes: MIN_TOTAL_BUDGET_TOOL_RESULT_BYTES,
+			makeMarker: TRUNCATE_MARKER_BUDGET,
+			get: () => record[key] as string,
+			set: (next: string) => {
+				if ((record[key] as string) === next) {
+					return;
+				}
+				record[key] = next;
+				// Composed revision invalidation: a late-reshaped supporting
+				// observation can no longer support the assertion minted for
+				// the complete read.
+				delete record.sourceRevision;
+			},
+		});
 	}
 }
 

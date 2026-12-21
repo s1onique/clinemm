@@ -209,16 +209,42 @@ describe("ACT-CLINEMM-HAA-03-04 CA02 — shaped delivery bounds", () => {
 			const assertion = results[0]?.sourceRevision;
 			expect(assertion).toBeDefined();
 
+			// ACT-CLINEMM-HAA-04-02-C1 fixture update (historical gap): the
+			// structured aggregate cap must FIRST fit the record's PROTECTED
+			// text (query + observation id + retained revision). At cap 200
+			// that protected cost alone exceeds the cap, so the occurrence is
+			// genuinely INFEASIBLE: the builder records a structured refusal
+			// (consumed by the C1 pre-dispatch admission authority) and keeps
+			// the canonical content unshaped — it does NOT truncate. The
+			// original HAA-03-04 intent (shaping that removes source content
+			// must drop the assertion) is exercised at a cap where the truthful
+			// shaped representation exists.
+			const admitting = new MessageBuilder({ maxToolResultChars: 400 });
 			const { serialized } = serializeProviderRequest(results, {
 				path: filePath,
-				builder: new MessageBuilder({ maxToolResultChars: 200 }),
+				builder: admitting,
 			});
+			expect(admitting.getRefusedEligibleToolResults()).toHaveLength(0);
 
 			// The content was truncated by the budget shaping...
 			expect(serialized).toContain("[truncated");
 			// ...so the qualified complete observation is NOT advertised.
 			expect(serialized).not.toContain(assertion as string);
 			expect(serialized).not.toContain("cline-source-revision");
+
+			// Infeasible cap: explicit structured refusal, canonical content
+			// preserved, no fabricated truncation marker.
+			const refusing = new MessageBuilder({ maxToolResultChars: 200 });
+			const refusedRun = serializeProviderRequest(results, {
+				path: filePath,
+				builder: refusing,
+			});
+			expect(refusing.getRefusedEligibleToolResults()).toHaveLength(1);
+			expect(refusing.getRefusedEligibleToolResults()[0]?.representation).toBe(
+				"structured",
+			);
+			expect(refusedRun.serialized).not.toContain("[truncated");
+			expect(refusedRun.serialized).toContain(assertion as string);
 		});
 	});
 
