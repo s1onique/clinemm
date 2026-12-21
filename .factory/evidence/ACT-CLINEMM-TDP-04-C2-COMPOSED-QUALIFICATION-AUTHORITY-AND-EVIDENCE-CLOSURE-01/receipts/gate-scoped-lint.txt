@@ -1,0 +1,4 @@
+command: bunx biome lint --config-path ./biome.jsonc src/sdk/tdp04/core.ts src/sdk/tdp04/profile.ts src/sdk/tdp04/render.ts src/sdk/__tests__/tdp04.decomposition-profiler.test.ts (apps/vscode)
+Checked 4 files in 264ms. No fixes applied.
+Found 1 warning.
+Found 6 infos.

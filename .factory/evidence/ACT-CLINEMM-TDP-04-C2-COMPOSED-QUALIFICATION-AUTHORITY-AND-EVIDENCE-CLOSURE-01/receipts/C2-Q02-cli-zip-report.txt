@@ -1,0 +1,80 @@
+# TDP-04 decomposition profile
+
+act=ACT-CLINEMM-TDP-04-DETERMINISTIC-DECOMPOSITION-AND-ATTEMPT-ECONOMICS-PROFILER-01
+profileSchemaVersion=1
+
+## Capture / coverage
+inputType=zip member=evidence-twl-allocation.jsonl memberBytes=10251 memberSha256=505f67ba273d87741b300c063e48a65e3a6e3b3a996638222a245267ed039d91
+recordIndex=0 recordCount=1 recordSha256=ccb0d1ad9a6a744c13f36a58dfe1d7bde853e408c1df8cf012f7566a6edbeb65
+capturedAt=2026-12-21T10:55:56.353Z captureOrigin=live ledgerRevision=4
+scope.sessionId=SESSION-TDP04-C2-Q02 scope.taskId=SESSION-TDP04-C2-Q02 scope.observationEpoch=evo-epoch-1
+versions: outer=4(supported=true) graph=v2(2) timeline=v2(2) attemptEconomics=v2(2)
+admission: envelope=true selectedCut=4 graph=admitted timeline=admitted attemptEconomics=admitted
+admissionGraphReasons=[] admissionTimelineReasons=[] admissionEconomicsReasons=[]
+
+## Committed shape
+graphClass=v2 coverageGraph=complete coverageComplete=true valid=true
+emittedNodes=2 (exact; basis=graph_emitted_nodes; pop=emitted_graph; unit=nodes)
+parentChildEdges=1 (exact; basis=graph_parent_child_edges; pop=emitted_graph; unit=edges) dependencyEdges=0 (exact; basis=graph_dependency_edges; pop=emitted_graph; unit=edges)
+rootPresent=true rootChildCount=1 (lower_bound; basis=graph_root_child_count; pop=emitted_subset; unit=children) [lower_bound_validated_retained_root_children] maxFanout=1 (lower_bound; basis=graph_max_validated_direct_fanout; pop=emitted_subset; unit=children) [lower_bound_validated_retained_fanout] maxDepth=1 (lower_bound; basis=graph_root_reachable_parent_child_depth; pop=emitted_subset; unit=depth) [lower_bound_path_witness,witness_depth=1]
+nodesConservation={"observed":2,"unique":2,"emitted":2,"omitted":0,"duplicate":0,"malformed":0,"conserved":true}
+edgesConservation={"observed":1,"emitted":1,"omitted":0,"conserved":true}
+states={"in_progress":2} assurance={"host_verification":2}
+validation={"endpointsResolved":true,"edgesUnique":true,"rooted":true,"parentConsistent":true,"acyclic":true,"valid":true}
+
+## Graph-local allocation concentration (charged rounds: scheduling accounting)
+rootCharge=0 (exact; basis=graph_root_charged_rounds; pop=emitted_graph; unit=charged_rounds)
+top1=alias#defdedf4bc6aec9d 0 (exact; basis=graph_top1_node_charged_rounds; pop=emitted_graph; unit=charged_rounds) tieBreak=highest_charged_round_count_then_lexicographically_smallest_alias
+emittedSetTotal=0 (exact; basis=graph_emitted_charged_round_sum; pop=emitted_graph; unit=charged_rounds)
+rootShare=null/0 (unavailable; basis=charged_round_share_denominator; pop=emitted_graph) [zero_denominator_share_undefined]
+committedTotal=0 (exact; basis=committed_charged_rounds; pop=committed_ledger; unit=charged_rounds) breakdownOmittedItems=0
+ownerlessRounds=0 (exact; basis=runtime_ownerless_rounds_binding_lifetime; pop=binding_lifetime; unit=charged_rounds) window=binding_lifetime
+
+## Observed evolution / settlements
+timelineClass=v2 exactHistory=true
+eventClassCounts={"committed_acknowledged":4,"committed_reconciled":0,"refused":0,"not_persisted":0,"commit_unresolved":0,"reconciliation_not_applied":0,"reconciliation_unresolved":0,"baseline_loaded":0}
+familyCounts={"initialize":1,"restore_snapshot":0,"propose_breakdown":1,"decompose_item":0,"admit_relative_obligation":0,"select_item":2,"yield_quantum":0,"block_item":0,"unblock_item":0,"withdraw_item":0,"observe_progress":0,"checkpoint_item":0,"request_verification":0,"consume_verification":0,"record_qualification_evidence":0,"invalidate_qualification_evidence":0,"attest_semantic_completion":0,"record_round":0,"suspend":0,"resume":0,"evaluate_completion":0,"cancel":0,"other":0}
+counts={"deliveries":4,"duplicates":0,"conflicts":0,"uniqueEvents":4,"uniqueCommits":4,"commitsWithoutIdentity":0,"retained":4,"emittedEvents":4,"omittedForExport":0,"evicted":0}
+coverage={"timelineObservation":"complete_window","taskHistory":"complete","emittedHistory":"complete","eventFamilies":"partial","uniqueCommits":"exact"}
+snapshot={"revision":4,"origin":"live","startRevision":0,"endRevision":4,"observationEpoch":"evo-epoch-1"}
+reasons=[]
+settled.hostVerified=0 (exact; basis=graph_state_verified; pop=emitted_graph; unit=nodes) settled.semanticAttested=0 (exact; basis=graph_state_attested; pop=emitted_graph; unit=nodes)
+checkpoint.nodesWithCheckpoint=0 (exact; basis=graph_nodes_with_checkpoint; pop=emitted_graph; unit=nodes) checkpoint.events=0
+boundaries.expiries=0 (exact; basis=committed_expiries; pop=committed_ledger; unit=expiries) renewals=0 (exact; basis=committed_renewals; pop=committed_ledger; unit=renewals) yields=0 (exact; basis=committed_yields; pop=committed_ledger; unit=yields)
+firstSettlement=unavailable [no_certified_settlement_boundary_clock,no_comparable_start_end_clocks_in_capture]
+
+## Attempt-owner economics (physical-attempt basis)
+attemptEconomics.class=v2 attributable=true comparableAsSubmittedAttemptDenominator=true populationSemantics=certified_submissions
+versionReason=null schemaVersion=2 eligibleAttempts=1 coverage=complete_relative_to_retained replayDetection=exact
+emittedMetrics=4 omittedMetrics=0 costProvenance=unavailable logicalBasisIncluded=false logicalAggregate=unavailable
+- metric=inputTokens known=1 unknown=0 eligible=1 conserved=true knownSubtotal=10 (known_subtotal; basis=attempt_metric_known_subtotal; pop=certified_attempts; unit=tokens) coverage=complete_relative_to_retained
+    partition[provider_reported] knownCount=1 subtotal=10 (known_subtotal; basis=attempt_partition_subtotal; pop=certified_attempts; unit=tokens) ownerlessKnown=0 (known_subtotal; basis=attempt_partition_ownerless_known; pop=certified_attempts; unit=tokens) unattributedKnown=0 (known_subtotal; basis=attempt_partition_unattributed_known; pop=certified_attempts; unit=tokens) conserved=true
+      owner[owner-1] knownCount=1 subtotal=10 (known_subtotal; basis=attempt_owner_bucket_subtotal; pop=certified_attempts; unit=tokens)
+- metric=outputTokens known=1 unknown=0 eligible=1 conserved=true knownSubtotal=5 (known_subtotal; basis=attempt_metric_known_subtotal; pop=certified_attempts; unit=tokens) coverage=complete_relative_to_retained
+    partition[provider_reported] knownCount=1 subtotal=5 (known_subtotal; basis=attempt_partition_subtotal; pop=certified_attempts; unit=tokens) ownerlessKnown=0 (known_subtotal; basis=attempt_partition_ownerless_known; pop=certified_attempts; unit=tokens) unattributedKnown=0 (known_subtotal; basis=attempt_partition_unattributed_known; pop=certified_attempts; unit=tokens) conserved=true
+      owner[owner-1] knownCount=1 subtotal=5 (known_subtotal; basis=attempt_owner_bucket_subtotal; pop=certified_attempts; unit=tokens)
+- metric=cacheReadTokens known=1 unknown=0 eligible=1 conserved=true knownSubtotal=2 (known_subtotal; basis=attempt_metric_known_subtotal; pop=certified_attempts; unit=tokens) coverage=complete_relative_to_retained
+    partition[provider_reported] knownCount=1 subtotal=2 (known_subtotal; basis=attempt_partition_subtotal; pop=certified_attempts; unit=tokens) ownerlessKnown=0 (known_subtotal; basis=attempt_partition_ownerless_known; pop=certified_attempts; unit=tokens) unattributedKnown=0 (known_subtotal; basis=attempt_partition_unattributed_known; pop=certified_attempts; unit=tokens) conserved=true
+      owner[owner-1] knownCount=1 subtotal=2 (known_subtotal; basis=attempt_owner_bucket_subtotal; pop=certified_attempts; unit=tokens)
+- metric=cacheWriteTokens known=1 unknown=0 eligible=1 conserved=true knownSubtotal=1 (known_subtotal; basis=attempt_metric_known_subtotal; pop=certified_attempts; unit=tokens) coverage=complete_relative_to_retained
+    partition[provider_reported] knownCount=1 subtotal=1 (known_subtotal; basis=attempt_partition_subtotal; pop=certified_attempts; unit=tokens) ownerlessKnown=0 (known_subtotal; basis=attempt_partition_ownerless_known; pop=certified_attempts; unit=tokens) unattributedKnown=0 (known_subtotal; basis=attempt_partition_unattributed_known; pop=certified_attempts; unit=tokens) conserved=true
+      owner[owner-1] knownCount=1 subtotal=1 (known_subtotal; basis=attempt_owner_bucket_subtotal; pop=certified_attempts; unit=tokens)
+
+## Timing / cost
+serviceDuration=0 (known_subtotal; basis=attempt_service_duration_ms_sum; pop=certified_attempts; unit=milliseconds) [sum_of_attempt_service_intervals_not_wall_time] clockDomain=monotonic_process_clock overlapMeasured=false impliesLogicalWallTime=false
+wallTime=unavailable [overlap_not_measured_or_incomparable_clocks,service_duration_sum_is_not_task_or_logical_wall_time]
+cost=unavailable [no_cost_or_price_provenance_in_capture,never_extrapolated_from_tokens_or_subscription_price]
+
+## Joins
+graphEconomicsJoin=unavailable [no_source_qualified_owner_to_graph_node_join_authority,aliases_are_distinct_namespaces]
+graphTimelineJoin=unavailable [no_source_qualified_transition_to_graph_node_join_authority,aliases_are_distinct_namespaces]
+sameCutJuxtaposition=true
+
+## Unknowns and limitations
+- read-only offline consumer of an already-captured allocation-evidence record; no live capture, no SDK/model/provider
+- graph node aliases, timeline transition aliases, economics owner aliases and charged-round owners are DISTINCT namespaces and are never joined
+- graphEconomicsJoin and graphTimelineJoin are unavailable: no source-qualified exact join authority exists
+- charged rounds are scheduling accounting, not requests, tokens, elapsed time or useful work
+- no semantic score, no model good/bad label, no causal repair claim
+- attempt economics logical totals, billed cost and whole-task wall/overlap time are unavailable by contract
+- format recognition is not an authenticity claim; schema version is interpreted version-first, never by shape

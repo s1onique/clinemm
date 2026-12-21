@@ -1,0 +1,14 @@
+{
+  "actId": "ACT-CLINEMM-TDP-04-C2-COMPOSED-QUALIFICATION-AUTHORITY-AND-EVIDENCE-CLOSURE-01",
+  "entryHead": "f9a7e03ae5f4ea7643878588323d36dbfa6eef64",
+  "entryTree": "a4b2a0fa649c2b5c4287ac94aefa5790a1739967",
+  "subjectCommit": "fec3f234b66b45fa1de37f9da1840fe9ee9d3879",
+  "subjectTree": "63a3e9307074a01a34751b909ac4a9137544402d",
+  "files": [
+    {"path": "apps/vscode/src/sdk/tdp04/core.ts", "blob": "6597a749f6c7306d5d5c059d41588f90e2f506e2", "sha256": "747f05c5b87bfcb30eda01cbded57e50792f582cf45b771fd427f2c0f218e570"},
+    {"path": "apps/vscode/src/sdk/tdp04/profile.ts", "blob": "77554dc37b41df86608f59f36d708349101ab696", "sha256": "d7b9aec851bbff3512d0c1c474794afa6c9d94467ed75869fdbccc0703a83ff0"},
+    {"path": "apps/vscode/src/sdk/tdp04/render.ts", "blob": "52b3a1d85e33ecb2f4a782b2d8fc40570cbb18c4", "sha256": "9ef2e2218183c634cc870b759821846f47c05f9a547b9fd2b163bf21e601a179"},
+    {"path": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts", "blob": "9c48e82455c06f97f31289d04de2d94a61e01511", "sha256": "9282077d6c1603db7a3ddd456efb74056d6e4c7656f8b174c7d63a122c8492a8"},
+    {"path": "tools/formal-verification/verification/tdp04.decomposition-profiler.dfy", "blob": "a2345461060b9ee978cccfe28e8aad53ab49fc18", "sha256": "5a588fbeca5e987b13693bf6994a646a70a9e7b186bac42ea0f5246f0024f1ef"}
+  ]
+}

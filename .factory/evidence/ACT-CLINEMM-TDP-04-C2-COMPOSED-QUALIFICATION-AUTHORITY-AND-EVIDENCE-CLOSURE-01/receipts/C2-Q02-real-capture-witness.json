@@ -1,0 +1,96 @@
+{
+  "case": "C2-Q02",
+  "evidenceClass": "SYNTHETIC_REAL_OFFLINE_CAPTURE",
+  "zip": {
+    "path": "/tmp/tdp04-c2/q02/incident-q02.zip",
+    "size": 19422,
+    "sha256": "4854fa38e37a263cb5714dc4a398c5c4066e1f75192f086908d0a7677c0062b0"
+  },
+  "member": {
+    "path": "/tmp/tdp04-c2/q02/evidence-twl-allocation.jsonl",
+    "size": 10251,
+    "sha256": "505f67ba273d87741b300c063e48a65e3a6e3b3a996638222a245267ed039d91"
+  },
+  "reader": {
+    "status": "ok",
+    "inputType": "zip",
+    "memberName": "evidence-twl-allocation.jsonl",
+    "memberBytes": 10251,
+    "memberSha256": "505f67ba273d87741b300c063e48a65e3a6e3b3a996638222a245267ed039d91",
+    "recordCount": 1,
+    "recordSha256": "ccb0d1ad9a6a744c13f36a58dfe1d7bde853e408c1df8cf012f7566a6edbeb65"
+  },
+  "cli": {
+    "zipJsonExit": 0,
+    "zipJsonDigestRun1": "7c1e3cb9eb8ab437308ce93d6c53187cd969e90da761a5f424509a77b0a52c85",
+    "zipJsonDigestRun2": "7c1e3cb9eb8ab437308ce93d6c53187cd969e90da761a5f424509a77b0a52c85",
+    "zipJsonIdentical": true,
+    "zipReportExit": 0,
+    "zipReportDigestRun1": "d7ad8746d492f5e6088427d565aa0c55a14b620badbd2f34e9b43bee2e54a214",
+    "zipReportDigestRun2": "d7ad8746d492f5e6088427d565aa0c55a14b620badbd2f34e9b43bee2e54a214",
+    "zipReportIdentical": true,
+    "memberJsonExit": 0,
+    "memberJsonDigest": "3c76f201ca589b4854784b7609daf67fb6c7fe0d0855e19c343303eb4ca28d18",
+    "memberReportExit": 0,
+    "memberReportDigest": "f384e924196fe2080a7adbafaf7520f199fa0fd1899bb49f9c75f29ffb3d986d"
+  },
+  "profile": {
+    "renderJsonSha256": "ec5abb6db7a9c044b00fe05360cc8a367e4c1d380521d4ef07831c4072e894e4",
+    "versionsOuter": {
+      "declared": 4,
+      "supported": true
+    },
+    "attemptEconomicsClass": "v2",
+    "comparableAsSubmittedAttemptDenominator": true,
+    "graphClass": "v2",
+    "graphQualified": true,
+    "graphAdmissionStatus": "admitted",
+    "maxDepthKind": "lower_bound",
+    "maxDepthValue": 1,
+    "emittedNodesValue": 2,
+    "rootChildCountValue": 1,
+    "economicsAdmissionStatus": "admitted",
+    "sameCutJuxtaposition": true,
+    "sameCutJuxtapositionReasons": [],
+    "graphEconomicsJoinKind": "unavailable",
+    "graphTimelineJoinKind": "unavailable",
+    "eligibleAttempts": 1,
+    "metrics": [
+      {
+        "metric": "inputTokens",
+        "knownCount": 1,
+        "unknownCount": 0,
+        "knownSubtotalKind": "known_subtotal",
+        "knownSubtotalValue": 10,
+        "conserved": true
+      },
+      {
+        "metric": "outputTokens",
+        "knownCount": 1,
+        "unknownCount": 0,
+        "knownSubtotalKind": "known_subtotal",
+        "knownSubtotalValue": 5,
+        "conserved": true
+      },
+      {
+        "metric": "cacheReadTokens",
+        "knownCount": 1,
+        "unknownCount": 0,
+        "knownSubtotalKind": "known_subtotal",
+        "knownSubtotalValue": 2,
+        "conserved": true
+      },
+      {
+        "metric": "cacheWriteTokens",
+        "knownCount": 1,
+        "unknownCount": 0,
+        "knownSubtotalKind": "known_subtotal",
+        "knownSubtotalValue": 1,
+        "conserved": true
+      }
+    ],
+    "evolutionPresent": true,
+    "evolutionQualified": true,
+    "evolutionExactHistory": true
+  }
+}

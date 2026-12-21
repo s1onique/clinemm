@@ -1,0 +1,3 @@
+command: git diff --check HEAD
+SUBJECT_HEAD=fec3f234b66b45fa1de37f9da1840fe9ee9d3879
+diff-check exit 0 (no output)

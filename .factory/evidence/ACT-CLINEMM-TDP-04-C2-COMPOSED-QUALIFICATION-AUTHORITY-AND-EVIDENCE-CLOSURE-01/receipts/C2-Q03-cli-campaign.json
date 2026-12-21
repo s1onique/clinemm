@@ -1,0 +1,838 @@
+{
+  "case": "C2-Q03",
+  "cli": "scripts/tdp04/cli.ts (bun)",
+  "caseDecisions": [
+    {
+      "name": "control",
+      "jsonExit": 0,
+      "jsonDigest": "21e0657d9b0a4b79cecc5c0c370a07c1d96d7cc113cfc12d09b48a0148194263",
+      "reportExit": 0,
+      "reportDigest": "5768b95b26c57d94c9ea66b23dbb8c07b059ca01e4cbf74cf70b647e1af2c7e3",
+      "reportDigestRepeat": "5768b95b26c57d94c9ea66b23dbb8c07b059ca01e4cbf74cf70b647e1af2c7e3",
+      "reportRepeatable": true,
+      "facts": {
+        "versionsOuter": {
+          "declared": 4,
+          "supported": true
+        },
+        "sameCutJuxtaposition": true,
+        "sameCutJuxtapositionReasons": [],
+        "graphQualified": true,
+        "graphAdmission": {
+          "status": "admitted",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": []
+        },
+        "maxDepth": {
+          "kind": "exact",
+          "value": 1,
+          "basis": "graph_root_reachable_parent_child_depth",
+          "population": "whole_emitted_graph",
+          "unit": "depth",
+          "reasons": [
+            "path_witness"
+          ]
+        },
+        "rootChildCount": {
+          "kind": "exact",
+          "value": 2,
+          "basis": "graph_root_child_count",
+          "population": "emitted_graph",
+          "unit": "children",
+          "reasons": []
+        },
+        "rootCharge": {
+          "kind": "exact",
+          "value": 8,
+          "basis": "graph_root_charged_rounds",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": []
+        },
+        "emittedSetTotal": {
+          "kind": "exact",
+          "value": 10,
+          "basis": "graph_emitted_charged_round_sum",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": []
+        },
+        "economicsAdmission": {
+          "status": "admitted",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": []
+        },
+        "comparable": true,
+        "attributable": true,
+        "versionReason": null,
+        "metrics": [
+          {
+            "metric": "inputTokens",
+            "knownCount": 1,
+            "unknownCount": 1,
+            "conserved": true,
+            "crossConserved": null,
+            "knownSubtotal": {
+              "kind": "known_subtotal",
+              "value": 10,
+              "basis": "attempt_metric_known_subtotal",
+              "population": "certified_attempts",
+              "unit": "tokens",
+              "reasons": []
+            },
+            "partitions": [
+              {
+                "semantics": "provider_reported",
+                "knownCount": 1,
+                "partitionConserved": true,
+                "partitionValid": true,
+                "populationSubtotal": {
+                  "kind": "known_subtotal",
+                  "value": 10,
+                  "basis": "attempt_partition_subtotal",
+                  "population": "certified_attempts",
+                  "unit": "tokens",
+                  "reasons": []
+                }
+              }
+            ]
+          }
+        ],
+        "serviceDuration": {
+          "knownCount": 2,
+          "unknownCount": 0,
+          "subtotal": {
+            "kind": "known_subtotal",
+            "value": 120,
+            "basis": "attempt_service_duration_ms_sum",
+            "population": "certified_attempts",
+            "unit": "milliseconds",
+            "reasons": [
+              "sum_of_attempt_service_intervals_not_wall_time"
+            ]
+          },
+          "clockDomain": "monotonic_process_clock",
+          "aggregation": "sum_of_attempt_service_intervals",
+          "overlapMeasured": false,
+          "impliesLogicalWallTime": false
+        },
+        "settled": {
+          "hostVerified": {
+            "kind": "exact",
+            "value": 0,
+            "basis": "graph_state_verified",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": []
+          },
+          "semanticAttested": {
+            "kind": "exact",
+            "value": 0,
+            "basis": "graph_state_attested",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": []
+          },
+          "note": "host verification and semantic attestation are distinct; receipt count alone does not imply a settled state"
+        },
+        "graphEconomicsJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_owner_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        },
+        "graphTimelineJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_transition_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        }
+      }
+    },
+    {
+      "name": "R09",
+      "jsonExit": 0,
+      "jsonDigest": "6f68035415cf4e8a8b4f092cd9eb3b46b4d57cbccd92636447fc7d150a9c8092",
+      "reportExit": 0,
+      "reportDigest": "e94f29d8fdb6d816d955686497d979b4dc2eaf404b12eaea3ca8b541a1561cea",
+      "reportDigestRepeat": "e94f29d8fdb6d816d955686497d979b4dc2eaf404b12eaea3ca8b541a1561cea",
+      "reportRepeatable": true,
+      "facts": {
+        "versionsOuter": {
+          "declared": 4,
+          "supported": true
+        },
+        "sameCutJuxtaposition": false,
+        "sameCutJuxtapositionReasons": [
+          "graph_identity_missing_or_mismatch"
+        ],
+        "graphQualified": false,
+        "graphAdmission": {
+          "status": "invalid",
+          "scopeMatchesSelectedCapture": false,
+          "cut": 5,
+          "reasons": [
+            "graph_identity_missing_or_mismatch"
+          ]
+        },
+        "maxDepth": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_root_reachable_depth",
+          "population": "emitted_graph",
+          "unit": "depth",
+          "reasons": [
+            "graph_component_not_admitted",
+            "graph_identity_missing_or_mismatch"
+          ]
+        },
+        "rootChildCount": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_root_child_count",
+          "population": "emitted_graph",
+          "unit": "children",
+          "reasons": [
+            "graph_component_not_admitted",
+            "graph_identity_missing_or_mismatch"
+          ]
+        },
+        "rootCharge": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_root_charged_rounds",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": [
+            "graph_component_not_admitted",
+            "graph_identity_missing_or_mismatch"
+          ]
+        },
+        "emittedSetTotal": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_emitted_charged_round_sum",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": [
+            "graph_component_not_admitted",
+            "graph_identity_missing_or_mismatch"
+          ]
+        },
+        "economicsAdmission": {
+          "status": "admitted",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": []
+        },
+        "comparable": true,
+        "attributable": true,
+        "versionReason": null,
+        "metrics": [
+          {
+            "metric": "inputTokens",
+            "knownCount": 1,
+            "unknownCount": 1,
+            "conserved": true,
+            "crossConserved": null,
+            "knownSubtotal": {
+              "kind": "known_subtotal",
+              "value": 10,
+              "basis": "attempt_metric_known_subtotal",
+              "population": "certified_attempts",
+              "unit": "tokens",
+              "reasons": []
+            },
+            "partitions": [
+              {
+                "semantics": "provider_reported",
+                "knownCount": 1,
+                "partitionConserved": true,
+                "partitionValid": true,
+                "populationSubtotal": {
+                  "kind": "known_subtotal",
+                  "value": 10,
+                  "basis": "attempt_partition_subtotal",
+                  "population": "certified_attempts",
+                  "unit": "tokens",
+                  "reasons": []
+                }
+              }
+            ]
+          }
+        ],
+        "serviceDuration": {
+          "knownCount": 2,
+          "unknownCount": 0,
+          "subtotal": {
+            "kind": "known_subtotal",
+            "value": 120,
+            "basis": "attempt_service_duration_ms_sum",
+            "population": "certified_attempts",
+            "unit": "milliseconds",
+            "reasons": [
+              "sum_of_attempt_service_intervals_not_wall_time"
+            ]
+          },
+          "clockDomain": "monotonic_process_clock",
+          "aggregation": "sum_of_attempt_service_intervals",
+          "overlapMeasured": false,
+          "impliesLogicalWallTime": false
+        },
+        "settled": {
+          "hostVerified": {
+            "kind": "unavailable",
+            "value": null,
+            "basis": "graph_state_verified",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": [
+              "graph_component_not_admitted",
+              "graph_identity_missing_or_mismatch"
+            ]
+          },
+          "semanticAttested": {
+            "kind": "unavailable",
+            "value": null,
+            "basis": "graph_state_attested",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": [
+              "graph_component_not_admitted",
+              "graph_identity_missing_or_mismatch"
+            ]
+          },
+          "note": "host verification and semantic attestation are distinct; receipt count alone does not imply a settled state"
+        },
+        "graphEconomicsJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_owner_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        },
+        "graphTimelineJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_transition_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        }
+      }
+    },
+    {
+      "name": "R10",
+      "jsonExit": 0,
+      "jsonDigest": "269957ac1d96f956c7663999070a437f7b80fb69aad6883e7922a90893fc8fef",
+      "reportExit": 0,
+      "reportDigest": "575f9ec696c69b487d1eb2a0988214222e9f10daa3f2940c12615d0f16222d13",
+      "reportDigestRepeat": "575f9ec696c69b487d1eb2a0988214222e9f10daa3f2940c12615d0f16222d13",
+      "reportRepeatable": true,
+      "facts": {
+        "versionsOuter": {
+          "declared": 4,
+          "supported": true
+        },
+        "sameCutJuxtaposition": false,
+        "sameCutJuxtapositionReasons": [
+          "attempt_economics_capture_cut_mismatch"
+        ],
+        "graphQualified": true,
+        "graphAdmission": {
+          "status": "admitted",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": []
+        },
+        "maxDepth": {
+          "kind": "exact",
+          "value": 1,
+          "basis": "graph_root_reachable_parent_child_depth",
+          "population": "whole_emitted_graph",
+          "unit": "depth",
+          "reasons": [
+            "path_witness"
+          ]
+        },
+        "rootChildCount": {
+          "kind": "exact",
+          "value": 2,
+          "basis": "graph_root_child_count",
+          "population": "emitted_graph",
+          "unit": "children",
+          "reasons": []
+        },
+        "rootCharge": {
+          "kind": "exact",
+          "value": 8,
+          "basis": "graph_root_charged_rounds",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": []
+        },
+        "emittedSetTotal": {
+          "kind": "exact",
+          "value": 10,
+          "basis": "graph_emitted_charged_round_sum",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": []
+        },
+        "economicsAdmission": {
+          "status": "invalid",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 4,
+          "reasons": [
+            "attempt_economics_capture_cut_mismatch"
+          ]
+        },
+        "comparable": false,
+        "attributable": false,
+        "versionReason": "attempt_economics_capture_cut_mismatch",
+        "metrics": [
+          {
+            "metric": "inputTokens",
+            "knownCount": 1,
+            "unknownCount": 1,
+            "conserved": true,
+            "crossConserved": null,
+            "knownSubtotal": {
+              "kind": "invalid",
+              "value": null,
+              "basis": "attempt_metric_known_subtotal",
+              "population": "certified_attempts",
+              "unit": "tokens",
+              "reasons": [
+                "attempt_metric_subtotal_unadmitted_basis"
+              ]
+            },
+            "partitions": [
+              {
+                "semantics": "provider_reported",
+                "knownCount": 1,
+                "partitionConserved": true,
+                "partitionValid": true,
+                "populationSubtotal": {
+                  "kind": "invalid",
+                  "value": null,
+                  "basis": "attempt_partition_subtotal",
+                  "population": "certified_attempts",
+                  "unit": "tokens",
+                  "reasons": [
+                    "attempt_partition_subtotal_unqualified"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "serviceDuration": {
+          "knownCount": null,
+          "unknownCount": null,
+          "subtotal": {
+            "kind": "unavailable",
+            "value": null,
+            "basis": "attempt_service_duration_ms_sum",
+            "population": "certified_attempts",
+            "unit": "milliseconds",
+            "reasons": [
+              "attempt_economics_capture_not_admitted",
+              "attempt_economics_capture_cut_mismatch"
+            ]
+          },
+          "clockDomain": "monotonic_process_clock",
+          "aggregation": "sum_of_attempt_service_intervals",
+          "overlapMeasured": false,
+          "impliesLogicalWallTime": false
+        },
+        "settled": {
+          "hostVerified": {
+            "kind": "exact",
+            "value": 0,
+            "basis": "graph_state_verified",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": []
+          },
+          "semanticAttested": {
+            "kind": "exact",
+            "value": 0,
+            "basis": "graph_state_attested",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": []
+          },
+          "note": "host verification and semantic attestation are distinct; receipt count alone does not imply a settled state"
+        },
+        "graphEconomicsJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_owner_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        },
+        "graphTimelineJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_transition_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        }
+      }
+    },
+    {
+      "name": "R11",
+      "jsonExit": 0,
+      "jsonDigest": "b48a788d707061f44c460fdf6035742cea3af5ead4cbd4baa29557bd4cd27054",
+      "reportExit": 0,
+      "reportDigest": "0bbcd14b9a856da0728db23242e842358f71a0053ad3736b02f3357c70fdee8e",
+      "reportDigestRepeat": "0bbcd14b9a856da0728db23242e842358f71a0053ad3736b02f3357c70fdee8e",
+      "reportRepeatable": true,
+      "facts": {
+        "versionsOuter": {
+          "declared": 99,
+          "supported": false
+        },
+        "sameCutJuxtaposition": false,
+        "sameCutJuxtapositionReasons": [
+          "outer_schema_version_not_supported"
+        ],
+        "graphQualified": false,
+        "graphAdmission": {
+          "status": "invalid",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": [
+            "outer_schema_version_not_supported"
+          ]
+        },
+        "maxDepth": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_root_reachable_depth",
+          "population": "emitted_graph",
+          "unit": "depth",
+          "reasons": [
+            "graph_component_not_admitted",
+            "outer_schema_version_not_supported"
+          ]
+        },
+        "rootChildCount": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_root_child_count",
+          "population": "emitted_graph",
+          "unit": "children",
+          "reasons": [
+            "graph_component_not_admitted",
+            "outer_schema_version_not_supported"
+          ]
+        },
+        "rootCharge": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_root_charged_rounds",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": [
+            "graph_component_not_admitted",
+            "outer_schema_version_not_supported"
+          ]
+        },
+        "emittedSetTotal": {
+          "kind": "unavailable",
+          "value": null,
+          "basis": "graph_emitted_charged_round_sum",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": [
+            "graph_component_not_admitted",
+            "outer_schema_version_not_supported"
+          ]
+        },
+        "economicsAdmission": {
+          "status": "invalid",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": [
+            "outer_schema_version_not_supported"
+          ]
+        },
+        "comparable": false,
+        "attributable": false,
+        "versionReason": "outer_schema_version_not_supported",
+        "metrics": [
+          {
+            "metric": "inputTokens",
+            "knownCount": 1,
+            "unknownCount": 1,
+            "conserved": true,
+            "crossConserved": null,
+            "knownSubtotal": {
+              "kind": "invalid",
+              "value": null,
+              "basis": "attempt_metric_known_subtotal",
+              "population": "certified_attempts",
+              "unit": "tokens",
+              "reasons": [
+                "attempt_metric_subtotal_unadmitted_basis"
+              ]
+            },
+            "partitions": [
+              {
+                "semantics": "provider_reported",
+                "knownCount": 1,
+                "partitionConserved": true,
+                "partitionValid": true,
+                "populationSubtotal": {
+                  "kind": "invalid",
+                  "value": null,
+                  "basis": "attempt_partition_subtotal",
+                  "population": "certified_attempts",
+                  "unit": "tokens",
+                  "reasons": [
+                    "attempt_partition_subtotal_unqualified"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "serviceDuration": {
+          "knownCount": null,
+          "unknownCount": null,
+          "subtotal": {
+            "kind": "unavailable",
+            "value": null,
+            "basis": "attempt_service_duration_ms_sum",
+            "population": "certified_attempts",
+            "unit": "milliseconds",
+            "reasons": [
+              "attempt_economics_capture_not_admitted",
+              "outer_schema_version_not_supported"
+            ]
+          },
+          "clockDomain": "monotonic_process_clock",
+          "aggregation": "sum_of_attempt_service_intervals",
+          "overlapMeasured": false,
+          "impliesLogicalWallTime": false
+        },
+        "settled": {
+          "hostVerified": {
+            "kind": "unavailable",
+            "value": null,
+            "basis": "graph_state_verified",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": [
+              "graph_component_not_admitted",
+              "outer_schema_version_not_supported"
+            ]
+          },
+          "semanticAttested": {
+            "kind": "unavailable",
+            "value": null,
+            "basis": "graph_state_attested",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": [
+              "graph_component_not_admitted",
+              "outer_schema_version_not_supported"
+            ]
+          },
+          "note": "host verification and semantic attestation are distinct; receipt count alone does not imply a settled state"
+        },
+        "graphEconomicsJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_owner_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        },
+        "graphTimelineJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_transition_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        }
+      }
+    },
+    {
+      "name": "R12",
+      "jsonExit": 0,
+      "jsonDigest": "0779f6f26bf4105e2696837e4c6effd61e3f7ff582109f03a4e9e292b8af9042",
+      "reportExit": 0,
+      "reportDigest": "b2a81654d59e4b4bb331c551d321b99ca2192ee8cda4edc8e2d4210987e957ad",
+      "reportDigestRepeat": "b2a81654d59e4b4bb331c551d321b99ca2192ee8cda4edc8e2d4210987e957ad",
+      "reportRepeatable": true,
+      "facts": {
+        "versionsOuter": {
+          "declared": 4,
+          "supported": true
+        },
+        "sameCutJuxtaposition": true,
+        "sameCutJuxtapositionReasons": [],
+        "graphQualified": true,
+        "graphAdmission": {
+          "status": "admitted",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": []
+        },
+        "maxDepth": {
+          "kind": "exact",
+          "value": 1,
+          "basis": "graph_root_reachable_parent_child_depth",
+          "population": "whole_emitted_graph",
+          "unit": "depth",
+          "reasons": [
+            "path_witness"
+          ]
+        },
+        "rootChildCount": {
+          "kind": "exact",
+          "value": 2,
+          "basis": "graph_root_child_count",
+          "population": "emitted_graph",
+          "unit": "children",
+          "reasons": []
+        },
+        "rootCharge": {
+          "kind": "exact",
+          "value": 8,
+          "basis": "graph_root_charged_rounds",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": []
+        },
+        "emittedSetTotal": {
+          "kind": "exact",
+          "value": 10,
+          "basis": "graph_emitted_charged_round_sum",
+          "population": "emitted_graph",
+          "unit": "charged_rounds",
+          "reasons": []
+        },
+        "economicsAdmission": {
+          "status": "admitted",
+          "scopeMatchesSelectedCapture": true,
+          "cut": 5,
+          "reasons": []
+        },
+        "comparable": false,
+        "attributable": true,
+        "versionReason": null,
+        "metrics": [
+          {
+            "metric": "inputTokens",
+            "knownCount": 1,
+            "unknownCount": 1,
+            "conserved": true,
+            "crossConserved": null,
+            "knownSubtotal": {
+              "kind": "invalid",
+              "value": null,
+              "basis": "attempt_metric_known_subtotal",
+              "population": "certified_attempts",
+              "unit": "tokens",
+              "reasons": [
+                "attempt_metric_population_or_partition_not_conserved"
+              ]
+            },
+            "partitions": [
+              {
+                "semantics": "provider_reported",
+                "knownCount": 1,
+                "partitionConserved": true,
+                "partitionValid": true,
+                "populationSubtotal": {
+                  "kind": "invalid",
+                  "value": null,
+                  "basis": "attempt_partition_subtotal",
+                  "population": "certified_attempts",
+                  "unit": "tokens",
+                  "reasons": [
+                    "attempt_partition_subtotal_unqualified"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "serviceDuration": {
+          "knownCount": 2,
+          "unknownCount": 0,
+          "subtotal": {
+            "kind": "known_subtotal",
+            "value": 120,
+            "basis": "attempt_service_duration_ms_sum",
+            "population": "certified_attempts",
+            "unit": "milliseconds",
+            "reasons": [
+              "sum_of_attempt_service_intervals_not_wall_time"
+            ]
+          },
+          "clockDomain": "monotonic_process_clock",
+          "aggregation": "sum_of_attempt_service_intervals",
+          "overlapMeasured": false,
+          "impliesLogicalWallTime": false
+        },
+        "settled": {
+          "hostVerified": {
+            "kind": "exact",
+            "value": 0,
+            "basis": "graph_state_verified",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": []
+          },
+          "semanticAttested": {
+            "kind": "exact",
+            "value": 0,
+            "basis": "graph_state_attested",
+            "population": "emitted_graph",
+            "unit": "nodes",
+            "reasons": []
+          },
+          "note": "host verification and semantic attestation are distinct; receipt count alone does not imply a settled state"
+        },
+        "graphEconomicsJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_owner_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        },
+        "graphTimelineJoin": {
+          "kind": "unavailable",
+          "reasons": [
+            "no_source_qualified_transition_to_graph_node_join_authority",
+            "aliases_are_distinct_namespaces"
+          ]
+        }
+      }
+    }
+  ],
+  "refusals": {
+    "malformedRawJsonl": {
+      "exit": 1,
+      "stderr": "{\"status\":\"input_parse_failed\",\"reason\":\"malformed_jsonl_record\"}",
+      "stdoutBytes": 0
+    },
+    "nonObjectRecord": {
+      "exit": 1,
+      "stderr": "{\"status\":\"input_parse_failed\",\"reason\":\"jsonl_record_not_object\"}",
+      "stdoutBytes": 0
+    },
+    "missingInput": {
+      "exit": 1,
+      "stderr": "{\"status\":\"input_read_failed\",\"reason\":\"input_file_unreadable\"}",
+      "stdoutBytes": 0
+    }
+  }
+}

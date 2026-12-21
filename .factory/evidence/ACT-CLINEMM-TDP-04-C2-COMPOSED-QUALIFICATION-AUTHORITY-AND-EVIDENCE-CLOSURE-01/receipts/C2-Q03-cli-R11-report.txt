@@ -1,0 +1,71 @@
+# TDP-04 decomposition profile
+
+act=ACT-CLINEMM-TDP-04-DETERMINISTIC-DECOMPOSITION-AND-ATTEMPT-ECONOMICS-PROFILER-01
+profileSchemaVersion=1
+
+## Capture / coverage
+inputType=jsonl member=evidence-twl-allocation.jsonl memberBytes=4689 memberSha256=1474724b844904f351e7f91344a2fca581031e400f87f23cf7916fe4aab3a08b
+recordIndex=0 recordCount=1 recordSha256=3a057a3f17b277716e847566dce067531745267bed745fea7a2c73e75d457bc5
+capturedAt=2026-01-01T00:00:00.000Z captureOrigin=live ledgerRevision=5
+scope.sessionId=s1 scope.taskId=t1 scope.observationEpoch=evo-epoch-1
+versions: outer=99(supported=false) graph=v2(2) timeline=v2(2) attemptEconomics=v2(2)
+admission: envelope=false selectedCut=5 graph=invalid timeline=invalid attemptEconomics=invalid
+admissionGraphReasons=["outer_schema_version_not_supported"] admissionTimelineReasons=["outer_schema_version_not_supported"] admissionEconomicsReasons=["outer_schema_version_not_supported"]
+
+## Committed shape
+graphClass=v2 coverageGraph=complete coverageComplete=true valid=true
+emittedNodes=null (invalid; basis=graph_emitted_nodes; pop=emitted_graph; unit=nodes) [graph_component_not_admitted,outer_schema_version_not_supported]
+parentChildEdges=null (invalid; basis=graph_parent_child_edges; pop=emitted_graph; unit=edges) [graph_component_not_admitted,outer_schema_version_not_supported] dependencyEdges=null (invalid; basis=graph_dependency_edges; pop=emitted_graph; unit=edges) [graph_component_not_admitted,outer_schema_version_not_supported]
+rootPresent=true rootChildCount=null (unavailable; basis=graph_root_child_count; pop=emitted_graph; unit=children) [graph_component_not_admitted,outer_schema_version_not_supported] maxFanout=null (unavailable; basis=graph_max_validated_direct_fanout; pop=emitted_graph; unit=children) [graph_component_not_admitted,outer_schema_version_not_supported] maxDepth=null (unavailable; basis=graph_root_reachable_depth; pop=emitted_graph; unit=depth) [graph_component_not_admitted,outer_schema_version_not_supported]
+nodesConservation={"observed":null,"unique":null,"emitted":null,"omitted":null,"duplicate":null,"malformed":null,"conserved":false}
+edgesConservation={"observed":null,"emitted":null,"omitted":null,"conserved":false}
+states={} assurance={}
+validation={"endpointsResolved":true,"edgesUnique":true,"rooted":true,"parentConsistent":true,"acyclic":true,"valid":true}
+
+## Graph-local allocation concentration (charged rounds: scheduling accounting)
+rootCharge=null (unavailable; basis=graph_root_charged_rounds; pop=emitted_graph; unit=charged_rounds) [graph_component_not_admitted,outer_schema_version_not_supported]
+top1=null null (unavailable; basis=graph_top1_node_charged_rounds; pop=emitted_graph; unit=charged_rounds) [graph_component_not_admitted,outer_schema_version_not_supported] tieBreak=highest_charged_round_count_then_lexicographically_smallest_alias
+emittedSetTotal=null (unavailable; basis=graph_emitted_charged_round_sum; pop=emitted_graph; unit=charged_rounds) [graph_component_not_admitted,outer_schema_version_not_supported]
+rootShare=null/0 (unavailable; basis=charged_round_share_denominator; pop=emitted_graph) [graph_component_not_admitted,outer_schema_version_not_supported]
+committedTotal=null (unavailable; basis=committed_charged_rounds; pop=committed_ledger; unit=charged_rounds) [outer_schema_version_not_supported] breakdownOmittedItems=null
+ownerlessRounds=null (unavailable; basis=runtime_ownerless_rounds_binding_lifetime; pop=binding_lifetime; unit=charged_rounds) [outer_schema_version_not_supported] window=null
+
+## Observed evolution / settlements
+timelineClass=v2 exactHistory=false
+eventClassCounts={}
+familyCounts={}
+counts={"deliveries":null,"duplicates":null,"conflicts":null,"uniqueEvents":null,"uniqueCommits":null,"commitsWithoutIdentity":null,"retained":null,"emittedEvents":null,"omittedForExport":null,"evicted":null}
+coverage={"timelineObservation":null,"taskHistory":null,"emittedHistory":null,"eventFamilies":null,"uniqueCommits":null}
+snapshot={"revision":null,"origin":null,"startRevision":null,"endRevision":null,"observationEpoch":null}
+reasons=["outer_schema_version_not_supported","timeline_origin_not_revision_zero","timeline_endpoint_not_at_cut"]
+settled.hostVerified=null (unavailable; basis=graph_state_verified; pop=emitted_graph; unit=nodes) [graph_component_not_admitted,outer_schema_version_not_supported] settled.semanticAttested=null (unavailable; basis=graph_state_attested; pop=emitted_graph; unit=nodes) [graph_component_not_admitted,outer_schema_version_not_supported]
+checkpoint.nodesWithCheckpoint=null (unavailable; basis=graph_nodes_with_checkpoint; pop=emitted_graph; unit=nodes) [graph_component_not_admitted,outer_schema_version_not_supported] checkpoint.events=null
+boundaries.expiries=null (unavailable; basis=committed_expiries; pop=committed_ledger; unit=expiries) [outer_schema_version_not_supported] renewals=null (unavailable; basis=committed_renewals; pop=committed_ledger; unit=renewals) [outer_schema_version_not_supported] yields=null (unavailable; basis=committed_yields; pop=committed_ledger; unit=yields) [outer_schema_version_not_supported]
+firstSettlement=unavailable [no_certified_settlement_boundary_clock,no_comparable_start_end_clocks_in_capture]
+
+## Attempt-owner economics (physical-attempt basis)
+attemptEconomics.class=v2 attributable=false comparableAsSubmittedAttemptDenominator=false populationSemantics=unknown
+versionReason=outer_schema_version_not_supported schemaVersion=2 eligibleAttempts=2 coverage=complete_relative_to_retained replayDetection=exact
+emittedMetrics=1 omittedMetrics=0 costProvenance=unavailable logicalBasisIncluded=false logicalAggregate=unavailable
+- metric=inputTokens known=1 unknown=1 eligible=2 conserved=true knownSubtotal=null (invalid; basis=attempt_metric_known_subtotal; pop=certified_attempts; unit=tokens) [attempt_metric_subtotal_unadmitted_basis] coverage=complete_relative_to_retained
+    partition[provider_reported] knownCount=1 subtotal=null (invalid; basis=attempt_partition_subtotal; pop=certified_attempts; unit=tokens) [attempt_partition_subtotal_unqualified] ownerlessKnown=null (invalid; basis=attempt_partition_ownerless_known; pop=certified_attempts; unit=tokens) [attempt_partition_ownerless_known_unqualified] unattributedKnown=null (invalid; basis=attempt_partition_unattributed_known; pop=certified_attempts; unit=tokens) [attempt_partition_unattributed_known_unqualified] conserved=true
+      owner[owner-1] knownCount=1 subtotal=null (invalid; basis=attempt_owner_bucket_subtotal; pop=certified_attempts; unit=tokens) [attempt_owner_bucket_subtotal_unqualified]
+
+## Timing / cost
+serviceDuration=null (unavailable; basis=attempt_service_duration_ms_sum; pop=certified_attempts; unit=milliseconds) [attempt_economics_capture_not_admitted,outer_schema_version_not_supported] clockDomain=monotonic_process_clock overlapMeasured=false impliesLogicalWallTime=false
+wallTime=unavailable [overlap_not_measured_or_incomparable_clocks,service_duration_sum_is_not_task_or_logical_wall_time]
+cost=unavailable [no_cost_or_price_provenance_in_capture,never_extrapolated_from_tokens_or_subscription_price]
+
+## Joins
+graphEconomicsJoin=unavailable [no_source_qualified_owner_to_graph_node_join_authority,aliases_are_distinct_namespaces]
+graphTimelineJoin=unavailable [no_source_qualified_transition_to_graph_node_join_authority,aliases_are_distinct_namespaces]
+sameCutJuxtaposition=false
+
+## Unknowns and limitations
+- read-only offline consumer of an already-captured allocation-evidence record; no live capture, no SDK/model/provider
+- graph node aliases, timeline transition aliases, economics owner aliases and charged-round owners are DISTINCT namespaces and are never joined
+- graphEconomicsJoin and graphTimelineJoin are unavailable: no source-qualified exact join authority exists
+- charged rounds are scheduling accounting, not requests, tokens, elapsed time or useful work
+- no semantic score, no model good/bad label, no causal repair claim
+- attempt economics logical totals, billed cost and whole-task wall/overlap time are unavailable by contract
+- format recognition is not an authenticity claim; schema version is interpreted version-first, never by shape

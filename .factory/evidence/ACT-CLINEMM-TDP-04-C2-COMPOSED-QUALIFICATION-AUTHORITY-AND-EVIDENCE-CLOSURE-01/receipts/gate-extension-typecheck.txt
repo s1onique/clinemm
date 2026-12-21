@@ -1,0 +1,2 @@
+command: bunx tsc --noEmit (apps/vscode)
+typecheck_exit=0
