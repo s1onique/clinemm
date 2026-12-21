@@ -66,6 +66,13 @@ halt() {
     exit 1
 }
 
+# The artifact-cache cleanup is a sourceable helper shared with its witness so
+# the SAME code runs on both the seeded and unseeded acquisition control paths.
+CLEANUP_HELPER="${SCRIPT_DIR}/elm_artifact_cache_cleanup.sh"
+[[ -f "${CLEANUP_HELPER}" ]] || halt "artifact-cache cleanup helper not found: ${CLEANUP_HELPER}"
+# shellcheck source=scripts/elm_artifact_cache_cleanup.sh
+source "${CLEANUP_HELPER}"
+
 [[ -f "${GATE_SOURCE}" ]] || halt "gate source not found: ${GATE_SOURCE}"
 [[ -f "${TOOLCHAIN_RESOLVER}" ]] || halt "shared resolver not found: ${TOOLCHAIN_RESOLVER}"
 
@@ -272,6 +279,10 @@ hydrate_external_dependency_content() {
 
     if [[ -n "${ELM_DEPENDENCY_CACHE:-}" ]]; then
         echo "ELM_DEPENDENCY_ACQUISITION=SEEDED_CACHE (explicit opt-in, still verified below): ${ELM_DEPENDENCY_CACHE}"
+        # The seeded copy may carry a precompiled artifact cache; drop it and
+        # prove zero residual artifacts.dat before the authoritative build.
+        drop_compiler_artifact_cache "${ELM_HOME}/0.19.2/packages" ||
+            halt "seeded dependency acquisition left compiler artifact cache that could not be cleaned"
         return 0
     fi
 
@@ -374,12 +385,13 @@ ELM_MAIN
 
     # The disposable project's compiled output is NOT a policy artifact.
     rm -rf "${disposable}"
-    # Drop the compiler's per-package artifact cache so the authoritative build
-    # below compiles from the VERIFIED package sources.
-    find "${ELM_HOME}/0.19.2/packages" -type f -name 'artifacts.dat' -delete 2>/dev/null || true
-    rm -f "${ELM_HOME}/0.19.2/packages/lock"
     [[ -d "${ELM_HOME}/0.19.2/packages" ]] ||
         halt "dependency acquisition produced no package tree: ${ELM_HOME}/0.19.2/packages"
+    # Drop the compiler's per-package artifact cache (never ignoring errors) and
+    # prove zero residual artifacts.dat so the authoritative build below compiles
+    # from the VERIFIED package sources.
+    drop_compiler_artifact_cache "${ELM_HOME}/0.19.2/packages" ||
+        halt "dependency acquisition left compiler artifact cache that could not be cleaned"
     echo "ELM_DEPENDENCY_ACQUISITION=COMPLETED packages_dir=${ELM_HOME}/0.19.2/packages"
 }
 hydrate_external_dependency_content
