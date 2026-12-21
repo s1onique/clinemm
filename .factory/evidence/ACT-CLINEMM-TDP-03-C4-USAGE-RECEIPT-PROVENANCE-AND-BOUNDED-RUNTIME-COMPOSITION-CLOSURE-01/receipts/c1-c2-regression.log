@@ -1,0 +1,24 @@
+(node:49935) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/tdp03c1.correspondence.test.ts (13 tests) 8ms
+ ✓ src/sdk/__tests__/tdp03c2.accounting-integrity.contract.test.ts (17 tests) 9ms
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-attribution.contract.test.ts (25 tests) 11ms
+stderr | src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts > W0.2 dispatch authority > freezes the dispatch owner at the real provider-dispatch seam across a later selection and delayed completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts > W0.2 dispatch authority > preparation without dispatch is NOT a dispatch: a before-model STOP leaves beforeModel evidence but no dispatch observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-authority.discriminator.test.ts (2 tests) 38ms
+
+ Test Files  4 passed (4)
+      Tests  57 passed (57)
+   Start at  09:46:34
+   Duration  3.88s (transform 8.61s, setup 13.58s, import 474ms, tests 66ms, environment 1ms)
+

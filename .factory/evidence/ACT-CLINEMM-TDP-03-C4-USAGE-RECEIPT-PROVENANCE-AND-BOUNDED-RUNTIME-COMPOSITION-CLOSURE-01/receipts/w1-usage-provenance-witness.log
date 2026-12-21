@@ -1,0 +1,24 @@
+(node:35273) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits an attempt-basis usage receipt bound to owner A / original revision, not the later owner B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits NO receipt when the provider reports no usage (unknown, not zero)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > a before-model STOP yields no logical dispatch and no bound usage receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts (3 tests) 49ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:43:32
+   Duration  4.21s (transform 2.84s, setup 3.66s, import 426ms, tests 49ms, environment 0ms)
+

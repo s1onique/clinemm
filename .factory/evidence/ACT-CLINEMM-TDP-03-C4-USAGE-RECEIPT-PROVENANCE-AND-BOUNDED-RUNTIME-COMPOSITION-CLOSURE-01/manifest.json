@@ -1,0 +1,24 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C4-USAGE-RECEIPT-PROVENANCE-AND-BOUNDED-RUNTIME-COMPOSITION-CLOSURE-01",
+  "parent": "ACT-CLINEMM-TDP-03-C3-FROZEN-ACCOUNTING-CORE-AND-PRODUCTION-COMPOSITION-CLOSURE-01",
+  "terminalDisposition": "D2 TDP03_C4_COMPOSITION_PARTIAL",
+  "subjectHead": "6db9fc0bc3f98433c6a072507913f6737dc00466",
+  "subjectTree": "19710d3a42f54d118f1412de7cd1e3f3fe3c9996",
+  "frozenCoreProofDelta": "NONE",
+  "actualProductionDelta": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "848b8b3b46e7a99f586373498b5f0154c1e8d177"
+  },
+  "newTests": {
+    "apps/vscode/src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts": "W1 REAL_PRODUCTION_SEAM 3/3",
+    "apps/vscode/src/sdk/__tests__/tdp03c4.adapter-lifecycle.test.ts": "W2 R01-R04 SYNTHETIC 5/5"
+  },
+  "sourceGates": {
+    "extension-typecheck": {"command": "cd apps/vscode && bun run check-types", "exit": 0},
+    "repository-hygiene": {"command": "bun test ./factory/scripts/repository-hygiene.test.ts", "pass": 9, "fail": 0},
+    "c1-c2-regression": {"pass": 57, "fail": 0},
+    "c3-regression": {"pass": 3, "fail": 0}
+  },
+  "evidenceClasses": "REAL_PRODUCTION_SEAM (W1) / SYNTHETIC (W2 supplemental)",
+  "liveQualification": "PENDING_OPERATOR",
+  "notes": "W0 located the authoritative usage+identity occurrence at the SDK runtime provider-completion observation. W1 delivers identity-bound ATTEMPT-basis usage receipt from that observation. W3/export, Q01-Q09, fresh Dafny, and canonical LOGICAL-basis usage authority remain open (D2)."
+}
