@@ -1,0 +1,12 @@
+haa0403c5.binding-qualification.dfy(118,0): Error: a postcondition could not be proved on this return path
+    |
+118 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(117,10): Related location: this is the postcondition that could not be proved
+    |
+117 |   ensures !PublishedBit(PublicationFor(PDogfood, OOff))
+    |           ^
+
+
+Dafny program verifier finished with 99 verified, 1 error

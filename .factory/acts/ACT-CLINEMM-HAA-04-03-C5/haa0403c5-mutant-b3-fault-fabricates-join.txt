@@ -1,0 +1,12 @@
+haa0403c5.binding-qualification.dfy(638,0): Error: a postcondition could not be proved on this return path
+    |
+638 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(636,10): Related location: this is the postcondition that could not be proved
+    |
+636 |   ensures !BindingsOrFault(true, identity, invs, scopeTag).Joined?
+    |           ^
+
+
+Dafny program verifier finished with 99 verified, 1 error

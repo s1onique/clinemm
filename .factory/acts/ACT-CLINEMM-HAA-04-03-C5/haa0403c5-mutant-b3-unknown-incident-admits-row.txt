@@ -1,0 +1,12 @@
+haa0403c5.binding-qualification.dfy(599,0): Error: a postcondition could not be proved on this return path
+    |
+599 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(598,57): Related location: this is the postcondition that could not be proved
+    |
+598 |   ensures RowsFor(UnknownIdentity, records, invs, fault) == []
+    |                                                          ^^
+
+
+Dafny program verifier finished with 99 verified, 1 error

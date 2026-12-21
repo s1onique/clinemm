@@ -1,0 +1,65 @@
+(node:73490) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/haa0403c3-dogfood-activation-and-projection.witness.test.ts (6 tests) 22ms
+ ↓ src/sdk/__tests__/haa0403c5-binding-oracle-correspondence.test.ts (30 tests | 30 skipped)
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits an attempt-basis usage receipt bound to owner A / original revision, not the later owner B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits NO receipt when the provider reports no usage (unknown, not zero)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > a before-model STOP yields no logical dispatch and no bound usage receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts (3 tests) 74ms
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-1: the real dogfood beforeModel preparation carries the ACTUAL runtime preparation identity, joins its physical attempt + usage receipt, and reaches the incident archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-RETRY-1: the runtime's prepared-reissue control issues ONE prepared request as TWO distinct certified physical attempts and reaches the archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-2: the public profile stays OFF, emits no record and leaves the provider-ready outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts (2 tests) 131ms
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-REPLAY-1 (DIRECT_INGRESS): replaying the SAME completion receipt changes neither the attempt population nor the archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-CONFLICT-1 (DIRECT_INGRESS): a conflicting duplicate receipt is disclosed as the authority reports it, with no second attempt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-UNKNOWN-1: ABSENT usage stays unknown (never fabricated zero); an all-zero runtime usage delta is NOT a usage report; a KNOWN ZERO receipt at the actual ingress is preserved as known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-UNKNOWN-1: ABSENT usage stays unknown (never fabricated zero); an all-zero runtime usage delta is NOT a usage report; a KNOWN ZERO receipt at the actual ingress is preserved as known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-UNKNOWN-1: ABSENT usage stays unknown (never fabricated zero); an all-zero runtime usage delta is NOT a usage report; a KNOWN ZERO receipt at the actual ingress is preserved as known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-STOP-1: a prepared pre-submit STOP has no physical attempt and stays unjoined, and the NEXT valid request joins independently
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-SCOPE-1: another session's retained preparation never joins THIS incident and the ring accounting stays GLOBAL_RING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-SCOPE-1: another session's retained preparation never joins THIS incident and the ring accounting stays GLOBAL_RING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-OBSERVER-1: a malformed profile stays OFF with the SAME provider dispatch and ZERO rows, and an unresolved activation is OFF
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts (7 tests) 1346ms
+     ✓ C5-RETRY-1: the runtime's prepared-reissue control issues ONE prepared request as TWO distinct certified physical attempts and reaches the archive  1102ms
+
+ Test Files  4 passed | 1 skipped (5)
+      Tests  18 passed | 30 skipped (48)
+   Start at  16:11:24
+   Duration  6.26s (transform 13.55s, setup 19.63s, import 2.76s, tests 1.57s, environment 1ms)
+

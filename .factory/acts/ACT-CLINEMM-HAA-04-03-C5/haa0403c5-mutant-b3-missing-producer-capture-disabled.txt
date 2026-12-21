@@ -1,0 +1,12 @@
+haa0403c5.binding-qualification.dfy(588,0): Error: a postcondition could not be proved on this return path
+    |
+588 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(586,58): Related location: this is the postcondition that could not be proved
+    |
+586 |   ensures AttributionAvailability(false, false, 0, false) == AUnavailable
+    |                                                           ^^
+
+
+Dafny program verifier finished with 99 verified, 1 error

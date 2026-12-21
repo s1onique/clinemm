@@ -1,0 +1,22 @@
+haa0403c5.binding-qualification.dfy(354,17): Error: a postcondition could not be proved on this return path
+    |
+354 |   if |atts| != 0 {
+    |                  ^
+
+haa0403c5.binding-qualification.dfy(352,48): Related location: this is the postcondition that could not be proved
+    |
+352 |   ensures KnownCount(atts) + UnknownCount(atts) == |atts|
+    |                                                 ^^
+
+haa0403c5.binding-qualification.dfy(434,0): Error: a postcondition could not be proved on this return path
+    |
+434 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(430,59): Related location: this is the postcondition that could not be proved
+    |
+430 |   ensures KnownCount([AttemptRow(7, false, UsageUnknown)]) == 0
+    |                                                            ^^
+
+
+Dafny program verifier finished with 98 verified, 2 errors

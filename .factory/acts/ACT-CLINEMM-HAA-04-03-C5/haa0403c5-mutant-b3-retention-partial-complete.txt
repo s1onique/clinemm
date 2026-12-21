@@ -1,0 +1,12 @@
+haa0403c5.binding-qualification.dfy(573,0): Error: a postcondition could not be proved on this return path
+    |
+573 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(572,26): Related location: this is the postcondition that could not be proved
+    |
+572 |   ensures CoverageCode(r) == 1
+    |                           ^^
+
+
+Dafny program verifier finished with 99 verified, 1 error

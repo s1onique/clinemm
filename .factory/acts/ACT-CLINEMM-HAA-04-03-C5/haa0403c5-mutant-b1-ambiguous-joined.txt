@@ -1,0 +1,12 @@
+haa0403c5.binding-qualification.dfy(244,0): Error: a postcondition could not be proved on this return path
+    |
+244 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(243,35): Related location: this is the postcondition that could not be proved
+    |
+243 |   ensures JoinOne(Key(k), invs, s) == Ambiguous
+    |                                    ^^
+
+
+Dafny program verifier finished with 99 verified, 1 error

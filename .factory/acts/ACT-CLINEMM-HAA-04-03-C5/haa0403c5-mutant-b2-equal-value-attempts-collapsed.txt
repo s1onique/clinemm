@@ -1,0 +1,32 @@
+haa0403c5.binding-qualification.dfy(405,17): Error: a postcondition could not be proved on this return path
+    |
+405 |   if |rows| != 0 {
+    |                  ^
+
+haa0403c5.binding-qualification.dfy(403,4): Related location: this is the postcondition that could not be proved
+    |
+403 |     == CountRows(rows).certifiedAttempts
+    |     ^^
+
+haa0403c5.binding-qualification.dfy(434,0): Error: a postcondition could not be proved on this return path
+    |
+434 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(431,104): Related location: this is the postcondition that could not be proved
+    |
+431 |   ensures CountRows([Row(Key(1), Joined([AttemptRow(7, false, UsageUnknown)]))]).attemptsWithKnownUsage == 0
+    |                                                                                                         ^^
+
+haa0403c5.binding-qualification.dfy(447,0): Error: a postcondition could not be proved on this return path
+    |
+447 | {
+    | ^
+
+haa0403c5.binding-qualification.dfy(446,29): Related location: this is the postcondition that could not be proved
+    |
+446 |     ).attemptsWithKnownUsage == 2
+    |                              ^^
+
+
+Dafny program verifier finished with 97 verified, 3 errors
