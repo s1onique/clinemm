@@ -1,0 +1,12 @@
+4f6f83c0603cd62fd8419cbbc1f3fa310a93f51d
+4ce5b30d87252c337786ef5e3306d600695ac1c4
+apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c1.composed-lifecycle.host.test.ts
+apps/vscode/src/sdk/__tests__/act-clinemm-aa-02-c3-c1.formal-correspondence.test.ts
+apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts
+apps/vscode/src/sdk/__tests__/fixtures/aa02c3c1.composed-lifecycle-seam.ts
+tools/formal-verification/verification/aa02c3c1.composed-lifecycle.dfy
+tools/formal-verification/verification/aa02c3c1.correspondence-harness.dfy
+tools/formal-verification/verification/aa02c3c1.formal-correspondence.ts
+tools/formal-verification/verification/aa02c3c1.formal-verify.ts
+CORE_DELTA
+GATE_EXIT=0

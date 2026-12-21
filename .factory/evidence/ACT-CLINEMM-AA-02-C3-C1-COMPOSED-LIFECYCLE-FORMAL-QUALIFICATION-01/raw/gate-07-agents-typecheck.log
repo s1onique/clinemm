@@ -1,0 +1,3 @@
+[?2026h[1m@cline/agents[0m typecheck $ [2mbun tsc -p tsconfig.dev.json --noEmit[0m
+[36m└─[0m [36mDone in 1.31 s[0m
+[?2026lGATE_EXIT=0

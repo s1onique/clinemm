@@ -1,0 +1,52 @@
+{
+  "act": "ACT-CLINEMM-AA-02-C2-AUTHORITY-CONSERVATION-AND-POLICY-QUALIFICATION-01 + ACT-CLINEMM-AA-02-C2-C1-FORMAL-CORRESPONDENCE-CLOSURE-01",
+  "producer": "aa02c2.formal-verify.ts",
+  "producerSha256": "dc73762901fb5090329e49a1d1aeb9f1dd6bc6534ef215c302e0b6005020ab3c",
+  "model": "tools/formal-verification/verification/aa02c2.authority-conservation.dfy",
+  "modelSha256": "fc72784e242d8751878d33adbdaade06dc9c33780053ade17da13973619b01d2",
+  "dafnyVersion": "4.11.0",
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/aa02c2.authority-conservation.dfy"
+    ],
+    "exit": 0,
+    "verified": 25,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 912
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tools/formal-verification/verification/aa02c2.authority-conservation.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 588
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "lemmas": 17,
+    "missingLemmas": [],
+    "witnesses": 8,
+    "missingWitnesses": []
+  },
+  "lemmaCount": 17,
+  "witnessMethodCount": 8,
+  "pass": true
+}

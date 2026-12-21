@@ -1,0 +1,23 @@
+BIGNUMBER_ENTRY=bignumber.js@9.3.1
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 1 verified, 0 errors
+
+ARTIFACT_SHA256=bdf80db983970929c097ccbfcf6c31e4941e37bdeaf74161bddf5c32f3d7d7aa
+ARTIFACT_BYTES=84950
+RUN_EXIT=0
+AA02C3C1_ROW|S1_AUTO|occ=11|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|S2_AUTO|occ=12|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|S3_AUTO|occ=13|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|SINGLE_POSITIVE_CONTROL|occ=21|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|MANUAL_ASK_BEFORE_AUTHORIZE|occ=31|decided=true|decision=ask|ownerLive=true|grantLive=true|manualPublished=1|approvalWaitCommitted=1|manualAuthorized=false|admitted=0|terminal=0|constraintCount=1|c7=true|c11=false|a7=false|a11=false|t7=false|t11=false
+AA02C3C1_ROW|MANUAL_ASK_AFTER_AUTHORIZE|occ=31|decided=true|decision=ask|ownerLive=true|grantLive=true|manualPublished=1|approvalWaitCommitted=1|manualAuthorized=true|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|MANUAL_ASK_REFUSED|occ=32|decided=true|decision=ask|ownerLive=true|grantLive=true|manualPublished=1|approvalWaitCommitted=1|manualAuthorized=false|admitted=0|terminal=0|constraintCount=1|c7=true|c11=false|a7=false|a11=false|t7=false|t11=false
+AA02C3C1_ROW|HARD_DENY|occ=41|decided=true|decision=deny|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=0|terminal=0|constraintCount=1|c7=true|c11=false|a7=false|a11=false|t7=false|t11=false
+AA02C3C1_ROW|REVOKE_BEFORE_DISPATCH|occ=51|decided=true|decision=allow|ownerLive=true|grantLive=false|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=0|terminal=0|constraintCount=1|c7=true|c11=false|a7=false|a11=false|t7=false|t11=false
+AA02C3C1_ROW|OWNER_SWITCH_BEFORE_DISPATCH|occ=52|decided=true|decision=allow|ownerLive=false|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=0|terminal=0|constraintCount=1|c7=true|c11=false|a7=false|a11=false|t7=false|t11=false
+AA02C3C1_ROW|DUPLICATE_ADMISSION_ATTEMPT|occ=61|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|FOREIGN_OCCURRENCE_INERT|occ=71|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=1|c7=true|c11=false|a7=true|a11=false|t7=true|t11=false
+AA02C3C1_ROW|ABLATION_UNDETERMINED|occ=81|decided=true|decision=ask|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=0|terminal=0|constraintCount=1|c7=true|c11=false|a7=false|a11=false|t7=false|t11=false
+AA02C3C1_ROW|CONSTRAINT_CONSERVATION|occ=91|decided=true|decision=allow|ownerLive=true|grantLive=true|manualPublished=0|approvalWaitCommitted=0|manualAuthorized=false|admitted=1|terminal=1|constraintCount=2|c7=true|c11=true|a7=true|a11=true|t7=true|t11=true
+

@@ -1,0 +1,21 @@
+(node:84989) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:85037) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-02-c3-c1.composed-lifecycle.host.test.ts > ACT-CLINEMM-AA-02-C3-C1 W1 — composed lifecycle on the real host/coordinator/executor seam > S1: authorized compound inspection under the live bound task ALL grant — ALLOW, 0 manual publications, 0 awaiting-approval commits, 1 admitted lifecycle, 1 terminal result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c1.composed-lifecycle.host.test.ts (12 tests) 106ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:28:15
+   Duration  4.30s (transform 2.78s, setup 1.70s, import 2.45s, tests 106ms, environment 0ms)
+
+GATE_EXIT=0
