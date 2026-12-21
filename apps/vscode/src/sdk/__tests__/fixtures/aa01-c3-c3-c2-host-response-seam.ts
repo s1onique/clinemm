@@ -366,7 +366,24 @@ export const backgroundJobIdOf = (raw: string): string | undefined => {
 	return match?.[1]
 }
 
-export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
+/**
+ * ACT-CLINEMM-AA-02-C3-C1: additive, OPT-IN seam options. Every incumbent
+ * caller passes only `sessionId`, so the default behaviour is byte-for-byte
+ * the declared substitution the earlier witnesses pinned (the helper body
+ * returns `null`, so V2 / the source-bound structured determination stays
+ * dormant).
+ *
+ * `parserHelper` supplies a REAL parser-helper capability (production
+ * `MvdanShHelper`) through the SAME observation log + deterministic gate.
+ * Nothing else is substituted: the production authority closure, the
+ * production evaluate callback, the plan consumption and the coordinator are
+ * unchanged.
+ */
+export interface HostSeamOptions {
+	parserHelper?: { invoke: (input: unknown) => Promise<unknown> } | undefined
+}
+
+export async function buildHostSeam(sessionId: string, seamOptions?: HostSeamOptions): Promise<HostSeam> {
 	const workspaceRoot = realpathSync(process.cwd())
 	mkdirSync(join(workspaceRoot, ".factory/tmp"), { recursive: true })
 	const insideDir = mkdtempSync(join(workspaceRoot, ".factory/tmp/aa01c3c3c2-"))
@@ -791,6 +808,11 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 				invoke: async (input: unknown) => {
 					parserHelperInvokeLog.push(input)
 					if (parserHelperGate) await parserHelperGate()
+					// ACT-CLINEMM-AA-02-C3-C1: OPT-IN real helper capability. Absent
+					// (every incumbent witness) ⇒ the declared substitution `null`.
+					if (seamOptions?.parserHelper) {
+						return await seamOptions.parserHelper.invoke(input)
+					}
 					return null
 				},
 			}) as never,
