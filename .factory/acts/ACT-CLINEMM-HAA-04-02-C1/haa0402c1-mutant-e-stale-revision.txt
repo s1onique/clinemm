@@ -1,0 +1,14 @@
+/tmp/haa0402c1-mutants/e-stale-revision/haa0402c1.composed-structured-projection.dfy(1110,29): Error: assertion might not hold
+     |
+1110 |       assert q[i].resultText == p[i].resultText && q[i].errorText == p[i].errorText;
+     |                              ^^
+
+/tmp/haa0402c1-mutants/e-stale-revision/haa0402c1.composed-structured-projection.dfy(1110,66): Error: assertion might not hold
+     |
+1110 |       assert q[i].resultText == p[i].resultText && q[i].errorText == p[i].errorText;
+     |                                                                   ^^
+
+
+Dafny program verifier finished with 69 verified, 2 errors
+
+EXIT=4

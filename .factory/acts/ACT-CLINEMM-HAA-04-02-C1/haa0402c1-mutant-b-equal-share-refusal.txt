@@ -1,0 +1,14 @@
+/tmp/haa0402c1-mutants/b-equal-share-const/haa0402c1.composed-structured-projection.dfy(564,9): Error: a postcondition could not be proved on this return path
+    |
+564 |   } else {
+    |          ^
+
+/tmp/haa0402c1-mutants/b-equal-share-const/haa0402c1.composed-structured-projection.dfy(552,28): Related location: this is the postcondition that could not be proved
+    |
+552 |            case SRefused => false
+    |                             ^^^^^
+
+
+Dafny program verifier finished with 69 verified, 1 error
+
+EXIT=4

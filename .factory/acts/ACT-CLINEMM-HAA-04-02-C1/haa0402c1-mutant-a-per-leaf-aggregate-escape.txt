@@ -1,0 +1,64 @@
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(564,9): Error: a postcondition could not be proved on this return path
+    |
+564 |   } else {
+    |          ^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(557,52): Related location: this is the postcondition that could not be proved
+    |
+557 |            case SUnchanged(p) => CountedOriginal(p) <= cap
+    |                                                     ^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(603,32): Error: a postcondition could not be proved on this return path
+    |
+603 |   if CountedOriginal(rs) <= cap {
+    |                                 ^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(600,52): Related location: this is the postcondition that could not be proved
+    |
+600 |            case SProjected(p) => CountedOriginal(p) <= cap)
+    |                                                     ^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(604,34): Error: a postcondition could not be proved on this return path
+    |
+604 |   } else if ProtectedOf(rs) > cap {
+    |                                   ^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(599,52): Related location: this is the postcondition that could not be proved
+    |
+599 |            case SUnchanged(p) => CountedOriginal(p) <= cap
+    |                                                     ^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(720,4): Error: assertion might not hold
+    |
+720 |     assert false;
+    |     ^^^^^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(777,0): Error: a postcondition could not be proved on this return path
+    |
+777 | {
+    | ^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(776,37): Related location: this is the postcondition that could not be proved
+    |
+776 |   ensures ProjectStructured(rs, cap) == SUnchanged(rs)
+    |                                      ^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(791,4): Error: assertion might not hold
+    |
+791 |     assert false;
+    |     ^^^^^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(828,4): Error: assertion might not hold
+    |
+828 |     assert false;
+    |     ^^^^^^
+
+/tmp/haa0402c1-mutants/a-per-leaf/haa0402c1.composed-structured-projection.dfy(945,4): Error: assertion might not hold
+    |
+945 |     assert false;
+    |     ^^^^^^
+
+
+Dafny program verifier finished with 63 verified, 8 errors
+
+EXIT=4

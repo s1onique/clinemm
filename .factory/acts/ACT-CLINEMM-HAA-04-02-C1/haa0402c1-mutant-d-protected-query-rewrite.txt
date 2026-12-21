@@ -1,0 +1,19 @@
+/tmp/haa0402c1-mutants/d-protected-query/haa0402c1.composed-structured-projection.dfy(661,38): Error: a postcondition could not be proved on this return path
+    |
+661 |   } else if r2.revision == NoRevision {
+    |                                       ^
+
+/tmp/haa0402c1-mutants/d-protected-query/haa0402c1.composed-structured-projection.dfy(658,34): Related location: this is the postcondition that could not be proved
+    |
+658 |   ensures ProtectedRecordCost(r2) <= ProtectedRecordCost(r)
+    |                                   ^^
+
+/tmp/haa0402c1-mutants/d-protected-query/haa0402c1.composed-structured-projection.dfy(743,8): Error: assertion might not hold
+    |
+743 |         assert q[i].query == p[i].query;
+    |         ^^^^^^
+
+
+Dafny program verifier finished with 68 verified, 2 errors
+
+EXIT=4

@@ -1,0 +1,60 @@
+(node:19555) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ❯ src/session/services/message-builder-composed-projection.haa0402c1.test.ts (7 tests | 2 failed) 23ms
+     ✓ W1 RED/GREEN: late aggregate shaping must invalidate a revision-bound observation 5ms
+     ✓ W1 RED/GREEN: late aggregate shaping must not rewrite the protected query 0ms
+     × W1 RED/GREEN: [1000,0,0,0] under cap 100 + protected 15 is feasible, not refused 6ms
+     ✓ truly infeasible: protected query alone exceeds the cap -> explicit refusal 0ms
+     × feasible structured projection is admitted once at the provider boundary 6ms
+     ✓ genuinely infeasible structured projection blocks dispatch 0ms
+     ✓ P0-B admitted final provider query stays exact 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/session/services/message-builder-composed-projection.haa0402c1.test.ts > HAA-04-02-C1 P1-C: feasibility of structured allocation > W1 RED/GREEN: [1000,0,0,0] under cap 100 + protected 15 is feasible, not refused
+AssertionError: expected [ { toolUseId: 'tool_1', …(3) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/session/services/message-builder-composed-projection.haa0402c1.test.ts:266:51
+    264|   const recs = projectedRecords(out);
+    265|   // No avoidable refusal for a feasible supplied case.
+    266|   expect(builder.getRefusedEligibleToolResults()).toHaveLength(0);
+       |                                                   ^
+    267|   // All four records survive with exact protected queries.
+    268|   expect(recs.map((r) => r.query)).toEqual(["one", "two", "three", "fo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/session/services/message-builder-composed-projection.haa0402c1.test.ts > HAA-04-02-C1 selected-path admission > feasible structured projection is admitted once at the provider boundary
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/session/services/message-builder-composed-projection.haa0402c1.test.ts:306:27
+    304|   ];
+    305|   const driven = await driveSelectedPath({ cap: 100, output: records }…
+    306|   expect(driven.requests).toBe(1);
+       |                           ^
+    307|  });
+    308|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  12:44:17
+   Duration  3.02s (transform 2.17s, setup 0ms, import 2.90s, tests 23ms, environment 0ms)
+

@@ -1,0 +1,39 @@
+(node:23740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ❯ src/session/services/read-result-source-revision-carrier.haa0304.test.ts (6 tests | 1 failed) 32ms
+     ✓ attaches sourceRevision to the real ToolOperationResult for an eligible complete read 12ms
+     ✓ does NOT attach an assertion to a partial (range) read 2ms
+     ✓ carries the exact assertion, with its query/result association, into the serialized provider body 5ms
+     ✓ does not invent an assertion in the serialized request when the read was unqualified 2ms
+     × does not advertise sourceRevision when the tool-result budget truncated the read content 6ms
+     ✓ does not advertise sourceRevision when a later observation made the earlier read outdated 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/session/services/read-result-source-revision-carrier.haa0304.test.ts > ACT-CLINEMM-HAA-03-04 CA02 — shaped delivery bounds > does not advertise sourceRevision when the tool-result budget truncated the read content
+AssertionError: expected '[{"role":"user","content":[{"type":"t…' to contain '[truncated'
+
+Expected: "[truncated"
+Received: "[{"role":"user","content":[{"type":"text","text":"read the fixture"}]},{"role":"assistant","content":[{"type":"tool-call","toolCallId":"tc_haa0304_read_1","toolName":"read_files","input":{"path":"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-H4Dpxy/haa0304-carrier-JdgYEj/fixture.txt"}}]},{"role":"tool","content":[{"type":"tool-result","toolCallId":"tc_haa0304_read_1","toolName":"read_files","output":{"type":"json","value":[{"query":"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-H4Dpxy/haa0304-carrier-JdgYEj/fixture.txt","result":"1 | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n2 | yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","success":true,"observation":{"observationId":"3436b397f3bab34b4bbd6e914bb660ab0afcf154f73eadb02ed5f944b6b494b0"},"sourceRevision":"cline-source-revision:1:427bac733c6027b66587004c807c885b878f4a6a9cba166fe166bf3c8a1226d5:240f6d003d1ed8ff4793abfc1fa84e960915a9ce4bb46a5a055dbb65e4b51058"}]}}]}]"
+
+ ❯ src/session/services/read-result-source-revision-carrier.haa0304.test.ts:218:23
+    216|
+    217|    // The content was truncated by the budget shaping...
+    218|    expect(serialized).toContain("[truncated");
+       |                       ^
+    219|    // ...so the qualified complete observation is NOT advertised.
+    220|    expect(serialized).not.toContain(assertion as string);
+ ❯ withFixture src/session/services/read-result-source-revision-carrier.haa0304.test.ts:53:9
+ ❯ src/session/services/read-result-source-revision-carrier.haa0304.test.ts:207:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:45:13
+   Duration  1.34s (transform 904ms, setup 0ms, import 1.18s, tests 32ms, environment 0ms)
+

@@ -1,0 +1,38 @@
+haa0401.shape-invariant-tool-result-projection.dfy(310,27): Error: assertion might not hold
+    |
+310 |     assert IsValidTruncated(
+    |                            ^
+
+haa0401.shape-invariant-tool-result-projection.dfy(246,2): Related location: this proposition could not be proved
+    |
+246 |   exists prefixLen: nat, suffixStart: nat ::
+    |   ^^^^^^
+
+haa0401.shape-invariant-tool-result-projection.dfy(491,0): Error: a postcondition could not be proved on this return path
+    |
+491 | {
+    | ^
+
+haa0401.shape-invariant-tool-result-projection.dfy(485,10): Related location: this is the postcondition that could not be proved
+    |
+485 |   ensures exists prefixLen: nat, suffixStart: nat ::
+    |           ^^^^^^
+
+haa0401.shape-invariant-tool-result-projection.dfy(544,25): Error: assertion might not hold
+    |
+544 |   assert IsValidTruncated(text, 31, Marker(35), 35);
+    |                          ^
+
+haa0401.shape-invariant-tool-result-projection.dfy(246,2): Related location: this proposition could not be proved
+    |
+246 |   exists prefixLen: nat, suffixStart: nat ::
+    |   ^^^^^^
+
+haa0401.shape-invariant-tool-result-projection.dfy(774,43): Error: cannot establish the existence of LHS values that satisfy the such-that predicate
+    |
+774 |       var prefixLen: nat, suffixStart: nat :|
+    |                                            ^^
+
+
+Dafny program verifier finished with 118 verified, 4 errors
+EXIT=0

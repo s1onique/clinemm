@@ -1,0 +1,64 @@
+(node:20264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ❯ src/session/services/message-builder-composed-projection.haa0402c1.test.ts (7 tests | 2 failed) 48ms
+     × W1 RED/GREEN: late aggregate shaping must invalidate a revision-bound observation 13ms
+     × W1 RED/GREEN: late aggregate shaping must not rewrite the protected query 10ms
+     ✓ W1 RED/GREEN: [1000,0,0,0] under cap 100 + protected 15 is feasible, not refused 2ms
+     ✓ truly infeasible: protected query alone exceeds the cap -> explicit refusal 0ms
+     ✓ feasible structured projection is admitted once at the provider boundary 15ms
+     ✓ genuinely infeasible structured projection blocks dispatch 3ms
+     ✓ P0-B admitted final provider query stays exact 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/session/services/message-builder-composed-projection.haa0402c1.test.ts > HAA-04-02-C1 P0-A: revision validity across composed shaping > W1 RED/GREEN: late aggregate shaping must invalidate a revision-bound observation
+AssertionError: expected 'rev-example' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"rev-example"
+
+ ❯ src/session/services/message-builder-composed-projection.haa0402c1.test.ts:215:36
+    213|   // CONTRACT: the stale assertion MUST NOT be delivered once the
+    214|   // supporting observation is no longer complete.
+    215|   expect(shapedRec.sourceRevision).toBeUndefined();
+       |                                    ^
+    216|   expect(JSON.stringify(shaped)).not.toContain("rev-example");
+    217|   // Canonical evidence bytes unchanged.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/session/services/message-builder-composed-projection.haa0402c1.test.ts > HAA-04-02-C1 P0-B: protected operation identity across composed shaping > W1 RED/GREEN: late aggregate shaping must not rewrite the protected query
+AssertionError: expected 'qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq…' to be 'qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq…' // Object.is equality
+
+- Expected
++ Received
+
+- qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
++ qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
++
++ ...[truncated 764 chars to fit provider request budget]...
++
++ qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+
+ ❯ src/session/services/message-builder-composed-projection.haa0402c1.test.ts:241:21
+    239|   const rec = projectedRecords(out)[0] as OperationRecord;
+    240|   // Under the composed contract the protected query keeps its exact v…
+    241|   expect(rec.query).toBe("q".repeat(1000));
+       |                     ^
+    242|   expect(String(rec.query)).not.toContain("provider-request-budget");
+    243|   expect(messages).toEqual(canonicalBefore);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  12:44:26
+   Duration  3.63s (transform 2.60s, setup 0ms, import 3.49s, tests 48ms, environment 0ms)
+

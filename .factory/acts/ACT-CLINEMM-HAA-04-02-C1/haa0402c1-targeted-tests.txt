@@ -1,0 +1,22 @@
+(node:46164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ✓ src/session/services/tool-result-cache.test.ts (8 tests) 33ms
+ ✓ src/session/services/message-builder-recovery.test.ts (7 tests) 14ms
+ ✓ src/session/services/message-builder-read-dedup.test.ts (35 tests) 52ms
+ ✓ src/session/services/message-builder.test.ts (53 tests) 83ms
+ ✓ src/session/services/read-result-source-revision-carrier.haa0304.test.ts (6 tests) 44ms
+ ✓ src/session/services/message-builder-shape-invariant.haa0401.test.ts (12 tests) 23ms
+ ✓ src/session/services/message-builder-refusal-authority.haa0401c1.test.ts (5 tests) 27ms
+ ✓ src/session/services/message-builder-composed-projection.haa0402c1.test.ts (7 tests) 29ms
+ ✓ src/session/services/message-builder-structured-aggregate.haa0402.test.ts (9 tests) 35ms
+ ✓ src/extensions/context/task-contract-budget-authority.test.ts (9 tests) 450ms
+     ✓ accepts a candidate whose INTERNAL form exceeds 128K when its PROVIDER-VISIBLE form fits  432ms
+
+ Test Files  10 passed (10)
+      Tests  151 passed (151)
+   Start at  12:50:01
+   Duration  4.23s (transform 15.78s, setup 0ms, import 24.30s, tests 791ms, environment 2ms)
+
