@@ -40,17 +40,18 @@
  * STRICT ALLOWLIST of scalar fields, exactly like the incumbent
  * `sanitizeDetail`, so an unexpected payload can never leak into the archive.
  */
+
+import type { PreparationAttributionRecord, PreparationAttributionRetention } from "@cline/core"
 import {
 	aggregateSessionCacheAccounting,
-	computeCacheEconomics,
-	type CacheAvailability,
 	type CacheAttemptEvidence,
 	type CacheAttemptIdentity,
+	type CacheAvailability,
 	type CostProvenance,
+	computeCacheEconomics,
 	type SessionCacheAccounting,
 } from "@cline/shared"
-
-import { projectCacheAttempt, type CacheAttemptObservation } from "@shared/cacheTelemetryProjection"
+import { type CacheAttemptObservation, projectCacheAttempt } from "@shared/cacheTelemetryProjection"
 
 /**
  * The cache telemetry schema version.
@@ -108,11 +109,7 @@ export interface CacheContextBoundary {
 	 * (a local request change), PROVIDER-CONFIRMED, TEMPORAL (adjacent in
 	 * time only), or UNOBSERVABLE (provider-side).
 	 */
-	readonly relation:
-		| "VERIFIED_LOCAL_CHANGE"
-		| "PROVIDER_CONFIRMED"
-		| "TEMPORAL_ONLY"
-		| "UNOBSERVABLE"
+	readonly relation: "VERIFIED_LOCAL_CHANGE" | "PROVIDER_CONFIRMED" | "TEMPORAL_ONLY" | "UNOBSERVABLE"
 }
 
 /**
@@ -188,6 +185,36 @@ export interface CacheEvidenceSummary {
 	 * a reader can tell a complete capture from a truncated one.
 	 */
 	readonly retention?: CacheEvidenceRetentionDisclosure
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C1: the PROJECTION ATTRIBUTION disclosure.
+	 *
+	 * It states, in the archive's own availability idiom, whether the runtime
+	 * observed a provider-message projection at all, how many preparations were
+	 * observed, whether the retained population was TRUNCATED, and that the
+	 * ring's counters are GLOBAL-RING accounting.
+	 */
+	readonly projectionAttribution?: ProjectionAttributionDisclosure
+}
+
+/** ACT-CLINEMM-HAA-04-03-C1: the projection-attribution availability class. */
+export type ProjectionAttributionAvailability = "AVAILABLE" | "CAPTURE_DISABLED" | "NO_EVENTS" | "UNAVAILABLE" | "PARTIAL"
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C1: the projection-attribution disclosure carried by
+ * the cache-evidence summary.
+ *
+ * A truncated or partially captured population is NEVER presented as a
+ * complete one.
+ */
+export interface ProjectionAttributionDisclosure {
+	readonly availability: ProjectionAttributionAvailability
+	readonly preparationsObserved: number
+	readonly stagesExact: number
+	readonly stagesUnknown: number
+	readonly classifications: Readonly<Record<string, number>>
+	readonly coverage: "COMPLETE" | "PARTIAL"
+	readonly truncated: boolean
+	readonly retention?: PreparationAttributionRetention
 }
 
 /**
@@ -265,6 +292,20 @@ export interface CacheEvidenceInput {
 	}
 	/** The build/source identity, where available. */
 	readonly sourceIdentity?: { readonly sourceHead?: string; readonly extensionVersion?: string }
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C1: the RETAINED PREPARATION ATTRIBUTION the
+	 * installed runtime observed at its committed provider-message projection.
+	 *
+	 * It carries the E2 signed stage conservation and the E3 gated request-series
+	 * classification per observed preparation, plus the ring's retention
+	 * accounting. Absent means the producer supplied no attribution evidence —
+	 * which is reported as unavailable, never as an empty series.
+	 */
+	readonly projectionAttribution?: {
+		readonly captureArmed?: boolean
+		readonly records: readonly PreparationAttributionRecord[]
+		readonly retention: PreparationAttributionRetention
+	}
 	/** The export timestamp. */
 	readonly exportedAt?: number
 	/** The pricing snapshot used for any cost ESTIMATE. */
@@ -364,47 +405,27 @@ export function buildCacheAttemptEvidenceRecords(input: {
 
 		records.push({
 			...(identity?.attemptId !== undefined ? { attemptId: identity.attemptId } : {}),
-			...(identity?.modelRequestId !== undefined
-				? { modelRequestId: identity.modelRequestId }
-				: {}),
+			...(identity?.modelRequestId !== undefined ? { modelRequestId: identity.modelRequestId } : {}),
 			...(identity?.receiptId !== undefined ? { receiptId: identity.receiptId } : {}),
-			...(identity?.providerRequestId !== undefined
-				? { providerRequestId: identity.providerRequestId }
-				: {}),
+			...(identity?.providerRequestId !== undefined ? { providerRequestId: identity.providerRequestId } : {}),
 			...(identity?.modelId !== undefined ? { modelId: identity.modelId } : {}),
-			...(identity?.requestedProviderId !== undefined
-				? { requestedProviderId: identity.requestedProviderId }
-				: {}),
-			...(identity?.servingProviderId !== undefined
-				? { servingProviderId: identity.servingProviderId }
-				: {}),
+			...(identity?.requestedProviderId !== undefined ? { requestedProviderId: identity.requestedProviderId } : {}),
+			...(identity?.servingProviderId !== undefined ? { servingProviderId: identity.servingProviderId } : {}),
 			...(identity?.contextEpoch !== undefined ? { contextEpoch: identity.contextEpoch } : {}),
 			...(identity?.timestamp !== undefined ? { timestamp: identity.timestamp } : {}),
-			...(accounting.totalInputTokens !== undefined
-				? { totalInputTokens: accounting.totalInputTokens }
-				: {}),
-			...(accounting.cacheReadInputTokens !== undefined
-				? { cacheReadInputTokens: accounting.cacheReadInputTokens }
-				: {}),
+			...(accounting.totalInputTokens !== undefined ? { totalInputTokens: accounting.totalInputTokens } : {}),
+			...(accounting.cacheReadInputTokens !== undefined ? { cacheReadInputTokens: accounting.cacheReadInputTokens } : {}),
 			...(accounting.cacheWriteInputTokens !== undefined
 				? { cacheWriteInputTokens: accounting.cacheWriteInputTokens }
 				: {}),
 			...(accounting.ordinaryUncachedInputTokens !== undefined
 				? { ordinaryUncachedInputTokens: accounting.ordinaryUncachedInputTokens }
 				: {}),
-			...(accounting.nonReadInputTokens !== undefined
-				? { nonReadInputTokens: accounting.nonReadInputTokens }
-				: {}),
+			...(accounting.nonReadInputTokens !== undefined ? { nonReadInputTokens: accounting.nonReadInputTokens } : {}),
 			...(accounting.outputTokens !== undefined ? { outputTokens: accounting.outputTokens } : {}),
-			...(accounting.reasoningTokens !== undefined
-				? { reasoningTokens: accounting.reasoningTokens }
-				: {}),
-			...(accounting.providerReportedCost !== undefined
-				? { providerReportedCost: accounting.providerReportedCost }
-				: {}),
-			...(economics.observedTotalCost !== undefined
-				? { estimatedCost: economics.observedTotalCost }
-				: {}),
+			...(accounting.reasoningTokens !== undefined ? { reasoningTokens: accounting.reasoningTokens } : {}),
+			...(accounting.providerReportedCost !== undefined ? { providerReportedCost: accounting.providerReportedCost } : {}),
+			...(economics.observedTotalCost !== undefined ? { estimatedCost: economics.observedTotalCost } : {}),
 			cacheAvailability: accounting.cacheAvailability,
 			costAvailability: accounting.costAvailability,
 			semantics: accounting.semantics,
@@ -431,6 +452,7 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 	readonly attemptRecords: readonly CacheAttemptEvidenceRecord[]
 	readonly contextBoundaries: readonly CacheContextBoundary[]
 	readonly session: SessionCacheAccounting
+	readonly projectionAttributionRecords: readonly PreparationAttributionRecord[]
 } {
 	const observations = input.observations ?? []
 	const identities = input.identities ?? []
@@ -460,9 +482,7 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 	})
 
 	const boundaries = input.contextBoundaries ?? []
-	const timestamps = boundaries
-		.map((b) => b.timestamp)
-		.filter((t): t is number => typeof t === "number")
+	const timestamps = boundaries.map((b) => b.timestamp).filter((t): t is number => typeof t === "number")
 
 	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
 	// RETENTION DISCLOSURE.
@@ -498,23 +518,54 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 	// estimate from the pricing snapshot; otherwise UNAVAILABLE. A
 	// subscription-backed inference with no attributable per-attempt charge
 	// is NOT replaced by a list-price estimate.
-	const anyReportedCost = evidence.some(
-		(e) => e.accounting.providerReportedCost !== undefined,
-	)
+	const anyReportedCost = evidence.some((e) => e.accounting.providerReportedCost !== undefined)
 	const costProvenance: CostProvenance = anyReportedCost
 		? "PROVIDER_REPORTED"
 		: input.pricing
 			? "ESTIMATED_FROM_PRICING"
 			: "UNAVAILABLE"
 
+	// ACT-CLINEMM-HAA-04-03-C1: the PROJECTION ATTRIBUTION disclosure.
+	//
+	// The runtime's retained preparation attribution is disclosed in the
+	// archive's OWN availability idiom: a missing producer input is
+	// UNAVAILABLE (never CAPTURE_DISABLED), an armed-but-empty capture is
+	// NO_EVENTS, and a truncated population is PARTIAL — never COMPLETE.
+	const attributionRecords = input.projectionAttribution?.records ?? []
+	const attributionRetention = input.projectionAttribution?.retention
+	const attributionTruncated = (attributionRetention?.recordsEvicted ?? 0) > 0
+	const attributionExact = attributionRecords.filter((record) => record.stageExact).length
+	const classificationCounts: Record<string, number> = {}
+	for (const record of attributionRecords) {
+		classificationCounts[record.classification] = (classificationCounts[record.classification] ?? 0) + 1
+	}
+	const attributionAvailability: ProjectionAttributionAvailability =
+		input.projectionAttribution === undefined
+			? "UNAVAILABLE"
+			: input.projectionAttribution.captureArmed === false
+				? "CAPTURE_DISABLED"
+				: attributionRecords.length === 0
+					? "NO_EVENTS"
+					: attributionTruncated
+						? "PARTIAL"
+						: "AVAILABLE"
+	const projectionAttribution: ProjectionAttributionDisclosure = {
+		availability: attributionAvailability,
+		preparationsObserved: attributionRecords.length,
+		stagesExact: attributionExact,
+		stagesUnknown: attributionRecords.length - attributionExact,
+		classifications: classificationCounts,
+		coverage: attributionTruncated ? "PARTIAL" : "COMPLETE",
+		truncated: attributionTruncated,
+		...(attributionRetention !== undefined ? { retention: attributionRetention } : {}),
+	}
+
 	const summary: CacheEvidenceSummary = {
 		schemaVersion: CACHE_EVIDENCE_SCHEMA_VERSION,
 		availability,
 		...(input.sessionId !== undefined ? { sessionId: input.sessionId } : {}),
 		...(input.taskId !== undefined ? { taskId: input.taskId } : {}),
-		...(timestamps.length > 0
-			? { captureInterval: { from: Math.min(...timestamps), to: Math.max(...timestamps) } }
-			: {}),
+		...(timestamps.length > 0 ? { captureInterval: { from: Math.min(...timestamps), to: Math.max(...timestamps) } } : {}),
 		...(input.sourceIdentity !== undefined ? { sourceIdentity: input.sourceIdentity } : {}),
 		...(input.exportedAt !== undefined ? { exportedAt: input.exportedAt } : {}),
 		totalInputTokens: session.totalInputTokens,
@@ -522,15 +573,11 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 		...(session.totalOrdinaryUncachedInputTokens !== undefined
 			? { totalOrdinaryUncachedInputTokens: session.totalOrdinaryUncachedInputTokens }
 			: {}),
-		...(session.totalNonReadInputTokens !== undefined
-			? { totalNonReadInputTokens: session.totalNonReadInputTokens }
-			: {}),
+		...(session.totalNonReadInputTokens !== undefined ? { totalNonReadInputTokens: session.totalNonReadInputTokens } : {}),
 		...(session.totalCacheWriteInputTokens !== undefined
 			? { totalCacheWriteInputTokens: session.totalCacheWriteInputTokens }
 			: {}),
-		...(session.sessionCacheReadShare !== undefined
-			? { sessionCacheReadShare: session.sessionCacheReadShare }
-			: {}),
+		...(session.sessionCacheReadShare !== undefined ? { sessionCacheReadShare: session.sessionCacheReadShare } : {}),
 		attemptsObserved: session.attemptsWithKnownCacheAccounting,
 		attemptsMissing: session.attemptsWithoutKnownCacheAccounting,
 		attemptsWithKnownInputTokens: session.attemptsWithKnownInputTokens,
@@ -540,7 +587,14 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 		omittedRecords: omitted,
 		contextBoundaryCount: boundaries.length,
 		...(retention !== undefined ? { retention } : {}),
+		projectionAttribution,
 	}
 
-	return { summary, attemptRecords: records, contextBoundaries: boundaries, session }
+	return {
+		summary,
+		attemptRecords: records,
+		contextBoundaries: boundaries,
+		session,
+		projectionAttributionRecords: attributionRecords,
+	}
 }

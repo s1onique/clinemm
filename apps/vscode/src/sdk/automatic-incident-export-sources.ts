@@ -124,6 +124,7 @@
  * not redacted.
  */
 
+import { readRetainedPreparationAttribution } from "@cline/core"
 import { getBcbObservationUnavailableCaptureRecords } from "@shared/bcb-observation-unavailable-capture"
 import type { TurnPhase } from "@shared/ExtensionMessage"
 import { getTurnStateWriterProvenanceRecords, type TurnStateWriterProvenanceRecord } from "@shared/turn-state-writer-provenance"
@@ -912,6 +913,11 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 	// The retained usage evidence, read from the SAME host ring the export
 	// path already reads for its other sources.
 	const usage = readRetainedUsageEvidence()
+	// ACT-CLINEMM-HAA-04-03-C1: the retained PROJECTION ATTRIBUTION is read
+	// from the SAME host evidence path, and it is bound by the SAME strict
+	// identity discipline below. An incident whose identity is unknown admits
+	// no attribution record, and an unbound record never joins.
+	const attribution = readRetainedPreparationAttribution()
 
 	if (usage === undefined) {
 		// The producer input is UNAVAILABLE — not "capture disabled". The
@@ -950,6 +956,16 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 			observations: [],
 			identities: [],
 			retention: usage.retention,
+			// An incident with an UNKNOWN identity admits no attribution record.
+			...(attribution !== undefined
+				? {
+						projectionAttribution: {
+							...(attribution.captureArmed !== undefined ? { captureArmed: attribution.captureArmed } : {}),
+							records: [],
+							retention: attribution.retention,
+						},
+					}
+				: {}),
 		}
 	}
 
@@ -963,6 +979,14 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 		return recordSession === sessionId && recordTask === taskId
 	})
 
+	const boundAttribution = (attribution?.records ?? []).filter((record) => {
+		if (record.sessionId === undefined || record.taskId === undefined) {
+			// An UNBOUND preparation observation never joins.
+			return false
+		}
+		return record.sessionId === sessionId && record.taskId === taskId
+	})
+
 	return {
 		captureArmed: usage.captureArmed,
 		sessionId,
@@ -970,6 +994,15 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 		observations: bound.map((record) => record.observation),
 		identities: bound.map((record) => record.identity),
 		retention: usage.retention,
+		...(attribution !== undefined
+			? {
+					projectionAttribution: {
+						...(attribution.captureArmed !== undefined ? { captureArmed: attribution.captureArmed } : {}),
+						records: boundAttribution,
+						retention: attribution.retention,
+					},
+				}
+			: {}),
 	}
 }
 

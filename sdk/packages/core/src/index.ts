@@ -1599,3 +1599,42 @@ export type {
 	SessionRef,
 } from "./types/sessions";
 export type { ArtifactStore, SessionStore, TeamStore } from "./types/storage";
+// ACT-CLINEMM-HAA-04-03-C1 — the production attribution bridge and its bounded
+// retained preparation seam. The extension's incident export reads the
+// retained attribution through this surface; it is the SAME evidence route the
+// incumbent cache evidence already uses.
+export {
+	buildProjectionStageObservations,
+	classifyGatedRequestSeries,
+	classifyLogicalIdentityRelation,
+	classifyScopeComparability,
+	classifySurfaceRelation,
+	deriveProjectionStageConservation,
+	PROJECTION_STAGE_NAMES,
+	PROJECTION_STAGE_SCOPE,
+	PROJECTION_STAGE_UNIT,
+	type LogicalIdentityRelation,
+	type ObservedScopeFacts,
+	type PredecessorPresence,
+	type ProjectionStageEndpoints,
+	type ScopeComparability,
+	type SeriesEvidence,
+	type SurfaceDigestChain,
+} from "./observability/pck-cache-latency/context-economics-bridge";
+export {
+	canonicalizeMessageForSurface,
+	clearPreparationAttribution,
+	computeSurfaceDigestChain,
+	getPreparationAttributionRecords,
+	getPreparationAttributionRetention,
+	isPreparationAttributionCaptureArmed,
+	measureToolResultTextBytes,
+	observePreparationAttribution,
+	readRetainedPreparationAttribution,
+	setPreparationAttributionCaptureArmed,
+	type PreparationAttributionRecord,
+	type PreparationAttributionRetention,
+	type PreparationObservation,
+	type PreparationObservationContext,
+	type RetainedPreparationAttribution,
+} from "./observability/context-economics-preparation-capture";

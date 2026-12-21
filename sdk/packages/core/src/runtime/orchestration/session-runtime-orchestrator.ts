@@ -111,6 +111,14 @@ import {
 } from "../../session/services/tool-result-cache";
 import { ConversationStore } from "../../session/stores/conversation-store";
 import {
+	canonicalizeMessageForSurface,
+	computeSurfaceDigestChain,
+	isPreparationAttributionCaptureArmed,
+	measureToolResultTextBytes,
+	observePreparationAttribution,
+	type PreparationObservationContext,
+} from "../../observability/context-economics-preparation-capture";
+import {
 	agentMessagesToMessagesWithMetadata,
 	attachAcquisitionsToAgentMessages,
 	messagesToAgentMessages,
@@ -2402,7 +2410,26 @@ export class SessionRuntime {
 
 		return async (context) => {
 			const messages = agentMessagesToMessagesWithMetadata(context.messages);
-			const apiMessages = await this.prepareProviderMessagesForApi(messages);
+			// ACT-CLINEMM-HAA-04-03-C1: the preparation identity is the ACTUAL
+			// invocation authority this closure already carries — the runtime's
+			// forwarded `preparationRequestId`, bound to this session's own
+			// session/task/model/provider. It is NOT inferred from chronology,
+			// from a mutable global or from the message count. When the runtime
+			// forwards no preparation id, the identity stays ABSENT and the
+			// attribution gate records it as UNKNOWN rather than guessing.
+			const apiMessages = await this.prepareProviderMessagesForApi(messages, {
+				...(this.config.sessionId !== undefined
+					? { sessionId: this.config.sessionId }
+					: {}),
+				...(this.conversation.getConversationId()
+					? { taskId: this.conversation.getConversationId() }
+					: {}),
+				...(context.preparationRequestId !== undefined
+					? { preparationRequestId: context.preparationRequestId }
+					: {}),
+				modelId: this.config.modelId,
+				providerId: this.config.providerId,
+			});
 			const result = await prepareTurn({
 				agentId: context.agentId,
 				conversationId:
@@ -2513,6 +2540,7 @@ export class SessionRuntime {
 	 */
 	async prepareProviderMessagesForApi(
 		messages: MessageWithMetadata[],
+		observationContext?: PreparationObservationContext,
 	): Promise<MessageWithMetadata[]> {
 		let providerMessages = messages;
 		const messageBuilders =
@@ -2520,7 +2548,34 @@ export class SessionRuntime {
 		for (const builder of messageBuilders) {
 			providerMessages = await builder.build(providerMessages);
 		}
-		return this.messageBuilder.buildForApi(providerMessages);
+		const projected = this.messageBuilder.buildForApi(providerMessages);
+		// ACT-CLINEMM-HAA-04-03-C1: observe ONE actual preparation ONCE, at the
+		// committed projection the runtime is about to dispatch. The observation
+		// is FAILURE ISOLATED, gated on the capture arming, and reads only
+		// content-free counts: it NEVER re-runs the stateful production builder,
+		// never changes the projected messages, the canonical transcript, the
+		// sticky builder state or the recovery cache, and adds no provider call.
+		if (
+			observationContext !== undefined &&
+			isPreparationAttributionCaptureArmed()
+		) {
+			try {
+				observePreparationAttribution({
+					context: observationContext,
+					originalBytes: measureToolResultTextBytes(messages),
+					projectedBytes: measureToolResultTextBytes(projected),
+					compositeEdge: messageBuilders.length > 0,
+					observedAt: Date.now(),
+					surfaceDigestChain: computeSurfaceDigestChain(
+						projected.map((message) => canonicalizeMessageForSurface(message)),
+					),
+				});
+			} catch {
+				// Observation failure is an EVIDENCE GAP, never a runtime
+				// perturbation: the projected request is delivered unchanged.
+			}
+		}
+		return projected;
 	}
 
 	/**

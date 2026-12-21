@@ -213,6 +213,12 @@ export const EXPORT_ARCHIVE_PATHS = [
 	"cache-evidence-summary.json",
 	"cache-evidence-attempts.jsonl",
 	"cache-evidence-context-boundaries.jsonl",
+	// ACT-CLINEMM-HAA-04-03-C1: the PROJECTION ATTRIBUTION member — the E2
+	// signed stage conservation and the E3 gated request-series classification
+	// per observed preparation. It is part of the fixed member set, and its
+	// emptiness is explained by the summary's `projectionAttribution`
+	// availability rather than inferred from its byte length.
+	"cache-evidence-projection-attribution.jsonl",
 ] as const
 
 /**
@@ -728,6 +734,20 @@ export function buildAutomaticIncidentExportBundle(input: {
 	add(
 		"cache-evidence-context-boundaries.jsonl",
 		cache.contextBoundaries.length > 0 ? `${cache.contextBoundaries.map((b) => JSON.stringify(b)).join("\n")}\n` : "",
+	)
+	// ACT-CLINEMM-HAA-04-03-C1: the PROJECTION ATTRIBUTION member.
+	//
+	// It carries the E2 signed stage conservation and the E3 gated
+	// request-series classification of every observed preparation, plus the
+	// retention disclosure. It is written on EVERY export (empty when no
+	// preparation was observed), and its emptiness is explained by the
+	// `projectionAttribution.availability` of the mandatory summary above —
+	// the same idiom the cache members already use.
+	add(
+		"cache-evidence-projection-attribution.jsonl",
+		cache.projectionAttributionRecords.length > 0
+			? `${cache.projectionAttributionRecords.map((r) => JSON.stringify(r)).join("\n")}\n`
+			: "",
 	)
 
 	add("README.txt", README_TEXT)
