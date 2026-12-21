@@ -1,0 +1,30 @@
+REPO=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+ORIGIN=git@github.com:s1onique/clinemm.git
+BRANCH=main
+ENTRY_HEAD=f5b3d6456d4ef5d592575ebd9a4c890b6eeb7fd2
+ENTRY_TREE=f4a8a52939b90e461a5d9027c6e89f381daf95d7
+ENTRY_STATE=tracked tree clean before ACT edits (only ACT-owned new/modified files observed); no active git operation
+SUBJECT_HEAD=ee64e43fd27d04a4a835d8c0af56dcc712503972
+SUBJECT_TREE=73f37dcc69aadb7df61e10732f98dc481fd89c21
+PROTECTED_STASHES:
+stash@{0}: On main: daf01-wip
+stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+WORKTREES:
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm ee64e43fd [main]
+/private/tmp/c2-baseline                                   5ad8d0a23 (detached HEAD) prunable
+/private/tmp/c3-green-wt                                   ca05e08b5 (detached HEAD) prunable
+/private/tmp/c3-red-wt                                     dc835a4d3 (detached HEAD) prunable
+/private/tmp/c3c5-hist                                     9135d8cc2 (detached HEAD) prunable
+/private/tmp/c4-repro-Za6tYu/worktree                      dc27c0632 (detached HEAD) prunable
+/private/tmp/eac07cont05-entry                             9156bf424 (detached HEAD) prunable
+/private/tmp/psc04-base                                    b0d55fec8 (detached HEAD) prunable
+/private/tmp/psc04-red                                     b0d55fec8 (detached HEAD) prunable
+/private/tmp/psc04c2-subj                                  a52dc40c5 (detached HEAD) prunable
+/private/tmp/toca-green-1797540144/worktree                79270c654 (detached HEAD) prunable
+/private/tmp/toca-repro-1797539738/worktree                4e8ce1009 (detached HEAD) prunable
+/private/tmp/vtk06-c3-baseline                             2f20eb334 (detached HEAD) prunable
+/private/tmp/vtk06-c3-head                                 696b6c129 (detached HEAD) prunable
+ACTIVE_GIT_OP_FILES:
+none
+STATUS_AT_SUBJECT_COMMIT:
+?? .factory/acts/ACT-CLINEMM-HAA-04-03-C6-C1/

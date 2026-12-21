@@ -1,0 +1,21 @@
+(node:57405) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real route > C6-RED-1: two distinct actual requests in one scope under INCOMPLETE comparability facts are NOT falsely compatible — second classification is unknown
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real route > C6-CONTROL-1: a KNOWN model boundary in one scope is still a real scope change (changed wins over absences)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts (2 tests) 77ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:50:19
+   Duration  2.80s (transform 1.83s, setup 2.00s, import 677ms, tests 77ms, environment 0ms)
+

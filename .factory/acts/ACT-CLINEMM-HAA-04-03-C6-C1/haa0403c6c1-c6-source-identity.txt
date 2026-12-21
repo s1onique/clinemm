@@ -1,0 +1,4 @@
+C6_FINAL_COMMIT:
+f376290f3176ea01d8ab7ee5c359674d147dd53c d725b924f78aacfab8d26043a05de90d70e61345 ACT-CLINEMM-HAA-04-03-C6: explicit required scope roster at the E3 comparability gate (bounded D2 pass)
+--- C6 repair files unchanged since C6 FINAL ---
+BRIDGE_DIFF_LINES=0

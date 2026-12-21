@@ -1,0 +1,22 @@
+haa0403c6c1.scope-comparability.dfy(361,63): Error: a postcondition could not be proved on this return path
+    |
+361 |       if ValueOf(FactOf(left, d)) != ValueOf(FactOf(right, d)) {
+    |                                                                ^
+
+haa0403c6c1.scope-comparability.dfy(349,62): Related location: this is the postcondition that could not be proved
+    |
+349 |   ensures Scan(left, right, dims, established, unestablished) ==
+    |                                                               ^^
+
+haa0403c6c1.scope-comparability.dfy(466,0): Error: a postcondition could not be proved on this return path
+    |
+466 | {
+    | ^
+
+haa0403c6c1.scope-comparability.dfy(465,67): Related location: this is the postcondition that could not be proved
+    |
+465 |   ensures Classify(Facts(FullFacts("v1")), Facts(FullFacts("v1"))) == Compatible
+    |                                                                    ^^
+
+
+Dafny program verifier finished with 98 verified, 2 errors

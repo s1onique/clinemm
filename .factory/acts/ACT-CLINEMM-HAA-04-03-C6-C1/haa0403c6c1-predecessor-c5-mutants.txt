@@ -1,0 +1,16 @@
+BASELINE|before|status=0|errors=0
+MUTANT|(a)|a01-ignore-profile-gate|status=4|errors=1|rejected=true|no profile other than the trusted dogfood marker may arm the capture (incl. attempted enable)
+MUTANT|(a)|a01-ignore-explicit-disable|status=4|errors=1|rejected=true|an explicit operator disable inside dogfood wins over the profile default
+MUTANT|(b)|b1-missing-identity-joined|status=4|errors=1|rejected=true|a retained observation with NO identity stays unknown, never joined
+MUTANT|(b)|b1-ambiguous-joined|status=4|errors=1|rejected=true|more than one retained match is ambiguous, never a join
+MUTANT|(b)|b1-wrong-scope-joins|status=4|errors=5|rejected=true|a foreign-scope invocation with an equal identity never joins
+MUTANT|(c)|b2-duplicate-counted-twice|status=4|errors=3|rejected=true|the certified attempt count is not doubled
+MUTANT|(c)|b2-equal-value-attempts-collapsed|status=4|errors=3|rejected=true|distinct attempts with equal usage values are both counted
+MUTANT|(d)|b2-unknown-usage-known-zero|status=4|errors=2|rejected=true|an absent / unsupported usage receipt is never counted as known usage
+MUTANT|(d)|b2-unjoined-declared-delivered|status=4|errors=1|rejected=true|refusal / unretained / unobserved presents as unjoined, never as delivered
+MUTANT|(f)|b3-retention-partial-complete|status=4|errors=1|rejected=true|a truncated ring is never presented as a complete capture
+MUTANT|(f)|b3-missing-producer-capture-disabled|status=4|errors=1|rejected=true|a missing producer input is UNAVAILABLE, never CAPTURE_DISABLED
+MUTANT|(g)|b3-unknown-incident-admits-row|status=4|errors=1|rejected=true|an incident with an unknown identity admits no record
+MUTANT|(g)|b3-fault-fabricates-join|status=4|errors=1|rejected=true|an observer join fault fabricates no join
+BASELINE|after|status=0|errors=0
+HAA0403C5_MUTANTS mutants=13 failures=0

@@ -1,0 +1,2 @@
+Checked 2 files in 14ms. No fixes applied.
+EXT_LINT_EXIT=0

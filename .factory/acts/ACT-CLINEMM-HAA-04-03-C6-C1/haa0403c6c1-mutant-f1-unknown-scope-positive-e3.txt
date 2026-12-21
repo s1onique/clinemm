@@ -1,0 +1,22 @@
+haa0403c6c1.scope-comparability.dfy(609,0): Error: a postcondition could not be proved on this return path
+    |
+609 | {
+    | ^
+
+haa0403c6c1.scope-comparability.dfy(602,77): Related location: this is the postcondition that could not be proved
+    |
+602 |   ensures GateClassify(PredecessorObserved, identity, ScopeUnknown, surface) == UnknownClass
+    |                                                                              ^^
+
+haa0403c6c1.scope-comparability.dfy(656,0): Error: a postcondition could not be proved on this return path
+    |
+656 | {
+    | ^
+
+haa0403c6c1.scope-comparability.dfy(655,100): Related location: this is the postcondition that could not be proved
+    |
+655 |   ensures GateClassify(PredecessorObserved, identity, Classify(Facts(left), Facts(right)), surface) == UnknownClass
+    |                                                                                                     ^^
+
+
+Dafny program verifier finished with 98 verified, 2 errors

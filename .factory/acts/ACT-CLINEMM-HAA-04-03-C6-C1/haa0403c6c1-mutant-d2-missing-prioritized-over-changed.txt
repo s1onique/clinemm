@@ -1,0 +1,12 @@
+haa0403c6c1.scope-comparability.dfy(378,11): Error: a postcondition could not be proved on this return path
+    |
+378 |     } else {
+    |            ^
+
+haa0403c6c1.scope-comparability.dfy(349,62): Related location: this is the postcondition that could not be proved
+    |
+349 |   ensures Scan(left, right, dims, established, unestablished) ==
+    |                                                               ^^
+
+
+Dafny program verifier finished with 99 verified, 1 error

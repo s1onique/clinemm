@@ -1,0 +1,17 @@
+haa0403c6c1.scope-comparability.dfy(91,27): Error: index out of range
+   |
+91 |   ensures DimIndex(Roster()[i]) == i
+   |                            ^
+
+haa0403c6c1.scope-comparability.dfy(93,2): Error: assertion might not hold
+   |
+93 |   assert Roster() == [
+   |   ^^^^^^
+
+haa0403c6c1.scope-comparability.dfy(139,2): Error: assertion might not hold
+    |
+139 |   assert |Roster()| == 9;
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 97 verified, 3 errors

@@ -1,0 +1,9 @@
+--- name-status ENTRY..SUBJECT ---
+A	apps/vscode/src/sdk/__tests__/haa0403c6c1-scope-comparability-oracle-correspondence.test.ts
+M	apps/vscode/src/test/cline-core-vitest-stub.ts
+A	tools/formal-verification/verification/haa0403c6c1.formal-correspondence.ts
+A	tools/formal-verification/verification/haa0403c6c1.harness.dfy
+A	tools/formal-verification/verification/haa0403c6c1.mutants.ts
+A	tools/formal-verification/verification/haa0403c6c1.scope-comparability.dfy
+--- PRODUCTION-ONLY DIFF (sdk + apps/vscode/src excluding tests) ---
+PRODUCTION_DIFF_LINES=0

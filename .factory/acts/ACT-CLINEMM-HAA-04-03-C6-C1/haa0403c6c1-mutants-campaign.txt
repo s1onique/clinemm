@@ -1,0 +1,10 @@
+BASELINE|before|status=0|errors=0
+MUTANT|(a)|a1-absent-both-skipped|status=4|errors=1|rejected=true|union-of-present-keys: a dimension absent on BOTH sides still makes comparability unknown
+MUTANT|(b)|b1-drop-required-dimension|status=4|errors=3|rejected=true|the roster is exactly the nine declared dimensions; dropping toolSchemaDigest is rejected
+MUTANT|(c)|c1-one-sided-missing-compatible|status=4|errors=1|rejected=true|a one-sided missing non-invariant dimension is unknown, NEVER compatible
+MUTANT|(d)|d1-ignore-known-mismatch|status=4|errors=1|rejected=true|a known disagreement on any dimension always entails Changed
+MUTANT|(d)|d2-missing-prioritized-over-changed|status=4|errors=1|rejected=true|an established disagreement wins over a missing dimension; missing never hides a known change
+MUTANT|(e)|e1-omit-taskid-mismatch-invariant|status=4|errors=2|rejected=true|the taskId invariant exemption skips ONLY absence, never a known disagreement
+MUTANT|(f)|f1-unknown-scope-positive-e3|status=4|errors=2|rejected=true|unknown scope under an observed predecessor never enters a positive E3 comparable branch
+BASELINE|after|status=0|errors=0
+HAA0403C6C1_MUTANTS mutants=7 failures=0

@@ -1,0 +1,47 @@
+=== C6 evid root ===
+REPORT.md: OK
+formal-coverage.md: OK
+haa0403c6-ablation-red.log: OK
+haa0403c6-ablation-restored-green.log: OK
+haa0403c6-affected-witness-suites.log: OK
+haa0403c6-core-e2e3-and-bridge-tests.log: OK
+haa0403c6-extension-typecheck.txt: OK
+haa0403c6-lint-core.txt: OK
+haa0403c6-lint-extension.txt: OK
+haa0403c6-lint.txt: OK
+haa0403c6-repository-hygiene.txt: OK
+C6_MANIFEST_EXIT=0
+=== C5 evid root ===
+REPORT.md: OK
+formal-coverage.md: OK
+haa0403c5-adversarial-witness.txt: OK
+haa0403c5-affected-suites-without-oracle-env.log: OK
+haa0403c5-correspondence-receipt.txt: OK
+haa0403c5-dafny-audit-parent.txt: OK
+haa0403c5-dafny-audit.txt: OK
+haa0403c5-dafny-c2-conservation.txt: OK
+haa0403c5-dafny-model.txt: OK
+haa0403c5-dafny-parent-0403.txt: OK
+haa0403c5-dafny-version.txt: OK
+haa0403c5-extension-typecheck.txt: OK
+haa0403c5-model-oracle-rows.txt: OK
+haa0403c5-mutant-a01-ignore-explicit-disable.txt: OK
+haa0403c5-mutant-a01-ignore-profile-gate.txt: OK
+haa0403c5-mutant-b1-ambiguous-joined.txt: OK
+haa0403c5-mutant-b1-missing-identity-joined.txt: OK
+haa0403c5-mutant-b1-wrong-scope-joins.txt: OK
+haa0403c5-mutant-b2-duplicate-counted-twice.txt: OK
+haa0403c5-mutant-b2-equal-value-attempts-collapsed.txt: OK
+haa0403c5-mutant-b2-unjoined-declared-delivered.txt: OK
+haa0403c5-mutant-b2-unknown-usage-known-zero.txt: OK
+haa0403c5-mutant-b3-fault-fabricates-join.txt: OK
+haa0403c5-mutant-b3-missing-producer-capture-disabled.txt: OK
+haa0403c5-mutant-b3-retention-partial-complete.txt: OK
+haa0403c5-mutant-b3-unknown-incident-admits-row.txt: OK
+haa0403c5-mutants-campaign.txt: OK
+haa0403c5-mutants-receipt.json: OK
+haa0403c5-repository-hygiene.txt: OK
+raw-correspondence-harness-translate-run.log: OK
+raw-correspondence-vitest.json: OK
+raw-correspondence-vitest.log: OK
+C5_MANIFEST_EXIT=0

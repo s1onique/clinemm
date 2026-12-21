@@ -1,0 +1,13 @@
+=== C6 evid root ===
+REPORT.md: OK
+formal-coverage.md: OK
+haa0403c6-ablation-red.log: OK
+haa0403c6-ablation-restored-green.log: OK
+haa0403c6-affected-witness-suites.log: OK
+haa0403c6-core-e2e3-and-bridge-tests.log: OK
+haa0403c6-extension-typecheck.txt: OK
+haa0403c6-lint-core.txt: OK
+haa0403c6-lint-extension.txt: OK
+haa0403c6-lint.txt: OK
+haa0403c6-repository-hygiene.txt: OK
+C6_MANIFEST_EXIT=0
