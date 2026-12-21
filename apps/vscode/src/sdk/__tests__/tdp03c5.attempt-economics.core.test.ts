@@ -83,11 +83,21 @@ function capturedStore(itemId: string | null = "owner-A"): DispatchAttributionSt
 	return store
 }
 
+/**
+ * ACT-CLINEMM-TDP-03-C6 — certify ONE physical attempt at the submission
+ * boundary. A receipt can only attach to an already-certified submission.
+ */
+function certify(store: DispatchAttributionStore, attemptId: string): void {
+	expect(store.certifyAttemptSubmission(keyOf(), attemptId).kind).toBe("certified")
+}
+
 describe("R01 — certified attempt numeric usage survives in the attempt population", () => {
 	it("distinguishes provider input 10 vs 100 in the attempt-basis known subtotal", () => {
 		const ten = capturedStore()
+		certify(ten, "attempt-1")
 		expect(ten.admitReceipt(attemptReceipt(10, "attempt-1")).kind).toBe("applied")
 		const hundred = capturedStore()
+		certify(hundred, "attempt-1")
 		expect(hundred.admitReceipt(attemptReceipt(100, "attempt-1")).kind).toBe("applied")
 
 		const tenReport = summarizeAttemptAttribution(ten.project())
@@ -126,6 +136,8 @@ describe("R01 — certified attempt numeric usage survives in the attempt popula
 
 	it("conserves the per-owner bucket subtotal against the independent global subtotal", () => {
 		const store = capturedStore("owner-A")
+		certify(store, "attempt-1")
+		certify(store, "attempt-2")
 		store.admitReceipt(attemptReceipt(10, "attempt-1"))
 		store.admitReceipt(attemptReceipt(40, "attempt-2"))
 		const report = summarizeAttemptAttribution(store.project())
@@ -141,6 +153,7 @@ describe("R01 — certified attempt numeric usage survives in the attempt popula
 
 	it("keeps a true zero distinct from an unknown metric", () => {
 		const store = capturedStore()
+		certify(store, "attempt-zero")
 		store.admitReceipt(
 			attemptReceipt(0, "attempt-zero", {
 				metrics: {
@@ -174,6 +187,7 @@ describe("R01 — certified attempt numeric usage survives in the attempt popula
 describe("R02 — an exact replay at a different observer instant is idempotent", () => {
 	it("treats a repeat with a different observer duration as a DUPLICATE, not a conflict", () => {
 		const store = capturedStore()
+		certify(store, "attempt-1")
 		expect(store.admitReceipt(attemptReceipt(10, "attempt-1", { serviceDurationMs: knownMetric(10) })).kind).toBe("applied")
 		// Byte-identical SOURCE content, observed 20ms later: the observer-derived
 		// service duration differs, the source content does not.
@@ -189,21 +203,22 @@ describe("R02 — an exact replay at a different observer instant is idempotent"
 
 	it("still DISPUTES genuinely different authoritative content for the same receipt/revision", () => {
 		const store = capturedStore()
+		certify(store, "attempt-1")
 		expect(store.admitReceipt(attemptReceipt(10, "attempt-1")).kind).toBe("applied")
 		const conflict = store.admitReceipt(attemptReceipt(100, "attempt-1"))
 		expect(conflict.kind).toBe("conflict")
 		const projection = store.project()
 		expect(projection.coverage.attemptsDisputed).toBe(1)
-		// The disputed attempt leaves the certified population: its value is no
-		// longer counted as a known amount.
-		expect(projection.invocations[0]?.attemptCount).toBe(0)
+		// C6 — the disputed attempt STAYS a certified observed submission in the
+		// population, but its contended value is removed from the known subtotal
+		// and counted UNKNOWN (dispute separately observable).
+		expect(projection.invocations[0]?.attemptCount).toBe(1)
 		const report = summarizeAttemptAttribution(projection)
-		expect(report.eligibleAttempts).toBe(0)
+		expect(report.eligibleAttempts).toBe(1)
 		expect(report.metrics[0]?.knownCount).toBe(0)
-		// With NO certified attempt retained the attempt accounting is
-		// UNAVAILABLE (never an empty/zero accounting record), and the dispute
-		// is disclosed in its own namespace.
-		expect(report.coverage).toBe("unavailable")
+		expect(report.metrics[0]?.unknownCount).toBe(1)
+		expect(report.metrics[0]?.unknownReasons.attempt_disputed).toBe(1)
+		expect(report.coverage).toBe("partial")
 		expect(report.omitted.attemptsDisputed).toBe(1)
 	})
 })
@@ -211,6 +226,7 @@ describe("R02 — an exact replay at a different observer instant is idempotent"
 describe("W2 subrecord — the attempt economics is budgeted and truthful", () => {
 	it("emits the versioned subrecord with the certified subtotal and discloses budget degradation", () => {
 		const store = capturedStore("owner-A")
+		certify(store, "attempt-1")
 		store.admitReceipt(attemptReceipt(10, "attempt-1"))
 		const projection = store.project()
 		const capture = { origin: "live" as const, capturedLedgerRevision: 7, capturedAt: "2026-01-01T00:00:00.000Z" }
@@ -296,7 +312,9 @@ describe("R03 — a completion can never invent an observed dispatch or certifie
 		const accepted = observeProviderRequestEndpoint(completion("prep-1", "attempt-9"))
 		expect(accepted).toBe(false)
 		const projection = dispatchAttributionProjectionForSession(SESSION)
-		expect(projection?.invocations[0]?.attemptCount).toBe(0)
+		// C6 — attempt-1 was CERTIFIED at submission (in the population), while
+		// the never-submitted attempt-9 added NOTHING: no admitted receipt.
+		expect(projection?.invocations[0]?.attemptCount).toBe(1)
 		expect(projection?.coverage.attemptsAdmitted).toBe(0)
 		expect(dispatchAttributionAdapterLossForSession(SESSION).unsubmittedCompletions).toBe(1)
 		// The refused completion admitted NO numeric usage.

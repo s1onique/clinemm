@@ -28,7 +28,13 @@ function setNow(value: number): void {
 function bind(epoch = 0): void {
 	setDispatchAttributionBindingResolver((sessionId) =>
 		sessionId === SESSION
-			? { taskId: TASK, observationEpoch: epoch, committedLedgerRevision: 7, activeItemId: "owner-A", bindingReadable: true }
+			? {
+					taskId: TASK,
+					observationEpoch: epoch,
+					committedLedgerRevision: 7,
+					activeItemId: "owner-A",
+					bindingReadable: true,
+				}
 			: null,
 	)
 	setDispatchAttributionMonotonicClock(() => now)
@@ -75,10 +81,9 @@ describe("R01 — physical attempts tracked separately from the logical dispatch
 		// physical attempts are observed separately from the logical dispatch.
 		const timing = dispatchAttributionTimingForSession(SESSION)[0]
 		expect(timing.attemptCount).toBe(2)
-		// Receipt-covered attempt count (core retention): ZERO — no completion
-		// receipt was delivered, so no attempt receipt is certified. Observed vs
-		// receipt-covered are distinct; usage stays unknown.
-		expect(projection?.invocations[0].attemptCount).toBe(0)
+		// C6 — attemptCount now counts CERTIFIED SUBMISSIONS (2 observed physical
+		// attempts), while no receipt was delivered so usage stays unknown.
+		expect(projection?.invocations[0].attemptCount).toBe(2)
 		expect(projection?.coverage.duplicateCaptures).toBe(2)
 		expect(projection?.coverage.recordsRetained).toBe(1)
 	})

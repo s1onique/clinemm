@@ -1037,4 +1037,307 @@ module Tdp03DispatchAttributionC2 {
     assert AttemptTotal([u]) == 0;
     assert AttemptTotal([a, b]) - AttemptTotal([a]) == 100;
   }
+  // ============================================================
+  // ACT-CLINEMM-TDP-03-C6 — P1–P4: submission-authoritative attempt
+  // population and scope-safe capture.
+  //
+  // The C5 AddAttempt above accepted an ALREADY-CERTIFIED value and ignored a
+  // repeated identity, so it did not establish the submission-to-receipt
+  // boundary or conflict semantics. This subset makes the SUBMISSION the
+  // population denominator and SEPARATES the receipt transition from it.
+  // ============================================================
+
+  // P1 — one certified PHYSICAL SUBMISSION: full-scope unique attempt identity,
+  // immutable original logical owner bucket + dispatch revision (Opt).
+  datatype Submission = Submission(attemptId: string, scope: Key, bucket: nat, revision: Opt)
+
+  // P2 — one receipt observation for a certified submission. A receipt ALONE
+  // never creates a submission; it attaches a value or disputes an existing one.
+  datatype ReceiptC6 = ReceiptC6(attemptId: string, scope: Key, input: Opt, disputed: bool)
+
+  datatype CertifyResult = CertifyCertified | CertifyDuplicate | CertifyCrossScope
+
+  function {:fuel 16} SubmissionExists(subs: seq<Submission>, id: string): bool {
+    exists i :: 0 <= i < |subs| && subs[i].attemptId == id
+  }
+
+  // P1 — certify a submission ONLY for the authoritative scope, ONCE per
+  // physical attempt identity. A duplicate or cross-scope submission changes
+  // nothing; a completion can never reach this transition.
+  function CertifySubmission(scope: Key, subs: seq<Submission>, s: Submission): (seq<Submission>, CertifyResult) {
+    if s.scope != scope then (subs, CertifyCrossScope)
+    else if SubmissionExists(subs, s.attemptId) then (subs, CertifyDuplicate)
+    else (subs + [s], CertifyCertified)
+  }
+
+  lemma CertifyGrowsAtMostOne(scope: Key, subs: seq<Submission>, s: Submission)
+    ensures
+      |CertifySubmission(scope, subs, s).0| == |subs| ||
+      |CertifySubmission(scope, subs, s).0| == |subs| + 1
+  { }
+
+  lemma CertifyDuplicateUnchanged(scope: Key, subs: seq<Submission>, s: Submission)
+    requires s.scope == scope && SubmissionExists(subs, s.attemptId)
+    ensures CertifySubmission(scope, subs, s).0 == subs
+    ensures CertifySubmission(scope, subs, s).1 == CertifyDuplicate
+  { }
+
+  lemma CertifyCrossScopeRefused(scope: Key, subs: seq<Submission>, s: Submission)
+    requires s.scope != scope
+    ensures CertifySubmission(scope, subs, s).0 == subs
+    ensures CertifySubmission(scope, subs, s).1 == CertifyCrossScope
+  { }
+
+  // P2 — the VALUE population keyed by attempt identity. Disputed removes the
+  // known contribution but keeps the certified submission in the population.
+  datatype Val = Val(attemptId: string, input: Opt, disputed: bool)
+
+  function {:fuel 32} ValExists(vals: seq<Val>, id: string): bool {
+    exists i :: 0 <= i < |vals| && vals[i].attemptId == id
+  }
+
+  function {:fuel 32} ValInput(vals: seq<Val>, id: string): Opt {
+    if vals == [] then Absent
+    else if vals[0].attemptId == id then vals[0].input
+    else ValInput(vals[1..], id)
+  }
+
+  function {:fuel 32} ValDisputed(vals: seq<Val>, id: string): bool {
+    if vals == [] then false
+    else if vals[0].attemptId == id then vals[0].disputed
+    else ValDisputed(vals[1..], id)
+  }
+
+  function {:fuel 32} SetDisputed(vals: seq<Val>, id: string): seq<Val> {
+    if vals == [] then []
+    else if vals[0].attemptId == id then [Val(vals[0].attemptId, vals[0].input, true)] + vals[1..]
+    else [vals[0]] + SetDisputed(vals[1..], id)
+  }
+
+  datatype ReceiptResult =
+    ReceiptApplied | ReceiptDuplicate | ReceiptConflict | ReceiptUnsubmitted | ReceiptCrossScope
+
+  // P2 — apply a receipt to the certified SUBMISSION population. It NEVER creates
+  // a submission: an unsubmitted or cross-scope receipt leaves the population
+  // and values unchanged. A conflicting re-observation DISPUTES the value.
+  function {:fuel 32} ApplyReceipt(
+    scope: Key,
+    subs: seq<Submission>,
+    vals: seq<Val>,
+    r: ReceiptC6
+  ): (seq<Val>, ReceiptResult) {
+    if r.scope != scope then (vals, ReceiptCrossScope)
+    else if !SubmissionExists(subs, r.attemptId) then (vals, ReceiptUnsubmitted)
+    else if ValExists(vals, r.attemptId) then
+      if ValInput(vals, r.attemptId) == r.input && ValDisputed(vals, r.attemptId) == r.disputed then
+        (vals, ReceiptDuplicate)
+      else
+        (SetDisputed(vals, r.attemptId), ReceiptConflict)
+    else
+      (vals + [Val(r.attemptId, r.input, r.disputed)], ReceiptApplied)
+  }
+
+  // P1 — a receipt transition NEVER changes the certified submission population;
+  // an uncertified or cross-scope receipt leaves the values unchanged.
+  lemma ReceiptUnsubmittedLeavesVals(scope: Key, subs: seq<Submission>, vals: seq<Val>, r: ReceiptC6)
+    requires r.scope == scope && !SubmissionExists(subs, r.attemptId)
+    ensures ApplyReceipt(scope, subs, vals, r).0 == vals
+    ensures ApplyReceipt(scope, subs, vals, r).1 == ReceiptUnsubmitted
+  { }
+
+  lemma ReceiptCrossScopeLeavesVals(scope: Key, subs: seq<Submission>, vals: seq<Val>, r: ReceiptC6)
+    requires r.scope != scope
+    ensures ApplyReceipt(scope, subs, vals, r).0 == vals
+    ensures ApplyReceipt(scope, subs, vals, r).1 == ReceiptCrossScope
+  { }
+
+  // P3 — the EFFECTIVE known predicate over the value population: not disputed
+  // and a present value. An absent value or a dispute is UNKNOWN (never zero).
+  function {:fuel 32} EffKnown(vals: seq<Val>, id: string): bool {
+    !ValDisputed(vals, id) && ValInput(vals, id).Present?
+  }
+
+  function {:fuel 32} C6KnownCount(subs: seq<Submission>, vals: seq<Val>): nat {
+    if subs == [] then 0
+    else (if EffKnown(vals, subs[0].attemptId) then 1 else 0) + C6KnownCount(subs[1..], vals)
+  }
+
+  function {:fuel 32} C6UnknownCount(subs: seq<Submission>, vals: seq<Val>): nat {
+    if subs == [] then 0
+    else (if EffKnown(vals, subs[0].attemptId) then 0 else 1) + C6UnknownCount(subs[1..], vals)
+  }
+
+  function {:fuel 32} C6Total(subs: seq<Submission>, vals: seq<Val>): nat {
+    if subs == [] then 0
+    else
+      (if EffKnown(vals, subs[0].attemptId) then ValInput(vals, subs[0].attemptId).value else 0) +
+        C6Total(subs[1..], vals)
+  }
+
+  function {:fuel 32} C6Bucket(subs: seq<Submission>, vals: seq<Val>, b: nat): nat {
+    if subs == [] then 0
+    else
+      (if subs[0].bucket == b && EffKnown(vals, subs[0].attemptId) then
+          ValInput(vals, subs[0].attemptId).value
+        else 0) + C6Bucket(subs[1..], vals, b)
+  }
+
+  // P3 — known + unknown PARTITION the represented certified submission
+  // population (the denominator is the certified submissions, never receipts).
+  lemma C6Partition(subs: seq<Submission>, vals: seq<Val>)
+    ensures C6KnownCount(subs, vals) + C6UnknownCount(subs, vals) == |subs|
+    decreases |subs|
+  {
+    if subs != [] { C6Partition(subs[1..], vals); }
+  }
+
+  lemma C6BucketCons(s: Submission, rest: seq<Submission>, vals: seq<Val>, b: nat)
+    ensures C6Bucket([s] + rest, vals, b) ==
+      (if s.bucket == b && EffKnown(vals, s.attemptId) then ValInput(vals, s.attemptId).value else 0) +
+        C6Bucket(rest, vals, b)
+  { }
+
+  // P3 — the mathematical known SUBTOTAL equals the sum over the DISJOINT owner
+  // buckets (the owner classes partition the SAME certified submission set).
+  lemma C6BucketSum(subs: seq<Submission>, vals: seq<Val>)
+    requires forall i :: 0 <= i < |subs| ==> subs[i].bucket < 3
+    ensures C6Bucket(subs, vals, 0) + C6Bucket(subs, vals, 1) + C6Bucket(subs, vals, 2) == C6Total(subs, vals)
+    decreases |subs|
+  {
+    if subs != [] {
+      var rest := subs[1..];
+      assert forall i :: 0 <= i < |rest| ==> rest[i].bucket < 3;
+      C6BucketSum(rest, vals);
+      var w: nat := (if EffKnown(vals, subs[0].attemptId) then ValInput(vals, subs[0].attemptId).value else 0);
+      C6BucketCons(subs[0], rest, vals, 0);
+      C6BucketCons(subs[0], rest, vals, 1);
+      C6BucketCons(subs[0], rest, vals, 2);
+      assert C6Total(subs, vals) == w + C6Total(rest, vals);
+      if subs[0].bucket == 0 {
+        assert C6Bucket(subs, vals, 0) == w + C6Bucket(rest, vals, 0);
+        assert C6Bucket(subs, vals, 1) == C6Bucket(rest, vals, 1);
+        assert C6Bucket(subs, vals, 2) == C6Bucket(rest, vals, 2);
+      } else if subs[0].bucket == 1 {
+        assert C6Bucket(subs, vals, 0) == C6Bucket(rest, vals, 0);
+        assert C6Bucket(subs, vals, 1) == w + C6Bucket(rest, vals, 1);
+        assert C6Bucket(subs, vals, 2) == C6Bucket(rest, vals, 2);
+      } else {
+        assert C6Bucket(subs, vals, 0) == C6Bucket(rest, vals, 0);
+        assert C6Bucket(subs, vals, 1) == C6Bucket(rest, vals, 1);
+        assert C6Bucket(subs, vals, 2) == w + C6Bucket(rest, vals, 2);
+      }
+      C6BucketSum(rest, vals);
+    }
+  }
+
+  // P4 — capture authority: a served capture requires EQUALITY of the complete
+  // scope (session + task + epoch) AND the committed cut. Equal revision alone
+  // is insufficient.
+  datatype Capture = Capture(scope: Key, cut: nat, present: bool)
+  datatype CaptureResult = CaptureServed | CaptureAbsent
+
+  function SameFullScopeC6(a: Key, b: Key): bool {
+    a.sessionId == b.sessionId && a.taskId == b.taskId && a.epoch == b.epoch
+  }
+
+  function SelectCapture(authScope: Key, authCut: nat, cap: Capture): CaptureResult {
+    if cap.present && SameFullScopeC6(cap.scope, authScope) && cap.cut == authCut then CaptureServed
+    else CaptureAbsent
+  }
+
+  lemma CaptureSameCutDifferentScopeRefused(auth: Key, cap: Capture, authCut: nat)
+    requires cap.present && cap.cut == authCut && !SameFullScopeC6(cap.scope, auth)
+    ensures SelectCapture(auth, authCut, cap) == CaptureAbsent
+  { }
+
+  lemma CaptureSameScopeDifferentCutRefused(auth: Key, cap: Capture, authCut: nat)
+    requires cap.present && SameFullScopeC6(cap.scope, auth) && cap.cut != authCut
+    ensures SelectCapture(auth, authCut, cap) == CaptureAbsent
+  { }
+
+  lemma CaptureMatchingScopeAndCutServed(auth: Key, cap: Capture, authCut: nat)
+    requires cap.present && SameFullScopeC6(cap.scope, auth) && cap.cut == authCut
+    ensures SelectCapture(auth, authCut, cap) == CaptureServed
+  { }
+
+  // P1–P4 NON-VACUITY.
+  lemma NonVacuousC6() {
+    var k := Key("s", "t", 1, "r", 1, "p");
+    var kOther := Key("s", "t2", 1, "r", 1, "p");
+    var kz := Key("s", "tz", 1, "r", 1, "p");
+    var noSubs: seq<Submission> := [];
+    var noVals: seq<Val> := [];
+    // P1 — certify A and B in one scope; duplicate idempotent; cross-scope refused.
+    var a := Submission("at-A", k, 0, Present(7));
+    var b := Submission("at-B", k, 0, Present(7));
+    var s1 := CertifySubmission(k, noSubs, a);
+    assert s1.0 == [a];
+    assert s1.1 == CertifyCertified;
+    var s2 := CertifySubmission(k, s1.0, b);
+    assert s2.0 == [a, b];
+    assert s2.1 == CertifyCertified;
+    assert |s2.0| == 2;
+    assert s2.0[0].attemptId == "at-A";
+    assert s2.0[1].attemptId == "at-B";
+    assert SubmissionExists(s2.0, "at-A");
+    assert SubmissionExists(s2.0, "at-B");
+    CertifyDuplicateUnchanged(k, s2.0, a);
+    assert CertifySubmission(k, s2.0, a).1 == CertifyDuplicate;
+    CertifyCrossScopeRefused(k, s2.0, Submission("at-X", kOther, 0, Present(1)));
+    // P2 — receipts: A=10 (known), B=unknown; unsubmitted receipt changes nothing.
+    var ra := ReceiptC6("at-A", k, Present(10), false);
+    var rb := ReceiptC6("at-B", k, Absent, false);
+    var ru := ReceiptC6("at-Z", k, Present(999), false);
+    ReceiptUnsubmittedLeavesVals(k, s2.0, noVals, ru);
+    assert ApplyReceipt(k, s2.0, noVals, ru).1 == ReceiptUnsubmitted;
+    assert !SubmissionExists(s2.0, "at-Z");
+    var v1 := ApplyReceipt(k, s2.0, noVals, ra);
+    assert v1.0 == [Val("at-A", Present(10), false)];
+    assert v1.1 == ReceiptApplied;
+    var v2 := ApplyReceipt(k, s2.0, v1.0, rb);
+    assert v2.0 == [Val("at-A", Present(10), false), Val("at-B", Absent, false)];
+    assert v2.1 == ReceiptApplied;
+    // NON-VACUITY: A=10 + B=unknown => eligible 2, known 1, unknown 1, subtotal 10.
+    C6Partition(s2.0, v2.0);
+    assert EffKnown(v2.0, "at-A");
+    assert !EffKnown(v2.0, "at-B");
+    assert C6KnownCount(s2.0, v2.0) == 1;
+    assert C6UnknownCount(s2.0, v2.0) == 1;
+    assert C6Total(s2.0, v2.0) == 10;
+    // duplicate receipt idempotent
+    assert ApplyReceipt(k, s2.0, v2.0, ra).1 == ReceiptDuplicate;
+    assert ApplyReceipt(k, s2.0, v2.0, ra).0 == v2.0;
+    // conflict on B DISPUTES B: stays in P, affected amount removed
+    var v3 := ApplyReceipt(k, s2.0, v2.0, ReceiptC6("at-B", k, Present(50), false));
+    assert v3.1 == ReceiptConflict;
+    assert v3.0 == [Val("at-A", Present(10), false), Val("at-B", Absent, true)];
+    assert ValDisputed(v3.0, "at-B");
+    C6Partition(s2.0, v3.0);
+    assert C6KnownCount(s2.0, v3.0) == 1;
+    assert C6UnknownCount(s2.0, v3.0) == 1;
+    assert C6Total(s2.0, v3.0) == 10;
+    // genuine ZERO is a known value, distinct from unknown
+    var sz := CertifySubmission(kz, noSubs, Submission("at-Z", kz, 1, Present(3)));
+    assert sz.0 == [Submission("at-Z", kz, 1, Present(3))];
+    assert sz.0[0].attemptId == "at-Z";
+    assert SubmissionExists(sz.0, "at-Z");
+    var vz := ApplyReceipt(kz, sz.0, noVals, ReceiptC6("at-Z", kz, Present(0), false));
+    assert vz.0 == [Val("at-Z", Present(0), false)];
+    assert EffKnown(vz.0, "at-Z");
+    assert C6Total(sz.0, vz.0) == 0;
+    assert C6KnownCount(sz.0, vz.0) == 1;
+    var vzU := ApplyReceipt(kz, sz.0, noVals, ReceiptC6("at-Z", kz, Absent, false));
+    assert vzU.0 == [Val("at-Z", Absent, false)];
+    assert !EffKnown(vzU.0, "at-Z");
+    assert C6UnknownCount(sz.0, vzU.0) == 1;
+    // P4 — capture authority: same cut, different scope REFUSED; matching served.
+    var capA := Capture(k, 7, true);
+    var capOther := Capture(kOther, 7, true);
+    assert SelectCapture(k, 7, capA) == CaptureServed;
+    assert SelectCapture(k, 7, capOther) == CaptureAbsent;
+    CaptureSameCutDifferentScopeRefused(k, capOther, 7);
+    CaptureSameScopeDifferentCutRefused(k, capA, 8);
+    CaptureMatchingScopeAndCutServed(k, capA, 7);
+  }
+
 }

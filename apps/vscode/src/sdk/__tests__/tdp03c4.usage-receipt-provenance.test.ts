@@ -22,12 +22,12 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { AgentRuntime } from "@cline/agents"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { summarizeAttribution } from "../task-work-ledger/dispatch-attribution"
 import {
 	dispatchAttributionProjectionForSession,
 	dispatchAttributionTimingForSession,
 	TDP03_DISPATCH_ATTRIBUTION_SINK,
 } from "../task-work-ledger/dispatch-attribution-runtime"
-import { summarizeAttribution } from "../task-work-ledger/dispatch-attribution"
 import type { TaskWorkLedgerSessionBinding } from "../task-work-ledger/session-binding"
 import {
 	attachTaskWorkLedgerForStartedSession,
@@ -230,8 +230,9 @@ describe("W1 identity-bound usage provenance through the PRODUCTION adapter", ()
 		const projection = dispatchAttributionProjectionForSession(SESSION)
 		expect(projection?.invocations).toHaveLength(1)
 		const view = projection?.invocations[0]
-		// No provider usage reported -> NO attempt receipt admitted; usage unknown.
-		expect(view?.attemptCount).toBe(0)
+		// C6 — the submitted physical attempt is CERTIFIED (in P, attemptCount=1)
+		// with usage UNKNOWN (never zero); no receipt was admitted.
+		expect(view?.attemptCount).toBe(1)
 		expect(projection?.coverage.attemptsAdmitted).toBe(0)
 		expect(view?.effective).toBeNull()
 		expect(binding.coordinator.model().activeItemId).toBe("root")

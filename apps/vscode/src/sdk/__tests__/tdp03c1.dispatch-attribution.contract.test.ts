@@ -273,6 +273,7 @@ describe("R02 deduplication and normalization", () => {
 		)
 		expect(noIdentity.kind).toBe("invalid_input")
 		expect(noIdentity.kind === "invalid_input" && noIdentity.reason).toBe("attempt_basis_without_attempt_identity")
+		store.certifyAttemptSubmission(keyOf(), "pa-1")
 		const withIdentity = store.admitReceipt(
 			receiptOf({
 				receiptId: "att-2",

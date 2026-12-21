@@ -66,22 +66,31 @@ function store(owner: string | null = "owner-A"): DispatchAttributionStore {
 	return s
 }
 
+/** ACT-CLINEMM-TDP-03-C6 — certify a physical attempt at the submission boundary. */
+function certify(s: DispatchAttributionStore, attemptId: string): void {
+	expect(s.certifyAttemptSubmission(keyOf(), attemptId).kind).toBe("certified")
+}
+
 describe("C5 correspondence — abstract A1–A5 mapped to the real store/projection/export", () => {
 	it("A2 idempotence: the same attempt identity replay leaves population and values unchanged", () => {
 		const s = store()
+		certify(s, "at-1")
 		expect(s.admitReceipt(receipt(10, "at-1")).kind).toBe("applied")
 		const before = summarizeAttemptAttribution(s.project())
 		expect(s.admitReceipt(receipt(10, "at-1")).kind).toBe("duplicate")
 		const after = summarizeAttemptAttribution(s.project())
 		expect(after.eligibleAttempts).toBe(before.eligibleAttempts)
 		expect(after.metrics[0]?.knownSubtotal.value).toBe(before.metrics[0]?.knownSubtotal.value)
-		// A new attempt identity adds exactly one
+		// A new certified attempt identity adds exactly one
+		certify(s, "at-2")
 		expect(s.admitReceipt(receipt(5, "at-2")).kind).toBe("applied")
 		expect(summarizeAttemptAttribution(s.project()).eligibleAttempts).toBe(2)
 	})
 
 	it("A3/A4: known+unknown partition the population and buckets conserve the subtotal", () => {
 		const s = store()
+		certify(s, "at-1")
+		certify(s, "at-2")
 		s.admitReceipt(receipt(10, "at-1"))
 		s.admitReceipt(receipt(40, "at-2"))
 		const report = summarizeAttemptAttribution(s.project())
@@ -102,8 +111,10 @@ describe("C5 correspondence — abstract A1–A5 mapped to the real store/projec
 
 	it("A5 non-vacuity: equal receipt counts do not imply equal economics (10 vs 100)", () => {
 		const ten = store()
+		certify(ten, "at-1")
 		ten.admitReceipt(receipt(10, "at-1"))
 		const hundred = store()
+		certify(hundred, "at-1")
 		hundred.admitReceipt(receipt(100, "at-1"))
 		const tenReport = summarizeAttemptAttribution(ten.project())
 		const hundredReport = summarizeAttemptAttribution(hundred.project())
@@ -116,16 +127,21 @@ describe("C5 correspondence — abstract A1–A5 mapped to the real store/projec
 
 	it("A5 removable authority: a disputed attempt REMOVES the known amount", () => {
 		const s = store()
+		certify(s, "at-1")
 		s.admitReceipt(receipt(10, "at-1"))
 		expect(summarizeAttemptAttribution(s.project()).metrics[0]?.knownSubtotal.value).toBe(10)
 		expect(s.admitReceipt(receipt(100, "at-1")).kind).toBe("conflict")
 		const report = summarizeAttemptAttribution(s.project())
-		expect(report.eligibleAttempts).toBe(0)
+		// C6 — the disputed submission STAYS in P (eligible=1) but its value is
+		// removed from the known subtotal and counted unknown.
+		expect(report.eligibleAttempts).toBe(1)
 		expect(report.metrics[0]?.knownCount).toBe(0)
+		expect(report.metrics[0]?.unknownCount).toBe(1)
 	})
 
 	it("A1/A3 export mapping: the exported subrecord carries the same predicates", () => {
 		const s = store()
+		certify(s, "at-1")
 		s.admitReceipt(receipt(10, "at-1"))
 		const exported = exportAttemptEconomicsEvidence(
 			s.project(),

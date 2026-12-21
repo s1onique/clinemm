@@ -113,6 +113,7 @@ describe("R01 conflict cannot remain certified exact known usage", () => {
 			providerAttemptId: "pa-1",
 			metrics: { ...receipt(k).metrics, basis: "attempt", inputTokens: knownMetric(500) },
 		})
+		s.certifyAttemptSubmission(k, "pa-1")
 		expect(s.admitReceipt(att).kind).toBe("applied")
 		expect(s.coverage().attemptsRetained).toBe(1)
 		// conflicting content for the same attempt identity/revision
@@ -125,8 +126,9 @@ describe("R01 conflict cannot remain certified exact known usage", () => {
 		)
 		expect(conflict.kind).toBe("conflict")
 		expect(s.coverage().attemptsDisputed).toBe(1)
-		// the disputed attempt is no longer a certified attempt count
-		expect(s.project().invocations[0]?.attemptCount).toBe(0)
+		// C6 — the disputed submission STAYS in the population (attemptCount=1) but
+		// its value is removed from the known subtotal and counted unknown.
+		expect(s.project().invocations[0]?.attemptCount).toBe(1)
 	})
 })
 
@@ -285,6 +287,7 @@ describe("R04 retained attempt count reflects the current retained population", 
 		const s = store({ capacityInvocations: 1 })
 		const kA = key("req-1")
 		capture(s, kA, "A")
+		s.certifyAttemptSubmission(kA, "pa-1")
 		expect(
 			s.admitReceipt(
 				receipt(kA, {
@@ -306,6 +309,7 @@ describe("R04 retained attempt count reflects the current retained population", 
 		const kA = key("req-1")
 		capture(s, kA, "A")
 		for (let i = 0; i < 3; i += 1) {
+			s.certifyAttemptSubmission(kA, `pa-${i}`)
 			s.admitReceipt(
 				receipt(kA, {
 					receiptId: `att-${i}`,
@@ -386,6 +390,7 @@ describe("R05 an invalid/unknown accounting basis is refused, never normalized t
 		// valid logical
 		expect(s.admitReceipt(receipt(k)).kind).toBe("applied")
 		// valid attempt
+		s.certifyAttemptSubmission(k, "pa-ok")
 		expect(
 			s.admitReceipt(
 				receipt(k, {

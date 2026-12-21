@@ -52,6 +52,7 @@ import {
 	type ReceiptAdmission,
 	UNKNOWN_METRIC,
 	type UsageReceipt,
+	validateDispatchScope,
 	validateLogicalInvocationKey,
 } from "./dispatch-attribution"
 
@@ -336,7 +337,13 @@ export function observeDispatchFromProviderSubmission(
 			state.dispatchedAt.set(canonical, boundAtMonotonicMs)
 		}
 		if (typeof observation.modelRequestId === "string" && observation.modelRequestId.length > 0) {
-			recordAttempt(state, canonical, observation.modelRequestId, boundAtMonotonicMs)
+			const recorded = recordAttempt(state, canonical, observation.modelRequestId, boundAtMonotonicMs)
+			if (recorded) {
+				// ACT-CLINEMM-TDP-03-C6 — certify ONE physical attempt at the ACTUAL
+				// submission boundary. This is the ONLY way an attempt enters the
+				// eligible population P; a completion can never invent it.
+				state.store.certifyAttemptSubmission(retained.key, observation.modelRequestId)
+			}
 		}
 		pruneState(state)
 		return record
@@ -455,24 +462,58 @@ export function admitUsageReceiptForDispatch(receipt: UsageReceipt): ReceiptAdmi
 	}
 }
 
-/** The retained projection for a session's current scope, or `null`. */
+/**
+ * ACT-CLINEMM-TDP-03-C6 (R04) — the AUTHORITATIVE full scope for a session,
+ * derived ONLY from the live binding resolver. Never from the highest observed
+ * epoch, latest timestamp, matching revision alone or a guessed active task.
+ */
+function authoritativeScopeForSession(sessionId: string): DispatchAttributionScope | null {
+	const binding = resolveBinding(sessionId)
+	if (!binding) return null
+	if (typeof binding.taskId !== "string" || binding.taskId.length === 0) return null
+	if (typeof binding.observationEpoch !== "number") return null
+	return validateDispatchScope({
+		sessionId,
+		taskId: binding.taskId,
+		observationEpoch: binding.observationEpoch,
+	})
+}
+
+/** The retained state for the session's AUTHORITATIVE scope, or `null`. */
+function authoritativeStateForSession(sessionId: string): SessionDispatchState | null {
+	const scope = authoritativeScopeForSession(sessionId)
+	if (!scope) return null
+	return sessionStates.get(scopeStoreKey(scope)) ?? null
+}
+
+/** The retained projection for a session's AUTHORITATIVE scope, or `null`. */
 export function dispatchAttributionProjectionForSession(sessionId: string): DispatchAttributionProjection | null {
 	try {
-		const states = statesForSession(sessionId)
-		if (states.length === 0) return null
-		const current = states.reduce((a, b) => (b.scope.observationEpoch > a.scope.observationEpoch ? b : a))
-		return current.store.project()
+		const state = authoritativeStateForSession(sessionId)
+		if (!state) return null
+		const projection = state.store.project()
+		const loss = state.loss
+		if (loss.attemptObservationDrops > 0 || loss.unsubmittedCompletions > 0 || loss.ambiguousCompletions > 0) {
+			return {
+				...projection,
+				adapterLoss: {
+					attemptObservationDrops: loss.attemptObservationDrops,
+					unsubmittedCompletions: loss.unsubmittedCompletions,
+					ambiguousCompletions: loss.ambiguousCompletions,
+				},
+			}
+		}
+		return projection
 	} catch {
 		return null
 	}
 }
 
-/** Structural timing for the retained invocations of a session's current scope. */
+/** Structural timing for the retained invocations of a session's AUTHORITATIVE scope. */
 export function dispatchAttributionTimingForSession(sessionId: string): readonly LogicalDispatchTiming[] {
 	try {
-		const states = statesForSession(sessionId)
-		if (states.length === 0) return []
-		const current = states.reduce((a, b) => (b.scope.observationEpoch > a.scope.observationEpoch ? b : a))
+		const current = authoritativeStateForSession(sessionId)
+		if (!current) return []
 		const projection = current.store.project()
 		const timings: LogicalDispatchTiming[] = []
 		for (const view of projection.invocations) {

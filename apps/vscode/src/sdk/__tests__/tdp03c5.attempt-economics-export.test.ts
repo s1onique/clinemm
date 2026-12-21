@@ -372,9 +372,15 @@ describe("W2 — the attempt economics reaches a REAL incident ZIP/JSONL member"
 		const records = await exportMember(sessionId, "incident-unknown.zip")
 		expect(records).toHaveLength(1)
 		const economics = records[0].attemptEconomics as Record<string, unknown>
-		expect(economics.eligibleAttempts).toBe(0)
-		expect(economics.coverage).toBe("unavailable")
+		// ACT-CLINEMM-TDP-03-C6 — the physical attempt WAS certified at submission,
+		// so it is IN the eligible population (eligible=1) with UNKNOWN usage
+		// (never zero) and partial coverage (the meaning changed from C5's
+		// receipt-denominator eligible=0/unavailable).
+		expect(economics.eligibleAttempts).toBe(1)
+		expect(economics.coverage).toBe("partial")
 		const metrics = economics.metrics as Array<Record<string, unknown>>
-		expect(metrics.find((m) => m.metric === "inputTokens")?.knownCount).toBe(0)
+		const input = metrics.find((m) => m.metric === "inputTokens")
+		expect(input?.knownCount).toBe(0)
+		expect(input?.unknownCount).toBe(1)
 	}, 90000)
 })

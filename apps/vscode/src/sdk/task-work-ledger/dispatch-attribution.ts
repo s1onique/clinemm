@@ -483,6 +483,8 @@ export type ReceiptAdmissionReason =
 	| "invocation_evicted"
 	| "identity_coverage_degraded"
 	| "receipt_capacity_exhausted"
+	/** ACT-CLINEMM-TDP-03-C6 — a completion/receipt cannot invent a certified submission. */
+	| "attempt_not_submitted"
 
 export type ReceiptAdmission =
 	| { readonly kind: "applied"; readonly record: DispatchAttributionRecord; readonly receipt: UsageReceipt }
@@ -509,26 +511,30 @@ export interface EffectiveLogicalContribution {
 }
 
 interface AttemptEntry {
-	readonly receiptId: string
-	readonly revision: string
-	readonly fingerprint: string
 	/**
-	 * ACT-CLINEMM-TDP-03-C5 (R01) — the VALIDATED, DETACHED metric values of
-	 * this certified physical attempt, retained on the canonical attempt entry.
-	 *
-	 * Before C5, attempt entries carried no metric values at all, so a provider
-	 * attempt with provider-reported inputTokens 10 and one with 100 produced
-	 * IDENTICAL projections. The values stored here are the already-detached
-	 * `UsageReceiptMetrics` admitted by `detachUsageReceipt`; nothing is ever
-	 * re-parsed from the content fingerprint to reconstruct authority.
+	 * ACT-CLINEMM-TDP-03-C6 — a certified physical SUBMISSION is the population
+	 * denominator. `receiptId` is `null` while no usage receipt has been admitted
+	 * for the submitted attempt (submitted/pending or completed without usage).
 	 */
-	readonly metrics: UsageReceiptMetrics
+	readonly receiptId: string | null
+	readonly revision: string | null
+	readonly fingerprint: string | null
+	/**
+	 * The VALIDATED, DETACHED metric values of this certified physical attempt
+	 * once a usage receipt was admitted; `null` while the attempt is a certified
+	 * submission with no usage yet (unknown, never zero).
+	 */
+	readonly metrics: UsageReceiptMetrics | null
 	readonly serviceDurationMs: KnownMetric
 	readonly finality: ReceiptFinality
 	readonly revisionSemantics: ReceiptRevisionSemantics
 	readonly revisionOrdinal: KnownMetric
 	readonly revisionOrderCertified: boolean
-	/** R01 — a disputed attempt (content conflict) is not a certified attempt. */
+	/**
+	 * ACT-CLINEMM-TDP-03-C6 (R01) — a disputed attempt stays a CERTIFIED
+	 * OBSERVED SUBMISSION in the population, but its contended value is removed
+	 * from the known subtotal and counted UNKNOWN (dispute separately observable).
+	 */
 	readonly disputed: boolean
 }
 
@@ -608,6 +614,14 @@ export interface DispatchCoverageAccounting {
 	readonly attemptsRetained: number
 	/** R04 — lifetime attempts admitted (separate from the retained population). */
 	readonly attemptsAdmitted: number
+	/**
+	 * ACT-CLINEMM-TDP-03-C6 — lifetime CERTIFIED PHYSICAL SUBMISSIONS admitted at
+	 * the submission boundary. This is the population denominator; it is a
+	 * SEPARATE namespace from receipts (`attemptsAdmitted`) and eviction.
+	 */
+	readonly attemptsSubmitted: number
+	/** ACT-CLINEMM-TDP-03-C6 — lifetime completions refused because the attempt was never certified at submission. */
+	readonly attemptsCompletionUnsubmitted: number
 	/** R04 — lifetime attempts dropped with an evicted invocation. */
 	readonly attemptsEvicted: number
 	/** R01 — lifetime attempt content conflicts (disputed, not certified). */
@@ -635,6 +649,8 @@ const ZERO_COVERAGE: DispatchCoverageAccounting = Object.freeze({
 	recordsEvicted: 0,
 	attemptsRetained: 0,
 	attemptsAdmitted: 0,
+	attemptsSubmitted: 0,
+	attemptsCompletionUnsubmitted: 0,
 	attemptsEvicted: 0,
 	attemptsDisputed: 0,
 	uncertainObservations: 0,
@@ -851,6 +867,66 @@ export class DispatchAttributionStore {
 		return this.admitLogicalReceipt(retained, receipt)
 	}
 
+	/**
+	 * ACT-CLINEMM-TDP-03-C6 — certify ONE physical attempt at the ACTUAL
+	 * SUBMISSION boundary. This is the ONLY way an attempt enters the eligible
+	 * population P. A submission is admitted once per physical attempt identity;
+	 * a receipt/completion can never invent a certified submission.
+	 */
+	certifyAttemptSubmission(
+		key: LogicalInvocationKey,
+		attemptId: string,
+	):
+		| { readonly kind: "certified" }
+		| { readonly kind: "duplicate_submission" }
+		| { readonly kind: "unmatched"; readonly reason: ReceiptAdmissionReason }
+		| { readonly kind: "invalid_input"; readonly reason: ReceiptAdmissionReason }
+		| { readonly kind: "capacity_saturated"; readonly reason: ReceiptAdmissionReason } {
+		const validated = validateLogicalInvocationKey(key)
+		if (!validated || !isBoundedIdentityString(attemptId)) {
+			this.bump("invalidInputs")
+			return { kind: "invalid_input", reason: "receipt_invalid" }
+		}
+		if (!sameScope(validated, this.scope)) {
+			this.bump("foreignScopeCaptures")
+			return { kind: "invalid_input", reason: "receipt_invalid" }
+		}
+		const id = canonicalLogicalInvocationKey(validated)
+		const retained = this.invocations.get(id)
+		if (!retained) {
+			return {
+				kind: "unmatched",
+				reason: this.evictedTombstones.has(id)
+					? "invocation_evicted"
+					: this.counters.identityCoverage === "degraded"
+						? "identity_coverage_degraded"
+						: "invocation_not_observed",
+			}
+		}
+		if (retained.attempts.has(attemptId)) {
+			return { kind: "duplicate_submission" }
+		}
+		if (retained.attemptSlots >= this.capacityAttempts) {
+			this.bump("capacitySaturated")
+			return { kind: "capacity_saturated", reason: "receipt_capacity_exhausted" }
+		}
+		retained.attempts.set(attemptId, {
+			receiptId: null,
+			revision: null,
+			fingerprint: null,
+			metrics: null,
+			serviceDurationMs: UNKNOWN_METRIC,
+			finality: "unknown",
+			revisionSemantics: "unsupported",
+			revisionOrdinal: UNKNOWN_METRIC,
+			revisionOrderCertified: false,
+			disputed: false,
+		})
+		retained.attemptSlots += 1
+		this.bump("attemptsSubmitted")
+		return { kind: "certified" }
+	}
+
 	private admitAttemptReceipt(retained: RetainedInvocation, receipt: UsageReceipt): ReceiptAdmission {
 		const attemptId = receipt.providerAttemptId
 		if (attemptId === null) {
@@ -858,80 +934,85 @@ export class DispatchAttributionStore {
 			this.bump("unsupportedSemantics")
 			return { kind: "invalid_input", reason: "attempt_basis_without_attempt_identity" }
 		}
-		const fingerprint = attemptSourceFingerprint(receipt)
 		const existing = retained.attempts.get(attemptId)
-		if (existing) {
-			if (
-				existing.receiptId !== receipt.receiptId ||
-				existing.revision !== receipt.receiptRevision ||
-				existing.fingerprint !== fingerprint
-			) {
-				if (existing.receiptId !== receipt.receiptId) {
-					this.bump("receiptConflicts")
-					this.bump("attemptsDisputed")
-					this.markAttemptDisputed(retained, attemptId, existing)
-					return { kind: "conflict", reason: "multiple_attempt_receipts" }
-				}
-				if (existing.revision === receipt.receiptRevision) {
-					// R01 — a disputed attempt is not a certified physical attempt:
-					// preserve it for diagnostics but mark it DISPUTED.
-					this.bump("receiptConflicts")
-					this.bump("attemptsDisputed")
-					this.markAttemptDisputed(retained, attemptId, existing)
-					return { kind: "conflict", reason: "content_mismatch_same_revision" }
-				}
-				if (
-					existing.revisionSemantics !== "cumulative_replacement" ||
-					receipt.revisionSemantics !== "cumulative_replacement"
-				) {
-					this.bump("unsupportedSemantics")
-					return { kind: "unsupported_semantics", reason: "revision_semantics_unsupported" }
-				}
-				if (!orderedUpdateAllowed(existing, receipt)) {
-					this.bump("unsupportedSemantics")
-					return { kind: "unsupported_semantics", reason: "revision_ordering_unsupported" }
-				}
-				retained.attempts.set(attemptId, {
-					receiptId: receipt.receiptId,
-					revision: receipt.receiptRevision,
-					fingerprint,
-					metrics: receipt.metrics,
-					serviceDurationMs: receipt.serviceDurationMs,
-					finality: receipt.finality,
-					revisionSemantics: receipt.revisionSemantics,
-					revisionOrdinal: detachMetric(receipt.revisionOrdinal),
-					revisionOrderCertified: receipt.revisionOrderCertified === true,
-					disputed: false,
-				})
-				this.bump("appliedReceipts")
-				return { kind: "update_applied", record: retained.record, receipt }
+		if (!existing) {
+			// C6 (P0 R01) — a completion/receipt can NEVER invent a certified
+			// submission: the physical attempt must have been certified at an
+			// actual submission boundary. Truly uncertified identities stay
+			// outside P and no known value is admitted from them.
+			this.bump("attemptsCompletionUnsubmitted")
+			return { kind: "unmatched", reason: "attempt_not_submitted" }
+		}
+		const fingerprint = attemptSourceFingerprint(receipt)
+		if (existing.receiptId === null) {
+			// The FIRST usage receipt for an already-certified submission attaches
+			// the validated values to the submission entry (same population).
+			retained.attempts.set(attemptId, {
+				...existing,
+				receiptId: receipt.receiptId,
+				revision: receipt.receiptRevision,
+				fingerprint,
+				metrics: receipt.metrics,
+				serviceDurationMs: receipt.serviceDurationMs,
+				finality: receipt.finality,
+				revisionSemantics: receipt.revisionSemantics,
+				revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+				revisionOrderCertified: receipt.revisionOrderCertified === true,
+				disputed: false,
+			})
+			this.bump("attemptsAdmitted")
+			this.bump("appliedReceipts")
+			return { kind: "applied", record: retained.record, receipt }
+		}
+		if (
+			existing.receiptId !== receipt.receiptId ||
+			existing.revision !== receipt.receiptRevision ||
+			existing.fingerprint !== fingerprint
+		) {
+			if (existing.receiptId !== receipt.receiptId) {
+				this.bump("receiptConflicts")
+				this.bump("attemptsDisputed")
+				this.markAttemptDisputed(retained, attemptId, existing)
+				return { kind: "conflict", reason: "multiple_attempt_receipts" }
 			}
-			this.bump("duplicateReceipts")
-			return { kind: "duplicate" }
+			if (existing.revision === receipt.receiptRevision) {
+				this.bump("receiptConflicts")
+				this.bump("attemptsDisputed")
+				this.markAttemptDisputed(retained, attemptId, existing)
+				return { kind: "conflict", reason: "content_mismatch_same_revision" }
+			}
+			if (
+				existing.revisionSemantics !== "cumulative_replacement" ||
+				receipt.revisionSemantics !== "cumulative_replacement"
+			) {
+				this.bump("unsupportedSemantics")
+				return { kind: "unsupported_semantics", reason: "revision_semantics_unsupported" }
+			}
+			if (!orderedUpdateAllowed(existing, receipt)) {
+				this.bump("unsupportedSemantics")
+				return { kind: "unsupported_semantics", reason: "revision_ordering_unsupported" }
+			}
+			retained.attempts.set(attemptId, {
+				...existing,
+				receiptId: receipt.receiptId,
+				revision: receipt.receiptRevision,
+				fingerprint,
+				metrics: receipt.metrics,
+				serviceDurationMs: receipt.serviceDurationMs,
+				finality: receipt.finality,
+				revisionSemantics: receipt.revisionSemantics,
+				revisionOrdinal: detachMetric(receipt.revisionOrdinal),
+				revisionOrderCertified: receipt.revisionOrderCertified === true,
+				disputed: false,
+			})
+			this.bump("appliedReceipts")
+			return { kind: "update_applied", record: retained.record, receipt }
 		}
-		if (retained.attemptSlots >= this.capacityAttempts) {
-			this.bump("capacitySaturated")
-			return { kind: "capacity_saturated", reason: "receipt_capacity_exhausted" }
-		}
-		retained.attempts.set(attemptId, {
-			receiptId: receipt.receiptId,
-			revision: receipt.receiptRevision,
-			fingerprint,
-			metrics: receipt.metrics,
-			serviceDurationMs: receipt.serviceDurationMs,
-			finality: receipt.finality,
-			revisionSemantics: receipt.revisionSemantics,
-			revisionOrdinal: detachMetric(receipt.revisionOrdinal),
-			revisionOrderCertified: receipt.revisionOrderCertified === true,
-			disputed: false,
-		})
-		retained.attemptSlots += 1
-		this.bump("attemptsAdmitted")
-		this.bump("appliedReceipts")
-		return { kind: "applied", record: retained.record, receipt }
+		this.bump("duplicateReceipts")
+		return { kind: "duplicate" }
 	}
 
-	/** R01 — mark a retained attempt as disputed (not a certified physical attempt). */
+	/** R01 — mark a retained attempt as disputed (value removed, submission kept). */
 	private markAttemptDisputed(retained: RetainedInvocation, attemptId: string, existing: AttemptEntry): void {
 		if (existing.disputed) return
 		retained.attempts.set(attemptId, {
@@ -1097,18 +1178,19 @@ export class DispatchAttributionStore {
 	project(): DispatchAttributionProjection {
 		const invocations: DispatchAttributionInvocationView[] = []
 		for (const retained of this.invocations.values()) {
-			// R01/R04 — a disputed attempt is retained for diagnostics but is not
-			// a certified attempt: attemptCount and `attempts` reflect retained
-			// NON-disputed (certified) attempts.
+			// C6 (R01) — the eligible population is EVERY certified physical
+			// submission retained for this invocation, including a submission with
+			// no usage receipt yet (metrics: null → unknown) and a disputed one
+			// (disputed: true → unknown, value removed from the known subtotal).
 			const certifiedAttempts: DispatchAttemptView[] = []
 			for (const [attemptId, attempt] of retained.attempts.entries()) {
-				if (attempt.disputed) continue
 				certifiedAttempts.push(
 					Object.freeze({
 						attemptId,
 						metrics: attempt.metrics,
 						serviceDurationMs: attempt.serviceDurationMs,
 						finality: attempt.finality,
+						disputed: attempt.disputed,
 					}),
 				)
 			}
@@ -1140,9 +1222,12 @@ export class DispatchAttributionStore {
  */
 export interface DispatchAttemptView {
 	readonly attemptId: string
-	readonly metrics: UsageReceiptMetrics
+	/** null while the attempt is a certified submission with no usage receipt (unknown). */
+	readonly metrics: UsageReceiptMetrics | null
 	readonly serviceDurationMs: KnownMetric
 	readonly finality: ReceiptFinality
+	/** true when the attempt's receipt content was disputed (value removed, still in P). */
+	readonly disputed: boolean
 }
 
 /** One retained invocation view: frozen record + its effective logical contribution. */
@@ -1159,10 +1244,22 @@ export interface DispatchAttributionInvocationView {
 	readonly attempts: readonly DispatchAttemptView[]
 }
 
+/**
+ * ACT-CLINEMM-TDP-03-C6 — bounded ADAPTER-side observation loss, carried on the
+ * projection so it survives to the emitted evidence and downgrades coverage.
+ */
+export interface DispatchAdapterLoss {
+	readonly attemptObservationDrops: number
+	readonly unsubmittedCompletions: number
+	readonly ambiguousCompletions: number
+}
+
 export interface DispatchAttributionProjection {
 	readonly scope: DispatchAttributionScope
 	readonly invocations: readonly DispatchAttributionInvocationView[]
 	readonly coverage: DispatchCoverageAccounting
+	/** Present when the ADAPTER dropped/refused observations for this scope. */
+	readonly adapterLoss?: DispatchAdapterLoss
 }
 
 /** Why a metric row is UNKNOWN for an eligible invocation. */
@@ -1360,7 +1457,21 @@ export function summarizeAttribution(projection: DispatchAttributionProjection):
 }
 
 /** Why a metric row is UNKNOWN for an eligible CERTIFIED physical attempt. */
-export type DispatchAttemptUnknownReason = "attempt_metric_unknown" | "attempt_semantics_unknown" | "attempt_metric_overflow"
+export type DispatchAttemptUnknownReason =
+	| "attempt_usage_absent"
+	| "attempt_disputed"
+	| "attempt_metric_unknown"
+	| "attempt_semantics_unknown"
+	| "attempt_metric_overflow"
+
+/** Bounded per-reason unknown breakdown for one attempt-basis metric. */
+export interface AttemptUnknownReasonBreakdown {
+	readonly attempt_usage_absent: number
+	readonly attempt_disputed: number
+	readonly attempt_metric_unknown: number
+	readonly attempt_semantics_unknown: number
+	readonly attempt_metric_overflow: number
+}
 
 /**
  * Field-specific normalization of a provider-reported token quantity, as the
@@ -1433,6 +1544,8 @@ export interface AttemptMetricConservationReport {
 	readonly coverage: DispatchCoverageClass
 	readonly replayDetection: "exact" | "degraded"
 	readonly unknownReason: DispatchAttemptUnknownReason | null
+	/** Bounded per-reason unknown breakdown (sums to unknownCount). */
+	readonly unknownReasons: AttemptUnknownReasonBreakdown
 	readonly omitted: DispatchCoverageAccounting
 	readonly costProvenance: "unavailable"
 	readonly logicalBasisIncluded: false
@@ -1469,6 +1582,8 @@ export interface AttemptEconomicsReport {
 	readonly costProvenance: "unavailable"
 	readonly logicalBasisIncluded: false
 	readonly logicalAggregate: "unavailable"
+	/** Present when the adapter dropped/refused observations for this scope. */
+	readonly adapterLoss?: DispatchAdapterLoss
 }
 
 /** Typed bounded outer unavailable result for the evidence export. */
@@ -1502,8 +1617,9 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 		readonly ownerClass: DispatchOwnerClassification
 		readonly ownerItemId: string | null
 		readonly revision: number | null
-		readonly metrics: UsageReceiptMetrics
+		readonly metrics: UsageReceiptMetrics | null
 		readonly serviceDurationMs: KnownMetric
+		readonly disputed: boolean
 	}
 	const rows: Row[] = []
 	for (const view of projection.invocations) {
@@ -1518,9 +1634,18 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 						: null,
 				metrics: attempt.metrics,
 				serviceDurationMs: attempt.serviceDurationMs,
+				disputed: attempt.disputed,
 			})
 		}
 	}
+	// C6 — adapter loss is an INDEPENDENT coverage namespace that downgrades the
+	// emitted coverage even when the retained core population looks complete.
+	const adapterLoss = projection.adapterLoss
+	const adapterLossy =
+		adapterLoss !== undefined &&
+		(adapterLoss.attemptObservationDrops > 0 ||
+			adapterLoss.unsubmittedCompletions > 0 ||
+			adapterLoss.ambiguousCompletions > 0)
 	const metrics: AttemptMetricConservationReport[] = []
 	for (const metric of METRIC_NAMES) {
 		const partitions = new Map<
@@ -1537,11 +1662,35 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 		let unknownCount = 0
 		const allValues: number[] = []
 		let unknownReason: DispatchAttemptUnknownReason | null = null
+		const unknownReasons: {
+			attempt_usage_absent: number
+			attempt_disputed: number
+			attempt_metric_unknown: number
+			attempt_semantics_unknown: number
+			attempt_metric_overflow: number
+		} = {
+			attempt_usage_absent: 0,
+			attempt_disputed: 0,
+			attempt_metric_unknown: 0,
+			attempt_semantics_unknown: 0,
+			attempt_metric_overflow: 0,
+		}
 		const noteUnknown = (reason: DispatchAttemptUnknownReason) => {
 			unknownCount += 1
+			unknownReasons[reason] += 1
 			unknownReason = unknownReason ?? reason
 		}
 		for (const row of rows) {
+			if (row.disputed) {
+				noteUnknown("attempt_disputed")
+				continue
+			}
+			if (row.metrics === null) {
+				// A certified submission with no usage receipt yet (submitted/pending
+				// or completed without usage) is in P and UNKNOWN, never zero.
+				noteUnknown("attempt_usage_absent")
+				continue
+			}
 			const semantics = row.metrics.semantics
 			if (semantics === "unknown") {
 				noteUnknown("attempt_semantics_unknown")
@@ -1606,6 +1755,7 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 		}
 		const incomplete =
 			unknownCount > 0 ||
+			adapterLossy ||
 			coverage.recordsEvicted > 0 ||
 			coverage.tombstonesDropped > 0 ||
 			coverage.uncertainObservations > 0 ||
@@ -1634,6 +1784,7 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 							: ("complete_relative_to_retained" as const),
 				replayDetection,
 				unknownReason,
+				unknownReasons: Object.freeze({ ...unknownReasons }),
 				omitted: coverage,
 				costProvenance: "unavailable" as const,
 				logicalBasisIncluded: false as const,
@@ -1643,7 +1794,12 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 	const knownDurations: number[] = []
 	let unknownDurations = 0
 	for (const row of rows) {
-		if (row.serviceDurationMs.known === true && typeof row.serviceDurationMs.value === "number") {
+		if (
+			!row.disputed &&
+			row.metrics !== null &&
+			row.serviceDurationMs.known === true &&
+			typeof row.serviceDurationMs.value === "number"
+		) {
 			knownDurations.push(row.serviceDurationMs.value)
 		} else {
 			unknownDurations += 1
@@ -1676,6 +1832,15 @@ export function summarizeAttemptAttribution(projection: DispatchAttributionProje
 		costProvenance: "unavailable" as const,
 		logicalBasisIncluded: false as const,
 		logicalAggregate: "unavailable" as const,
+		...(adapterLoss !== undefined
+			? {
+					adapterLoss: Object.freeze({
+						attemptObservationDrops: adapterLoss.attemptObservationDrops,
+						unsubmittedCompletions: adapterLoss.unsubmittedCompletions,
+						ambiguousCompletions: adapterLoss.ambiguousCompletions,
+					}),
+				}
+			: {}),
 	})
 }
 
@@ -1708,6 +1873,8 @@ function exportedCounts(coverage: DispatchCoverageAccounting): Record<string, nu
 		recordsEvicted: coverage.recordsEvicted,
 		attemptsRetained: coverage.attemptsRetained,
 		attemptsAdmitted: coverage.attemptsAdmitted,
+		attemptsSubmitted: coverage.attemptsSubmitted,
+		attemptsCompletionUnsubmitted: coverage.attemptsCompletionUnsubmitted,
 		attemptsEvicted: coverage.attemptsEvicted,
 		attemptsDisputed: coverage.attemptsDisputed,
 		uncertainObservations: coverage.uncertainObservations,
@@ -1746,6 +1913,15 @@ function buildExportCandidate(
 			metrics: reports.length - metrics.length,
 		},
 		replayDetection: projection.coverage.identityCoverage === "degraded" ? "degraded" : "exact",
+		...(projection.adapterLoss !== undefined
+			? {
+					adapterLoss: {
+						attemptObservationDrops: projection.adapterLoss.attemptObservationDrops,
+						unsubmittedCompletions: projection.adapterLoss.unsubmittedCompletions,
+						ambiguousCompletions: projection.adapterLoss.ambiguousCompletions,
+					},
+				}
+			: {}),
 		counts: exportedCounts(projection.coverage),
 		records: invocations.map((view, index) => ({
 			invocationRef: `i${index + 1}`,
@@ -1917,6 +2093,7 @@ export interface AttemptEconomicsMetricEvidence {
 	readonly coverage: DispatchCoverageClass
 	readonly replayDetection: "exact" | "degraded"
 	readonly unknownReason: DispatchAttemptUnknownReason | null
+	readonly unknownReasons?: AttemptUnknownReasonBreakdown
 	readonly costProvenance: "unavailable"
 	readonly partitions: readonly {
 		readonly semantics: "provider_reported" | "estimated"
@@ -1956,6 +2133,8 @@ export interface AttemptEconomicsEvidence {
 	readonly logicalAggregate: "unavailable"
 	readonly emitted: { readonly metrics: number }
 	readonly omitted: { readonly metrics: number }
+	/** Present when the adapter dropped/refused observations for this scope. */
+	readonly adapterLoss?: DispatchAdapterLoss
 	readonly serviceDuration: {
 		readonly clockDomain: "monotonic_process_clock"
 		readonly aggregation: "sum_of_attempt_service_intervals"
@@ -1997,6 +2176,7 @@ function buildAttemptEconomicsEvidence(
 		coverage: row.coverage,
 		replayDetection: row.replayDetection,
 		unknownReason: row.unknownReason,
+		unknownReasons: row.unknownReasons,
 		costProvenance: row.costProvenance,
 		partitions: row.partitions.map((partition) => ({
 			semantics: partition.semantics,
@@ -2027,13 +2207,19 @@ function buildAttemptEconomicsEvidence(
 			scopeRef: "scope-1",
 		},
 		eligibleAttempts: report.eligibleAttempts,
-		coverage: report.coverage,
+		coverage:
+			report.coverage === "unavailable"
+				? ("unavailable" as const)
+				: report.coverage === "partial" || metrics.length < report.metrics.length
+					? ("partial" as const)
+					: ("complete_relative_to_retained" as const),
 		replayDetection: report.replayDetection,
 		costProvenance: report.costProvenance,
 		logicalBasisIncluded: report.logicalBasisIncluded,
 		logicalAggregate: report.logicalAggregate,
 		emitted: { metrics: metrics.length },
 		omitted: { metrics: report.metrics.length - metrics.length },
+		...(report.adapterLoss !== undefined ? { adapterLoss: report.adapterLoss } : {}),
 		serviceDuration: {
 			clockDomain: report.serviceDuration.clockDomain,
 			aggregation: report.serviceDuration.aggregation,

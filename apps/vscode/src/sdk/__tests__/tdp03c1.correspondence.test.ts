@@ -226,6 +226,7 @@ describe("I04 LogicalAttemptSeparation", () => {
 		const k = key("req-1")
 		capture(s, k)
 		s.admitReceipt(receipt(k, { metrics: { ...receipt(k).metrics, inputTokens: knownMetric(10) } }))
+		s.certifyAttemptSubmission(k, "pa-1")
 		const attempt = s.admitReceipt(
 			receipt(k, {
 				receiptId: "att-1",
