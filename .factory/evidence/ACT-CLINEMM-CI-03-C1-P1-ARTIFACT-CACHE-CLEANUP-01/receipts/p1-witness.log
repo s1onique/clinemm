@@ -1,0 +1,7 @@
+PASS: normal cleanup exit 0
+PASS: normal cleanup zero residual artifacts.dat
+PASS: normal cleanup lock removed
+PASS: normal cleanup prints ZERO_RESIDUAL
+PASS: failed-cleanup refuses nonzero
+PASS: failed-cleanup halts with reason
+SUMMARY pass=6 fail=0
