@@ -116,6 +116,28 @@ export function readTaskEvidenceViewGrant(sessionId: unknown): TaskEvidenceViewG
 	return grants.get(key)
 }
 
+/**
+ * ACT-CLINEMM-AA-03-C2 — GRANT LIFECYCLE OCCURRENCE IDENTITY.
+ *
+ * `true` when `occurrence` is STILL the registry's record for this session.
+ * The registry replaces the stored record OBJECT on every lifecycle transition
+ * (`recordTaskEvidenceViewGrant` and `revokeTaskEvidenceViewGrant` both store a
+ * fresh record) and deletes it on release, so record identity IS the lifecycle
+ * occurrence: a revocation, a replacement record or a release taken while an
+ * asynchronous operator confirmation is open makes the earlier occurrence stale
+ * and that confirmation obsolete.
+ *
+ * This is the same occurrence-identity discipline the commitment boundary uses
+ * for the session binding; it is the incumbent lifecycle authority (this
+ * registry) — not a second permission mechanism.
+ */
+export function isTaskEvidenceViewGrantOccurrenceCurrent(
+	sessionId: unknown,
+	occurrence: TaskEvidenceViewGrant | undefined,
+): boolean {
+	return readTaskEvidenceViewGrant(sessionId) === occurrence
+}
+
 /** Revoke a task's grant. Returns whether a grant existed. */
 export function revokeTaskEvidenceViewGrant(sessionId: unknown): boolean {
 	const key = normalizeKey(sessionId)

@@ -19,8 +19,10 @@
  *   - it grants NO execution, approval, write, renewal or settlement authority.
  */
 
+import { resolveTaskEvidenceViewEnabled } from "../dogfood-feature-activation"
 import { getTaskWorkLedgerBinding } from "./session-host"
 import {
+	isTaskEvidenceViewGrantOccurrenceCurrent,
 	readTaskEvidenceViewGrant,
 	recordTaskEvidenceViewGrant,
 	type TaskEvidenceViewGrantRegistrationResult,
@@ -66,12 +68,23 @@ export type TaskEvidenceViewGrantIngressOutcome =
 export interface TaskEvidenceGrantCommitFacts {
 	/** The operator positively confirmed THIS exact request. */
 	readonly operatorConfirmed: boolean
+	/**
+	 * ACT-CLINEMM-AA-03-C2 — the capability is EFFECTIVELY ENABLED at the
+	 * commitment boundary. Availability, not permission: it can only refuse.
+	 */
+	readonly capabilityEnabled: boolean
 	/** A live ledger binding is still registered for the session. */
 	readonly bindingPresent: boolean
 	/** That binding is the SAME registration OCCURRENCE the request was presented over. */
 	readonly bindingOccurrenceCurrent: boolean
 	/** The committed task identity is unchanged. */
 	readonly taskIdentityUnchanged: boolean
+	/**
+	 * ACT-CLINEMM-AA-03-C2 — the grant lifecycle OCCURRENCE for this session is
+	 * unchanged since the request was presented: no revocation, replacement or
+	 * release took effect while the confirmation was open.
+	 */
+	readonly grantLifecycleUnchanged: boolean
 	/** A standing grant exists for a DIFFERENT view or a DIFFERENT task identity. */
 	readonly conflictingStandingGrant: boolean
 }
@@ -79,9 +92,11 @@ export interface TaskEvidenceGrantCommitFacts {
 /** Stable refusal vocabulary of the commitment boundary. */
 export type TaskEvidenceGrantCommitRefusal =
 	| "operator_declined"
+	| "capability_disabled"
 	| "task_unbound_before_commit"
 	| "binding_superseded"
 	| "task_identity_changed"
+	| "authorization_request_superseded"
 	| "existing_grant_conflict"
 
 export type TaskEvidenceGrantCommitDecision =
@@ -89,19 +104,23 @@ export type TaskEvidenceGrantCommitDecision =
 	| { readonly commit: false; readonly reason: TaskEvidenceGrantCommitRefusal }
 
 /**
- * THE PURE COMMITMENT DECISION (ACT-CLINEMM-AA-03-C1, W4 / L1–L5).
+ * THE PURE COMMITMENT DECISION (ACT-CLINEMM-AA-03-C1, W4 / L1–L5; extended by
+ * ACT-CLINEMM-AA-03-C2 with the capability and invalidation facts, G1–G7).
  *
- * Fail closed, in frozen precedence: confirmation -> binding present -> binding
- * OCCURRENCE current -> task identity unchanged -> no conflicting standing
- * grant. Only a positively confirmed, still-current request over an unchanged
+ * Fail closed, in frozen precedence: confirmation -> capability enabled ->
+ * binding present -> binding OCCURRENCE current -> task identity unchanged ->
+ * grant lifecycle unchanged -> no conflicting standing grant. Only a positively
+ * confirmed, still-current request over an enabled capability and an unchanged
  * subject commits a grant; every other combination commits NOTHING, so an
  * invalidated in-flight decision can never create or restore authority.
  */
 export function decideTaskEvidenceGrantCommit(facts: TaskEvidenceGrantCommitFacts): TaskEvidenceGrantCommitDecision {
 	if (!facts.operatorConfirmed) return { commit: false, reason: "operator_declined" }
+	if (!facts.capabilityEnabled) return { commit: false, reason: "capability_disabled" }
 	if (!facts.bindingPresent) return { commit: false, reason: "task_unbound_before_commit" }
 	if (!facts.bindingOccurrenceCurrent) return { commit: false, reason: "binding_superseded" }
 	if (!facts.taskIdentityUnchanged) return { commit: false, reason: "task_identity_changed" }
+	if (!facts.grantLifecycleUnchanged) return { commit: false, reason: "authorization_request_superseded" }
 	if (facts.conflictingStandingGrant) return { commit: false, reason: "existing_grant_conflict" }
 	return { commit: true }
 }
@@ -111,6 +130,11 @@ function commitRefusalDetail(reason: TaskEvidenceGrantCommitRefusal): string {
 	switch (reason) {
 		case "operator_declined":
 			return "The operator did not confirm the grant, so nothing was authorized."
+		case "capability_disabled":
+			return (
+				"The task-scoped evidence view capability is disabled, so no grant was recorded and nothing was " +
+				"authorized. Enable the capability through the ordinary activation seam, then decide again."
+			)
 		case "task_unbound_before_commit":
 			return "The task's ledger binding was released while the confirmation was open, so nothing was authorized."
 		case "binding_superseded":
@@ -122,6 +146,12 @@ function commitRefusalDetail(reason: TaskEvidenceGrantCommitRefusal): string {
 			return (
 				"The task identity changed while the confirmation was open, so the confirmed subject no longer matches and " +
 				"nothing was authorized."
+			)
+		case "authorization_request_superseded":
+			return (
+				"The grant state for this task changed while the confirmation was open (for example it was revoked, " +
+				"replaced or released), so that confirmation is obsolete and nothing was authorized: an earlier decision " +
+				"can never restore or create authority. Run the control again to decide about the current state."
 			)
 		case "existing_grant_conflict":
 			return (
@@ -157,13 +187,29 @@ function commitRefusalDetail(reason: TaskEvidenceGrantCommitRefusal): string {
 export async function authorizeTaskEvidenceView(input: {
 	readonly decision: TaskEvidenceViewGrantDecision
 	readonly control: TaskEvidenceViewGrantControl
+	/**
+	 * ACT-CLINEMM-AA-03-C2 — the effective capability bit (availability, never
+	 * permission). Defaults to the production activation resolver and is read
+	 * BOTH before asking the operator and again at the commitment boundary.
+	 */
+	readonly capabilityEnabled?: () => boolean
 }): Promise<TaskEvidenceViewGrantIngressOutcome> {
+	const capabilityEnabled = input.capabilityEnabled ?? resolveTaskEvidenceViewEnabled
 	const sessionId = typeof input.decision.sessionId === "string" ? input.decision.sessionId.trim() : ""
 	if (sessionId.length === 0) {
 		return { kind: "refused", reason: "no_task_named", detail: "The decision names no task, so it authorizes nothing." }
 	}
 	if (!isTaskEvidenceViewCategory(input.decision.view)) {
 		return { kind: "refused", reason: "view_not_admitted", detail: "That view category is not admitted." }
+	}
+	// ACT-CLINEMM-AA-03-C2 (G3): a disabled capability cannot even ask. No
+	// confirmation is requested and no dormant grant is recorded while disabled.
+	if (!capabilityEnabled()) {
+		return {
+			kind: "refused",
+			reason: "capability_disabled",
+			detail: commitRefusalDetail("capability_disabled"),
+		}
 	}
 	const binding = getTaskWorkLedgerBinding(sessionId)
 	if (binding === undefined) {
@@ -190,6 +236,12 @@ export async function authorizeTaskEvidenceView(input: {
 			detail: "The task has no committed task identity, so nothing was authorized.",
 		}
 	}
+	// ACT-CLINEMM-AA-03-C2 (G2): capture the grant lifecycle OCCURRENCE the
+	// request is presented over. `readTaskEvidenceViewGrant` returns the stored
+	// record object itself; the registry replaces that object on every
+	// transition (record / revoke) and deletes it on release, so identity is the
+	// lifecycle occurrence — the same discipline used for the session binding.
+	const grantOccurrenceAtPresentation = readTaskEvidenceViewGrant(sessionId)
 	const confirmed = await input.control.confirm({
 		sessionId,
 		taskId,
@@ -217,14 +269,22 @@ export async function authorizeTaskEvidenceView(input: {
 			}
 		}
 	}
+	// ACT-CLINEMM-AA-03-C2 (G2): a revocation, replacement or release taken while
+	// the confirmation was open is CONTROLLING — the obsolete confirmation
+	// commits nothing and can never restore or create authority.
 	const existing = readTaskEvidenceViewGrant(sessionId)
+	const grantLifecycleUnchanged = isTaskEvidenceViewGrantOccurrenceCurrent(sessionId, grantOccurrenceAtPresentation)
 	const conflictingStandingGrant =
 		existing !== undefined && !existing.revoked && (existing.view !== input.decision.view || existing.taskId !== taskId)
 	const commit = decideTaskEvidenceGrantCommit({
 		operatorConfirmed: confirmed,
+		// ACT-CLINEMM-AA-03-C2 (G3): re-read the capability at THIS boundary — the
+		// presentation-time check is convenience, never the authority.
+		capabilityEnabled: capabilityEnabled(),
 		bindingPresent,
 		bindingOccurrenceCurrent,
 		taskIdentityUnchanged: currentTaskId === taskId,
+		grantLifecycleUnchanged,
 		conflictingStandingGrant,
 	})
 	if (!commit.commit) {

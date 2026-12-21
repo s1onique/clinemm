@@ -46,7 +46,7 @@ const HOME_BUN = join(process.env.HOME ?? "", ".bun/bin/bun");
 const BUN =
 	process.env.BUN_BIN ??
 	(existsSync(HOME_BUN) ? HOME_BUN : "/opt/homebrew/bin/bun");
-const EXPECTED_ROWS = 15;
+const EXPECTED_ROWS = 22;
 
 const outDirRaw = (process.env.AA03C1_EVIDENCE_OUT ?? "").trim();
 if (outDirRaw.length === 0) {

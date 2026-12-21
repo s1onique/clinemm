@@ -63,9 +63,11 @@ function readOracleRows(): CommitRow[] {
 			id,
 			facts: {
 				operatorConfirmed: parseBool(kv.confirmed!, id, "confirmed"),
+				capabilityEnabled: parseBool(kv.capabilityEnabled!, id, "capabilityEnabled"),
 				bindingPresent: parseBool(kv.bindingPresent!, id, "bindingPresent"),
 				bindingOccurrenceCurrent: parseBool(kv.occurrenceCurrent!, id, "occurrenceCurrent"),
 				taskIdentityUnchanged: parseBool(kv.identityUnchanged!, id, "identityUnchanged"),
+				grantLifecycleUnchanged: parseBool(kv.lifecycleUnchanged!, id, "lifecycleUnchanged"),
 				conflictingStandingGrant: parseBool(kv.conflict!, id, "conflict"),
 			},
 			decision: kv.decision!,
@@ -101,20 +103,31 @@ describe.skipIf(!hasOracle)("W4 — executed commitment-contract correspondence"
 			"PRECEDENCE_UNBOUND_BEFORE_SUPERSEDED",
 			"PRECEDENCE_SUPERSEDED_BEFORE_IDENTITY",
 			"PRECEDENCE_IDENTITY_BEFORE_CONFLICT",
+			"PRECEDENCE_IDENTITY_BEFORE_LIFECYCLE",
+			"PRECEDENCE_LIFECYCLE_BEFORE_CONFLICT",
 			"L1_CONFIRMED_ONLY_UNBOUND",
 			"L1_CONFIRMED_ONLY_SUPERSEDED",
 			"L1_CONFIRMED_ONLY_IDENTITY",
 			"L1_CONFIRMED_ONLY_CONFLICT",
+			"G3_CAPABILITY_DISABLED",
+			"G3_DISABLED_DECLINED",
+			"PRECEDENCE_DISABLED_BEFORE_UNBOUND",
+			"G2_GRANT_REVOKED_INFLIGHT",
+			"G7_FRESH_AUTHORIZATION_COMMIT",
 		]
 		expect(rows.map((row) => row.id)).toEqual(expectedIds)
 		for (const row of rows) {
 			expect(compareDecision(row.decision, productionDecisionLabel(row)), `row ${row.id}`).toBe(true)
 		}
 		// The roster is non-vacuous in BOTH directions: it contains a positive
-		// commit and the four distinct refusal classes.
+		// commit and the six distinct refusal classes (incl. the C2 facts).
 		expect(rows.some((row) => row.decision === "commit")).toBe(true)
 		expect(rows.some((row) => row.decision === "refused:operator_declined")).toBe(true)
+		expect(rows.some((row) => row.decision === "refused:capability_disabled")).toBe(true)
+		expect(rows.some((row) => row.decision === "refused:task_unbound_before_commit")).toBe(true)
 		expect(rows.some((row) => row.decision === "refused:binding_superseded")).toBe(true)
+		expect(rows.some((row) => row.decision === "refused:task_identity_changed")).toBe(true)
+		expect(rows.some((row) => row.decision === "refused:authorization_request_superseded")).toBe(true)
 		expect(rows.some((row) => row.decision === "refused:existing_grant_conflict")).toBe(true)
 	})
 

@@ -127,6 +127,7 @@ export function describeTaskEvidenceViewGrantStatus(
 /** What the authorize control established, or precisely why it did nothing. */
 export type TaskEvidenceViewAuthorizeControlOutcome =
 	| { readonly kind: "no_active_task" }
+	| { readonly kind: "capability_disabled"; readonly sessionId: string }
 	| { readonly kind: "no_ledger_for_task"; readonly sessionId: string }
 	| { readonly kind: "cancelled"; readonly sessionId: string }
 	| TaskEvidenceViewGrantIngressOutcome
@@ -150,6 +151,16 @@ export async function runAuthorizeTaskEvidenceViewControl(input: {
 		)
 		return { kind: "no_active_task" }
 	}
+	const capabilityEnabled = input.capabilityEnabled ?? resolveTaskEvidenceViewEnabled
+	// ACT-CLINEMM-AA-03-C2 (G3): disabled availability establishes NO authority.
+	// The interaction control refuses BEFORE presenting any view or modal, and
+	// the trusted commitment boundary re-checks the same condition itself.
+	if (!capabilityEnabled()) {
+		input.operator.notify(
+			"ClineMM: the task-scoped evidence view capability is DISABLED, so nothing was authorized and no grant was recorded.",
+		)
+		return { kind: "capability_disabled", sessionId }
+	}
 	const binding = getTaskWorkLedgerBinding(sessionId)
 	if (binding === undefined) {
 		input.operator.notify(
@@ -169,15 +180,15 @@ export async function runAuthorizeTaskEvidenceViewControl(input: {
 			reason: `operator-authorized: read-only "${view}" evidence view for this task`,
 		},
 		control: { confirm: (request) => input.operator.confirmGrant(request) },
+		capabilityEnabled,
 	})
 	if (outcome.kind === "refused") {
 		input.operator.notify(`ClineMM: nothing was authorized — ${outcome.detail}`)
 		return outcome
 	}
-	const enabled = (input.capabilityEnabled ?? resolveTaskEvidenceViewEnabled)()
-	const availability = enabled
+	const availability = capabilityEnabled()
 		? "The capability is enabled, so the model may read this view while the grant stands."
-		: "The capability is currently DISABLED, so nothing is disclosed until it is enabled; the grant itself authorizes nothing on its own."
+		: "The capability was disabled immediately after the decision, so nothing is disclosed until it is enabled; the grant itself authorizes nothing on its own."
 	if (outcome.registration === "already_applicable") {
 		input.operator.notify(
 			`ClineMM: this task already had a standing grant for the "${outcome.view}" evidence view; nothing changed. ${availability}`,
