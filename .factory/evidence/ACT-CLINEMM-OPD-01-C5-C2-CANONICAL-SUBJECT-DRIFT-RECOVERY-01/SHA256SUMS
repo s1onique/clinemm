@@ -1,0 +1,12 @@
+fa96401e874ae2c8bf298be285ca8b99b5462c922adefe2534fa23bf3a1743a6  ./REPORT.md
+bcb1a61798abda8d8a3a775a1373725c955f1de0a18ef7e131bc06475bdc0f16  ./logs/extension-typecheck.log
+d0fcb135a31495585a2a8dc282977162e784747f834f0bc71e8311550689531a  ./logs/opd-native-receipt-2.txt
+889e36f33b82834b513f225c028c7d7bc94ed3733d6a11e5f1d4d815b73801c7  ./logs/opd-native-receipt-final.txt
+7f2043de5e75d97a8aa8d9432a301f3ddd024bf25bbbd5a18b642c3088598f99  ./logs/opd-native-receipt.txt
+42f2118353309d8086b85f0c7abe0f134f1c22e949ac79ad94ab163b772a8f09  ./logs/opd-native-run-2.log
+513c976b2919ca59d096a1265ef8d7de877ced6c3797b2afb3a4eef4c22946c3  ./logs/opd-native-run-final.log
+b694dc59a9c03aca028cfdab749d5e08d44ccbbafb7eeede1bea113cac0291c8  ./logs/opd-native-run.log
+835e801c5f0d84ea3ca7f3f7afd0fd36c67bad9d558849b7d73c007dcfb8e7b9  ./logs/repository-hygiene.log
+cb87f091be91a8f7a0dd695e61967ef8ba14175813d53455245b01693985ebeb  ./w2-run/correspondence/correspondence.process.log
+f62004eda982689daa672037336d37a941e897f89a94394542dc3abcbe87b9d4  ./w2-run/correspondence/opd-correspondence-receipt.txt
+7b2404a4f5847e3392df24ea32e91a2c85049bf4a5303100d908d65521dea552  ./w2-run/opd-afv-receipt.json
