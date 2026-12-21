@@ -229,8 +229,12 @@ check(
 	`VITEST: reported assertions=${String(vitestReportedTests)} total=${String(vitestTotal)}`,
 )
 // 1 roster-integrity test + 6 batch-row comparators (SAFE2, SAFE3, SAFE_OPAQUE,
-// OPAQUE_ONLY, SAFE_DENY, SAFE_ALL) = 7 correspondence tests.
-check(vitestTotal === 7, `VITEST: expected 7 correspondence tests, got ${String(vitestTotal)}`)
+// OPAQUE_ONLY, SAFE_DENY, SAFE_ALL) + 2 BATCH_AUTO_PATH composed-seam
+// witnesses (all-safe positive control + repaired mixed-batch path) +
+// BATCH_OPAQUE_ASK + BATCH_REVOKED + unsafe-leaf control + lifecycle-comparator
+// negative control = 13 correspondence tests
+// (ACT-CLINEMM-AA-02-C3-C2-C1-EXACT-SUBJECT-BATCH-LIFECYCLE-CORRESPONDENCE-01).
+check(vitestTotal === 13, `VITEST: expected 13 correspondence tests, got ${String(vitestTotal)}`)
 
 // ---- 6. receipt ----------------------------------------------------------
 const dafnyVersion = run([DAFNY, "--version"], REPO, 60_000).out.trim()

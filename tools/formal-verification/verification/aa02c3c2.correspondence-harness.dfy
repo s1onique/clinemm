@@ -88,8 +88,18 @@ method Main() {
   var mo: seq<Member> := [SafeRuleMember({7}), OpaqueAskMember({11})];
   var t0 := Initial(202);
   var t1 := Step(t0, 202, EvDecide(ReqFacts(Manual, false, Opaque, false, false, true, false, AggObligations(mo))));
-  var t2 := Step(t1, 202, EvAdmitAuto);
-  EmitLifecycleRow("BATCH_OPAQUE_ASK", t2);
+  // ACT-CLINEMM-AA-02-C3-C2-C1-EXACT-SUBJECT-BATCH-LIFECYCLE-CORRESPONDENCE-01:
+  // the REAL composed seam for an unresolved ASK publishes ONE approval card
+  // and commits ONE `awaiting_approval` phase before the operator decides
+  // (the coordinator manual branch). The previous harness trace omitted these
+  // two lifecycle events, so its emitted row disagreed with the production
+  // lifecycle it describes. These events are the model's own `EvManualPublish`
+  // / `EvCommitApprovalWait` transitions (guarded to an ASK decision; the
+  // model's `WitnessUndeterminedManualAsk` already requires exactly 1/1).
+  var t2 := Step(t1, 202, EvManualPublish);
+  var t3 := Step(t2, 202, EvCommitApprovalWait);
+  var t4 := Step(t3, 202, EvAdmitAuto);
+  EmitLifecycleRow("BATCH_OPAQUE_ASK", t4);
 
   var u0 := Initial(203);
   var u1 := Step(u0, 203, EvDecide(ReqFacts(Manual, false, Opaque, false, false, true, true, AggObligations(m2))));

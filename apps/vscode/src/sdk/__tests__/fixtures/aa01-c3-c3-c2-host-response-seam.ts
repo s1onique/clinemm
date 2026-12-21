@@ -381,6 +381,17 @@ export const backgroundJobIdOf = (raw: string): string | undefined => {
  */
 export interface HostSeamOptions {
 	parserHelper?: { invoke: (input: unknown) => Promise<unknown> } | undefined
+	/**
+	 * ACT-CLINEMM-AA-02-C3-C2-C1-EXACT-SUBJECT-BATCH-LIFECYCLE-CORRESPONDENCE-01:
+	 * additive, OPT-IN sandbox policy for the real
+	 * `buildSdkControllerResolveHostAuthorization` closure (`resolveSandboxMode`).
+	 * Absent (every incumbent caller) ⇒ `undefined`, byte-for-byte the previous
+	 * default. Present as `"seatbelt-experimental"` ⇒ the REAL production
+	 * `applySeatbeltAuthorityEnvelope` stamps `mandatorySeatbelt: true` when the
+	 * session override projected `mode: "all"` (the incident's mandatory
+	 * containment context). The real authority closure is unchanged.
+	 */
+	sandboxMode?: SandboxMode | undefined
 }
 
 export async function buildHostSeam(sessionId: string, seamOptions?: HostSeamOptions): Promise<HostSeam> {
@@ -434,7 +445,7 @@ export async function buildHostSeam(sessionId: string, seamOptions?: HostSeamOpt
 		// vary the persisted base; sharing the module constant let one witness
 		// mutate `executeSafeCommands` for every later seam in the same file.
 		persisted: structuredClone(DEFAULT_AUTO_APPROVAL_SETTINGS) as AutoApprovalSettings,
-		sandboxMode: undefined as SandboxMode | undefined,
+		sandboxMode: (seamOptions?.sandboxMode ?? undefined) as SandboxMode | undefined,
 	}
 	const minter = new MessageIdMinter()
 	const turnStateTracker = new TurnStateTracker(minter)

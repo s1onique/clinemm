@@ -14,7 +14,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { AgentRuntime } from "@cline/agents"
-import { createShellTool } from "@cline/core"
+import { createShellTool, type SandboxMode } from "@cline/core"
 import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/parser-helper-runtime"
 import type { AgentModelEvent, AgentToolContext } from "@cline/shared"
 import { expect, vi } from "vitest"
@@ -54,19 +54,14 @@ export function createDisposableRepo(): DisposableRepo {
 }
 
 /** S1/S2/S3: the AA-02-C3 qualified repository-inspection families. */
-export const s1 = (repoRoot: string): string =>
-	`cd ${repoRoot} && grep -rn "alpha" src | head -20; wc -l src/alpha.ts`
+export const s1 = (repoRoot: string): string => `cd ${repoRoot} && grep -rn "alpha" src | head -20; wc -l src/alpha.ts`
 export const s2 = (dafnyFile: string): string => `grep -n "ensures" ${dafnyFile} ${dafnyFile} | wc -l`
 export const s3 = (repoRoot: string): string => `cd ${repoRoot} && grep -rn "alpha" src 2>/dev/null | wc -l`
 
 export type Adm = { toolCallId: string; command: unknown; cwd: string; context: AgentToolContext }
 export type Route = { runtime: AgentRuntime; admissions: Adm[] }
 
-export function buildShellRuntime(
-	seam: HostSeam,
-	steps: Array<() => AgentModelEvent[]>,
-	extraTools: unknown[] = [],
-): Route {
+export function buildShellRuntime(seam: HostSeam, steps: Array<() => AgentModelEvent[]>, extraTools: unknown[] = []): Route {
 	const admissions: Adm[] = []
 	const executor = vi.fn(async (command: unknown, cwd: string, context: AgentToolContext) => {
 		admissions.push({
@@ -93,9 +88,10 @@ export function buildShellRuntime(
 
 export function collectToolResultParts(runtime: AgentRuntime): Array<{ toolCallId?: string; isError?: boolean }> {
 	const toolMessages = runtime.snapshot().messages.filter((m) => m.role === "tool")
-	return toolMessages.flatMap((m) =>
-		m.content.filter((p) => (p as { type?: string }).type === "tool-result"),
-	) as Array<{ toolCallId?: string; isError?: boolean }>
+	return toolMessages.flatMap((m) => m.content.filter((p) => (p as { type?: string }).type === "tool-result")) as Array<{
+		toolCallId?: string
+		isError?: boolean
+	}>
 }
 
 export type PhaseWrite = { phase: string; messageTs: unknown }
@@ -195,14 +191,33 @@ export async function composeAndObserve(
 	input: unknown,
 	setup?: (sh: HostSeam) => Promise<void> | void,
 	interleave?: (sh: HostSeam, record: Record<string, unknown>) => void,
-	opts?: { toolName?: string; extraTools?: unknown[] },
+	opts?: {
+		toolName?: string
+		extraTools?: unknown[]
+		/**
+		 * ACT-CLINEMM-AA-02-C3-C2-C1: additive, OPT-IN incident containment
+		 * context (the real `buildSdkControllerResolveHostAuthorization`
+		 * closure reads it). Absent ⇒ previous behaviour unchanged.
+		 */
+		sandboxMode?: SandboxMode
+		/**
+		 * ACT-CLINEMM-AA-02-C3-C2-C1: additive, OPT-IN "parser helper
+		 * unavailable" state (the seam's declared `null` substitution, i.e.
+		 * what production passes when the trusted helper is unavailable).
+		 * Absent ⇒ the REAL `MvdanShHelper` is used (previous behaviour).
+		 */
+		helperUnavailable?: boolean
+	},
 ): Promise<{ observed: Observed; status: string }> {
 	const captureDir = mkdtempSync(join(process.cwd(), ".factory/tmp/aa02c3c1-cap-"))
 	const capturePath = join(captureDir, "capture.jsonl")
 	const priorCapture = process.env.CLINEMM_CAPTURE_V2_PATH
 	process.env.CLINEMM_CAPTURE_V2_PATH = capturePath
 	__resetV2CaptureForTests()
-	const sh = await buildHostSeam(sessionId, { parserHelper })
+	const sh = await buildHostSeam(sessionId, {
+		...(opts?.helperUnavailable ? {} : { parserHelper }),
+		...(opts?.sandboxMode === undefined ? {} : { sandboxMode: opts.sandboxMode }),
+	})
 	try {
 		const phases = phaseProbe(sh)
 		if (interleave) {
@@ -256,6 +271,10 @@ export type ManualOutcome = {
 	terminalParts: Array<{ toolCallId?: string; isError?: boolean }>
 	pendingOwnerAtEnd: unknown
 	decisionKind: string | undefined
+	/** ACT-CLINEMM-AA-02-C3-C2-C1: the ACTUAL governing source label of the decision. */
+	decisionSource?: string
+	/** ACT-CLINEMM-AA-02-C3-C2-C1: the ACTUAL governing reason / per-member fold. */
+	decisionReason?: string
 	/** Counters at the moment the occurrence reached its pending owner. */
 	beforeAuthorization: { publishedHits: number; awaitingApprovalCommits: number; awaitingApprovalDistinct: number }
 	/** Counters after the canonical answer was consumed. */
@@ -273,14 +292,26 @@ export async function runManual(
 	toolCallId: string,
 	input: unknown,
 	answer: "yesButtonClicked" | "noButtonClicked",
+	opts?: {
+		/** ACT-CLINEMM-AA-02-C3-C2-C1: additive, OPT-IN incident containment context. */
+		sandboxMode?: SandboxMode
+		/** ACT-CLINEMM-AA-02-C3-C2-C1: additive, OPT-IN parser-helper-unavailable state. */
+		helperUnavailable?: boolean
+		/** ACT-CLINEMM-AA-02-C3-C2-C1: bind the REAL task ALL grant before the occurrence. */
+		liveAll?: boolean
+	},
 ): Promise<ManualOutcome> {
 	const captureDir = mkdtempSync(join(process.cwd(), ".factory/tmp/aa02c3c1-man-"))
 	const capturePath = join(captureDir, "capture.jsonl")
 	const priorCapture = process.env.CLINEMM_CAPTURE_V2_PATH
 	process.env.CLINEMM_CAPTURE_V2_PATH = capturePath
 	__resetV2CaptureForTests()
-	const sh = await buildHostSeam(sessionId, { parserHelper })
+	const sh = await buildHostSeam(sessionId, {
+		...(opts?.helperUnavailable ? {} : { parserHelper }),
+		...(opts?.sandboxMode === undefined ? {} : { sandboxMode: opts.sandboxMode }),
+	})
 	try {
+		if (opts?.liveAll) await LIVE_ALL(sh)
 		const phases = phaseProbe(sh)
 		const route = buildShellRuntime(sh, [toolCallStep(toolCallId, input), finishStep])
 		const run = route.runtime.run(`manual ${toolCallId}`)
@@ -303,6 +334,8 @@ export async function runManual(
 			terminalParts: collectToolResultParts(route.runtime),
 			pendingOwnerAtEnd: sh.pendingApprovalOwner(),
 			decisionKind: sh.decisions.find((d) => d.toolCallId === toolCallId)?.kind as string | undefined,
+			decisionSource: sh.decisions.find((d) => d.toolCallId === toolCallId)?.source as string | undefined,
+			decisionReason: sh.decisions.find((d) => d.toolCallId === toolCallId)?.reason as string | undefined,
 			beforeAuthorization,
 			afterAuthorization: {
 				publishedHits: readCapture(capturePath).filter((r) => r.codePoint === "approval.ui.published.v2").length,
@@ -322,4 +355,3 @@ export async function runManual(
 		}
 	}
 }
-

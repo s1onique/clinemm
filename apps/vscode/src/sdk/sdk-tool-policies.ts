@@ -727,10 +727,18 @@ export function evaluateCommandToolApproval(
 		return {
 			approved: true,
 			decision: riskVerdict as unknown as CommandDecision,
-			// V2 promotion is independent of Seatbelt obligation; if
-			// the underlying lattice did not emit the seatbelt source,
-			// the obligation is absent here too.
-			mandatorySeatbeltExecution: false,
+			// ACT-CLINEMM-AA-02-C3-C2-C1-EXACT-SUBJECT-BATCH-LIFECYCLE-CORRESPONDENCE-01:
+			// containment-obligation conservation. When the host
+			// authorization asserts mandatory containment
+			// (`mandatorySeatbelt === true`, stamped by
+			// `applySeatbeltAuthorityEnvelope` for mode ALL +
+			// seatbelt-experimental), the executor-side obligation MUST
+			// travel with the promoted ALLOW to executor admission. The
+			// previous literal `false` lost the obligation on this path.
+			// This can only strengthen executor fail-closed containment;
+			// it never relaxes authority and never turns an ASK into an
+			// ALLOW (the promotion condition above is unchanged).
+			mandatorySeatbeltExecution: hostAuthorization.mandatorySeatbelt === true,
 		}
 	}
 
@@ -1065,7 +1073,17 @@ export function evaluateCommandToolApprovalWithPlan(
 				reason: risk.reasons.join("; "),
 			},
 			executionPlan,
-			mandatorySeatbeltExecution: false,
+			// ACT-CLINEMM-AA-02-C3-C2-C1-EXACT-SUBJECT-BATCH-LIFECYCLE-CORRESPONDENCE-01:
+			// containment-obligation conservation (REAL composed-seam
+			// witness RED/GREEN). When the host authorization asserts
+			// mandatory containment (`mandatorySeatbelt === true`), the
+			// executor-side obligation MUST travel with the promoted
+			// ALLOW to executor admission; the previous literal `false`
+			// lost the obligation on the repaired mixed-batch automatic
+			// path. The promotion condition is unchanged and the
+			// obligation only strengthens executor fail-closed
+			// containment.
+			mandatorySeatbeltExecution: hostAuthorization.mandatorySeatbelt === true,
 		}
 	}
 
