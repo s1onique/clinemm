@@ -48,8 +48,13 @@ export const LEAF_CLASSES = [
 
 export type LeafClass = (typeof LEAF_CLASSES)[number];
 
-/** The repositories the CHP-01 inventory accounts for. */
-export type InventoryRepository = "clinemm" | "opencode";
+/**
+ * The repositories the inventory accounts for. `clinemm` and `opencode` are the
+ * CHP-01 pair; `dsh` (DeepSeek Harness, DHP-01) is accounted for through the
+ * same closed classification set and the same first-match-wins rule engine,
+ * with only its repository-specific rule block additional (see `DSH_RULES`).
+ */
+export type InventoryRepository = "clinemm" | "opencode" | "dsh";
 
 /** One ordered classification rule. */
 export interface ClassificationRule {
@@ -381,6 +386,133 @@ const OPENCODE_RULES: ReadonlyArray<ClassificationRule> = [
 	},
 ];
 
+/**
+ * DHP-01 (DeepSeek Harness) repository rules. Discovered at the selected DSH
+ * pin (see factory/inventories/harness-parity/dsh/pins.dsh.json): the tracked
+ * tree is `packages/<group>/<name>`, `apps/<name>`, `native/`, `python/`,
+ * `vendor/`, `snapshots/`, `benchmarks/`, `website/`, `docs/`, `.agents/`,
+ * `.github/`, `scripts/`, `patches/` plus root build/configuration files.
+ *
+ * Ordering follows CHP-01's contract: anything that is NOT an independent
+ * product surface (vendor, expectations, docs, packaging) is claimed BEFORE the
+ * product-root rule, and the product-root rule is the explicit, auditable
+ * package-level rule of last resort.
+ */
+const DSH_RULES: ReadonlyArray<ClassificationRule> = [
+	{
+		id: "dsh.vendor",
+		repository: "dsh",
+		classification: "VENDOR",
+		reason: "VENDORED_THIRD_PARTY_SOURCE",
+		matches: under("vendor"),
+	},
+	{
+		id: "dsh.snapshot-expectations",
+		repository: "dsh",
+		classification: "TEST_OR_EVIDENCE",
+		reason: "SNAPSHOT_EXPECTATION_DATA",
+		matches: under("snapshots"),
+	},
+	{
+		id: "dsh.benchmarks",
+		repository: "dsh",
+		classification: "TEST_OR_EVIDENCE",
+		reason: "EVALUATION_OR_BENCHMARK_HARNESS",
+		matches: under("benchmarks"),
+	},
+	{
+		id: "dsh.website",
+		repository: "dsh",
+		classification: "DOCUMENTATION",
+		reason: "PUBLISHED_DOCS_SITE",
+		matches: under("website"),
+	},
+	{
+		id: "dsh.docs",
+		repository: "dsh",
+		classification: "DOCUMENTATION",
+		reason: "DOCUMENTATION_TREE",
+		matches: under("docs"),
+	},
+	{
+		id: "dsh.agent-notes",
+		repository: "dsh",
+		classification: "DOCUMENTATION",
+		reason: "INTERNAL_DESIGN_NOTES",
+		matches: under(".agents/notes"),
+	},
+	{
+		id: "dsh.agent-skill-surface",
+		repository: "dsh",
+		classification: "EXAMINED_CANDIDATE_BEARING",
+		reason: "AGENT_INSTRUCTION_SURFACE",
+		matches: under(".agents/skills", ".claude"),
+	},
+	{
+		id: "dsh.ci",
+		repository: "dsh",
+		classification: "BUILD_OR_DISTRIBUTION",
+		reason: "CI_WORKFLOW",
+		matches: under(".github"),
+	},
+	{
+		id: "dsh.repo-tooling",
+		repository: "dsh",
+		classification: "BUILD_OR_DISTRIBUTION",
+		reason: "REPO_TOOLING",
+		matches: under("scripts"),
+	},
+	{
+		id: "dsh.dependency-patch",
+		repository: "dsh",
+		classification: "BUILD_OR_DISTRIBUTION",
+		reason: "DEPENDENCY_PATCH",
+		matches: under("patches"),
+	},
+	{
+		id: "dsh.test-support",
+		repository: "dsh",
+		classification: "TEST_OR_EVIDENCE",
+		reason: "TEST_SUPPORT_PACKAGE",
+		matches: under("packages/test-support"),
+	},
+	{
+		id: "dsh.experimental",
+		repository: "dsh",
+		classification: "EXAMINED_CANDIDATE_BEARING",
+		reason: "EXPERIMENTAL_FIRST_PARTY_PACKAGE",
+		matches: under("packages/experimental"),
+	},
+	{
+		id: "dsh.translation-pair-record",
+		repository: "dsh",
+		classification: "GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY",
+		reason: "I18N_PAIRING_HASH_RECORD",
+		matches: (path) => path.toLowerCase().endsWith(".i18n.yaml"),
+	},
+	{
+		id: "dsh.repo-build-config",
+		repository: "dsh",
+		classification: "BUILD_OR_DISTRIBUTION",
+		reason: "REPO_BUILD_OR_TOOLING_CONFIG",
+		matches: (path) =>
+			[
+				"Makefile",
+				"lefthook.yml",
+				".jscpd.json",
+				".rgignore",
+				"pytest.ini",
+				"tsdown.config.ts",
+				"pnpm-workspace.yaml",
+				"pnpm-lock.yaml",
+				".gitlab-ci.yml",
+				".oxlintrc.json",
+				".oxlintrc.staged.json",
+				"vitest.shared.ts",
+			].includes(baseName(path)) || /^vitest\.[a-z0-9.-]+\.ts$/i.test(baseName(path)),
+	},
+];
+
 /** Rules shared by both repositories, applied after the repository rules. */
 const SHARED_RULES: ReadonlyArray<ClassificationRule> = [
 	{
@@ -464,6 +596,13 @@ const PRODUCT_ROOT_RULES: ReadonlyArray<ClassificationRule> = [
 		reason: "PRODUCT_ROOT_RULE",
 		matches: (path) => PRODUCT_ROOTS.opencode.some((root) => startsWith(root)(path)),
 	},
+	{
+		id: "dsh.product-root",
+		repository: "dsh",
+		classification: "EXAMINED_CANDIDATE_BEARING",
+		reason: "PRODUCT_ROOT_RULE",
+		matches: (path) => PRODUCT_ROOTS.dsh.some((root) => startsWith(root)(path)),
+	},
 ];
 
 /**
@@ -474,6 +613,7 @@ const PRODUCT_ROOT_RULES: ReadonlyArray<ClassificationRule> = [
 export const CLASSIFICATION_RULES: ReadonlyArray<ClassificationRule> = [
 	...CLINEMM_RULES,
 	...OPENCODE_RULES,
+	...DSH_RULES,
 	...SHARED_RULES,
 	...PRODUCT_ROOT_RULES,
 ];
@@ -504,6 +644,7 @@ export function classifyLeaf(
 export const PRODUCT_ROOTS: Readonly<Record<InventoryRepository, ReadonlyArray<string>>> = {
 	clinemm: ["apps", "sdk", "tools", "cmd", "factory", ".agents", ".claude", ".cline", ".clinerules", ".codex"],
 	opencode: ["packages", "sdks", "services", "specs", ".opencode"],
+	dsh: ["packages", "apps", "native", "python", "scripts", ".agents", ".claude"],
 };
 
 /** True when the leaf lives under one of the repository's product roots. */
@@ -531,4 +672,22 @@ export const CONTENT_REVIEWED_PATHS: Readonly<Record<InventoryRepository, Readon
 		"AGENTS.md",
 	],
 	opencode: [],
+	dsh: [
+		"package.json",
+		"LICENSE",
+		"README.md",
+		"pnpm-workspace.yaml",
+		"apps/cli/package.json",
+		"apps/web/package.json",
+		"apps/desktop/package.json",
+		"packages/bundle/base/package.json",
+		"packages/bundle/base/cordis.patch.yml",
+		"packages/bundle/web-app/package.json",
+		"packages/bundle/web-app/cordis.patch.yml",
+		"packages/bundle/headless/package.json",
+		"packages/bundle/acp-app/package.json",
+		"packages/bundle/sdk-app/package.json",
+		"packages/bundle/sdk-minimal/package.json",
+		"packages/bundle/sdk-preset/package.json",
+	],
 };

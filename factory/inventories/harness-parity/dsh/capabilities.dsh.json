@@ -1,0 +1,5283 @@
+{
+	"schema_version": 1,
+	"document": "DHP-01 DSH capability extension (sidecar keyed by the accepted CHP capability ids, plus DSH-led candidates)",
+	"act_id": "ACT-CLINEMM-DHP-01",
+	"observed_date": "2026-12-21",
+	"note": "Additive sidecar. It never rewrites the accepted CHP catalogue or its epochs; every inherited row keeps the CHP id and its exact meaning. comparison is UNQUALIFIED and intent UNREVIEWED for every row: inventory is not a comparison and not an adoption decision. DSH availability is derived from the pinned composition index: REACHABLE_GATED = at least one mapped first-party package is named by a shipped profile bundle patch layer (its declared gating was NOT evaluated at runtime); DECLARED_ONLY = the package exists at the pin but no shipped bundle names it; UNKNOWN = no first-party package was identified and a search miss is never an absence claim.",
+	"predecessor_epoch": {
+		"catalogue": "factory/inventories/harness-parity/capabilities.json",
+		"catalogue_act_id": "ACT-CLINEMM-CHP-02-C8",
+		"capability_count": 97,
+		"catalogue_sha256": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72",
+		"repositories": {
+			"opencode": {
+				"commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+				"tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2",
+				"ref": "v2.6.6"
+			},
+			"clinemm": {
+				"commit": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+				"tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+				"ref": "main"
+			}
+		}
+	},
+	"pins": {
+		"dsh": {
+			"repository": "deepseek-ai/deepseek-harness",
+			"ref": "master",
+			"ref_kind": "BRANCH",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"pin_kind": "PREVIEW_PINNED",
+			"manifest_version": "0.3.0-rc.4",
+			"snapshot_key": "dsh-9e7a0955611d"
+		}
+	},
+	"snapshot_key": "dsh-9e7a0955611d",
+	"rows": [
+		{
+			"id": "surface.cli",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Interactive command-line harness",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "apps/cli/package.json",
+						"objectType": "blob",
+						"objectId": "598b5dd6c7f1503bbdf0ae32c8bc3a204bf86845",
+						"kind": "REGISTRATION"
+					}
+				],
+				"mappedPackageDirs": [
+					"apps/cli"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.cli, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.tui",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Terminal UI",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.tui, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.desktop",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Standalone native desktop client",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "apps/desktop/package.json",
+						"objectType": "blob",
+						"objectId": "9538c68fef82c55c421dcd9883bce3356c8c1a1f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "apps/desktop/src/main.ts",
+						"objectType": "blob",
+						"objectId": "67f9487135bdf9ea1cb1fc3ef64f1dd9734b8152",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"apps/desktop"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.desktop, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.web",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Web client",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "apps/web/package.json",
+						"objectType": "blob",
+						"objectId": "8be8336cf594c1c93e78b15fedf2f270a551c2f8",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "apps/web/src/main.ts",
+						"objectType": "blob",
+						"objectId": "5f4786acb78e8aff68919ec0dc529e93b81357ab",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"apps/web"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.web, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.sdk",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Programmatic SDK",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/bundle/sdk-app/package.json",
+						"objectType": "blob",
+						"objectId": "21af029f098c72106f437ea5346d6abf64fd36ed",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/bundle/sdk-app/src/index.ts",
+						"objectType": "blob",
+						"objectId": "fec847af53a28c29e95d8c3e26239a57693afce2",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/bundle/sdk-minimal/package.json",
+						"objectType": "blob",
+						"objectId": "c7b3fd1388771e8de95ca1a46c272a8a78fc885c",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/bundle/sdk-minimal/src/index.ts",
+						"objectType": "blob",
+						"objectId": "a5f162161ed6f4ae1c51fea6e87a34d8203d3733",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/bundle/sdk-preset/package.json",
+						"objectType": "blob",
+						"objectId": "38f66e51f76da785199192e989dd1c69069f1ae6",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/bundle/sdk-preset/src/index.ts",
+						"objectType": "blob",
+						"objectId": "f3f27a01562c7319ae0fef53f5c1b63aa7a116fc",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/bundle/sdk-app",
+					"packages/bundle/sdk-minimal",
+					"packages/bundle/sdk-preset"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-sdk-app"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.sdk, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.api",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Server API",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/api/gateway/package.json",
+						"objectType": "blob",
+						"objectId": "a0e39c1a31a15a67f9f1366f61c4b325d38b9808",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/api/gateway/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7d154e4d0661c75239ac4bdd1152d7371c609aad",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/api/session-controller/package.json",
+						"objectType": "blob",
+						"objectId": "6c334fec44665f8455edcc797084b68413cac4ba",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/api/session-controller/src/index.ts",
+						"objectType": "blob",
+						"objectId": "db3a49bb3ac95b9b2df1047819d0547a86d4282c",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/api/gateway",
+					"packages/api/session-controller"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-api-gateway"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.api, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.acp",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "Agent Client Protocol adapter",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/acp/acp/package.json",
+						"objectType": "blob",
+						"objectId": "80abd500cdc3715f9c702bd2d221d462b203af87",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/acp/acp/src/index.ts",
+						"objectType": "blob",
+						"objectId": "792ec6a42450aeee03ba57dfe7928ab51de488c0",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/bundle/acp-app/package.json",
+						"objectType": "blob",
+						"objectId": "91a9dd46ec0acfbe3bf2dccd4926d7d349837f62",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/bundle/acp-app/src/index.ts",
+						"objectType": "blob",
+						"objectId": "5665039bc85a21d2fd351e85c2ffdec2e67227eb",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/acp/acp",
+					"packages/bundle/acp-app"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-acp",
+					"@deepseek-ai/dsh-acp-app"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.acp, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "surface.ide",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Surface",
+			"label": "IDE integration",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for surface.ide, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.catalog",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Model and provider catalogue",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/llm/llm/package.json",
+						"objectType": "blob",
+						"objectId": "bf75a24540f9db7f5a0a4f018881b5e7f5609208",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/llm/llm/src/index.ts",
+						"objectType": "blob",
+						"objectId": "eab0253348be8d3ae41470bbc35758afbddf0604",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/llm/llm-deepseek/package.json",
+						"objectType": "blob",
+						"objectId": "af9db3b93c925a6a20a18456adde93eb3fe2cdd7",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/llm/llm-deepseek/src/index.ts",
+						"objectType": "blob",
+						"objectId": "95b148b0f0d4127dfb39f247a9aaade877d7d2e2",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/llm/llm-pi-ai/package.json",
+						"objectType": "blob",
+						"objectId": "3c23463b8906b52f1ccfcb6ccb046c9e6e05ae96",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/llm/llm-pi-ai/src/index.ts",
+						"objectType": "blob",
+						"objectId": "811d5d542256b9c24d3974d11d910b2402fff3ae",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/llm/llm",
+					"packages/llm/llm-deepseek",
+					"packages/llm/llm-pi-ai"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-llm",
+					"@deepseek-ai/dsh-llm-pi-ai"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.catalog, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.custom",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Custom gateway/endpoint",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/llm/llm-pi-ai/package.json",
+						"objectType": "blob",
+						"objectId": "3c23463b8906b52f1ccfcb6ccb046c9e6e05ae96",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/llm/llm-pi-ai/src/index.ts",
+						"objectType": "blob",
+						"objectId": "811d5d542256b9c24d3974d11d910b2402fff3ae",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/llm/llm-pi-ai"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-llm-pi-ai"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.custom, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.local",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Local model deployment support",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.local, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.auth",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Provider authentication",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/account/deepseek-auth/package.json",
+						"objectType": "blob",
+						"objectId": "81ce17968e839c2797a2755f552afb5be20c4a6e",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/account/deepseek-auth/src/index.ts",
+						"objectType": "blob",
+						"objectId": "79770b7ab1a86e7639a0f105dba2ba653cb30123",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/credentials/authorization/package.json",
+						"objectType": "blob",
+						"objectId": "dc064655d35fd5690814919093f215db670e4a4d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/credentials/authorization/src/index.ts",
+						"objectType": "blob",
+						"objectId": "31600ee1b5cdbb80e679fcf8020f920026efeb90",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/credentials/credentials/package.json",
+						"objectType": "blob",
+						"objectId": "524cd731c8d272c3738b6b02b92e5b6d9fc32967",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/credentials/credentials/src/index.ts",
+						"objectType": "blob",
+						"objectId": "de2c71663e7b9198d0272f483ac1b83675dce4f2",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/account/deepseek-auth",
+					"packages/credentials/authorization",
+					"packages/credentials/credentials"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-authorization",
+					"@deepseek-ai/dsh-deepseek-auth"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.auth, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.switch",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Model selection and switching",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/client/ui-model-selection/package.json",
+						"objectType": "blob",
+						"objectId": "84188ede3c51986831bb8ddb2b3bace1a2bc2779",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/client/ui-model-selection/src/index.ts",
+						"objectType": "blob",
+						"objectId": "8495b8364ebe5c4e659713d9e7abde9e453a4646",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/core/agent-default-model/package.json",
+						"objectType": "blob",
+						"objectId": "d988e24bc94eb475e6fbddce3f88625da1bca059",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/agent-default-model/src/index.ts",
+						"objectType": "blob",
+						"objectId": "83a01f2fb79a382758605a57eda1f2301c4490d3",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/client/ui-model-selection",
+					"packages/core/agent-default-model"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-agent-default-model"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.switch, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.reasoning",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Reasoning effort/configuration",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.reasoning, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.cache",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Prompt caching and cache options",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.cache, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.usage",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Usage and cost accounting",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/llm/token-meter/package.json",
+						"objectType": "blob",
+						"objectId": "6e56c94776c4299e0773562f7b21cb46496846fc",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/llm/token-meter/src/index.ts",
+						"objectType": "blob",
+						"objectId": "946a7ca19f205d36b50501386f29e2a987e176e9",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/llm/token-meter"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-token-meter"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.usage, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.warming",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Model cache warming",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.warming, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.custom",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Agent",
+			"label": "Custom agents",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/preset/agent-preset/package.json",
+						"objectType": "blob",
+						"objectId": "dddd03fa7315e751f88c7d80a912c774bb24294d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/preset/agent-preset/src/index.ts",
+						"objectType": "blob",
+						"objectId": "2e718fa4543e6fe6e0c562044bf20e372000b071",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/preset/agent-preset-registry/package.json",
+						"objectType": "blob",
+						"objectId": "f50981b3d27edc3eee9d1cac967e36975adfc50a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/preset/agent-preset-registry/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e74ade0afc0498558e13d7039517cdb4c19759cb",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/preset/agent-preset",
+					"packages/preset/agent-preset-registry"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-agent-preset",
+					"@deepseek-ai/dsh-agent-preset-registry"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.custom, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.plan",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Agent",
+			"label": "Plan/build modes",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/plan/plan-mode/package.json",
+						"objectType": "blob",
+						"objectId": "db7d9bb1a16fb45c2171c606b9b703f35942ddab",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/plan/plan-mode/src/index.ts",
+						"objectType": "blob",
+						"objectId": "b54ac3d50cd0371f8f930e5c972ee9029d3d0b17",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/plan/plan-mode"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-plan-mode"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.plan, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.subagent",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Agent",
+			"label": "Subagent lifecycle",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/subagent/subagent/package.json",
+						"objectType": "blob",
+						"objectId": "f4d2ced3b2f0970b54200e58545c198b9a32ecd9",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/subagent/subagent/src/index.ts",
+						"objectType": "blob",
+						"objectId": "1862215c3b182a152291602aeae7ed376bbd82cc",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/subagent/subagent"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-subagent"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.subagent, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.subagent.depth",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Agent",
+			"label": "Subagent depth limits",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/subagent/subagent/package.json",
+						"objectType": "blob",
+						"objectId": "f4d2ced3b2f0970b54200e58545c198b9a32ecd9",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/subagent/subagent/src/index.ts",
+						"objectType": "blob",
+						"objectId": "1862215c3b182a152291602aeae7ed376bbd82cc",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/subagent/subagent"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-subagent"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.subagent.depth, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.parallel.sessions",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Agent",
+			"label": "Multiple concurrent sessions",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/jobs/jobs-local/package.json",
+						"objectType": "blob",
+						"objectId": "f4eaaa3ede3672ee8d9ad149695f0d602aa3aadc",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/jobs/jobs-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "39e487861ec8568d327fa6b7ef02de70f6606389",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/jobs/jobs-local"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-jobs-local"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.parallel.sessions, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.skills",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "Skill discovery and loading",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/skill/skill/package.json",
+						"objectType": "blob",
+						"objectId": "bf47e97d398ea85c2f15fe8cc3d37cba6fdcff4e",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/skill/skill/src/index.ts",
+						"objectType": "blob",
+						"objectId": "26cf15277b9d1a701fcf3e49b2dd8202690531a9",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/skill/skill-filesystem/package.json",
+						"objectType": "blob",
+						"objectId": "cf9235efdeb594ecccf71a058de5817b9830d486",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/skill/skill-filesystem/src/index.ts",
+						"objectType": "blob",
+						"objectId": "8311da1ff18679bf7204492a0e71f3562a41c0a5",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/skill/skill",
+					"packages/skill/skill-filesystem"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-skill",
+					"@deepseek-ai/dsh-skill-filesystem"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.skills, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.instructions",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Instruction discovery and precedence",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/context/agent-instructions/package.json",
+						"objectType": "blob",
+						"objectId": "7e9cf1eadf757ad53b0fc095eeb5c0f7f4568552",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/context/agent-instructions/src/index.ts",
+						"objectType": "blob",
+						"objectId": "63e5ee9123d4c3629504f0370b8e8f36788e1ed6",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/core/system-prompt/package.json",
+						"objectType": "blob",
+						"objectId": "ccf1772290def554e7ed189ad07cf12ceda23b21",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/system-prompt/src/index.ts",
+						"objectType": "blob",
+						"objectId": "1ee83a76a019e6a4af64494badaf1c898835e9d8",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/context/agent-instructions",
+					"packages/core/system-prompt"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-agent-instructions",
+					"@deepseek-ai/dsh-system-prompt"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.instructions, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.commands",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "Custom commands and arguments",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/interaction/commands/package.json",
+						"objectType": "blob",
+						"objectId": "bcb0c9f777300730bd363b0203f8abdd9412a5ca",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/interaction/commands/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e938bede34827612ab1bcf8d452ceef0e4c240e9",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/interaction/commands"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-commands"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.commands, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.plugin",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "Plugin lifecycle and extension hooks",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/boot/plugin-manager/package.json",
+						"objectType": "blob",
+						"objectId": "62c8d2e6e843132fa7d33c71ec26866ef34ddeab",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/boot/plugin-manager/src/index.ts",
+						"objectType": "blob",
+						"objectId": "aae6b074a4beac47b27a2ed40d235aabd9684ea5",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/typert/loader/package.json",
+						"objectType": "blob",
+						"objectId": "9525edd7844e98f10d806b5843e0c578d615dbba",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/typert/loader/src/index.ts",
+						"objectType": "blob",
+						"objectId": "63040ab91a3f75e3f82c734f21d36c9ad66f92c0",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/boot/plugin-manager",
+					"packages/typert/loader"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-plugin-manager",
+					"@deepseek-ai/dsh-typert-loader"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.plugin, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.mcp.local",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "Local MCP servers",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/mcp/mcp-client/package.json",
+						"objectType": "blob",
+						"objectId": "12005e1b8eb572fa6cf5dd3eb0fee66283fba924",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/mcp/mcp-client/src/index.ts",
+						"objectType": "blob",
+						"objectId": "5c55e8e5d546599e5343fd513d8b23656077f962",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/mcp/mcp-manager/package.json",
+						"objectType": "blob",
+						"objectId": "44e5a632ca7f74ce49d582938e13bef45f81f215",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/mcp/mcp-manager/src/index.ts",
+						"objectType": "blob",
+						"objectId": "fd488a803440e4ae7e68cb38bd8c9c20b86c7c83",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/mcp/mcp-client",
+					"packages/mcp/mcp-manager"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-mcp-client",
+					"@deepseek-ai/dsh-mcp-manager"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.mcp.local, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.mcp.remote",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "Remote MCP servers",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/mcp/mcp-client/package.json",
+						"objectType": "blob",
+						"objectId": "12005e1b8eb572fa6cf5dd3eb0fee66283fba924",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/mcp/mcp-client/src/index.ts",
+						"objectType": "blob",
+						"objectId": "5c55e8e5d546599e5343fd513d8b23656077f962",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/mcp/mcp-client"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-mcp-client"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.mcp.remote, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.mcp.oauth",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "MCP OAuth",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/mcp/mcp-account/package.json",
+						"objectType": "blob",
+						"objectId": "609e5e5df850f4b1e339bc20cdefc182cca6b184",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/mcp/mcp-account/src/index.ts",
+						"objectType": "blob",
+						"objectId": "bbc529c63150d2e363ead1b1dba0ec73116cf683",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/mcp/mcp-account"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.mcp.oauth, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "agent.mcp.resources",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Extensibility",
+			"label": "MCP resources and server instructions",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/mcp/mcp-resources/package.json",
+						"objectType": "blob",
+						"objectId": "fb6a3e5d4ef71c88d6421dc37913bb4a7226d7d9",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/mcp/mcp-resources/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7522304cbd730d7c0a515665ae66e217587e8f29",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/mcp/mcp-resources"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-mcp-resources"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for agent.mcp.resources, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.attachments",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Prompt attachments",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/attachment/attachment/package.json",
+						"objectType": "blob",
+						"objectId": "3f2b03ec6e07cb21e908bfeec945b705ef7b0517",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/attachment/attachment/src/index.ts",
+						"objectType": "blob",
+						"objectId": "ab91a069d3984a9ffd47968cc53950bab1f51716",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/attachment/attachment-local/package.json",
+						"objectType": "blob",
+						"objectId": "42c48bd27edd3f6a62461abdabb4a6ffbff18718",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/attachment/attachment-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "f836ab529785c855ebec30b203daac6bacc31ea5",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/client/file-upload/package.json",
+						"objectType": "blob",
+						"objectId": "720fe29e3b20cbb8ca3fcd8a42975fc67380270b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/client/file-upload/src/index.ts",
+						"objectType": "blob",
+						"objectId": "1dfefe642b305c0c5b830680a54361826878b203",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/attachment/attachment",
+					"packages/attachment/attachment-local",
+					"packages/client/file-upload"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-attachment-local",
+					"@deepseek-ai/dsh-client-file-upload"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.attachments, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.references",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Named local/Git references",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/context/file-reference/package.json",
+						"objectType": "blob",
+						"objectId": "c1d0af35602541a13738547844add71b864a7f90",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/context/file-reference/src/index.ts",
+						"objectType": "blob",
+						"objectId": "40d65a15a995ee6f682767a5cd3cadce272e44f4",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/context/file-reference-local/package.json",
+						"objectType": "blob",
+						"objectId": "46cacae9c016e14e1187abba16a0c593b6be8e05",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/context/file-reference-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7c90181c340bfd780cccc77148f6cd5cb5b9cada",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/context/file-reference",
+					"packages/context/file-reference-local"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-file-reference-local"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.references, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.compaction",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Automatic and manual context compaction",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/compaction/compaction/package.json",
+						"objectType": "blob",
+						"objectId": "55ff0f3c741ecdb3f7c8253990ddbcfc901f4315",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/compaction/compaction/src/index.ts",
+						"objectType": "blob",
+						"objectId": "b2cf50bf2cc773b117f33684e2c30f961aeaf605",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/compaction/compaction-basic/package.json",
+						"objectType": "blob",
+						"objectId": "45a99c4e73c4535e09b081b6532ae6db0cd385f0",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/compaction/compaction-basic/src/index.ts",
+						"objectType": "blob",
+						"objectId": "68def47d580c355f370c811ef24398bea9c1c967",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/compaction/compaction",
+					"packages/compaction/compaction-basic"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-compaction-basic"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.compaction, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.compaction.background",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Background compaction",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/compaction/compaction/package.json",
+						"objectType": "blob",
+						"objectId": "55ff0f3c741ecdb3f7c8253990ddbcfc901f4315",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/compaction/compaction/src/index.ts",
+						"objectType": "blob",
+						"objectId": "b2cf50bf2cc773b117f33684e2c30f961aeaf605",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/compaction/compaction"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.compaction.background, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.compaction.objective",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Objective/next-move preservation in compaction",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/compaction/compaction/package.json",
+						"objectType": "blob",
+						"objectId": "55ff0f3c741ecdb3f7c8253990ddbcfc901f4315",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/compaction/compaction/src/index.ts",
+						"objectType": "blob",
+						"objectId": "b2cf50bf2cc773b117f33684e2c30f961aeaf605",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/compaction/compaction"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.compaction.objective, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.media",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Images and media in model context",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/compaction/compaction-image-offload/package.json",
+						"objectType": "blob",
+						"objectId": "e9f547b27df77a3c170e18a7a267be05300b257d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/compaction/compaction-image-offload/src/index.ts",
+						"objectType": "blob",
+						"objectId": "f6f68eaff50f365e641041868bfab425b4a9caaf",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/compaction/compaction-image-offload"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-compaction-image-offload"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.media, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "context.search",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "Session search and history index",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/session-search/package.json",
+						"objectType": "blob",
+						"objectId": "612bf13daba546a7c0f804791f38843e43509780",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/session-search/src/index.ts",
+						"objectType": "blob",
+						"objectId": "ad451978f10b383959bc390760d59935388c2c66",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/util/text-search/package.json",
+						"objectType": "blob",
+						"objectId": "050cd5584609e0ec3487c0626ae91e81d947c271",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/util/text-search/src/index.ts",
+						"objectType": "blob",
+						"objectId": "2df9e3808c87854bfc98e8eb078b414efcb6ac48",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/session-search",
+					"packages/util/text-search"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for context.search, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.read",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "File/directory read",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/fs/tool-fs/package.json",
+						"objectType": "blob",
+						"objectId": "dad6822ca7c700c438f51c3a98d4d1eba1c73cb4",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/fs/tool-fs/src/index.ts",
+						"objectType": "blob",
+						"objectId": "38b17ff46d7215a461d815230a22a5d8be626ae5",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/fs/tool-fs"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-fs"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.read, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.glob",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "File glob",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/fs/tool-fs-search/package.json",
+						"objectType": "blob",
+						"objectId": "6b2abcd12f4a687238c551509cdacb361f72367a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/fs/tool-fs-search/src/index.ts",
+						"objectType": "blob",
+						"objectId": "ef286023c8530d70cd9121a45797ecd4ac56eaef",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/fs/tool-fs-search"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-fs-search"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.glob, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.grep",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Content search",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/fs/tool-fs-search/package.json",
+						"objectType": "blob",
+						"objectId": "6b2abcd12f4a687238c551509cdacb361f72367a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/fs/tool-fs-search/src/index.ts",
+						"objectType": "blob",
+						"objectId": "ef286023c8530d70cd9121a45797ecd4ac56eaef",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/fs/tool-fs-search"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-fs-search"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.grep, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.edit",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "File edit",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/fs/tool-str-replace-editor/package.json",
+						"objectType": "blob",
+						"objectId": "4f217f7f107589bc28d58306a5bbf2862cfea177",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/fs/tool-str-replace-editor/src/index.ts",
+						"objectType": "blob",
+						"objectId": "fa3c5a74e685710cc39c6e38cffcb2245c2c8140",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/fs/tool-str-replace-editor"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.edit, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.write",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "File write",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/fs/tool-fs/package.json",
+						"objectType": "blob",
+						"objectId": "dad6822ca7c700c438f51c3a98d4d1eba1c73cb4",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/fs/tool-fs/src/index.ts",
+						"objectType": "blob",
+						"objectId": "38b17ff46d7215a461d815230a22a5d8be626ae5",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/fs/tool-fs"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-fs"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.write, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.patch",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Patch application",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/fs/fs-patch/package.json",
+						"objectType": "blob",
+						"objectId": "c47d086d92cac3ed4f4268f70114c57612de57dd",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/fs/fs-patch/src/index.ts",
+						"objectType": "blob",
+						"objectId": "8fe23a4d056d3663b5d30aa8483d6b1cc66e367f",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/fs/fs-patch"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.patch, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.shell",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Shell command execution",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/shell/bash-local/package.json",
+						"objectType": "blob",
+						"objectId": "2acc2af894cffc169d8a5daa4695ad90c85e7e7c",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/shell/bash-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "c7df99be254484e6bad8773f7f2146eae97ce844",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/shell/tool-bash/package.json",
+						"objectType": "blob",
+						"objectId": "9f9cb5dd1faefffdf3c59fd216dfb00ad9e5e821",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/shell/tool-bash/src/index.ts",
+						"objectType": "blob",
+						"objectId": "594a285567bec762e72a48f794e942d2ff51bf86",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/shell/bash-local",
+					"packages/shell/tool-bash"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-bash"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.shell, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.webfetch",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Web fetch",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/web/web-fetch-http/package.json",
+						"objectType": "blob",
+						"objectId": "a8368621497da4e7d5c3c7553ad5994db039578f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/web/web-fetch-http/src/index.ts",
+						"objectType": "blob",
+						"objectId": "eda6f90d3ef4060c5eb11e05db00f64249b25593",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/web/web-fetch-http"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-web-fetch-http"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.webfetch, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.websearch",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Web search",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/web/tool-web/package.json",
+						"objectType": "blob",
+						"objectId": "0a4b95be762e8f36cb83e14801182bafb8d155f3",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/web/tool-web/src/index.ts",
+						"objectType": "blob",
+						"objectId": "740cf8079a60cfeb33a5c84a3d643586a4694afc",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/web/web-search-deepseek/package.json",
+						"objectType": "blob",
+						"objectId": "6573abe2e24833f10f38433bfef462883291fc19",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/web/web-search-deepseek/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7e88cb90e40d5bec83b6eaba4ee75aec33a0a697",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/web/tool-web",
+					"packages/web/web-search-deepseek"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-web",
+					"@deepseek-ai/dsh-web-search-deepseek"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.websearch, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.browser",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Interactive browser tool",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/browser-use/browser-use/package.json",
+						"objectType": "blob",
+						"objectId": "47286b40f099c2c627786a2c7c4ff26a888edc53",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/browser-use/browser-use/src/index.ts",
+						"objectType": "blob",
+						"objectId": "158a99ad8f3a552f8ca6ef9fd5f2246a4c695d42",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/browser-use/browser-use"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.browser, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.question",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "User questions",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/interaction/tool-ask-user/package.json",
+						"objectType": "blob",
+						"objectId": "7af551edfa332b2642c3fe44a33b3654565c4cad",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/interaction/tool-ask-user/src/index.ts",
+						"objectType": "blob",
+						"objectId": "0b6422a1ad00506666432ab87310ea3bb3f84ddd",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/interaction/user-questions/package.json",
+						"objectType": "blob",
+						"objectId": "d672ee74fa78c6b82f74ec15d2fc9a86780ddb3e",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/interaction/user-questions/src/index.ts",
+						"objectType": "blob",
+						"objectId": "226a3343cd2efab840e186dac63093d893052ede",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/interaction/tool-ask-user",
+					"packages/interaction/user-questions"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-ask-user",
+					"@deepseek-ai/dsh-user-questions"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.question, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.codemode",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Code-mode execution/catalog",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/core/tool-registry-ptc/package.json",
+						"objectType": "blob",
+						"objectId": "415abcc74353156e858dcf0dddf7331ddfa964ae",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/tool-registry-ptc/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e6dc92c6f5bb5dc9f3a150a5b0ee5e5d18bfc5ac",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ptc-runtime/ptc-runtime/package.json",
+						"objectType": "blob",
+						"objectId": "21c71eef531acdce85435c8fc4ce2b9858630d9f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ptc-runtime/ptc-runtime/src/index.ts",
+						"objectType": "blob",
+						"objectId": "045c2e69863dc9a2043b3a2798611a1a2fc4cf1e",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/core/tool-registry-ptc",
+					"packages/ptc-runtime/ptc-runtime"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-tool-registry-ptc"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.codemode, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "tool.formatters",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Automatic file formatting",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for tool.formatters, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "workspace.worktree",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Workspace",
+			"label": "Git worktree management",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/tool-worktree/package.json",
+						"objectType": "blob",
+						"objectId": "e9e979184c5e13ce7b3c5e7a37ca3633ae64991c",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/tool-worktree/src/index.ts",
+						"objectType": "blob",
+						"objectId": "315160112f9a759c33cf1f322c65d8e78e470d2e",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/worktree/package.json",
+						"objectType": "blob",
+						"objectId": "71ef97cafbfd5390bae7fc08e7881009bf59822d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/worktree/src/index.ts",
+						"objectType": "blob",
+						"objectId": "dc3cd9a0e059a5ef770343da9c26802ea2e89fbd",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/tool-worktree",
+					"packages/experimental/worktree"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-experimental-tool-worktree",
+					"@deepseek-ai/dsh-experimental-worktree"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for workspace.worktree, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "workspace.snapshot",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Workspace",
+			"label": "Filesystem snapshots / undo and redo",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/deliverables/workspace-changes/package.json",
+						"objectType": "blob",
+						"objectId": "785cc305dd2a7f6cad264c3c5ec0bf2b68a2e4b3",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/deliverables/workspace-changes/src/index.ts",
+						"objectType": "blob",
+						"objectId": "5e7ab957a9da5641eeb5696c298da82dd32b490f",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-checkpoint-policy/package.json",
+						"objectType": "blob",
+						"objectId": "84a34e8a430679721404457a018643580c270e7b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-checkpoint-policy/src/index.ts",
+						"objectType": "blob",
+						"objectId": "0fc456eb08853b9fe54d0bf9ca3a26c05b4413cf",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/deliverables/workspace-changes",
+					"packages/session/session-checkpoint-policy"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-session-checkpoint-policy"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for workspace.snapshot, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "workspace.diff",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Workspace",
+			"label": "Session change/diff review",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/deliverables/workspace-changes/package.json",
+						"objectType": "blob",
+						"objectId": "785cc305dd2a7f6cad264c3c5ec0bf2b68a2e4b3",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/deliverables/workspace-changes/src/index.ts",
+						"objectType": "blob",
+						"objectId": "5e7ab957a9da5641eeb5696c298da82dd32b490f",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/deliverables/workspace-changes"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for workspace.diff, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.persistence",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Persistent sessions",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/core/session-store/package.json",
+						"objectType": "blob",
+						"objectId": "2830a6739ade5b4f5fc7c401120d5a62d1c320de",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/session-store/src/index.ts",
+						"objectType": "blob",
+						"objectId": "09f442a00e2184d821d7065404509ec850a30bab",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-persistence/package.json",
+						"objectType": "blob",
+						"objectId": "b7b8554594e3ab6d7b5cab83f7360a94a7d8231d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-persistence/src/index.ts",
+						"objectType": "blob",
+						"objectId": "9bc10854b970c6e52998a8e7f1e1f2d44f29e025",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-persistence-jsonl/package.json",
+						"objectType": "blob",
+						"objectId": "e8ddca95fd8e8f32a2c8e02fb354aec401b7dbe0",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-persistence-jsonl/src/index.ts",
+						"objectType": "blob",
+						"objectId": "0d173e0b61d49c3f89a0a12979a13d571780061f",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/core/session-store",
+					"packages/session/session-persistence",
+					"packages/session/session-persistence-jsonl"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-session-persistence-jsonl",
+					"@deepseek-ai/dsh-session-store"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.persistence, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.admission",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Run and prompt admission",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/core/agent-loop/package.json",
+						"objectType": "blob",
+						"objectId": "c069ecf6045d822fc4973e91270afd52ff18d777",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/agent-loop/src/index.ts",
+						"objectType": "blob",
+						"objectId": "26142c0215eb15487b5e5e9568329df8e6ce071c",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/core/session/package.json",
+						"objectType": "blob",
+						"objectId": "14baf5cc7c90818a51756acd44ae33b3c803724b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/session/src/index.ts",
+						"objectType": "blob",
+						"objectId": "11f43ce8c517995571790d91b79462dd08f17d4b",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/core/agent-loop",
+					"packages/core/session"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-agent-loop"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.admission, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.lifecycle",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Run coordination and stop handling",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/api/session-controller/package.json",
+						"objectType": "blob",
+						"objectId": "6c334fec44665f8455edcc797084b68413cac4ba",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/api/session-controller/src/index.ts",
+						"objectType": "blob",
+						"objectId": "db3a49bb3ac95b9b2df1047819d0547a86d4282c",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/core/session/package.json",
+						"objectType": "blob",
+						"objectId": "14baf5cc7c90818a51756acd44ae33b3c803724b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/session/src/index.ts",
+						"objectType": "blob",
+						"objectId": "11f43ce8c517995571790d91b79462dd08f17d4b",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/api/session-controller",
+					"packages/core/session"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.lifecycle, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.recovery",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Session recovery contract",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/session-auto-resume/package.json",
+						"objectType": "blob",
+						"objectId": "9d875ac1e6e3a956b694aa641e6011a6cf15a395",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/session-auto-resume/src/index.ts",
+						"objectType": "blob",
+						"objectId": "fcd55da06ff48289d22ecde39a55d6aa84cbe2f3",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/session-auto-resume"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-session-auto-resume"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.recovery, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.background",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Asynchronous jobs and background results",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/jobs/jobs-local/package.json",
+						"objectType": "blob",
+						"objectId": "f4eaaa3ede3672ee8d9ad149695f0d602aa3aadc",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/jobs/jobs-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "39e487861ec8568d327fa6b7ef02de70f6606389",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/jobs/tool-jobs/package.json",
+						"objectType": "blob",
+						"objectId": "d890028af52799dfa1d5aaa8740342b394c2ce05",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/jobs/tool-jobs/src/index.ts",
+						"objectType": "blob",
+						"objectId": "953b2332d4f9aee8fb1d2949af1b88f8067eab18",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/jobs/jobs-local",
+					"packages/jobs/tool-jobs"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-jobs-local",
+					"@deepseek-ai/dsh-tool-jobs"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.background, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.background.result",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Background result delivery",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/jobs/jobs-local/package.json",
+						"objectType": "blob",
+						"objectId": "f4eaaa3ede3672ee8d9ad149695f0d602aa3aadc",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/jobs/jobs-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "39e487861ec8568d327fa6b7ef02de70f6606389",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/jobs/jobs-local"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-jobs-local"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.background.result, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.history",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "History/fork/transfer",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/session-query/session-query/package.json",
+						"objectType": "blob",
+						"objectId": "86ece835932e4edaab5afa8d87583e53f951a137",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session-query/session-query/src/index.ts",
+						"objectType": "blob",
+						"objectId": "89b672d323fa4f7e43b64c7a26d62a0cd66e20f4",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session-query/session-query-sqlite/package.json",
+						"objectType": "blob",
+						"objectId": "6f85570569de702ca93f81d36b47ab595cd430e6",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session-query/session-query-sqlite/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7b22a21b3669c93cb4a1ede414b3960beca6ce61",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/session-query/session-query",
+					"packages/session-query/session-query-sqlite"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-session-query-sqlite"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.history, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.automation",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Scheduled/workflow automation",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/schedule/schedule/package.json",
+						"objectType": "blob",
+						"objectId": "571c3752583a02a2fa2d50a25d36e24b8197cc7a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/schedule/schedule/src/index.ts",
+						"objectType": "blob",
+						"objectId": "03bf24a87ea27cdd124120768f94b8746e6c69d9",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/schedule/tool-schedule/package.json",
+						"objectType": "blob",
+						"objectId": "c29bafda801bb4c15fd2b9411e6ee655acab69cb",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/schedule/tool-schedule/src/index.ts",
+						"objectType": "blob",
+						"objectId": "9110ae5ca4b7e5d29dbf8ffe5455b4877da26f5b",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/schedule/schedule",
+					"packages/schedule/tool-schedule"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-schedule",
+					"@deepseek-ai/dsh-tool-schedule"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.automation, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "session.remote",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Remote server access",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/api/remotes/package.json",
+						"objectType": "blob",
+						"objectId": "1e872e3ae3510684faaa4892b1bb5137b43fe1ce",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/api/remotes/src/index.ts",
+						"objectType": "blob",
+						"objectId": "1ede5adf89ad758c9d484a8a41df118b4397c2fa",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/client/remote-connection/package.json",
+						"objectType": "blob",
+						"objectId": "10648dd1514e126e8384dd740e1c00c6445ab475",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/client/remote-connection/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e9872ae2db9e9f48d031e3df82b5088552f0e846",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/api/remotes",
+					"packages/client/remote-connection"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for session.remote, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "policy.permissions",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Allow/ask/deny tool permissions",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/exec-host-policy/package.json",
+						"objectType": "blob",
+						"objectId": "d43d1db7310658214597f417fb9ed9743c22dc26",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/exec-host-policy/src/index.ts",
+						"objectType": "blob",
+						"objectId": "d34b99fa625f72dd79c2285c7ce1af603d8e2af0",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/interaction/permission-presets/package.json",
+						"objectType": "blob",
+						"objectId": "f8273a6d6c2cca83c8a7c690d1386ee981b2cabe",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/interaction/permission-presets/src/index.ts",
+						"objectType": "blob",
+						"objectId": "cb2187eb29c115037c328f138abeccadc992f04c",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/exec-host-policy",
+					"packages/interaction/permission-presets"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-exec-host-policy",
+					"@deepseek-ai/dsh-permission-presets"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for policy.permissions, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "policy.managed",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Centrally managed configuration/policy",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/boot/remote-config/package.json",
+						"objectType": "blob",
+						"objectId": "c72834a17164e1934136d7721468df694798d6a4",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/boot/remote-config/src/index.ts",
+						"objectType": "blob",
+						"objectId": "dd8270c952328a3871939b75bd5e33ed63d6bda3",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/boot/remote-config"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-remote-config"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for policy.managed, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "policy.provider",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Provider allow/deny policies",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for policy.provider, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "policy.directory",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Directory-scoped access controls",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/sandbox/sandbox-policy/package.json",
+						"objectType": "blob",
+						"objectId": "12b36b4ba3e5199775182e184dd33c5bcc8aaf37",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/sandbox/sandbox-policy/src/index.ts",
+						"objectType": "blob",
+						"objectId": "70c81d748ca726baaa647e02ba8b13479af84421",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/working-directory/package.json",
+						"objectType": "blob",
+						"objectId": "909df74a2da6c3bc76f62b2fd649ce4967fc923e",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/working-directory/src/index.ts",
+						"objectType": "blob",
+						"objectId": "cc190b0f05715ba1d2168651ee3375d0c6a48cea",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/sandbox/sandbox-policy",
+					"packages/session/working-directory"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-sandbox-policy",
+					"@deepseek-ai/dsh-working-directory"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for policy.directory, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "policy.config",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Configuration discovery and precedence",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/boot/config-editor/package.json",
+						"objectType": "blob",
+						"objectId": "b26ae1b032877a74489b0f417fe30bbd1f49f7cc",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/boot/config-editor/src/index.ts",
+						"objectType": "blob",
+						"objectId": "2d0ed6b700aed56961a3279ccd368b1badb8be61",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/settings/settings/package.json",
+						"objectType": "blob",
+						"objectId": "f062f877828042ec23a1332c4bb9b756fa0db6a5",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/settings/settings/src/index.ts",
+						"objectType": "blob",
+						"objectId": "0e6d232335c9e53c5122f09022253fd87c560549",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/boot/config-editor",
+					"packages/settings/settings"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-config-editor",
+					"@deepseek-ai/dsh-settings"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for policy.config, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "policy.enterprise",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Enterprise SSO and gateway configuration",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for policy.enterprise, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "obs.logs",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Observability",
+			"label": "Logs and diagnostics export",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/session/session-log-deepseek/package.json",
+						"objectType": "blob",
+						"objectId": "cbddf764ce0fb7ec39bf87968d5c001908a1e751",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-log-deepseek/src/index.ts",
+						"objectType": "blob",
+						"objectId": "d47ed11d622b690c49ccb96c872a2ef3cc78ef6f",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/session/session-log-deepseek"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-session-log-deepseek"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for obs.logs, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "obs.trace",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Observability",
+			"label": "Performance traces and profiling",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/host/product-telemetry-otel/package.json",
+						"objectType": "blob",
+						"objectId": "b3b53e24914d3d8fd417bf14dcc32186258917c9",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/host/product-telemetry-otel/src/index.ts",
+						"objectType": "blob",
+						"objectId": "6a43deb8e8d44847034a1245a52982d47d47e0e9",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-telemetry-otel/package.json",
+						"objectType": "blob",
+						"objectId": "84f1340b2a3657aaf55ea0e544d051ea77827986",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-telemetry-otel/src/index.ts",
+						"objectType": "blob",
+						"objectId": "ffceda48866ccb4bb8ea35b9b29243438d2ec70e",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/host/product-telemetry-otel",
+					"packages/session/session-telemetry-otel"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-session-telemetry-otel"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for obs.trace, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.themes",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Themes",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/client/ui-theme/package.json",
+						"objectType": "blob",
+						"objectId": "01f34aec1eda04aa7d26855823762e9992093e7a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/client/ui-theme/src/index.ts",
+						"objectType": "blob",
+						"objectId": "bbc037ef8e8206da0d2dac4c548d0e11d805d3bf",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/client/ui-theme"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.themes, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.notifications",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Notifications",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/client/ui-account-notifications/package.json",
+						"objectType": "blob",
+						"objectId": "7b30764bd9b337014274f555298636900be55826",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/client/ui-account-notifications/src/index.ts",
+						"objectType": "blob",
+						"objectId": "d44f475373e8fc289f7b01036cc4e951d02b8f35",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/client/ui-account-notifications"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.notifications, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.dictation",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Voice dictation",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/voice-input-bundle/package.json",
+						"objectType": "blob",
+						"objectId": "1d025e517713ffe412d7ffa8882554d5e417793f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/voice-input-bundle/src/index.ts",
+						"objectType": "blob",
+						"objectId": "b9058ad59d280e36fa286ffb5123a80246e3f5cb",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/voice-input-bundle"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.dictation, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.review",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Native review and annotations",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.review, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.terminal",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Integrated terminal surface",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/terminal-panel/package.json",
+						"objectType": "blob",
+						"objectId": "35801aaebe71e91e9ac2143b119f5fee27019fb9",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/terminal-panel/src/index.ts",
+						"objectType": "blob",
+						"objectId": "39aa9a1b15447cf2afbbdc93243006a515df3003",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/terminal/terminal/package.json",
+						"objectType": "blob",
+						"objectId": "433a9f917e6e3e80d61ab98e8e3b1b1beedc2c66",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/terminal/terminal/src/index.ts",
+						"objectType": "blob",
+						"objectId": "85e34c03d27535109d60fc4f05bb67d8f93c8382",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/terminal-panel",
+					"packages/terminal/terminal"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-terminal",
+					"@deepseek-ai/dsh-terminal-panel"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.terminal, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.inbox",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Inbox for pending interactions",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.inbox, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.workspace.picker",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Project and workspace switching",
+			"dsh": {
+				"availability": "DECLARED_ONLY",
+				"evidence": "STRUCTURAL",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/host/directory-picker/package.json",
+						"objectType": "blob",
+						"objectId": "2f5e9fad2a400645b921d846012a7223addae199",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/host/directory-picker/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e26847f003204252453524d2a8dd1ed95a094741",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/host/directory-picker"
+				],
+				"mountedPluginNames": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A mapped first-party package exists in the pinned monorepo but no shipped bundle patch names its Cordis plugin, so it is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.workspace.picker, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "ux.updates",
+			"id_origin": "INHERITED_CHP",
+			"domain": "UX",
+			"label": "Client auto-update",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for ux.updates, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.completion.elm",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "Mandatory Elm completion decision on selected VS Code path",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.completion.elm, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.verification.twl",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "Task work-ledger with host-owned qualification",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.verification.twl, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.verification.formal",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "Dafny models and executable correspondence/adversarial packaging gate",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.verification.formal, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.approval.revision",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Revision-bound tool approval identity",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.approval.revision, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.admission.durable",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Durable job lifecycle persistence boundary",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.admission.durable, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.background.elm",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Elm-backed background notification consumption",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.background.elm, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.continuation.cardinality",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Lifecycle",
+			"label": "Continuation-cardinality authority",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.continuation.cardinality, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.sandbox",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Host sandbox selection and macOS Seatbelt boundary",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/sandbox/sandbox-local/package.json",
+						"objectType": "blob",
+						"objectId": "6c516ee09144daab2c6b82e1893c19e5af9d8ee1",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/sandbox/sandbox-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "c8091dfe68e294e38ba8c8737ab7833d1d987892",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/util/bwrap/package.json",
+						"objectType": "blob",
+						"objectId": "df1ee54bb72938c6c4bfdfa37862f66adfb58795",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/util/bwrap/src/index.ts",
+						"objectType": "blob",
+						"objectId": "4130df317c3cb307ad710261a6e4fb6cf4d6ed90",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/sandbox/sandbox-local",
+					"packages/util/bwrap"
+				],
+				"mountedPluginNames": [
+					"@deepseek-ai/dsh-sandbox-local"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"At least one mapped first-party package is named by a shipped profile bundle patch layer; the row's declared gating (disabled/disabledExpression) was not evaluated at runtime."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.sandbox, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.capture.provider",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Observability",
+			"label": "Provider-request capture and summary export",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.capture.provider, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.capture.incident",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Observability",
+			"label": "Incident capture and export",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.capture.incident, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.qualification.cq",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "Continuous qualification substrate",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.qualification.cq, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.sdk.freshness",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "SDK artifact freshness verification",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.sdk.freshness, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.policy.shadow",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Context",
+			"label": "HEP compaction policy observation / shadow",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.policy.shadow, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.semantic.navigation",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Tools",
+			"label": "Editor-backed semantic navigation",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.semantic.navigation, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.instructions.provenance",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Instruction provenance binding",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.instructions.provenance, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.resource.admission",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Authority",
+			"label": "Resource admission control",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.resource.admission, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.verification.baseline",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "Baseline-relative qualification: pure decision relation, typed relative receipt representation, and host-owned gated admission/settlement methods (no established ordinary production invocation)",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.verification.baseline, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "cm.verification.verifiedexecution",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Verification",
+			"label": "Verified Execution: host-verifiable engineering qualification requirement",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Does a DSH mechanism implement the contract recorded for cm.verification.verifiedexecution, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "provider.discovery",
+			"id_origin": "INHERITED_CHP",
+			"domain": "Model",
+			"label": "Endpoint model-list discovery",
+			"dsh": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"profile": null,
+				"anchors": [],
+				"mappedPackageDirs": [],
+				"mountedPluginNames": [],
+				"negativeSearchScope": "pinned tree package manifests under packages/, apps/, native/, python/ (458 first-party manifests)",
+				"limitations": [
+					"No first-party DSH package was identified for this capability by the discovery sweep. A search miss is NOT an absence claim."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Does a DSH mechanism implement the contract recorded for provider.discovery, and where does its guarantee differ from ClineMM/OpenCode?"
+			},
+			"har01_refs": []
+		}
+	],
+	"newCandidates": [
+		{
+			"id": "dsh.session.format.migration",
+			"id_origin": "DSH_FIRST",
+			"domain": "Lifecycle",
+			"label": "Versioned session log format with an explicit migration chain",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/session/session-format/package.json",
+						"objectType": "blob",
+						"objectId": "f46d90adf01a43c4b4f43cf1288c0b5d849cf71b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-format/src/index.ts",
+						"objectType": "blob",
+						"objectId": "44614cce12253d36667e1e659bd434deb220e54e",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-format-v0-to-v1/package.json",
+						"objectType": "blob",
+						"objectId": "7572a66a544506c71bb09ac32aa48c6764f9be3d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-format-v0-to-v1/src/index.ts",
+						"objectType": "blob",
+						"objectId": "4409bb31ade37773711dac66a77dc2f0b71b26ff",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-format-v1-to-v2/package.json",
+						"objectType": "blob",
+						"objectId": "21319753c5a09ec8a12eb992fd1f6d3d8164aa29",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-format-v1-to-v2/src/index.ts",
+						"objectType": "blob",
+						"objectId": "9e6977e0c8b43ea42f6b7e9af6ada33cb50d338f",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-format-v2-to-v3/package.json",
+						"objectType": "blob",
+						"objectId": "e81269998d07b7d45f09afb3de5774878ee2ce9b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-format-v2-to-v3/src/index.ts",
+						"objectType": "blob",
+						"objectId": "aeba87024551ac34039e1c50ab17bbdb0a3146a0",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-format-v3-to-v4/package.json",
+						"objectType": "blob",
+						"objectId": "fe489cf9d7e08b18fb3e06b70b5f6e9bff8a9c66",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-format-v3-to-v4/src/index.ts",
+						"objectType": "blob",
+						"objectId": "25254a32948e5a65bdbe19aa9bfa64012108d665",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/session/session-format",
+					"packages/session/session-format-v0-to-v1",
+					"packages/session/session-format-v1-to-v2",
+					"packages/session/session-format-v2-to-v3",
+					"packages/session/session-format-v3-to-v4"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships a session-format catalogue plus ordered v0->v1..v3->v4 migration packages; a recorded session log therefore carries an explicit format version and an upgrade path. Comparison with a ClineMM/OpenCode equivalent is pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.session.format.migration an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.extensibility.profile.layers",
+			"id_origin": "DSH_FIRST",
+			"domain": "Extensibility",
+			"label": "Profile layers composed as ordered Cordis patch layers with a shipped default template",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/boot/config-editor/package.json",
+						"objectType": "blob",
+						"objectId": "b26ae1b032877a74489b0f417fe30bbd1f49f7cc",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/boot/config-editor/src/index.ts",
+						"objectType": "blob",
+						"objectId": "2d0ed6b700aed56961a3279ccd368b1badb8be61",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/typert/loader/package.json",
+						"objectType": "blob",
+						"objectId": "9525edd7844e98f10d806b5843e0c578d615dbba",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/typert/loader/src/index.ts",
+						"objectType": "blob",
+						"objectId": "63040ab91a3f75e3f82c734f21d36c9ad66f92c0",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/boot/config-editor",
+					"packages/typert/loader"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"A DSH profile is composed from an empty profile root through ordered Cordis patch layers (shipped bundle patch, user patch, --patch overlays) addressed by row id, with a shipped default template available via --from-default-profile. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.extensibility.profile.layers an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.extensibility.config.hmr",
+			"id_origin": "DSH_FIRST",
+			"domain": "Extensibility",
+			"label": "Hot reload of profile configuration without a restart",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/boot/hmr/package.json",
+						"objectType": "blob",
+						"objectId": "1f5488bdb9cd88682a56150baf7335f289937b72",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/boot/hmr/src/index.ts",
+						"objectType": "blob",
+						"objectId": "48632844c89d9be26b0f6bb004a8db8afcebe1cd",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/client/hmr/package.json",
+						"objectType": "blob",
+						"objectId": "5880cebea66fe628a8acce7eb9cf0d2d146c3011",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/client/hmr/src/index.ts",
+						"objectType": "blob",
+						"objectId": "c07826c6973101ae5414939a2d8fc9eeea7db851",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/typert/loader/package.json",
+						"objectType": "blob",
+						"objectId": "9525edd7844e98f10d806b5843e0c578d615dbba",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/typert/loader/src/index.ts",
+						"objectType": "blob",
+						"objectId": "63040ab91a3f75e3f82c734f21d36c9ad66f92c0",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/boot/hmr",
+					"packages/client/hmr",
+					"packages/typert/loader"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships an hmr plugin that reloads profile configuration by default (module roots opt-in through config.root). Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.extensibility.config.hmr an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.context.spill",
+			"id_origin": "DSH_FIRST",
+			"domain": "Context",
+			"label": "Tool-result spill to external storage with a retention policy",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/spill/spill/package.json",
+						"objectType": "blob",
+						"objectId": "9d6db240ce7ed23de519610875227db4c176b9f7",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/spill/spill/src/index.ts",
+						"objectType": "blob",
+						"objectId": "8d8029393abf3d0a362f7e465df1d3ae715b0b71",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/spill/spill-local/package.json",
+						"objectType": "blob",
+						"objectId": "76642ee65fe4932cd95b05b554712ee37f6f730f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/spill/spill-local/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7f11bdd997e5c2b3c8c7332082c6f13e03409b45",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/spill/spill-policy/package.json",
+						"objectType": "blob",
+						"objectId": "0c9336eb2f931bce0c6e1bea22072dc51b6e9142",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/spill/spill-policy/src/index.ts",
+						"objectType": "blob",
+						"objectId": "f4b78039d9024950bd66f6252680bb87cbd3eebc",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/util/output-retention/package.json",
+						"objectType": "blob",
+						"objectId": "7c1ee9ca2b8a517085147711ce1ff0e12affb56c",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/util/output-retention/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e103c1aabe6be907f072fc074738d22e52ff2fae",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/spill/spill",
+					"packages/spill/spill-local",
+					"packages/spill/spill-policy",
+					"packages/util/output-retention"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships spill packages plus an output-retention policy that move oversized tool output out of the live context window. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.context.spill an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.agent.preset.registry",
+			"id_origin": "DSH_FIRST",
+			"domain": "Agent",
+			"label": "Agent preset registry with per-preset profile patches",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/preset/agent-preset/package.json",
+						"objectType": "blob",
+						"objectId": "dddd03fa7315e751f88c7d80a912c774bb24294d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/preset/agent-preset/src/index.ts",
+						"objectType": "blob",
+						"objectId": "2e718fa4543e6fe6e0c562044bf20e372000b071",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/preset/agent-preset-registry/package.json",
+						"objectType": "blob",
+						"objectId": "f50981b3d27edc3eee9d1cac967e36975adfc50a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/preset/agent-preset-registry/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e74ade0afc0498558e13d7039517cdb4c19759cb",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/preset/agent-preset",
+					"packages/preset/agent-preset-registry"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships an agent preset registry and per-preset profile patch layers (standard/chat/ptc/minimal/cordis) that select the agent contract. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.agent.preset.registry an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.tool.ptc.runtime",
+			"id_origin": "DSH_FIRST",
+			"domain": "Tools",
+			"label": "Programmatic tool calling runtime with a dedicated tool registry",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/core/tool-registry-ptc/package.json",
+						"objectType": "blob",
+						"objectId": "415abcc74353156e858dcf0dddf7331ddfa964ae",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/core/tool-registry-ptc/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e6dc92c6f5bb5dc9f3a150a5b0ee5e5d18bfc5ac",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ptc-runtime/ptc-runtime/package.json",
+						"objectType": "blob",
+						"objectId": "21c71eef531acdce85435c8fc4ce2b9858630d9f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ptc-runtime/ptc-runtime/src/index.ts",
+						"objectType": "blob",
+						"objectId": "045c2e69863dc9a2043b3a2798611a1a2fc4cf1e",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ptc-runtime/ptc-runtime-node/package.json",
+						"objectType": "blob",
+						"objectId": "99eadcc95a7f7a71f5d511a1ae9517c4f63ec5e9",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ptc-runtime/ptc-runtime-node/src/index.ts",
+						"objectType": "blob",
+						"objectId": "9fb29f1fa5532e8e567c735f1598458fa722b34a",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/core/tool-registry-ptc",
+					"packages/ptc-runtime/ptc-runtime",
+					"packages/ptc-runtime/ptc-runtime-node"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships a ptc runtime and a separate tool registry for programmatic tool invocation alongside the native registry. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Is dsh.tool.ptc.runtime an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.computer.use",
+			"id_origin": "DSH_FIRST",
+			"domain": "Tools",
+			"label": "Native desktop computer-use driver (macOS/Windows) with an MCP variant",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/computer-use/computer-use/package.json",
+						"objectType": "blob",
+						"objectId": "0ba694996c39b872d9d7bc528fba50c37471049d",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/computer-use/computer-use/src/index.ts",
+						"objectType": "blob",
+						"objectId": "57c54e848e841fff6fa2735485f910f982493553",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/computer-use/cua/package.json",
+						"objectType": "blob",
+						"objectId": "a80fde9e8d6cfffdb4acfa02d2eb648415117d14",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/computer-use/cua/src/index.ts",
+						"objectType": "blob",
+						"objectId": "c6151c77cedbcbdf5844a8069c24792fa4090e93",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/computer-use/cua-animations/package.json",
+						"objectType": "blob",
+						"objectId": "0b551e1249ce530c23f7109564a3d9de10413c6b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/computer-use/cua-animations/src/index.ts",
+						"objectType": "blob",
+						"objectId": "a8f601246381d3621eab92392e624edb0613f88b",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/computer-use/cua-macos/package.json",
+						"objectType": "blob",
+						"objectId": "c49358002b3603dbd0098f9b49013322aa01d2f0",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/computer-use/cua-macos/src/index.ts",
+						"objectType": "blob",
+						"objectId": "787b65de0e285e2ace9d1770fd70fa6aec79ec0c",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/computer-use/cua-mcp/package.json",
+						"objectType": "blob",
+						"objectId": "2376181ab71120b0c9faf02ae17d3f9282855aec",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/computer-use/cua-mcp/src/index.ts",
+						"objectType": "blob",
+						"objectId": "023d248bd8cd30d8185aa1886757fb1bc018332b",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/computer-use/cua-windows/package.json",
+						"objectType": "blob",
+						"objectId": "3ca79859a6c4dbe871c7aa3d94b9314d6a3e865e",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/computer-use/cua-windows/src/index.ts",
+						"objectType": "blob",
+						"objectId": "245202af7345b0432ffbe57b0dbc68169a3eb0cc",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/computer-use/computer-use",
+					"packages/computer-use/cua",
+					"packages/computer-use/cua-animations",
+					"packages/computer-use/cua-macos",
+					"packages/computer-use/cua-mcp",
+					"packages/computer-use/cua-windows"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships a computer-use agent surface with platform drivers (cua-macos, cua-windows, cua-mcp, cua-animations). Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Is dsh.computer.use an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.im.connector",
+			"id_origin": "DSH_FIRST",
+			"domain": "Surface",
+			"label": "First-party chat-platform connectors (IM channels)",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/connector/dingtalk/package.json",
+						"objectType": "blob",
+						"objectId": "bb3d6b494fae7ef54419cc1f38cb83e47ca47ecf",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/connector/dingtalk/src/index.ts",
+						"objectType": "blob",
+						"objectId": "8ce057ee6c1fcf442d2881e35c692e53c3cfd9ca",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/connector/feishu/package.json",
+						"objectType": "blob",
+						"objectId": "40fda836634101bc4cb7f26c26a030a282593485",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/connector/feishu/src/index.ts",
+						"objectType": "blob",
+						"objectId": "b051436b9885bb0dc6dc03e7ea73edf0301ab69e",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/connector/wecom/package.json",
+						"objectType": "blob",
+						"objectId": "335ef9ced15e07779020389c4be3d790d7f6e08c",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/connector/wecom/src/index.ts",
+						"objectType": "blob",
+						"objectId": "92b6bc050742ee794fa90572d8bc0fb2aac4060f",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/im/package.json",
+						"objectType": "blob",
+						"objectId": "c5b7dddfd52f8be7eaa9016bad004baf29a967ac",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/im/src/index.ts",
+						"objectType": "blob",
+						"objectId": "9a01213234279c4b7d2f780809d45a7c2c45af2a",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/im-bundle/package.json",
+						"objectType": "blob",
+						"objectId": "4cf228c8ec269a509bd0abb22bda24b992dd2b6f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/im-bundle/src/index.ts",
+						"objectType": "blob",
+						"objectId": "0374737226ef0d3130158e29e97ea05d015ec76e",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/im-connector/package.json",
+						"objectType": "blob",
+						"objectId": "7db816ad6a20841720542f8e27455a50679d4e28",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/im-connector/src/index.ts",
+						"objectType": "blob",
+						"objectId": "4c38ded06b408b8ad38f1fd6bf5c0b6b261ae719",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/im-connector-lark/package.json",
+						"objectType": "blob",
+						"objectId": "9157aa77bebc8199560492257238b70361d3403c",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/im-connector-lark/src/index.ts",
+						"objectType": "blob",
+						"objectId": "c7654cdee85cf15fbc05205efb700a3ce44b4cf4",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/im-connector-qq/package.json",
+						"objectType": "blob",
+						"objectId": "2453d9c9dd4f82c35dbc62d1ecd93d87e869be17",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/im-connector-qq/src/index.ts",
+						"objectType": "blob",
+						"objectId": "41447bea1e0d7890caba24472d9d3d4cabd0d351",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/im-telegram-store/package.json",
+						"objectType": "blob",
+						"objectId": "69b0e3e6e625643d6e73aa3c34d1aee89ad5c1c7",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/im-telegram-store/src/index.ts",
+						"objectType": "blob",
+						"objectId": "3006dcea32ae6206b477cc0ddb066304acc7c44b",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/connector/dingtalk",
+					"packages/connector/feishu",
+					"packages/connector/wecom",
+					"packages/experimental/im",
+					"packages/experimental/im-bundle",
+					"packages/experimental/im-connector",
+					"packages/experimental/im-connector-lark",
+					"packages/experimental/im-connector-qq",
+					"packages/experimental/im-telegram-store"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships first-party connectors for several chat platforms with per-platform bundles. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Is dsh.im.connector an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.remote.exec.host",
+			"id_origin": "DSH_FIRST",
+			"domain": "Workspace",
+			"label": "Remote execution host over SSH with per-host policy",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/experimental/exec-host/package.json",
+						"objectType": "blob",
+						"objectId": "2c0e90d45fd20d0a4a386ebf30bacbd3af2d9cb5",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/exec-host/src/index.ts",
+						"objectType": "blob",
+						"objectId": "069f5e59a6d4efb91bdf576c1412c7845ebf9cdb",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/exec-host-ssh/package.json",
+						"objectType": "blob",
+						"objectId": "fd53079e2ae910e9a3c9ef4e6a77abe216fe2edd",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/exec-host-ssh/src/index.ts",
+						"objectType": "blob",
+						"objectId": "6bdeeb0158a303b7ef16800a336426ff4cc36d88",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/exec-host-ssh-config/package.json",
+						"objectType": "blob",
+						"objectId": "66be6f730964fb32dba5a81754c9eab4c56a6a47",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/exec-host-ssh-config/src/index.ts",
+						"objectType": "blob",
+						"objectId": "527b60f08799271b6fd63185099b13ec28b230ef",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ssh/fs-ssh/package.json",
+						"objectType": "blob",
+						"objectId": "d614862bcda96f6d1b0da180b30715a4eb313f52",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ssh/fs-ssh/src/index.ts",
+						"objectType": "blob",
+						"objectId": "cad1c4be52cd7b32857f4e1bb2f7ec0b92570c56",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ssh/ssh/package.json",
+						"objectType": "blob",
+						"objectId": "81cd2ddd6fd40e6e996197cda6f017bbc3b8ddd4",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ssh/ssh/src/index.ts",
+						"objectType": "blob",
+						"objectId": "a3b6481928a28507181744b503a8e8314d8dc424",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ssh/ssh-helper-runtime/package.json",
+						"objectType": "blob",
+						"objectId": "fe00429171425f27d69b798d13371e4341afce50",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ssh/ssh-helper-runtime/src/index.ts",
+						"objectType": "blob",
+						"objectId": "ecd0e2029922c224f5dae35d52816f54c8d36392",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/ssh/subprocess-ssh/package.json",
+						"objectType": "blob",
+						"objectId": "7e191037ae6e1652080dbd884c12d7497af7a421",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/ssh/subprocess-ssh/src/index.ts",
+						"objectType": "blob",
+						"objectId": "9e8476594b457fa3d1e54702e05bac5a5247e8b8",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/experimental/exec-host",
+					"packages/experimental/exec-host-ssh",
+					"packages/experimental/exec-host-ssh-config",
+					"packages/ssh/fs-ssh",
+					"packages/ssh/ssh",
+					"packages/ssh/ssh-helper-runtime",
+					"packages/ssh/subprocess-ssh"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships an exec-host abstraction with local and ssh providers plus an ssh config surface. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "USER_FACING",
+				"question": "Is dsh.remote.exec.host an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.api.typert.gateway",
+			"id_origin": "DSH_FIRST",
+			"domain": "Extensibility",
+			"label": "Typed contract registry and gateway with method-level remote access control",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/api/gateway/package.json",
+						"objectType": "blob",
+						"objectId": "a0e39c1a31a15a67f9f1366f61c4b325d38b9808",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/api/gateway/src/index.ts",
+						"objectType": "blob",
+						"objectId": "7d154e4d0661c75239ac4bdd1152d7371c609aad",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/api/remote-access/package.json",
+						"objectType": "blob",
+						"objectId": "82fddd3094d770bf16f54e00364e8652a9f7393f",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/api/remote-access/src/index.ts",
+						"objectType": "blob",
+						"objectId": "98ee668ca4eff322105ec004d48f869dc05c5dc3",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/api/gateway",
+					"packages/api/remote-access"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships a typert contract registry/loader behind an API gateway with a remote-access plugin that publishes access hooks for non-owner peers. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.api.typert.gateway an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.session.projection.cache",
+			"id_origin": "DSH_FIRST",
+			"domain": "Lifecycle",
+			"label": "Session projection with a readback cache",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/session/session-projection/package.json",
+						"objectType": "blob",
+						"objectId": "8fb742b1ba0b531690785fbb4f607230d8c91b62",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-projection/src/index.ts",
+						"objectType": "blob",
+						"objectId": "4cf17c7cce5d34602171c2f790c7cb77048d65bb",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/session/session-projection-cache/package.json",
+						"objectType": "blob",
+						"objectId": "0ba84146c797de5623f707cf876b1c7a6c85ba0b",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/session/session-projection-cache/src/index.ts",
+						"objectType": "blob",
+						"objectId": "6bee132c1c93b92c8c3af7f4c4d9fce3232b7eb8",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/test-support/session-snapshot/package.json",
+						"objectType": "blob",
+						"objectId": "4666ff0874130e7940054d2969be32d2710fabb5",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/test-support/session-snapshot/src/index.ts",
+						"objectType": "blob",
+						"objectId": "a23afbc8a20aedba70812ed15b148968857315f0",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/session/session-projection",
+					"packages/session/session-projection-cache",
+					"packages/test-support/session-snapshot"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships a session projection service plus a projection cache and snapshot packages. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.session.projection.cache an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		},
+		{
+			"id": "dsh.plugin.market",
+			"id_origin": "DSH_FIRST",
+			"domain": "Extensibility",
+			"label": "Plugin market with an index, recommendations and a market generator app",
+			"dsh": {
+				"availability": "REACHABLE_GATED",
+				"evidence": "STATIC_PRODUCTION_PATH",
+				"profile": null,
+				"anchors": [
+					{
+						"path": "packages/boot/plugin-market/package.json",
+						"objectType": "blob",
+						"objectId": "20fb827adad219c2e1909f0b05f39cb39c8d3431",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/boot/plugin-market/src/index.ts",
+						"objectType": "blob",
+						"objectId": "1ddb382e795b40b39bed6a2f52edde7b5e4a0583",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/experimental/plugin-market-bundle/package.json",
+						"objectType": "blob",
+						"objectId": "ccf80279527b313d7e9c0f3de3f3d67debfc167a",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/experimental/plugin-market-bundle/src/index.ts",
+						"objectType": "blob",
+						"objectId": "8ead6f93dff9529f59a11cf71bd21850ba625cc7",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/extensions/plugin-recommendations/package.json",
+						"objectType": "blob",
+						"objectId": "c571e1a4cb6ee437f216441a02322745ccae62f1",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/extensions/plugin-recommendations/src/index.ts",
+						"objectType": "blob",
+						"objectId": "425196dc7663199879ce8da0d6130774e93a1bbd",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/util/plugin-detail/package.json",
+						"objectType": "blob",
+						"objectId": "49628494d7ce518928001669bc0f285280164abf",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/util/plugin-detail/src/index.ts",
+						"objectType": "blob",
+						"objectId": "e715ca8090a62338d5a487d0a64f7887d869de58",
+						"kind": "ENTRYPOINT"
+					},
+					{
+						"path": "packages/util/plugin-market-index/package.json",
+						"objectType": "blob",
+						"objectId": "9db9539cb6fd9d42de5632c13bc94d5d468bbe32",
+						"kind": "REGISTRATION"
+					},
+					{
+						"path": "packages/util/plugin-market-index/src/index.ts",
+						"objectType": "blob",
+						"objectId": "782d6e524f7721494c5ab5e99a0d96510d256406",
+						"kind": "ENTRYPOINT"
+					}
+				],
+				"mappedPackageDirs": [
+					"packages/boot/plugin-market",
+					"packages/experimental/plugin-market-bundle",
+					"packages/extensions/plugin-recommendations",
+					"packages/util/plugin-detail",
+					"packages/util/plugin-market-index"
+				],
+				"negativeSearchScope": null,
+				"limitations": [
+					"DSH ships a plugin market surface (index, recommendations, detail) and an app that generates market data. Comparison pending."
+				]
+			},
+			"clinemm": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"No ClineMM correspondence was searched for in DHP-01; the slot is comparison-pending, not an absence claim."
+				]
+			},
+			"opencode": {
+				"availability": "UNKNOWN",
+				"evidence": null,
+				"anchors": [],
+				"negativeSearchScope": null,
+				"limitations": [
+					"The accepted CHP epoch predates this DSH-led candidate; the OpenCode slot is comparison-pending and the accepted epoch was not modified."
+				]
+			},
+			"comparison": "UNQUALIFIED",
+			"intent": "UNREVIEWED",
+			"dhp02_queue": {
+				"cohort": "ARCHITECTURE_SENSITIVE",
+				"question": "Is dsh.plugin.market an independent testable contract, and do ClineMM/OpenCode implement something with the same guarantee?"
+			},
+			"har01_refs": []
+		}
+	]
+}

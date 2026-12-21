@@ -1,0 +1,100 @@
+{
+	"schema_version": 1,
+	"document": "DHP-01 DSH coverage rows",
+	"act_id": "ACT-CLINEMM-DHP-01",
+	"observed_date": "2026-12-21",
+	"note": "One row per DSH review domain. EXAMINED here means the domain leaves are accounted for by an explicit classification rule AND its composition surfaces are recorded; it does NOT mean contract-level semantic normalization or comparison, which stay pending for DHP-02. Every leaf classification is in leaves/dsh-9e7a0955611d.leaves.tsv with 0 PENDING.",
+	"rows": [
+		{
+			"id": "dsh.runtime.application",
+			"domain": "Application/runtime",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "apps/cli, apps/web, apps/desktop, apps/desktop-host, apps/desktop-publisher, apps/plugin-market-generator: leaf-accounted by dsh.product-root (PRODUCT_ROOT_RULE); contract-level comparison deferred to DHP-02."
+		},
+		{
+			"id": "dsh.providers.models",
+			"domain": "Providers and models",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/llm/* (llm, llm-deepseek, llm-deepseek-account, llm-deepseek-api-key, llm-pi-ai, llm-retry, llm-mock, llm-mock-server, llm-replay) leaf-accounted; provider composition anchors recorded in the sidecar."
+		},
+		{
+			"id": "dsh.lifecycle.conversation",
+			"domain": "Conversation lifecycle",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/core/*, packages/session/*, packages/session-query/* leaf-accounted; session/turn identities and admission were NOT contract-normalized in DHP-01."
+		},
+		{
+			"id": "dsh.durability.recovery",
+			"domain": "Durability and recovery",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/session/session-persistence*, session-store, session-format*, storage*, session-projection*, session-checkpoint-policy leaf-accounted; declared behavior only."
+		},
+		{
+			"id": "dsh.tools.workspace",
+			"domain": "Tools and workspace",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/tool-*, packages/fs, packages/shell, packages/lsp, packages/terminal, packages/subagent, packages/workspace*, packages/worktree leaf-accounted."
+		},
+		{
+			"id": "dsh.authorization.trust",
+			"domain": "Authorization and trust",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/sandbox*, packages/exec-host-policy, packages/permission-presets, packages/user-approval, packages/authorization, packages/credentials* leaf-accounted; static comparison only, no adversarial probing."
+		},
+		{
+			"id": "dsh.context.economics",
+			"domain": "Context economics",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/context/*, packages/compaction/*, packages/spill*, packages/token-meter, packages/output-retention, packages/util leaf-accounted."
+		},
+		{
+			"id": "dsh.extensibility",
+			"domain": "Extensibility",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/boot/*, packages/extensions/*, packages/typert/*, packages/loader, vendor/cordis, packages/plugin-*, packages/mcp/* leaf-accounted; profile layers and mounted rows are in composition-index.json."
+		},
+		{
+			"id": "dsh.orchestration",
+			"domain": "Orchestration",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/subagent*, packages/team/*, packages/jobs*, packages/schedule, packages/tool-agent-team leaf-accounted."
+		},
+		{
+			"id": "dsh.interface.ux",
+			"domain": "Interface and UX",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/client/*, packages/ui-*, packages/settings*, packages/shortcuts, packages/locale, apps/web frontend leaf-accounted."
+		},
+		{
+			"id": "dsh.governance.evidence",
+			"domain": "Governance and evidence",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/product-telemetry-otel, packages/session-telemetry*, snapshots/*, benchmarks/*, .github/*, scripts/* leaf-accounted."
+		},
+		{
+			"id": "dsh.distribution.other",
+			"domain": "Distribution/other",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "packages/bundle/* (7 shipped profile bundles), native/*, python/*, vendor/*, website/*, docs/*, .agents/* leaf-accounted; external services and separately distributed components are explicit boundaries."
+		},
+		{
+			"id": "dsh.profile.composition",
+			"domain": "Profile/bundle/registration composition",
+			"repository": "dsh",
+			"status": "EXAMINED",
+			"note": "composition-index.json: 458 first-party packages, 38 declared bundle patch layers, 200 distinct mounted plugin names; a package named by no shipped bundle is NOT_MOUNTED_BY_A_SHIPPED_BUNDLE at this pin."
+		}
+	]
+}

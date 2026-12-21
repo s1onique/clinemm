@@ -1,0 +1,54 @@
+{
+	"schema_version": 1,
+	"document": "DHP-01 DSH source custody pins",
+	"act_id": "ACT-CLINEMM-DHP-01",
+	"observed_date": "2026-12-21",
+	"note": "Committed Git tree identities only, enforced by the adapter (it asserts every declared commit/tree OID against `git rev-parse <commit>^{commit}` / `commit^{tree}` and refuses to write when one does not match). The selected DSH subject is PREVIEW_PINNED: no annotated/release tag points at the selected commit.",
+	"repositories": {
+		"dsh": {
+			"repository": "deepseek-ai/deepseek-harness",
+			"remote_url": "https://github.com/deepseek-ai/deepseek-harness.git",
+			"ref": "master",
+			"ref_kind": "BRANCH",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"accounting": "REQUIRED_COMPLETE",
+			"pin_kind": "PREVIEW_PINNED",
+			"pin_kind_reason": "The selected commit is the local master tip and carries no release tag; `git describe --tags` reports dsh-v0.3.0-rc.4-258-g9e7a095561, i.e. 258 commits past the nearest available tag.",
+			"nearest_tag": "dsh-v0.3.0-rc.4",
+			"manifest_version": "0.3.0-rc.4",
+			"upstream_license": {
+				"spdx": "MIT",
+				"path": "LICENSE",
+				"blob_id": "c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785"
+			},
+			"third_party_notices": {
+				"path": "THIRD_PARTY_NOTICES.md",
+				"blob_id": "4cec011dc1894a58703733238f01d793fe11841f"
+			}
+		}
+	},
+	"historical_predecessor_subjects": {
+		"har_01_head": {
+			"act_id": "ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"correspondence": "IDENTITY_MATCH",
+			"note": "The HAR-01 frozen DSH subject is byte-identical to the DHP-01 selected pin, so HAR-01 mechanism findings H01-H12 stay bound to the same tree and are reusable without rebinding. HAR-01's recorded delivery anchor (1e858c3f9c3fd7c638049c331bfbe1866ceadc46) is not asserted here; it is that ACT's ClineMM delivery commit, not a DSH identity."
+		},
+		"dsh_dev_head": {
+			"ref": "master",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"note": "The operator's local checkout has a single branch (master) whose tip equals the selected pin, so DEV_HEAD and the selected pin coincide. This is recorded as an observation, never as a second authority: all DHP-01 anchors point at the selected pin."
+		}
+	},
+	"inspection_policy": {
+		"upstream_mutation": "NONE",
+		"dsh_code_executed": false,
+		"dsh_tests_executed": false,
+		"dependency_installation": false,
+		"network_operations": false,
+		"git_objects_only": true
+	}
+}

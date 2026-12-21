@@ -1,0 +1,68 @@
+{
+	"schema_version": 1,
+	"document": "DHP-01 DSH source inventory",
+	"act_id": "ACT-CLINEMM-DHP-01",
+	"observed_date": "2026-12-21",
+	"enumeration": "git ls-tree -r -l <pinned commit>",
+	"excluded_from_accounting": {
+		"working_tree": "NOT_READ (committed tree only)",
+		"untracked_files": "NOT_READ",
+		"submodule_contents": "NOT_ATTRIBUTED (typed gitlink leaf recorded only)",
+		"symlink_targets": "NOT_DEREFERENCED (typed blob leaf recorded only)",
+		"installed_distribution": "NOT_READ"
+	},
+	"repositories": {
+		"dsh": {
+			"repository": "deepseek-ai/deepseek-harness",
+			"remote_url": "https://github.com/deepseek-ai/deepseek-harness.git",
+			"ref": "master",
+			"ref_kind": "BRANCH",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"accounting": "REQUIRED_COMPLETE",
+			"pin_kind": "PREVIEW_PINNED",
+			"pin_kind_reason": "The selected commit is the local master tip and carries no release tag; `git describe --tags` reports dsh-v0.3.0-rc.4-258-g9e7a095561, i.e. 258 commits past the nearest available tag.",
+			"nearest_tag": "dsh-v0.3.0-rc.4",
+			"manifest_version": "0.3.0-rc.4",
+			"upstream_license": {
+				"spdx": "MIT",
+				"path": "LICENSE",
+				"blob_id": "c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785"
+			},
+			"third_party_notices": {
+				"path": "THIRD_PARTY_NOTICES.md",
+				"blob_id": "4cec011dc1894a58703733238f01d793fe11841f"
+			}
+		}
+	},
+	"snapshots": [
+		{
+			"key": "dsh-9e7a0955611d",
+			"repository": "deepseek-ai/deepseek-harness",
+			"ref": "master",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"pin_kind": "PREVIEW_PINNED",
+			"manifest_version": "0.3.0-rc.4",
+			"leafCount": 26078,
+			"byClassification": {
+				"EXAMINED_CANDIDATE_BEARING": 9758,
+				"GENERATED_NO_INDEPENDENT_SEMANTIC_AUTHORITY": 446,
+				"TEST_OR_EVIDENCE": 7012,
+				"DOCUMENTATION": 7127,
+				"ASSET": 78,
+				"VENDOR": 378,
+				"BUILD_OR_DISTRIBUTION": 1279,
+				"LEGACY": 0,
+				"OUT_OF_SCOPE": 0,
+				"PENDING": 0
+			},
+			"pendingCount": 0,
+			"contentReviewedCount": 0,
+			"coverageStatus": "EXAMINED_COMPLETE",
+			"leavesFile": "factory/inventories/harness-parity/dsh/leaves/dsh-9e7a0955611d.leaves.tsv",
+			"pendingLeavesFile": "factory/inventories/harness-parity/dsh/leaves/dsh-9e7a0955611d.pending.tsv",
+			"dirsFile": "factory/inventories/harness-parity/dsh/leaves/dsh-9e7a0955611d.dirs.tsv"
+		}
+	]
+}
