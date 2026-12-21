@@ -148,8 +148,14 @@ export interface RefusedEligibleToolResult {
 	readonly cap: number;
 	/** Logical payload length in UTF-16 code units that was refused. */
 	readonly logicalLength: number;
-	/** Which eligible representation was refused. */
-	readonly representation: "string" | "split-array";
+	/**
+	 * Which eligible representation was refused.
+	 *
+	 * ACT-CLINEMM-HAA-04-02 adds `structured`: an eligible ordered array of
+	 * `ToolOperationResult`-shaped records whose aggregate truthful
+	 * representation cannot fit the configured per-occurrence cap.
+	 */
+	readonly representation: "string" | "split-array" | "structured";
 }
 
 export function getMessageBuilderOptionsFromEnv(
@@ -1605,6 +1611,32 @@ export class MessageBuilder {
 			// unchanged: preserve the original entries.
 			return content;
 		}
+		// ACT-CLINEMM-HAA-04-02: an eligible ordered array of
+		// `ToolOperationResult`-shaped records is bounded ONCE, as a whole
+		// occurrence, by the SAME `maxToolResultChars`. Mixed-media, unknown-key
+		// and otherwise unsupported shapes stay ineligible and keep the
+		// incumbent per-entry path below.
+		const structuredProjection = projectEligibleStructuredOperations(
+			content,
+			this.maxToolResultChars,
+			TRUNCATE_MARKER_DEFAULT,
+		);
+		if (structuredProjection.kind === "refused") {
+			this.recordRefusedEligibleResult(
+				toolUseId,
+				structuredProjection.logicalLength,
+				"structured",
+			);
+			return content;
+		}
+		if (structuredProjection.kind === "unchanged") {
+			// Every in-scope value is already within the aggregate cap: exact
+			// original records, same order, no generated omissions.
+			return content;
+		}
+		if (structuredProjection.kind === "projected") {
+			return structuredProjection.records as ToolResultContent["content"];
+		}
 		return content.map((entry) => {
 			if (this.recoveryNotices.has(entry)) return entry;
 			if (entry.type === "file") {
@@ -2276,6 +2308,256 @@ function projectEligibleAllText(
 		}
 		keep -= 1;
 	}
+}
+
+// ===========================================================================
+// ACT-CLINEMM-HAA-04-02 — structured operation-result AGGREGATE projection.
+//
+// W0 frozen eligible domain: ONE tool_result occurrence whose content is an
+// ordered array of `ToolOperationResult`-shaped records (the shape the
+// built-in `run_commands` / text `read_files` producers emit). Accounting is
+// in UTF-16 code units over EVERY in-scope model-facing string value of the
+// occurrence, and the ONE `maxToolResultChars` cap applies to their AGGREGATE
+// — never to each record and never to each leaf.
+//
+//   protected (immutable, always retained, counted): query, sourceRevision,
+//              and the string scalars of the recognized mutation/observation
+//              facts
+//   mutable   (shaped under the aggregate cap, counted): result, error
+//
+// Anything else (mixed media, nested image/file blocks, unknown keys, non-string
+// payloads) is NOT eligible and keeps the incumbent per-entry path — it is not
+// presented as covered by the aggregate guarantee.
+// ===========================================================================
+
+const ELIGIBLE_OPERATION_KEYS = new Set([
+	"query",
+	"result",
+	"success",
+	"error",
+	"duration",
+	"mutation",
+	"observation",
+	"sourceRevision",
+]);
+
+/** Recognized evidence facts are flat maps of opaque string/boolean scalars. */
+function isRecognizedFactObject(
+	value: unknown,
+): value is Record<string, string | boolean> {
+	if (value === null || typeof value !== "object" || Array.isArray(value)) {
+		return false;
+	}
+	for (const item of Object.values(value as Record<string, unknown>)) {
+		if (typeof item !== "string" && typeof item !== "boolean") {
+			return false;
+		}
+	}
+	return true;
+}
+
+function isEligibleOperationRecord(
+	entry: unknown,
+): entry is Record<string, unknown> {
+	if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+		return false;
+	}
+	const record = entry as Record<string, unknown>;
+	if (typeof record.query !== "string") return false;
+	if (typeof record.result !== "string") return false;
+	if (typeof record.success !== "boolean") return false;
+	for (const key of Object.keys(record)) {
+		if (!ELIGIBLE_OPERATION_KEYS.has(key)) return false;
+	}
+	if (record.error !== undefined && typeof record.error !== "string") {
+		return false;
+	}
+	if (
+		record.sourceRevision !== undefined &&
+		typeof record.sourceRevision !== "string"
+	) {
+		return false;
+	}
+	if (record.duration !== undefined && typeof record.duration !== "number") {
+		return false;
+	}
+	if (record.mutation !== undefined && !isRecognizedFactObject(record.mutation)) {
+		return false;
+	}
+	if (
+		record.observation !== undefined &&
+		!isRecognizedFactObject(record.observation)
+	) {
+		return false;
+	}
+	return true;
+}
+
+/** Exact protected text cost of one recognized evidence fact object. */
+function recognizedFactTextLength(
+	fact: Record<string, string | boolean> | undefined,
+): number {
+	if (!fact) return 0;
+	let total = 0;
+	for (const value of Object.values(fact)) {
+		if (typeof value === "string") total += value.length;
+	}
+	return total;
+}
+
+interface MutableOperationSlot {
+	recordIndex: number;
+	key: "result" | "error";
+	text: string;
+}
+
+interface StructuredOmission {
+	recordIndex: number;
+	key: "result" | "error";
+	omitted: number;
+}
+
+type EligibleStructuredProjection =
+	| { kind: "ineligible" }
+	| { kind: "unchanged" }
+	| {
+			kind: "projected";
+			records: Record<string, unknown>[];
+			protectedChars: number;
+			mutableBudget: number;
+			omissions: StructuredOmission[];
+	  }
+	| { kind: "refused"; logicalLength: number };
+
+/**
+ * ACT-CLINEMM-HAA-04-02: the ONE bounded AGGREGATE projection of an eligible
+ * structured operation-result occurrence.
+ *
+ * ONE cap covers the aggregate of every in-scope model-facing string value:
+ * the protected text (query, retained sourceRevision, recognized fact string
+ * scalars) plus the mutable payload slots (result, error) plus the generated
+ * omission markers. `result` and `error` are the ONLY shaped slots; query,
+ * success, duration, mutation, observation and record order/cardinality are
+ * conserved verbatim.
+ *
+ * Allocation is a single deterministic pass: the mutable budget
+ * `maxChars - protectedChars` is split evenly across the ordered mutable
+ * slots (remainder to the earliest slots). A slot shorter than its share is
+ * kept intact and its unused share is NOT redistributed, so the projection
+ * never over-allocates.
+ *
+ * Conservative `sourceRevision` invalidation: when a record's mutable slot is
+ * shaped, the record's `sourceRevision` assertion is dropped exactly like the
+ * incumbent rule (the supporting observation is no longer delivered whole).
+ * The freed budget is deliberately NOT reused — the pass is single-shot, so
+ * the outcome is deterministic and cannot oscillate.
+ */
+function projectEligibleStructuredOperations(
+	content: unknown,
+	maxChars: number,
+	makeMarker: (omitted: number) => string,
+): EligibleStructuredProjection {
+	if (!Array.isArray(content) || content.length === 0) {
+		return { kind: "ineligible" };
+	}
+	if (!content.every(isEligibleOperationRecord)) {
+		return { kind: "ineligible" };
+	}
+	const records = content as Record<string, unknown>[];
+
+	let protectedChars = 0;
+	const slots: MutableOperationSlot[] = [];
+	let totalMutable = 0;
+	records.forEach((record, recordIndex) => {
+		protectedChars += (record.query as string).length;
+		protectedChars += recognizedFactTextLength(
+			record.mutation as Record<string, string | boolean> | undefined,
+		);
+		protectedChars += recognizedFactTextLength(
+			record.observation as Record<string, string | boolean> | undefined,
+		);
+		if (typeof record.sourceRevision === "string") {
+			// Counted conservatively even though it may be dropped below.
+			protectedChars += record.sourceRevision.length;
+		}
+		for (const key of ["result", "error"] as const) {
+			const value = record[key];
+			if (typeof value === "string") {
+				slots.push({ recordIndex, key, text: value });
+				totalMutable += value.length;
+			}
+		}
+	});
+
+	if (protectedChars + totalMutable <= maxChars) {
+		return { kind: "unchanged" };
+	}
+	if (protectedChars > maxChars) {
+		return { kind: "refused", logicalLength: protectedChars + totalMutable };
+	}
+	const budget = maxChars - protectedChars;
+	if (budget <= 0 || slots.length === 0) {
+		return { kind: "refused", logicalLength: protectedChars + totalMutable };
+	}
+
+	const base = Math.floor(budget / slots.length);
+	const remainder = budget % slots.length;
+	const projectedSlots = new Map<string, string>();
+	const shapedRecords = new Set<number>();
+	const omissions: StructuredOmission[] = [];
+
+	for (let index = 0; index < slots.length; index += 1) {
+		const slot = slots[index] as MutableOperationSlot;
+		const share = base + (index < remainder ? 1 : 0);
+		if (slot.text.length <= share) {
+			// Unchanged slot: exact original text, no marker.
+			continue;
+		}
+		const projection = projectEligibleAllText(slot.text, share, makeMarker);
+		if (projection.kind === "refused") {
+			return {
+				kind: "refused",
+				logicalLength: protectedChars + totalMutable,
+			};
+		}
+		if (projection.kind === "truncated") {
+			projectedSlots.set(`${slot.recordIndex}:${slot.key}`, projection.text);
+			shapedRecords.add(slot.recordIndex);
+			omissions.push({
+				recordIndex: slot.recordIndex,
+				key: slot.key,
+				omitted: projection.omitted,
+			});
+		}
+	}
+
+	// One-pass materialization: record identity, order, cardinality, status and
+	// recognized facts are conserved; only the shaped slots change.
+	const nextRecords = records.map((record, recordIndex) => {
+		if (!shapedRecords.has(recordIndex)) {
+			return record;
+		}
+		const next: Record<string, unknown> = { ...record };
+		for (const key of ["result", "error"] as const) {
+			const replacement = projectedSlots.get(`${recordIndex}:${key}`);
+			if (replacement !== undefined) {
+				next[key] = replacement;
+			}
+		}
+		// ACT-CLINEMM-HAA-03-04 (F2): the observation this assertion was
+		// minted for is no longer delivered whole, so the assertion is
+		// dropped instead of being advertised through a shaped result.
+		delete next.sourceRevision;
+		return next;
+	});
+
+	return {
+		kind: "projected",
+		records: nextRecords,
+		protectedChars,
+		mutableBudget: budget,
+		omissions,
+	};
 }
 
 function truncateMiddleToBytes(

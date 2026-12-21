@@ -373,8 +373,12 @@ describe("ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection", ()
 		expect(entries[0]?.query).toBe("run");
 		expect(entries[0]?.success).toBe(true);
 
-		// Out-of-scope aggregate gap: two structured entries each bounded per
-		// leaf can still exceed the per-result cap (declared for HAA-04-02).
+		// CLOSED BY ACT-CLINEMM-HAA-04-02: two structured operation records
+		// each bounded per leaf used to escape the per-result cap (aggregate
+		// ~1,000 code units). The eligible structured occurrence is now bounded
+		// ONCE as a whole: the aggregate of its in-scope string values — query
+		// and the shaped payloads — stays within the ONE cap, both ordered
+		// distinct records survive, and no record is flattened or dropped.
 		const twoStructured = conversation([
 			{ query: "one", result: "x".repeat(1_500), success: true },
 			{ query: "two", result: "y".repeat(1_500), success: true },
@@ -388,11 +392,18 @@ describe("ACT-CLINEMM-HAA-04-01 shape-invariant tool-result text projection", ()
 			Record<string, unknown>
 		>;
 		const totalNested = twoEntries.reduce(
-			(sum, entry) => sum + String(entry.result ?? "").length,
+			(sum, entry) =>
+				sum +
+				String(entry.query ?? "").length +
+				String(entry.result ?? "").length,
 			0,
 		);
-		expect(totalNested).toBeGreaterThan(500);
+		expect(totalNested).toBeLessThanOrEqual(500);
 		expect(twoEntries).toHaveLength(2);
+		expect(twoEntries[0]?.query).toBe("one");
+		expect(twoEntries[1]?.query).toBe("two");
+		expect(twoEntries[0]?.success).toBe(true);
+		expect(twoEntries[1]?.success).toBe(true);
 
 		const mixed = conversation([
 			{ type: "text", text: "m".repeat(1_500) },

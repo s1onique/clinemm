@@ -866,7 +866,7 @@ describe("MessageBuilder with structured ToolOperationResult content", () => {
 		expect(serialized).toContain(TAIL_MARKER);
 	});
 
-	it("truncates a huge nested `query` string in run_commands structured output", () => {
+	it("ACT-CLINEMM-HAA-04-02: never rewrites a huge nested `query`; protected field over cap refuses", () => {
 		const builder = new MessageBuilder();
 		const messages: Message[] = [
 			toolUseMessage("call_1", "run_commands", {
@@ -880,14 +880,25 @@ describe("MessageBuilder with structured ToolOperationResult content", () => {
 				},
 			]),
 		];
+		const canonical = structuredClone(messages);
 
 		const result = builder.buildForApi(messages);
 		const serialized = JSON.stringify(result);
 
-		expect(serialized.length).toBeLessThan(120_000);
-		expect(serialized).not.toContain(MIDDLE_SENTINEL);
+		// `query` is the operation IDENTITY: it is a protected field, never
+		// rewritten or fabricated. A protected cost that cannot fit the
+		// per-occurrence cap is an explicit ADMISSION REFUSAL (consumed by the
+		// C1 authority before provider dispatch), not silent shaping.
+		expect(builder.getRefusedEligibleToolResults()).toHaveLength(1);
+		expect(builder.getRefusedEligibleToolResults()[0]?.representation).toBe(
+			"structured",
+		);
+		// The exact original query is delivered unshaped: no generated marker.
 		expect(serialized).toContain(HEAD_MARKER);
 		expect(serialized).toContain(TAIL_MARKER);
+		expect(serialized).not.toContain("...[truncated");
+		// Canonical conversation bytes are conserved.
+		expect(messages).toEqual(canonical);
 	});
 
 	it("truncates a huge file payload in read_files structured output", () => {
