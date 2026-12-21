@@ -1,0 +1,7 @@
+haa0403c7.submission-lineage-authority.dfy(356,2): Error: assertion might not hold
+    |
+356 |   assert PredecessorOf(HistoryLost) == PredecessorUnknown;
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 129 verified, 1 error

@@ -1,0 +1,5 @@
+error:
+       … while fetching the input 'path:/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification'
+
+       error: executing SQLite statement 'insert or replace into Cache(domain, key, value, timestamp) values ('sourcePathToHash', '{"fingerprint":"path:sha256-tjIaFsPg+KeivkmK7+6vmddLjTh5heqN7pgXOz0K7FM=","method":"nar","path":"/"}', '{"hash":"sha256-tjIaFsPg+KeivkmK7+6vmddLjTh5heqN7pgXOz0K7FM="}', 1797893089)': attempt to write a readonly database, attempt to write a readonly database (in '/Volumes/UserData/Users/chistyakov/.cache/nix/fetcher-cache-v4.sqlite')
+GATE_EXIT=1

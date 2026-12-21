@@ -1,0 +1,12 @@
+haa0403c7.submission-lineage-authority.dfy(434,0): Error: a postcondition could not be proved on this return path
+    |
+434 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(433,39): Related location: this is the postcondition that could not be proved
+    |
+433 |   ensures AdmitPhysical(used, ceiling) == (used < ceiling)
+    |                                        ^^
+
+
+Dafny program verifier finished with 129 verified, 1 error

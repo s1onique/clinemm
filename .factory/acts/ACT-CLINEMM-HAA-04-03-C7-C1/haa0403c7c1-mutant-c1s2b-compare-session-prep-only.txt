@@ -1,0 +1,107 @@
+haa0403c7c1.exact-submission-scope.dfy(149,0): Error: a postcondition could not be proved on this return path
+    |
+149 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(146,40): Related location: this is the postcondition that could not be proved
+    |
+146 |   ensures BindsExact(f) ==> TaskEligible(f)
+    |                                         ^
+
+haa0403c7c1.exact-submission-scope.dfy(73,21): Related location: this proposition could not be proved
+   |
+73 |   case TaskAbsent => false
+   |                      ^^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(149,0): Error: a postcondition could not be proved on this return path
+    |
+149 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(146,40): Related location: this is the postcondition that could not be proved
+    |
+146 |   ensures BindsExact(f) ==> TaskEligible(f)
+    |                                         ^
+
+haa0403c7c1.exact-submission-scope.dfy(76,24): Related location: this proposition could not be proved
+   |
+76 |      case TaskAbsent => false
+   |                         ^^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(149,0): Error: a postcondition could not be proved on this return path
+    |
+149 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(146,40): Related location: this is the postcondition that could not be proved
+    |
+146 |   ensures BindsExact(f) ==> TaskEligible(f)
+    |                                         ^
+
+haa0403c7c1.exact-submission-scope.dfy(77,34): Related location: this proposition could not be proved
+   |
+77 |      case TaskEstablished(p) => s == p)
+   |                                   ^^
+
+haa0403c7c1.exact-submission-scope.dfy(160,31): Error: assertion might not hold
+    |
+160 |   assert ComposedScopeConflicts(f);
+    |                                ^
+
+haa0403c7c1.exact-submission-scope.dfy(101,4): Related location: this proposition could not be proved
+    |
+101 |   f.factConflict
+    |     ^^^^^^^^^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(172,0): Error: a postcondition could not be proved on this return path
+    |
+172 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(166,10): Related location: this is the postcondition that could not be proved
+    |
+166 |   ensures !BindsExact(BindingFactsEx(
+    |           ^
+
+haa0403c7c1.exact-submission-scope.dfy(186,31): Error: assertion might not hold
+    |
+186 |   assert ComposedScopeConflicts(f);
+    |                                ^
+
+haa0403c7c1.exact-submission-scope.dfy(101,4): Related location: this proposition could not be proved
+    |
+101 |   f.factConflict
+    |     ^^^^^^^^^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(203,0): Error: a postcondition could not be proved on this return path
+    |
+203 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(193,10): Related location: this is the postcondition that could not be proved
+    |
+193 |   ensures !BindsExact(BindingFactsEx(
+    |           ^
+
+haa0403c7c1.exact-submission-scope.dfy(220,31): Error: assertion might not hold
+    |
+220 |   assert ComposedScopeConflicts(f);
+    |                                ^
+
+haa0403c7c1.exact-submission-scope.dfy(101,4): Related location: this proposition could not be proved
+    |
+101 |   f.factConflict
+    |     ^^^^^^^^^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(419,0): Error: a postcondition could not be proved on this return path
+    |
+419 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(413,10): Related location: this is the postcondition that could not be proved
+    |
+413 |   ensures !BindsExact(BindingFactsEx(
+    |           ^
+
+
+Dafny program verifier finished with 151 verified, 9 errors

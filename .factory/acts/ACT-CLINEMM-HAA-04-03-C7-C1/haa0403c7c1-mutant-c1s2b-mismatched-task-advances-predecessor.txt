@@ -1,0 +1,42 @@
+haa0403c7c1.exact-submission-scope.dfy(159,0): Error: a postcondition could not be proved on this return path
+    |
+159 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(158,40): Related location: this is the postcondition that could not be proved
+    |
+158 |     RepComplete("x", "final", 1), "p1") == NoChange
+    |                                         ^^
+
+haa0403c7c1.exact-submission-scope.dfy(185,0): Error: a postcondition could not be proved on this return path
+    |
+185 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(184,40): Related location: this is the postcondition that could not be proved
+    |
+184 |     RepComplete("x", "final", 1), "p1") == NoChange
+    |                                         ^^
+
+haa0403c7c1.exact-submission-scope.dfy(203,0): Error: a postcondition could not be proved on this return path
+    |
+203 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(199,82): Related location: this is the postcondition that could not be proved
+    |
+199 |     NoHistory, IdentityUnknown, ScopeUnknown, RepComplete("x", "final", 1), "p1") == NoChange
+    |                                                                                   ^^
+
+haa0403c7c1.exact-submission-scope.dfy(219,0): Error: a postcondition could not be proved on this return path
+    |
+219 | {
+    | ^
+
+haa0403c7c1.exact-submission-scope.dfy(218,53): Related location: this is the postcondition that could not be proved
+    |
+218 |   ensures StepExact(f, h, identity, scope, cur, pid) == NoChange
+    |                                                      ^^
+
+
+Dafny program verifier finished with 154 verified, 4 errors

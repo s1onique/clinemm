@@ -1,0 +1,22 @@
+haa0403c7.submission-lineage-authority.dfy(131,0): Error: a postcondition could not be proved on this return path
+    |
+131 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(126,41): Related location: this is the postcondition that could not be proved
+    |
+126 |   ensures b.pending == PendingAbsent ==> !BindsNewSubmission(b)
+    |                                          ^
+
+haa0403c7.submission-lineage-authority.dfy(460,0): Error: a postcondition could not be proved on this return path
+    |
+460 | {
+    | ^
+
+haa0403c7.submission-lineage-authority.dfy(454,10): Related location: this is the postcondition that could not be proved
+    |
+454 |   ensures !BindsNewSubmission(BindingFacts(true, true, true, PendingAbsent, false, false, false, false))
+    |           ^
+
+
+Dafny program verifier finished with 128 verified, 2 errors

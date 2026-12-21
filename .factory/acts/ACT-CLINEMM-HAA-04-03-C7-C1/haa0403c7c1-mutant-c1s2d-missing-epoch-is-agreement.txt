@@ -1,0 +1,22 @@
+haa0403c7c1.exact-submission-scope.dfy(317,4): Error: a postcondition could not be proved on this return path
+    |
+317 |     case EpochAbsent => {}
+    |     ^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(312,10): Related location: this is the postcondition that could not be proved
+    |
+312 |   ensures !EpochEstablishedEqual(sub, pend)
+    |           ^
+
+haa0403c7c1.exact-submission-scope.dfy(331,4): Error: a postcondition could not be proved on this return path
+    |
+331 |     case EpochAbsent => {}
+    |     ^^^^
+
+haa0403c7c1.exact-submission-scope.dfy(326,10): Related location: this is the postcondition that could not be proved
+    |
+326 |   ensures !EpochEstablishedEqual(f.submissionEpoch, f.pendingEpoch)
+    |           ^
+
+
+Dafny program verifier finished with 156 verified, 2 errors

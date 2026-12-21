@@ -1,0 +1,14 @@
+{
+  "act": "ACT-CLINEMM-HAA-04-03-C7-C1",
+  "model_sha256": "b29d2e1f4db05dc721200cd3d5b69fb777ece702e6fa778cf8d612287875983f",
+  "failures": [],
+  "rows": [
+    "BASELINE|before|status=0|errors=0",
+    "MUTANT|C1-S2a|c1s2a-drop-task-comparison|status=4|errors=4|rejected=true|a KNOWN different task can never be an eligible exact join",
+    "MUTANT|C1-S2a|c1s2a-accept-absent-task|status=4|errors=4|rejected=true|an ABSENT submission task can never become a match",
+    "MUTANT|C1-S2b|c1s2b-compare-session-prep-only|status=4|errors=9|rejected=true|the composed conflict fact must include the DERIVED task scope, not only the incumbent fact conflict",
+    "MUTANT|C1-S2b|c1s2b-mismatched-task-advances-predecessor|status=4|errors=4|rejected=true|a mismatched task must not advance the submitted predecessor",
+    "MUTANT|C1-S2d|c1s2d-missing-epoch-is-agreement|status=4|errors=2|rejected=true|a missing epoch fact never establishes epoch agreement",
+    "BASELINE|after|status=0|errors=0"
+  ]
+}
