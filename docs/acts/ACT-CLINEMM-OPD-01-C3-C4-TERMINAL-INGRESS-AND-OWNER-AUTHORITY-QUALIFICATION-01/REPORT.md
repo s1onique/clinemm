@@ -158,6 +158,22 @@ ambiguity rejection (`evidence/w4-ablation.diff`).
 | Extension tsc | `cd apps/vscode && bunx tsc --noEmit -p tsconfig.json` | 1 pre-existing UNRELATED baseline error (`darwin-seatbelt-yolo-approval-friction-recon01.c1-inventory.test.ts(211,10) TS2322`); **0 ACT-owned errors** (`evidence/g5-extension-typecheck.txt`) |
 | Changed-participant lint | `biome lint` on the ACT test (apps/vscode config), ACT route config, ACT route-control script (root config) | clean (`Checked 1 file … No fixes applied` ×3) |
 
+Host child verification (work ledger, executed by the host against the committed working copy):
+
+- `repository-hygiene` — **verified**, host receipt `executable-evidence:cmd_mxwxuw9hqr0rubcq` (verdict
+  `verified`, revision 216).
+- `extension-typecheck` — **unverified / cause `fail`**, host receipt
+  `executable-evidence:cmd_mxwybkdvec4o7dm9` (exit code 2; command
+  `bun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview`).
+  The ONLY diagnostic is the pre-existing UNRELATED baseline error
+  `src/sdk/__tests__/darwin-seatbelt-yolo-approval-friction-recon01.c1-inventory.test.ts(211,10) TS2322`
+  (`CommandDecision["source"]` gained `host_mode_all_opaque_authority_indeterminate` in ancestor commit
+  `85efe8a31` (2026-12-20); that foreign test file is unchanged since `38876d66b` (2026-08-30) and is
+  byte-identical at ENTRY `651f5cb0`). 0 ACT-owned errors. Recorded in the work ledger as an explicit
+  blocker on the `extension-typecheck` child: clearing it requires an operator-authorized repair of that
+  out-of-scope foreign test file (FORBIDDEN here: production runtime delta NONE) or a baseline-tolerant
+  host check definition.
+
 Base-config sync: only `apps/vscode/vitest.config.ts` keeps an exclude entry for this witness (the base
 `@cline/core` stub is a different module instance, so the base route cannot satisfy the route-identity
 witness). `apps/vscode/tsconfig.json` is byte-identical to ENTRY — the witness loads the real
