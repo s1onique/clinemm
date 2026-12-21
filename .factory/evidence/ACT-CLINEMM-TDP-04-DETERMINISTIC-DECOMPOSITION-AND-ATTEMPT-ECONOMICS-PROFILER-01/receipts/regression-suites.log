@@ -1,0 +1,150 @@
+(node:61092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts (9 tests) 17ms
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories > Q01/Q02: a genuine breakdown is recorded as committed events with real operation families and revisions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories > R09/Q01: two histories reach an equivalent terminal structural graph while the timeline sequence differs
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q01/Q02: committed breakdown observation over distinct histories > R09/Q01: two histories reach an equivalent terminal structural graph while the timeline sequence differs
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q03: refusal/unresolved never count as committed > Q03: an acknowledgement mismatch is recorded unresolved (commit_unresolved), NOT a committed transition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q04: recovery adoption is ONE reconciled commit > Q04: a lost acknowledgement followed by exact adoption yields exactly one reconciled commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q05/Q06: identity uniqueness and cut validation > Q05: distinct commits get distinct proven identities; uniqueCommits is exact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts > ACT-CLINEMM-TDP-02-C1 — Q05/Q06: identity uniqueness and cut validation > Q06: a future/mismatched snapshot cut is rejected as typed unavailable (R02)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02.test.ts (6 tests) 69ms
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: initialize acknowledgement success records the real pre-ledger origin 0
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S1 — an active TWL task with tracked allocation history > carries the tracked committed history into the pack
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts > TEL-03 W1 — the TWL allocation telemetry is in the consolidated export pack > captures the committed expiry and the subsequent renewal into the exported pack
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > captures the committed graph, preserves the canonical TEL-03 accounting and isolates model text
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: checkpoint, verification request/outcome and attestation are recorded with real families and endpoints
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S1 (REAL_PRODUCTION_SEAM) — the actual exported member declares schema v2 > carries schemaVersion 2 and the certified-submission marker in the real ZIP/JSONL
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c2.test.ts > ACT-CLINEMM-TDP-02-C2 — real manual+automatic export bundle (Q03/Q04) > Q04: the real export bundle carries a bounded C1/C2 timeline conserving graph and TEL-03 totals
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: initialize acknowledgement failure preserves incumbent open failure and durable publication/readback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: initialize acknowledgement failure preserves incumbent open failure and durable publication/readback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: initialize acknowledgement failure preserves incumbent open failure and durable publication/readback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: initialize acknowledgement failure preserves incumbent open failure and durable publication/readback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: failed acknowledgement, exact adoption and proven not-applied re-drive correspond to the real outcomes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q01: failed acknowledgement, exact adoption and proven not-applied re-drive correspond to the real outcomes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q03-B: live window advances through the real lifecycle, retained capture is bound and immutable, and a rebind has no stale fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > keeps the capture immutable after the ledger advances
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w1-twl-allocation.test.ts (1 test) 201ms
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c2.test.ts > ACT-CLINEMM-TDP-02-C2 — real manual+automatic export bundle (Q03/Q04) > Q04: a disposed binding exports the retained timeline paired to the retained snapshot cut
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S2 (P0) — retained capture is bound to full scope AND cut > refuses retained task-A economics for a rebind at the SAME revision with no B observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S2 — a committed expiry and a subsequent renewal > carries both boundaries in their own namespaces
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q03-B: live window advances through the real lifecycle, retained capture is bound and immutable, and a rebind has no stale fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q03-C: the real export consumer re-reads legacy v1 and v2 allocation evidence with an explicit missing timeline and preserved C1 graph
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c2.test.ts (7 tests) 305ms
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > captures a RETAINED snapshot after disposal with the origin stated
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S3 — a duplicate runtime observation is one round, two deliveries > reports the observations and the rounds in their own namespaces
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S2 (P0) — retained capture is bound to full scope AND cut > refuses retained task-A economics for a rebind at the SAME revision with no B observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S4 — a legacy ledger with unavailable or partial coverage > reports a RESTORED legacy ledger as PARTIAL: the earlier history is unknown, not resurrected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S4 — a legacy ledger with unavailable or partial coverage > reports a RESTORED legacy ledger as PARTIAL: the earlier history is unknown, not resurrected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts (4 tests) 491ms
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > C1: default incident export aliases model ids, bounds the subrecord and conserves partitions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts > ACT-CLINEMM-TDP-02-C3 — Q01 core operation-family and recovery correspondence > Q03-D / Q04: multibyte structural canary through the real ZIP and manual vs automatic entrypoints converge on the shared route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S6 — a disposed runtime binding > retains the committed accounting and the observed window across the disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts > TDP-01 — the committed decomposition reaches the incident pack > binds the decomposition identity to the LEDGER's own identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-tdp01-committed-decomposition.test.ts (6 tests) 643ms
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S7 — a task switch between capture and export > exports the CAPTURED subject's evidence, never the current task's
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S7 — a task switch between capture and export > exports the CAPTURED subject's evidence, never the current task's
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evolution-timeline.tdp02c3.test.ts (8 tests) 691ms
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S8 — a persisted incident exported after a host restart > carries the captured allocation evidence out of the durable store
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S9 — a contradictory task/session identity > never presents a foreign ledger's evidence as this subject's evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S9 — a contradictory task/session identity > never presents a foreign ledger's evidence as this subject's evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 S10 — the archive retention and size limits > keeps the fixed member set and the bounded archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts > TEL-03 W2 — the export never reacquires the current telemetry > exports the CAPTURED accounting, not the ledger's later state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts (12 tests) 941ms
+
+ Test Files  8 passed (8)
+      Tests  53 passed (53)
+   Start at  12:31:52
+   Duration  6.12s (transform 22.33s, setup 32.32s, import 6.74s, tests 3.36s, environment 1ms)

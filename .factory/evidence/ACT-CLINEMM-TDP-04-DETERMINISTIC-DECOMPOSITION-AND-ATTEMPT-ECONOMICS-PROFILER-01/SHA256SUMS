@@ -1,0 +1,13 @@
+afe24e5d52dcf04a4df77ce2902f302c2ceab3eb2d267d15d34b57830a50cd29  ./REPORT.md
+de6d550a6df7fb1e80aa6506b287b072d1067ca8c89041ecb187da4344150eb7  ./manifest.json
+d3ca7c88bda703259ba0f450aa07a755e75cb62c36192a3ed53d1f963c06cfc5  ./receipts/F1-F6-correspondence-map.md
+25f8d5a40d8f39ccacf0bca88abd969f0364d7fced2cf1efbeb48f9ac190c6c2  ./receipts/dafny-verify.log
+47f1f3a521d1d7d3baee06d53f65083f0ee104225b2de1b30d1d8a86e51a37d9  ./receipts/extension-typecheck.log
+6e7e87b81a8004d29793fcc701118f27d676738fed84653ef09f61059c416f55  ./receipts/regression-suites.log
+6dc57ff8121071d4654da595e25984053d1cf9fc687badbe7ccc22e3f44e3810  ./receipts/repository-hygiene.log
+db032dd03707f1a509f1e45f2394adde32bb131f19385d4672387b8e628134b9  ./receipts/sample-input-allocation.jsonl
+e0caaa6f6875245aa9fcc88c3a463dd45de5a9780ede7ae2b1fb0aacba3634e6  ./receipts/sample-profile.json
+3c0ece887f52d3285c4d4740ad692cdde6233f923ffab33dbb3a0c51814193bd  ./receipts/sample-report.md
+5e2e32d93515bc2989f2f9bf5ce46593b2787d92dac6846ba8d38e38241e76d1  ./receipts/scoped-biome-apps.log
+fc2f71ec0eac5dd35726eaf5f696a91b863d93120171f4669e6a4fb2729002c2  ./receipts/scoped-biome-scripts.log
+b12ac195ba060998acf70baf65752f18311995f428809b130cc1b3022d0ec21c  ./receipts/tdp04-tests.log

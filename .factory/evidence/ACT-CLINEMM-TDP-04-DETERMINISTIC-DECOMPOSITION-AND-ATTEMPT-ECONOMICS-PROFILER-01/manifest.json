@@ -1,0 +1,122 @@
+{
+  "actId": "ACT-CLINEMM-TDP-04-DETERMINISTIC-DECOMPOSITION-AND-ATTEMPT-ECONOMICS-PROFILER-01",
+  "terminalDisposition": "D1_TDP04_DETERMINISTIC_PROFILER_SOURCE_QUALIFIED",
+  "formalQualification": "PROVED_ABSTRACT_CONTRACT",
+  "runtimeCorrespondence": "EXECUTED_PASS",
+  "entry": {
+    "head": "89c6026ea713ea8bcf99297dcec1db9f5226894a",
+    "tree": "0ae5dd89b502d260b94359f0bdd7e766c5ccda33",
+    "branch": "main",
+    "origin": "s1onique/clinemm",
+    "cleanTrackedStaged": true,
+    "protectedStashes": 0
+  },
+  "subject": {
+    "head": "dec236b6875d928396354e5a3ce218c770c809d1",
+    "tree": "a2c58cd7d099a531d74fa3f042a8b0319106d2a3",
+    "parent": "89c6026ea713ea8bcf99297dcec1db9f5226894a"
+  },
+  "custody": {
+    "parents": {
+      "TDP-01-C1": "D1 projection contract source-qualified; graph v2 (privacy, exact byte bound, completeness)",
+      "TDP-02-C3": "D1 frozen subject source-qualified; timeline v2; FINAL_HEAD c5460479e065fdc5af0971bbc322ad608f8a781e (historical)",
+      "TDP-03-C9": "D1 qualification integrity closed; SUBJECT_HEAD 1b54aef8071ac4ba319690534cf1fbe24dfbf997 / tree 08f6d5e2479f88044d27096c17f56917bf8f2cbb; FINAL_HEAD 9bfb03a95cbd9cff188d936dcddc73a4edcce6bb (historical)"
+    },
+    "producerEvidencePreserved": true,
+    "productionRuntimeDelta": "NONE (offline consumer + test/proof tooling only; no producer/authority/SDK/model-guidance path modified)"
+  },
+  "sourceFiles": [
+    { "path": "apps/vscode/src/sdk/tdp04/core.ts", "gitBlob": "241e3d5385735d5675727edc6bb8a34d04fbaaab", "sha256": "6ce9c98e6b96c2ac77bce395467fd56860cf3653fb8fe2963777c56c586deae5" },
+    { "path": "apps/vscode/src/sdk/tdp04/profile.ts", "gitBlob": "54b099e5d5a099f0e1414a071a3f8ae7305d6086", "sha256": "e7e27c808f6274304c4d4dd00a48d929ef88c9fad971d239f5cbd814bfb3331f" },
+    { "path": "apps/vscode/src/sdk/tdp04/reader.ts", "gitBlob": "38ac3c1a58ad1be1ac437d886e11a92c5ca92b3e", "sha256": "57f740005cbf7f61b2ed0d54957b23025b21b66566459c079e00681c887f874a" },
+    { "path": "apps/vscode/src/sdk/tdp04/render.ts", "gitBlob": "723820b4922bf519b123ed6d1db4da03fced17e4", "sha256": "6f8ecbe685298d68eb776f640a8158db8b79b563325854a4cb283348332a1871" },
+    { "path": "scripts/tdp04/cli.ts", "gitBlob": "507aca6ba178322af17360eb5567e25464f122e9", "sha256": "49c20ed2cf065902dfbc4d6d7f236a1ccfc7c877b5e29aacf2851fafbccd0159" },
+    { "path": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts", "gitBlob": "85f2300f0d559e420aeba1da543edf3c175a852c", "sha256": "62412bb8a49ba662b65300c6563618316f7cd8606647200bfb0ff1c6272e00e9" },
+    { "path": "apps/vscode/src/sdk/__tests__/tdp04.real-capture.test.ts", "gitBlob": "ca7bfb61ca7a66650e9904f3ab421158d1bdb87e", "sha256": "9da17296b2c61a83306954d3261075e6b765470ba2bedd09b1ccb8c79d30896c" },
+    { "path": "tools/formal-verification/verification/tdp04.decomposition-profiler.dfy", "gitBlob": "10f9e0ca2ff71941156a5a654555ca0e77416d1e", "sha256": "b0cbe3a45407e9a2c2b61d5e301bb1c073ccbb0dd02388648aa57d5b71ad31ab" }
+  ],
+  "offlineCli": {
+    "path": "scripts/tdp04/cli.ts",
+    "invocation": "bun scripts/tdp04/cli.ts <incident.zip-or-allocation.jsonl> [--record-index N] [--json]"
+  },
+  "schemaVersions": {
+    "outer": "1-4 supported (v4 carries graph v2, timeline v2, attempt economics v2)",
+    "graph": "v1 legacy (historical, no v2 guarantees); v2 current",
+    "timeline": "v1 legacy; v2 current",
+    "attemptEconomics": "v1 non-comparable (incl. v2-shaped legacy submission marker); v2 certified submissions denominator",
+    "inputLimits": { "maxArchiveBytes": 67108864, "maxMemberBytes": 33554432, "maxArchiveEntries": 4096, "maxRecords": 4096, "maxRecordBytes": 8388608 },
+    "legacyPolicy": "version-first interpretation; no promotion by shape; unknown future versions unsupported"
+  },
+  "sample": {
+    "note": "Deterministic synthetic v4 JSONL fed through the ACTUAL committed CLI path; identical bytes+options re-render byte-identical JSON.",
+    "input": { "path": "receipts/sample-input-allocation.jsonl", "bytes": 4688, "sha256": "db032dd03707f1a509f1e45f2394adde32bb131f19385d4672387b8e628134b9" },
+    "profileJson": { "path": "receipts/sample-profile.json", "bytes": 17068, "sha256": "e0caaa6f6875245aa9fcc88c3a463dd45de5a9780ede7ae2b1fb0aacba3634e6" },
+    "report": { "path": "receipts/sample-report.md", "bytes": 7110, "sha256": "3c0ece887f52d3285c4d4740ad692cdde6233f923ffab33dbb3a0c51814193bd" },
+    "repeatability": "DETERMINISM_OK (byte-identical on re-run)"
+  },
+  "realCaptureQ01": {
+    "note": "Q01 builds a REAL current-v4 ZIP via real host capture -> inventory -> ZIP writer, reopens it, hashes the raw allocation member BEFORE parse and asserts reader memberSha256 equals the independently computed raw digest. The transient archive is removed by the test afterEach; no digest value is claimed for the removed raw file. Member bytes/hash equality and all profile facts are asserted unconditionally inside the test.",
+    "evidenceClass": "SYNTHETIC_REAL (offline provider; real capture/serializer/reader/profiler; not LIVE)"
+  },
+  "proof": {
+    "dafnyVersion": "4.11.0",
+    "modelPath": "tools/formal-verification/verification/tdp04.decomposition-profiler.dfy",
+    "modelDigestSha256": "b0cbe3a45407e9a2c2b61d5e301bb1c073ccbb0dd02388648aa57d5b71ad31ab",
+    "verifyCommand": "dafny verify tools/formal-verification/verification/tdp04.decomposition-profiler.dfy",
+    "exit": 0,
+    "result": "29 verified, 0 errors",
+    "receipt": "receipts/dafny-verify.log"
+  },
+  "receipts": {
+    "dafny": "receipts/dafny-verify.log",
+    "tdp04Tests": "receipts/tdp04-tests.log",
+    "regressionSuites": "receipts/regression-suites.log",
+    "repositoryHygiene": "receipts/repository-hygiene.log",
+    "extensionTypecheck": "receipts/extension-typecheck.log",
+    "scopedBiomeApps": "receipts/scoped-biome-apps.log",
+    "scopedBiomeScripts": "receipts/scoped-biome-scripts.log",
+    "f1f6CorrespondenceMap": "receipts/F1-F6-correspondence-map.md",
+    "sampleProfileJson": "receipts/sample-profile.json",
+    "sampleReport": "receipts/sample-report.md"
+  },
+  "qMatrix": [
+    { "id": "Q01", "name": "source-to-user path", "evidenceClass": "EXECUTED_TEST (SYNTHETIC_REAL capture/serializer + real reader/profiler)", "receipt": "receipts/tdp04-tests.log", "expected": "real v4 ZIP -> raw member hash == reader memberSha256; graph 2 nodes/1 child/depth 1; eligibleAttempts 1; input knownSubtotal 10; output 5; cacheRead 2; joins unavailable; byte-identical re-render; no raw child identity leak", "observed": "47/47 tests pass; Q01 assertions unconditional" },
+    { "id": "Q02", "name": "shape", "evidenceClass": "EXECUTED_TEST (synthetic)", "receipt": "receipts/tdp04-tests.log", "expected": "same item/round count different hierarchy -> different exact profile; dependency edge separate; truncation/root-less/cycle/duplicate/invalid -> no exact depth", "observed": "assertions pass" },
+    { "id": "Q03", "name": "evolution", "evidenceClass": "EXECUTED_TEST (synthetic faithful)", "receipt": "receipts/tdp04-tests.log", "expected": "equivalent terminal graph, different certified event sequences; additive vs initial; refusal/ack/reconcile/duplicate/restore/gap; partial emitted family counts; unknown first settlement", "observed": "assertions pass" },
+    { "id": "Q04", "name": "allocation", "evidenceClass": "EXECUTED_TEST (synthetic)", "receipt": "receipts/tdp04-tests.log", "expected": "10 charged rounds, root 8, child 2 -> root share 8/10; ownerless residual; zero denominator undefined; unknown counters; invalid sum", "observed": "rootShare=8/10 exact (also in sample-report.md)" },
+    { "id": "Q05", "name": "attempt population and economics", "evidenceClass": "EXECUTED_TEST (synthetic + Q01 real v2 numeric)", "receipt": "receipts/tdp04-tests.log", "expected": "v2 eligible=2 known=1 unknown=1 subtotal=10; comparator 100; known-zero vs absent/disputed; omission; cache read/write separate; no logical total; partitions conserve population", "observed": "assertions pass; Q01 real attempt subtotal 10" },
+    { "id": "Q06", "name": "scope and version", "evidenceClass": "EXECUTED_TEST (synthetic + legacy paths)", "receipt": "receipts/tdp04-tests.log", "expected": "same revision diff scope / wrong cut rejected; cross-namespace alias unjoined; distinct captures not added; legacy v1 non-comparable (v2-shaped v1 not promoted); future version isolated", "observed": "assertions pass" },
+    { "id": "Q07", "name": "timing, absent and censoring", "evidenceClass": "EXECUTED_TEST (synthetic)", "receipt": "receipts/tdp04-tests.log", "expected": "service duration sum vs unavailable wall/overlap/logical; known-zero vs missing endpoints; first-settlement/censor statuses; no fabricated time", "observed": "assertions pass; sample shows serviceDuration=120, wallTime=unavailable" },
+    { "id": "Q08", "name": "input integrity and privacy", "evidenceClass": "EXECUTED_TEST (synthetic adversarial)", "receipt": "receipts/tdp04-tests.log", "expected": "bounded refusal of unreadable/malformed/ambiguous/over-limit inputs; invalid/unsafe numbers no certified output; canary never copied; raw UTF-8 hashed before decode; no extraction side effects; deterministic reason codes", "observed": "assertions pass" },
+    { "id": "Q09", "name": "formal correspondence", "evidenceClass": "PROVED + EXECUTED_TEST (correspondence map + Q01 artifact)", "receipt": "receipts/F1-F6-correspondence-map.md", "expected": "F1-F6 verified and mapped positive/negative runtime rows; non-vacuous; public Q01 artifact", "observed": "29 verified / 0 errors; mapped rows pass" }
+  ],
+  "fMatrix": [
+    { "id": "F1", "theorems": ["F1_MetricConserves", "F1_PartitionConservesSum", "F1_CacheSubsetNeverAugmented", "F1_UnknownCannotReduceDenominator"], "nonVacuity": "BuildMetric(2,1,1); PartitionConserved(10,[10],0,0); InclusiveInput != prompt+cacheRead", "runtime": "F1 tests + Q01" },
+    { "id": "F2", "theorems": ["F2_ZeroDistinctFromAbsent", "F2_KnownSubtotalSumsKnownOnly", "F2_KnownSumNonNegative", "F2_ZeroDenominatorUndefined", "F2_SharePreservesExactRatio", "F2_OverflowNeverExact"], "nonVacuity": "Known(0)=Some(0) vs Unknown=None; KnownSum 10 vs 100; ShareOf(num,0)=Unavailable", "runtime": "F2 tests + Q04/Q01" },
+    { "id": "F3", "theorems": ["F3_OmissionCannotBeExact", "F3_RootAbsentDepthUnavailable", "F3_CoverageMonotone"], "nonVacuity": "omitted>0 -> LowerBound; !rootPresent -> Unavailable(None)", "runtime": "F3 tests + Q02" },
+    { "id": "F4", "theorems": ["F4_LegacyV1NotPromoted", "F4_DifferentBasisNeverShared"], "nonVacuity": "ComparableDenominator 1/0/3 false, 2 true; Tokens vs Milliseconds false", "runtime": "F4 tests + Q06" },
+    { "id": "F5", "theorems": ["F5_NoWitnessNoJoin", "F5_CrossNamespaceNoJoin"], "nonVacuity": "JoinOf(false,*,*)=Unavailable; JoinOf(true,GraphNode,EconomicsOwner)=Unavailable", "runtime": "F5 tests + Q01/Q06 joins unavailable" },
+    { "id": "F6", "theorems": ["F6_ServiceSumIsNotWallTime", "F6_FirstSettlementNeedsClockAndHistory", "F6_NonVacuity"], "nonVacuity": "WallTimeClaim unavailable unless overlap AND comparable clocks; FirstSettlement needs clock AND complete history; DepthClaim 3 != 2", "runtime": "F6 tests + Q07" }
+  ],
+  "sourceGates": {
+    "repositoryHygiene": { "command": "bun factory/scripts/check-repository-hygiene.ts", "exit": 0, "receipt": "receipts/repository-hygiene.log" },
+    "extensionTypecheck": { "command": "cd apps/vscode && bun run check-types", "exit": 0, "receipt": "receipts/extension-typecheck.log" },
+    "tdp04Tests": { "command": "vitest run tdp04.decomposition-profiler.test.ts tdp04.real-capture.test.ts", "exit": 0, "result": "47 passed (2 files)", "receipt": "receipts/tdp04-tests.log" },
+    "regressionSuites": { "command": "vitest run TEL-03 + graph/timeline + attempt-economics", "exit": 0, "result": "53 passed (8 files)", "receipt": "receipts/regression-suites.log" },
+    "scopedLint": { "exit": 0, "receipt": "receipts/scoped-biome-apps.log" },
+    "gitDiffCheck": "clean (git diff --cached --check before commit)"
+  },
+  "evidenceClasses": {
+    "PROVED_ABSTRACT_CONTRACT": "Dafny 4.11.0 verified F1-F6 over the abstract normalized model (unbounded nat/int).",
+    "EXECUTED_PASS": "All mapped runtime predicates executed and passed against the actual committed consumer functions and CLI.",
+    "SYNTHETIC_REAL": "Real host capture/inventory/ZIP writer/reader/profiler with a deterministic offline provider; no model/paid/live call.",
+    "SYNTHETIC": "Hand-authored fixtures for adversarial/discriminating cases (Q02-Q08)."
+  },
+  "limitations": [
+    "Abstract proof does not prove TypeScript, ZIP/UTF-8, numeric runtime, cryptography, I/O, SDK, model or live semantics.",
+    "graphEconomicsJoin and graphTimelineJoin intentionally unavailable (no source-qualified join authority).",
+    "Wall time, overlap time, logical token totals, billed cost and first-settlement latency unavailable by contract when producer authority absent.",
+    "Format recognition is not an authenticity claim; schema interpreted version-first.",
+    "Q01 transient ZIP/member raw digest validated in-test but archive not retained in evidence; no digest value claimed for removed raw file."
+  ]
+}
