@@ -99,6 +99,14 @@ function readCanonical(): string {
 	return require("node:fs").readFileSync(join(OPD_C5_REPO_ROOT, OPD_TARGET.manifest), "utf8") as string
 }
 
+// ACT-CLINEMM-OPD-01-C5-C2 — the canonical native A02 authority (digest + checked
+// count) that a child correspondence receipt must equal to compose a canonical
+// result. Computed from the SAME canonical manifest the native registry selects.
+function canonicalA02(): { sha: string; checked: number } {
+	const text = readCanonical()
+	return { sha: sha256Hex(text), checked: validateOpdSourceManifest(text, OPD_C5_REPO_ROOT).checked }
+}
+
 describe("OPD C5 — A02 REAL source admission", () => {
 	it("accepts the canonical manifest (positive, all required subjects)", () => {
 		const v = validateOpdSourceManifest(readCanonical(), OPD_C5_REPO_ROOT)
@@ -137,6 +145,8 @@ describe("OPD C5 — native gate receipt acceptance + failure propagation", () =
 	function exactReceipt(): string {
 		return [
 			"OPD_C5_CORRESPONDENCE=PASS",
+			`A02_MANIFEST_SHA256=${canonicalA02().sha}`,
+			`A02_CHECKED=${canonicalA02().checked}`,
 			"A02_MISMATCHES=0",
 			"A02_MALFORMED=0",
 			"A02_MISSING=0",
@@ -333,6 +343,8 @@ describe("OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the n
 		const seam = o.seam === undefined ? OPD_EXPECTED_SEAM_WITNESS_IDS.join(",") : o.seam
 		const lines = [
 			"OPD_C5_CORRESPONDENCE=PASS",
+			`A02_MANIFEST_SHA256=${canonicalA02().sha}`,
+			`A02_CHECKED=${canonicalA02().checked}`,
 			"A02_MISMATCHES=0",
 			"A02_MALFORMED=0",
 			"A02_MISSING=0",
@@ -435,6 +447,8 @@ function validCorrespondenceReceipt(): string {
 	return (
 		[
 			"OPD_C5_CORRESPONDENCE=PASS",
+			`A02_MANIFEST_SHA256=${canonicalA02().sha}`,
+			`A02_CHECKED=${canonicalA02().checked}`,
 			"A02_MISMATCHES=0",
 			"A02_MALFORMED=0",
 			"A02_MISSING=0",
@@ -482,6 +496,73 @@ describe("OPD C5-C1 — pre-import admission: no correspondence launch on invali
 		const r = opdRunAdmittedCorrespondence(OPD_TARGET, dir, subject, afvRunner, gateRunner)
 		expect(launched).toBe(1)
 		expect(r.statuses[0]!.status).toBe(0)
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5-C2 — CANONICAL SUBJECT-AUTHORITY EQUALITY.
+// The native consumer must compose a canonical result ONLY when the child
+// admitted the SAME canonical manifest the native stage admitted: exact digest
+// and exact checked subject count. A different (even otherwise valid) manifest
+// cannot compose, and an inherited override cannot make the child diverge.
+// ---------------------------------------------------------------------------
+describe("OPD C5-C2 — child A02 manifest/digest must equal the native canonical subject", () => {
+	const gate = OPD_TARGET.externalGates[0]!
+
+	function withA02(overrides: { sha?: string | null; checked?: string | null }): string {
+		const canonical = canonicalA02()
+		const lines = validCorrespondenceReceipt().split("\n")
+		const sha = overrides.sha === undefined ? canonical.sha : overrides.sha
+		const checked = overrides.checked === undefined ? String(canonical.checked) : overrides.checked
+		const kept = lines.filter((l) => !l.startsWith("A02_MANIFEST_SHA256=") && !l.startsWith("A02_CHECKED="))
+		const insertAt = kept.findIndex((l) => l.startsWith("A02_MISMATCHES="))
+		const extra: string[] = []
+		if (sha !== null) extra.push(`A02_MANIFEST_SHA256=${sha}`)
+		if (checked !== null) extra.push(`A02_CHECKED=${checked}`)
+		kept.splice(insertAt < 0 ? 0 : insertAt, 0, ...extra)
+		return kept.join("\n")
+	}
+
+	it("positive: canonical digest + checked count is accepted", () => {
+		expect(validateOpdGateReceipt(gate, OPD_TARGET, withA02({}))).toMatch(/^[0-9a-f]{64}$/)
+	})
+
+	it("RED: a child receipt with a DIFFERENT manifest digest is rejected (even with an exact roster)", () => {
+		const otherDigest = "a".repeat(64)
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, withA02({ sha: otherDigest })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("RED: an OTHERWISE VALID alternate manifest digest cannot compose the canonical result", () => {
+		// Build a genuinely different but valid manifest (same subjects, a harmless
+		// `_note` change) and prove its real digest is refused: a divergent manifest
+		// cannot be composed even though it would pass A02 on its own.
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c2-altmanifest-"))
+		const alt = JSON.parse(readCanonical())
+		alt._note = "alternate-but-valid manifest for the negative control"
+		const altPath = join(dir, "alt.manifest.json")
+		const altText = JSON.stringify(alt, null, 2)
+		writeFileSync(altPath, altText, "utf8")
+		expect(validateOpdSourceManifest(altText, OPD_C5_REPO_ROOT).ok).toBe(true)
+		const altDigest = sha256Hex(altText)
+		expect(altDigest).not.toBe(canonicalA02().sha)
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, withA02({ sha: altDigest })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("RED: a child receipt with a DIFFERENT checked subject count is rejected", () => {
+		expect(
+			thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, withA02({ checked: String(canonicalA02().checked - 1) }))),
+		).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+	})
+
+	it("RED: an ABSENT A02 digest or checked count is rejected (never treated as zero/fine)", () => {
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, withA02({ sha: null })))).toBe("OPD_EXTERNAL_GATE_RECEIPT")
+		expect(thrownBoundary(() => validateOpdGateReceipt(gate, OPD_TARGET, withA02({ checked: null })))).toBe(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+		)
 	})
 })
 

@@ -2944,7 +2944,11 @@ export const OPD_MUTANT_IDS: readonly string[] = [
 	"c3c3_m1", "c3c3_m2", "c3c3_m3", "c3c3_m4", "c3c3_m5", "c3c3_m6", "c3c3_m7", "c3c3_m8", "c3c3_m9", "c3c3_m10",
 	"c8_m1", "c8_m2", "c8_m3",
 ]
-export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c1.correspondence.manifest.json`
+// ACT-CLINEMM-OPD-01-C5-C2 — versioned successor manifest. The C5-C1 manifest is
+// preserved byte-exact; the successor differs ONLY in the digests of subjects
+// whose bytes genuinely changed (the HAA-04-03-C4 runtime drift + the C5-C2
+// ACT-modified binding files). The exact subject-key roster is conserved.
+export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c2.correspondence.manifest.json`
 export const OPD_IDENTITY_SETS = `${OPD_HERE}/opd01c5.identity-sets.ts`
 export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`
 export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`

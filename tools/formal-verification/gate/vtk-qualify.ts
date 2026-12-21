@@ -10898,6 +10898,21 @@ export function validateOpdGateReceipt(gate: OpdExternalGateSpec, target: OpdTar
 		}
 	}
 	opdRequireExact(map, gate.gateId, "GATE", gate.gate)
+	// ACT-CLINEMM-OPD-01-C5-C2 — CANONICAL SUBJECT-AUTHORITY EQUALITY.
+	// The child must have admitted THE SAME canonical manifest the native stage
+	// admitted: exact digest + exact checked subject count. A different (even
+	// otherwise valid) manifest cannot compose a canonical composed result.
+	{
+		const canonicalManifestAbs = join(ROOT, target.manifest)
+		const canonicalManifestText = read(canonicalManifestAbs)
+		opdRequireExact(map, gate.gateId, "A02_MANIFEST_SHA256", sha256(canonicalManifestText))
+		opdRequireExact(
+			map,
+			gate.gateId,
+			"A02_CHECKED",
+			String(validateOpdSourceManifest(canonicalManifestText, ROOT).checked),
+		)
+	}
 	// ACT-CLINEMM-OPD-01-C5-C1 — EXACT IDENTITY-SET CONSERVATION (not cardinality).
 	// The production correspondence driver already enforces the exact CORP/SEAM
 	// rosters internally; the native CONSUMER must conserve that same authority, so
@@ -10960,7 +10975,11 @@ export function executeOpdExternalGate(
 		((g, dir) => {
 			// OPD_EVIDENCE_OUT is the INVOCATION-OWNED destination; the driver writes
 			// its structured receipt there. AFV was already admitted BEFORE this spawn.
-			const r = run([bunBin(), g.gate], ROOT, { OPD_EVIDENCE_OUT: dir }, 1_800_000)
+			// ACT-CLINEMM-OPD-01-C5-C2 — pass the CANONICAL manifest explicitly so an
+			// unrelated inherited OPD_MANIFEST_PATH cannot make the child diverge from
+			// the manifest the native OPD stage admitted. `run` merges process.env
+			// first, then this explicit map, so the canonical path wins.
+			const r = run([bunBin(), g.gate], ROOT, { OPD_EVIDENCE_OUT: dir, OPD_MANIFEST_PATH: join(ROOT, target.manifest) }, 1_800_000)
 			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
 		})
 	const outcome = actual(gate, outDir)
