@@ -19,6 +19,7 @@
  * SYNTHETIC_REAL (never LIVE).
  */
 import { AgentRuntime } from "@cline/agents"
+import * as clineCoreRuntime from "@cline/core"
 import {
 	clearPreparationAttribution,
 	getPreparationAttributionRecords,
@@ -27,8 +28,19 @@ import {
 } from "@cline/core"
 import type { AgentMessage, AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeHooks } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { SessionRuntime } from "../../../../../sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator"
 import { applyDogfoodFeatureActivationProfile, resetDogfoodFeatureActivationProfile } from "../dogfood-feature-activation"
+
+/**
+ * The REAL `SessionRuntime` value. The base `@cline/core` type surface exposes
+ * `SessionRuntime` as a TYPE only, so the composed witness reads the VALUE from
+ * the same module namespace the runtime resolves (the vitest stub re-exports
+ * the REAL SDK class).
+ */
+const SessionRuntimeCtor = (
+	clineCoreRuntime as unknown as {
+		SessionRuntime: new (config: unknown) => unknown
+	}
+).SessionRuntime
 
 const MAX_TOOL_RESULT_ENV = "CLINE_MESSAGE_BUILDER_MAX_TOOL_RESULT_CHARS"
 const OVERRIDE_ENV = "CLINEMM_HAA_CONTEXT_ATTRIBUTION_CAPTURE"
@@ -101,7 +113,7 @@ const ADMITTED_OVERSIZED_SPLIT = [
 
 async function driveSelectedPath(): Promise<{ requests: number }> {
 	process.env[MAX_TOOL_RESULT_ENV] = "8000"
-	const session = new SessionRuntime({
+	const session = new SessionRuntimeCtor({
 		providerId: "anthropic",
 		modelId: "claude-3-5-sonnet",
 		apiKey: "test-key",

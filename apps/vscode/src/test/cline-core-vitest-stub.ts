@@ -812,6 +812,10 @@ export {
 // re-export is the minimum additional surface to unlock the runtime
 // registration assertions (submit_and_exit tool + completionPolicy.requireCompletionTool).
 export { DefaultRuntimeBuilder } from "../../../../sdk/packages/core/src/runtime/orchestration/runtime-builder"
+// ACT-CLINEMM-HAA-04-03-C3: the REAL `SessionRuntime`, re-exported from the REAL
+// SDK source so the C3 composed witness drives the actual orchestration path
+// under the base `@cline/core` stub alias (same pattern as DefaultRuntimeBuilder).
+export { SessionRuntime } from "../../../../sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator"
 // ACT-CLINEMM-EXTENSION-HOST-SESSION-LISTING-ALLOCATION-CAUSALITY01:
 // Re-export the session-listing causal-diagnostic sink surface
 // from the live source so the focused vitest suite
