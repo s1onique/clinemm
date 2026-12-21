@@ -1,0 +1,15 @@
+########## mutants/opd01c3c8_m1.late_filter_after_translation.dfy
+mutants/opd01c3c8_m1.late_filter_after_translation.dfy(178,2): Error: a postcondition could not be proved on this return path
+mutants/opd01c3c8_m1.late_filter_after_translation.dfy(171,76): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 31 verified, 1 error
+EXIT=0
+########## mutants/opd01c3c8_m2.wrong_generation_marker.dfy
+mutants/opd01c3c8_m2.wrong_generation_marker.dfy(219,2): Error: a postcondition could not be proved on this return path
+mutants/opd01c3c8_m2.wrong_generation_marker.dfy(216,67): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 31 verified, 1 error
+EXIT=0
+########## mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy
+mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy(290,2): Error: a postcondition could not be proved on this return path
+mutants/opd01c3c8_m3.single_predecessor_start_adoption.dfy(289,29): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 31 verified, 1 error
+EXIT=0

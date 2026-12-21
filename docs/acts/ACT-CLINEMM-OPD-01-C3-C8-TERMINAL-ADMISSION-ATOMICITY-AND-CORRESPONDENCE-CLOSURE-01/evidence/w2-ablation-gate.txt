@@ -1,0 +1,176 @@
+(node:43824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c3c8.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:43866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:43868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:43867) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts > ACT-CLINEMM-OPD-01-C3-C5 — W1 C1 positive terminal application through the REAL SdkController > C1: the REAL producer's applied stagnation stop reaches the published controller state with the exact valid detail
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A1 admission before current-owner mutation > A1a: stale identified aborted + ordinary + unidentified terminals leave a BOUND successor's translator/running/phase/seq/writer/publication untouched; duplicate delivery cannot alter that; genuine B completes with its own occurrence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts > ACT-CLINEMM-OPD-01-C3-C7 — O2 owner adoption: a displaced start cannot take back ownership > O2: A accepted, B supersedes into pending-start; delayed A start + A terminal cannot acquire B's authority; authentic B succeeds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts (8 tests) 689ms
+ ❯ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts (10 tests | 5 failed) 774ms
+     × A1a: stale identified aborted + ordinary + unidentified terminals leave a BOUND successor's translator/running/phase/seq/writer/publication untouched; duplicate delivery cannot alter that; genuine B completes with its own occurrence 165ms
+     ✓ A1b positive control: a valid identified current terminal without own diagnostic evidence still completes with `unavailable` 51ms
+     × A2a: a stale A terminal delivered while the Q5 deferral condition holds around a BOUND B must NOT deposit/replace a marker or publish interruption state on release 59ms
+     × A2b positive control: a legitimate B marker deposited under B's admitted generation survives a stale A terminal and releases B's own outcome 65ms
+     × A2c: during a pending-start interval (no accepted occurrence) a terminal under the deferral condition deposits no marker that could later adopt that generation; release stays a no-op 56ms
+     ✓ A2d carried-forward C7 T3: an obsolete pre-existing A marker is discarded on release after B supersedes; B stays streaming 57ms
+     × A3a genuine-order control: A→B→pending C — the displaced immediate predecessor B cannot acquire C's pending authority; authentic C start binds and completes with C's own outcome 70ms
+     ✓ A3b genuine-order control: two successive supersessions before ANY start binds — authentic C start binds and completes 58ms
+     ✓ A3-excl executed control at the genuine producer boundary: a real runtime emits an occurrence's iteration_start ONLY while that occurrence is its current run; a successor's turn-started is emitted only after the predecessor's run finished; the event snapshot identity equals the producer's live snapshot identity 56ms
+     ✓ A3c positive control: a legitimate repeated iteration_start for the SAME bound run stays valid; its terminal applies 58ms
+ ✓ src/sdk/__tests__/opd01c3c7.owner-adoption-terminal-admission.test.ts (12 tests) 878ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A1 admission before current-owner mutation > A1a: stale identified aborted + ordinary + unidentified terminals leave a BOUND successor's translator/running/phase/seq/writer/publication untouched; duplicate delivery cannot alter that; genuine B completes with its own occurrence
+AssertionError: expected { interrupted: true, …(1) } to deeply equal { interrupted: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "interrupted": false,
+-   "occurrence": undefined,
++   "interrupted": true,
++   "occurrence": "run__ItmeBnR",
+  }
+
+ ❯ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts:504:36
+    502|   // ADVERSARIAL (SYNTHETIC_REAL): stale A aborted terminal while B is…
+    503|   await ingressAgentEvent(SESSION_A, doneA)
+    504|   expect(translatorInterruption()).toEqual({ interrupted: false, occur…
+       |                                    ^
+    505|   expect(currentOwnerSnapshot()).toEqual(before)
+    506|   expect(await publicationSnapshot()).toEqual(beforePublication)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A2 deferred admission before generation stamping > A2a: a stale A terminal delivered while the Q5 deferral condition holds around a BOUND B must NOT deposit/replace a marker or publish interruption state on release
+AssertionError: expected { …(5) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "epoch": 3,
+  "interrupted": true,
+  "interruptionOccurrence": "run_MOJYAAV0",
+  "ownerGeneration": 6,
+  "sessionId": "1797838911001_opdc8A",
+}
+
+ ❯ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts:574:28
+    572|   // Q5 deferral condition (owned background job running) is TRUE.
+    573|   await ingressAgentEvent(SESSION_A, doneA)
+    574|   expect(deferredMarker()).toBeUndefined()
+       |                            ^
+    575|   expect(currentOwnerSnapshot()).toEqual(before)
+    576|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A2 deferred admission before generation stamping > A2b positive control: a legitimate B marker deposited under B's admitted generation survives a stale A terminal and releases B's own outcome
+AssertionError: expected { …(5) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+  {
+    "epoch": 4,
+    "interrupted": true,
+-   "interruptionOccurrence": "run_6kHPJ_r3",
++   "interruptionOccurrence": "run_zuPBzcIq",
+    "ownerGeneration": 8,
+    "sessionId": "1797838911001_opdc8A",
+  }
+
+ ❯ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts:609:28
+    607|   // Stale A terminal must not replace or mutate B's legitimate marker.
+    608|   await ingressAgentEvent(SESSION_A, doneA)
+    609|   expect(deferredMarker()).toEqual(markerAfterB)
+       |                            ^
+    610|
+    611|   // Release: B's own interruption publishes B's own reason/occurrence.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A2 deferred admission before generation stamping > A2c: during a pending-start interval (no accepted occurrence) a terminal under the deferral condition deposits no marker that could later adopt that generation; release stays a no-op
+AssertionError: expected { …(5) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "epoch": 4,
+  "interrupted": true,
+  "interruptionOccurrence": "run_zuPBzcIq",
+  "ownerGeneration": 8,
+  "sessionId": "1797838911001_opdc8A",
+}
+
+ ❯ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts:634:25
+    632|   expect(authority().ownerRunId).toBeUndefined()
+    633|   const before = currentOwnerSnapshot()
+    634|   expect(before.marker).toBeUndefined()
+       |                         ^
+    635|
+    636|   // ADVERSARIAL (SYNTHETIC_REAL): terminal during pending-start under…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts > ACT-CLINEMM-OPD-01-C3-C8 — A3 multi-occurrence owner adoption > A3a genuine-order control: A→B→pending C — the displaced immediate predecessor B cannot acquire C's pending authority; authentic C start binds and completes with C's own outcome
+AssertionError: expected { boundary: { …(4) }, …(4) } to deeply equal { boundary: { …(4) }, …(4) }
+
+- Expected
++ Received
+
+@@ -10,11 +10,11 @@
+      "phase": "streaming",
+      "seq": 51,
+      "writerId": "session-event-pending-prompt-submitted",
+    },
+    "marker": undefined,
+-   "running": true,
++   "running": false,
+    "translator": {
+-     "interrupted": false,
+-     "occurrence": "run_5EXM1XP6",
++     "interrupted": true,
++     "occurrence": "run_kzi35agz",
+    },
+  }
+
+ ❯ src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts:709:34
+    707|   expect(authority()).toEqual(before.authority)
+    708|   await ingressAgentEvent(SESSION_A, doneB)
+    709|   expect(currentOwnerSnapshot()).toEqual(before)
+       |                                  ^
+    710|
+    711|   // Authentic C start + terminal completes with C's own outcome.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  5 failed | 25 passed (30)
+   Start at  12:06:15
+   Duration  8.22s (transform 13.15s, setup 0ms, import 21.75s, tests 2.34s, environment 1ms)
+

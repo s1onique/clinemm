@@ -5735,10 +5735,31 @@ export class SdkSessionEventCoordinator {
 			// legacy `iteration_start` event. Bind it as the accepted current
 			// owner occurrence (independent of any terminal event, so the
 			// terminal event never proves its own ownership).
+			//
+			// ACT-CLINEMM-OPD-01-C3-C8 — TERMINAL ADMISSION ATOMICITY (A1/A2):
+			// a terminal `done` event is ADMITTED by the accepted-owner
+			// authority HERE — BEFORE the translator runs (it mutates the
+			// turn-scoped interruption flag/occurrence), BEFORE the Q5 deferred
+			// deposit samples an owner generation, and BEFORE any other
+			// current-owner mutation (phase/seq/writer/running/publication).
+			// A rejected terminal is a strict no-op for the current owner: it
+			// never reaches translation, deposit or a phase writer.
+			// The admitted owner generation is sampled ONCE at admission, so
+			// the deferred marker is bound to the generation that admitted the
+			// occurrence (never to a generation sampled after a stale arrival).
+			let admittedTerminalOwnerGeneration: number | undefined
 			if (event.type === "agent_event") {
 				const identityEvent = event.payload.event
 				if (identityEvent.type === "iteration_start") {
 					this.bindAcceptedOwnerOccurrence((identityEvent as { runId?: unknown }).runId)
+				} else if (identityEvent.type === "done") {
+					if (!this.isTerminalOccurrenceAuthorized(this.terminalEventOccurrence(event))) {
+						Logger.warn(
+							"[SdkController] stale/unidentified terminal rejected at the admission boundary before translation; preserving current lifecycle (C8 admission atomicity)",
+						)
+						return
+					}
+					admittedTerminalOwnerGeneration = this.acceptedOwnerGeneration
 				}
 			}
 
@@ -7764,9 +7785,12 @@ export class SdkSessionEventCoordinator {
 													this.options.messageTranslatorState.turnInterruptedOccurrence(),
 											}
 										: {}),
-									// ACT-CLINEMM-OPD-01-C3-C7 — bind the marker to the
-									// current accepted-owner generation at deposit.
-									ownerGeneration: this.acceptedOwnerGeneration,
+									// ACT-CLINEMM-OPD-01-C3-C8 — the marker is bound to
+									// the accepted-owner generation sampled when the
+									// terminal was ADMITTED (the same admission that
+									// authorized this terminal to reach here), never to
+									// a generation sampled after a stale arrival.
+									ownerGeneration: admittedTerminalOwnerGeneration ?? this.acceptedOwnerGeneration,
 								}
 							} else if (this.options.messageTranslatorState.wasTurnInterrupted()) {
 								// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01):

@@ -1,0 +1,5 @@
+f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905  tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy
+f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd  tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy
+d2802b7c7476914cc40927cf8082be843503319be2e2934c5711e4608c8eb2ba  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+1577e4e46639009228677c97477f161c1746786bcdd06f59ec630d8dd787860d  apps/vscode/src/sdk/__tests__/opd01c3c8.terminal-admission-atomicity.test.ts
+0f07196aecada2d4d83d51cf4acc4462815c6ddca271b3fed2f9d1772d7c4a5b  apps/vscode/vitest.config.opd01c3c8.ts
