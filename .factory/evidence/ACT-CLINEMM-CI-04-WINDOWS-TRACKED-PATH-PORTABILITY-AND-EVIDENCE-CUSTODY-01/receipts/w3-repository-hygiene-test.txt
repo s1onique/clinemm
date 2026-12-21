@@ -1,0 +1,31 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/repository-hygiene.test.ts:
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m reports the 30 historically leaked fixtures[0m [0m[2m[0.57ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m does not report ordinary tracked paths[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m does not report a root-level FILE that starts with the prefix[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m normalizes Windows-style separators[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m ignores empty path entries[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — findRootFixtureViolations[2m >[0m[1m exposes the documented prefix list[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — formatRootFixtureViolations[2m >[0m[1m mentions every offending path and the remediation[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — live repository state[2m >[0m[1m has no ephemeral root fixture tracked by git[0m [0m[2m[[1m114.61ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository root hygiene — live repository state[2m >[0m[1m has an ignore rule that keeps leaked fixtures out of the index[0m [0m[2m[[1m21.49ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags the real offending colon/pipe components literally[0m [0m[2m[0.97ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags ancestor directory components that contain reserved characters[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags reserved device stems with and without extensions, any case[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags trailing period and trailing space[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags case-insensitive file collisions[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags ancestor-directory and directory-vs-file case collisions[0m [0m[2m[1.41ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m preserves ordinary valid paths, dot-prefixed files, interior spaces and unicode[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m flags an unrepresentable name[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path classifier — findNonPortableTrackedPaths[2m >[0m[1m escapes control bytes but keeps the literal path identity[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path formatter[2m >[0m[1m reports the literal escaped path and reasons[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mrepository portability — live repository state[2m >[0m[1m has no non-portable tracked path in the index[0m [0m[2m[[1m393.05ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path gate — real inventory integration[2m >[0m[1m positive: flags an invalid tracked path through the real CLI inventory (exit 1)[0m [0m[2m[[1m370.06ms[0m[2m][0m
+[0m[32m✓[0m [0mportable tracked-path gate — real inventory integration[2m >[0m[1m negative: exits 0 for a portable tracked inventory[0m [0m[2m[[1m333.25ms[0m[2m][0m
+
+[0m[32m 22 pass[0m
+[0m[2m 0 fail[0m
+ 58 expect() calls
+Ran 22 tests across 1 file. [0m[2m[[1m1.55s[0m[2m][0m
+HYGIENE_TEST_EXIT=0

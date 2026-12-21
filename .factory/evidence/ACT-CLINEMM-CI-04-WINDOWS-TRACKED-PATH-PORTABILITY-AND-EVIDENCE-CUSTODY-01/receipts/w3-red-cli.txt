@@ -1,0 +1,13 @@
+repository portability gate FAILED: 7 tracked path(s) are not Windows-portable:
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory  [reserved-character 0x3a, reserved-character 0x7c]
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence  [reserved-character 0x3a, reserved-character 0x7c]
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01  [reserved-character 0x3a, reserved-character 0x7c]
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt|exists:.factory  [path-too-long 245>240, reserved-character 0x3a, reserved-character 0x7c]
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt|exists:.factory/evidence  [path-too-long 254>240, reserved-character 0x3a, reserved-character 0x7c]
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01  [path-too-long 312>240, reserved-character 0x3a, reserved-character 0x7c]
+  .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/scoped-lint-successor.txt  [path-too-long 338>240, reserved-character 0x3a, reserved-character 0x7c]
+
+This is a conservative lexical portability policy (Win32 naming rules).
+A Windows checkout cannot materialise these tracked paths. Relocate the
+bytes to a portable path component and keep the bytes/identity unchanged.
+RED_CLI_EXIT=1

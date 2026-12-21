@@ -1,0 +1,8 @@
+OLD_PATH: .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/scoped-lint-successor.txt
+NEW_PATH: .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/chained-condition-witness-successor.txt
+MODE: 100644
+BLOB_OID: 741259e68b1d92035c992c446fca2b686292432e
+BYTES: 1681
+SHA256: f189c7018b24619d318632a94168b07aadc139cc91075171376d4790d676a088
+HISTORICAL_COMMIT: df466d71b7a4b99359240999130320e2422f56dd chore(observation-capacity): add the admissible chained-condition manifest artifact
+REASON: Windows-illegal tracked components (literal pipe 0x7c and colon 0x3a) for GitHub Windows checkout
