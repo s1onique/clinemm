@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test"
 import { e2e } from "./utils/helpers"
 
-e2e("Chat - can send messages and switch between modes", async ({ helper, sidebar }) => {
+e2e("Chat - can send messages and preserves slash-command and mention completions", async ({ helper, sidebar }) => {
 	// Sign in
 	await helper.signin(sidebar)
 
@@ -23,18 +23,13 @@ e2e("Chat - can send messages and switch between modes", async ({ helper, sideba
 	await expect(sidebar.getByText("Recent")).toBeVisible()
 	await expect(sidebar.getByText("Hello, Cline!")).toBeVisible()
 
-	// Makes sure the act and plan switches are working correctly
-	// Aria-checked state should be true for Act and false for Plan
-	const actButton = sidebar.getByRole("switch", { name: "Act" })
-	const planButton = sidebar.getByRole("switch", { name: "Plan" })
-
-	// Act button should be active. It doesn't have c
-	await expect(actButton).toHaveAttribute("aria-checked", "true")
-	await expect(planButton).not.toHaveAttribute("aria-checked", "true")
-
-	await planButton.click()
-	await expect(planButton).toHaveAttribute("aria-checked", "true")
-	await expect(actButton).not.toHaveAttribute("aria-checked", "true")
+	// ClineMM ships an Act-only composer: the Plan/Act switch was retired with
+	// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01, so no composer affordance
+	// can re-enter Plan. The composer is still loaded and usable here (asserted
+	// above and re-confirmed below); this asserts the obsolete control is gone.
+	await expect(inputbox).toBeVisible()
+	await expect(sidebar.getByRole("switch", { name: "Act", exact: true })).toHaveCount(0)
+	await expect(sidebar.getByRole("switch", { name: "Plan", exact: true })).toHaveCount(0)
 
 	// === slash commands preserve following text ===
 	await expect(inputbox).toHaveValue("")
