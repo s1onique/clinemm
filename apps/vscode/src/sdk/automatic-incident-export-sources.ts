@@ -131,7 +131,7 @@ import { getTurnStateWriterProvenanceRecords, type TurnStateWriterProvenanceReco
 import type { AutomaticIncident } from "./automatic-incident-capture"
 // ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the cache
 // telemetry evidence joined into the export by the incident's own identity.
-import type { CacheEvidenceInput } from "./cache-economics-export"
+import type { CacheEvidenceInput, PreparationDispatchAttemptBinding, PreparationDispatchBinding } from "./cache-economics-export"
 // ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the retained
 // usage evidence the export reads back.
 import { readRetainedUsageEvidence } from "./cache-usage-evidence-source"
@@ -139,6 +139,10 @@ import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuatio
 import { LEGITIMATE_TURN_PHASES as SHARED_LEGITIMATE_TURN_PHASES } from "./incident-evidence-privacy"
 import type { AutomaticIncidentSealedEvidence } from "./incident-sealed-evidence"
 import { isReconciliationDiagnosticCaptureEnabled } from "./reconciliation-diagnostic-capture"
+// ACT-CLINEMM-HAA-04-03-C4: the INCUMBENT dispatch attribution authority — the
+// same retained dispatch/physical-attempt/usage-receipt population the TDP
+// adapter records. The projection join uses it READ-ONLY and by EXACT identity.
+import { dispatchAttributionProjectionForSession } from "./task-work-ledger/dispatch-attribution-runtime"
 
 /**
  * The CLOSED set of legitimate turn phases.
@@ -904,6 +908,73 @@ export function joinAutomaticIncidentExportSources(
  * absent capture configuration is reported as unavailable evidence rather than
  * being silently downgraded to the disabled classification.
  */
+/**
+ * ACT-CLINEMM-HAA-04-03-C4 — the IDENTITY-BOUND dispatch/usage join.
+ *
+ * The retained preparation observations are joined to the incumbent dispatch
+ * attribution authority's certified dispatch / physical attempt / usage
+ * receipt population BY THE EXACT PREPARATION IDENTITY the runtime minted.
+ *
+ * It never: re-resolves a live binding, uses a timestamp ordinal or the most
+ * recent request, sums attempt usage into a logical total, or invents a usage
+ * quantity. An identity that matches NO retained dispatch is `unjoined` (a
+ * refusal, or an unretained dispatch); more than one match is `ambiguous`.
+ * The scope is the incident's OWN session only.
+ */
+function joinPreparationDispatchBindings(
+	sessionId: string,
+	records: readonly { readonly preparationRequestId?: string }[],
+): Readonly<Record<string, PreparationDispatchBinding>> {
+	const bindings: Record<string, PreparationDispatchBinding> = {}
+	try {
+		const projection = dispatchAttributionProjectionForSession(sessionId)
+		const invocations = projection?.invocations ?? []
+		for (const record of records) {
+			const identity = record.preparationRequestId
+			if (typeof identity !== "string" || identity.length === 0) continue
+			if (bindings[identity] !== undefined) continue
+			const matches = invocations.filter((view) => view.record.key.preparationRequestId === identity)
+			if (matches.length === 0) {
+				bindings[identity] = { status: "unjoined" }
+				continue
+			}
+			if (matches.length > 1) {
+				bindings[identity] = { status: "ambiguous" }
+				continue
+			}
+			const attempts: PreparationDispatchAttemptBinding[] = (matches[0].attempts ?? []).map((attempt) => {
+				const metrics = attempt.metrics
+				if (metrics === null) {
+					return { attemptId: attempt.attemptId, usageStatus: "unknown" as const }
+				}
+				const value = (metric: { readonly known: boolean; readonly value?: number }): number | undefined =>
+					metric.known === true && typeof metric.value === "number" ? metric.value : undefined
+				const input = value(metrics.inputTokens)
+				const output = value(metrics.outputTokens)
+				const cacheRead = value(metrics.cacheReadTokens)
+				const cacheWrite = value(metrics.cacheWriteTokens)
+				return {
+					attemptId: attempt.attemptId,
+					usageStatus: "known" as const,
+					...(input !== undefined ? { inputTokens: input } : {}),
+					...(output !== undefined ? { outputTokens: output } : {}),
+					...(cacheRead !== undefined ? { cacheReadTokens: cacheRead } : {}),
+					...(cacheWrite !== undefined ? { cacheWriteTokens: cacheWrite } : {}),
+					cacheBasis: metrics.cacheBasis,
+					semantics: metrics.semantics,
+					basis: metrics.basis,
+					...(attempt.disputed ? { disputed: true } : {}),
+				}
+			})
+			bindings[identity] = { status: "joined", attempts }
+		}
+	} catch {
+		// A join failure is an EVIDENCE GAP: no binding is fabricated, and every
+		// affected observation stays `unjoined` by the builder's own default.
+	}
+	return bindings
+}
+
 function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 	const identity = incident.identity
 	const sessionId =
@@ -923,12 +994,38 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 		// The producer input is UNAVAILABLE — not "capture disabled". The
 		// availability classification distinguishes the two, so an absent
 		// producer input never masquerades as an armed-but-empty capture.
+		//
+		// ACT-CLINEMM-HAA-04-03-C4: the PROJECTION ATTRIBUTION is an
+		// INDEPENDENT producer input. A missing cache-usage producer must NOT
+		// erase the preparation attribution that WAS observed — the archive
+		// member is explained by its own availability. The SAME strict
+		// incident-identity discipline applies, so an unbound observation
+		// still never joins.
+		const boundAttribution =
+			sessionId === undefined || taskId === undefined
+				? []
+				: (attribution?.records ?? []).filter((record) => {
+						if (record.sessionId === undefined || record.taskId === undefined) return false
+						return record.sessionId === sessionId && record.taskId === taskId
+					})
 		return {
 			captureArmed: undefined,
 			sessionId,
 			taskId,
 			observations: [],
 			identities: [],
+			...(attribution !== undefined
+				? {
+						projectionAttribution: {
+							...(attribution.captureArmed !== undefined ? { captureArmed: attribution.captureArmed } : {}),
+							records: boundAttribution,
+							retention: attribution.retention,
+							...(sessionId !== undefined
+								? { dispatchBindings: joinPreparationDispatchBindings(sessionId, boundAttribution) }
+								: {}),
+						},
+					}
+				: {}),
 		}
 	}
 
@@ -1000,6 +1097,10 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 						...(attribution.captureArmed !== undefined ? { captureArmed: attribution.captureArmed } : {}),
 						records: boundAttribution,
 						retention: attribution.retention,
+						// ACT-CLINEMM-HAA-04-03-C4: the identity-bound dispatch /
+						// physical-attempt / usage-receipt join for THIS incident's
+						// own session, keyed by the exact preparation identity.
+						dispatchBindings: joinPreparationDispatchBindings(sessionId, boundAttribution),
 					},
 				}
 			: {}),

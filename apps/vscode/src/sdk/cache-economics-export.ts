@@ -215,6 +215,86 @@ export interface ProjectionAttributionDisclosure {
 	readonly coverage: "COMPLETE" | "PARTIAL"
 	readonly truncated: boolean
 	readonly retention?: PreparationAttributionRetention
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C4: the IDENTITY-BOUND DISPATCH/USAGE disclosure.
+	 *
+	 * It states how many retained preparation observations were joined BY EXACT
+	 * PREPARATION IDENTITY to a certified dispatch of the incumbent dispatch
+	 * attribution authority, how many were NOT joined, and how many carried no
+	 * joinable identity at all. It is a COUNT of preparations and physical
+	 * attempts — never a summed token total, and never a claim that the
+	 * retained ring is the whole incident population.
+	 */
+	readonly dispatchBinding?: ProjectionDispatchBindingDisclosure
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C4 — ONE certified physical attempt bound to a
+ * preparation observation.
+ *
+ * CONTENT-FREE: opaque runtime-minted ids, a usage STATUS and the certified
+ * per-attempt provider-reported metrics the incumbent dispatch attribution
+ * authority retained. An absent metric stays ABSENT (unknown, never zero).
+ */
+export interface PreparationDispatchAttemptBinding {
+	/** The runtime-minted PHYSICAL attempt identity. */
+	readonly attemptId: string
+	/** Whether a provider-reported usage receipt was admitted for this attempt. */
+	readonly usageStatus: "known" | "unknown"
+	/** The incumbent receipt identity, when a receipt was admitted. */
+	readonly receiptId?: string
+	readonly inputTokens?: number
+	readonly outputTokens?: number
+	readonly cacheReadTokens?: number
+	readonly cacheWriteTokens?: number
+	/** The source semantics of the cache category (inclusive subset, never added). */
+	readonly cacheBasis?: "inclusive" | "disjoint" | "unknown"
+	readonly semantics?: "provider_reported" | "estimated" | "unknown"
+	/** The receipt basis. Attempt usage is NEVER summed into a logical total. */
+	readonly basis?: "attempt" | "logical"
+	/** True when the attempt's receipt content was disputed by the core. */
+	readonly disputed?: boolean
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C4 — the join STATUS of ONE preparation observation.
+ *
+ *   joined     — exactly ONE retained logical dispatch matched the preparation
+ *                identity; its certified physical attempts are listed;
+ *   unjoined   — the preparation carried an identity but NO retained dispatch
+ *                matched it (a refusal, or a dispatch observation that was
+ *                never retained): nothing is manufactured;
+ *   ambiguous  — MORE THAN ONE retained dispatch matched: no join is claimed;
+ *   unknown    — the observation carried NO preparation identity, so no join
+ *                is possible (never guessed from chronology).
+ */
+export type PreparationDispatchJoinStatus = "joined" | "unjoined" | "ambiguous" | "unknown"
+
+export interface PreparationDispatchBinding {
+	readonly status: PreparationDispatchJoinStatus
+	readonly attempts?: readonly PreparationDispatchAttemptBinding[]
+}
+
+/** ACT-CLINEMM-HAA-04-03-C4: the per-status preparation counts. */
+export interface ProjectionDispatchBindingDisclosure {
+	readonly joinedPreparations: number
+	readonly unjoinedPreparations: number
+	readonly ambiguousPreparations: number
+	readonly unknownIdentityPreparations: number
+	/** Distinct certified physical attempts across the joined preparations. */
+	readonly certifiedAttempts: number
+	/** Attempts with a provider-reported usage receipt admitted. */
+	readonly attemptsWithKnownUsage: number
+	/** Attempts certified at submission with NO usage receipt (unknown, never zero). */
+	readonly attemptsWithUnknownUsage: number
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C4 — the archive member row: the retained preparation
+ * attribution record TOGETHER WITH its identity-bound dispatch/usage binding.
+ */
+export interface ProjectionAttributionEvidenceRecord extends PreparationAttributionRecord {
+	readonly dispatch: PreparationDispatchBinding
 }
 
 /**
@@ -305,6 +385,16 @@ export interface CacheEvidenceInput {
 		readonly captureArmed?: boolean
 		readonly records: readonly PreparationAttributionRecord[]
 		readonly retention: PreparationAttributionRetention
+		/**
+		 * ACT-CLINEMM-HAA-04-03-C4: the IDENTITY-BOUND dispatch/usage bindings,
+		 * keyed by the preparation identity of the record they join.
+		 *
+		 * Each binding is produced by the incumbent dispatch attribution
+		 * authority for the incident's OWN session and is keyed by the EXACT
+		 * preparation identity the runtime minted. A record with no entry (or
+		 * no identity) stays `unjoined` / `unknown` — never guessed.
+		 */
+		readonly dispatchBindings?: Readonly<Record<string, PreparationDispatchBinding>>
 	}
 	/** The export timestamp. */
 	readonly exportedAt?: number
@@ -452,7 +542,7 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 	readonly attemptRecords: readonly CacheAttemptEvidenceRecord[]
 	readonly contextBoundaries: readonly CacheContextBoundary[]
 	readonly session: SessionCacheAccounting
-	readonly projectionAttributionRecords: readonly PreparationAttributionRecord[]
+	readonly projectionAttributionRecords: readonly ProjectionAttributionEvidenceRecord[]
 } {
 	const observations = input.observations ?? []
 	const identities = input.identities ?? []
@@ -539,6 +629,50 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 	for (const record of attributionRecords) {
 		classificationCounts[record.classification] = (classificationCounts[record.classification] ?? 0) + 1
 	}
+
+	// ACT-CLINEMM-HAA-04-03-C4: the IDENTITY-BOUND dispatch/usage binding.
+	//
+	// The retained preparation observation is joined to the incumbent dispatch
+	// attribution authority's certified dispatch/physical attempts/usage
+	// receipts ONLY by the EXACT preparation identity the runtime minted. An
+	// observation with NO identity stays `unknown`; one whose identity matches
+	// NO retained dispatch is `unjoined` (a refusal, or a dispatch that was
+	// never retained) — nothing is manufactured for either. More than one
+	// matching dispatch is `ambiguous`: no join is claimed.
+	const dispatchBindings = input.projectionAttribution?.dispatchBindings ?? {}
+	const attributionEvidenceRecords: ProjectionAttributionEvidenceRecord[] = attributionRecords.map((record) => {
+		const identity = record.preparationRequestId
+		const binding: PreparationDispatchBinding =
+			identity === undefined ? { status: "unknown" } : (dispatchBindings[identity] ?? { status: "unjoined" })
+		return { ...record, dispatch: binding }
+	})
+	const dispatchBindingCounts: ProjectionDispatchBindingDisclosure =
+		attributionEvidenceRecords.reduce<ProjectionDispatchBindingDisclosure>(
+			(acc, record) => {
+				const status = record.dispatch.status
+				const joined = status === "joined"
+				const attempts = joined ? (record.dispatch.attempts ?? []) : []
+				const known = attempts.filter((attempt) => attempt.usageStatus === "known").length
+				return {
+					joinedPreparations: acc.joinedPreparations + (joined ? 1 : 0),
+					unjoinedPreparations: acc.unjoinedPreparations + (status === "unjoined" ? 1 : 0),
+					ambiguousPreparations: acc.ambiguousPreparations + (status === "ambiguous" ? 1 : 0),
+					unknownIdentityPreparations: acc.unknownIdentityPreparations + (status === "unknown" ? 1 : 0),
+					certifiedAttempts: acc.certifiedAttempts + attempts.length,
+					attemptsWithKnownUsage: acc.attemptsWithKnownUsage + known,
+					attemptsWithUnknownUsage: acc.attemptsWithUnknownUsage + (attempts.length - known),
+				}
+			},
+			{
+				joinedPreparations: 0,
+				unjoinedPreparations: 0,
+				ambiguousPreparations: 0,
+				unknownIdentityPreparations: 0,
+				certifiedAttempts: 0,
+				attemptsWithKnownUsage: 0,
+				attemptsWithUnknownUsage: 0,
+			},
+		)
 	const attributionAvailability: ProjectionAttributionAvailability =
 		input.projectionAttribution === undefined
 			? "UNAVAILABLE"
@@ -558,6 +692,10 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 		coverage: attributionTruncated ? "PARTIAL" : "COMPLETE",
 		truncated: attributionTruncated,
 		...(attributionRetention !== undefined ? { retention: attributionRetention } : {}),
+		// ACT-CLINEMM-HAA-04-03-C4: the identity-bound dispatch/usage disclosure
+		// — genuine counts over the SAME retained population, no summed token
+		// total and no claim of incident-population completeness.
+		dispatchBinding: dispatchBindingCounts,
 	}
 
 	const summary: CacheEvidenceSummary = {
@@ -595,6 +733,6 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 		attemptRecords: records,
 		contextBoundaries: boundaries,
 		session,
-		projectionAttributionRecords: attributionRecords,
+		projectionAttributionRecords: attributionEvidenceRecords,
 	}
 }

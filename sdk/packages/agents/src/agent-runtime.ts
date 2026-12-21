@@ -9153,6 +9153,18 @@ export class AgentRuntime {
 			const result = (await hook({
 				snapshot: this.snapshot(),
 				request,
+				// ACT-CLINEMM-HAA-04-03-C4: carry the EXISTING runtime-minted
+				// preparation identity of THIS model request into the
+				// beforeModel evaluation. It is the SAME id that was forwarded
+				// to turn preparation above (`preparationRequestId:
+				// modelRequestId`) and that every provider submission /
+				// completion observation of any physical attempt against this
+				// preparation carries — no second id is minted, nothing is
+				// derived from chronology, and nothing is added to the
+				// provider-visible request. The mutable
+				// `activePreparationRequestId` is deliberately NOT used here:
+				// it is only set later, when a prepared request is streamed.
+				preparationRequestId: modelRequestId,
 			})) as AgentBeforeModelResult | undefined;
 			this.throwIfAborted();
 			this.applyStopControl(result, "runtime_hook");

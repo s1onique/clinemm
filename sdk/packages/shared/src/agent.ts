@@ -1185,6 +1185,25 @@ export interface AgentModel {
 export interface AgentBeforeModelContext {
 	snapshot: AgentRuntimeStateSnapshot;
 	request: AgentModelRequest;
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C4: the runtime-minted PREPARATION identity of the
+	 * model request being prepared.
+	 *
+	 * It is the EXACT id the runtime minted when it created this model request
+	 * (`prepareModelRequest`) and the SAME id it forwards to turn preparation
+	 * (`preparationRequestId`) and that every provider submission/completion
+	 * observation of any physical attempt against this preparation carries.
+	 *
+	 * It is a READ-ONLY internal evaluation context property: it is never
+	 * placed in the provider-visible request, never serialized to the wire,
+	 * never persisted, and no new id is minted for it. A consumer that ignores
+	 * it sees the unchanged hook contract; a hook that REPLACES the request
+	 * messages does not change the identity of the preparation it is part of.
+	 *
+	 * ABSENT (never synthesized) when the runtime has no preparation identity
+	 * for this evaluation.
+	 */
+	preparationRequestId?: string;
 }
 
 export interface AgentStopControl {

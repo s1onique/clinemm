@@ -2311,11 +2311,17 @@ export class SessionRuntime {
 				const messages = control?.messages ?? ctx.request.messages;
 				// ACT-CLINEMM-HAA-04-03-C3: the FINAL preparation the runtime is
 				// about to dispatch is observed with its ACTUAL scoped context.
-				// The beforeModel hook context carries the runtime's own session
-				// identity and this session's model/provider; it forwards NO
-				// preparation identity, so that field stays ABSENT and the
-				// attribution gate records the logical identity as UNKNOWN
-				// rather than guessing one from chronology.
+				//
+				// ACT-CLINEMM-HAA-04-03-C4: the runtime forwards the EXISTING
+				// runtime-minted preparation identity of THIS request on the
+				// hook context (`ctx.preparationRequestId`). It is carried
+				// VERBATIM into the observation context — never derived from
+				// chronology, a mutable global, a message count or the
+				// provider-visible request — so the retained preparation
+				// observation is bound by EXACT identity to the provider
+				// dispatch / physical attempt / usage receipt of the same
+				// preparation. When the runtime forwards none, the field stays
+				// ABSENT and the gate records the logical identity as UNKNOWN.
 				const preparedMessages =
 					await this.prepareMessagesForModelRequest(messages, {
 						...(ctx.snapshot.sessionId !== undefined
@@ -2328,6 +2334,9 @@ export class SessionRuntime {
 									taskId:
 										ctx.snapshot.conversationId ?? this.conversation.getConversationId(),
 								}
+							: {}),
+						...(ctx.preparationRequestId !== undefined
+							? { preparationRequestId: ctx.preparationRequestId }
 							: {}),
 						modelId: this.config.modelId,
 						providerId: this.config.providerId,
