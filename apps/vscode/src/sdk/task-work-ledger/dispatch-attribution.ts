@@ -1850,8 +1850,98 @@ export const DISPATCH_ATTRIBUTION_EXPORT_SCHEMA_VERSION = 2
  * ACT-CLINEMM-TDP-03-C5 — version of the `attemptEconomics` subrecord.
  * v1 adds the certified physical-attempt numeric accounting on top of the
  * (unchanged) logical-basis report.
+ *
+ * ACT-CLINEMM-TDP-03-C7 (S1) — VERSION 2 IS THE SUBMISSION-BASED POPULATION.
+ *
+ * v1 and v2 carry the SAME field names with INCOMPATIBLE meanings, so the
+ * version number is the ONLY discriminator:
+ *
+ *   - v1 (C5): `eligibleAttempts` is the RECEIPT-covered population — an
+ *     attempt enters it only when a usage report exists. A submitted attempt
+ *     whose provider reported no usage is NOT counted, so the denominator is
+ *     weaker and the coverage label reads as if the population were complete.
+ *   - v2 (C6/C7): `eligibleAttempts` is the CERTIFIED PHYSICAL SUBMISSION
+ *     population — every certified submission is in the denominator, and a
+ *     submission with no usage report is UNKNOWN (never absent, never zero).
+ *
+ * A v1 record is therefore LEGACY and is NOT comparable with a v2 record as a
+ * submitted-attempt denominator (see `interpretAttemptEconomicsSchemaVersion`).
+ * C6 archives may ALSO contain submission-semantics records under the old
+ * number, so the shape is never used to guess the meaning: unless a v1 record
+ * is independently source-bound it stays legacy/unqualified.
  */
-export const ATTEMPT_ECONOMICS_SCHEMA_VERSION = 1
+export const ATTEMPT_ECONOMICS_SCHEMA_VERSION = 2
+
+/** ACT-CLINEMM-TDP-03-C7 — the legacy receipt-covered-population version. */
+export const ATTEMPT_ECONOMICS_LEGACY_SCHEMA_VERSION = 1
+
+/** ACT-CLINEMM-TDP-03-C7 — the closed population basis marker of v2. */
+export const ATTEMPT_ECONOMICS_POPULATION_BASIS_CERTIFIED_SUBMISSIONS = "certified_physical_submission_population"
+
+/**
+ * ACT-CLINEMM-TDP-03-C7 (S1) — how a reader must interpret an
+ * `attemptEconomics` record's declared schema version.
+ *
+ * A record that does not declare a version this build recognizes is NOT
+ * normalized, never guessed from its shape, and never treated as a qualified
+ * denominator for a cross-run comparison.
+ */
+export interface AttemptEconomicsSchemaInterpretation {
+	/** The declared version, or `null` when the record declares none. */
+	readonly declaredVersion: number | null
+	/** Whether this build recognizes the declared version. */
+	readonly recognized: boolean
+	/** `certified_submissions` only for a recognized v2 record. */
+	readonly populationSemantics: "certified_submissions" | "legacy_receipt_population" | "unknown"
+	/** True ONLY for a recognized v2 record. */
+	readonly comparableAsSubmittedAttemptDenominator: boolean
+	/** Bounded explanation when the record is not a qualified denominator. */
+	readonly reason?: string
+}
+
+/**
+ * ACT-CLINEMM-TDP-03-C7 (S1) — interpret the `schemaVersion` of an
+ * `attemptEconomics` record.
+ *
+ * VERSION-AWARE, NOT SHAPE-AWARE. The extra fields a record happens to carry
+ * never promote it: only the declared version can, and a legacy v1 record —
+ * which may mean either the C5 receipt-covered population or an unversioned C6
+ * submission-population archive — is reported as legacy/unqualified for
+ * denominator comparison while remaining fully READABLE.
+ */
+export function interpretAttemptEconomicsSchemaVersion(record: unknown): AttemptEconomicsSchemaInterpretation {
+	const declared =
+		record !== null && typeof record === "object" && typeof (record as { schemaVersion?: unknown }).schemaVersion === "number"
+			? ((record as { schemaVersion: number }).schemaVersion as number)
+			: null
+	if (declared === ATTEMPT_ECONOMICS_SCHEMA_VERSION) {
+		return {
+			declaredVersion: declared,
+			recognized: true,
+			populationSemantics: "certified_submissions",
+			comparableAsSubmittedAttemptDenominator: true,
+		}
+	}
+	if (declared === ATTEMPT_ECONOMICS_LEGACY_SCHEMA_VERSION) {
+		return {
+			declaredVersion: declared,
+			recognized: true,
+			populationSemantics: "legacy_receipt_population",
+			comparableAsSubmittedAttemptDenominator: false,
+			reason: "attemptEconomics schema v1 is a legacy record: its eligibleAttempts population semantics are ambiguous between the C5 receipt-covered population and an unversioned submission-population archive, so it is not a qualified submitted-attempt denominator",
+		}
+	}
+	return {
+		declaredVersion: declared,
+		recognized: false,
+		populationSemantics: "unknown",
+		comparableAsSubmittedAttemptDenominator: false,
+		reason:
+			declared === null
+				? "the record declares no attemptEconomics schemaVersion, so its population semantics are unknown"
+				: `attemptEconomics schema version ${declared} is not recognized by this build, so its population semantics are unknown`,
+	}
+}
 
 /** Capture-local opaque owner labels: no raw item id, no exported alias dictionary. */
 function opaqueOwnerLabels(invocations: readonly DispatchAttributionInvocationView[]): Map<string, string> {
@@ -2118,6 +2208,12 @@ export interface AttemptEconomicsEvidence {
 	readonly schemaVersion: number
 	readonly attributionBasis: "original_logical_dispatch_owner"
 	readonly usageBasis: "physical_attempt"
+	/**
+	 * ACT-CLINEMM-TDP-03-C7 (S1) — the CLOSED population basis marker of the
+	 * v2 submission-based denominator. A v1 record carries none; a reader uses
+	 * the declared `schemaVersion` (not this marker) as the discriminator.
+	 */
+	readonly populationBasis?: typeof ATTEMPT_ECONOMICS_POPULATION_BASIS_CERTIFIED_SUBMISSIONS
 	readonly capture: {
 		readonly origin: "live" | "retained" | "unavailable"
 		readonly capturedLedgerRevision: number | null
@@ -2199,6 +2295,7 @@ function buildAttemptEconomicsEvidence(
 		schemaVersion: ATTEMPT_ECONOMICS_SCHEMA_VERSION,
 		attributionBasis: "original_logical_dispatch_owner",
 		usageBasis: "physical_attempt",
+		populationBasis: ATTEMPT_ECONOMICS_POPULATION_BASIS_CERTIFIED_SUBMISSIONS,
 		capture: {
 			origin: capture.origin,
 			capturedLedgerRevision: capture.capturedLedgerRevision,

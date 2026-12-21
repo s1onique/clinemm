@@ -68,6 +68,7 @@ import {
 	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT,
 	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_NO_OBSERVATION,
 	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_PROJECTION_FAILED,
+	TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE,
 	type TwlAllocationAbsence,
 	type TwlAllocationEvidence,
 	twlAllocationTimelineUnavailableReason,
@@ -1135,18 +1136,40 @@ export function forgetRetainedTerminalTelemetrySnapshots(): void {
  * retained capture can never mix two different cuts. It is released with the
  * session's other retained host state and is bounded (insertion-eviction).
  */
-const lastAttemptEconomics = new Map<string, AttemptEconomicsEvidence>()
+/**
+ * ACT-CLINEMM-TDP-03-C7 (S2) — the RETAINED, DETACHED, BOUNDED pair frozen at
+ * the disposal boundary.
+ *
+ * The predecessor retained the accounting record alone and validated it by
+ * `capturedLedgerRevision === cut` ONLY. An equal numeric revision across two
+ * different tasks/epochs is NOT identity, so a retained task-A record could be
+ * served for a task-B capture that merely happened to sit at the same revision.
+ *
+ * The pair therefore carries the AUTHORITATIVE FULL SCOPE the record was frozen
+ * for (session + task + observation epoch), the exact committed cut, and the
+ * DETACHED accounting record. Retention is validated against the retained
+ * snapshot's own identity and cut before the record may be consumed; anything
+ * else is an allowlisted typed absence. The scope members are internal and are
+ * NEVER emitted (the exported record keeps its opaque `scopeRef`).
+ */
+interface RetainedAttemptEconomics {
+	readonly scope: { readonly sessionId: string; readonly taskId: string; readonly observationEpoch: number }
+	readonly cut: number | null
+	readonly record: AttemptEconomicsEvidence
+}
+
+const lastAttemptEconomics = new Map<string, RetainedAttemptEconomics>()
 
 /** Hard bound on retained frozen attempt-economics subrecords. */
 export const TWL_LAST_ATTEMPT_ECONOMICS_LIMIT = 64
 
-function retainLastAttemptEconomics(sessionId: string, record: AttemptEconomicsEvidence | undefined): void {
-	if (record === undefined) {
+function retainLastAttemptEconomics(sessionId: string, retained: RetainedAttemptEconomics | undefined): void {
+	if (retained === undefined) {
 		lastAttemptEconomics.delete(sessionId)
 		return
 	}
 	lastAttemptEconomics.delete(sessionId)
-	lastAttemptEconomics.set(sessionId, record)
+	lastAttemptEconomics.set(sessionId, retained)
 	while (lastAttemptEconomics.size > TWL_LAST_ATTEMPT_ECONOMICS_LIMIT) {
 		const oldest = lastAttemptEconomics.keys().next()
 		if (oldest.done === true) break
@@ -1154,11 +1177,51 @@ function retainLastAttemptEconomics(sessionId: string, record: AttemptEconomicsE
 	}
 }
 
+/**
+ * ACT-CLINEMM-TDP-03-C7 (S2) — validate the retained pair's PROVENANCE before
+ * it may be consumed for a retained capture:
+ *
+ *   - a retained snapshot must exist (the pair is never served without one),
+ *   - the pair's task identity must equal the retained snapshot's task identity,
+ *   - the pair's frozen observation epoch must equal the host's authoritative
+ *     epoch for the session WHEN the host can resolve one (a rebind to a new
+ *     epoch refuses the retained pair),
+ *   - the frozen cut must equal the retained snapshot's committed revision.
+ *
+ * Returns the bounded reason when rejected, or `null` when the retained pair is
+ * the matching provenance of this capture.
+ */
+function retainedAttemptEconomicsRejection(
+	retained: RetainedAttemptEconomics,
+	snapshot: TWLSnapshotJson | undefined,
+	sessionId: string,
+): string | null {
+	if (snapshot === undefined) return TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE
+	if (snapshot.sessionId !== retained.scope.sessionId) return TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE
+	if (snapshot.taskId !== retained.scope.taskId) return TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE
+	const authoritativeEpoch = currentEpochForSession(sessionId)
+	if (typeof authoritativeEpoch === "number" && authoritativeEpoch !== retained.scope.observationEpoch) {
+		return TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE
+	}
+	if (retained.cut !== (snapshot.revision ?? null)) return TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT
+	return null
+}
+
 /** Testing/diagnostics: whether a frozen attempt-economics record is retained. */
 export function retainedAttemptEconomicsRevisionForTesting(sessionId: string): number | null | undefined {
-	const record = lastAttemptEconomics.get(sessionId)
-	if (record === undefined) return undefined
-	return record.capture.capturedLedgerRevision
+	const retained = lastAttemptEconomics.get(sessionId)
+	if (retained === undefined) return undefined
+	return retained.cut
+}
+
+/** Testing/diagnostics: the retained pair's frozen task/epoch provenance. */
+export function retainedAttemptEconomicsScopeForTesting(
+	sessionId: string,
+): { readonly taskId: string; readonly observationEpoch: number } | undefined {
+	const retained = lastAttemptEconomics.get(sessionId)
+	return retained === undefined
+		? undefined
+		: { taskId: retained.scope.taskId, observationEpoch: retained.scope.observationEpoch }
 }
 
 /**
@@ -2256,21 +2319,37 @@ export function captureTwlAllocationEvidenceForSession(input: {
 	try {
 		const dispatchProjection = dispatchAttributionProjectionForSession(sessionId)
 		if (dispatchProjection === null) {
-			// RETAINED AFTER-DISPOSAL capture: the bounded frozen pair frozen at
-			// disposal may be consumed, but ONLY when it was frozen at the SAME
-			// committed cut the captured snapshot is at. A stale or mismatched
-			// pair is REJECTED (typed absence), never silently joined across
-			// cuts.
-			const retainedEconomics = lastAttemptEconomics.get(sessionId)
-			const cut = snapshot?.revision ?? null
-			if (retainedEconomics !== undefined && retainedEconomics.capture.capturedLedgerRevision === cut) {
-				attemptEconomics = retainedEconomics
-			} else if (retainedEconomics !== undefined) {
+			if (registry.get(sessionId) !== undefined) {
+				// ACT-CLINEMM-TDP-03-C7 (S2) — A LIVE SCOPE WITH NO MATCHING
+				// OBSERVATION IS EXPLICIT ABSENCE.
+				//
+				// The session HAS a live binding, and its AUTHORITATIVE full scope
+				// has no dispatch-attribution observation. A historical retained
+				// record from another task or epoch must NEVER be served here: an
+				// equal numeric revision across tasks/epochs is not identity.
 				attemptEconomics = null
-				attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT
+				attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE
 			} else {
-				attemptEconomics = null
-				attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_NO_OBSERVATION
+				// RETAINED AFTER-DISPOSAL capture: the bounded frozen pair frozen at
+				// disposal may be consumed, but ONLY when its FULL PROVENANCE (the
+				// authoritative session/task/observation-epoch scope it was frozen
+				// for AND the exact committed cut) matches the retained snapshot this
+				// capture reads. A stale, wrong-scope or unreadable pair is REJECTED
+				// as an allowlisted typed absence, never silently joined across
+				// scopes or cuts.
+				const retained = lastAttemptEconomics.get(sessionId)
+				if (retained === undefined) {
+					attemptEconomics = null
+					attemptEconomicsUnavailableReason = TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_NO_OBSERVATION
+				} else {
+					const rejection = retainedAttemptEconomicsRejection(retained, snapshot, sessionId)
+					if (rejection === null) {
+						attemptEconomics = retained.record
+					} else {
+						attemptEconomics = null
+						attemptEconomicsUnavailableReason = rejection
+					}
+				}
 			}
 		} else {
 			const exported = exportAttemptEconomicsEvidence(
@@ -2655,6 +2734,12 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 				// window can never shadow, or be mistaken for, the live binding's
 				// own observations.
 				retainLastRuntimeObservations(options.sessionId, undefined)
+				// ACT-CLINEMM-TDP-03-C7 (S2): a NEW binding supersedes the attempt
+				// economics frozen when an older binding for this session was
+				// disposed. The frozen pair is bound to the OLD authoritative scope
+				// (task + observation epoch) and cut, so it must never survive into
+				// (or be mistaken for) the new binding's economics.
+				retainLastAttemptEconomics(options.sessionId, undefined)
 				// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 				// (ESTS-01-CORRECTION-02, C2): a NEW binding supersedes any
 				// settlement retained when an older binding for this session was
@@ -3883,11 +3968,12 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
 	qualificationDemonstrations.delete(sessionId)
-	// ACT-CLINEMM-TDP-03-C5: freeze the attempt-economics subrecord at the SAME
+	// ACT-CLINEMM-TDP-03-C5/C7: freeze the attempt-economics subrecord at the SAME
 	// committed cut the retained snapshot is captured at, just BEFORE the
 	// dispatch-attribution stores are released. A retained AFTER-DISPOSAL
 	// capture may consume this bounded frozen pair; it is validated against the
-	// captured cut and rejected when they differ.
+	// captured cut AND the authoritative full scope it was frozen for, and is
+	// rejected when either differs.
 	try {
 		const frozenProjection = dispatchAttributionProjectionForSession(sessionId)
 		if (frozenProjection === null) {
@@ -3904,7 +3990,20 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 				{ origin: "retained", capturedLedgerRevision: frozenRevision, capturedAt: new Date().toISOString() },
 				TWL_ATTEMPT_ECONOMICS_EXPORT_BUDGET,
 			)
-			retainLastAttemptEconomics(sessionId, frozen.kind === "evidence" ? frozen.record : undefined)
+			retainLastAttemptEconomics(
+				sessionId,
+				frozen.kind === "evidence"
+					? {
+							scope: {
+								sessionId: frozenProjection.scope.sessionId,
+								taskId: frozenProjection.scope.taskId,
+								observationEpoch: frozenProjection.scope.observationEpoch,
+							},
+							cut: frozenRevision,
+							record: frozen.record,
+						}
+					: undefined,
+			)
 		}
 	} catch {
 		retainLastAttemptEconomics(sessionId, undefined)

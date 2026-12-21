@@ -237,6 +237,14 @@ export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_PROJECTION_FAILED =
 	"the attempt-economics projection failed at the capture boundary; no attempt-basis economics was emitted rather than a fabricated one"
 export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_CUT =
 	"the retained attempt-economics record was frozen at a different committed cut than the captured snapshot, so it was rejected as unavailable"
+/**
+ * ACT-CLINEMM-TDP-03-C7 (S2) — the AUTHORITATIVE FULL SCOPE of the capture did
+ * not match the retained attempt-economics provenance: the live binding scope
+ * has no matching observation, or the retained record was frozen for a
+ * different task/epoch. Equal numeric revisions are NOT identity.
+ */
+export const TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE =
+	"the capture's authoritative full scope (task and observation epoch) does not match any attempt-economics observation at this boundary, so no attempt-basis economics was emitted"
 
 /**
  * The reason recorded when an older (pre-v3) record carries no timeline, or no
