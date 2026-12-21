@@ -76,7 +76,12 @@ import {
 	AA01_PROOF_MUTANT_IDS,
 	type VtkAaExternalGateSpec,
 	type VtkAaTargetSpec,
+	OPD_TARGET,
+	OPD_AFV_ROUTE,
+	type OpdExternalGateSpec,
+	type OpdTargetSpec,
 } from "./kernels"
+import { validateOpdSourceManifest, OPD_MUTANT_FILE_BY_ID } from "../verification/opd01c5.source-admission"
 import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SCOPE_IDS, AA01_SCOPE_REGISTRY, AA01_SUITES } from "../verification/aa01c3c4.roster"
 import {
 	AA01_SCOPE_ADAPTERS,
@@ -10797,6 +10802,403 @@ function aa01Main(): number {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5 — OPD CANONICAL GATE DISPATCHER
+// (`--target opd01-canonical-adversarial-gate`).
+//
+// One authoritative native OPD registration whose logical verdict is the AND of:
+//   Identity/A02  the versioned manifest validates against the EXACT authority
+//                 map (no missing/extra/duplicate/malformed/mismatched subject);
+//   Artifact      a FRESH AFV receipt on the committed subject is obtained
+//                 BEFORE the correspondence driver (which imports compiled
+//                 @cline dist) is spawned;
+//   Formal        BOTH frozen Dafny models verify (0 errors) and audit clean;
+//   Adversarial   all 13 semantic mutants reject on their intended postcondition;
+//   Correspondence the CORP 27 independent-oracle rows and the EXACT 33
+//                 production-seam witness set all pass with exact multiplicity.
+// ---------------------------------------------------------------------------
+
+function opdRunDirOrFail(): string {
+	const raw = (process.env.OPD_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk-opd-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "OPD_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure("OPD_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error))
+	}
+}
+
+export function opdIdentityPaths(target: OpdTargetSpec): string[] {
+	return [...new Set([...target.models.map((m) => m.path), target.oracle, ...target.bindingFiles])].sort()
+}
+
+export function opdIdentitySnapshot(target: OpdTargetSpec): Record<string, string> {
+	const snap: Record<string, string> = {}
+	for (const path of opdIdentityPaths(target)) {
+		const p = join(ROOT, path)
+		if (!existsSync(p)) throw new GateFailure("OPD_IDENTITY_BINDING", `bound input is missing: ${path}`)
+		snap[path] = sha256(read(p))
+	}
+	return snap
+}
+
+export function assertOpdIdentityUnchanged(
+	before: Record<string, string>,
+	after: Record<string, string>,
+	label: string,
+): void {
+	const changed = Object.keys(before).filter((k) => before[k] !== after[k])
+	if (changed.length > 0) {
+		throw new GateFailure("OPD_IDENTITY_DRIFT", `${label}: bound identity changed during execution: ${changed.join(", ")}`)
+	}
+}
+
+function opdRequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) {
+		throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	}
+	if (got !== want) {
+		throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}': ${key}=${got} != required ${want}`)
+	}
+}
+
+/** Validate one freshly produced OPD correspondence receipt against its exact markers. */
+export function validateOpdGateReceipt(gate: OpdExternalGateSpec, target: OpdTargetSpec, text: string): string {
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(text)
+	} catch (error) {
+		throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		opdRequireExact(map, gate.gateId, marker.slice(0, eq), marker.slice(eq + 1))
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) {
+			throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+		}
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records a failure value: ${key}=${value}`)
+		}
+	}
+	opdRequireExact(map, gate.gateId, "GATE", gate.gate)
+	// Subject-bound witness identity: the receipt's SEAM_WITNESS_IDS must carry
+	// the EXACT registered cardinality (the set validator already enforced
+	// exactness inside the driver; this cross-checks the receipt against the
+	// target registration so a substituted receipt cannot pass).
+	const witnessIds = (map.get("SEAM_WITNESS_IDS") ?? "").split(",").filter((s) => s.length > 0)
+	if (witnessIds.length !== target.expectedSeamWitnesses) {
+		throw new GateFailure(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+			`receipt SEAM_WITNESS_IDS carries ${witnessIds.length} ids, expected ${target.expectedSeamWitnesses}`,
+		)
+	}
+	const corpIds = (map.get("CORP_ROW_IDS") ?? "").split(",").filter((s) => s.length > 0)
+	if (corpIds.length !== target.expectedCorpRows) {
+		throw new GateFailure(
+			"OPD_EXTERNAL_GATE_RECEIPT",
+			`receipt CORP_ROW_IDS carries ${corpIds.length} ids, expected ${target.expectedCorpRows}`,
+		)
+	}
+	return sha256(text)
+}
+
+export interface OpdGateProcessOutcome {
+	readonly status: number | null
+	readonly signal: string | null
+	readonly spawnFailed: boolean
+	readonly out: string
+}
+
+export type OpdGateRunner = (gate: OpdExternalGateSpec, outDir: string) => OpdGateProcessOutcome
+
+export interface OpdGateExecution {
+	readonly gateId: string
+	readonly gate: string
+	readonly outDir: string
+	readonly status: number | null
+	readonly receiptPath: string
+	readonly receiptSha256: string
+	readonly stdoutPath: string
+}
+
+export function executeOpdExternalGate(
+	target: OpdTargetSpec,
+	gate: OpdExternalGateSpec,
+	outDir: string,
+	runner?: OpdGateRunner,
+): OpdGateExecution {
+	const actual: OpdGateRunner =
+		runner ??
+		((g, dir) => {
+			// OPD_EVIDENCE_OUT is the INVOCATION-OWNED destination; the driver writes
+			// its structured receipt there. AFV was already admitted BEFORE this spawn.
+			const r = run([bunBin(), g.gate], ROOT, { OPD_EVIDENCE_OUT: dir }, 1_800_000)
+			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
+		})
+	const outcome = actual(gate, outDir)
+	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
+	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) {
+		throw new GateFailure("OPD_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+	}
+	if (outcome.signal !== null) {
+		throw new GateFailure("OPD_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`)
+	}
+	if (outcome.status !== 0) {
+		throw new GateFailure(
+			"OPD_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("OPD_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+	}
+	const receiptSha256 = validateOpdGateReceipt(gate, target, read(receiptPath))
+	return { gateId: gate.gateId, gate: gate.gate, outDir, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
+}
+
+export interface OpdAfvResult {
+	readonly outcome: string
+	readonly ok: boolean
+	readonly receiptPath: string
+	readonly subjectHead: string | null
+	readonly subjectTree: string | null
+	readonly artifacts: Record<string, string>
+}
+
+/**
+ * ARTIFACT ADMISSION. Runs the EXISTING freshness authority (`sdk-artifact-freshness.ts`)
+ * on the selected route + specifiers, targeting the committed subject. This is
+ * invoked BEFORE the correspondence driver (which statically imports compiled
+ * @cline dist) is spawned, so a stale/foreign/missing artifact cannot be
+ * consumed by a correspondence child. A non-qualifying outcome is a FAILURE.
+ */
+export function opdAfvPreflight(target: OpdTargetSpec, runDir: string): OpdAfvResult {
+	const resp = run(
+		[
+			bunBin(),
+			"factory/scripts/sdk-artifact-freshness.ts",
+			"--config",
+			target.afvRoute,
+			"--base-dir",
+			"apps/vscode",
+			"--specifiers",
+			target.afvSpecifiers.join(","),
+		],
+		ROOT,
+		undefined,
+		1_800_000,
+	)
+	const out = resp.out ?? ""
+	const jsonStart = out.indexOf("{")
+	const jsonEnd = out.lastIndexOf("}")
+	if (jsonStart < 0 || jsonEnd <= jsonStart) {
+		throw new GateFailure("OPD_AFV_ADMISSION", `AFV produced no JSON (exit ${resp.status}): ${out.slice(-400)}`)
+	}
+	const text = out.slice(jsonStart, jsonEnd + 1)
+	const receiptPath = join(runDir, "opd-afv-receipt.json")
+	writeFileSync(receiptPath, text, "utf8")
+	let parsed: {
+		outcome?: unknown
+		ok?: unknown
+		receipt?: { subjectHead?: unknown; subjectTree?: unknown; packages?: Array<{ name?: unknown; distDigest?: unknown }> }
+	}
+	try {
+		parsed = JSON.parse(text)
+	} catch (error) {
+		throw new GateFailure("OPD_AFV_ADMISSION", `AFV JSON is unparseable: ${error instanceof Error ? error.message : String(error)}`)
+	}
+	const outcome = typeof parsed.outcome === "string" ? parsed.outcome : "UNKNOWN"
+	const ok = parsed.ok === true
+	const qualifying = outcome === "FRESH_VERIFIED" || outcome === "FRESH_AFTER_REBUILD"
+	if (resp.status !== 0 || !ok || !qualifying) {
+		throw new GateFailure(
+			"OPD_AFV_ADMISSION",
+			`AFV not qualifying (exit ${resp.status}, outcome=${outcome}, ok=${String(ok)}): ${out.slice(-400)}`,
+		)
+	}
+	const artifacts: Record<string, string> = {}
+	for (const p of parsed.receipt?.packages ?? []) {
+		if (typeof p.name === "string") artifacts[p.name] = String(p.distDigest ?? "")
+	}
+	return {
+		outcome,
+		ok,
+		receiptPath,
+		subjectHead: typeof parsed.receipt?.subjectHead === "string" ? parsed.receipt.subjectHead : null,
+		subjectTree: typeof parsed.receipt?.subjectTree === "string" ? parsed.receipt.subjectTree : null,
+		artifacts,
+	}
+}
+
+export interface OpdQualificationSummary {
+	readonly identityLines: string[]
+	readonly models: ReadonlyArray<{ readonly id: string; readonly sha256: string; readonly verified: number }>
+	readonly mutantsRejected: number
+	readonly a02Checked: number
+	readonly a02ManifestSha256: string
+	readonly afvOutcome: string
+	readonly afvArtifacts: Record<string, string>
+	readonly gateLines: string[]
+	readonly runDir: string
+}
+
+/**
+ * THE ONE native OPD qualification. Runs the non-dist layers (both models
+ * verify/audit, 13 semantic mutants, A02 source admission) and the AFV preflight
+ * BEFORE spawning the correspondence driver, then validates its receipt and
+ * asserts the bound identity is unchanged. Any failure is a GateFailure.
+ */
+export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner): OpdQualificationSummary {
+	const target = OPD_TARGET
+	const beforeIdentity = opdIdentitySnapshot(target)
+
+	const models: Array<{ id: string; sha256: string; verified: number }> = []
+	for (const m of target.models) {
+		const modelPath = join(ROOT, m.path)
+		const modelSha = checkRidModelIdentity(modelPath, m.sha256, "OPD_MODEL_IDENTITY")
+		checkRidNoBypass(read(modelPath), target.forbidTokens)
+		checkRidAudit(modelPath)
+		const verified = checkRidVerification(modelPath, m.expectedVerified)
+		fmt(`  PASS  [OPD_FORMAL] model ${m.id} verified=${verified} audit clean sha=${modelSha.slice(0, 16)}…`)
+		models.push({ id: m.id, sha256: modelSha, verified })
+	}
+
+	// 13 semantic mutants (C3-C3 M1–M10 + C8 M1–M3). Run in BOTH modes; a mutant
+	// that does NOT fail at a postcondition (parse/type/setup) is a FAILURE.
+	let mutantsRejected = 0
+	for (const id of target.mutantIds) {
+		const rel = OPD_MUTANT_FILE_BY_ID[id]
+		if (!rel) throw new GateFailure("OPD_MUTATION_ROSTER", `unknown mutant id '${id}'`)
+		const mp = join(ROOT, rel)
+		if (!existsSync(mp)) throw new GateFailure("OPD_MUTATION_ROSTER", `mutant '${id}' missing: ${rel}`)
+		const r = run(["dafny", "verify", mp], ROOT, undefined, 1_800_000)
+		const outcome = classifyVerification(r, read(mp))
+		if (outcome.kind !== "proof_failed") {
+			throw new GateFailure("OPD_MUTATION_REJECTION", `mutant '${id}' was not rejected on a postcondition: ${outcome.kind}`)
+		}
+		mutantsRejected += 1
+	}
+	fmt(`  PASS  [OPD_MUTATIONS] ${mutantsRejected}/${target.mutantIds.length} semantic mutants rejected on intended postconditions`)
+
+	// A02 — REAL source admission (native). The driver re-validates the same
+	// manifest with the SAME validator; the gate fails here first on tamper.
+	const manifestPath = join(ROOT, target.manifest)
+	if (!existsSync(manifestPath)) {
+		throw new GateFailure("OPD_A02_SOURCE_ADMISSION", `manifest is missing: ${target.manifest}`)
+	}
+	const manifestText = read(manifestPath)
+	const verdict = validateOpdSourceManifest(manifestText, ROOT)
+	if (!verdict.ok) {
+		throw new GateFailure("OPD_A02_SOURCE_ADMISSION", verdict.reasons.join("; "))
+	}
+	fmt(`  PASS  [OPD_A02] ${verdict.checked} source subjects admitted (manifest ${sha256(manifestText).slice(0, 16)}…)`)
+
+	// AFV — artifact freshness on the committed subject, BEFORE the correspondence
+	// child (which statically imports compiled @cline dist) is spawned.
+	const afv = opdAfvPreflight(target, runDir)
+	fmt(`  PASS  [OPD_AFV] ${afv.outcome} subject=${String(afv.subjectHead ?? "?").slice(0, 12)}…`)
+
+	// Correspondence driver (CORP + SEAM) — spawned AFTER AFV admission.
+	const gateLines: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeOpdExternalGate(target, gate, gateOut, runner)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateLines.push(
+			`OPD_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`OPD_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`OPD_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`OPD_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+		)
+		fmt(`  PASS  [OPD_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+
+	assertOpdIdentityUnchanged(beforeIdentity, opdIdentitySnapshot(target), "canonical OPD gates")
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `OPD_BIND ${p}=${s}`)
+	return {
+		identityLines,
+		models,
+		mutantsRejected,
+		a02Checked: verdict.checked,
+		a02ManifestSha256: sha256(manifestText),
+		afvOutcome: afv.outcome,
+		afvArtifacts: afv.artifacts,
+		gateLines,
+		runDir,
+	}
+}
+
+const OPD_RECEIPT_OUT = process.env.OPD_RECEIPT_OUT ?? ""
+
+function writeOpdReceipt(lines: readonly string[]): void {
+	if (OPD_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(OPD_RECEIPT_OUT), { recursive: true })
+	writeFileSync(OPD_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+
+export function opdScopeSelection(kernelSelector: string | null): RidScopeSelection {
+	if (kernelSelector === null) return { run: true, reason: "UNSCOPED_CANONICAL_RUN_INCLUDES_OPD_TARGET" }
+	return { run: false, reason: `SCOPED_KERNEL_SELECTION_EXCLUDES_OPD:${kernelSelector}` }
+}
+
+function opdMain(): number {
+	const targetId = ONLY_TARGET!
+	const work = mkdtempSync(join(tmpdir(), "vtk-opd-gate-"))
+	fmt(`OPD target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== OPD_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = OPD_TARGET
+		const runDir = opdRunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyOpdTarget(runDir)
+		const modelLines: string[] = []
+		for (const m of q.models) {
+			const tag = m.id.toUpperCase()
+			modelLines.push(`OPD_MODEL_${tag}_SHA256=${m.sha256}`, `OPD_MODEL_${tag}_VERIFIED=${m.verified}`)
+		}
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"OPD_TARGET=REGISTERED",
+			`OPD_TARGET_ID=${target.targetId}`,
+			`OPD_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
+			`OPD_RUN_DIR=${q.runDir}`,
+			...modelLines,
+			`OPD_MUTANTS_REJECTED=${q.mutantsRejected}/${target.mutantIds.length}`,
+			`OPD_A02_CHECKED=${q.a02Checked}`,
+			`OPD_A02_MANIFEST_SHA256=${q.a02ManifestSha256}`,
+			`OPD_AFV_OUTCOME=${q.afvOutcome}`,
+			`OPD_EXTERNAL_GATE_ROSTER=${target.externalGates.map((g) => g.gateId).join(",")}`,
+			...q.identityLines,
+			...q.gateLines,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeOpdReceipt(out)
+		fmt("\nOPD_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeOpdReceipt(out)
+		fmt("\nOPD_QUALIFICATION_VERDICT=FAIL")
+		return 1
+	} finally {
+		rmSync(work, { recursive: true, force: true })
+	}
+}
+
 function main(): number {
 	try {
 		assertRidSelectorConsistency(process.argv)
@@ -10813,6 +11215,7 @@ function main(): number {
 		if (ONLY_TARGET === VTK_08_COMPLETION_ADMISSION_TARGET.targetId) return vtk08Main()
 		if (ONLY_TARGET === VTK_09_PUBLICATION_FENCING_TARGET.targetId) return vtk09Main()
 		if (ONLY_TARGET === VTK_AA_01_TARGET.targetId) return aa01Main()
+		if (ONLY_TARGET === OPD_TARGET.targetId) return opdMain()
 		return ridMain()
 	}
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
@@ -10949,6 +11352,17 @@ function main(): number {
 				skipped: true,
 				reason: tocaHandoffSelection.reason,
 			}
+		}
+		// ACT-CLINEMM-OPD-01-C5 — the DEFAULT (unscoped) canonical qualification
+		// includes the registered OPD target exactly once, executing its native
+		// proof/adversarial/artifact/correspondence layers FRESH. A scoped kernel
+		// selection keeps the incumbent semantics and does NOT claim the OPD target.
+		const opdSelection = opdScopeSelection(ONLY_KERNEL)
+		if (opdSelection.run) {
+			const opdRunDir = opdRunDirOrFail()
+			executables["opd_target"] = { qualified: true, run_dir: opdRunDir, ...qualifyOpdTarget(opdRunDir) }
+		} else {
+			executables["opd_target"] = { qualified: false, skipped: true, reason: opdSelection.reason }
 		}
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)

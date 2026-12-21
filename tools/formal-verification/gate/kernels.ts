@@ -2859,3 +2859,151 @@ export const VTK_AA_01_TARGET: VtkAaTargetSpec = {
 	],
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5 — CANONICAL REGISTRATION of the OPD BACKEND target
+// (`opd01-canonical-adversarial-gate`).
+//
+// The OPD backend is NOT an `lsc`-translated TypeScript overlay: its verified
+// artifacts are TWO committed hand-written Dafny state-machine models (C3-C3
+// `opd01c3c3.terminal-application-authority.dfy` 70 verified, and C8
+// `opd01c3c8.terminal-admission-atomicity.dfy` 32 verified). The native gate
+// verifies BOTH models + audits BOTH + rejects the 13 semantic mutants ONCE,
+// then runs the versioned successor CORRESPONDENCE driver (which statically
+// imports the compiled @cline dist) AFTER a fresh AFV receipt on the committed
+// subject. The logical OPD kernel verdict is the AND of every one of those
+// layers — one authoritative target, not a direct manual runner.
+//
+// Registration is fail-closed: a missing layer, a missing/tampered manifest, a
+// stale artifact, a missing/duplicate/skipped/substituted witness or a failed
+// child exit is a FAILURE, never a skip or a silent pass.
+// ---------------------------------------------------------------------------
+
+export interface OpdModelSpec {
+	/** Stable identity used in receipts. */
+	readonly id: string
+	/** Repository-relative committed Dafny model. */
+	readonly path: string
+	/** Frozen SHA-256 of the model (source-bound; the certified artifact). */
+	readonly sha256: string
+	/** Frozen exact verified-declaration count. */
+	readonly expectedVerified: number
+}
+
+export interface OpdExternalGateSpec {
+	readonly gateId: "correspondence"
+	readonly gate: string
+	readonly receiptName: string
+	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
+	readonly markers: readonly string[]
+	/** Exact keys that must NEVER appear in a PASS receipt. */
+	readonly forbiddenKeys?: readonly string[]
+}
+
+export interface OpdTargetSpec {
+	readonly targetId: string
+	/** The two frozen Dafny models that MUST both verify (never one-includes-other). */
+	readonly models: readonly OpdModelSpec[]
+	/** The independent resolver oracle (shared by CORP rows). */
+	readonly oracle: string
+	readonly oracleSha256: string
+	/** The versioned successor correspondence driver (imports compiled dist). */
+	readonly driver: string
+	/** The frozen exact 33-witness roster + validator. */
+	readonly roster: string
+	/** The shared A02 source-admission validator (no dist import). */
+	readonly admission: string
+	/** The versioned source-bound manifest. */
+	readonly manifest: string
+	/** The dedicated Vitest route whose AFV freshness is admitted pre-import. */
+	readonly afvRoute: string
+	/** The AFV specifier set (selected compiled @cline artifacts). */
+	readonly afvSpecifiers: readonly string[]
+	/** The 13 semantic mutant ids (C3-C3 M1–M10 + C8 M1–M3). */
+	readonly mutantIds: readonly string[]
+	/** Repository-relative mutant directory. */
+	readonly mutantDir: string
+	/** Static no-bypass tokens forbidden in both models. */
+	readonly forbidTokens: readonly string[]
+	/** Expected CORP independent-oracle row cardinality (cross-check only). */
+	readonly expectedCorpRows: number
+	/** Expected production-seam witness cardinality (33). */
+	readonly expectedSeamWitnesses: number
+	readonly externalGates: readonly OpdExternalGateSpec[]
+	readonly bindingFiles: readonly string[]
+}
+
+const OPD_HERE = "tools/formal-verification/verification"
+const OPD_MODEL_C3C3_SHA = "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd"
+const OPD_MODEL_C8_SHA = "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905"
+const OPD_ORACLE_SHA = "25cbe6ac5300dd6a2ac6c6029de0b4a572ddabd46dd2edd939da73b68142219d"
+const OPD_MODEL_C3C3_VERIFIED = 70
+const OPD_MODEL_C8_VERIFIED = 32
+export const OPD_CORP_ROW_COUNT = 27
+export const OPD_SEAM_WITNESS_COUNT = 33
+export const OPD_MUTANT_IDS: readonly string[] = [
+	"c3c3_m1", "c3c3_m2", "c3c3_m3", "c3c3_m4", "c3c3_m5", "c3c3_m6", "c3c3_m7", "c3c3_m8", "c3c3_m9", "c3c3_m10",
+	"c8_m1", "c8_m2", "c8_m3",
+]
+export const OPD_MANIFEST = `${OPD_HERE}/opd01c5.correspondence.manifest.json`
+export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`
+export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`
+export const OPD_ADMISSION = `${OPD_HERE}/opd01c5.source-admission.ts`
+export const OPD_AFV_ROUTE = "apps/vscode/vitest.config.opd01c3c9.ts"
+
+export const OPD_TARGET: OpdTargetSpec = {
+	targetId: "opd01-canonical-adversarial-gate",
+	models: [
+		{ id: "c3c3", path: `${OPD_HERE}/opd01c3c3.terminal-application-authority.dfy`, sha256: OPD_MODEL_C3C3_SHA, expectedVerified: OPD_MODEL_C3C3_VERIFIED },
+		{ id: "c8", path: `${OPD_HERE}/opd01c3c8.terminal-admission-atomicity.dfy`, sha256: OPD_MODEL_C8_SHA, expectedVerified: OPD_MODEL_C8_VERIFIED },
+	],
+	oracle: `${OPD_HERE}/opd01c3c3.oracle.ts`,
+	oracleSha256: OPD_ORACLE_SHA,
+	driver: OPD_DRIVER,
+	roster: OPD_ROSTER,
+	admission: OPD_ADMISSION,
+	manifest: OPD_MANIFEST,
+	afvRoute: OPD_AFV_ROUTE,
+	afvSpecifiers: ["@cline/shared", "@cline/llms", "@cline/agents", "@cline/core"],
+	mutantIds: OPD_MUTANT_IDS,
+	mutantDir: `${OPD_HERE}/mutants`,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	expectedCorpRows: OPD_CORP_ROW_COUNT,
+	expectedSeamWitnesses: OPD_SEAM_WITNESS_COUNT,
+	externalGates: [
+		{
+			gateId: "correspondence",
+			gate: OPD_DRIVER,
+			receiptName: "opd-correspondence-receipt.txt",
+			markers: [
+				"OPD_C5_CORRESPONDENCE=PASS",
+				"A02_MISMATCHES=0",
+				"A02_MALFORMED=0",
+				"A02_MISSING=0",
+				"A02_EXTRA=0",
+				"A02_DUPLICATE=0",
+				"CORP_RESULT=PASS",
+				`CORP_ROWS_EXPECTED=${OPD_CORP_ROW_COUNT}`,
+				`CORP_ROWS_PASSED=${OPD_CORP_ROW_COUNT}`,
+				"SEAM_RESULT=PASS",
+				`SEAM_WITNESSES_EXPECTED=${OPD_SEAM_WITNESS_COUNT}`,
+				`SEAM_WITNESSES_MATCHED=${OPD_SEAM_WITNESS_COUNT}`,
+				"SEAM_VITEST_EXIT=0",
+				`GATE=${OPD_DRIVER}`,
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+	],
+	bindingFiles: [
+		`${OPD_HERE}/opd01c3c3.terminal-application-authority.dfy`,
+		`${OPD_HERE}/opd01c3c8.terminal-admission-atomicity.dfy`,
+		`${OPD_HERE}/opd01c3c3.oracle.ts`,
+		OPD_DRIVER,
+		OPD_ROSTER,
+		OPD_ADMISSION,
+		OPD_MANIFEST,
+		"apps/vscode/src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+	],
+}
+
