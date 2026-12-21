@@ -1,0 +1,102 @@
+{
+  "actId": "ACT-CLINEMM-TDP-03-C7-VERSIONED-ECONOMICS-AND-COMPOSED-CAPTURE-CLOSURE-01",
+  "parent": "ACT-CLINEMM-TDP-03-C6-ATTEMPT-POPULATION-CONSERVATION-AND-SCOPE-SAFE-QUALIFICATION-CLOSURE-01",
+  "terminalDisposition": "D2 TDP03_C7_COMPOSED_QUALIFICATION_PARTIAL",
+  "entryHead": "d59079b5eb5e7e8f3b17f2eb69aaa7f193a73860",
+  "entryTree": "f25034db21aefbc8dc3ad4c978ffdadf98348163",
+  "subjectHead": "3d1ce1f05139b1cdcf026ca19be2c4b23419bb8d",
+  "subjectTree": "d333ec83110b4fcbed60c74329be544a1d85ca9e",
+  "predecessorC6": {
+    "reportedSubjectHead": "ea83b01e6b4c7d94c59e3ece073cfb494034e86c",
+    "reportedFinalHead": "bf07aec0d70f9cfca9021f17e403ff75fbf7b1e6",
+    "manifestAndSha256sumsVerified": "11/11 OK",
+    "reviewedBlobsVerified": {
+      "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": "852099d65a58473caec4ceb5b671d034d1175f46",
+      "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "327f89dd830b9cca074f2f54855118e8523ba5ef"
+    }
+  },
+  "frozenCoreAndProof": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution-runtime.ts": "327f89dd830b9cca074f2f54855118e8523ba5ef (UNCHANGED)",
+    "tools/formal-verification/verification/tdp03.dispatch-attribution.dfy": "556a4095ce7058322faec18420897e003fa0b39f (UNCHANGED)"
+  },
+  "productionDelta": {
+    "apps/vscode/src/sdk/task-work-ledger/dispatch-attribution.ts": {
+      "blob": "d619eb2242442442c41c8f9fcaa5ee37c739669b",
+      "change": "S1: ATTEMPT_ECONOMICS_SCHEMA_VERSION 1->2; ATTEMPT_ECONOMICS_LEGACY_SCHEMA_VERSION=1; closed populationBasis marker; interpretAttemptEconomicsSchemaVersion() (version-aware, never shape-aware)"
+    },
+    "apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts": {
+      "blob": "f86fde9e73f2aa66ded6aae0f907672990f02077",
+      "change": "new allowlisted absence reason TWL_ATTEMPT_ECONOMICS_UNAVAILABLE_SCOPE"
+    },
+    "apps/vscode/src/sdk/task-work-ledger/session-host.ts": {
+      "blob": "d26755f45564c09d411647b7b083025b42465134",
+      "change": "S2: retained attempt economics is a detached bounded pair {scope{sessionId,taskId,observationEpoch},cut,record}; live scope with no matching observation is explicit absence; retained pair validated by retainedAttemptEconomicsRejection (snapshot session/task + authoritative epoch + cut); invalidation on new binding open"
+    },
+    "apps/vscode/src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts": {
+      "blob": "bb430e2e5e9e685d14bb3c4979c05f04055577e6",
+      "change": "C7 witnesses: S1 core version discrimination (C5 v1 fixture vs v2 producer), real ZIP schemaVersion 2, S2 real host rebind same-revision refusal plus matching-scope retained positive control"
+    }
+  },
+  "witnesses": {
+    "S1": {
+      "severity": "P0",
+      "class": "SYNTHETIC + REAL_PRODUCTION_SEAM",
+      "legacy": "schemaVersion 1, eligibleAttempts 1, knownCount 1, unknownCount 0, knownSubtotal 10 -> legacy_receipt_population, comparable=false",
+      "current": "schemaVersion 2, populationBasis certified_physical_submission_population, eligibleAttempts 2, knownCount 1, unknownCount 1, knownSubtotal 10, partial -> certified_submissions, comparable=true"
+    },
+    "S2": {
+      "severity": "P0",
+      "class": "REAL_PRODUCTION_SEAM",
+      "red": "rebind sameRevision=true retainedRev=2 rebindRevision=2 servedEligible=1 servedOrigin=retained servedSchema=1 reason=null",
+      "green": "rebind sameRevision=true retainedRev=2 rebindRevision=2 servedEligible=null servedOrigin=null reason=SCOPE",
+      "positiveControl": "matching-scope retained capture served: origin=retained eligible=1 (both RED and GREEN)"
+    }
+  },
+  "qMatrix": {
+    "Q01": "PARTIAL",
+    "Q02": "PARTIAL",
+    "Q03": "PARTIAL",
+    "Q04": "PARTIAL",
+    "Q05": "NOT_WITNESSED",
+    "Q06": "PARTIAL",
+    "Q07": "PARTIAL",
+    "Q08": "NOT_WITNESSED",
+    "Q09": "PARTIAL"
+  },
+  "sourceGates": {
+    "extension-typecheck": {
+      "command": "cd apps/vscode && bun run check-types",
+      "exit": 0,
+      "note": "required canonical rebuild of sdk/packages/core dist first (stale artifact); dist gitignored"
+    },
+    "repository-hygiene": {
+      "command": "bun test factory/scripts/repository-hygiene.test.ts",
+      "pass": 9,
+      "fail": 0,
+      "exit": 0
+    },
+    "tdp03-focused-and-predecessor-and-c7": {
+      "files": 10,
+      "testsPassed": 89,
+      "testsFailed": 0,
+      "exit": 0
+    },
+    "dafny": {
+      "version": "4.11.0",
+      "verified": 106,
+      "errors": 0,
+      "exit": 0,
+      "label": "PROVED_ABSTRACT_CONTRACT",
+      "correspondence": "NOT_EXTENDED_FOR_S1_S2"
+    }
+  },
+  "sdkArtifactIdentity": {
+    "coreDistRebuilt": true,
+    "coreDistBuildCommand": "cd sdk/packages/core && bun run build",
+    "coreDistBuildExit": 0,
+    "note": "dist is gitignored and was regenerated from the committed source subject"
+  },
+  "evidenceClasses": "SYNTHETIC (S1 core); REAL_PRODUCTION_SEAM / SYNTHETIC_REAL (real runtime+sink+host+capture+export+ZIP with deterministic offline provider); PROVED_ABSTRACT_CONTRACT (Dafny, model unchanged)",
+  "liveQualification": "PENDING_OPERATOR",
+  "pushReleaseVsixGuiLiveExecution": "NOT_PERFORMED"
+}

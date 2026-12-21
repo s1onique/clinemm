@@ -1,0 +1,83 @@
+(node:46067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:46202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46203) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/tdp03c5.attempt-correspondence.test.ts (5 tests) 17ms
+ ✓ src/sdk/__tests__/tdp03c2.accounting-integrity.contract.test.ts (17 tests) 18ms
+ ✓ src/sdk/__tests__/tdp03c1.correspondence.test.ts (13 tests) 22ms
+ ✓ src/sdk/__tests__/tdp03c1.dispatch-attribution.contract.test.ts (25 tests) 25ms
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics.core.test.ts (9 tests) 26ms
+ ✓ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts (4 tests) 25ms
+ ✓ src/sdk/__tests__/tdp03c4.adapter-lifecycle.test.ts (5 tests) 69ms
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits an attempt-basis usage receipt bound to owner A / original revision, not the later owner B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > admits NO receipt when the provider reports no usage (unknown, not zero)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts > W1 identity-bound usage provenance through the PRODUCTION adapter > a before-model STOP yields no logical dispatch and no bound usage receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c4.usage-receipt-provenance.test.ts (3 tests) 197ms
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S1 (REAL_PRODUCTION_SEAM) — the actual exported member declares schema v2 > carries schemaVersion 2 and the certified-submission marker in the real ZIP/JSONL
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S2 (P0) — retained capture is bound to full scope AND cut > refuses retained task-A economics for a rebind at the SAME revision with no B observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts > C7-S2 (P0) — retained capture is bound to full scope AND cut > refuses retained task-A economics for a rebind at the SAME revision with no B observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > carries the frozen attempt economics on the RETAINED path after disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c7.versioned-economics-capture.test.ts (4 tests) 344ms
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > reports unknown provider usage as unavailable attempt economics, never zero
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts (4 tests) 436ms
+
+ Test Files  10 passed (10)
+      Tests  89 passed (89)
+   Start at  11:06:44
+   Duration  11.96s (transform 51.99s, setup 89.88s, import 6.22s, tests 1.18s, environment 1ms)
+
+tdp03_exit=0
