@@ -1,0 +1,11 @@
+OPD target qualification  mode=adversarial  target=opd01-canonical-adversarial-gate
+  run dir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-OPD-01-C5-CANONICAL-FORMAL-GATE-INTEGRATION-AND-ADVERSARIAL-QUALIFICATION-01/evidence/native-opd-run
+  PASS  [OPD_FORMAL] model c3c3 verified=70 audit clean sha=f0cda86b21523500…
+  PASS  [OPD_FORMAL] model c8 verified=32 audit clean sha=f3eee91e0e6e3257…
+  PASS  [OPD_MUTATIONS] 13/13 semantic mutants rejected on intended postconditions
+  PASS  [OPD_A02] 39 source subjects admitted (manifest a58570c205e31315…)
+  PASS  [OPD_AFV] FRESH_AFTER_REBUILD subject=b7056bf731b8…
+  PASS  [OPD_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=b11d8576bc6d6f99
+
+OPD_QUALIFICATION_VERDICT=PASS
+EXIT=0
