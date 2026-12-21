@@ -1,0 +1,356 @@
+# W3 AFFECTED LINT — biome check on the two changed files
+# date=2026-12-21T13:35:03Z
+
+tools/formal-verification/verification/vtk03.normalization-materialization.test.ts format ━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     26  26 │   //
+     27  27 │   // Run with: bun test tools/formal-verification/verification/vtk03.normalization-materialization.test.ts
+     28     │ - import·{·describe,·expect,·it·}·from·"bun:test"
+     29     │ - import·{·spawnSync·}·from·"node:child_process"
+     30     │ - import·{·mkdirSync,·mkdtempSync,·rmSync,·symlinkSync,·writeFileSync·}·from·"node:fs"
+     31     │ - import·{·tmpdir·}·from·"node:os"
+     32     │ - import·{·join·}·from·"node:path"
+     33     │ - import·{·fileURLToPath·}·from·"node:url"
+         28 │ + import·{·describe,·expect,·it·}·from·"bun:test";
+         29 │ + import·{·spawnSync·}·from·"node:child_process";
+         30 │ + import·{
+         31 │ + → mkdirSync,
+         32 │ + → mkdtempSync,
+         33 │ + → rmSync,
+         34 │ + → symlinkSync,
+         35 │ + → writeFileSync,
+         36 │ + }·from·"node:fs";
+         37 │ + import·{·tmpdir·}·from·"node:os";
+         38 │ + import·{·join·}·from·"node:path";
+         39 │ + import·{·fileURLToPath·}·from·"node:url";
+     34  40 │   
+     35     │ - const·REPO·=·fileURLToPath(new·URL("../../..",·import.meta.url))
+     36     │ - const·BUN·=·process.execPath
+     37     │ - const·DRIVER·=·"tools/formal-verification/verification/vtk03.normalization-mutants.ts"
+         41 │ + const·REPO·=·fileURLToPath(new·URL("../../..",·import.meta.url));
+         42 │ + const·BUN·=·process.execPath;
+         43 │ + const·DRIVER·=
+         44 │ + → "tools/formal-verification/verification/vtk03.normalization-mutants.ts";
+     38  45 │   
+     39  46 │   /** The mandatory population, as the gate declares it. */
+    ······· │ 
+     42  49 │   	"N02-EXHAUSTION-COMPARISON-REVERSED",
+     43  50 │   	"N03-GRACE-BOUNDARY-INCLUSIVE",
+     44     │ - ]·as·const
+         51 │ + ]·as·const;
+     45  52 │   
+     46  53 │   /** Corpus: 13 numeric credits x 13 numeric committed x 3 policies x 2 x 2 x 2. */
+     47     │ - const·CORPUS_CASES·=·13·*·13·*·3·*·2·*·2·*·2
+         54 │ + const·CORPUS_CASES·=·13·*·13·*·3·*·2·*·2·*·2;
+     48  55 │   
+     49  56 │   const SEQUENTIAL_CONTROL = `
+    ······· │ 
+     67  74 │   }
+     68  75 │   console.log("SEQUENTIAL_CONTROL resolved=" + resolved + "/3 failure=" + failure)
+     69     │ - `
+         76 │ + `;
+     70  77 │   
+     71  78 │   const MATERIALIZE_CONTROL = `
+    ······· │ 
+     88  95 │   }
+     89  96 │   console.log("MATERIALIZE_CONTROL resolved=" + resolved + "/3")
+     90     │ - `
+         97 │ + `;
+     91  98 │   
+     92  99 │   /** A TMPDIR reached through a SYMLINK, as on the affected macOS/nix-shell paths. */
+     93 100 │   function symlinkedTempdir(): { readonly base: string; readonly tmp: string } {
+     94     │ - → const·base·=·mkdtempSync(join(tmpdir(),·"vtk03-regression-"))
+     95     │ - → const·real·=·join(base,·"real")
+     96     │ - → const·link·=·join(base,·"link")
+     97     │ - → mkdirSync(real)
+     98     │ - → symlinkSync(real,·link)
+     99     │ - → return·{·base,·tmp:·link·}
+        101 │ + → const·base·=·mkdtempSync(join(tmpdir(),·"vtk03-regression-"));
+        102 │ + → const·real·=·join(base,·"real");
+        103 │ + → const·link·=·join(base,·"link");
+        104 │ + → mkdirSync(real);
+        105 │ + → symlinkSync(real,·link);
+        106 │ + → return·{·base,·tmp:·link·};
+    100 107 │   }
+    101 108 │   
+    ······· │ 
+    105 112 │   		env: { ...process.env, TMPDIR: tmp },
+    106 113 │   		encoding: "utf8",
+    107     │ - → })
+    108     │ - → return·`${proc.stdout·??·""}${proc.stderr·??·""}`
+        114 │ + → });
+        115 │ + → return·`${proc.stdout·??·""}${proc.stderr·??·""}`;
+    109 116 │   }
+    110 117 │   
+    111 118 │   describe("VTK-03 normalization campaign — Bun module-directory cache", () => {
+    112 119 │   	it("positive control: materializing every module before the first import resolves 3/3 through a symlinked TMPDIR", () => {
+    113     │ - → → const·{·base,·tmp·}·=·symlinkedTempdir()
+        120 │ + → → const·{·base,·tmp·}·=·symlinkedTempdir();
+    114 121 │   		try {
+    115     │ - → → → const·script·=·join(base,·"materialize-control.mjs")
+    116     │ - → → → writeFileSync(script,·MATERIALIZE_CONTROL,·"utf8")
+    117     │ - → → → expect(runBun(script,·tmp)).toContain("MATERIALIZE_CONTROL·resolved=3/3")
+        122 │ + → → → const·script·=·join(base,·"materialize-control.mjs");
+        123 │ + → → → writeFileSync(script,·MATERIALIZE_CONTROL,·"utf8");
+        124 │ + → → → expect(runBun(script,·tmp)).toContain("MATERIALIZE_CONTROL·resolved=3/3");
+    118 125 │   		} finally {
+    119     │ - → → → rmSync(base,·{·recursive:·true,·force:·true·})
+        126 │ + → → → rmSync(base,·{·recursive:·true,·force:·true·});
+    120 127 │   		}
+    121     │ - → })
+        128 │ + → });
+    122 129 │   
+    123 130 │   	it("records the historical RED shape: a sequential write/import failure is a RESOLVER exception, never a semantic rejection", () => {
+    124     │ - → → const·{·base,·tmp·}·=·symlinkedTempdir()
+        131 │ + → → const·{·base,·tmp·}·=·symlinkedTempdir();
+    125 132 │   		try {
+    126     │ - → → → const·script·=·join(base,·"sequential-control.mjs")
+    127     │ - → → → writeFileSync(script,·SEQUENTIAL_CONTROL,·"utf8")
+    128     │ - → → → const·out·=·runBun(script,·tmp)
+    129     │ - → → → const·line·=·out.split("\n").find((l)·=>·l.startsWith("SEQUENTIAL_CONTROL·"))·??·out
+        133 │ + → → → const·script·=·join(base,·"sequential-control.mjs");
+        134 │ + → → → writeFileSync(script,·SEQUENTIAL_CONTROL,·"utf8");
+        135 │ + → → → const·out·=·runBun(script,·tmp);
+        136 │ + → → → const·line·=
+        137 │ + → → → → out.split("\n").find((l)·=>·l.startsWith("SEQUENTIAL_CONTROL·"))·??·out;
+    130 138 │   			// A fixed runtime resolves 3/3; a regressed runtime must fail with the
+    131 139 │   			// known directory-cache resolver error. Anything else is unexpected.
+    132     │ - → → → expect(line.includes("resolved=3/3")·||·(/Cannot·find·module/.test(line)·&&·/from·''/.test(line))).toBe(true)
+        140 │ + → → → expect(
+        141 │ + → → → → line.includes("resolved=3/3")·||
+        142 │ + → → → → → (/Cannot·find·module/.test(line)·&&·/from·''/.test(line)),
+        143 │ + → → → ).toBe(true);
+    133 144 │   		} finally {
+    134     │ - → → → rmSync(base,·{·recursive:·true,·force:·true·})
+        145 │ + → → → rmSync(base,·{·recursive:·true,·force:·true·});
+    135 146 │   		}
+    136     │ - → })
+        147 │ + → });
+    137 148 │   
+    138 149 │   	it("the ACTUAL campaign rejects every mandatory mutant under the same symlinked TMPDIR", () => {
+    139     │ - → → const·{·base,·tmp·}·=·symlinkedTempdir()
+        150 │ + → → const·{·base,·tmp·}·=·symlinkedTempdir();
+    140 151 │   		try {
+    141     │ - → → → const·out·=·runBun(`./${DRIVER}`,·tmp)
+    142     │ - → → → const·dispositions·=·[...out.matchAll(/NORMALIZATION_MUTANT·(\S+)=(REJECTED_BY_CORPUS|NOT_REJECTED)/g)].map((m)·=>·({
+        152 │ + → → → const·out·=·runBun(`./${DRIVER}`,·tmp);
+        153 │ + → → → const·dispositions·=·[
+        154 │ + → → → → ...out.matchAll(
+        155 │ + → → → → → /NORMALIZATION_MUTANT·(\S+)=(REJECTED_BY_CORPUS|NOT_REJECTED)/g,
+        156 │ + → → → → ),
+        157 │ + → → → ].map((m)·=>·({
+    143 158 │   				id: m[1]!,
+    144 159 │   				disposition: m[2]!,
+    145     │ - → → → }))
+        160 │ + → → → }));
+    146 161 │   			// Every mandatory identity is reported EXACTLY once, and every one of
+    147 162 │   			// them is rejected BY THE CORPUS — not by an import exception.
+    148     │ - → → → expect(dispositions.map((d)·=>·d.id).sort()).toEqual([...MANDATORY_MUTANTS].sort())
+    149     │ - → → → expect(dispositions.every((d)·=>·d.disposition·===·"REJECTED_BY_CORPUS")).toBe(true)
+    150     │ - → → → const·summary·=·out.split("\n").filter((l)·=>·l.startsWith("NORMALIZATION_CAMPAIGN·")).pop()·??·""
+    151     │ - → → → expect(summary).toContain(`mutants=${MANDATORY_MUTANTS.length}`)
+    152     │ - → → → expect(summary).toContain(`rejected=${MANDATORY_MUTANTS.length}`)
+    153     │ - → → → expect(summary).toContain("not_rejected=0")
+        163 │ + → → → expect(dispositions.map((d)·=>·d.id).sort()).toEqual(
+        164 │ + → → → → [...MANDATORY_MUTANTS].sort(),
+        165 │ + → → → );
+        166 │ + → → → expect(
+        167 │ + → → → → dispositions.every((d)·=>·d.disposition·===·"REJECTED_BY_CORPUS"),
+        168 │ + → → → ).toBe(true);
+  28 more lines truncated
+  
+
+tools/formal-verification/verification/vtk03.normalization-mutants.ts:11:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━
+
+  × The imports and exports are not sorted.
+  
+     9 │ // frozen entry-source oracle. A mutant that the corpus does NOT distinguish
+    10 │ // would mean the corpus is blind to that defect, which fails the campaign.
+  > 11 │ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs"
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    12 │ import { tmpdir } from "node:os"
+    13 │ import { join, resolve } from "node:path"
+  
+  i Safe fix: Organize Imports (Biome)
+  
+     13  13 │   import { join, resolve } from "node:path"
+     14  14 │   import { pathToFileURL } from "node:url"
+     15     │ - import·{·decideTwlRenewalOracle·}·from·"./vtk03.oracle"
+     16     │ - import·type·{·ProgressSensitiveRenewalPolicy,·TWLRenewalPolicyInput·}·from·"../../../apps/vscode/src/sdk/task-work-ledger/renewal-policy"
+         15 │ + import·type·{·ProgressSensitiveRenewalPolicy,·TWLRenewalPolicyInput·}·from·"../../../apps/vscode/src/sdk/task-work-ledger/renewal-policy"
+         16 │ + import·{·decideTwlRenewalOracle·}·from·"./vtk03.oracle"
+     17  17 │   
+     18  18 │   const ROOT = resolve(import.meta.dir, "../../..")
+  
+
+tools/formal-verification/verification/vtk03.normalization-mutants.ts format ━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+      9   9 │   // frozen entry-source oracle. A mutant that the corpus does NOT distinguish
+     10  10 │   // would mean the corpus is blind to that defect, which fails the campaign.
+     11     │ - import·{·mkdtempSync,·writeFileSync,·readFileSync·}·from·"node:fs"
+     12     │ - import·{·tmpdir·}·from·"node:os"
+     13     │ - import·{·join,·resolve·}·from·"node:path"
+     14     │ - import·{·pathToFileURL·}·from·"node:url"
+     15     │ - import·{·decideTwlRenewalOracle·}·from·"./vtk03.oracle"
+     16     │ - import·type·{·ProgressSensitiveRenewalPolicy,·TWLRenewalPolicyInput·}·from·"../../../apps/vscode/src/sdk/task-work-ledger/renewal-policy"
+         11 │ + import·{·mkdtempSync,·writeFileSync,·readFileSync·}·from·"node:fs";
+         12 │ + import·{·tmpdir·}·from·"node:os";
+         13 │ + import·{·join,·resolve·}·from·"node:path";
+         14 │ + import·{·pathToFileURL·}·from·"node:url";
+         15 │ + import·{·decideTwlRenewalOracle·}·from·"./vtk03.oracle";
+         16 │ + import·type·{
+         17 │ + → ProgressSensitiveRenewalPolicy,
+         18 │ + → TWLRenewalPolicyInput,
+         19 │ + }·from·"../../../apps/vscode/src/sdk/task-work-ledger/renewal-policy";
+     17  20 │   
+     18     │ - const·ROOT·=·resolve(import.meta.dir,·"../../..")
+     19     │ - const·PROD·=·join(ROOT,·"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts")
+         21 │ + const·ROOT·=·resolve(import.meta.dir,·"../../..");
+         22 │ + const·PROD·=·join(
+         23 │ + → ROOT,
+         24 │ + → "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+         25 │ + );
+     20  26 │   
+     21  27 │   function extractSpan(text: string, symbol: string): string {
+     22     │ - → const·lines·=·text.split("\n")
+     23     │ - → const·start·=·lines.findIndex((l)·=>·l.startsWith(`export·function·${symbol}(`))
+     24     │ - → if·(start·<·0)·throw·new·Error(`adapter·declaration·'${symbol}'·not·found`)
+     25     │ - → const·out:·string[]·=·[]
+         28 │ + → const·lines·=·text.split("\n");
+         29 │ + → const·start·=·lines.findIndex((l)·=>
+         30 │ + → → l.startsWith(`export·function·${symbol}(`),
+         31 │ + → );
+         32 │ + → if·(start·<·0)·throw·new·Error(`adapter·declaration·'${symbol}'·not·found`);
+         33 │ + → const·out:·string[]·=·[];
+     26  34 │   	for (let i = start; i < lines.length; i += 1) {
+     27     │ - → → out.push(lines[i]!)
+     28     │ - → → if·(i·>·start·&&·lines[i]·===·"}")·return·out.join("\n")
+         35 │ + → → out.push(lines[i]!);
+         36 │ + → → if·(i·>·start·&&·lines[i]·===·"}")·return·out.join("\n");
+     29  37 │   	}
+     30     │ - → throw·new·Error("adapter·span·not·terminated")
+         38 │ + → throw·new·Error("adapter·span·not·terminated");
+     31  39 │   }
+     32  40 │   
+     33  41 │   interface MutantSpec {
+     34     │ - → readonly·id:·string
+     35     │ - → readonly·defect:·string
+     36     │ - → readonly·from:·string
+     37     │ - → readonly·to:·string
+         42 │ + → readonly·id:·string;
+         43 │ + → readonly·defect:·string;
+         44 │ + → readonly·from:·string;
+         45 │ + → readonly·to:·string;
+     38  46 │   }
+     39  47 │   
+    ······· │ 
+     41  49 │   	{
+     42  50 │   		id: "N01-COMMITTED-RENEWALS-ALWAYS-ZERO",
+     43     │ - → → defect:·"committed-renewal·normalization·replaced·by·an·unconditional·zero,·so·an·exhausted·budget·can·never·be·observed",
+         51 │ + → → defect:
+         52 │ + → → → "committed-renewal·normalization·replaced·by·an·unconditional·zero,·so·an·exhausted·budget·can·never·be·observed",
+     44  53 │   		from: "? Number.isFinite(input.committedRenewals)",
+     45  54 │   		to: "? false",
+    ······· │ 
+     47  56 │   	{
+     48  57 │   		id: "N02-EXHAUSTION-COMPARISON-REVERSED",
+     49     │ - → → defect:·"`committedRenewals·>=·budget`·replaced·by·`<=`,·so·the·exhaustion·direction·is·inverted",
+         58 │ + → → defect:
+         59 │ + → → → "`committedRenewals·>=·budget`·replaced·by·`<=`,·so·the·exhaustion·direction·is·inverted",
+     50  60 │   		from: "coveredWork && committedRenewals >= budget",
+     51  61 │   		to: "coveredWork && committedRenewals <= budget",
+    ······· │ 
+     53  63 │   	{
+     54  64 │   		id: "N03-GRACE-BOUNDARY-INCLUSIVE",
+     55     │ - → → defect:·"`committedRenewals·<·grace`·replaced·by·`<=`,·so·the·exact·grace·boundary·earns·a·grace·renewal·instead·of·a·recovery·renewal",
+         65 │ + → → defect:
+         66 │ + → → → "`committedRenewals·<·grace`·replaced·by·`<=`,·so·the·exact·grace·boundary·earns·a·grace·renewal·instead·of·a·recovery·renewal",
+     56  67 │   		from: "committedRenewals < grace",
+     57  68 │   		to: "committedRenewals <= grace",
+     58  69 │   	},
+     59     │ - ]
+         70 │ + ];
+     60  71 │   
+     61     │ - const·NUM·=·[-2,·-1,·-0,·0,·0.5,·1,·1.5,·2,·3,·Number.NaN,·Number.NEGATIVE_INFINITY,·Number.POSITIVE_INFINITY,·Number.MAX_SAFE_INTEGER]
+         72 │ + const·NUM·=·[
+         73 │ + → -2,
+         74 │ + → -1,
+         75 │ + → -0,
+         76 │ + → 0,
+         77 │ + → 0.5,
+         78 │ + → 1,
+         79 │ + → 1.5,
+         80 │ + → 2,
+         81 │ + → 3,
+         82 │ + → Number.NaN,
+         83 │ + → Number.NEGATIVE_INFINITY,
+         84 │ + → Number.POSITIVE_INFINITY,
+         85 │ + → Number.MAX_SAFE_INTEGER,
+         86 │ + ];
+     62  87 │   const POLICIES: ProgressSensitiveRenewalPolicy[] = [
+     63     │ - → {·enabled:·true,·graceRenewalsWithoutProgress:·1,·strategyRecoveryAttempts:·1·},
+     64     │ - → {·enabled:·true,·graceRenewalsWithoutProgress:·0,·strategyRecoveryAttempts:·0·},
+     65     │ - → {·enabled:·true,·graceRenewalsWithoutProgress:·2.5,·strategyRecoveryAttempts:·1.5·},
+     66     │ - ]
+         88 │ + → {
+         89 │ + → → enabled:·true,
+         90 │ + → → graceRenewalsWithoutProgress:·1,
+         91 │ + → → strategyRecoveryAttempts:·1,
+         92 │ + → },
+         93 │ + → {
+         94 │ + → → enabled:·true,
+         95 │ + → → graceRenewalsWithoutProgress:·0,
+         96 │ + → → strategyRecoveryAttempts:·0,
+         97 │ + → },
+         98 │ + → {
+         99 │ + → → enabled:·true,
+        100 │ + → → graceRenewalsWithoutProgress:·2.5,
+        101 │ + → → strategyRecoveryAttempts:·1.5,
+        102 │ + → },
+        103 │ + ];
+     67 104 │   
+     68     │ - function·corpus():·Array<{·input:·TWLRenewalPolicyInput;·policy:·ProgressSensitiveRenewalPolicy·}>·{
+     69     │ - → const·out:·Array<{·input:·TWLRenewalPolicyInput;·policy:·ProgressSensitiveRenewalPolicy·}>·=·[]
+        105 │ + function·corpus():·Array<{
+        106 │ + → input:·TWLRenewalPolicyInput;
+        107 │ + → policy:·ProgressSensitiveRenewalPolicy;
+        108 │ + }>·{
+        109 │ + → const·out:·Array<{
+        110 │ + → → input:·TWLRenewalPolicyInput;
+        111 │ + → → policy:·ProgressSensitiveRenewalPolicy;
+        112 │ + → }>·=·[];
+     70 113 │   	for (const policy of POLICIES)
+     71 114 │   		for (const credits of NUM)
+    ······· │ 
+     76 119 │   							out.push({
+     77 120 │   								policy,
+     78     │ - → → → → → → → → input:·{·committedRenewals:·committed,·receiptCredits:·credits,·coverage,·ownedWait,·externalBlocker·},
+     79     │ - → → → → → → → })
+     80     │ - → return·out
+        121 │ + → → → → → → → → input:·{
+        122 │ + → → → → → → → → → committedRenewals:·committed,
+        123 │ + → → → → → → → → → receiptCredits:·credits,
+        124 │ + → → → → → → → → → coverage,
+        125 │ + → → → → → → → → → ownedWait,
+        126 │ + → → → → → → → → → externalBlocker,
+        127 │ + → → → → → → → → },
+        128 │ + → → → → → → → });
+        129 │ + → return·out;
+     81 130 │   }
+     82 131 │   
+     83     │ - const·cases·=·corpus()
+  110 more lines truncated
+  
+
+Checked 2 files in 32ms. No fixes applied.
+Found 3 errors.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+biome_exit=1

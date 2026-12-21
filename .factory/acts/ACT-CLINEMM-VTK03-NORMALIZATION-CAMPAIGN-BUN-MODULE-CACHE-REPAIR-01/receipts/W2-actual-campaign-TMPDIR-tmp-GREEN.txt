@@ -1,0 +1,27 @@
+# W2 ACTUAL CAMPAIGN — CORRECTED (two-phase materialization) under the affected environment
+# date=2026-12-21T13:34:20Z
+# subject_head=960b32320a047018237bcbf9b7c27ab3d7a6ac68 (working tree carries the bounded repair)
+# bun=1.3.14 platform=Darwin arm64 TMPDIR=/tmp
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+  PASS  NORMALIZATION_MUTANT N01-COMMITTED-RENEWALS-ALWAYS-ZERO=REJECTED_BY_CORPUS (47/4056 cases diverge; first: credits=-2 committed=1 coverage=covered oracle={"kind":"recovery_renewal","classification":"no_observation_recorded","reason":"bounded_recovery_renewal"} mutant={"kind":"grace_renewal","classification":"no_observation_recorded","reason":"first_covered_no_observation_interval"})
+  PASS  NORMALIZATION_MUTANT N02-EXHAUSTION-COMPARISON-REVERSED=REJECTED_BY_CORPUS (308/4056 cases diverge; first: credits=-2 committed=-2 coverage=covered oracle={"kind":"grace_renewal","classification":"no_observation_recorded","reason":"first_covered_no_observation_interval"} mutant={"kind":"stagnation_exhausted","classification":"no_observation_recorded","reason":"stagnation_budget_exhausted"})
+  PASS  NORMALIZATION_MUTANT N03-GRACE-BOUNDARY-INCLUSIVE=REJECTED_BY_CORPUS (8/4056 cases diverge; first: credits=-2 committed=1 coverage=covered oracle={"kind":"recovery_renewal","classification":"no_observation_recorded","reason":"bounded_recovery_renewal"} mutant={"kind":"grace_renewal","classification":"no_observation_recorded","reason":"first_covered_no_observation_interval"})
+NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+campaign_exit=0
+
+--- repeated 3x to exclude a flaky pass ---
+NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+run1 exit=
+NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+run2 exit=
+NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+run3 exit=

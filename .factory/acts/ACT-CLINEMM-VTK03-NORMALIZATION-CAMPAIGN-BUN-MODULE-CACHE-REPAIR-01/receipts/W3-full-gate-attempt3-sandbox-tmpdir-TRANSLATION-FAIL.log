@@ -1,0 +1,20 @@
+# W3 FULL VTK-03 ADVERSARIAL GATE (detached nohup) — NO_COLOR removed
+# subject_head=a5218db48926462cb4ebd42b8543126083b0de8c tree=8bab54b1df15caef1caa6b56da7c1a0b5824840d
+
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+VTK-03 qualification gate  mode=adversarial
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+  PASS  [1.source] executable spans and declaration closure conserved (renewalBudget:58b597b71040da85 ProgressSensitiveRenewalPolicy:fdf1daf5014300c1)
+  PASS  [2.contract] complete frozen contract bound for renewalBudget (reference tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt)
+
+  FAIL  TRANSLATION: translator exited 1 for 'vtk02.renewal-budget': ERROR: File not found: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-QZfpUk/nix-shell.q9uHwS/vtk03-gate-eoR1ti/gen-vtk02.renewal-budget-b/model.ts
+
+QUALIFICATION_VERDICT=FAIL
+  boundary=TRANSLATION
+--- receipt BASE_PROOF_QUALIFICATION FAIL ---
+RESULT=FAIL
+gate_exit=1

@@ -1,0 +1,45 @@
+# probe receipts — Bun module-directory-cache discriminator
+# date=2026-12-21T13:34:09Z
+# subject_head=960b32320a047018237bcbf9b7c27ab3d7a6ac68
+
+=== TMPDIR=/tmp bun=1.3.14 mode=sequential ===
+PROBE mode=sequential bun=1.3.14 tmpdir=/tmp work=/tmp/vtk03-norm-probe-x2Uw1U
+  EXISTS N01 path=/tmp/vtk03-norm-probe-x2Uw1U/N01.ts realpath=/private/tmp/vtk03-norm-probe-x2Uw1U/N01.ts
+  RESOLVED N01 identity=N01 value=1
+  EXISTS N02 path=/tmp/vtk03-norm-probe-x2Uw1U/N02.ts realpath=/private/tmp/vtk03-norm-probe-x2Uw1U/N02.ts
+PROBE_RESULT mode=sequential resolved=1/3 verdict=FAIL error=ResolveMessage: Cannot find module '/private/tmp/vtk03-norm-probe-x2Uw1U/N02.ts' from ''
+exit=1
+
+=== TMPDIR=/tmp bun=1.3.14 mode=materialize ===
+PROBE mode=materialize bun=1.3.14 tmpdir=/tmp work=/tmp/vtk03-norm-probe-eLxlAl
+  EXISTS N01 path=/tmp/vtk03-norm-probe-eLxlAl/N01.ts realpath=/private/tmp/vtk03-norm-probe-eLxlAl/N01.ts
+  EXISTS N02 path=/tmp/vtk03-norm-probe-eLxlAl/N02.ts realpath=/private/tmp/vtk03-norm-probe-eLxlAl/N02.ts
+  EXISTS N03 path=/tmp/vtk03-norm-probe-eLxlAl/N03.ts realpath=/private/tmp/vtk03-norm-probe-eLxlAl/N03.ts
+  RESOLVED N01 identity=N01 value=1
+  RESOLVED N02 identity=N02 value=2
+  RESOLVED N03 identity=N03 value=3
+PROBE_RESULT mode=materialize resolved=3/3 verdict=OK
+exit=0
+
+=== TMPDIR=/private/tmp/nix-shell.probe (real path, no symlink) bun=1.3.14 mode=sequential ===
+PROBE mode=sequential bun=1.3.14 tmpdir=/private/tmp/nix-shell.probe work=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw
+  EXISTS N01 path=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw/N01.ts realpath=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw/N01.ts
+  RESOLVED N01 identity=N01 value=1
+  EXISTS N02 path=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw/N02.ts realpath=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw/N02.ts
+  RESOLVED N02 identity=N02 value=2
+  EXISTS N03 path=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw/N03.ts realpath=/private/tmp/nix-shell.probe/vtk03-norm-probe-4mLxDw/N03.ts
+  RESOLVED N03 identity=N03 value=3
+PROBE_RESULT mode=sequential resolved=3/3 verdict=OK
+exit=0
+
+=== TMPDIR=/private/tmp/nix-shell.probe (real path, no symlink) bun=1.3.14 mode=materialize ===
+PROBE mode=materialize bun=1.3.14 tmpdir=/private/tmp/nix-shell.probe work=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0
+  EXISTS N01 path=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0/N01.ts realpath=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0/N01.ts
+  EXISTS N02 path=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0/N02.ts realpath=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0/N02.ts
+  EXISTS N03 path=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0/N03.ts realpath=/private/tmp/nix-shell.probe/vtk03-norm-probe-6uXzS0/N03.ts
+  RESOLVED N01 identity=N01 value=1
+  RESOLVED N02 identity=N02 value=2
+  RESOLVED N03 identity=N03 value=3
+PROBE_RESULT mode=materialize resolved=3/3 verdict=OK
+exit=0
+

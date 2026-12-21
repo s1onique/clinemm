@@ -1,0 +1,291 @@
+# W3 FULL DOGFOOD BUILD ROUTE — python3 scripts/build-dogfood-vsix.py
+# date=2026-12-21T13:35:27Z
+# subject_head=a5218db48926462cb4ebd42b8543126083b0de8c tree=8bab54b1df15caef1caa6b56da7c1a0b5824840d
+# bun=1.3.14 python=Python 3.14.7 nix=nix (Nix) 2.34.8+1
+
++ git status --porcelain=v1 --untracked-files=all
++ git rev-parse HEAD
++ git rev-parse --short=9 HEAD
++ git rev-parse HEAD^{tree}
++ git worktree add --detach /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree a5218db48926462cb4ebd42b8543126083b0de8c
+Preparing worktree (detached HEAD a5218db48)
+Updating files:  40% (9649/23966)Updating files:  41% (9827/23966)Updating files:  42% (10066/23966)Updating files:  43% (10306/23966)Updating files:  44% (10546/23966)Updating files:  45% (10785/23966)Updating files:  46% (11025/23966)Updating files:  47% (11265/23966)Updating files:  48% (11504/23966)Updating files:  49% (11744/23966)Updating files:  50% (11983/23966)Updating files:  51% (12223/23966)Updating files:  52% (12463/23966)Updating files:  53% (12702/23966)Updating files:  54% (12942/23966)Updating files:  55% (13182/23966)Updating files:  56% (13421/23966)Updating files:  57% (13661/23966)Updating files:  58% (13901/23966)Updating files:  59% (14140/23966)Updating files:  60% (14380/23966)Updating files:  61% (14620/23966)Updating files:  62% (14859/23966)Updating files:  63% (15099/23966)Updating files:  64% (15339/23966)Updating files:  65% (15578/23966)Updating files:  66% (15818/23966)Updating files:  67% (16058/23966)Updating files:  68% (16297/23966)Updating files:  69% (16537/23966)Updating files:  70% (16777/23966)Updating files:  70% (16915/23966)Updating files:  71% (17016/23966)Updating files:  72% (17256/23966)Updating files:  73% (17496/23966)Updating files:  74% (17735/23966)Updating files:  75% (17975/23966)Updating files:  76% (18215/23966)Updating files:  77% (18454/23966)Updating files:  78% (18694/23966)Updating files:  79% (18934/23966)Updating files:  80% (19173/23966)Updating files:  81% (19413/23966)Updating files:  82% (19653/23966)Updating files:  83% (19892/23966)Updating files:  84% (20132/23966)Updating files:  85% (20372/23966)Updating files:  86% (20611/23966)Updating files:  87% (20851/23966)Updating files:  88% (21091/23966)Updating files:  89% (21330/23966)Updating files:  89% (21554/23966)Updating files:  90% (21570/23966)Updating files:  91% (21810/23966)Updating files:  92% (22049/23966)Updating files:  93% (22289/23966)Updating files:  94% (22529/23966)Updating files:  95% (22768/23966)Updating files:  96% (23008/23966)Updating files:  97% (23248/23966)Updating files:  98% (23487/23966)Updating files:  99% (23727/23966)Updating files: 100% (23966/23966)Updating files: 100% (23966/23966), done.
+HEAD is now at a5218db48 ACT-CLINEMM-VTK03-NORMALIZATION-CAMPAIGN-BUN-MODULE-CACHE-REPAIR-01: materialize all normalization mutants before the first import
++ git rev-parse HEAD
++ bun install --frozen-lockfile
+[0m[1mbun install [0m[2mv1.3.14 (0d9b296a)[0m
+Resolving dependencies
+Resolved, downloaded and extracted [3]
+
+[0m[2m[35m$[0m [2m[1mhusky[0m
+
+[0m[32m+[0m [1m@biomejs/biome[0m[2m@2.4.5[0m
+[0m[32m+[0m [1m@types/bun[0m[2m@1.4.4[0m
+[0m[32m+[0m [1m@types/node[0m[2m@25.9.5[0m
+[0m[32m+[0m [1mhusky[0m[2m@9.1.7[0m
+[0m[32m+[0m [1mlint-staged[0m[2m@16.4.0[0m
+[0m[32m+[0m [1mvitest[0m[2m@4.1.10[0m
+[0m[32m+[0m [1mnanoid[0m[2m@5.1.16[0m
+[0m[32m+[0m [1mtypescript[0m[2m@5.9.3[0m
+
+[32m4837[0m packages[0m installed [0m[2m[[1m113.68s[0m[2m][0m[0m
++ bun run build:sdk
+[0m[2m[35m$[0m [2m[1mbun --production -F './sdk/packages/*' build && bun sdk/packages/core/build-plugin-runtime.mts[0m
+[?2026h[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 3 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m└─[0m [36mRunning...[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mRunning...[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 1.64 s[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 1.64 s[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.80 s[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 788 ms[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 1.64 s[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.80 s[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36mDone in 4.13 s[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 788 ms[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 1.64 s[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.80 s[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 561 ms[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 1.35 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 730 ms[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36mDone in 4.13 s[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 788 ms[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 1.64 s[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.80 s[0m
+[?2026l+ bun run vscode:prepublish
+[0m[2m[35m$[0m [2m[1mbun run package[0m
+[0m[2m[35m$[0m [2m[1mbun run sync-parser-helper && bun run lint && bun run check-types && bun run build:webview && bun esbuild.mjs --production[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/sync-parser-helper.mjs[0m
+  /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode: copied 5 platform binaries
+copied 5 binaries to 1 consumer app(s).
+[0m[2m[35m$[0m [2m[1mbiome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto[0m
+Checked 2920 files in 3s. No fixes applied.
+[0m[2m[35m$[0m [2m[1mbash ./scripts/proto-lint.sh[0m
+[0m[2m[35m$[0m [2m[1mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+(node:91707) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1m[34mCompiling Protocol Buffers...[39m[22m
+[36mProcessing 25 proto files from[39m /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/proto
+Generated ProtoBus files at:
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/webview-ui/src/services/grpc-client.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+Generated Host Bridge client files at:
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+Formatted 346 files in 35ms. Fixed 1 file.
+[0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
+[0m[2m[35m$[0m [2m[1mbun run protos && cd webview-ui && bun run build[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+(node:94576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1m[34mCompiling Protocol Buffers...[39m[22m
+[36mProcessing 25 proto files from[39m /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/proto
+Generated ProtoBus files at:
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/webview-ui/src/services/grpc-client.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+Generated Host Bridge client files at:
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+Formatted 346 files in 32ms. Fixed 1 file.
+[0m[2m[35m$[0m [2m[1mtsc -b && vite build[0m
+(node:94749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 8940 modules transformed.
+rendering chunks...
+build/index.html                                             0.37 kB
+build/assets/geist-mono-symbols2-wght-normal.woff2           5.81 kB
+build/assets/geist-mono-cyrillic-ext-wght-normal.woff2       6.18 kB
+build/assets/geist-mono-vietnamese-wght-normal.woff2         7.70 kB
+build/assets/geist-mono-cyrillic-wght-normal.woff2          12.94 kB
+build/assets/geist-mono-latin-ext-wght-normal.woff2         14.70 kB
+build/assets/geist-mono-latin-wght-normal.woff2             23.13 kB
+build/assets/codicon.ttf                                    80.19 kB
+build/assets/index.css                                     142.05 kB
+build/assets/index.js                                   10,051.92 kB
+✓ built in 9.95s
+[watch] build started
+[watch] build finished
++ /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/elm/completion-authority/scripts/build-elm.sh
+[build-elm] compiling Main.elm -> vendor/completion-authority.js (elm 0.19.2 via /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/elm/completion-authority/vendor/elm)
+elm: /Volumes/UserData/Users/chistyakov/.elm/0.19.2/packages/lock: openFdAt: permission denied (Operation not permitted)
+
+-- ERROR -----------------------------------------------------------------------
+
+I ran into something that bypassed the normal error reporting process! I
+extracted whatever information I could from the internal error:
+
+>   thread blocked indefinitely in an MVar operation
+
+These errors are usually pretty confusing, so start by asking around on one of
+forums listed at https://elm-lang.org/community to see if anyone can get you
+unstuck quickly.
+
+-- REQUEST ---------------------------------------------------------------------
+
+If you are feeling up to it, please try to get your code down to the smallest
+version that still triggers this message. Ideally in a single Main.elm and
+elm.json file.
+
+From there open a NEW issue at https://github.com/elm/compiler/issues with your
+reduced example pasted in directly. (Not a link to a repo or gist!) Do not worry
+about if someone else saw something similar. More examples is better!
+
+This kind of error is usually tied up in larger architectural choices that are
+hard to change, so even when we have a couple good examples, it can take some
+time to resolve in a solid way.elm: thread blocked indefinitely in an MVar operation
++ git worktree remove --force /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree
+ERROR: command failed (1): /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-avpQZS/clinemm-dogfood-7m0xdik2/worktree/apps/vscode/elm/completion-authority/scripts/build-elm.sh
+build_exit=2
