@@ -23,7 +23,6 @@ import {
 	readInstalledPackageVersion,
 	readOnDiskBundleSha256,
 } from "@/sdk/automatic-incident-build-identity"
-import { initializeBuildDisplayIdentity } from "@/sdk/build-display-identity"
 // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01): the
 // automatic incident capture, its durable persistence, its exact
 // build/runtime identity, and the one-click local export.
@@ -41,10 +40,6 @@ import {
 } from "@/sdk/automatic-incident-consent"
 import { runAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
 import { persistAutomaticIncident, restoreAutomaticIncidents } from "@/sdk/automatic-incident-persistence"
-import {
-	authorizeOperatorObligationDisposition,
-	listOperatorDispositionCandidates,
-} from "@/sdk/task-work-ledger/operator-disposition-ingress"
 import { isBackgroundJobLivenessAuthorityCaptureEnabled } from "@/sdk/background-job-liveness-authority"
 import { dumpExtensionSideBackgroundJobLivenessAuthorityDiagnostic } from "@/sdk/background-job-liveness-authority-runtime"
 import { setBackgroundNotifyAuthorityElmProductionKernelPath } from "@/sdk/background-notify-authority-elm"
@@ -54,6 +49,7 @@ import {
 	dumpExtensionSideBcbObservationUnavailableCapture,
 	toggleBcbObservationUnavailableCaptureWorkspaceEnabled,
 } from "@/sdk/bcb-observation-unavailable-capture-runtime"
+import { initializeBuildDisplayIdentity } from "@/sdk/build-display-identity"
 import { isCancelLivenessDiagnosticEnabled } from "@/sdk/cancel-liveness-diagnostic"
 import { dumpExtensionSideCancelLivenessDiagnostic } from "@/sdk/cancel-liveness-diagnostic-runtime"
 import { dumpExtensionSideElmAuthorityCounters } from "@/sdk/completion-authority-elm-authority-runtime-host"
@@ -152,6 +148,15 @@ import {
 } from "@/sdk/task-header-selector-input-capture-runtime"
 import { setTaskWorkLedgerProductionKernelPath } from "@/sdk/task-work-ledger/kernel-path"
 import {
+	authorizeOperatorObligationDisposition,
+	listOperatorDispositionCandidates,
+} from "@/sdk/task-work-ledger/operator-disposition-ingress"
+import {
+	runAuthorizeTaskEvidenceViewControl,
+	runRevokeTaskEvidenceViewControl,
+	type TaskEvidenceViewOperatorPort,
+} from "@/sdk/task-work-ledger/task-evidence-operator-surface"
+import {
 	dumpExtensionSideTurnStateWriterProvenanceDiagnostic,
 	toggleTurnStateWriterProvenanceDiagnosticWorkspaceEnabled,
 } from "@/sdk/turn-state-writer-provenance-runtime"
@@ -246,6 +251,64 @@ async function resolveActiveTaskIdForIncidentExport(): Promise<string | undefine
 		return controller?.task?.taskId
 	} catch {
 		return undefined
+	}
+}
+
+/**
+ * ACT-CLINEMM-AA-03-C1 (W1/R1) — THE VS CODE BINDING OF THE OPERATOR CONTROL PORT.
+ *
+ * This is a PRESENTATION port only: it renders the closed view vocabulary as a
+ * quick pick and asks for a deliberate modal confirmation naming the exact task
+ * and view. It decides nothing — the authority decision belongs to the trusted
+ * ingress (`authorizeTaskEvidenceView`), the host grant registry and the
+ * disclosure boundary in the `inspect_task_evidence` tool.
+ *
+ * The active task id is resolved by the HOST (`resolveActiveTaskIdForIncidentExport`)
+ * and is never supplied by the model, the webview or chat text.
+ */
+function createTaskEvidenceViewOperatorPort(activeTaskId: string | undefined): TaskEvidenceViewOperatorPort {
+	return {
+		selectView: async (candidates) => {
+			const chosen = await vscode.window.showQuickPick(
+				candidates.map((view) => ({ label: view, picked: false })),
+				{
+					title: `ClineMM: authorize which read-only evidence view of task ${activeTaskId ?? "(no active task)"}?`,
+					placeHolder:
+						"One admitted view of THIS task only — no files, no paths, no other task, no write or execution authority",
+					canPickMany: false,
+				},
+			)
+			return chosen === undefined ? undefined : candidates.find((view) => view === chosen.label)
+		},
+		confirmGrant: async (request) => {
+			const confirmed = await vscode.window.showWarningMessage(
+				`ClineMM: authorize model READ-ONLY inspection of the "${request.view}" evidence view for task ${request.taskId}?`,
+				{
+					modal: true,
+					detail:
+						"This records a standing grant scoped to THIS task and THIS ONE view. While the capability is enabled " +
+						"and the grant stands, the model may read the allowlisted summary of that one view. It grants no write, " +
+						"approval, execution or settlement authority, no path or file access and no other task or view. " +
+						"Revoke it at any time with the ClineMM revoke command.",
+				},
+				"Authorize read-only view",
+			)
+			return confirmed === "Authorize read-only view"
+		},
+		confirmRevoke: async (request) => {
+			const confirmed = await vscode.window.showWarningMessage(
+				`ClineMM: revoke the "${request.view}" evidence-view grant for task ${request.taskId}?`,
+				{
+					modal: true,
+					detail: "Further model inspections of that view are refused once the grant is revoked.",
+				},
+				"Revoke grant",
+			)
+			return confirmed === "Revoke grant"
+		},
+		notify: (message) => {
+			void vscode.window.showInformationMessage(message)
+		},
 	}
 }
 
@@ -1938,7 +2001,9 @@ ${ctx.cellJson || "{}"}
 						confirm: async (request) => {
 							const confirmed = await vscode.window.showWarningMessage(
 								`ClineMM: authorize withdrawal of ${request.obligations.length} obligation(s) in task ${request.sessionId}?\n\n` +
-									request.obligations.map((obligation) => `  • ${obligation.itemId} (${obligation.state})`).join("\n") +
+									request.obligations
+										.map((obligation) => `  • ${obligation.itemId} (${obligation.state})`)
+										.join("\n") +
 									"\n\nThis SETTLES them as inapplicable. It does not verify, attest or execute them, and the obligations are conserved.",
 								{ modal: true },
 								"Authorize withdrawal",
@@ -1958,6 +2023,47 @@ ${ctx.cellJson || "{}"}
 				Logger.error("[CTC01-C1] the operator disposition authorization failed", err)
 				void vscode.window.showErrorMessage(
 					`ClineMM: the authorization could not be recorded: ${err instanceof Error ? err.message : String(err)}`,
+				)
+			}
+		}),
+		// ACT-CLINEMM-AA-03-C1 (W1/R1) — THE OPERATOR CONTROL for the task-scoped
+		// read-only evidence view (`inspect_task_evidence`).
+		//
+		// AA-03 delivered the grant ingress, the host-owned grant registry and the
+		// model-facing tool, but NOTHING in production could reach the ingress: the
+		// only caller of `authorizeTaskEvidenceView` was the AA-03 test. These two
+		// ordinary commands close that PRODUCER gap.
+		//
+		// They name the ACTIVE task through HOST authority (never model input),
+		// offer ONLY the closed view vocabulary, and require a deliberate MODAL
+		// confirmation naming the exact task and view. A cancelled or declined
+		// dialog records nothing. The model cannot invoke a command and cannot
+		// answer its dialog, so every grant stays operator-granted and host-recorded.
+		vscode.commands.registerCommand(commands.AuthorizeTaskEvidenceView, async () => {
+			try {
+				const activeTaskId = await resolveActiveTaskIdForIncidentExport()
+				await runAuthorizeTaskEvidenceViewControl({
+					activeTaskId,
+					operator: createTaskEvidenceViewOperatorPort(activeTaskId),
+				})
+			} catch (err) {
+				Logger.error("[AA03-C1] the operator evidence-view authorization failed", err)
+				void vscode.window.showErrorMessage(
+					`ClineMM: the evidence-view authorization could not be recorded: ${err instanceof Error ? err.message : String(err)}`,
+				)
+			}
+		}),
+		vscode.commands.registerCommand(commands.RevokeTaskEvidenceView, async () => {
+			try {
+				const activeTaskId = await resolveActiveTaskIdForIncidentExport()
+				await runRevokeTaskEvidenceViewControl({
+					activeTaskId,
+					operator: createTaskEvidenceViewOperatorPort(activeTaskId),
+				})
+			} catch (err) {
+				Logger.error("[AA03-C1] the operator evidence-view revocation failed", err)
+				void vscode.window.showErrorMessage(
+					`ClineMM: the evidence-view grant could not be revoked: ${err instanceof Error ? err.message : String(err)}`,
 				)
 			}
 		}),

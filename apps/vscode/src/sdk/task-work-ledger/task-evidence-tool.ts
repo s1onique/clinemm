@@ -22,10 +22,13 @@ import { resolveTaskEvidenceViewEnabled } from "../dogfood-feature-activation"
 import type { TWLSnapshotJson } from "./elm-bridge"
 import { resolveTaskEvidenceViewGrantFacts } from "./task-evidence-grant"
 import {
+	buildTaskEvidenceViewAdmittedResponse,
 	decideTaskEvidenceViewAccess,
 	isTaskEvidenceViewCategory,
+	measureTaskEvidenceViewResponseChars,
 	projectTaskEvidenceView,
 	TASK_EVIDENCE_VIEW_CATEGORIES,
+	TASK_EVIDENCE_VIEW_MAX_OUTPUT_CHARS,
 	TASK_EVIDENCE_VIEW_SCHEMA,
 	type TaskEvidenceViewCategory,
 } from "./task-evidence-view"
@@ -62,12 +65,17 @@ export const TASK_EVIDENCE_VIEW_TOOL_DESCRIPTION =
 	"explicit operator grant for this task and this view; a missing, revoked, expired or " +
 	"task-mismatched grant returns a bounded refusal and NO data."
 
+/**
+ * A bounded refusal: NO data, NO free-form echo. Caller-supplied text is never
+ * reflected back — only an ADMITTED category token may be named, so an
+ * unsupported input cannot inflate or inject into the response.
+ */
 function refusal(view: unknown, reason: string): Record<string, unknown> {
 	return {
 		ok: false,
 		admitted: false,
 		schema: TASK_EVIDENCE_VIEW_SCHEMA,
-		view: typeof view === "string" ? view : null,
+		view: isTaskEvidenceViewCategory(view) ? view : null,
 		reason,
 	}
 }
@@ -138,7 +146,16 @@ export function buildTaskEvidenceViewTool(options: TaskEvidenceViewToolOptions):
 			// The decision admitted a non-null admitted category.
 			const view = requestedView as TaskEvidenceViewCategory
 			const projection = projectTaskEvidenceView(snapshot, view)
-			return [{ ok: true, admitted: true, ...projection }]
+			// ACT-CLINEMM-AA-03-C1 (R3) — THE REAL RESPONSE BOUNDARY. The bound is
+			// enforced on the exact serialized payload this tool returns, and the
+			// reported `outputChars` is that payload's own measured size.
+			const response = buildTaskEvidenceViewAdmittedResponse(projection)
+			if (measureTaskEvidenceViewResponseChars(response) > TASK_EVIDENCE_VIEW_MAX_OUTPUT_CHARS) {
+				// An irreducible response that cannot fit is refused safely: never an
+				// oversized or malformed payload.
+				return [refusal(view, "response_bound_exceeded")]
+			}
+			return [response]
 		},
 	})
 }

@@ -26,7 +26,13 @@ export const TASK_EVIDENCE_VIEW_SCHEMA = "aa03.task-evidence-view.v1" as const
 /** Hard bound on how many obligation summaries one view may return. */
 export const TASK_EVIDENCE_VIEW_MAX_ITEMS = 24
 
-/** Hard bound on the serialized projection (characters). */
+/**
+ * Hard bound on the COMPLETE serialized model-facing response (JavaScript
+ * UTF-16 code units — `String.prototype.length`, i.e. exactly what
+ * `JSON.stringify` reports). The bound is measured and enforced on the exact
+ * response payload the tool returns, INCLUDING its `ok`/`admitted` envelope
+ * fields and the `outputChars` field itself.
+ */
 export const TASK_EVIDENCE_VIEW_MAX_OUTPUT_CHARS = 4096
 
 /**
@@ -179,6 +185,46 @@ export interface TaskEvidenceViewProjection {
 	readonly outputChars: number
 }
 
+/**
+ * ACT-CLINEMM-AA-03-C1 — THE EXACT MODEL-FACING RESPONSE PAYLOAD.
+ *
+ * `inspect_task_evidence` returns exactly this object for an admitted view: the
+ * `ok`/`admitted` envelope fields followed by the allowlisted projection. It is
+ * declared here so the serialized-size bound is measured over the REAL response
+ * boundary rather than an intermediate projection.
+ */
+export interface TaskEvidenceViewAdmittedResponse extends TaskEvidenceViewProjection {
+	readonly ok: true
+	readonly admitted: true
+}
+
+/**
+ * THE MEASURED RESPONSE BOUNDARY (ACT-CLINEMM-AA-03-C1, R3).
+ *
+ * `outputChars` is the serialized size — in UTF-16 code units, exactly what
+ * `JSON.stringify` reports — of the COMPLETE model-facing response: the
+ * envelope fields, the allowlisted projection AND the `outputChars` field
+ * itself. The reported number is therefore truthful, and the fixed point converges
+ * because only the digit count of `outputChars` can change the total length.
+ */
+export function buildTaskEvidenceViewAdmittedResponse(projection: TaskEvidenceViewProjection): TaskEvidenceViewAdmittedResponse {
+	const { outputChars: _unusedPlaceholder, ...rest } = projection
+	let outputChars = 0
+	let response: TaskEvidenceViewAdmittedResponse = { ok: true, admitted: true, ...rest, outputChars }
+	for (let pass = 0; pass < 8; pass += 1) {
+		const measured = measureTaskEvidenceViewResponseChars(response)
+		if (measured === outputChars) break
+		outputChars = measured
+		response = { ok: true, admitted: true, ...rest, outputChars }
+	}
+	return response
+}
+
+/** The serialized size (UTF-16 code units) of a model-facing response payload. */
+export function measureTaskEvidenceViewResponseChars(response: unknown): number {
+	return JSON.stringify(response).length
+}
+
 /** Derive bounded counts from the committed snapshot's own items. */
 function countsFor(items: TWLSnapshotJson["items"]): TaskEvidenceCounts {
 	let verified = 0
@@ -251,7 +297,7 @@ export function projectTaskEvidenceView(snapshot: TWLSnapshotJson, view: TaskEvi
 				ledgerState,
 				outputChars: 0,
 			}
-			return { ...base, outputChars: JSON.stringify(base).length }
+			return buildTaskEvidenceViewAdmittedResponse(base)
 		}
 		// Enforce BOTH bounds honestly: shrink the emitted id list until the
 		// serialized projection fits, and report truncation when it was shrunk.
@@ -292,7 +338,7 @@ export function projectTaskEvidenceView(snapshot: TWLSnapshotJson, view: TaskEvi
 				},
 				outputChars: 0,
 			}
-			return { ...base, outputChars: JSON.stringify(base).length }
+			return buildTaskEvidenceViewAdmittedResponse(base)
 		}
 		// Enforce BOTH the cardinality bound and the serialized size bound; when
 		// the size bound forces fewer items, truncation is reported honestly.
@@ -320,5 +366,5 @@ export function projectTaskEvidenceView(snapshot: TWLSnapshotJson, view: TaskEvi
 		},
 		outputChars: 0,
 	}
-	return { ...base, outputChars: JSON.stringify(base).length }
+	return buildTaskEvidenceViewAdmittedResponse(base)
 }

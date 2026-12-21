@@ -272,6 +272,16 @@
 				"category": "ClineMM"
 			},
 			{
+				"command": "cline.authorizeTaskEvidenceView",
+				"title": "ClineMM: Authorize Task Evidence View (read-only, this task)",
+				"category": "ClineMM"
+			},
+			{
+				"command": "cline.revokeTaskEvidenceView",
+				"title": "ClineMM: Revoke Task Evidence View Grant (this task)",
+				"category": "ClineMM"
+			},
+			{
 				"command": "cline.debug.dumpCompletionIncidentBundle",
 				"title": "Cline: Dump Completion Incident Bundle",
 				"category": "Cline"
@@ -490,6 +500,14 @@
 				},
 				{
 					"command": "cline.authorizeObligationDisposition",
+					"when": "true"
+				},
+				{
+					"command": "cline.authorizeTaskEvidenceView",
+					"when": "true"
+				},
+				{
+					"command": "cline.revokeTaskEvidenceView",
 					"when": "true"
 				},
 				{

@@ -121,6 +121,14 @@ const ClineCommands = {
 	// never invoke it and can never supply its answer: the command is reachable
 	// only from the operator's own control surface.
 	AuthorizeObligationDisposition: `${prefix}.authorizeObligationDisposition`,
+	// ACT-CLINEMM-AA-03-C1 (W1/R1): THE OPERATOR CONTROL for the task-scoped
+	// evidence view. These are the ONLY operator-reachable entry points to the
+	// AA-03 grant ingress: the operator selects one admitted view of the ACTIVE
+	// task, deliberately confirms it once, and can revoke it again. They are
+	// commands, never tools — the model cannot invoke them and cannot answer
+	// their dialogs.
+	AuthorizeTaskEvidenceView: `${prefix}.authorizeTaskEvidenceView`,
+	RevokeTaskEvidenceView: `${prefix}.revokeTaskEvidenceView`,
 	DumpCompletionIncidentBundle: `${prefix}.debug.dumpCompletionIncidentBundle`,
 	// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01:
 	// Debug commands for the bounded, model-agnostic model behavior flight
