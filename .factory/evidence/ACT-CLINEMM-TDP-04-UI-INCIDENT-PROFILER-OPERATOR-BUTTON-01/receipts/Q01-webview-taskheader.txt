@@ -1,0 +1,7 @@
+Q01 — UI placement and ingress (webview real TaskHeader; jsdom)
+evidence_class=SYNTHETIC_REAL webview (jsdom); vscode gRPC client mocked at the webview->host boundary
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+command: bun x vitest run src/components/chat/task-header/buttons/AnalyzeIncidentButton.tdp04ui.test.tsx (apps/vscode/webview-ui)
+ ✓ src/components/chat/task-header/buttons/AnalyzeIncidentButton.tdp04ui.test.tsx (4 tests) 116ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

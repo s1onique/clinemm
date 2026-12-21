@@ -1,0 +1,3 @@
+command: bunx tsc --noEmit (apps/vscode)
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+typecheck_exit=0

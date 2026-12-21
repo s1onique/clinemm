@@ -1,0 +1,4 @@
+command: bunx tsc -p tsconfig.app.json --noEmit; bunx tsc -p tsconfig.node.json --noEmit (apps/vscode/webview-ui)
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+webview_app_typecheck_exit=0
+webview_node_typecheck_exit=0

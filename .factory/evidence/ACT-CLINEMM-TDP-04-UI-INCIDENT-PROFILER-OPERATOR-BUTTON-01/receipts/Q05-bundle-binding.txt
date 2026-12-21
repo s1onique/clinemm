@@ -1,0 +1,25 @@
+Q05 — extension/webview bundle artifact binding (source qualification; no VSIX built, no install, no GUI)
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+
+artifacts (gitignored build output, local only):
+af25c8ca23ac66b29b8fa9036a6fcbe274c5053a1643c79b114d5d252b930846  apps/vscode/dist/extension.js
+7a72b2f1a915fd3236bd12488748b4c1b9c983e7701295ba077855bed8649263  apps/vscode/webview-ui/build/assets/index.js
+57766640 apps/vscode/dist/extension.js
+10052913 apps/vscode/webview-ui/build/assets/index.js
+67819553 total
+
+emitted HOST bundle (apps/vscode/dist/extension.js) symbol occurrences:
+  TDP-04 decomposition profile               1
+  evidence-twl-allocation.jsonl              3
+  record_index_out_of_range                  1
+  analysis_already_in_progress               1
+  Analyze Incident                           4
+  cline.analyzeIncident                      1
+  analyzeIncident                            11
+  ambiguous_record_selection                 1
+  multiple_records_require_record_index      1
+  eocd_not_found                             1
+
+emitted WEBVIEW bundle (apps/vscode/webview-ui/build/assets/index.js) symbol occurrences:
+  Analyze Incident         1
+  analyzeIncident          2

@@ -1,0 +1,7 @@
+command: bunx biome lint --config-path ./biome.jsonc <ACT-owned files> (apps/vscode)
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+        │       -----------
+
+Checked 10 files in 52ms. No fixes applied.
+Found 8 infos.
+lint_scoped_done

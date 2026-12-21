@@ -1,0 +1,13 @@
+Frozen-source check — current bytes vs the accepted TDP-04-C2 subject manifest
+c2_subject_commit=fec3f234b66b45fa1de37f9da1840fe9ee9d3879
+c2_subject_tree=63a3e9307074a01a34751b909ac4a9137544402d
+c2_manifest_sha256=08e1ad3df2740fb2d534e888c31be6c09d8bf2f1ffa32f6efb43dcdf8fd6adcf
+UNCHANGED apps/vscode/src/sdk/tdp04/core.ts manifest=747f05c5b87bfcb30eda01cbded57e50792f582cf45b771fd427f2c0f218e570 current=747f05c5b87bfcb30eda01cbded57e50792f582cf45b771fd427f2c0f218e570
+UNCHANGED apps/vscode/src/sdk/tdp04/profile.ts manifest=d7b9aec851bbff3512d0c1c474794afa6c9d94467ed75869fdbccc0703a83ff0 current=d7b9aec851bbff3512d0c1c474794afa6c9d94467ed75869fdbccc0703a83ff0
+UNCHANGED apps/vscode/src/sdk/tdp04/render.ts manifest=9ef2e2218183c634cc870b759821846f47c05f9a547b9fd2b163bf21e601a179 current=9ef2e2218183c634cc870b759821846f47c05f9a547b9fd2b163bf21e601a179
+UNCHANGED apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts manifest=9282077d6c1603db7a3ddd456efb74056d6e4c7656f8b174c7d63a122c8492a8 current=9282077d6c1603db7a3ddd456efb74056d6e4c7656f8b174c7d63a122c8492a8
+UNCHANGED tools/formal-verification/verification/tdp04.decomposition-profiler.dfy manifest=5a588fbeca5e987b13693bf6994a646a70a9e7b186bac42ea0f5246f0024f1ef current=5a588fbeca5e987b13693bf6994a646a70a9e7b186bac42ea0f5246f0024f1ef
+
+Note: the historical C2 commit objects are not present in this local object store
+(git cat-file -t fec3f234... -> could not get object info); byte identity is therefore
+established against the accepted C2 subject-manifest.json sha256 entries (custody hint).

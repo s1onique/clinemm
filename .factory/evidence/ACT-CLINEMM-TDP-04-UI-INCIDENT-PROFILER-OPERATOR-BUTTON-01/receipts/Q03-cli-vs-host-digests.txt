@@ -1,0 +1,12 @@
+Q03 — CLI vs host runtime correspondence (same input + ordinal -> byte-identical report and JSON)
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+the host test compares the DISPLAYED document (and the shared-adapter profile JSON) byte-for-byte against an independently invoked current CLI:
+  execFileSync(bun, [scripts/tdp04/cli.ts, <fixture>])            -> displayed report equality
+  execFileSync(bun, [scripts/tdp04/cli.ts, <fixture>, --json])   -> renderJson(profileRecord(...)) equality
+  multi-record: explicit ordinal (Quick Pick recordIndex 1) vs CLI --record-index 1
+
+independently computed CLI output digests on the C2 fixtures (subject checkout):
+d7ad8746d492f5e6088427d565aa0c55a14b620badbd2f34e9b43bee2e54a214  cli-zip-report.txt
+7c1e3cb9eb8ab437308ce93d6c53187cd969e90da761a5f424509a77b0a52c85  cli-zip-json.json
+f384e924196fe2080a7adbafaf7520f199fa0fd1899bb49f9c75f29ffb3d986d  cli-jsonl-report.txt
+3c76f201ca589b4854784b7609daf67fb6c7fe0d0855e19c343303eb4ca28d18  cli-jsonl-json.json

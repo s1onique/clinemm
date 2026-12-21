@@ -1,0 +1,5 @@
+Formal regression — incumbents dafny verify on the ACTUAL subject source
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+command: dafny verify tools/formal-verification/verification/tdp04.decomposition-profiler.dfy
+
+Dafny program verifier finished with 81 verified, 0 errors

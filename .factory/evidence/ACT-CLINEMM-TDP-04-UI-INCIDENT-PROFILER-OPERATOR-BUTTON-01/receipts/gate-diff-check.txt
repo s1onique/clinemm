@@ -1,0 +1,6 @@
+command: git diff --check HEAD
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+diff_check_exit=0
+command: git status --short
+?? .factory/evidence/ACT-CLINEMM-TDP-04-UI-INCIDENT-PROFILER-OPERATOR-BUTTON-01/
+status_lines=1

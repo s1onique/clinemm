@@ -1,0 +1,114 @@
+{
+  "actId": "ACT-CLINEMM-TDP-04-UI-INCIDENT-PROFILER-OPERATOR-BUTTON-01",
+  "entryHead": "8a7a7ceca2d3e6c7125ab90eb3523966ae0a998e",
+  "entryTree": "fde474bb347621103ccb616b762189e39635b206",
+  "subjectCommit": "39b3511a6a8408521c88e288e040509b06167d4c",
+  "subjectTree": "aa66988d3f160af6f87e6cbf0bfe118e3c61656e",
+  "files": [
+    {
+      "path": "apps/vscode/proto/cline/ui.proto",
+      "blob": "00e045648da5883ab6d9b0e2e03385d68a589ada",
+      "sha256": "da9a37c410c166446f5d439278e5dea8dfd47e60cb0bb57616249c13b8e277ca"
+    },
+    {
+      "path": "apps/vscode/package.json",
+      "blob": "46ff0197b73d69f5113293a20f84caeab41ac5a9",
+      "sha256": "130634bcb1d94e80a4e4fd26239d1353ed460ae1585e9e8b9d1abb42ca6e3159"
+    },
+    {
+      "path": "apps/vscode/src/extension.ts",
+      "blob": "2e3ed73029df09f521094cc809b0f48d734d3890",
+      "sha256": "c97eb78aabd15394f2dee6265c31f373454027a3456b0e5bea24c24cff917a63"
+    },
+    {
+      "path": "apps/vscode/src/registry.ts",
+      "blob": "1962a3d7e40656229871ed3256b95955f8d0bc78",
+      "sha256": "7eac35aca3d02f6fcf7b64cee50a5c9c4b71160d81d7b56b31db10851e6a139e"
+    },
+    {
+      "path": "apps/vscode/src/core/controller/ui/analyzeIncident.ts",
+      "blob": "ed6657c9378f46520210b1206e2d0773699e3cfb",
+      "sha256": "dec4328fd935d62082e12853c22b0e3a1b7df8ed1f5a61a9f69a17877ab0db70"
+    },
+    {
+      "path": "apps/vscode/src/hosts/vscode/incident-profiler-operator-action.ts",
+      "blob": "1e938a7c83b201b8fe231de3bac083cc1cf5e32a",
+      "sha256": "04953fd6a7e06eb941af512633911358d8793c231477b7455425a8ad8f3ccf05"
+    },
+    {
+      "path": "apps/vscode/src/sdk/tdp04/adapter.ts",
+      "blob": "9eb3089eface56ebaee1fbd9e11ca8d10b405204",
+      "sha256": "aa1fe69e998f30924592fc9354692a4b25b4684c3a35c00afeb5e4949fe8b89a"
+    },
+    {
+      "path": "apps/vscode/src/sdk/tdp04/core.ts",
+      "blob": "6597a749f6c7306d5d5c059d41588f90e2f506e2",
+      "sha256": "747f05c5b87bfcb30eda01cbded57e50792f582cf45b771fd427f2c0f218e570"
+    },
+    {
+      "path": "apps/vscode/src/sdk/tdp04/profile.ts",
+      "blob": "77554dc37b41df86608f59f36d708349101ab696",
+      "sha256": "d7b9aec851bbff3512d0c1c474794afa6c9d94467ed75869fdbccc0703a83ff0"
+    },
+    {
+      "path": "apps/vscode/src/sdk/tdp04/reader.ts",
+      "blob": "38ac3c1a58ad1be1ac437d886e11a92c5ca92b3e",
+      "sha256": "57f740005cbf7f61b2ed0d54957b23025b21b66566459c079e00681c887f874a"
+    },
+    {
+      "path": "apps/vscode/src/sdk/tdp04/render.ts",
+      "blob": "52b3a1d85e33ecb2f4a782b2d8fc40570cbb18c4",
+      "sha256": "9ef2e2218183c634cc870b759821846f47c05f9a547b9fd2b163bf21e601a179"
+    },
+    {
+      "path": "scripts/tdp04/cli.ts",
+      "blob": "df11f6c1c56599aab292fd365518a448f2efd8b9",
+      "sha256": "ba4ef18e56ae07005107e9da56a469e9e2ebbe6ae99284d3e22f5bb0b7258a0a"
+    },
+    {
+      "path": "apps/vscode/src/test/vscode-vitest-stub.ts",
+      "blob": "97b98193fd2b1dc8e992bbbeb5cff54f3e27f04b",
+      "sha256": "7d7b63deadd802966039498df93273bd3aec0b50be3e4fb24e21e0ab46867511"
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/tdp04.operator-analysis.test.ts",
+      "blob": "8fae8e90940a1237073ea6129023e979d4b1a590",
+      "sha256": "096da08d6090bda2868bf2f87b32f2ebb3e655fff4e4cd77722511dc3e7bffeb"
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/tdp04.decomposition-profiler.test.ts",
+      "blob": "9c48e82455c06f97f31289d04de2d94a61e01511",
+      "sha256": "9282077d6c1603db7a3ddd456efb74056d6e4c7656f8b174c7d63a122c8492a8"
+    },
+    {
+      "path": "apps/vscode/webview-ui/src/components/chat/task-header/TaskHeader.tsx",
+      "blob": "8da2f8aa7d6d001c2adda2454ea92e92f245b649",
+      "sha256": "a3e5d8717dd506878a3e866606d0abf2b11e757e5b551140115d43ddf6576c33"
+    },
+    {
+      "path": "apps/vscode/webview-ui/src/components/chat/task-header/buttons/AnalyzeIncidentButton.tsx",
+      "blob": "bbfd7be213c826dfb15726688709b332abb0ef95",
+      "sha256": "33ecbf40c4248e39aa24854f66fe339568bc490aff37e5f5f099b990af814a71"
+    },
+    {
+      "path": "apps/vscode/webview-ui/src/components/chat/task-header/buttons/AnalyzeIncidentButton.tdp04ui.test.tsx",
+      "blob": "796b8e37ee78d60dd519f53a9c660bcb2f7c873e",
+      "sha256": "0ea0b54cba12ce927ac6fab94642a019202aa0161e96e109aa1533f782048723"
+    },
+    {
+      "path": "apps/vscode/webview-ui/src/components/chat/task-header/buttons/ReportTaskProblemButton.tsx",
+      "blob": "75221c115c1403b3c0425d3511783f12f020bbf0",
+      "sha256": "92209d141086214b9d95e90efa8ccd4a4a8516f14a0c16b8e51aa72f9c347757"
+    },
+    {
+      "path": "apps/vscode/src/core/controller/ui/reportTaskProblem.ts",
+      "blob": "15717cf6ad658fdfe9c199e2680c87b2d4dea182",
+      "sha256": "a621039e79fea3b73c03cfacd486d39e19cd7bfb8e2b77b8649f3cbc33bc6446"
+    },
+    {
+      "path": "tools/formal-verification/verification/tdp04.decomposition-profiler.dfy",
+      "blob": "a2345461060b9ee978cccfe28e8aad53ab49fc18",
+      "sha256": "5a588fbeca5e987b13693bf6994a646a70a9e7b186bac42ea0f5246f0024f1ef"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+3afb48db506e449fe8708f89eadd51549bdd14c3cdf31de1383cb1b28533ce5a  ./REPORT.md
+c2aa7497c852393b53fddce2862af009d5ea240f1e4c977dbafa446bee46cf3e  ./receipts/Q01-webview-taskheader.txt
+e59cec9499e04e61777907254e39c481423b31496bfb5ddb357e7b67290f6749  ./receipts/Q02-Q04-host-action.txt
+ecffaec79bb4e669c9822854d532945418ecd41a233a087fc98e54753cd43ab4  ./receipts/Q03-cli-vs-host-digests.txt
+6038f70356ec5f225bea8680dcb4af1b4925dc84dc87c85550123646beb81b4c  ./receipts/Q05-bundle-binding.txt
+222d354825ebe3409035f6b8cb4496268b245bc9d75f5483cf19525f3a394bd8  ./receipts/fixture-provenance.txt
+a2e7a85dbd1e316444473df1f2cc76549518caa2028a3e6da81bc1ca17068df5  ./receipts/formal-dafny-verify.txt
+1d3f0885424c6baf4b9dcf49bc8cfa04165675245e6e63b1c7ad664d8bee6eb1  ./receipts/frozen-source-check.txt
+313da18c9bb56ae4fa80fd753d2cb00870588b35e3f57bf44e4ae976696ede33  ./receipts/gate-diff-check.txt
+e5153c779b49bc45ab74e3b3f8bd505471029331389779b9b3b75fb3af76230b  ./receipts/gate-extension-typecheck.txt
+89ea9e59930e04ac91872b7d48cd5ee6c2b423f49aa240e833a8c9c99cea361b  ./receipts/gate-repository-hygiene.txt
+2ee5c2e9cb3534c4cd565fc96d82a4b2c692ca5d98dbe44e9f6013175a014461  ./receipts/gate-scoped-lint.txt
+e66c89f2e75a12e9ae566fea0e4c8b20d949ad65e7a2955d19c66db6e38617f0  ./receipts/gate-webview-typecheck.txt
+fec34b11d639e68796b98bdb3226f77b16a0b905383ed1661800696cd64f05f8  ./receipts/subject.txt
+11265e38bbe1992e46c10cfbfbb32b4e32d0b765954618e02c277c8c9136051d  ./subject-manifest.json

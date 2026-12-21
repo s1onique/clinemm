@@ -1,0 +1,8 @@
+Q02/Q03/Q04 — native host action (real runOperatorIncidentAnalysis + real analyzeIncident RPC handler)
+evidence_class=REAL_PRODUCTION_SEAM (SYNTHETIC_REAL host dialog/editor boundary via incumbent vscode vitest stub)
+subject_head=39b3511a6a8408521c88e288e040509b06167d4c
+command: bun x vitest run --config vitest.config.ts src/sdk/__tests__/tdp04.operator-analysis.test.ts (apps/vscode)
+{"status":"ambiguous_record_selection","reason":"multiple_records_require_record_index"}
+ ✓ src/sdk/__tests__/tdp04.operator-analysis.test.ts (9 tests) 299ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
