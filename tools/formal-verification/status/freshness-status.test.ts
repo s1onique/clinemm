@@ -46,6 +46,7 @@ import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	buildRegistrations,
+	OPD_TARGET_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_KERNEL_RECEIPT,
 	GATE_LOCKFILE_PATH,
@@ -778,13 +779,51 @@ test("IT3 legacy manifest registration: real VTK-10-02 manifest + accepted quali
 	expect(s.readiness.status).toBe("REGISTERED");
 });
 
-test("IT4 live inventory reconciles the 21-subject CQ-01 census", () => {
-	expect(baseReport.summary.subjectCount).toBe(21);
-	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 2, NOT_QUALIFIED: 1, UNKNOWN: 4 });
+/**
+ * ACT-CLINEMM-OPD-01-C5-C2 fixture adjustment (documented).
+ *
+ * The live inventory now reports the canonical OPD native target
+ * (`vtk-target.opd01-canonical-adversarial-gate`, derived from OPD_TARGET) as a
+ * GATE_TARGET that is explicitly UNBOUND (binding {kind:none}, historical
+ * NOT_QUALIFIED) — visible to CQ discovery, never CURRENT. The 21-subject CQ-01
+ * census is HISTORICAL frozen evidence and is NOT edited; the new OPD subject is
+ * the single expected `added` reconciliation entry, and counts move 21→22 with
+ * NOT_QUALIFIED 1→2. Assertion strength is unchanged (the census itself still
+ * reconciles with exactly one added subject and no removals).
+ */
+const OPD_ADDED = OPD_TARGET_SUBJECT_ID;
+
+test("IT4 live inventory reconciles the 21-subject CQ-01 census (+1 OPD discovery subject)", () => {
+	expect(baseReport.summary.subjectCount).toBe(22);
+	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 2, NOT_QUALIFIED: 2, UNKNOWN: 4 });
 	expect(baseReport.baselineReconciliation).not.toBeNull();
 	expect(baseReport.baselineReconciliation?.censusSubjectCount).toBe(21);
-	expect(baseReport.baselineReconciliation?.added).toEqual([]);
+	expect(baseReport.baselineReconciliation?.added).toEqual([OPD_ADDED]);
 	expect(baseReport.baselineReconciliation?.removed).toEqual([]);
+});
+
+test("OPD-CQ-01 the canonical OPD target appears exactly once in discovery and is never CURRENT", () => {
+	const opd = buildRegistrations().filter((r) => r.subjectId === OPD_TARGET_SUBJECT_ID);
+	expect(opd.length).toBe(1);
+	expect(opd[0]!.kind).toBe("GATE_TARGET");
+	expect(opd[0]!.binding?.kind).toBe("none");
+	expect(opd[0]!.requalificationEntry).toBe("tools/formal-verification/qualify.sh --target opd01-canonical-adversarial-gate");
+	const s = subject(baseReport, OPD_ADDED);
+	expect(s.applicability.status).toBe("NOT_QUALIFIED");
+	expect(s.applicability.status).not.toBe("CURRENT");
+	expect(s.applicability.reasons.map((r) => r.code)).toContain("NO_FRESHNESS_BINDING");
+});
+
+test("OPD-CQ-02 an absent/stale/incomplete receipt never yields CURRENT for the unbound OPD subject", () => {
+	// The unbound OPD registration carries no freshness binding, so the status
+	// adapter can never award CURRENT regardless of any receipt presence.
+	const before = subject(baseReport, OPD_ADDED);
+	expect(before.baseline.valid).toBe(false);
+	expect(before.sourceFreshness.completeness).toBe("NONE");
+	// A stale/changed prerequisite view does not turn it CURRENT either.
+	const changed = runOver({ "tools/formal-verification/verification/opd01c5c2.correspondence.manifest.json": { replaceText: "{}\n" } });
+	expect(subject(changed, OPD_ADDED).applicability.status).not.toBe("CURRENT");
+	expect(subject(changed, OPD_ADDED).applicability.status).toBe("NOT_QUALIFIED");
 });
 
 test("IT5 deterministic result over one pinned snapshot", () => {

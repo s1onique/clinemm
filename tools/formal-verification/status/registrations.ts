@@ -12,6 +12,7 @@
 import {
 	KERNELS,
 	OVERLAYS,
+	OPD_TARGET,
 	TOCA_COMMITTED_HANDOFF_TARGET,
 	VTK_08_COMPLETION_ADMISSION_TARGET,
 	VTK_09_PUBLICATION_FENCING_TARGET,
@@ -460,8 +461,50 @@ const TARGET_SPECS = [
 	VTK_AA_01_TARGET,
 ] as const;
 
+/**
+ * ACT-CLINEMM-OPD-01-C5-C2 — BOUNDED CQ DISCOVERY VISIBILITY for the canonical OPD
+ * native target, DERIVED once from `OPD_TARGET` (never a second hand-written id).
+ *
+ * WHY IT IS UNBOUND. The native VTK gate registers `opd01-canonical-adversarial-gate`
+ * (C5/C5-C1) and qualifies TWO frozen Dafny models. The incumbent `GateTargetBinding`
+ * is SINGLE-model (one `modelShaKey` + `expectedVerified`); forcing the two-model
+ * native receipt into it would misrepresent the evidence. OPD is therefore reported
+ * VISIBLE but explicitly NOT-CURRENT (`binding: none`, historical NOT_QUALIFIED) —
+ * it never yields CURRENT, and a genuinely successful native OPD qualification is not
+ * invalidated by this report-only unbound disposition. A typed TWO-model OPD receipt
+ * binding is deferred to a successor CQ ACT.
+ */
+export const OPD_TARGET_SUBJECT_ID = `vtk-target.${OPD_TARGET.targetId}`;
+
+function buildOpdTargetRegistrations(): Registration[] {
+	return [
+		{
+			subjectId: OPD_TARGET_SUBJECT_ID,
+			family: "OPD-01",
+			kind: "GATE_TARGET",
+			declaredScope: OPD_TARGET.targetId,
+			historical: {
+				disposition: "NOT_QUALIFIED",
+				earnedLevel: null,
+				scope: OPD_TARGET.targetId,
+				evidenceRoot: null,
+			},
+			// explicitly UNBOUND: the existing single-model status adapter cannot
+			// validate OPD's two-model receipt; never reported CURRENT.
+			binding: { kind: "none" } as NoneBinding,
+			dependencies: [],
+			requalificationEntry: `${GATE_QUALIFY_ENTRY} --target ${OPD_TARGET.targetId}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [GATE_QUALIFY_ENTRY, OPD_TARGET.manifest, ...OPD_TARGET.models.map((m) => m.path)],
+		},
+	];
+}
+
 function buildGateTargetRegistrations(): Registration[] {
 	const out: Registration[] = [];
+	out.push(...buildOpdTargetRegistrations());
 	for (const target of TARGET_SPECS) {
 		const meta = TARGET_META[target.targetId];
 		const subjectId = `vtk-target.${target.targetId}`;
