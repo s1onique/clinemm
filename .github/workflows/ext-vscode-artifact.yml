@@ -46,6 +46,13 @@ jobs:
         name: Package VSIX artifact (manual build — not release-qualified)
         runs-on: ubuntu-latest
         timeout-minutes: 90
+        env:
+            # Source/byte-identity receipt for EXECUTION EVIDENCE. Each check is
+            # recorded ONLY AFTER that step's own command/assertion succeeded
+            # (ACT-CLINEMM-CI-05-B-C1), so the manifest's executed list is
+            # receipt-backed rather than a static checklist. The receipt lives
+            # outside the packaging staging directory.
+            CHECKS_RECEIPT: ${{ runner.temp }}/vsix-artifact-checks-${{ github.run_id }}-${{ github.run_attempt }}.json
         steps:
             # Pin the checkout to the exact selected revision: a moving branch
             # name must never drift past the dispatched github.sha.
@@ -64,6 +71,14 @@ jobs:
                   python3 scripts/vsix_artifact.py admit \
                     --repo-root . \
                     --github-output "$GITHUB_OUTPUT"
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id admit \
+                    --command "python3 scripts/vsix_artifact.py admit --repo-root . --github-output \$GITHUB_OUTPUT" \
+                    --source-head "$(git rev-parse HEAD)" \
+                    --source-tree "$(git rev-parse 'HEAD^{tree}')" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
             - name: Record build start instant (UTC)
               id: build_started
@@ -80,14 +95,38 @@ jobs:
                   node-version: 22
 
             - name: Install workspace dependencies (frozen lockfile)
-              run: bun install --frozen-lockfile
+              run: |
+                  bun install --frozen-lockfile
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id install \
+                    --command "bun install --frozen-lockfile" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
             # @cline/* are local workspace symlinks; their dist/ output must
             # exist before the extension can type-check/compile.
             - name: Build SDK packages
-              run: bun run build:sdk
+              run: |
+                  bun run build:sdk
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id build-sdk \
+                    --command "bun run build:sdk" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
-            - name: Assert better-sqlite3 native binary present
+            # BUILD-TREE presence assertion only: this checks the installed
+            # workspace dependency, NOT a packaged VSIX member. better-sqlite3
+            # is a build-tree dependency (its only importer, SqliteLockManager,
+            # is reachable from the standalone entry, not from the extension
+            # entry) and is NOT shipped in the VSIX. The manifest names it
+            # accordingly (build-tree-better-sqlite3).
+            - name: Assert build-tree better-sqlite3 native binary present
               working-directory: apps/vscode
               run: |
                   NODE_FILE="node_modules/better-sqlite3/build/Release/better_sqlite3.node"
@@ -96,7 +135,16 @@ jobs:
                     echo "(bun trustedDependencies postinstall likely did not run)"
                     exit 1
                   fi
-                  echo "Found better-sqlite3 native binary: $NODE_FILE"
+                  echo "Found build-tree better-sqlite3 native binary: $NODE_FILE"
+                  cd ../..
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id build-tree-better-sqlite3 \
+                    --command "test -f apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
             # The ONE canonical source-delivery gate: sync-parser-helper, lint
             # (proto lint included), check-types (protos + host + compat +
@@ -107,13 +155,33 @@ jobs:
               working-directory: apps/vscode
               env:
                   CLINE_ENVIRONMENT: production
-              run: bun run vscode:prepublish
+              run: |
+                  bun run vscode:prepublish
+                  cd ../..
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id prepublish \
+                    --command "cd apps/vscode && CLINE_ENVIRONMENT=production bun run vscode:prepublish" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
             # The compiled Elm policy kernels are gitignored build artifacts; a
             # clean runner has none. Build them from the checked-out sources with
             # the pinned Elm 0.19.2 compiler (same step the reusable suite uses).
             - name: Build Elm policy kernels (pinned Elm 0.19.2)
-              run: bash scripts/build_elm_policy_kernels.sh
+              run: |
+                  bash scripts/build_elm_policy_kernels.sh
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id elm-kernels \
+                    --command "bash scripts/build_elm_policy_kernels.sh" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}" \
+                    --acquisition-json "{\"mode\":\"unseeded_clean_host_acquisition\",\"elmVersion\":\"0.19.2\",\"platform\":\"${{ runner.os }}/${{ runner.arch }}\"}"
 
             # Write the existing runtime build-identity artifact
             # (apps/vscode/build-provenance.json) binding source HEAD/tree and
@@ -127,6 +195,14 @@ jobs:
                     --source-head "${{ steps.admit.outputs.source_head }}" \
                     --source-tree "${{ steps.admit.outputs.source_tree }}" \
                     --build-started-at "${{ steps.build_started.outputs.value }}"
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id provenance \
+                    --command "python3 scripts/vsix_artifact.py provenance" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
             # Package-only: lockfile-pinned vsce, unique run-owned staging
             # directory outside the workspace. Refuses to overwrite an existing
@@ -141,6 +217,14 @@ jobs:
                   python3 scripts/vsix_artifact.py package \
                     --apps-vscode apps/vscode \
                     --out "$STAGING_DIR/$VSIX_NAME"
+                  python3 scripts/vsix_artifact.py record-check \
+                    --receipt "$CHECKS_RECEIPT" \
+                    --check-id package \
+                    --command "python3 scripts/vsix_artifact.py package --apps-vscode apps/vscode --out \$STAGING_DIR/\$VSIX_NAME" \
+                    --source-head "${{ steps.admit.outputs.source_head }}" \
+                    --source-tree "${{ steps.admit.outputs.source_tree }}" \
+                    --run-id "${{ github.run_id }}" \
+                    --run-attempt "${{ github.run_attempt }}"
 
             # Validate the ACTUAL archive bytes and emit the source/byte manifest
             # plus SHA256SUMS into the staging directory. Any identity, payload,
@@ -169,6 +253,7 @@ jobs:
                     --run-attempt "${{ github.run_attempt }}" \
                     --runner-os "${{ runner.os }}" \
                     --runner-arch "${{ runner.arch }}" \
+                    --checks-receipt "$CHECKS_RECEIPT" \
                     --github-output "$GITHUB_OUTPUT"
 
             - name: Upload verified VSIX artifact

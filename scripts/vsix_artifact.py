@@ -52,6 +52,7 @@ import hashlib
 import json
 import platform
 import re
+import struct
 import subprocess
 import sys
 import zipfile
@@ -92,7 +93,10 @@ BUILD_PROFILE = "production"
 
 LOCAL_WITNESS_LABEL = "LOCAL_SOURCE_WITNESS"
 MANIFEST_SCHEMA = "clinemm.vsix-artifact-manifest"
-MANIFEST_SCHEMA_VERSION = 1
+#: 2 — qualificationScope.executed is now receipt-backed (objects with a
+#: checkId/status/command), qualificationScope.hostedWitness is replaced by an
+#: explicit lifecycle block, and a bounded platformClaim is recorded.
+MANIFEST_SCHEMA_VERSION = 2
 
 VSIX_MANIFEST_MEMBER = "extension.vsixmanifest"
 PACKAGE_JSON_MEMBER = "extension/package.json"
@@ -778,26 +782,440 @@ _REQUIRED_MEMBERS = (
 
 CHECKSUM_FILENAME = "SHA256SUMS"
 QUALIFICATION_SCOPE_CLASS = "MANUAL_ARTIFACT_NOT_RELEASE_QUALIFIED"
-HOSTED_WITNESS_STATUS = "NOT_EXECUTED"
+
+#: Execution-evidence receipt.  ACT-CLINEMM-CI-05-B-C1: a manifest may report a
+#: check as EXECUTED_PASS only when an actual successful command/assertion
+#: recorded that fact in this receipt, bound to the admitted source head/tree
+#: and to the current run/attempt (or the local witness identity).  The previous
+#: static ``DEFAULT_EXECUTED_CHECKS`` fallback is gone: a caller-supplied label
+#: list — or an empty list — can no longer become a positive claim.
+CHECKS_RECEIPT_SCHEMA = "clinemm.vsix-artifact-checks-receipt"
+CHECKS_RECEIPT_SCHEMA_VERSION = 1
+HOSTED_CONTEXT_LABEL = "HOSTED_GITHUB_ACTIONS"
+
+#: Closed registry: (checkId, label, scope).  Unknown IDs are rejected; a
+#: required ID with no EXECUTED_PASS receipt refuses qualified manifest
+#: emission.  Labels never assert a packaged-content fact that the check does
+#: not actually inspect.
+CHECK_REGISTRY = (
+	("admit", "admit:workflow_dispatch/repository/ref/clean-checkout", "workflow"),
+	("install", "bun install --frozen-lockfile", "workspace"),
+	("build-sdk", "bun run build:sdk", "workspace"),
+	(
+		"build-tree-better-sqlite3",
+		"build-tree better-sqlite3 native binary presence "
+		"(apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node) "
+		"— build-tree assertion, NOT a packaged VSIX member",
+		"workspace",
+	),
+	(
+		"prepublish",
+		"apps/vscode: bun run vscode:prepublish (canonical source-delivery gate)",
+		"source-delivery",
+	),
+	("elm-kernels", "Elm policy kernel build/admission (pinned Elm 0.19.2)", "build"),
+	(
+		"provenance",
+		"write runtime build identity (apps/vscode/build-provenance.json)",
+		"build",
+	),
+	("package", "vsce package --no-dependencies (lockfile-pinned vsce)", "package"),
+)
+CHECK_REGISTRY_IDS = tuple(entry[0] for entry in CHECK_REGISTRY)
+CHECK_LABELS = {entry[0]: entry[1] for entry in CHECK_REGISTRY}
+CHECK_SCOPES = {entry[0]: entry[2] for entry in CHECK_REGISTRY}
+REQUIRED_CHECK_IDS = CHECK_REGISTRY_IDS
+CHECK_STATUS_EXECUTED_PASS = "EXECUTED_PASS"
+
+#: Lifecycle states.  A manifest emitted at build/verify time can only speak
+#: for events that have already happened.  Upload, download/readback and the
+#: workflow's final conclusion are FUTURE events and are reported as pending,
+#: never claimed.
+LIFECYCLE_NOT_EXECUTED = "NOT_EXECUTED"
+LIFECYCLE_OBSERVED = "OBSERVED_TO_MANIFEST_EMISSION"
+LIFECYCLE_PENDING_UPLOAD = "PENDING_AFTER_MANIFEST_EMISSION"
+LIFECYCLE_NOT_YET_EXECUTED = "NOT_YET_EXECUTED"
+LIFECYCLE_SYNTHETIC_NOT_HOSTED = "SYNTHETIC_CONTEXT_NOT_A_HOSTED_RUN"
+
 NOT_EXECUTED_SUITES = (
 	"ext-vscode-test.yml reusable qualification suite (unit/extension-host/coverage)",
 	"E2E workflows (ext-vscode-e2e / composer flows)",
-	"Elm kernel build and VTK formal qualification (requires nix toolchain)",
+	"VTK formal qualification (requires nix toolchain)",
 	"bun run ci:check-all",
 	"coverage/qlty publishing",
 	"hosted GitHub Actions run, artifact upload and download",
 	"VSIX installation and live runtime launch",
 )
 
-DEFAULT_EXECUTED_CHECKS = (
-	"admit:workflow_dispatch/repository/ref/clean-checkout",
-	"bun install --frozen-lockfile",
-	"bun run build:sdk",
-	"apps/vscode: bun run vscode:prepublish (canonical source-delivery gate)",
-	"bundled better-sqlite3 native binary presence",
-	"vsce package --no-dependencies (lockfile-pinned vsce)",
-	"verify: archive integrity, fork identity, payload, embedded build identity, checksum",
-)
+#: Signed-integer / big-endian magic tables for compiled-native classification.
+_MACHO_CPU_TYPES = {
+	0x01000007: "x86_64",
+	0x0100000C: "arm64",
+	0x00000007: "x86",
+	0x0000000C: "arm",
+	0x0200000C: "arm64_32",
+}
+_ELF_MACHINES = {0x3E: "x86_64", 0xB7: "aarch64", 0x03: "x86", 0x28: "arm"}
+_PE_MACHINES = {0x8664: "x64", 0x014C: "x86", 0xAA64: "arm64"}
+
+PARSER_HELPER_MEMBER_PREFIX = "extension/bin/parser-helper/"
+#: Compiled-native member classes used by the platform-claim inspection.
+NATIVE_CLASS_PLATFORM_SELECTING = "PLATFORM_SELECTING_RUNTIME_ASSET"
+NATIVE_CLASS_TRACKED_BUILD_TOOL = "TRACKED_BUILD_TOOL_ASSET_NOT_RUNTIME_REQUIRED"
+#: A tracked build-time tool asset that is packaged because it is tracked in
+#: source but is NOT required at runtime (the pinned Elm compiler).  Restricted
+#: to this exact shape so an accidental runtime native dependency cannot hide
+#: behind the classification.
+_TRACKED_BUILD_TOOL_ASSET_RE = re.compile(r"^extension/elm/[^/]+/vendor/elm$")
+#: The admitted packaging target.  ``universal`` is a structural claim about
+#: the runtime payload, conditional on the platform inspection below.
+ADMITTED_TARGETS = (TARGET,)
+
+
+# ---------------------------------------------------------------------------
+# execution-evidence receipt (authority for qualificationScope.executed)
+# ---------------------------------------------------------------------------
+
+
+def _expected_context_kind(local_witness: bool) -> str:
+	return LOCAL_WITNESS_LABEL if local_witness else HOSTED_CONTEXT_LABEL
+
+
+def record_check(
+	*,
+	receipt_path: Path,
+	check_id: str,
+	command: str,
+	source_head: str,
+	source_tree: str,
+	local_witness: bool,
+	run_id: str = LOCAL_WITNESS_LABEL,
+	run_attempt: str = LOCAL_WITNESS_LABEL,
+	acquisition: Optional[dict] = None,
+) -> dict:
+	"""Record ONE EXECUTED_PASS check after a real successful command.
+
+	The caller invokes this only after the command/assertion itself returned
+	success.  The receipt is bound to the admitted source head/tree and to the
+	current run/attempt (or the local witness identity): a pre-existing receipt
+	with a different subject/context is refused, so a stale or foreign receipt
+	is never inherited.  Recording the same check ID twice is refused.
+	"""
+	if check_id not in CHECK_LABELS:
+		raise ArtifactError(
+			f"HALT_RECEIPT_UNKNOWN_CHECK: '{check_id}' is not in the closed "
+			f"check registry {list(CHECK_REGISTRY_IDS)}."
+		)
+	if not command.strip():
+		raise ArtifactError(
+			"HALT_RECEIPT_COMMAND: a check receipt requires the actual command text."
+		)
+	context = {
+		"kind": _expected_context_kind(local_witness),
+		"runId": LOCAL_WITNESS_LABEL if local_witness else str(run_id),
+		"runAttempt": LOCAL_WITNESS_LABEL if local_witness else str(run_attempt),
+	}
+	if receipt_path.exists():
+		try:
+			document = json.loads(receipt_path.read_text(encoding="utf-8"))
+		except (OSError, json.JSONDecodeError) as exc:
+			raise ArtifactError(f"HALT_RECEIPT_CORRUPT: {receipt_path}: {exc}")
+		if (
+			document.get("schema") != CHECKS_RECEIPT_SCHEMA
+			or document.get("schemaVersion") != CHECKS_RECEIPT_SCHEMA_VERSION
+		):
+			raise ArtifactError("HALT_RECEIPT_SCHEMA: unexpected checks-receipt schema.")
+		subject = document.get("subject") or {}
+		if subject.get("head") != source_head or subject.get("tree") != source_tree:
+			raise ArtifactError(
+				"HALT_RECEIPT_SUBJECT: receipt is bound to "
+				f"({subject.get('head')}, {subject.get('tree')}) != admitted "
+				f"({source_head}, {source_tree}); refusing a stale/foreign receipt."
+			)
+		if document.get("context") != context:
+			raise ArtifactError(
+				"HALT_RECEIPT_CONTEXT: receipt context "
+				f"{document.get('context')!r} != current {context!r}."
+			)
+	else:
+		document = {
+			"schema": CHECKS_RECEIPT_SCHEMA,
+			"schemaVersion": CHECKS_RECEIPT_SCHEMA_VERSION,
+			"subject": {"head": source_head, "tree": source_tree},
+			"context": context,
+			"checks": [],
+		}
+	checks = document.setdefault("checks", [])
+	for existing in checks:
+		if existing.get("checkId") == check_id:
+			raise ArtifactError(
+				"HALT_RECEIPT_DUPLICATE: check "
+				f"'{check_id}' is already recorded in this receipt (inconsistent "
+				"multiplicity refused)."
+			)
+	entry = {
+		"checkId": check_id,
+		"status": CHECK_STATUS_EXECUTED_PASS,
+		"label": CHECK_LABELS[check_id],
+		"scope": CHECK_SCOPES[check_id],
+		"command": command.strip(),
+		"recordedAt": _utc_now(),
+	}
+	if acquisition:
+		entry["acquisition"] = acquisition
+	checks.append(entry)
+	receipt_path.parent.mkdir(parents=True, exist_ok=True)
+	receipt_path.write_text(
+		json.dumps(document, indent=2, sort_keys=False) + "\n", encoding="utf-8"
+	)
+	return entry
+
+
+def _load_checks_receipt(
+	receipt_path: Optional[Path],
+	*,
+	source_head: str,
+	source_tree: str,
+	local_witness: bool,
+	run_id: str,
+	run_attempt: str,
+) -> "list[dict]":
+	"""Validate the receipt and return the manifest's executed-check entries.
+
+	Fail-closed: a missing receipt, a subject/context mismatch, an unknown or
+	duplicated check ID, a contradictory label, or any missing required receipt
+	refuses qualified manifest emission.  An absent or empty record is never
+	translated into a positive claim.
+	"""
+	if receipt_path is None:
+		raise ArtifactError(
+			"HALT_VERIFY_MISSING_RECEIPT: --checks-receipt is required; a manifest "
+			"may not assert executed checks from a static checklist."
+		)
+	if not receipt_path.is_file():
+		raise ArtifactError(
+			f"HALT_VERIFY_MISSING_RECEIPT: {receipt_path} does not exist."
+		)
+	try:
+		document = json.loads(receipt_path.read_text(encoding="utf-8"))
+	except (OSError, json.JSONDecodeError) as exc:
+		raise ArtifactError(f"HALT_VERIFY_RECEIPT_CORRUPT: {exc}")
+	if (
+		document.get("schema") != CHECKS_RECEIPT_SCHEMA
+		or document.get("schemaVersion") != CHECKS_RECEIPT_SCHEMA_VERSION
+	):
+		raise ArtifactError("HALT_VERIFY_RECEIPT_SCHEMA: unexpected checks-receipt schema.")
+	subject = document.get("subject") or {}
+	if subject.get("head") != source_head or subject.get("tree") != source_tree:
+		raise ArtifactError(
+			"HALT_VERIFY_RECEIPT_SUBJECT: receipt subject "
+			f"({subject.get('head')}, {subject.get('tree')}) != admitted "
+			f"({source_head}, {source_tree})."
+		)
+	kind = _expected_context_kind(local_witness)
+	context = document.get("context") or {}
+	if context.get("kind") != kind:
+		raise ArtifactError(
+			"HALT_VERIFY_RECEIPT_CONTEXT: receipt context kind "
+			f"{context.get('kind')!r} != {kind!r}."
+		)
+	if not local_witness and (
+		context.get("runId") != str(run_id)
+		or context.get("runAttempt") != str(run_attempt)
+	):
+		raise ArtifactError(
+			"HALT_VERIFY_RECEIPT_CONTEXT: receipt run "
+			f"({context.get('runId')}, {context.get('runAttempt')}) != current "
+			f"({run_id}, {run_attempt})."
+		)
+	checks = document.get("checks")
+	if not isinstance(checks, list) or not checks:
+		raise ArtifactError(
+			"HALT_VERIFY_RECEIPT_EMPTY: receipt carries no recorded checks; an "
+			"empty record is not a positive claim."
+		)
+	seen = {}
+	for entry in checks:
+		if not isinstance(entry, dict):
+			raise ArtifactError("HALT_VERIFY_RECEIPT_CORRUPT: non-object check entry.")
+		check_id = entry.get("checkId")
+		if check_id not in CHECK_LABELS:
+			raise ArtifactError(
+				"HALT_VERIFY_RECEIPT_UNKNOWN_CHECK: "
+				f"'{check_id}' is not a registered check ID."
+			)
+		if check_id in seen:
+			raise ArtifactError(
+				f"HALT_VERIFY_RECEIPT_DUPLICATE: check '{check_id}' recorded more than once."
+			)
+		if entry.get("status") != CHECK_STATUS_EXECUTED_PASS:
+			raise ArtifactError(
+				f"HALT_VERIFY_RECEIPT_STATUS: check '{check_id}' status "
+				f"{entry.get('status')!r} is not {CHECK_STATUS_EXECUTED_PASS}."
+			)
+		if not str(entry.get("command") or "").strip():
+			raise ArtifactError(
+				f"HALT_VERIFY_RECEIPT_COMMAND: check '{check_id}' records no command."
+			)
+		if entry.get("label") not in (None, CHECK_LABELS[check_id]):
+			raise ArtifactError(
+				f"HALT_VERIFY_RECEIPT_CONTRADICTION: check '{check_id}' label "
+				f"{entry.get('label')!r} contradicts the registry."
+			)
+		seen[check_id] = entry
+	missing = [cid for cid in REQUIRED_CHECK_IDS if cid not in seen]
+	if missing:
+		raise ArtifactError(
+			"HALT_VERIFY_MISSING_RECEIPT: required executed-check receipts "
+			f"absent: {missing}."
+		)
+	ordered = []
+	for check_id in CHECK_REGISTRY_IDS:
+		record = seen[check_id]
+		item = {
+			"checkId": check_id,
+			"status": CHECK_STATUS_EXECUTED_PASS,
+			"label": CHECK_LABELS[check_id],
+			"scope": CHECK_SCOPES[check_id],
+			"command": record.get("command"),
+			"recordedAt": record.get("recordedAt"),
+		}
+		if record.get("acquisition"):
+			item["acquisition"] = record["acquisition"]
+		ordered.append(item)
+	return ordered
+
+
+# ---------------------------------------------------------------------------
+# platform claim (bounded: structural asset-graph inspection of ACTUAL bytes)
+# ---------------------------------------------------------------------------
+
+
+def _tracked_at_source(repo_root: Path, source_head: str, repo_path: str) -> bool:
+	"""True when ``repo_path`` is a tracked blob at the admitted source HEAD."""
+	try:
+		out = _run_git(["ls-tree", source_head, "--", repo_path], repo_root).strip()
+	except ArtifactError:
+		return False
+	return bool(out)
+
+
+def _native_format(data: bytes) -> "tuple[str, str]":
+	"""Classify compiled-native magic bytes -> (format, arch), else ('', '')."""
+	if len(data) >= 20 and data[:4] == b"\x7fELF":
+		machine = struct.unpack_from("<H", data, 18)[0]
+		return "ELF", _ELF_MACHINES.get(machine, f"machine=0x{machine:x}")
+	if len(data) >= 8:
+		magic_le = struct.unpack_from("<I", data, 0)[0]
+		if magic_le in (0xFEEDFACF, 0xFEEDFACE):
+			cpu = struct.unpack_from("<I", data, 4)[0]
+			return "Mach-O", _MACHO_CPU_TYPES.get(cpu, f"cpu=0x{cpu:x}")
+		if magic_le == 0xBEBAFECA:
+			# Fat/universal Mach-O (big-endian header).  Guard against a Java
+			# class file (same leading magic) by requiring a plausible arch
+			# count AND a known CPU type in the first architecture entry.
+			count = struct.unpack_from(">I", data, 4)[0]
+			if 1 <= count <= 16:
+				cpu = struct.unpack_from(">I", data, 8)[0] if len(data) >= 12 else 0
+				if cpu in _MACHO_CPU_TYPES:
+					return "Mach-O-fat", _MACHO_CPU_TYPES[cpu]
+	if len(data) >= 64 and data[:2] == b"MZ":
+		pe_offset = struct.unpack_from("<I", data, 0x3C)[0]
+		if (
+			pe_offset + 6 <= len(data)
+			and data[pe_offset : pe_offset + 4] == b"PE\x00\x00"
+		):
+			machine = struct.unpack_from("<H", data, pe_offset + 4)[0]
+			return "PE", _PE_MACHINES.get(machine, f"machine=0x{machine:x}")
+	return "", ""
+
+
+def inspect_platform_payload(
+	*,
+	vsix_path: Path,
+	names: "list[str]",
+	repo_root: Path,
+	source_head: str,
+	parser_platforms: "list[str]",
+	target: str,
+) -> dict:
+	"""Inspect the ACTUAL packaged payload and establish a bounded platform claim.
+
+	The positive ``universal`` claim is CONDITIONAL on this inspection.  Every
+	compiled-native member (magic-classified, not by filename alone) must be
+	either a platform-selecting parser-helper runtime asset or a tracked
+	build-time tool asset the runtime does not require.  An unexpected
+	compiled-native member — a host-specific runtime dependency — fails closed,
+	as does an unadmitted target.  Live/installed verification is NOT claimed.
+	"""
+	if target not in ADMITTED_TARGETS:
+		raise ArtifactError(
+			"HALT_VERIFY_TARGET_UNSUPPORTED: target "
+			f"{target!r} is not admitted {list(ADMITTED_TARGETS)}."
+		)
+	if not names:
+		raise ArtifactError("HALT_VERIFY_EMPTY_PACKAGE: no archive members to inspect.")
+	native_members = []
+	unexpected = []
+	with zipfile.ZipFile(vsix_path) as archive:
+		for info in archive.infolist():
+			name = info.filename
+			if name.endswith("/"):
+				continue
+			data = archive.read(name)
+			fmt, arch = _native_format(data)
+			if not fmt:
+				continue
+			if name.startswith(PARSER_HELPER_MEMBER_PREFIX):
+				classification = NATIVE_CLASS_PLATFORM_SELECTING
+			elif _TRACKED_BUILD_TOOL_ASSET_RE.match(name) and _tracked_at_source(
+				repo_root, source_head, "apps/vscode/" + name[len("extension/") :]
+			):
+				classification = NATIVE_CLASS_TRACKED_BUILD_TOOL
+			else:
+				classification = "UNEXPECTED_NATIVE_DEPENDENCY"
+				unexpected.append(name)
+			native_members.append(
+				{
+					"member": name,
+					"format": fmt,
+					"arch": arch,
+					"bytes": len(data),
+					"classification": classification,
+				}
+			)
+	if unexpected:
+		raise ArtifactError(
+			"HALT_VERIFY_PLATFORM_UNEXPECTED_NATIVE: compiled-native member(s) that "
+			"are neither a platform-selecting parser asset nor a tracked build-tool "
+			f"asset: {unexpected}.  The '{target}' claim is not established for this "
+			"payload."
+		)
+	return {
+		"claim": target,
+		"claimBasis": "STRUCTURAL_ASSET_GRAPH",
+		"nativeMembersInspected": len(native_members),
+		"nativeMembers": native_members,
+		"platformSelectingRuntimeAssets": sorted(
+			m["member"]
+			for m in native_members
+			if m["classification"] == NATIVE_CLASS_PLATFORM_SELECTING
+		),
+		"trackedBuildToolAssetsNotRuntimeRequired": sorted(
+			m["member"]
+			for m in native_members
+			if m["classification"] == NATIVE_CLASS_TRACKED_BUILD_TOOL
+		),
+		"parserHelperPlatformsVerified": list(parser_platforms),
+		"requiredRuntimeNativeLibrary": (
+			"NONE_OBSERVED: the packaged runtime payload is the bundled JS entry "
+			"and compiled JS kernels; no native module is required at runtime"
+		),
+		"buildHost": {"os": platform.system().lower(), "arch": platform.machine()},
+		"liveVerified": False,
+		"installedOrLaunched": False,
+		"hostedPlatformWitness": LIFECYCLE_NOT_EXECUTED,
+	}
 
 
 def _assert_required_payload(vsix_path: Path, names: "list[str]") -> "list[str]":
@@ -991,7 +1409,8 @@ def verify_artifact(
 	local_witness: bool,
 	target: str = TARGET,
 	build_profile: str = BUILD_PROFILE,
-	executed_checks: Optional["list[str]"] = None,
+	checks_receipt: Optional[Path] = None,
+	synthetic_hosted_context: bool = False,
 ) -> dict:
 	"""Validate the actual VSIX bytes and emit manifest + checksum."""
 	head_now = _run_git(["rev-parse", "HEAD"], repo_root).strip()
@@ -1016,6 +1435,22 @@ def verify_artifact(
 		source_head=source_head,
 		source_tree=source_tree,
 		names=names,
+	)
+	executed_entries = _load_checks_receipt(
+		checks_receipt,
+		source_head=source_head,
+		source_tree=source_tree,
+		local_witness=local_witness,
+		run_id=run_id,
+		run_attempt=run_attempt,
+	)
+	platform_claim = inspect_platform_payload(
+		vsix_path=vsix_path,
+		names=names,
+		repo_root=repo_root,
+		source_head=source_head,
+		parser_platforms=result["parserPlatforms"],
+		target=target,
 	)
 	version = result["version"]
 	artifact_sha256 = sha256_file(vsix_path)
@@ -1060,7 +1495,9 @@ def verify_artifact(
 		artifact_sha256=artifact_sha256,
 		byte_size=byte_size,
 		repo_root=repo_root,
-		executed_checks=executed_checks,
+		executed_checks=executed_entries,
+		platform_claim=platform_claim,
+		synthetic_hosted_context=synthetic_hosted_context,
 	)
 	manifest_path.write_text(
 		json.dumps(manifest, indent=2, sort_keys=False) + "\n", encoding="utf-8"
@@ -1124,15 +1561,60 @@ def build_manifest_document(
 	artifact_sha256: str,
 	byte_size: int,
 	repo_root: Path,
-	executed_checks: Optional["list[str]"] = None,
+	executed_checks: "list[dict]",
+	platform_claim: dict,
+	synthetic_hosted_context: bool = False,
 ) -> dict:
-	"""Build the source/byte correspondence receipt document."""
+	"""Build the source/byte correspondence receipt document.
+
+	``executed_checks`` are RECEIPT-BACKED entries produced by
+	:func:`_load_checks_receipt`; there is no static fallback and an empty list
+	is refused.  ``lifecycle`` reports only events that have already happened:
+	upload, download/readback and the workflow's final conclusion are future
+	events and are recorded as pending / not-yet-executed.
+	"""
+	if not executed_checks:
+		raise ArtifactError(
+			"HALT_MANIFEST_NO_RECEIPTS: refusing to emit a manifest with no "
+			"recorded executed checks."
+		)
 	version = identity_result["version"]
 	embedded = identity_result["embeddedProvenance"]
 	source_manifest = identity_result["sourceManifest"]
 	source_package_bytes = identity_result["sourcePackageBytes"]
 	lockfile_bytes = _git_blob_bytes(repo_root, source_head, "bun.lock")
-	context_label = LOCAL_WITNESS_LABEL if local_witness else "HOSTED_GITHUB_ACTIONS"
+	context_label = _expected_context_kind(local_witness)
+	not_executed = list(NOT_EXECUTED_SUITES)
+	if local_witness:
+		not_executed.append(
+			"unseeded clean-host Elm kernel acquisition (default path; the local "
+			"source witness used an explicit ELM_DEPENDENCY_CACHE seed)"
+		)
+	if local_witness:
+		lifecycle = {
+			"context": LOCAL_WITNESS_LABEL,
+			"localSourceWitness": LIFECYCLE_OBSERVED,
+			"localPackaging": LIFECYCLE_OBSERVED,
+			"hostedGithubActionsRun": LIFECYCLE_NOT_EXECUTED,
+			"artifactUpload": LIFECYCLE_NOT_EXECUTED,
+			"downloadReadback": LIFECYCLE_NOT_EXECUTED,
+			"workflowFinalConclusion": LIFECYCLE_NOT_EXECUTED,
+		}
+	else:
+		lifecycle = {
+			"context": HOSTED_CONTEXT_LABEL,
+			"localSourceWitness": LIFECYCLE_NOT_EXECUTED,
+			"hostedGithubActionsRun": LIFECYCLE_OBSERVED,
+			"hostedBuildAndVerify": LIFECYCLE_OBSERVED,
+			"hostedContextEvidence": (
+				LIFECYCLE_SYNTHETIC_NOT_HOSTED
+				if synthetic_hosted_context
+				else "GITHUB_ACTIONS_RUNNER_CONTEXT_SELF_ASSERTED_BY_CALLER"
+			),
+			"artifactUpload": LIFECYCLE_PENDING_UPLOAD,
+			"downloadReadback": LIFECYCLE_NOT_YET_EXECUTED,
+			"workflowFinalConclusion": LIFECYCLE_NOT_YET_EXECUTED,
+		}
 	return {
 		"schema": MANIFEST_SCHEMA,
 		"schemaVersion": MANIFEST_SCHEMA_VERSION,
@@ -1163,6 +1645,7 @@ def build_manifest_document(
 			"main": ADMITTED_MAIN,
 		},
 		"target": target,
+		"platformClaim": platform_claim,
 		"buildProfile": build_profile,
 		"runner": {
 			"os": runner_os,
@@ -1216,9 +1699,9 @@ def build_manifest_document(
 		},
 		"qualificationScope": {
 			"class": QUALIFICATION_SCOPE_CLASS,
-			"executed": executed_checks or list(DEFAULT_EXECUTED_CHECKS),
-			"notExecuted": list(NOT_EXECUTED_SUITES),
-			"hostedWitness": HOSTED_WITNESS_STATUS,
+			"executed": executed_checks,
+			"notExecuted": not_executed,
+			"lifecycle": lifecycle,
 			"determinism": "NO_BYTE_DETERMINISM_CLAIM",
 		},
 	}
@@ -1286,9 +1769,8 @@ def check_staging(staging_dir: Path) -> dict:
 		"target": manifest.get("target"),
 		"workflowContext": (manifest.get("workflow") or {}).get("context"),
 		"qualificationClass": (manifest.get("qualificationScope") or {}).get("class"),
-		"hostedWitness": (manifest.get("qualificationScope") or {}).get(
-			"hostedWitness"
-		),
+		"lifecycle": (manifest.get("qualificationScope") or {}).get("lifecycle"),
+		"platformClaim": manifest.get("platformClaim"),
 	}
 
 
@@ -1378,6 +1860,8 @@ def _cmd_verify(args) -> int:
 		local_witness=bool(args.local_witness),
 		target=args.target,
 		build_profile=args.build_profile,
+		checks_receipt=Path(args.checks_receipt) if args.checks_receipt else None,
+		synthetic_hosted_context=bool(args.synthetic_hosted_context),
 	)
 	_write_outputs(
 		github_output,
@@ -1396,6 +1880,28 @@ def _cmd_verify(args) -> int:
 def _cmd_check(args) -> int:
 	result = check_staging(Path(args.staging_dir).resolve())
 	print(json.dumps(result, indent=2, sort_keys=True))
+	return 0
+
+
+def _cmd_record_check(args) -> int:
+	acquisition = None
+	if args.acquisition_json:
+		try:
+			acquisition = json.loads(args.acquisition_json)
+		except json.JSONDecodeError as exc:
+			raise ArtifactError(f"HALT_RECEIPT_ACQUISITION: {exc}")
+	entry = record_check(
+		receipt_path=Path(args.receipt).resolve(),
+		check_id=args.check_id,
+		command=args.command,
+		source_head=args.source_head,
+		source_tree=args.source_tree,
+		local_witness=bool(args.local_witness),
+		run_id=args.run_id or LOCAL_WITNESS_LABEL,
+		run_attempt=args.run_attempt or LOCAL_WITNESS_LABEL,
+		acquisition=acquisition,
+	)
+	print(json.dumps(entry, indent=2, sort_keys=True))
 	return 0
 
 
@@ -1457,6 +1963,8 @@ def build_parser() -> argparse.ArgumentParser:
 	verify.add_argument("--target", default=TARGET)
 	verify.add_argument("--build-profile", default=BUILD_PROFILE)
 	verify.add_argument("--local-witness", action="store_true")
+	verify.add_argument("--synthetic-hosted-context", action="store_true")
+	verify.add_argument("--checks-receipt", required=True)
 	verify.add_argument("--github-output")
 	verify.set_defaults(func=_cmd_verify)
 
@@ -1465,6 +1973,24 @@ def build_parser() -> argparse.ArgumentParser:
 	)
 	check.add_argument("--staging-dir", required=True)
 	check.set_defaults(func=_cmd_check)
+
+	record = sub.add_parser(
+		"record-check",
+		help=(
+			"Record one EXECUTED_PASS check receipt after a real successful "
+			"command/assertion."
+		),
+	)
+	record.add_argument("--receipt", required=True)
+	record.add_argument("--check-id", required=True)
+	record.add_argument("--command", required=True)
+	record.add_argument("--source-head", required=True)
+	record.add_argument("--source-tree", required=True)
+	record.add_argument("--run-id", default=LOCAL_WITNESS_LABEL)
+	record.add_argument("--run-attempt", default=LOCAL_WITNESS_LABEL)
+	record.add_argument("--acquisition-json")
+	record.add_argument("--local-witness", action="store_true")
+	record.set_defaults(func=_cmd_record_check)
 
 	return parser
 

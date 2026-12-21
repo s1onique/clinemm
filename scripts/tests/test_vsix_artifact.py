@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
 import subprocess
 import sys
 import tempfile
@@ -166,7 +167,52 @@ def _artifact_name(head: str, version: str = "1.2.3") -> str:
     return f"clinemm-{version}-{head[:9]}-universal.vsix"
 
 
-def _verify_kwargs(fixture: dict) -> dict:
+def _macho_arm64() -> bytes:
+    """Minimal Mach-O arm64 header bytes (magic + cputype)."""
+    data = bytearray(64)
+    struct.pack_into("<I", data, 0, 0xFEEDFACF)
+    struct.pack_into("<I", data, 4, 0x0100000C)
+    return bytes(data)
+
+
+def _elf_x86_64() -> bytes:
+    """Minimal ELF x86_64 header bytes (magic + e_machine)."""
+    data = bytearray(64)
+    data[0:4] = b"\x7fELF"
+    struct.pack_into("<H", data, 18, 0x3E)
+    return bytes(data)
+
+
+def _make_checks_receipt(
+    fixture: dict,
+    path: Path,
+    *,
+    local_witness: bool = True,
+    run_id: str = va.LOCAL_WITNESS_LABEL,
+    run_attempt: str = va.LOCAL_WITNESS_LABEL,
+    check_ids=None,
+) -> Path:
+    """Write a REAL execution-evidence receipt for the fixture subject.
+
+    Every entry goes through the production ``record_check`` helper, so the
+    receipt has exactly the shape the verifier consumes.
+    """
+    ids = va.CHECK_REGISTRY_IDS if check_ids is None else check_ids
+    for check_id in ids:
+        va.record_check(
+            receipt_path=path,
+            check_id=check_id,
+            command=f"fixture command for {check_id}",
+            source_head=fixture["head"],
+            source_tree=fixture["tree"],
+            local_witness=local_witness,
+            run_id=run_id,
+            run_attempt=run_attempt,
+        )
+    return path
+
+
+def _verify_kwargs(fixture: dict, receipt_path: Path) -> dict:
     return {
         "repo_root": fixture["repo"],
         "apps_vscode": fixture["apps"],
@@ -183,6 +229,7 @@ def _verify_kwargs(fixture: dict) -> dict:
         "runner_os": "fixture",
         "runner_arch": "fixture",
         "local_witness": True,
+        "checks_receipt": receipt_path,
     }
 
 
@@ -266,15 +313,20 @@ class TestVerifyArtifact(unittest.TestCase):
         self.staging.mkdir()
         self.vsix = self.staging / _artifact_name(self.fixture["head"])
         _write_vsix(self.vsix, _members(self.fixture))
+        self.receipt = _make_checks_receipt(
+            self.fixture, self.root / "checks-receipt.json"
+        )
 
     def tearDown(self):
         self._tmp.cleanup()
 
-    def _verify(self, vsix_path=None, staging=None):
+    def _verify(self, vsix_path=None, staging=None, **overrides):
+        kwargs = _verify_kwargs(self.fixture, self.receipt)
+        kwargs.update(overrides)
         return va.verify_artifact(
             vsix_path=vsix_path or self.vsix,
             staging_dir=staging or self.staging,
-            **_verify_kwargs(self.fixture),
+            **kwargs,
         )
 
     def _mutated_staging(self, name: str, members: dict) -> Path:
@@ -304,9 +356,13 @@ class TestVerifyArtifact(unittest.TestCase):
         self.assertEqual(manifest["target"], "universal")
         self.assertEqual(manifest["workflow"]["context"], va.LOCAL_WITNESS_LABEL)
         self.assertEqual(manifest["artifact"]["sha256"], expected_sha)
+        lifecycle = manifest["qualificationScope"]["lifecycle"]
+        self.assertEqual(lifecycle["context"], va.LOCAL_WITNESS_LABEL)
         self.assertEqual(
-            manifest["qualificationScope"]["hostedWitness"], "NOT_EXECUTED"
+            lifecycle["hostedGithubActionsRun"], va.LIFECYCLE_NOT_EXECUTED
         )
+        self.assertEqual(lifecycle["artifactUpload"], va.LIFECYCLE_NOT_EXECUTED)
+        self.assertNotIn("hostedWitness", manifest["qualificationScope"])
         entries = sorted(p.name for p in self.staging.iterdir())
         self.assertEqual(
             entries,
@@ -445,6 +501,380 @@ class TestVerifyArtifact(unittest.TestCase):
         self.assertIn("HALT_PACKAGE_PREEXISTING_OUTPUT", str(ctx.exception))
 
 
+class TestExecutionEvidenceAuthority(unittest.TestCase):
+    """ACT-CLINEMM-CI-05-B-C1 R1 — execution evidence is RECEIPT-backed."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.fixture = _make_repo(self.root)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _staging(self, name: str):
+        staging = self.root / name
+        staging.mkdir()
+        vsix = staging / _artifact_name(self.fixture["head"])
+        _write_vsix(vsix, _members(self.fixture))
+        return staging, vsix
+
+    def _receipt(self, name: str, **kwargs) -> Path:
+        return _make_checks_receipt(self.fixture, self.root / name, **kwargs)
+
+    def _verify(self, name: str, receipt, **overrides):
+        staging, vsix = self._staging(name)
+        kwargs = _verify_kwargs(self.fixture, receipt)
+        kwargs.update(overrides)
+        return va.verify_artifact(vsix_path=vsix, staging_dir=staging, **kwargs)
+
+    def _manifest(self, result) -> dict:
+        return json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
+
+    # R1a — absent / incomplete record never yields a positive claim ------
+    def test_r1a_absent_receipt_refuses_qualified_staging(self):
+        staging, vsix = self._staging("r1a-absent")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            va.verify_artifact(
+                vsix_path=vsix,
+                staging_dir=staging,
+                **_verify_kwargs(self.fixture, None),
+            )
+        self.assertIn("HALT_VERIFY_MISSING_RECEIPT", str(ctx.exception))
+        self.assertEqual(sorted(p.name for p in staging.iterdir()), [vsix.name])
+
+    def test_r1a_partial_receipt_missing_required_check_refused(self):
+        receipt = self._receipt(
+            "r1a-partial.json",
+            check_ids=tuple(
+                cid
+                for cid in va.CHECK_REGISTRY_IDS
+                if cid != "build-tree-better-sqlite3"
+            ),
+        )
+        staging, vsix = self._staging("r1a-partial")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            va.verify_artifact(
+                vsix_path=vsix,
+                staging_dir=staging,
+                **_verify_kwargs(self.fixture, receipt),
+            )
+        self.assertIn("HALT_VERIFY_MISSING_RECEIPT", str(ctx.exception))
+        self.assertIn("build-tree-better-sqlite3", str(ctx.exception))
+
+
+    # R1e — stale / foreign / contradictory / empty records are rejected ---
+    def test_r1e_empty_record_is_not_a_positive_claim(self):
+        receipt = self.root / "r1e-empty.json"
+        receipt.write_text(
+            json.dumps(
+                {
+                    "schema": va.CHECKS_RECEIPT_SCHEMA,
+                    "schemaVersion": va.CHECKS_RECEIPT_SCHEMA_VERSION,
+                    "subject": {
+                        "head": self.fixture["head"],
+                        "tree": self.fixture["tree"],
+                    },
+                    "context": {
+                        "kind": va.LOCAL_WITNESS_LABEL,
+                        "runId": va.LOCAL_WITNESS_LABEL,
+                        "runAttempt": va.LOCAL_WITNESS_LABEL,
+                    },
+                    "checks": [],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-empty", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_EMPTY", str(ctx.exception))
+
+    def test_r1e_stale_subject_receipt_rejected(self):
+        receipt = self._receipt("r1e-stale.json")
+        document = json.loads(receipt.read_text(encoding="utf-8"))
+        document["subject"]["head"] = "0" * 40
+        receipt.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-stale", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_SUBJECT", str(ctx.exception))
+
+    def test_r1e_foreign_context_receipt_rejected(self):
+        receipt = self._receipt(
+            "r1e-foreign.json",
+            local_witness=False,
+            run_id="999",
+            run_attempt="1",
+        )
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-foreign", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_CONTEXT", str(ctx.exception))
+
+    def test_r1e_duplicate_check_id_rejected(self):
+        receipt = self._receipt("r1e-dupe.json")
+        document = json.loads(receipt.read_text(encoding="utf-8"))
+        document["checks"].append(dict(document["checks"][0]))
+        receipt.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-dupe", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_DUPLICATE", str(ctx.exception))
+
+    def test_r1e_unknown_check_id_rejected(self):
+        receipt = self._receipt("r1e-unknown.json")
+        document = json.loads(receipt.read_text(encoding="utf-8"))
+        document["checks"].append(
+            {"checkId": "static-checklist", "status": "EXECUTED_PASS", "command": "x"}
+        )
+        receipt.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-unknown", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_UNKNOWN_CHECK", str(ctx.exception))
+
+    def test_r1e_contradictory_label_rejected(self):
+        receipt = self._receipt("r1e-label.json")
+        document = json.loads(receipt.read_text(encoding="utf-8"))
+        for entry in document["checks"]:
+            if entry["checkId"] == "build-tree-better-sqlite3":
+                entry["label"] = "bundled better-sqlite3 native binary presence"
+        receipt.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-label", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_CONTRADICTION", str(ctx.exception))
+
+    def test_r1e_failed_status_rejected(self):
+        receipt = self._receipt("r1e-status.json")
+        document = json.loads(receipt.read_text(encoding="utf-8"))
+        document["checks"][0]["status"] = "NOT_EXECUTED"
+        receipt.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r1e-status", receipt)
+        self.assertIn("HALT_VERIFY_RECEIPT_STATUS", str(ctx.exception))
+
+    def test_record_check_refuses_unknown_and_duplicate(self):
+        receipt = self.root / "unit-receipt.json"
+        with self.assertRaises(va.ArtifactError) as ctx:
+            va.record_check(
+                receipt_path=receipt,
+                check_id="not-a-check",
+                command="x",
+                source_head=self.fixture["head"],
+                source_tree=self.fixture["tree"],
+                local_witness=True,
+            )
+        self.assertIn("HALT_RECEIPT_UNKNOWN_CHECK", str(ctx.exception))
+        _make_checks_receipt(self.fixture, receipt, check_ids=("admit",))
+        with self.assertRaises(va.ArtifactError) as ctx:
+            va.record_check(
+                receipt_path=receipt,
+                check_id="admit",
+                command="x",
+                source_head=self.fixture["head"],
+                source_tree=self.fixture["tree"],
+                local_witness=True,
+            )
+        self.assertIn("HALT_RECEIPT_DUPLICATE", str(ctx.exception))
+
+
+class TestExecutionEvidenceLifecycle(unittest.TestCase):
+    """ACT-CLINEMM-CI-05-B-C1 R1b/R1c/R1d — labels, Elm/VTK, lifecycle."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.fixture = _make_repo(self.root)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _staging(self, name: str):
+        staging = self.root / name
+        staging.mkdir()
+        vsix = staging / _artifact_name(self.fixture["head"])
+        _write_vsix(vsix, _members(self.fixture))
+        return staging, vsix
+
+    def _receipt(self, name: str, **kwargs) -> Path:
+        return _make_checks_receipt(self.fixture, self.root / name, **kwargs)
+
+    def _verify(self, name: str, receipt, **overrides):
+        staging, vsix = self._staging(name)
+        kwargs = _verify_kwargs(self.fixture, receipt)
+        kwargs.update(overrides)
+        result = va.verify_artifact(vsix_path=vsix, staging_dir=staging, **kwargs)
+        return result, json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
+
+    def test_r1b_build_tree_native_check_is_labelled_separately(self):
+        receipt = self._receipt("r1b.json")
+        _, manifest = self._verify("r1b", receipt)
+        executed = manifest["qualificationScope"]["executed"]
+        native = [e for e in executed if e["checkId"] == "build-tree-better-sqlite3"]
+        self.assertEqual(len(native), 1)
+        self.assertIn("build-tree", native[0]["label"])
+        self.assertIn("NOT a packaged VSIX member", native[0]["label"])
+        self.assertNotIn("bundled", native[0]["label"].lower())
+        # The archive-native payload is a SEPARATE, conditional inspection.
+        self.assertEqual(
+            manifest["platformClaim"]["claimBasis"], "STRUCTURAL_ASSET_GRAPH"
+        )
+        self.assertFalse(manifest["platformClaim"]["liveVerified"])
+
+    def test_r1c_elm_pass_with_acquisition_and_vtk_absent(self):
+        receipt = self.root / "r1c.json"
+        for cid in va.CHECK_REGISTRY_IDS:
+            acq = None
+            if cid == "elm-kernels":
+                acq = {
+                    "mode": "seeded_local_dependency_cache",
+                    "elmVersion": "0.19.2",
+                    "cache": "/tmp/elm-home",
+                }
+            va.record_check(
+                receipt_path=receipt,
+                check_id=cid,
+                command=f"fixture command for {cid}",
+                source_head=self.fixture["head"],
+                source_tree=self.fixture["tree"],
+                local_witness=True,
+                acquisition=acq,
+            )
+        _, manifest = self._verify("r1c", receipt)
+        executed = manifest["qualificationScope"]["executed"]
+        elm = [e for e in executed if e["checkId"] == "elm-kernels"][0]
+        self.assertEqual(elm["status"], va.CHECK_STATUS_EXECUTED_PASS)
+        self.assertEqual(elm["acquisition"]["mode"], "seeded_local_dependency_cache")
+        not_executed = manifest["qualificationScope"]["notExecuted"]
+        joined = " | ".join(not_executed)
+        self.assertIn("VTK formal qualification (requires nix toolchain)", not_executed)
+        self.assertNotIn("Elm kernel build and VTK", joined)
+        self.assertIn("unseeded clean-host Elm kernel acquisition", joined)
+
+    def test_r1d_local_lifecycle_never_claims_hosted_run(self):
+        receipt = self._receipt("r1d-local.json")
+        _, manifest = self._verify("r1d-local", receipt)
+        lifecycle = manifest["qualificationScope"]["lifecycle"]
+        self.assertEqual(lifecycle["context"], va.LOCAL_WITNESS_LABEL)
+        for key in (
+            "hostedGithubActionsRun",
+            "artifactUpload",
+            "downloadReadback",
+            "workflowFinalConclusion",
+        ):
+            self.assertEqual(lifecycle[key], va.LIFECYCLE_NOT_EXECUTED, key)
+        self.assertEqual(lifecycle["localSourceWitness"], va.LIFECYCLE_OBSERVED)
+
+    def test_r1d_hosted_context_marks_future_events_pending(self):
+        receipt = self._receipt(
+            "r1d-hosted.json",
+            local_witness=False,
+            run_id="12345",
+            run_attempt="2",
+        )
+        _, manifest = self._verify(
+            "r1d-hosted",
+            receipt,
+            local_witness=False,
+            run_id="12345",
+            run_attempt="2",
+            runner_os="Linux",
+            runner_arch="X64",
+            synthetic_hosted_context=True,
+        )
+        self.assertEqual(manifest["workflow"]["context"], va.HOSTED_CONTEXT_LABEL)
+        lifecycle = manifest["qualificationScope"]["lifecycle"]
+        self.assertEqual(lifecycle["hostedGithubActionsRun"], va.LIFECYCLE_OBSERVED)
+        self.assertEqual(lifecycle["artifactUpload"], va.LIFECYCLE_PENDING_UPLOAD)
+        self.assertEqual(lifecycle["downloadReadback"], va.LIFECYCLE_NOT_YET_EXECUTED)
+        self.assertEqual(
+            lifecycle["workflowFinalConclusion"], va.LIFECYCLE_NOT_YET_EXECUTED
+        )
+        self.assertEqual(
+            lifecycle["hostedContextEvidence"], va.LIFECYCLE_SYNTHETIC_NOT_HOSTED
+        )
+        self.assertNotIn("hostedWitness", manifest["qualificationScope"])
+
+
+class TestPlatformClaimCorrespondence(unittest.TestCase):
+    """ACT-CLINEMM-CI-05-B-C1 R2 — bounded platform claim over ACTUAL bytes."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.fixture = _make_repo(self.root)
+        self.receipt = _make_checks_receipt(
+            self.fixture, self.root / "r2-receipt.json"
+        )
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _verify(self, name: str, members=None, **overrides):
+        staging = self.root / name
+        staging.mkdir()
+        vsix = staging / _artifact_name(self.fixture["head"])
+        _write_vsix(vsix, _members(self.fixture) if members is None else members)
+        kwargs = _verify_kwargs(self.fixture, self.receipt)
+        kwargs.update(overrides)
+        result = va.verify_artifact(vsix_path=vsix, staging_dir=staging, **kwargs)
+        return result, json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
+
+    def test_r2_unexpected_native_member_refused(self):
+        members = _members(self.fixture)
+        members["extension/dist/native/sqlite-binding.node"] = _macho_arm64()
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r2-unexpected", members)
+        self.assertIn("HALT_VERIFY_PLATFORM_UNEXPECTED_NATIVE", str(ctx.exception))
+
+    def test_r2_unadmitted_target_refused(self):
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r2-target", target="darwin-arm64")
+        self.assertIn("HALT_VERIFY_TARGET_UNSUPPORTED", str(ctx.exception))
+
+    def test_r2_missing_parser_helper_platform_refused(self):
+        members = _members(self.fixture)
+        dropped = "darwin-arm64/cline-parser-helper"
+        members.pop(f"extension/bin/parser-helper/{dropped}")
+        sums = members["extension/bin/parser-helper/SHA256SUMS.txt"].decode("utf-8")
+        members["extension/bin/parser-helper/SHA256SUMS.txt"] = (
+            "\n".join(line for line in sums.splitlines() if dropped not in line)
+        ).encode("utf-8")
+        with self.assertRaises(va.ArtifactError) as ctx:
+            self._verify("r2-missing-helper", members)
+        self.assertIn("HALT_VERIFY_PARSER_HELPER", str(ctx.exception))
+
+    def test_r2_platform_selecting_payload_passes_and_records_claim(self):
+        members = _members(self.fixture)
+        members["extension/bin/parser-helper/darwin-arm64/cline-parser-helper"] = (
+            _macho_arm64()
+        )
+        members["extension/bin/parser-helper/linux-amd64/cline-parser-helper"] = (
+            _elf_x86_64()
+        )
+        lines = []
+        for platform in va.PARSER_HELPER_PLATFORMS:
+            payload = members[f"extension/bin/parser-helper/{platform}"]
+            lines.append(f"{_sha256(payload)}  {platform}")
+        members["extension/bin/parser-helper/SHA256SUMS.txt"] = (
+            "\n".join(lines) + "\n"
+        ).encode("utf-8")
+        _, manifest = self._verify("r2-positive", members)
+        claim = manifest["platformClaim"]
+        self.assertEqual(claim["claim"], "universal")
+        self.assertEqual(claim["claimBasis"], "STRUCTURAL_ASSET_GRAPH")
+        self.assertEqual(claim["nativeMembersInspected"], 2)
+        self.assertFalse(claim["liveVerified"])
+        self.assertEqual(claim["hostedPlatformWitness"], va.LIFECYCLE_NOT_EXECUTED)
+        classified = {m["member"]: m for m in claim["nativeMembers"]}
+        arm = classified[
+            "extension/bin/parser-helper/darwin-arm64/cline-parser-helper"
+        ]
+        self.assertEqual(
+            arm["classification"], va.NATIVE_CLASS_PLATFORM_SELECTING
+        )
+        self.assertEqual(arm["format"], "Mach-O")
+        self.assertEqual(arm["arch"], "arm64")
+
+
 class TestArtifactWorkflowStructure(unittest.TestCase):
     """Textual structural contracts of the manual artifact workflow.
 
@@ -528,6 +958,17 @@ class TestArtifactWorkflowStructure(unittest.TestCase):
         self.assertIn("bun install --frozen-lockfile", self.code)
         self.assertIn("bun run vscode:prepublish", self.code)
         self.assertIn("scripts/vsix_artifact.py verify", self.code)
+
+    def test_execution_evidence_is_receipt_backed(self):
+        """ACT-CLINEMM-CI-05-B-C1: executed checks come from a real receipt."""
+        self.assertIn("record-check", self.code)
+        self.assertIn("--checks-receipt", self.code)
+        self.assertIn("CHECKS_RECEIPT", self.code)
+        for check_id in va.CHECK_REGISTRY_IDS:
+            self.assertIn(f"--check-id {check_id}", self.code)
+        # the old static checklist cannot reappear in the verifier
+        helper = (SCRIPTS / "vsix_artifact.py").read_text(encoding="utf-8")
+        self.assertNotIn("executed_checks or list(", helper)
 
     def test_referenced_helper_exists(self):
         self.assertTrue((SCRIPTS / "vsix_artifact.py").is_file())
