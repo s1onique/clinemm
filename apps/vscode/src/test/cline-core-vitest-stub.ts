@@ -802,6 +802,19 @@ export {
 	readRetainedPreparationAttribution,
 	setPreparationAttributionCaptureArmed,
 } from "../../../../sdk/packages/core/src/observability/context-economics-preparation-capture"
+// ACT-CLINEMM-HAA-04-03-C6-C1: the REAL C6-L1 scope-comparability decision and
+// the narrow E3 gate, re-exported from the REAL SDK source (same pattern as the
+// trusted-internal aliases above) so the translated-oracle correspondence suite
+// resolves the SAME production module instance under the base `@cline/core`
+// stub alias — never a re-implemented oracle.
+export {
+	classifyGatedRequestSeries,
+	classifyScopeComparability,
+	type LogicalIdentityRelation,
+	type ObservedScopeFacts,
+	type PredecessorPresence,
+	type ScopeComparability,
+} from "../../../../sdk/packages/core/src/observability/pck-cache-latency/context-economics-bridge"
 // ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
 // Re-export the real DefaultRuntimeBuilder so the load-bearing integration
 // test at apps/vscode/src/sdk/__tests__/seatbelt-yolo-completion-authority-integration01.red.test.ts
