@@ -32,6 +32,7 @@
  * default.
  */
 
+import { setPreparationAttributionCaptureArmed } from "@cline/core"
 import { type FeatureProfile, isDogfoodFeatureEnabled } from "./dogfood-feature-profile"
 import { resolveClineMmRuntimeProfile } from "./dogfood-runtime-profile"
 import { HEP_COMPACTION_SHADOW_ENV_VAR } from "./hep-compaction-shadow"
@@ -153,6 +154,28 @@ export const CODE_INTELLIGENCE_FEATURE_ID = "code-intelligence"
 export const TASK_EVIDENCE_VIEW_FEATURE_ID = "task-evidence-view"
 
 /**
+ * ACT-CLINEMM-HAA-04-03-C3 — the feature identity of the DELIVERED
+ * content-free context-economics preparation-attribution capture
+ * (`context-economics-preparation-capture` in `@cline/core`).
+ *
+ * THE CAPABILITY IS OBSERVATIONAL AND AUTHORITY-FREE: it retains counts,
+ * signed deltas, scoped opaque identifiers, enums and bounded retention
+ * accounting only. It never changes a request, an admission outcome, an
+ * invocation, a scheduling decision, a cache operation or a provider
+ * dispatch, and it retains no raw prompt, message, tool payload, path,
+ * header or credential.
+ *
+ * OPERATOR POLICY (ACT-CLINEMM-HAA-04-03-C3, explicit operator decision
+ * 2026-12-21): DOGFOOD_DEFAULT_ON_PUBLIC_STABLE_OFF. The trusted
+ * launcher-owned `CLINEMM_RUNTIME_PROFILE=dogfood` marker is the ONLY
+ * authority that may arm the capture. Public/stable/unset/unknown/malformed
+ * profiles stay OFF, and this ACT allows NO override to enable the new
+ * capture outside dogfood. Inside dogfood an explicit operator disable wins
+ * and is never re-armed by a later profile default.
+ */
+export const HAA_CONTEXT_ATTRIBUTION_CAPTURE_FEATURE_ID = "haa0403-context-economics-attribution-capture"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -252,6 +275,23 @@ export interface DogfoodFeatureActivationState {
 	 * only with a valid host-recorded operator grant for this task.
 	 */
 	readonly taskEvidenceView: boolean
+	/**
+	 * ACT-CLINEMM-HAA-04-03-C3 — the EFFECTIVE activation bit of the
+	 * content-free context-economics preparation-attribution capture.
+	 *
+	 * REACHABILITY only, and OBSERVATIONAL: when true the core capture module
+	 * is ARMED and a real preparation retains content-free attribution (counts,
+	 * signed deltas, scoped opaque ids, enums, retention accounting). It
+	 * changes no request, no admission outcome, no scheduling, no cache and no
+	 * provider dispatch.
+	 *
+	 * DOGFOOD_DEFAULT_ON_PUBLIC_STABLE_OFF: this bit is true ONLY when the
+	 * trusted launcher-owned runtime profile resolved to `dogfood` AND the
+	 * registry's frozen precedence enabled the feature (an explicit operator
+	 * disable in dogfood wins). Outside dogfood it is false regardless of any
+	 * override.
+	 */
+	readonly haaContextAttributionCapture: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -347,6 +387,17 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// EXPLICIT_OPT_IN, so BOTH profiles leave it OFF unless the operator
 		// overrides it — and even then it requires a host-recorded operator grant.
 		taskEvidenceView: isDogfoodFeatureEnabled(TASK_EVIDENCE_VIEW_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-HAA-04-03-C3 — DOGFOOD_DEFAULT_ON_PUBLIC_STABLE_OFF.
+		//
+		// The registry resolves the feature's frozen precedence (an explicit
+		// operator disable inside dogfood wins over the profile default), and
+		// the PROFILE GATE is applied HERE, at the SOLE activation authority:
+		// the trusted launcher-owned `CLINEMM_RUNTIME_PROFILE=dogfood` marker
+		// is the only authority that may arm this new capture. Outside
+		// dogfood the bit is FALSE regardless of any override — this ACT
+		// allows no override to enable the new capture outside dogfood.
+		haaContextAttributionCapture:
+			profile === "dogfood" && isDogfoodFeatureEnabled(HAA_CONTEXT_ATTRIBUTION_CAPTURE_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -354,6 +405,21 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		},
 	}
 	activationState = state
+	// ACT-CLINEMM-HAA-04-03-C3 — THE PRODUCTION ACTIVATION of the content-free
+	// context-economics preparation-attribution capture.
+	//
+	// This call IS the sole production authority that arms the core capture
+	// module (`setPreparationAttributionCaptureArmed` had NO production caller
+	// before this ACT — the reproduced W1 activation GAP). It runs ONCE from
+	// extension activation, BEFORE any SDK session is created, so a dogfood
+	// launch with no extra knob activates the capture before the first relevant
+	// preparation observation.
+	//
+	// The armed value is the EFFECTIVE bit, so a DISARM is published too: an
+	// explicit operator disable (or any non-dogfood profile) reaches the module
+	// as `false`, never as "leave whatever was there" — a disabled capture is
+	// therefore never re-armed by a later profile default.
+	setPreparationAttributionCaptureArmed(state.haaContextAttributionCapture)
 	return state
 }
 
@@ -420,6 +486,20 @@ export function resolveCodeIntelligenceEnabled(): boolean {
  */
 export function resolveTaskEvidenceViewEnabled(): boolean {
 	return activationState?.taskEvidenceView === true
+}
+
+/**
+ * ACT-CLINEMM-HAA-04-03-C3 — the EFFECTIVE activation bit of the content-free
+ * context-economics preparation-attribution capture, per the resolved registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state, and this returns `false` — an unresolved
+ * lifecycle authority NEVER guesses dogfood (it is OFF/unknown until the
+ * authoritative activation has run). Outside the trusted dogfood profile this
+ * is `false` regardless of any override.
+ */
+export function resolveHaaContextAttributionCaptureEnabled(): boolean {
+	return activationState?.haaContextAttributionCapture === true
 }
 
 /**

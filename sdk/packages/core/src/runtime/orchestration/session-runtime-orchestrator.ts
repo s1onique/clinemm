@@ -2309,8 +2309,29 @@ export class SessionRuntime {
 					return control;
 				}
 				const messages = control?.messages ?? ctx.request.messages;
+				// ACT-CLINEMM-HAA-04-03-C3: the FINAL preparation the runtime is
+				// about to dispatch is observed with its ACTUAL scoped context.
+				// The beforeModel hook context carries the runtime's own session
+				// identity and this session's model/provider; it forwards NO
+				// preparation identity, so that field stays ABSENT and the
+				// attribution gate records the logical identity as UNKNOWN
+				// rather than guessing one from chronology.
 				const preparedMessages =
-					await this.prepareMessagesForModelRequest(messages);
+					await this.prepareMessagesForModelRequest(messages, {
+						...(ctx.snapshot.sessionId !== undefined
+							? { sessionId: ctx.snapshot.sessionId }
+							: this.config.sessionId !== undefined
+								? { sessionId: this.config.sessionId }
+								: {}),
+						...(ctx.snapshot.conversationId ?? this.conversation.getConversationId()
+							? {
+									taskId:
+										ctx.snapshot.conversationId ?? this.conversation.getConversationId(),
+								}
+							: {}),
+						modelId: this.config.modelId,
+						providerId: this.config.providerId,
+					});
 				// ACT-CLINEMM-HAA-04-01-C1: a projection-level REFUSAL of an
 				// ordinary eligible all-text tool result is an ADMISSION
 				// REFUSAL. The refused content must not be dispatched to the
@@ -2515,6 +2536,7 @@ export class SessionRuntime {
 
 	private async prepareMessagesForModelRequest(
 		messages: readonly AgentMessage[],
+		observationContext?: PreparationObservationContext,
 	): Promise<AgentMessage[]> {
 		// ACT-CLINEMM-RID-02 (W3): the provider-visible projection is
 		// CONTENT-shaped (it drops the agent-message envelope). Using the
@@ -2529,6 +2551,7 @@ export class SessionRuntime {
 		// `toProviderVisibleMessages`.
 		const providerMessages = await this.prepareProviderMessagesForApi(
 			providerMessagesForModelRequest(messages),
+			observationContext,
 		);
 		return messagesToAgentMessages(providerMessages);
 	}

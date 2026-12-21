@@ -197,16 +197,12 @@ export { createMcpTools } from "../../../../sdk/packages/core/src/extensions/mcp
 // tool definition, so the primary completion-authority witness creates its
 // required deliverable with the production engineering tool instead of a
 // bespoke writer. Same re-export pattern as `createShellTool` above.
-export { createDefaultTools, createEditorTool, createReadFilesTool, createShellTool } from "../../../../sdk/packages/core/src/extensions/tools/definitions"
-// ACT-CLINEMM-HAA-03-04: the REAL read executor and the REAL source-revision
-// assertion helpers, so the composed revision-authority host witness drives the
-// production read producer / assertion identity instead of a local copy.
-export { createFileReadExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/file-read"
 export {
-	formatSourceRevision,
-	sourceContentDigest,
-	sourceSubjectDigest,
-} from "../../../../sdk/packages/core/src/extensions/tools/executors/source-revision"
+	createDefaultTools,
+	createEditorTool,
+	createReadFilesTool,
+	createShellTool,
+} from "../../../../sdk/packages/core/src/extensions/tools/definitions"
 // Real (dependency-light) edit-executor implementations, re-exported from the sdk source so
 // the diff-edit coordinator and its tests exercise the actual content/parse semantics. These
 // modules only pull in node:fs/node:path and the patch parser — not the heavy core runtime.
@@ -239,6 +235,10 @@ export {
 	reportFilesystemPermissionObservation,
 } from "../../../../sdk/packages/core/src/extensions/tools/executors/command-process-observation"
 export { createEditorExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/editor"
+// ACT-CLINEMM-HAA-03-04: the REAL read executor and the REAL source-revision
+// assertion helpers, so the composed revision-authority host witness drives the
+// production read producer / assertion identity instead of a local copy.
+export { createFileReadExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/file-read"
 // ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the authoritative
 // filesystem-permission observation seam. Re-exported from the real SDK
 // source so the host's capture path is the production one under vitest.
@@ -258,6 +258,11 @@ export {
 	observationFromError,
 	scanFilesystemPermissionErrors,
 } from "../../../../sdk/packages/core/src/extensions/tools/executors/filesystem-permission-observation"
+export {
+	formatSourceRevision,
+	sourceContentDigest,
+	sourceSubjectDigest,
+} from "../../../../sdk/packages/core/src/extensions/tools/executors/source-revision"
 // ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02:
 // structural input-shape probe needs `normalizeRunCommandsInput` from
 // the REAL sdk source (deep relative import). The probe only calls the
@@ -783,6 +788,20 @@ export async function loginOpenAICodex(): Promise<OAuthCredentials> {
 // vitest. Re-exporting the real implementation (the same pattern as the other
 // trusted-internal aliases above) keeps the tested policy identical to production.
 export { createHostExecutionProgressClassifier } from "../../../../sdk/packages/core/src/extensions/tools/execution-progress-classifier"
+// ACT-CLINEMM-HAA-04-03-C3: the REAL content-free context-economics
+// preparation-attribution capture, re-exported from the REAL SDK source (the
+// same pattern as the trusted-internal aliases above) so the extension's
+// activation seam and the incident-export reader resolve the SAME module
+// instance under the base `@cline/core` stub alias.
+export {
+	clearPreparationAttribution,
+	getPreparationAttributionRecords,
+	getPreparationAttributionRetention,
+	isPreparationAttributionCaptureArmed,
+	observePreparationAttribution,
+	readRetainedPreparationAttribution,
+	setPreparationAttributionCaptureArmed,
+} from "../../../../sdk/packages/core/src/observability/context-economics-preparation-capture"
 // ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
 // Re-export the real DefaultRuntimeBuilder so the load-bearing integration
 // test at apps/vscode/src/sdk/__tests__/seatbelt-yolo-completion-authority-integration01.red.test.ts

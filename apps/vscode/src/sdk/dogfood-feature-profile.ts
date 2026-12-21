@@ -1019,6 +1019,50 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		justification:
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the task-scoped evidence view is DEFAULT_OFF by explicit operator decision. Enabling this switch alone discloses NOTHING: the capability is reachable only when this switch AND a host-recorded, task-bound, view-scoped operator grant are BOTH present, and every read revalidates the current binding, the committed task identity, the live grant lifecycle and the admitted view category at the disclosure boundary. The stable and dogfood profiles both leave it OFF, because the disclosure of task evidence is authority-bearing and requires an explicit per-task operator act; an explicit operator override still wins in either direction.",
 	},
+	{
+		// ACT-CLINEMM-HAA-04-03-C3 — the DELIVERED content-free context-economics
+		// preparation-attribution capture.
+		//
+		// THE CAPABILITY: the bounded RETAINED seam that observes ONE actual
+		// provider-message preparation (`prepareProviderMessagesForApi`) and
+		// retains content-free counts, scoped identities, enum classifications
+		// and the kernel-derived E2 signed stage net / E3 series class. Its
+		// records reach the INCUMBENT incident export through the incumbent
+		// fixed archive member; no new store, no new protocol, no new upload.
+		//
+		// WHY THE UNQUALIFIED `DOGFOOD_DEFAULT_ON`: the capture is OBSERVATIONAL
+		// and carries NO execution authority — it changes no request, no
+		// admission outcome, no scheduling, no provider dispatch, no cache and
+		// no recovery decision, and it retains NO raw prompt, message, tool
+		// payload, path, header or credential (counts, opaque ids and enums
+		// only). The registry's rule for the unqualified class is therefore met
+		// exactly: observational AND free of security/authority impact.
+		//
+		// WHY `dogfoodOnly` AND WHY THE ACTIVATION SEAM ALSO GATES ON PROFILE:
+		// the operator's decision for ACT-CLINEMM-HAA-04-03-C3 is
+		// DOGFOOD_DEFAULT_ON_PUBLIC_STABLE_OFF — the trusted launcher-owned
+		// `CLINEMM_RUNTIME_PROFILE=dogfood` marker is the ONLY authority that
+		// may reach this capture. `dogfoodOnly` makes the STABLE PROFILE
+		// default OFF; the activation seam applies the further restriction
+		// that NO override may enable this new capture outside the dogfood
+		// profile in this ACT, so public/stable/unset/unknown/malformed
+		// profiles stay OFF even under an apparent enable.
+		//
+		// The explicit operator override is supported in BOTH directions inside
+		// dogfood: `=0` is the immediate disable, and a disabled capture is
+		// never re-armed by a later profile default.
+		id: "haa0403-context-economics-attribution-capture",
+		label: "HAA-04-03 content-free preparation attribution capture (observational, dogfood default)",
+		classification: "DOGFOOD_DEFAULT_ON",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_HAA_CONTEXT_ATTRIBUTION_CAPTURE",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: true,
+		justification:
+			"ACT-CLINEMM-HAA-04-03-C3: OPERATOR-AUTHORIZED DOGFOOD DEFAULT (operator decision 2026-12-21: 'approved default ON for dogfood'). The capture is content-free and observational (counts, signed deltas, scoped opaque ids, enums, bounded retention accounting) and carries no execution authority, so it is the unqualified DOGFOOD_DEFAULT_ON class. The stable/public/other profiles remain OFF and this ACT allows no override to enable the new capture outside dogfood; inside dogfood an explicit operator disable wins and is never re-armed by a later default. Activation happens ONCE at the extension activation seam (`applyDogfoodFeatureActivationProfile`) before any SDK session is created.",
+	},
 ] as const
 
 /**
