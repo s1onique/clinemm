@@ -13,6 +13,9 @@
 | --- | --- |
 | ENTRY HEAD | `651f5cb0fed7931953c660ffedc5d62f97adf499` |
 | ENTRY TREE | `045484559b1607d8aa8eb68850ef862e36128312` |
+| SOURCE_SUBJECT_HEAD | `75aad6c604bedf3c62a1b750d9dcb5c6a8b0431e` (ACT-owned tests/tooling/evidence commit; qualified participant bytes unchanged) |
+| SOURCE_SUBJECT_TREE | `b4fc5de3e88dd7c9d0eec749f62ae743e11d6309` |
+| FINAL identity | committed at the evidence-only follow-up commit that adds this binding (recorded in the work-ledger attestation); qualified participant bytes unchanged |
 | Branch / workspace | `main`, `/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm` |
 | Tracked tree at ENTRY | clean (`git status --short` empty) |
 | Frozen C3-C3 custody | `shasum -a 256 -c docs/acts/ACT-CLINEMM-OPD-01-C3-C3-.../SHA256SUMS` → all OK (predecessor report, evidence, oracle, harness, manifests, M1–M10 mutants, model `f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd`) |
