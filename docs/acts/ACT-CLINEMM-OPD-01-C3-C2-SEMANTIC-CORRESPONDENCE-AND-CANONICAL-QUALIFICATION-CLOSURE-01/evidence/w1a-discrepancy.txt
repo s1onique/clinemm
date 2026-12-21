@@ -1,0 +1,13 @@
+# ACT-CLINEMM-OPD-01-C3-C2 W1a — incumbent QF4 discrepancy (P0)
+$ /Volumes/UserData/Users/chistyakov/.bun/bin/bun .factory/tmp/opd01c3c2/w1a-discriminator.ts
+oracleSha256=b5dcbc424eb087702e705ff25c8563831871c093d972df89e1537c3c0c4a737c
+A_RESOLVE_1 production={"cause":"execution_stagnation_exhausted","detail":{"stopReasonCode":"execution_stagnation_recovery_exhausted","finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4},"sourceOccurrence":"runA"}
+A_RESOLVE_1 oracle(consumed={})  ={"cause":"execution_stagnation_exhausted","detail":{"finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeCharged":2,"episodeLimit":2,"runCharged":3,"runLimit":4},"sourceOccurrence":"runA"}
+A_RESOLVE_2 production={"cause":"execution_stagnation_exhausted","detail":{"stopReasonCode":"execution_stagnation_recovery_exhausted","finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4},"sourceOccurrence":"runA"}
+A_RESOLVE_2 oracle(consumed={runA})={"cause":"unavailable","detail":null,"sourceOccurrence":null}
+B_RETAINED_A production={"cause":"unavailable","detail":null,"sourceOccurrence":null}
+B_RETAINED_A oracle={"cause":"unavailable","detail":null,"sourceOccurrence":null}
+B_OWN_EVIDENCE production={"cause":"execution_stagnation_exhausted","detail":{"stopReasonCode":"execution_stagnation_recovery_exhausted","finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeRecoveryCharged":2,"episodeRecoveryLimit":2,"runRecoveryCharged":3,"runRecoveryLimit":4},"sourceOccurrence":"runB"}
+B_OWN_EVIDENCE oracle={"cause":"execution_stagnation_exhausted","detail":{"finalUnproductiveRounds":5,"unproductiveRoundThreshold":5,"episodeCharged":2,"episodeLimit":2,"runCharged":3,"runLimit":4},"sourceOccurrence":"runB"}
+INCUMBENT_QF4_DISCREPANCY_RED=REPRODUCED
+EXIT=0

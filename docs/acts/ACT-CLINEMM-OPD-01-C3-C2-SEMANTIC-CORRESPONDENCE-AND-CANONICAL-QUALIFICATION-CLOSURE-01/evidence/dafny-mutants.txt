@@ -1,0 +1,25 @@
+# M1-M8 mutant verification
+=== tools/formal-verification/verification/mutants/opd01c3c2_m1.session_only_lookup.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m1.session_only_lookup.dfy(40,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 2 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m2.request_treated_as_applied.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m2.request_treated_as_applied.dfy(35,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m3.false_detail_linkage.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m3.false_detail_linkage.dfy(33,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 1 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m4.skip_selection_coherence.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m4.skip_selection_coherence.dfy(21,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m5.always_unavailable.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m5.always_unavailable.dfy(20,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 1 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m6.diagnostic_changes_lifecycle.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m6.diagnostic_changes_lifecycle.dfy(26,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m7.consumed_run_rejection.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m7.consumed_run_rejection.dfy(36,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 1 verified, 1 error
+=== tools/formal-verification/verification/mutants/opd01c3c2_m8.stale_owner_acceptance.dfy
+tools/formal-verification/verification/mutants/opd01c3c2_m8.stale_owner_acceptance.dfy(23,2): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 1 verified, 1 error

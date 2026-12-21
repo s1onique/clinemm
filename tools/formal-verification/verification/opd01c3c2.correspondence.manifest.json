@@ -1,0 +1,19 @@
+{
+  "_act": "ACT-CLINEMM-OPD-01-C3-C2",
+  "_note": "Frozen expected hashes for A02 (successor). The correspondence harness recomputes the actual SHA-256 of each subject (model, oracle, harness, production participants incl. tracker/retention/producer/adapter/controller, and resolved artifacts) and compares; a mismatch fails A02 and the comparator self-test proves mismatch is detectable.",
+  "subjects": {
+    "model": "6419fe33a974a5a38482ce96a6c4f4a0d8c24d0ceefff5b1d038fcc82be1994e",
+    "oracle": "7934f6a127f00fc411bf033089962b278b33f09121414020f4bb7fe56375f2ff",
+    "harness": "0dc3bfa86036129ac6b617c5ece480de6bb3e1a9eea204c517abd284e124c931",
+    "production:pause-reason": "467fd23c92b9e3f5ed9f5d17a6ae7376a3dc6fb22cc346d8f6964c0e47611242",
+    "production:turn-abort-origin": "3a29d52cfb8170c54c418c4f6535b98371363e44db084ea616badde2ea5b7bf6",
+    "production:turn-state-tracker": "ad4499ac164e65e17a449b6ba0610e9f106f5fcd259ccb4677a595158a5c41a1",
+    "production:message-translator": "d0852183bb4303f023db178ae25ba72e8f91f99a9663bbac89ecda76cbff1bd8",
+    "production:sdk-session-event-coordinator": "d74c4ac0d10f2cd58bfedbd96064e90f6b9d1f7e25d149658661ffc552381973",
+    "production:SdkController": "efff5b66f14deb302f4535f4a20d80e0df381aa113130ecaa9e7624a7b9c2d81",
+    "production:agent-runtime": "d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f",
+    "production:abort-cause-retention": "c22929b5258598e40ed29353124f43af87879b475e7fbbf0b3fe15916190bf05",
+    "artifact:core-dist": "ee45f5b8445411c99116dd885e67b145bde2f53a4f34a87f8fe80f427722dbce",
+    "artifact:shared-dist": "c4e30949e075304a46f89fd7b6ebf72449b0779d43fb9544c610b1409b412718"
+  }
+}
