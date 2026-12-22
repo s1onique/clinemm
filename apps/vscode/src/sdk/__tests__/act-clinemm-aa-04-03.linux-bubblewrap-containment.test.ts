@@ -399,7 +399,7 @@ describe("AA-04-03 B5 — contained launch failure never falls back and never ma
 				{
 					agentId: "agent",
 					iteration: 1,
-					executionCapability: { kind: "filesystem-create-only", roots: [ws] },
+					perCommandExecutionCapability: { kind: "filesystem-create-only", roots: [ws] },
 				},
 			)
 			// The unprojectable channel is refused — never approximated.
