@@ -1,0 +1,48 @@
+(node:76433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/session-auto-approval.test.ts (52 tests) 8ms
+UNSAFE_LEAF kind=ask source=risk_hard_floor
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c3-c2.batch-authority-and-containment.test.ts (7 tests) 23ms
+(node:76458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R2 — a disabled capability establishes NO new grant at the issuance boundary > the operator control refuses before presenting anything, records no grant and discloses nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R2 — a disabled capability establishes NO new grant at the issuance boundary > the trusted ingress itself refuses a disabled capability WITHOUT asking the operator
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R2 — a disabled capability establishes NO new grant at the issuance boundary > the COMMITMENT boundary conserves it: a capability disabled while the confirmation is open commits nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R2 — a disabled capability establishes NO new grant at the issuance boundary > a standing grant established while enabled discloses NOTHING once the capability is disabled
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R1 — an invalidated outstanding authorization request cannot establish or restore authority > an explicit revocation while the confirmation is open is CONTROLLING: the stale confirmation commits nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R1 — an invalidated outstanding authorization request cannot establish or restore authority > a grant recorded in the same window (concurrent control) is CONSERVED, not overwritten
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R1 — an invalidated outstanding authorization request cannot establish or restore authority > a FRESH operator authorization after invalidation qualifies under the ordinary issuance policy
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > R1 — an invalidated outstanding authorization request cannot establish or restore authority > declining the confirmation changes nothing, even when the grant state moved meanwhile
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts > Positive control and conservation — legitimate unchanged requests keep working > a valid current enabled explicitly confirmed request commits; repeated reads stay admitted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-03-c2.grant-invalidation-conservation.test.ts (12 tests) 51ms
+ ✓ src/sdk/auto-approve-overlay-regression.test.ts (3 tests) 10ms
+
+ Test Files  4 passed (4)
+      Tests  74 passed (74)
+   Start at  12:45:15
+   Duration  5.30s (transform 9.26s, setup 10.72s, import 3.29s, tests 91ms, environment 1ms)
+

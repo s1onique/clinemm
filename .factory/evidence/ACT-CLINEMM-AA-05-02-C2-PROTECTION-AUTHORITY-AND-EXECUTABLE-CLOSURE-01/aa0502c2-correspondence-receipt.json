@@ -1,0 +1,183 @@
+{
+  "act": "ACT-CLINEMM-AA-05-02-C2-PROTECTION-AUTHORITY-AND-EXECUTABLE-CLOSURE-01",
+  "comparator": "aa0502c2.correspondence-check.ts",
+  "identity": {
+    "model": "tools/formal-verification/verification/aa0502c2.protection-binding.dfy",
+    "modelSha256": "61fc9d9f7291b82bae0bf0a36b7b43925c28c14bd9f78674d2a44f261c82515f",
+    "harness": "tools/formal-verification/verification/aa0502c2.correspondence-harness.dfy",
+    "harnessSha256": "18eca37213b2623972e9d26a6541c4ccc7e6cc181c4a3c871c2364d5e3e3b8e8",
+    "modelRowsSha256": "4b9ded3c1e15177a65a4fee1537d7a9666768140cc3d3a5f85b4504a31b56c73",
+    "productionRowsSha256": "8ca9b7ab977dc05c66be16dcb27e4a533ec26960b3c3f742e92736785d89b113"
+  },
+  "requiredRowIds": [
+    "C2-R1-TRUSTED-NO-PROTECTION",
+    "C2-R2-TRUSTED-PROTECTED-VERIFIED",
+    "C2-R3-MISMATCH",
+    "C2-R4-OUT-OF-SCOPE",
+    "C2-R5-PROTECTED-RESOURCE",
+    "C2-R6-REVOKED",
+    "C2-R7-STALE-EPOCH",
+    "C2-R8-WRONG-CLASS",
+    "C2-R9-UNTRUSTED-WITH-PROTECTION",
+    "C2-R10-PROTECTION-LOST",
+    "C2-R11-REPLAY-CONSERVED"
+  ],
+  "sharedFields": [
+    "status",
+    "admitted",
+    "verified",
+    "mismatch",
+    "refused",
+    "published",
+    "waits",
+    "terminals",
+    "replayAdmissions",
+    "replayTerminals"
+  ],
+  "canonical": {
+    "rowsCompared": 11,
+    "fieldsCompared": 88,
+    "mismatchCount": 0,
+    "mismatches": [],
+    "missingModel": [],
+    "missingProduction": [],
+    "unobservedFields": [
+      {
+        "id": "C2-R1-TRUSTED-NO-PROTECTION",
+        "field": "published"
+      },
+      {
+        "id": "C2-R1-TRUSTED-NO-PROTECTION",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R2-TRUSTED-PROTECTED-VERIFIED",
+        "field": "published"
+      },
+      {
+        "id": "C2-R2-TRUSTED-PROTECTED-VERIFIED",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R3-MISMATCH",
+        "field": "published"
+      },
+      {
+        "id": "C2-R3-MISMATCH",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R4-OUT-OF-SCOPE",
+        "field": "published"
+      },
+      {
+        "id": "C2-R4-OUT-OF-SCOPE",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R5-PROTECTED-RESOURCE",
+        "field": "published"
+      },
+      {
+        "id": "C2-R5-PROTECTED-RESOURCE",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R6-REVOKED",
+        "field": "published"
+      },
+      {
+        "id": "C2-R6-REVOKED",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R7-STALE-EPOCH",
+        "field": "published"
+      },
+      {
+        "id": "C2-R7-STALE-EPOCH",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R8-WRONG-CLASS",
+        "field": "published"
+      },
+      {
+        "id": "C2-R8-WRONG-CLASS",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R9-UNTRUSTED-WITH-PROTECTION",
+        "field": "published"
+      },
+      {
+        "id": "C2-R9-UNTRUSTED-WITH-PROTECTION",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R10-PROTECTION-LOST",
+        "field": "published"
+      },
+      {
+        "id": "C2-R10-PROTECTION-LOST",
+        "field": "waits"
+      },
+      {
+        "id": "C2-R11-REPLAY-CONSERVED",
+        "field": "published"
+      },
+      {
+        "id": "C2-R11-REPLAY-CONSERVED",
+        "field": "waits"
+      }
+    ],
+    "unobservedCount": 22
+  },
+  "sensitivityControls": {
+    "planned": 5,
+    "detected": 5,
+    "results": [
+      {
+        "name": "perturb-protection-disposition",
+        "dimension": "protection",
+        "id": "C2-R1-TRUSTED-NO-PROTECTION",
+        "field": "admitted",
+        "detected": true
+      },
+      {
+        "name": "perturb-decision-status",
+        "dimension": "decision",
+        "id": "C2-R3-MISMATCH",
+        "field": "status",
+        "detected": true
+      },
+      {
+        "name": "perturb-result-count",
+        "dimension": "result",
+        "id": "C2-R5-PROTECTED-RESOURCE",
+        "field": "refused",
+        "detected": true
+      },
+      {
+        "name": "perturb-lifecycle-terminals",
+        "dimension": "lifecycle",
+        "id": "C2-R2-TRUSTED-PROTECTED-VERIFIED",
+        "field": "terminals",
+        "detected": true
+      },
+      {
+        "name": "perturb-protection-lost-binding",
+        "dimension": "protection",
+        "id": "C2-R10-PROTECTION-LOST",
+        "field": "status",
+        "detected": true
+      }
+    ],
+    "allDetected": true
+  },
+  "unperturbedAfterControls": {
+    "rowsCompared": 11,
+    "mismatchCount": 0
+  },
+  "pass": true
+}

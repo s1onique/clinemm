@@ -1,0 +1,34 @@
+# ACT-CLINEMM-AA-05-02-C2 — W0 P0 RED observation (pre-repair, source at ENTRY_HEAD cb11ed3b)
+# Command: (cd apps/vscode && bun ./node_modules/vitest/vitest.mjs run --config vitest.config.ts \
+#           src/sdk/scoped-integrity-protection-authority.c2.test.ts)
+# Result: 4 failed | 4 passed (8)  — the P0 semantic substitution reproduced at the
+# production host-adapter/tool boundary with workspace trust=true and NO independent
+# protection evidence: protectionInForce was derived from resolveWorkspaceTrust()===true,
+# so the operation ADMITTED and returned status=all_verified.
+
+ FAIL  src/sdk/scoped-integrity-protection-authority.c2.test.ts > ACT-CLINEMM-AA-05-02-C2 — protection evidence is not editor workspace trust > P0 control: trusted workspace with protection absent/unknown cannot establish admission
+AssertionError: expected 'all_verified' to be 'refused' // Object.is equality
+Expected: "refused"
+Received: "all_verified"
+ ❯ src/sdk/scoped-integrity-protection-authority.c2.test.ts:109:21
+    108|    const r = await invoke(host, "op-c2-trusted-no-protection")
+    109|    expect(r.status).toBe("refused")
+
+ FAIL  src/sdk/scoped-integrity-protection-authority.c2.test.ts > ... > protection evidence for a different operation class is not accepted
+AssertionError: expected 'all_verified' to be 'refused'
+ ❯ src/sdk/scoped-integrity-protection-authority.c2.test.ts:140:21
+
+ FAIL  src/sdk/scoped-integrity-protection-authority.c2.test.ts > ... > protection evidence that is not in force is not accepted
+AssertionError: expected 'all_verified' to be 'refused'
+ ❯ src/sdk/scoped-integrity-protection-authority.c2.test.ts:155:21
+
+ FAIL  src/sdk/scoped-integrity-protection-authority.c2.test.ts > ... > protection that becomes unavailable at use time is re-resolved and refused
+AssertionError: expected 'all_verified' to be 'refused'
+ ❯ src/sdk/scoped-integrity-protection-authority.c2.test.ts:203:25
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Duration  3.25s
+
+# GREEN after the W1 repair (same suite, same fixture):
+#   Test Files  1 passed (1)   Tests  8 passed (8)

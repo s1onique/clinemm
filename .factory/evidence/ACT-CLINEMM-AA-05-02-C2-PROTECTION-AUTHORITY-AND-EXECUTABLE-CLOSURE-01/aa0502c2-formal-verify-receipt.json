@@ -1,0 +1,67 @@
+{
+  "act": "ACT-CLINEMM-AA-05-02-C2-PROTECTION-AUTHORITY-AND-EXECUTABLE-CLOSURE-01",
+  "producer": "aa0502c2.formal-verify.ts",
+  "producerSha256": "e1a9f971fc9fe114186b7f1db4023dd0fd913bd2ff8f49fb1db54beca2754604",
+  "model": "tools/formal-verification/verification/aa0502c2.protection-binding.dfy",
+  "modelSha256": "61fc9d9f7291b82bae0bf0a36b7b43925c28c14bd9f78674d2a44f261c82515f",
+  "predecessors": [
+    {
+      "label": "aa0502-parent",
+      "expected": "2c22a2101b8f0675756c911ef8d876844de14b8ddae0aa58e571da1c32033b03",
+      "actual": "2c22a2101b8f0675756c911ef8d876844de14b8ddae0aa58e571da1c32033b03",
+      "ok": true
+    },
+    {
+      "label": "aa02c5",
+      "expected": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "actual": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "ok": true
+    }
+  ],
+  "dafnyVersion": "4.11.0",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0502c2.protection-binding.dfy"
+    ],
+    "exit": 0,
+    "verified": 25,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 1673
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0502c2.protection-binding.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 1048
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "successor": 9,
+    "missingSuccessor": [],
+    "witnesses": 5,
+    "missingWitnesses": []
+  },
+  "lemmaCount": 10,
+  "witnessMethodCount": 5,
+  "subjectHead": "64d9bb832061313d904cc81193905a10c3ada790",
+  "subjectTree": "35244ee1308e39e76b97e935191512f16e4a59d9",
+  "pass": true
+}

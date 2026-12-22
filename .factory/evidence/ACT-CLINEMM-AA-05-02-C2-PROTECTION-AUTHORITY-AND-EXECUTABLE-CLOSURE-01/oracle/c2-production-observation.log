@@ -1,0 +1,51 @@
+(node:64779) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:64806) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R1-TRUSTED-NO-PROTECTION|scenario=trusted-workspace-protection-absent|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R2-TRUSTED-PROTECTED-VERIFIED|scenario=authorized-protected-verified|status=all_verified|admitted=1|verified=1|mismatch=0|refused=0|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=1|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R11-REPLAY-CONSERVED|scenario=authorized-protected-replay|status=all_verified|admitted=1|verified=1|mismatch=0|refused=0|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=1|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R3-MISMATCH|scenario=authorized-protected-mismatch|status=mismatch|admitted=1|verified=0|mismatch=1|refused=0|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=1|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R4-OUT-OF-SCOPE|scenario=out-of-scope-member|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R5-PROTECTED-RESOURCE|scenario=protected-resource-member|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R6-REVOKED|scenario=revoked-authority|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R7-STALE-EPOCH|scenario=stale-decision-epoch|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R8-WRONG-CLASS|scenario=wrong-operation-class-protection|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R9-UNTRUSTED-WITH-PROTECTION|scenario=untrusted-workspace-with-protection|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+
+stdout | src/sdk/scoped-integrity-c2-production-observation.test.ts > ACT-CLINEMM-AA-05-02-C2 production observation rows > emits the frozen C2-R1..C2-R11 rows from the production adapter + typed tool
+C2_ROW|id=C2-R10-PROTECTION-LOST|scenario=protection-lost-at-use|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_PROTECTION_LOST_NOTE|first=all_verified|second=refused|secondReason=authority_unbound
+
+ ✓ src/sdk/scoped-integrity-c2-production-observation.test.ts (1 test) 13ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:42:45
+   Duration  3.09s (transform 2.13s, setup 2.88s, import 98ms, tests 13ms, environment 0ms)
+

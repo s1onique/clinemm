@@ -1,0 +1,11 @@
+C2_ROW|id=C2-R1-TRUSTED-NO-PROTECTION|scenario=trusted-workspace-protection-absent|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R2-TRUSTED-PROTECTED-VERIFIED|scenario=authorized-protected-verified|status=all_verified|admitted=1|verified=1|mismatch=0|refused=0|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=1|replayTerminals=1
+C2_ROW|id=C2-R11-REPLAY-CONSERVED|scenario=authorized-protected-replay|status=all_verified|admitted=1|verified=1|mismatch=0|refused=0|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=1|replayTerminals=1
+C2_ROW|id=C2-R3-MISMATCH|scenario=authorized-protected-mismatch|status=mismatch|admitted=1|verified=0|mismatch=1|refused=0|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=1|replayTerminals=1
+C2_ROW|id=C2-R4-OUT-OF-SCOPE|scenario=out-of-scope-member|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R5-PROTECTED-RESOURCE|scenario=protected-resource-member|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R6-REVOKED|scenario=revoked-authority|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R7-STALE-EPOCH|scenario=stale-decision-epoch|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R8-WRONG-CLASS|scenario=wrong-operation-class-protection|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R9-UNTRUSTED-WITH-PROTECTION|scenario=untrusted-workspace-with-protection|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
+C2_ROW|id=C2-R10-PROTECTION-LOST|scenario=protection-lost-at-use|status=refused|admitted=0|verified=0|mismatch=0|refused=1|published=unobserved|waits=unobserved|terminals=1|replayAdmissions=0|replayTerminals=1
