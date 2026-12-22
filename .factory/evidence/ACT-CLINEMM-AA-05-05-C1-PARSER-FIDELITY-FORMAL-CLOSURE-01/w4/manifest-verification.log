@@ -1,0 +1,19 @@
+PARENT_12_FILE_INVENTORY_AFTER_EVIDENCE_COMMIT:
+w0/aa0505.candidate-family.json: OK
+w0/aa0505.w0-determinations.json: OK
+w1/aa0505.w1-green-focused-tests.log: OK
+w1/aa0505.w1-red-focused-tests.log: OK
+w2/aa0505.w2-witness-tests.log: OK
+w4/aa0505.roster30-after-repair.json: OK
+w4/gate-aa02-aa03-authority.log: OK
+w4/gate-aa0501-roster30.log: OK
+w4/gate-command-policy-suite.log: OK
+w4/gate-extension-typecheck.log: OK
+w4/gate-repository-hygiene.log: OK
+w4/gate-subject-head.txt: OK
+C1_MANIFEST_VERIFICATION:
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-command-policy-suite.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-extension-typecheck.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-repository-hygiene.log: OK
+C1_MANIFEST_CHECK_ALL_MATCH:
+16
