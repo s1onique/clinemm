@@ -344,6 +344,19 @@ export {
 	SAFE_ENVIRONMENT_BASELINE,
 	SECRET_BLOCKLIST,
 } from "../../../../sdk/packages/core/src/runtime/sandbox/environment"
+export { _resetBubblewrapReadinessCache } from "../../../../sdk/packages/core/src/runtime/sandbox/linux/bwrap-availability"
+// ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01:
+// Re-export the Linux Bubblewrap backend surface from the REAL SDK
+// source so the apps/vscode suites can construct/observe the real
+// backend (and the sql layer can resolve the `@cline/core` import).
+export {
+	BUBBLEWRAP_BACKEND_ID,
+	BubblewrapSandboxBackendExperimental,
+	BWRAP_PATH,
+	createBubblewrapSandboxBackend,
+	probeBubblewrapReadiness,
+} from "../../../../sdk/packages/core/src/runtime/sandbox/linux/bwrap-backend"
+export { buildBubblewrapPolicyArgs } from "../../../../sdk/packages/core/src/runtime/sandbox/linux/bwrap-policy"
 // ACT-CLINEMM-SEATBELT-NETWORK-LIVE-DOWNSTREAM-RECON01:
 // Re-export the Seatbelt singleton + substrate probe + diagnostic
 // observer setter + accessor so the apps/vscode vitest suites (which

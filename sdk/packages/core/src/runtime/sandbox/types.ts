@@ -31,10 +31,18 @@
  *   and passes the availability probe. Failure to prepare is fail-closed:
  *   the executor never silently falls back to unsandboxed execution.
  *
+ * - `"bubblewrap-experimental"`: Linux Bubblewrap (`bwrap`), applied on a
+ *   per-command basis. EXPERIMENTAL, EXPLICIT OPERATOR SELECTION ONLY:
+ *   it is never switched on by default merely because a `bwrap` binary
+ *   exists. Absent/unavailable/incompatible/kernel-rejected substrate is
+ *   fail-closed: the executor never silently falls back to uncontained
+ *   execution. See
+ *   `ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01`.
+ *
  * Future modes (e.g. `"app-sandbox-helper"`, `"vm"`) can be added without
  * changing this contract.
  */
-export type SandboxMode = "disabled" | "seatbelt-experimental";
+export type SandboxMode = "disabled" | "seatbelt-experimental" | "bubblewrap-experimental";
 
 /**
  * The networking posture for a sandboxed command.

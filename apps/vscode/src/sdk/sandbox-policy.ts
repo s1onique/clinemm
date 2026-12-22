@@ -311,6 +311,26 @@ if (_diagObserver) {
 export function resolveExperimentalSandboxMode(env: NodeJS.ProcessEnv = process.env): SandboxMode | undefined {
 	const raw = env.CLINEMM_EXPERIMENTAL_SANDBOX
 
+	// ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01:
+	// Linux Bubblewrap selector. EXPLICIT OPERATOR SELECTION ONLY: there
+	// is NO secure-by-default here (unlike darwin's Seatbelt default-on),
+	// because the Linux backend is not yet qualified for unattended use.
+	// The value must be the exact token `bubblewrap`; every other
+	// non-empty value is a configuration error (fail closed: a typo must
+	// never silently disable a requested containment, nor switch one on).
+	if (process.platform === "linux") {
+		if (raw === undefined || raw === "" || raw === "off") {
+			return undefined
+		}
+		if (raw === "bubblewrap") {
+			return "bubblewrap-experimental"
+		}
+		throw new InvalidSandboxConfigurationError(
+			`Invalid CLINEMM_EXPERIMENTAL_SANDBOX value for platform 'linux': ${JSON.stringify(raw)}. ` +
+				`Recognized values on linux: unset, '' (empty), 'off' (classic), 'bubblewrap' (experimental Linux containment).`,
+		)
+	}
+
 	if (process.platform !== "darwin") {
 		if (raw === undefined || raw === "") {
 			return undefined
@@ -868,6 +888,14 @@ export const defaultSandboxBackendResolver: SandboxBackendResolver = async (mode
 		// helper (which keeps historical opt-in-only semantics for CLI /
 		// JetBrains / SDK embeddings).
 		return await getSandboxBackend(mode, { mode: "seatbelt-experimental" })
+	}
+	// ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01:
+	// the selector chose the Linux Bubblewrap backend. Same explicit
+	// opt-in projection as Seatbelt; the dispatcher still gates on real
+	// launch readiness and returns `undefined` when the substrate is not
+	// established — which the executor treats as fail-closed.
+	if (mode === "bubblewrap-experimental") {
+		return await getSandboxBackend(mode, { mode: "bubblewrap-experimental" })
 	}
 	// Unknown mode (defensive). Never reached today, but guard against
 	// a future selector expansion.

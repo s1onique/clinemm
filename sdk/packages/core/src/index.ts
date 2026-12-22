@@ -1425,6 +1425,19 @@ export {
 	setSeatbeltDiagnosticObserver,
 } from "./runtime/sandbox/macos/seatbelt-backend";
 export { noSandboxBackend } from "./runtime/sandbox/no-sandbox-backend";
+// ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01:
+// Linux Bubblewrap backend singleton + discriminated readiness probe +
+// trusted binary path. Exported so the ClineMM policy seam and tests can
+// construct/observe the REAL backend instead of duplicating its logic.
+export {
+	BUBBLEWRAP_BACKEND_ID,
+	BubblewrapSandboxBackendExperimental,
+	BWRAP_PATH,
+	createBubblewrapSandboxBackend,
+	probeBubblewrapReadiness,
+	type BubblewrapBackendDependencies,
+	type BubblewrapReadiness,
+} from "./runtime/sandbox/linux/bwrap-backend";
 export {
 	DEFAULT_SANDBOX_MODE,
 	getSandboxBackend,

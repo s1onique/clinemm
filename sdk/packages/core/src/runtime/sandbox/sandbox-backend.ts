@@ -37,11 +37,12 @@ export const DEFAULT_SANDBOX_MODE: SandboxMode = "disabled";
  * hidden setting, a developer-flag file) can be added here.
  */
 export interface SandboxBackendOptIn {
-	readonly mode: "seatbelt-experimental";
+	readonly mode: "seatbelt-experimental" | "bubblewrap-experimental";
 }
 
 interface CachedBackends {
 	seatbelt?: SandboxBackend;
+	bubblewrap?: SandboxBackend;
 }
 
 const cache: CachedBackends = {};
@@ -79,7 +80,7 @@ export async function getSandboxBackend(
 	}
 
 	if (mode === "seatbelt-experimental") {
-		if (!optIn) {
+		if (!optIn || optIn.mode !== "seatbelt-experimental") {
 			// Opt-in gate: requested but not authorized.
 			return undefined;
 		}
@@ -97,6 +98,27 @@ export async function getSandboxBackend(
 			return undefined;
 		}
 		return cache.seatbelt;
+	}
+
+	// ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01:
+	// Linux Bubblewrap. EXPLICIT OPERATOR SELECTION ONLY — the same
+	// opt-in gate as Seatbelt, and the same fail-closed return contract:
+	// an unready substrate (absent binary, incompatible binary, or a
+	// kernel-rejected launch) returns `undefined`, which the executor
+	// treats as "do not run", NEVER as uncontained execution.
+	if (mode === "bubblewrap-experimental") {
+		if (!optIn || optIn.mode !== "bubblewrap-experimental") {
+			return undefined;
+		}
+		if (!cache.bubblewrap) {
+			const { BubblewrapSandboxBackendExperimental } = await import("./linux/bwrap-backend");
+			cache.bubblewrap = BubblewrapSandboxBackendExperimental;
+		}
+		const available = await cache.bubblewrap.isAvailable();
+		if (!available) {
+			return undefined;
+		}
+		return cache.bubblewrap;
 	}
 
 	// Unknown mode (defensive: the union is closed, but future
@@ -131,6 +153,13 @@ export function readExperimentalSandboxOptIn(): SandboxBackendOptIn | undefined 
 	const raw = process.env.CLINEMM_EXPERIMENTAL_SANDBOX;
 	if (raw === "seatbelt") {
 		return { mode: "seatbelt-experimental" };
+	}
+	// ACT-CLINEMM-AA-04-03-LINUX-BUBBLEWRAP-CONTAINMENT-BACKEND-01: the
+	// Linux Bubblewrap backend keeps the SAME historical opt-in-only
+	// semantics — an explicit `bubblewrap` token is required; nothing else
+	// (unset, "", "off", garbage) opts in. No default is introduced here.
+	if (raw === "bubblewrap") {
+		return { mode: "bubblewrap-experimental" };
 	}
 	return undefined;
 }
