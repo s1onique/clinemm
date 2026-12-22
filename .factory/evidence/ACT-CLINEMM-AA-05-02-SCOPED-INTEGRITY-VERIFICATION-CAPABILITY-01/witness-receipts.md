@@ -47,10 +47,18 @@ fixtures, 0 non-portable tracked paths, exit 0 (on committed subject).
 
 ## Canonical extension typecheck — `gate-extension-typecheck.log`
 
-`bun run check-types` → **exit 2 — 8 TypeScript errors, ALL pre-existing and unrelated to this
-delta** (AA-04 Linux bubblewrap: `BUBBLEWRAP_BACKEND_ID`, `createBubblewrapSandboxBackend`,
-`"bubblewrap-experimental"` not assignable to `SandboxMode`, in
-`act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts` and `sandbox-policy.ts`).
-`grep -c 'error TS' gate-extension-typecheck.log = 8`; **0 errors mention `scoped-integrity`**.
-These AA-04-03 baseline failures are preserved honestly, not suppressed; they are not caused by
-this ACT's additive files.
+First attempt `bun run check-types` → exit 2, 8 errors, all caused by a STALE SDK `dist` that did
+not export the AA-04-03 Linux-bubblewrap symbols (`BUBBLEWRAP_BACKEND_ID`,
+`createBubblewrapSandboxBackend`, `"bubblewrap-experimental"` not in `SandboxMode`). The source had
+them (`sdk/packages/core/src/runtime/sandbox/linux/bwrap-backend.ts`); the built `dist/index.d.ts`
+was stale (dated before those commits). 0 errors mentioned `scoped-integrity`.
+
+Using the approved incumbent SDK build/freshness route (`bun run build:sdk`,
+`gate-sdk-freshness-build.log`, exit 0) made `sdk/packages/core/dist/index.d.ts` export
+`BUBBLEWRAP_BACKEND_ID`. Re-running `bun run check-types` → **exit 0, 0 errors**
+(`gate-extension-typecheck.log`, overwritten with the fresh run). No baseline failure was suppressed;
+the stale dist was rebuilt with the incumbent route.
+
+## Repository hygiene (re-run) — `gate-repository-hygiene.log`
+
+PASS, 24485 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths, exit 0.

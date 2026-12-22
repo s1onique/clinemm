@@ -12,12 +12,6 @@ Generated Host Bridge client files at:
 - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
 - /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
 [0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
-Formatted 348 files in 56ms. Fixed 1 file.
-src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(25,2): error TS2305: Module '"@cline/core"' has no exported member 'BUBBLEWRAP_BACKEND_ID'.
-src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(27,2): error TS2305: Module '"@cline/core"' has no exported member 'createBubblewrapSandboxBackend'.
-src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(203,61): error TS2345: Argument of type '"bubblewrap-experimental"' is not assignable to parameter of type 'SandboxMode'.
-src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(423,34): error TS2345: Argument of type '"bubblewrap-experimental"' is not assignable to parameter of type 'SandboxMode'.
-src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(425,34): error TS2345: Argument of type '"bubblewrap-experimental"' is not assignable to parameter of type 'SandboxMode'.
-src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(426,61): error TS2322: Type '"bubblewrap-experimental"' is not assignable to type '"seatbelt-experimental"'.
-src/sdk/sandbox-policy.ts(326,4): error TS2322: Type '"bubblewrap-experimental"' is not assignable to type 'SandboxMode | undefined'.
-src/sdk/sandbox-policy.ts(898,42): error TS2322: Type '"bubblewrap-experimental"' is not assignable to type '"seatbelt-experimental"'.
+Formatted 348 files in 34ms. Fixed 1 file.
+[0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
