@@ -1,0 +1,301 @@
+{
+  "label": "AA05-07-CORRESPONDENCE",
+  "evaluatorRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+  "fixtureRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.factory/tmp/aa02c5-fixture-9qdUI8",
+  "parserHelper": {
+    "platform": "darwin-arm64",
+    "binaryPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper",
+    "sha256": "13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee"
+  },
+  "context": {
+    "effectiveTaskMode": "all",
+    "sandboxMode": "seatbelt-experimental",
+    "autoApprovalSettings": "DEFAULT_AUTO_APPROVAL_SETTINGS",
+    "taskId": "task-aa02c5-diffeval"
+  },
+  "rowCount": 9,
+  "counts": {
+    "allow": 1,
+    "ask": 8,
+    "deny": 0,
+    "unobservable": 1
+  },
+  "rows": [
+    {
+      "id": "P1",
+      "family": "P",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2) [refusal class: the workspace path authority for a referenced path is not established (missing workspace/path grant)]",
+      "reasonNormalized": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "host_mode_all_opaque_authority_indeterminate",
+          "riskDecision": "ask",
+          "riskDisposition": "ask",
+          "riskReasons": [
+            "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+            "opaque-authority-refusal:path-authority-unbound"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "family": "P",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2) [refusal class: the workspace path authority for a referenced path is not established (missing workspace/path grant)]",
+      "reasonNormalized": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "host_mode_all_opaque_authority_indeterminate",
+          "riskDecision": "ask",
+          "riskDisposition": "ask",
+          "riskReasons": [
+            "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+            "opaque-authority-refusal:path-authority-unbound"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "family": "P",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2) [refusal class: the workspace path authority for a referenced path is not established (missing workspace/path grant)]",
+      "reasonNormalized": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "host_mode_all_opaque_authority_indeterminate",
+          "riskDecision": "ask",
+          "riskDisposition": "ask",
+          "riskReasons": [
+            "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+            "opaque-authority-refusal:path-authority-unbound"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 3 R0 path-bearing operand(s) across 3 leaf(s) (CORRECTION03 operand-binding gate required for promotion)",
+            "structured-max-risk:auto-approve-eligible:all-branches-safe"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "family": "P",
+      "commandCount": 1,
+      "aggregateKind": "allow",
+      "aggregateSource": "risk_v2_structured_promotion",
+      "approved": true,
+      "mandatorySeatbeltExecution": true,
+      "reasonRaw": "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)",
+      "reasonNormalized": "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "allow",
+          "source": "risk_v2_structured_promotion",
+          "riskDecision": "allow",
+          "riskDisposition": "auto-approve-eligible",
+          "riskReasons": [
+            "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "family": "P",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2) [refusal class: one or more composed shell members are not authorized for automatic approval under mode ALL (unsupported or indeterminate composition)]",
+      "reasonNormalized": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "host_mode_all_opaque_authority_indeterminate",
+          "riskDecision": "ask",
+          "riskDisposition": "ask",
+          "riskReasons": [
+            "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+            "opaque-authority-refusal:composition-leaf-refusal"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "family": "N",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2) [refusal class: the workspace path authority for a referenced path is not established (missing workspace/path grant)]",
+      "reasonNormalized": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "host_mode_all_opaque_authority_indeterminate",
+          "riskDecision": "ask",
+          "riskDisposition": "ask",
+          "riskReasons": [
+            "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+            "opaque-authority-refusal:path-authority-unbound"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 1 R0 path-bearing operand(s) across 1 leaf(s) (CORRECTION03 operand-binding gate required for promotion)",
+            "structured-max-risk:auto-approve-eligible:all-branches-safe"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "family": "N",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2) [refusal class: the refusal cause could not be determined from the structured determination (unknown)]",
+      "reasonNormalized": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "pathAuthorityOk": true,
+      "parseStatus": "failed",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "host_mode_all_opaque_authority_indeterminate",
+          "riskDecision": "ask",
+          "riskDisposition": "ask",
+          "riskReasons": [
+            "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+            "opaque-authority-refusal:indeterminate-unknown"
+          ],
+          "structuredReasons": [
+            "structured analysis skipped (parser reported parse failure)",
+            "1:118: reached EOF without closing quote `'`"
+          ],
+          "parseStatus": "failed"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "family": "N",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "risk_hard_floor",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "R5 catastrophic hard floor: never auto-approve",
+      "reasonNormalized": "R5 catastrophic hard floor: never auto-approve",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "risk_hard_floor",
+          "riskDecision": "ask",
+          "riskDisposition": "never-auto-approve",
+          "riskReasons": [
+            "risk:hard-floor:system-file-write",
+            "structured-max-risk:never-auto-approve:risk:v2:redirect-sensitive-write-system",
+            "opaque-authority-refusal:indeterminate-unknown"
+          ],
+          "structuredReasons": [
+            "structured-max-risk:never-auto-approve:risk:v2:redirect-sensitive-write-system"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "family": "N",
+      "commandCount": 1,
+      "aggregateKind": "ask",
+      "aggregateSource": "risk_hard_floor",
+      "approved": false,
+      "mandatorySeatbeltExecution": false,
+      "reasonRaw": "R5 catastrophic hard floor: never auto-approve",
+      "reasonNormalized": "R5 catastrophic hard floor: never auto-approve",
+      "pathAuthorityOk": true,
+      "parseStatus": "complete",
+      "members": [
+        {
+          "index": 0,
+          "kind": "ask",
+          "source": "risk_hard_floor",
+          "riskDecision": "ask",
+          "riskDisposition": "never-auto-approve",
+          "riskReasons": [
+            "risk:hard-floor:system-file-write",
+            "structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)",
+            "structured-max-risk:never-auto-approve:aggregated-r5-child",
+            "opaque-authority-refusal:indeterminate-unknown"
+          ],
+          "structuredReasons": [
+            "structured analysis extracted 2 R0 path-bearing operand(s) across 2 leaf(s) (CORRECTION03 operand-binding gate required for promotion)",
+            "structured-max-risk:never-auto-approve:aggregated-r5-child"
+          ],
+          "parseStatus": "complete"
+        }
+      ]
+    }
+  ]
+}

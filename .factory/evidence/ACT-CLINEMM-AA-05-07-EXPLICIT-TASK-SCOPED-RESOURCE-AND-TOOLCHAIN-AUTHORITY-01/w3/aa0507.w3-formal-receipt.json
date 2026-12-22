@@ -1,0 +1,79 @@
+{
+  "act": "ACT-CLINEMM-AA-05-07-EXPLICIT-TASK-SCOPED-RESOURCE-AND-TOOLCHAIN-AUTHORITY-01",
+  "producer": "aa0507.formal-verify.ts",
+  "producerSha256": "de5131a853a5c727271e24d9615c2c2f723af1cbbda7e7193fbcee38dda61ddc",
+  "model": "tools/formal-verification/verification/aa0507.task-resource-toolchain-authority.dfy",
+  "modelSha256": "17495a98cb3cf1a97872e88424db1085d7ab3a9ad45e011554662c9a41886d2d",
+  "predecessors": [
+    {
+      "label": "aa02c5",
+      "expected": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "actual": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "ok": true
+    },
+    {
+      "label": "aa02c3c4c1",
+      "expected": "187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b",
+      "actual": "187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b",
+      "ok": true
+    },
+    {
+      "label": "aa02c3c4",
+      "expected": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+      "actual": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+      "ok": true
+    },
+    {
+      "label": "aa0506",
+      "expected": "bc088f05bac664a33edf91c32dd686a416093c3088ec93eb65d4e9d0ff6b4236",
+      "actual": "bc088f05bac664a33edf91c32dd686a416093c3088ec93eb65d4e9d0ff6b4236",
+      "ok": true
+    }
+  ],
+  "dafnyVersion": "4.11.0",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0507.task-resource-toolchain-authority.dfy"
+    ],
+    "exit": 0,
+    "verified": 40,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 1690
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0507.task-resource-toolchain-authority.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 1016
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "successor": 30,
+    "missingSuccessor": [],
+    "witnesses": 6,
+    "missingWitnesses": []
+  },
+  "lemmaCount": 30,
+  "witnessMethodCount": 6,
+  "subjectHead": "614300ff802c8e964313bb8d5c589f4fe9868c69",
+  "subjectTree": "c89d947f713942c28e07b6c8a26bd2dccec0bf9e",
+  "pass": true
+}

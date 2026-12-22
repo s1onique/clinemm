@@ -1,0 +1,68 @@
+{
+  "act": "ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01",
+  "comparator": "aa0506.correspondence-check.ts",
+  "comparatorSha256": "2cf0ca60c4e17a9c2c7e08112fac109bd5c306cb50183b89643eaa624147b835",
+  "oracleRowsPath": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w3-model-oracle-rows.txt",
+  "oracleRowsSha256": "e509dd526cb83da157a65959f7959ac51d3d4a20e3e2d5f8d56ee0cb032b5201",
+  "observedRowsPath": ".factory/evidence/ACT-CLINEMM-AA-05-07-EXPLICIT-TASK-SCOPED-RESOURCE-AND-TOOLCHAIN-AUTHORITY-01/w0/aa0507.correspondence-observed-fresh.json",
+  "observedRowsSha256": "5ff48b72e1038ae9f2580d28bff2c916ffef5505cf296008bfa802927b0fe2a5",
+  "requiredKeys": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "N1",
+    "N2",
+    "N3",
+    "N4"
+  ],
+  "oracleRowCount": 9,
+  "observedRowCount": 9,
+  "missingObserved": [],
+  "missingOracle": [],
+  "extraObserved": [],
+  "duplicateOracleKeys": [],
+  "duplicateObservedKeys": [],
+  "mismatchCount": 0,
+  "mismatches": [],
+  "negativeControls": [
+    {
+      "name": "A-observed-decision-flip",
+      "detected": true,
+      "detail": "decision oracle=ask observed=allow"
+    },
+    {
+      "name": "B-observed-source-change",
+      "detected": true,
+      "detail": "source oracle=risk_v2_structured_promotion observed=host_mode_all_opaque_authority_indeterminate"
+    },
+    {
+      "name": "C-oracle-authority-conflation",
+      "detected": true,
+      "detail": "decision oracle=allow observed=ask"
+    },
+    {
+      "name": "D-oracle-uncertainty-loss",
+      "detected": true,
+      "detail": "decision oracle=allow observed=ask"
+    },
+    {
+      "name": "E-syntax-status-flip",
+      "detected": true,
+      "detail": "syntax oracle=failed observed=complete"
+    },
+    {
+      "name": "F-oracle-omission-coverage",
+      "detected": true,
+      "detail": "missing mandatory keys: P5"
+    }
+  ],
+  "negativeControlsAllDetected": true,
+  "coverageOk": true,
+  "uniquenessOk": true,
+  "modelOnlyDimensions": [
+    "availability (executable toolchain presence) — model input; the no-spawn evaluator does not emit it; recorded as unobserved, never authority"
+  ],
+  "pass": true
+}
