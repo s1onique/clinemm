@@ -1,0 +1,76 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02",
+	"campaign": "EPIC-DHP — DeepSeek Harness Parity",
+	"frozen_at_utc": "2026-12-22",
+	"mode": "STATIC_SEMANTIC_COMPARISON / PINNED_SOURCE_ONLY / UPSTREAM_READ_ONLY",
+	"terminal_disposition": "D2 DHP02_SEMANTIC_COMPARISON_PARTIAL",
+	"subjects": {
+		"clinemm_comparison": {
+			"role": "comparison-subject (ClineMM side)",
+			"absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+			"remote_origin": "git@github.com:s1onique/clinemm.git",
+			"branch": "main",
+			"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+			"tree": "106c808d43845e331a75b7d0e705dd6e63db909b",
+			"tracked_worktree_status": "clean",
+			"in_progress_git_operations": "none",
+			"protected_stashes": ["stash@{0}: On main: SEP01-baseline-vscode (PRESERVED, untouched)"]
+		},
+		"dsh": {
+			"role": "comparison-subject (DSH side)",
+			"absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness",
+			"remote_origin": "https://github.com/deepseek-ai/deepseek-harness.git",
+			"branch": "master",
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"pin_kind": "PREVIEW_PINNED",
+			"nearest_tag": "dsh-v0.3.0-rc.4",
+			"manifest_version": "0.3.0-rc.4",
+			"tracked_worktree_status": "clean",
+			"in_progress_git_operations": "none"
+		}
+	},
+	"inherited_custody": {
+		"dhp_01": {
+			"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-01/",
+			"sha256sums_verified": "OK (11/11 files) at ACT-CLINEMM-DHP-02 ENTRY",
+			"dsh_sidecar": "factory/inventories/harness-parity/dsh/capabilities.dsh.json",
+			"dsh_sidecar_sha256": "cfcd10cb6c84c70c38c078965751c93dbf2bb036dbe24f7f8493c97dac94d894",
+			"conserved": true,
+			"mutated_by_dhp02": false
+		},
+		"chp_catalogue": {
+			"path": "factory/inventories/harness-parity/capabilities.json",
+			"sha256": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72",
+			"capability_count": 97,
+			"accepted_pin_clinemm": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c / 1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+			"accepted_pin_opencode": "bd15a6c20e7fc1af357e209f5627f184e644c40c / 2ecf21f6f88ff20ee383e342f582af77cd90c9a2 (v2.6.6)",
+			"conserved": true,
+			"mutated_by_dhp02": false
+		},
+		"har_01": {
+			"evidence_root": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+			"dsh_subject": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b / 50ec9a28326696d59225d524c65c8470f795f14d",
+			"correspondence": "IDENTITY_MATCH with the DHP-02 DSH pin; the DHP-01 SHA256SUMS receipt (11/11) is the custody receipt reused here"
+		}
+	},
+	"epoch_pins": {
+		"comparison_epoch_id": "dsh02-epoch-1",
+		"opencode_reference": "bd15a6c20e7fc1af357e209f5627f184e644c40c / 2ecf21f6f88ff20ee383e342f582af77cd90c9a2 (v2.6.6; read-only reference, not a third comparison subject)"
+	},
+	"inspection_policy": {
+		"dsh_code_executed": false,
+		"dsh_tests_executed": false,
+		"dependency_installation": false,
+		"network_operations": false,
+		"upstream_mutation": "NONE",
+		"git_objects_only": true
+	},
+	"limitations": [
+		"The DSH subject is a developer preview commit (258 commits past dsh-v0.3.0-rc.4, no tag at HEAD); it is not a stable release and was not advanced.",
+		"Disposition is D2: 105 of 109 inherited ids are PENDING. The reviewed subset is decision-useful, not exhaustive.",
+		"A schema-valid comparison row is not a semantically true claim; validation proves structural admissibility and source identity only.",
+		"No LIVE / TEST_EXECUTED / REAL_PRODUCTION_SEAM / FORMAL_* evidence is awarded; static source comparison is not runtime qualification.",
+		"Reviewed DSH rows set profile: null; no effective profile route was selected or evaluated in this epoch."
+	]
+}

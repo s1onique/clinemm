@@ -1,0 +1,67 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02",
+	"observed_date": "2026-12-22",
+	"terminal_disposition": "D2 DHP02_SEMANTIC_COMPARISON_PARTIAL",
+	"note": "Executed receipts for the comparison substrate ONLY. No DSH code, CLI, service, test, plugin or installer was executed; no network operation was performed. Static production-path evidence at the pinned trees is never executable or live qualification of DSH behaviour.",
+	"commands": [
+		{
+			"id": "dhp01-custody",
+			"command": "shasum -a 256 -c SHA256SUMS (in .factory/evidence/ACT-CLINEMM-DHP-01/)",
+			"exit_status": 0,
+			"result": "11/11 files OK"
+		},
+		{
+			"id": "dsh02-fixtures",
+			"command": "bun test factory/scripts/harness-parity/validate.dsh02.test.ts",
+			"exit_status": 0,
+			"result": "24 pass, 0 fail (5 GREEN positive controls incl. unresolved-scope and *_ONLY, 19 RED refusal fixtures)"
+		},
+		{
+			"id": "dsh02-validator",
+			"command": "bun factory/scripts/harness-parity/dsh02-validate.ts",
+			"exit_status": 0,
+			"result": "ok=true, 0 failures, 109 rows (97 inherited CHP + 12 DSH-led), 3 STATIC_REVIEWED + 1 REVIEWED_UNRESOLVED + 105 PENDING",
+			"receipt": "raw/dsh02-validator-receipt.json"
+		},
+		{
+			"id": "dsh02-render-determinism",
+			"command": "bun factory/scripts/harness-parity/render-dsh02-matrix.ts (twice, compare shasum -a 256)",
+			"exit_status": 0,
+			"result": "byte-identical outputs on both runs; 109 rendered rows",
+			"receipt": "raw/render-hashes-run1.txt == raw/render-hashes-run2.txt"
+		},
+		{
+			"id": "harness-parity-regression",
+			"command": "bun test factory/scripts/harness-parity/",
+			"exit_status": 0,
+			"result": "115 pass, 0 fail across 8 files (91 pre-existing CHP/DHP-01 tests conserved + 24 new DHP-02 tests)",
+			"receipt": "raw/harness-parity-tests.log"
+		},
+		{
+			"id": "gate-repository-hygiene",
+			"command": "bun run verify:repository-hygiene",
+			"exit_status": 0,
+			"result": "repository-root hygiene gate PASS",
+			"receipt": "raw/gate-repository-hygiene.log"
+		},
+		{
+			"id": "gate-extension-typecheck",
+			"command": "bun -F @cline/vscode typecheck",
+			"exit_status": 0,
+			"result": "tsc --noEmit clean",
+			"receipt": "raw/gate-extension-typecheck.log"
+		}
+	],
+	"not_executed": [
+		"Any DSH code, CLI, service, test, plugin or installer (prohibited by the ACT).",
+		"Any network operation or upstream fetch.",
+		"Any live or executed evidence for a DSH behaviour claim (no LIVE / TEST_EXECUTED / REAL_PRODUCTION_SEAM / FORMAL_* evidence is awarded).",
+		"Any adoption decision: intent is UNREVIEWED for every row."
+	],
+	"conservation": {
+		"dhp_01_bytes_conserved": true,
+		"chp_catalogue_bytes_conserved": true,
+		"dhp01_sidecar_sha256_after": "cfcd10cb6c84c70c38c078965751c93dbf2bb036dbe24f7f8493c97dac94d894",
+		"chp_catalogue_sha256_after": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72"
+	}
+}
