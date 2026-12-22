@@ -1,0 +1,4 @@
+EVIDENCE_COMMIT=5d924d156b791a3b55b456220ff0d527fdbfa5e0
+QUALIFYING_SOURCE_COMMIT=ffe0737e72f31db6e0fb1e89eb3eb9afdd8503f0
+EXACT_SUBJECT_GATE_COMMIT=64d9bb832061313d904cc81193905a10c3ada790
+NOTE=this FINAL_HEAD.txt is added by the evidence addendum commit that immediately follows the evidence commit; a commit cannot embed its own object id.
