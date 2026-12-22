@@ -263,6 +263,11 @@ import { captureTaskHeaderSelectorInput } from "./task-header-selector-input-cap
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
 import {
+	applyOperatorReviewBoundaryAction,
+	type TaskResourceScopeReviewProjection,
+	TaskResourceScopeReviewStore,
+} from "./task-resource-scope-review"
+import {
 	createCanonicalRestorePhaseCallback,
 	selectTaskShadowArbiterSnapshot,
 	selectThinkingPresentation,
@@ -2006,6 +2011,24 @@ export class Controller {
 	// Single owner of the active-session auto-approval override ("none" | "all").
 	// NOT persisted; cleared by the task-clear choke-point (and by new-task init).
 	private sessionAutoApproval = new SessionAutoApprovalStore()
+	// ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01:
+	// The host-owned operator-controlled READ-ONLY task-resource scope review.
+	// Ephemeral (never persisted), bound to the incumbent active-owner identity
+	// exactly like `sessionAutoApproval`. An accepted review record is NOT an
+	// execution grant and NOT a resource-access grant: no permission-bearing
+	// field exists, and production supplies no enforceability resolver because
+	// no qualified read boundary covers a sibling-repository read (AA-05-07 /
+	// AA-05-02-C2 fail-closed), so enforceability is truthfully
+	// NOT_CURRENTLY_ENFORCEABLE.
+	private taskResourceScopeReview = new TaskResourceScopeReviewStore({
+		resolveActiveOwner: () => {
+			const active = this.sessions?.getActiveSession()
+			if (!active) {
+				return undefined
+			}
+			return { sessionId: active.sessionId, taskId: this.task?.taskId }
+		},
+	})
 	private sessionEvents: SdkSessionEventCoordinator
 	private cloud!: SdkCloudSessionCoordinator
 	readonly cloudSessions: CloudSessionsService
@@ -6781,6 +6804,32 @@ export class Controller {
 		this.sessionAutoApproval.setOverride(sessionId, override)
 		this.sessionAutoApprovalRebuild.handleOverrideChanged(prev)
 		await this.postStateToWebview()
+	}
+
+	/**
+	 * ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01
+	 *
+	 * The OPERATOR review boundary for a read-only task-resource scope.
+	 *
+	 * This is the ONLY entry into the review lifecycle, and it is reached only
+	 * from the operator (webview) RPC. It returns the operator-visible
+	 * projection and NOTHING ELSE: no execution grant, no access grant, no
+	 * change to any approval, shell verdict, root set or containment state.
+	 *
+	 * `propose` records a proposal (never consent). `accept` / `decline` /
+	 * `withdraw` apply the operator's explicit decision against the identity
+	 * the operator saw. Anything else reads the current state back.
+	 */
+	async reviewTaskResourceScope(input: {
+		readonly action: string
+		readonly proposalId?: string
+		readonly taskId?: string
+		readonly ownerId?: string
+		readonly repositoryLabel?: string
+		readonly operation?: string
+		readonly expectedEpoch?: number
+	}): Promise<TaskResourceScopeReviewProjection> {
+		return applyOperatorReviewBoundaryAction(this.taskResourceScopeReview, input)
 	}
 
 	async handleTaskCreation(prompt: string): Promise<void> {

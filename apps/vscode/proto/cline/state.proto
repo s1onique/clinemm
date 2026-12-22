@@ -44,6 +44,16 @@ service StateService {
   // projection over AutoApprove; hard DENY / execution_plan_invalid still DENY.
   rpc setSessionAutoApprovalOverride(SetSessionAutoApprovalOverrideRequest) returns (Empty);
 
+  // ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01:
+  // The operator-controlled READ-ONLY task-resource scope review.
+  //
+  // An operator (webview) may propose, accept, decline, withdraw or read back
+  // a read-only repository inspection scope. The response is the operator-
+  // visible projection only. It carries NO permission-bearing field: an
+  // accepted review record is NOT an execution grant and NOT an access grant,
+  // and it never admits shell execution or a resource read.
+  rpc reviewTaskResourceScope(TaskResourceScopeReviewRequest) returns (TaskResourceScopeReviewResponse);
+
   // ACT-CLINEMM-MODEL-PROFILES-PRODUCTION-WIRING01:
   // Apply a ModelProfile to the current task. Drives the typed
   // ProviderConfigurationInstance + resolved secret through the
@@ -614,6 +624,50 @@ message TestConnectionResult {
 // rejected by the controller (treated as "none").
 message SetSessionAutoApprovalOverrideRequest {
   string override = 1;
+}
+
+// ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01:
+//
+// Operator-controlled READ-ONLY task-resource scope review.
+//
+// `action` is the operator's action at the trusted review boundary:
+//   - "propose"  records a proposed read-only scope (never consent)
+//   - "accept" / "decline" / "withdraw"  the explicit operator decision
+//   - anything else (including "read") reads the current projection back
+//
+// `taskId` / `ownerId` name the identity the operator saw; the host refuses a
+// decision whose identity does not match the currently active task/owner.
+// `expectedEpoch` is the proposal epoch the operator's decision was rendered
+// against; a stale epoch changes nothing.
+//
+// The request deliberately carries NO model origin and NO path: only the
+// operator-facing repository LABEL and the operation category.
+message TaskResourceScopeReviewRequest {
+  string action = 1;
+  string proposalId = 2;
+  string taskId = 3;
+  string ownerId = 4;
+  string repositoryLabel = 5;
+  string operation = 6;
+  int64 expectedEpoch = 7;
+}
+
+// The operator-visible projection of one review. Every field is display-only:
+// there is NO permission-bearing field. `admitsExecution` and
+// `admitsResourceAccess` are always false - an accepted review record is not
+// an execution grant and not an access grant.
+message TaskResourceScopeReviewResponse {
+  string proposalId = 1;
+  string taskId = 2;
+  string ownerId = 3;
+  string repositoryLabel = 4;
+  string operation = 5;
+  string consentState = 6;
+  string enforceability = 7;
+  string detail = 8;
+  bool admitsExecution = 9;
+  bool admitsResourceAccess = 10;
+  int64 epoch = 11;
 }
 
 // ACT-CLINEMM-MODEL-PROFILES-PRODUCTION-WIRING01:
