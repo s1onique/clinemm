@@ -1,0 +1,66 @@
+(node:61914) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/sandbox/no-sandbox-backend.test.ts (6 tests) 4ms
+ ❯ src/runtime/sandbox/macos/seatbelt-availability.test.ts (5 tests | 1 failed | 1 skipped) 24ms
+     ↓ returns false on non-darwin hosts
+     × returns true on darwin when /usr/bin/sandbox-exec is present and functional 10ms
+     ✓ is non-throwing 6ms
+     ✓ caches the result across calls 6ms
+     ✓ is /usr/bin/sandbox-exec 0ms
+ ❯ src/runtime/sandbox/sandbox-backend.test.ts (12 tests | 1 failed) 436ms
+     ✓ is 'disabled' 1ms
+     ✓ returns the noSandboxBackend instance 0ms
+     ✓ returns noSandboxBackend even when optIn is provided (opt-in is moot in disabled mode) 0ms
+     ✓ returns undefined (opt-in gate) 0ms
+     ✓ returns undefined when env var is unset (shared SDK conservation) 0ms
+     ✓ returns undefined when env var is empty 0ms
+     ✓ returns undefined when env var is 'off' 0ms
+     ✓ returns undefined when env var is set to an unsupported value 0ms
+     ✓ returns the seatbelt-experimental opt-in when env var is 'seatbelt' 0ms
+     ✓ returns undefined on non-darwin even with opt-in (fail-closed)  418ms
+     × on darwin with opt-in and substrate present, returns the SeatbeltSandboxBackendExperimental instance 8ms
+     ✓ caches the Seatbelt backend across calls 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/sandbox/sandbox-backend.test.ts > getSandboxBackend — seatbelt-experimental WITH opt-in > on darwin with opt-in and substrate present, returns the SeatbeltSandboxBackendExperimental instance
+AssertionError: expected undefined not to be undefined
+ ❯ src/runtime/sandbox/sandbox-backend.test.ts:144:18
+    142|     mode: "seatbelt-experimental",
+    143|    });
+    144|    expect(b).not.toBeUndefined();
+       |                  ^
+    145|    expect(b?.id).toBe("seatbelt-experimental");
+    146|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-availability.test.ts > probeSeatbeltAvailability > returns true on darwin when /usr/bin/sandbox-exec is present and functional
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/sandbox/macos/seatbelt-availability.test.ts:39:19
+     37|    _resetSeatbeltAvailabilityCache();
+     38|    const result = probeSeatbeltAvailability();
+     39|    expect(result).toBe(true);
+       |                   ^
+     40|   },
+     41|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 20 passed | 1 skipped (23)
+   Start at  09:42:07
+   Duration  510ms (transform 366ms, setup 0ms, import 69ms, tests 463ms, environment 0ms)
+
+EXIT=1

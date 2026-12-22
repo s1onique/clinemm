@@ -1,0 +1,5 @@
+host: Darwin 23.6.0 arm64
+binary: -rwxr-xr-x 1 root wheel 118944 Feb  4  2025 /usr/bin/sandbox-exec
+--- probe: /usr/bin/sandbox-exec -p '(version 1)(allow default)' /usr/bin/true
+sandbox-exec: sandbox_apply: Operation not permitted
+EXIT=71

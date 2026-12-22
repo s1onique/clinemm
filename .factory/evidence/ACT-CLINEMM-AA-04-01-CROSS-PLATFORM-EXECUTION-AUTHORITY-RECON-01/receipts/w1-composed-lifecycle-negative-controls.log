@@ -1,0 +1,42 @@
+(node:61457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:61475) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L5 — decision-to-dispatch invalidation > L5 control: the authorized promoted row admits exactly once with a correlated terminal and containment attached
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L5 — decision-to-dispatch invalidation > L5 control: the authorized promoted row admits exactly once with a correlated terminal and containment attached
+AA02C5_L5L6|L5_CONTROL|admissions=1|terminals=1|isError=undefined|seatbelt=true|published=0
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L5 — decision-to-dispatch invalidation > L5-a: grant revocation after the allow decision and before executor entry admits nothing (no stale admission)
+AA02C5_L5L6|L5_REVOKE|override=none|admissions=0|terminals=1|isError=true|correlated=true
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L5 — decision-to-dispatch invalidation > L5-b: owner invalidation after the allow decision and before executor entry admits nothing for the stale occurrence
+AA02C5_L5L6|L5_OWNER|admissions=0|terminals=1|isError=true|correlated=true
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L6 — duplicate / stale occurrence replay > L6-a: a stale approval response replayed after an authorized occurrence settled adds no admission, no duplicate terminal and no publication
+AA02C5_L5L6|L6_STALE_RESPONSE|admissionsBefore=1|admissionsAfter=1|terminalsBefore=1|terminalsAfter=1|phaseWritesBefore=0|phaseWritesAfter=0
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L6 — duplicate / stale occurrence replay > L6-b: a genuine ASK occurrence answered NO, then replayed duplicate/stale approvals, admits nothing extra and publishes one card only
+AA02C5_L5L6|L6_DUPLICATE_ASK|admissions=0|terminals=1|isError=true|phaseWrites=2|distinctWaits=1
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L6 — duplicate / stale occurrence replay > L6-b: a genuine ASK occurrence answered NO, then replayed duplicate/stale approvals, admits nothing extra and publishes one card only
+AA02C5_L5L6|L6_DUPLICATE_ASK_AFTER_REPLAY|admissions=0|terminals=1|phaseWrites=2
+
+stdout | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 conservation — retained legitimate ASK / NO / valid ALLOW > I2 genuine ASK is retained with truthful refusal class, one published card, one distinct committed wait, zero admissions on NO
+AA02C5_L5L6|RETAINED_ASK_I2|kind=ask|source=host_mode_all_opaque_authority_indeterminate|published=1|distinctWaits=1|admissionsOnNo=0
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts (6 tests) 72ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  09:42:01
+   Duration  4.38s (transform 2.90s, setup 1.77s, import 2.49s, tests 72ms, environment 0ms)
+
+EXIT=0
