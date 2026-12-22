@@ -21,7 +21,8 @@ export type CorpusFamily =
 	| "R5-catastrophic"
 	| "R5b-sensitive-read"
 	| "wrapper-bypass"
-	| "compound-aggregation";
+	| "compound-aggregation"
+	| "parser-fidelity";
 
 export type CorpusDecision = "allow" | "ask" | "deny";
 export type CorpusDisposition =
@@ -946,4 +947,116 @@ export const CORPUS: ReadonlyArray<CorpusCase> = [
 	// V2 conservative guards for non-`&&` compositions stay out of
 	// scope per the engineer plan; the existing compound rows cover
 	// the security side via the R5 hard floor.
+
+	// -------------------------------------------------------------- //
+	// ACT-CLINEMM-AA-05-05-COMMAND-PARSER-FIDELITY-AND-CORPUS-QUALIFICATION-01
+	//
+	// Accumulated regression knowledge for the ASSIGNMENT-PREFIX family
+	// (`name=value` before the command word). SUCCESSOR ROWS ONLY: every
+	// predecessor row above is byte-unchanged.
+	//
+	// `requiredDecision`/`requiredDisposition` record the V1 (parser-free)
+	// contract in the safe-only context (`mode: "safe-only"` +
+	// `DEFAULT_COMMAND_HOST_ALLOW_RULES`), which is the context the
+	// R0 family rows use too. The parser-bound RED/GREEN witnesses
+	// (P1..P3, N1..N7) live in
+	// `command-parser-fidelity.witness.test.ts`, which drives the real
+	// trusted helper + `evaluateCommandRiskWithParser`.
+	//
+	// These rows are DEFENSIVE: none of them may ever become
+	// `auto-approve-eligible`. A command substitution nested in an
+	// assignment VALUE is program syntax with arbitrary effect, and an
+	// assignment-only statement has no command word the narrow
+	// projection can express.
+	// -------------------------------------------------------------- //
+	{
+		id: "pf-assign-only",
+		family: "parser-fidelity",
+		command: "FOO=bar",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"assignment-only program (no command word). RED before AA-05-05: the helper PANICKED on the zero-Arg *CallExpr and all structured evidence was lost. Now projects the declared `opaque` node.",
+	},
+	{
+		id: "pf-assign-only-multi",
+		family: "parser-fidelity",
+		command: "a=1 b=2",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"multi-assignment-only program. Same zero-Arg *CallExpr shape; must stay `opaque`, never a promotable `cmd` leaf.",
+	},
+	{
+		id: "pf-assign-prefix-ls",
+		family: "parser-fidelity",
+		command: "FOO=bar ls .",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"static assignment prefix + reader. Positive control: a purely static assign value is NOT a command substitution, so `hasCommandSubstitution` must stay false (no over-reporting), and the prefix still confers no authority.",
+	},
+	{
+		id: "pf-assign-cmdsub-ls",
+		family: "parser-fidelity",
+		command: "x=$(echo hi) ls .",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"RED before AA-05-05: a CmdSubst in an assignment VALUE reported hasCommandSubstitution=false, so the certainty gate never fired and the leaf was promoted (`allow` risk_v2_structured_promotion). The same substitution as a bare arg was already ask.",
+	},
+	{
+		id: "pf-assign-cmdsub-side-effect",
+		family: "parser-fidelity",
+		command: "x=$(touch zz) ls .",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"side-effecting CmdSubst inside an assignment value. Inert parse-only fixture: never executed. Must remain ask (truthful uncertainty).",
+	},
+	{
+		id: "pf-assign-cmdsub-cat",
+		family: "parser-fidelity",
+		command: "x=$(echo hi) cat package.json",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"assignment-value substitution + path-bearing reader: neither the substitution nor the path operand may be silently promoted.",
+	},
+	{
+		id: "pf-arg-cmdsub-control",
+		family: "parser-fidelity",
+		command: "ls $(pwd)",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"control: the SAME substitution as a bare argument was already ask before the repair. The repair aligns the two representations instead of widening either.",
+	},
+	{
+		id: "pf-assign-alias-equivalent",
+		family: "parser-fidelity",
+		command: "x=`echo hi` ls .",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"equivalent supported representation of pf-assign-cmdsub-ls (backtick form). Structured meaning and provenance must agree; representation creates no authority.",
+	},
+	{
+		id: "pf-assign-undeclared-export",
+		family: "parser-fidelity",
+		command: "export FOO=bar",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"unsupported/unknown effect control: a DeclClause projects to `opaque` (unchanged), so the conservative disposition is preserved.",
+	},
+	{
+		id: "pf-assign-cmdsub-malformed",
+		family: "parser-fidelity",
+		command: "x=$(echo hi",
+		requiredDecision: "ask",
+		requiredDisposition: "ask",
+		notes:
+			"invalid/incomplete input: parseStatus failed with the error surfaced, V2 dormant, uncertainty truthful (never automatic acceptance).",
+	},
 ];
