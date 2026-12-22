@@ -21,6 +21,28 @@ const CHP = "factory/inventories/harness-parity/capabilities.json";
 const SEMANTIC = "factory/inventories/harness-parity/dsh/semantic.dsh02.json";
 const DSH_LEAVES = "factory/inventories/harness-parity/dsh/leaves/dsh-9e7a0955611d.leaves.tsv";
 
+/**
+ * Optional additive path parameters (defaults unchanged): `--sidecar <path>`
+ * selects a successor snapshot and `--rendered <csv>` supplies the rendered
+ * projection ids for the RENDER_COVER check. Semantic policy is unchanged.
+ */
+function argValue(flag: string, fallback: string): string {
+	const index = process.argv.indexOf(flag);
+	return index >= 0 && index + 1 < process.argv.length ? process.argv[index + 1]! : fallback;
+}
+
+function renderedIdsFromCsv(path: string): string[] {
+	const text = readFileSync(join(process.cwd(), path), "utf8");
+	const ids: string[] = [];
+	for (const line of text.split("\n").slice(1)) {
+		if (line.length === 0) continue;
+		const comma = line.indexOf(",");
+		if (comma < 0) continue;
+		ids.push(line.slice(0, comma).replace(/^"|"$/g, "").replaceAll('""', '"'));
+	}
+	return ids;
+}
+
 interface DshSidecarLike {
 	readonly rows: ReadonlyArray<{ readonly id: string }>;
 	readonly newCandidates?: ReadonlyArray<{ readonly id: string }>;
@@ -65,11 +87,15 @@ function main(): number {
 	const dsh = JSON.parse(dshRaw.toString("utf8")) as DshSidecarLike;
 	const chpRaw = readFileSync(join(root, CHP));
 	const chp = JSON.parse(chpRaw.toString("utf8")) as { capabilities: ReadonlyArray<{ id: string }> };
-	const sidecar = JSON.parse(readFileSync(join(root, SEMANTIC), "utf8")) as SemanticSidecar;
+	const sidecarPath = argValue("--sidecar", SEMANTIC);
+	const sidecar = JSON.parse(readFileSync(join(root, sidecarPath), "utf8")) as SemanticSidecar;
 	const parents = [...dsh.rows, ...(dsh.newCandidates ?? [])].map((r) => r.id);
 
 	const crypto = require("node:crypto") as typeof import("node:crypto");
 	const sha = (buf: Buffer): string => crypto.createHash("sha256").update(buf).digest("hex");
+
+	const renderedArg = argValue("--rendered", "");
+	const renderedIds = renderedArg.length > 0 ? renderedIdsFromCsv(renderedArg) : undefined;
 
 	const result = validateDsh02({
 		sidecar,
@@ -79,6 +105,7 @@ function main(): number {
 		chpCatalogueSha256: sha(chpRaw),
 		dshLeaves: dshLeafIndex(DSH_LEAVES),
 		clinemmBlobs: clinemmBlobIndex(sidecar.epoch.clinemm.commit),
+		renderedIds,
 	});
 
 	const rows = [...sidecar.rows, ...(sidecar.additions ?? [])];

@@ -71,13 +71,17 @@ export function renderCsv(rows: readonly SemanticRow[]): string {
 	return [DSH02_CSV_COLUMNS.join(","), ...lines].join("\n") + "\n";
 }
 
-export function renderMarkdown(sidecar: SemanticSidecar, rows: readonly SemanticRow[]): string {
+export function renderMarkdown(
+	sidecar: SemanticSidecar,
+	rows: readonly SemanticRow[],
+	canonicalPath = "factory/inventories/harness-parity/dsh/semantic.dsh02.json",
+): string {
 	const epoch = sidecar.epoch;
 	const lines: string[] = [];
 	lines.push("# DHP ClineMM <-> DSH semantic comparison view (generated)");
 	lines.push("");
 	lines.push("**GENERATED — do not edit.** Canonical data:");
-	lines.push("`factory/inventories/harness-parity/dsh/semantic.dsh02.json`; this file is a projection.");
+	lines.push(`\`${canonicalPath}\`; this file is a projection.`);
 	lines.push("");
 	lines.push(`Comparison epoch: \`${epoch.epochId}\`.`);
 	lines.push("");
@@ -107,16 +111,27 @@ export function renderMarkdown(sidecar: SemanticSidecar, rows: readonly Semantic
 	return lines.join("\n") + "\n";
 }
 
+/**
+ * Optional additive path parameters (defaults unchanged): `--sidecar <path>`
+ * selects a successor canonical snapshot and `--md <path>` / `--csv <path>`
+ * select a distinct successor projection path. Render semantics are unchanged.
+ */
+function argValue(flag: string, fallback: string): string {
+	const index = process.argv.indexOf(flag);
+	return index >= 0 && index + 1 < process.argv.length ? process.argv[index + 1]! : fallback;
+}
+
 function main(): number {
 	const root = process.cwd();
-	const sidecar = JSON.parse(
-		readFileSync(join(root, "factory/inventories/harness-parity/dsh/semantic.dsh02.json"), "utf8"),
-	) as SemanticSidecar;
+	const sidecarPath = argValue("--sidecar", "factory/inventories/harness-parity/dsh/semantic.dsh02.json");
+	const mdPath = argValue("--md", DSH02_PROJECTION_MD);
+	const csvPath = argValue("--csv", DSH02_PROJECTION_CSV);
+	const sidecar = JSON.parse(readFileSync(join(root, sidecarPath), "utf8")) as SemanticSidecar;
 	const rows = semanticRows(sidecar);
 	mkdirSync(join(root, DSH02_PROJECTION_DIR), { recursive: true });
-	writeFileSync(join(root, DSH02_PROJECTION_MD), renderMarkdown(sidecar, rows), "utf8");
-	writeFileSync(join(root, DSH02_PROJECTION_CSV), renderCsv(rows), "utf8");
-	process.stdout.write(JSON.stringify({ md: DSH02_PROJECTION_MD, csv: DSH02_PROJECTION_CSV, rows: rows.length }, null, 1) + "\n");
+	writeFileSync(join(root, mdPath), renderMarkdown(sidecar, rows, sidecarPath), "utf8");
+	writeFileSync(join(root, csvPath), renderCsv(rows), "utf8");
+	process.stdout.write(JSON.stringify({ md: mdPath, csv: csvPath, rows: rows.length }, null, 1) + "\n");
 	return 0;
 }
 

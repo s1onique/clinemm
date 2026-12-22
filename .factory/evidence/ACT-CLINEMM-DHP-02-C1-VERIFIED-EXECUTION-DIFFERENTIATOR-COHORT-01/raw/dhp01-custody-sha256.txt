@@ -1,0 +1,11 @@
+README.md: OK
+qualification.json: OK
+raw/dsh-validator-receipt.json: OK
+raw/gate-extension-typecheck.log: OK
+raw/gate-repository-hygiene.log: OK
+raw/harness-parity-tests.log: OK
+raw/inventory-hashes.txt: OK
+raw/render-dsh-hashes-run1.txt: OK
+raw/render-dsh-hashes-run2.txt: OK
+raw/render-dsh-run1.txt: OK
+subjects.json: OK
