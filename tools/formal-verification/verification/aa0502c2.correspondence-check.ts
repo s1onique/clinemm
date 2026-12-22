@@ -260,7 +260,7 @@ console.log(`PRODUCTION_ROWS_SHA256=${receipt.identity.productionRowsSha256}`)
 console.log(`REQUIRED_ROWS=${REQUIRED_IDS.length} ROWS_COMPARED=${canonical.rowsCompared}`)
 console.log(`FIELDS_COMPARED=${canonical.fieldsCompared} MISMATCHES=${canonical.mismatches.length}`)
 console.log(`MISSING_MODEL=${canonical.missingModel.length} MISSING_PRODUCTION=${canonical.missingProduction.length}`)
-console.log(`UNOBSERVED_FIELDS=${canonical.unobservedCount}`)
+console.log(`UNOBSERVED_FIELDS=${canonical.unobserved.length}`)
 for (const u of canonical.unobserved) console.log(`UNOBSERVED|id=${u.id}|field=${u.field}`)
 console.log(
 	`SENSITIVITY_CONTROLS planned=${CONTROLS.length} detected=${controlResults.filter((c) => c.detected).length} allDetected=${allControlsDetected}`,
