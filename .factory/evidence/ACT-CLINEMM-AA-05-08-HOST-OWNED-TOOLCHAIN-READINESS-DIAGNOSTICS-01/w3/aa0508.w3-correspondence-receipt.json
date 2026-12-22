@@ -1,0 +1,67 @@
+{
+  "act": "ACT-CLINEMM-AA-05-08-HOST-OWNED-TOOLCHAIN-READINESS-DIAGNOSTICS-01",
+  "comparator": "aa0508.correspondence-check.ts",
+  "comparatorSha256": "7527062a271f1f4721fade7fc895f4e3c911d2d01f8eff8e4701b13392acf820",
+  "oracleSha256": "ef49f7ba79decb1a939f4cfca439fa5c897175b331fc538ff22b07a1e31d2b06",
+  "observedSha256": "7d145cd283debc62605b9c65e123d0b2e4641ad59222bb92a23ab476a3388358",
+  "comparedFields": [
+    "attemptOutcome",
+    "reportedFailure",
+    "readiness",
+    "occurrenceId"
+  ],
+  "requiredKeys": [
+    "P1",
+    "P2",
+    "N1",
+    "N2",
+    "N3",
+    "N6",
+    "N7A",
+    "N7B"
+  ],
+  "oracleRows": 8,
+  "observedRows": 8,
+  "missingObserved": [],
+  "missingOracle": [],
+  "extraObserved": [],
+  "duplicateOracleKeys": [],
+  "duplicateObservedKeys": [],
+  "mismatchCount": 0,
+  "mismatches": [],
+  "modelOnlyTrustedRows": [
+    "T-AVAILABLE",
+    "T-UNAVAILABLE",
+    "T-STALE"
+  ],
+  "modelOnlyNote": "AA0508_TRUSTED_ROW rows exercise KNOWN_AVAILABLE/KNOWN_UNAVAILABLE/UNKNOWN trusted evidence; no production producer exists (AA-05-07), so they are MODEL-ONLY and are NOT counted as production matches.",
+  "controls": [
+    {
+      "name": "A_readiness_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "B_terminal_class_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "C_occurrence_identity_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "D_reported_failure_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "E_containment_mislabel_detected",
+      "detected": true
+    },
+    {
+      "name": "F_disclosure_no_sensitive_tokens",
+      "detected": true
+    }
+  ],
+  "controlsPassed": 6,
+  "controlsFailed": [],
+  "pass": true
+}

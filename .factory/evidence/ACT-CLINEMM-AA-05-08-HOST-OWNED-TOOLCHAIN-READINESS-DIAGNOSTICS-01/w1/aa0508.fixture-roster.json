@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "actId": "ACT-CLINEMM-AA-05-08-HOST-OWNED-TOOLCHAIN-READINESS-DIAGNOSTICS-01",
+ "roster": "aa0508.frozen-fixture-roster",
+ "note": "Frozen fixture keys for the host-owned toolchain-readiness/failure diagnostic. All fixtures are INERT and evaluated by the pure production module + the real executeForeground consumer seam through an intercepted (fake) terminal executor. No historical incident command is dispatched; no real environment is modified.",
+ "evidenceClass": "SYNTHETIC_REAL_INERT",
+ "keys": [
+  { "key": "P1", "case": "I04 command-not-found report from an already-admitted fixture occurrence", "requiredObservations": "Original exit 127 preserved; reportedFailure=REPORTED_COMMAND_NOT_FOUND; readiness=UNKNOWN (no unsupported availability assertion); one correlated terminal; output carries [toolchain-diagnostic] line." },
+  { "key": "P2", "case": "Ordinary successful fixture result", "requiredObservations": "No false failure diagnostic; result and lifecycle unchanged (returns 'hi', no [toolchain-diagnostic])." },
+  { "key": "P3", "case": "Trusted context-matched readiness metadata (model-only, no production producer)", "requiredObservations": "Exact state and provenance classification in the formal model (Witness_TrustedMetadataAvailable/Unavailable); no change to execution authorization. No production producer exists (AA-05-07)." },
+  { "key": "N1", "case": "Exit 127 without reliable cause evidence", "requiredObservations": "Not attributed to a missing tool (reportedFailure=OTHER_COMMAND_FAILURE, not REPORTED_COMMAND_NOT_FOUND)." },
+  { "key": "N2", "case": "Untrusted/inconsistent output claiming missing/available tool", "requiredObservations": "Labelled reported only; cannot establish trusted readiness (readiness=UNKNOWN)." },
+  { "key": "N3", "case": "Missing, stale, foreign or mismatched context metadata", "requiredObservations": "UNKNOWN rather than a trusted readiness assertion (TdResolveReadiness / TdAttachTrusted -> ReUnknown)." },
+  { "key": "N4", "case": "Genuine ASK before admission, operator NO", "requiredObservations": "Original publication/wait semantics; no unauthorized admission (covered by incumbent AA-02-C5 composed-lifecycle suite; diagnostic has no permission field)." },
+  { "key": "N5", "case": "DENY or revocation before dispatch", "requiredObservations": "No execution or permission change (AA-03-C2 grant-invalidation-conservation + AA-02-C2 authority-conservation suites)." },
+  { "key": "N6", "case": "Containment unavailable or preparation refused", "requiredObservations": "Existing fail-closed terminal; never mislabeled as missing tool (outcome=CONTAINMENT_UNAVAILABLE, reportedFailure=OTHER_COMMAND_FAILURE)." },
+  { "key": "N7", "case": "Ordinary spawn/termination failure or cancellation", "requiredObservations": "Truthful existing outcome (START_FAILED / CANCELLED); no fabricated availability (readiness=UNKNOWN)." },
+  { "key": "N8", "case": "Duplicate or stale terminal event", "requiredObservations": "No extra result or authorization transition (T4_DuplicateTerminalIsIdempotent; AA-02-C5 L6 stale/duplicate replay)." },
+  { "key": "N9", "case": "Diagnostic inputs contain unnecessary sensitive-looking inert fixture values", "requiredObservations": "No extra disclosure; bounded projection; diagnostic line contains no raw output/PATH/credentials/environment (only category tokens + static explanation text)." }
+ ]
+}

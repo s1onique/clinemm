@@ -1,0 +1,11 @@
+AA0508_ROW|P1|attemptOutcome=EXITED|reportedFailure=REPORTED_COMMAND_NOT_FOUND|readiness=UNKNOWN|occurrenceId=job-i04
+AA0508_ROW|P2|attemptOutcome=EXITED|reportedFailure=NONE|readiness=UNKNOWN|occurrenceId=job-p2
+AA0508_ROW|N1|attemptOutcome=EXITED|reportedFailure=OTHER_COMMAND_FAILURE|readiness=UNKNOWN|occurrenceId=job-n1
+AA0508_ROW|N2|attemptOutcome=EXITED|reportedFailure=NONE|readiness=UNKNOWN|occurrenceId=job-n2
+AA0508_ROW|N3|attemptOutcome=EXITED|reportedFailure=REPORTED_COMMAND_NOT_FOUND|readiness=UNKNOWN|occurrenceId=job-n3
+AA0508_ROW|N6|attemptOutcome=CONTAINMENT_UNAVAILABLE|reportedFailure=OTHER_COMMAND_FAILURE|readiness=UNKNOWN|occurrenceId=job-n6
+AA0508_ROW|N7A|attemptOutcome=START_FAILED|reportedFailure=OTHER_COMMAND_FAILURE|readiness=UNKNOWN|occurrenceId=job-n7a
+AA0508_ROW|N7B|attemptOutcome=CANCELLED|reportedFailure=OTHER_COMMAND_FAILURE|readiness=UNKNOWN|occurrenceId=job-n7b
+AA0508_TRUSTED_ROW|T-AVAILABLE|attachedReadiness=KNOWN_AVAILABLE
+AA0508_TRUSTED_ROW|T-UNAVAILABLE|attachedReadiness=KNOWN_UNAVAILABLE
+AA0508_TRUSTED_ROW|T-STALE|attachedReadiness=UNKNOWN
