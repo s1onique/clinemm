@@ -2,6 +2,8 @@ a3b0219fbce8a09252c9b79e8b629ec4e88d13f1d5cd31df43daf91bfacc1956  ./FINAL_HEAD.t
 60bf591a4f4903067e69a06d37a7d57d627470bf068cf9834425fee4dbaf36a8  ./authority-map.md
 d8e9d13c7d11185f2284419ef7019392b7f96327212c0bd7d7c63acb1e7286ba  ./contract-and-proof-obligations.md
 5f6bac09286776e48644266ac55e3e3d25f8fdbcc9242545948a463c99d1e2b2  ./platform-matrix.md
+4ab19a2c75577d2d7e7b3d4f7e715f809028b555d4237ddeee8a0963eda185e2  ./receipts/gate-extension-typecheck.log
+26970c2c245958586d27246b9e88ad79324f23c7fd1acb48b987296189781c74  ./receipts/gate-repository-hygiene.log
 cc4bdb0adf939da5e606f3fe3c6d62659f33e923b5a152e07e61fbd56a34d7d8  ./receipts/w0-macos-seatbelt-kernel-probe.log
 e3bf4fb936c1b7f5c4d22c6edcc5dd04cba3f29412f2cb065da8c69c6d763cc8  ./receipts/w1-composed-lifecycle-negative-controls.log
 43a99c23d112e613c8e00c689a8947156d633b6a57219d1b550a0f627dd9bfa3  ./receipts/w1-sandbox-backend-and-seatbelt-availability.log
