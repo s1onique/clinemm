@@ -1,0 +1,7 @@
+./terminal-report.md: OK
+./w0/closure-checklist.md: OK
+./w0/custody-reconciliation.md: OK
+./w0/parent-manifest-verification.log: OK
+./w0/subject-head-before.txt: OK
+./w4/gate-extension-typecheck.log: OK
+./w4/gate-repository-hygiene.log: OK

@@ -1,0 +1,22 @@
+CMD=shasum -a 256 -c SHA256SUMS (parent AA-05-10 evidence root, read-only)
+PRE_COMMIT_HEAD=2366de6ecf07c1bc92b61678299a877bd70bbb8a
+./custody.md: OK
+./terminal-report.md: OK
+./w0/incident-correlation.md: OK
+./w0/seven-case-roster.json: OK
+./w1/seam-map.md: OK
+./w2/correspondence-receipt.json: OK
+./w2/observed-rows.json: OK
+./w2/oracle-rows.txt: OK
+./w2/workflow-comparison.md: OK
+./w3/formal-verify.log: OK
+./w3/mutants.log: OK
+./w3/no-bypass-audit.log: OK
+./w3/oracle-verify.log: OK
+./w4/gate-extension-typecheck.log: OK
+./w4/gate-repository-hygiene.log: OK
+./w4/structured-data-inspection.tests.log: OK
+EXIT=0
+
+parent source commit: 069db648f314a805a28758660fb5f454799f7e72 c5a2af7e3745b44cf1f8d6ee0c2fad7acbfaa9e9
+parent evidence commit: 2366de6ecf07c1bc92b61678299a877bd70bbb8a a665b39612091ff2474b2220e73765871da20732

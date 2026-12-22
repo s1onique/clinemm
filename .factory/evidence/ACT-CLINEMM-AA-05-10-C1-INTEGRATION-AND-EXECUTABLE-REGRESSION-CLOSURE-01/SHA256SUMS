@@ -1,0 +1,8 @@
+d9518e7af09f7ea0e54aca9eec10ed42c8df5a39312eddf5b62368a2ed014eac  ./terminal-report.md
+8baa9da30c1d15444b360d7ce5b34ceb2638250d780345e9c81ff0e237a5c188  ./w0/closure-checklist.md
+841036a33692e0f4a9ee8e5794a25d61cf0f57767ebfa53550e55512a1101952  ./w0/custody-reconciliation.md
+356e49b5f82cdb40b283ebf470b4621236aef5eeb0d4f02b9e020d30f1929b8f  ./w0/parent-manifest-verification.log
+65239b07b53a982312da4f13e4ca2aae21133f415cf24e24a1f48e26953936d8  ./w0/sha256sums-verification.log
+eb82fd8ca60e0340de66a64e59c330e30694b522f3ed26a239cced983a18e744  ./w0/subject-head-before.txt
+39472849720e1d0f56edb71ff10197bf4e6f6b7707d1be983df7b7905c6e2c9c  ./w4/gate-extension-typecheck.log
+f6b654a858222f67f16882aeb68de86a42c44e5e9a854b7306dc42679629bbbc  ./w4/gate-repository-hygiene.log
