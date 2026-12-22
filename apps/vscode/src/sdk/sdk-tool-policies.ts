@@ -73,6 +73,8 @@ export function buildToolPolicies(
 		"search_codebase",
 		"search_files",
 		"code_intelligence",
+		// ACT-CLINEMM-AA-05-02: bounded read-only scoped integrity verification.
+		"scoped_integrity_verify",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command", "cancel_command"])
@@ -101,6 +103,11 @@ export function isReadTool(toolName: string): boolean {
 		// ACT-CLINEMM-ALS-04: the read-only semantic code-intelligence tool is a
 		// read tool for auto-approval purposes (settings.actions.readFiles).
 		"code_intelligence",
+		// ACT-CLINEMM-AA-05-02: bounded read-only scoped integrity verification.
+		// It is governed by the same incumbent readFiles authority; its own
+		// approved-roots authority is independently validated inside the
+		// operation, so the label alone never confers file authority.
+		"scoped_integrity_verify",
 	].includes(toolName)
 }
 
