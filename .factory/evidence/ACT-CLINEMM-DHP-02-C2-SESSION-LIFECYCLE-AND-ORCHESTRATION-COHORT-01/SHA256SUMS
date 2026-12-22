@@ -1,0 +1,13 @@
+206579c2a41af9c4d1e361d97c68a180d69445c07d1111cad3e7727f81a1c916  ./README.md
+d3abca818682bbe49bb3cb63a0becc4dcbb67c44fd264a9680e6d08b6a6537ef  ./qualification.json
+d6b9a9f800a9f15f449f636fc0490d94ff2d475e6cbfe5f9fa5f7634e61b41f1  ./raw/canonical-hashes.txt
+b610c9e07c270d0e93d54cf7d91f76011502f8dddf9b237aa5030c5689d9dbc3  ./raw/dhp01-custody-sha256.txt
+ecf2150e2e59339be6890c8e886ded81ac98b45103ddadae4ec934e50d573be6  ./raw/dhp02-custody-sha256.txt
+a7b4876bb39c1dd01f310b1fb51be392275f85a4e81596ed7f88004b487582c5  ./raw/dsh02c2-validator-receipt.json
+120f6c83f5fac2b2d55e6049f2e40b9977193ac6a69ce4112f9121c48d17efe9  ./raw/gate-extension-typecheck.log
+5cc5c6463dfe6d05b664694ea87d3c398577f061d1bace78e1557a59968878db  ./raw/gate-repository-hygiene.log
+a0f0d4ecf2797c0ee56975b6df24610fb2cb04d22581f043710a85d9100d1dd0  ./raw/harness-parity-tests.log
+1ba91880bc72f381d00d909ec32b574c97bce91bacf7064376de65c0e8878eb8  ./raw/render-hashes-run1.txt
+1ba91880bc72f381d00d909ec32b574c97bce91bacf7064376de65c0e8878eb8  ./raw/render-hashes-run2.txt
+167454b1e7d4daea97d2ca259d03811dbfa269fc77b9d3deef1ec853da750b94  ./raw/source-chain-map.md
+a0139fcb4d5ee977ec6eead3c6a01281efd557ac7464a95827127bdd8b23fec4  ./subjects.json

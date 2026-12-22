@@ -1,0 +1,94 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C2",
+	"observed_date": "2026-12-22",
+	"terminal_disposition": "D1 DHP02_C2_COHORT_B_SOURCE_REVIEW_CLOSED",
+	"note": "Executed receipts for the comparison successor data and repository gates ONLY. No DSH code, CLI, service, test, plugin or installer was executed; no network operation was performed. Static production-path evidence at the pinned trees is never executable or live qualification of DSH behaviour. No tooling change was needed (incumbent validator accepted the honest successor data via its existing optional path parameters); no new fixture suite was added.",
+	"commands": [
+		{
+			"id": "dhp02-custody",
+			"command": "shasum -a 256 -c SHA256SUMS (in .factory/evidence/ACT-CLINEMM-DHP-02/)",
+			"exit_status": 0,
+			"result": "10/10 files OK",
+			"receipt": "raw/dhp02-custody-sha256.txt"
+		},
+		{
+			"id": "dhp01-custody",
+			"command": "shasum -a 256 -c SHA256SUMS (in .factory/evidence/ACT-CLINEMM-DHP-01/)",
+			"exit_status": 0,
+			"result": "11/11 files OK",
+			"receipt": "raw/dhp01-custody-sha256.txt"
+		},
+		{
+			"id": "dsh02c2-render-determinism",
+			"command": "bun factory/scripts/harness-parity/render-dsh02-matrix.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c2.json --md docs/upstream-parity/dhp-dsh-semantic-c2.md --csv docs/upstream-parity/dhp-dsh-semantic-c2.csv (twice, compare shasum -a 256)",
+			"exit_status": 0,
+			"result": "byte-identical outputs on both runs; 109 rendered rows",
+			"receipt": "raw/render-hashes-run1.txt == raw/render-hashes-run2.txt"
+		},
+		{
+			"id": "dsh02c2-validator",
+			"command": "bun factory/scripts/harness-parity/dsh02-validate.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c2.json --rendered docs/upstream-parity/dhp-dsh-semantic-c2.csv",
+			"exit_status": 0,
+			"result": "ok=true, 0 failures, 109 rows (29 STATIC_REVIEWED + 1 REVIEWED_UNRESOLVED + 79 PENDING)",
+			"receipt": "raw/dsh02c2-validator-receipt.json"
+		},
+		{
+			"id": "harness-parity-regression",
+			"command": "bun test factory/scripts/harness-parity/",
+			"exit_status": 0,
+			"result": "115 pass, 0 fail across 8 files",
+			"receipt": "raw/harness-parity-tests.log"
+		},
+		{
+			"id": "gate-repository-hygiene",
+			"command": "bun run verify:repository-hygiene",
+			"exit_status": 0,
+			"result": "repository-root hygiene gate PASS",
+			"receipt": "raw/gate-repository-hygiene.log"
+		},
+		{
+			"id": "gate-extension-typecheck",
+			"command": "bun -F @cline/vscode typecheck",
+			"exit_status": 0,
+			"result": "tsc --noEmit clean",
+			"receipt": "raw/gate-extension-typecheck.log"
+		}
+	],
+	"cohort_b_results_by_id": {
+		"session.persistence": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"session.admission": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"session.lifecycle": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"session.recovery": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"session.history": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"cm.admission.durable": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"dsh.session.projection.cache": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"agent.custom": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"agent.plan": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"agent.subagent": "STATIC_REVIEWED / PARTIAL_OVERLAP",
+		"agent.subagent.depth": "STATIC_REVIEWED / DSH_STRONGER",
+		"agent.parallel.sessions": "STATIC_REVIEWED / PARTIAL_OVERLAP",
+		"session.background": "STATIC_REVIEWED / PARTIAL_OVERLAP",
+		"session.background.result": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"cm.background.elm": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"session.automation": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"session.remote": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"dsh.session.format.migration": "STATIC_REVIEWED / DSH_STRONGER (pre-existing, conserved unchanged)"
+	},
+	"not_executed": [
+		"Any DSH code, CLI, service, test, plugin or installer (prohibited by the ACT).",
+		"Any network operation or upstream fetch.",
+		"Any live or executed evidence for a DSH behaviour claim (no LIVE / TEST_EXECUTED / REAL_PRODUCTION_SEAM / FORMAL_* evidence is awarded).",
+		"Any adoption decision: intent is UNREVIEWED for every row.",
+		"Any new fixture suite, formal proof or runtime witness (not requested by the ACT)."
+	],
+	"conservation": {
+		"dhp_02_c1_bytes_conserved": true,
+		"dhp_02_bytes_conserved": true,
+		"dhp_01_bytes_conserved": true,
+		"chp_catalogue_bytes_conserved": true,
+		"semantic_dsh02c1_sha256_after": "3c8be741ab30eb01a67c5f5365e445e63124f5eecfa4eeeaa2694e27dc52d836",
+		"semantic_dsh02_sha256_after": "ad1b3a55f2c3e204480c134335cbbc2dd03007040a100dc3c6b1307f8c46022b",
+		"dhp01_sidecar_sha256_after": "cfcd10cb6c84c70c38c078965751c93dbf2bb036dbe24f7f8493c97dac94d894",
+		"chp_catalogue_sha256_after": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72"
+	}
+}

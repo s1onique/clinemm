@@ -1,0 +1,10 @@
+README.md: OK
+qualification.json: OK
+raw/canonical-hashes.txt: OK
+raw/dsh02-validator-receipt.json: OK
+raw/gate-extension-typecheck.log: OK
+raw/gate-repository-hygiene.log: OK
+raw/harness-parity-tests.log: OK
+raw/render-hashes-run1.txt: OK
+raw/render-hashes-run2.txt: OK
+subjects.json: OK
