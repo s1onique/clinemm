@@ -7,5 +7,6 @@ c9ccf9e28113f6cb23b8653f05bb5ba0597208449ba41f9277418e406a275596  ./w2/aa0509.w2
 fe1281ebffee16f3051032740ffe79c4935313bef11823a77aaa4e834469f1dd  ./w3/aa0509.w3-correspondence-receipt.json
 308412cfe3a5c6fb223e79c419df24e0bdc0f437df646a19468ffbca9d42eba6  ./w3/aa0509.w3-formal-verify.log
 34f54a19b6423aef903e9e0a471f6185700bb99e758265865b6ebf6065a5d47b  ./w3/aa0509.w3-model-oracle-rows.txt
+589a714778f6f14d7de1e445fffb68de0f35927c2b03efa06ede497da5b60f5f  ./w4/FINAL_HEAD.txt
 536011b90cf4d8ffba8a15850471539cc4c81c2b24530f687f753570813bedcf  ./w4/aa0509-gate-extension-typecheck.log
 edb995a1bb4e0cbd6b16a4841546a319bfc5a8d254008f6adee8bd45b6457f77  ./w4/aa0509-gate-repository-hygiene.log
