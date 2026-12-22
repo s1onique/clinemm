@@ -1,0 +1,11 @@
+ACT-CLINEMM-DHP-02-C4 non-cohort-D conservation receipt
+parent: factory/inventories/harness-parity/dsh/semantic.dsh02c3.json (sha256 048eb82d038e8b67309031d7596efeacd26a7fec8c62e6b773d59162384d3d1c)
+successor: factory/inventories/harness-parity/dsh/semantic.dsh02c4.json
+parentRows=109 successorRows=109
+idOrderIdentical=true
+epochIdentical=true
+nonDRecordsChanged=0 []
+cohortDTotal=24 cohortDReviewed=24 cohortDPending=0
+successorStatusCounts={"PENDING":34,"STATIC_REVIEWED":75}
+intentAllUnreviewed=true
+cohortDComparisonVerdicts={"tool.read":"PARTIAL_OVERLAP","tool.glob":"DSH_ONLY","tool.grep":"PARTIAL_OVERLAP","tool.edit":"DIFFERENT_SEMANTICS","tool.write":"DIFFERENT_SEMANTICS","tool.patch":"PARTIAL_OVERLAP","tool.shell":"DIFFERENT_SEMANTICS","tool.webfetch":"DIFFERENT_SEMANTICS","tool.websearch":"DSH_ONLY","tool.browser":"UNQUALIFIED","tool.question":"PARTIAL_OVERLAP","tool.codemode":"DSH_ONLY","tool.formatters":"EQUIVALENT","workspace.worktree":"DIFFERENT_SEMANTICS","workspace.snapshot":"DIFFERENT_SEMANTICS","workspace.diff":"DIFFERENT_SEMANTICS","policy.permissions":"DIFFERENT_SEMANTICS","policy.directory":"DIFFERENT_SEMANTICS","cm.approval.revision":"DIFFERENT_SEMANTICS","cm.sandbox":"DIFFERENT_SEMANTICS","cm.semantic.navigation":"UNQUALIFIED","dsh.tool.ptc.runtime":"DSH_ONLY","dsh.computer.use":"DSH_ONLY","dsh.remote.exec.host":"UNQUALIFIED"}

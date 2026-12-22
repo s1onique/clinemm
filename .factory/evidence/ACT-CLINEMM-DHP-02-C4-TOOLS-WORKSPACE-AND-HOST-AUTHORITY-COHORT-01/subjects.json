@@ -1,0 +1,40 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C4",
+	"observed_date": "2026-12-22",
+	"epistemic_purpose": "STATIC_SEMANTIC_COMPARISON_COHORT",
+	"mode": "PINNED_SOURCE_ONLY / UPSTREAM_READ_ONLY / COMPARISON_DATA_AND_EVIDENCE_ONLY",
+	"dsh": {
+		"repository": "deepseek-ai/deepseek-harness",
+		"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+		"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+		"pin_kind": "PREVIEW_PINNED",
+		"manifest_version": "0.3.0-rc.4",
+		"profile_scope": "component-level at the shipped headless composition (base + headless); rows needing another shipped bundle scope it explicitly (web-app for workspace-changes, sdk-app for tool-ask-user); optional/experimental-bundle-only plugins record profile null with a limitation"
+	},
+	"clinemm": {
+		"repository": "s1onique/clinemm",
+		"ref": "main",
+		"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+		"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-02-C3",
+		"sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c3.json",
+		"sidecar_sha256": "048eb82d038e8b67309031d7596efeacd26a7fec8c62e6b773d59162384d3d1c",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C3-CONTEXT-ECONOMICS-AND-PROVIDER-COHORT-01/",
+		"evidence_manifest_entries": 12,
+		"evidence_custody": "12/12 OK (raw/parent-custody-sha256.txt)"
+	},
+	"successor_sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c4.json",
+	"successor_sidecar_sha256": "35b508efcea537cac64e8ba2ac3a2d7aac9a6358b1d7343071fddd1e85f4d38b",
+	"projection": {
+		"md": "docs/upstream-parity/dhp-dsh-semantic-c4.md",
+		"md_sha256": "2d3f6ff9d009fee9bd8629ff6a1079073384ce320edf652fa52509cf14b2adec",
+		"csv": "docs/upstream-parity/dhp-dsh-semantic-c4.csv",
+		"csv_sha256": "b8502907fa7a88c3ede8666af808a13d62b61d69a1113e1e920f65a5ac20231f"
+	},
+	"cohort": "D",
+	"cohort_ids": ["tool.read", "tool.glob", "tool.grep", "tool.edit", "tool.write", "tool.patch", "tool.shell", "tool.webfetch", "tool.websearch", "tool.browser", "tool.question", "tool.codemode", "tool.formatters", "workspace.worktree", "workspace.snapshot", "workspace.diff", "policy.permissions", "policy.directory", "cm.approval.revision", "cm.sandbox", "cm.semantic.navigation", "dsh.tool.ptc.runtime", "dsh.computer.use", "dsh.remote.exec.host"],
+	"population": { "rows": 109, "reviewed": 75, "reviewed_unresolved": 0, "pending": 34 },
+	"no_runtime_execution": "No DSH or ClineMM runtime, CLI, adapter, tool, browser, sandbox, endpoint, credential or cache was executed; only local incumbent validator/renderer/regression and mandatory repository gates ran."
+}
