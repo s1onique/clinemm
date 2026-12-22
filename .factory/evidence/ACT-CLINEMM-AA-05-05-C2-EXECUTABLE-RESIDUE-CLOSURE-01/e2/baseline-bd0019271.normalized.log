@@ -1,0 +1,43 @@
+(node:<PID>) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /private<WORKTREE>/sdk/packages/core
+
+ ❯ src/runtime/command-policy/path-authority.temporary-external.test.ts (15 tests | 15 skipped) 5ms
+     ↓ RED→GREEN: temp root active covers the operand → contained: true
+     ↓ R2: no exception set → operands outside workspace are NOT contained
+     ↓ R3: exception removed at the host boundary → operand NOT contained
+     ↓ R4: realpath collapses dot-segments; containment still holds
+     ↓ R5: symlink at temp root → secret file is REJECTED (canonical escape)
+     ↓ R6: path outside workspace + temp roots → NOT contained
+     ↓ R7: workspace path is unaffected by temporary roots
+     ↓ R8: hard-DENY command inside temp root → not ALLOW (safe-rule gate)
+     ↓ R9: empty temporary roots list is structurally the pre-ACT behavior
+     ↓ R10: missing field (undefined) is structurally the pre-ACT behavior
+     ↓ R11: authority-context binding (CORRECTION04) is preserved
+     ↓ R12: full pipeline — temp root active → ALLOW
+     ↓ R13: full pipeline — same command WITHOUT temp root stays ASK
+     ↓ R14: policy re-test — contained: true operand passes via the union
+     ↓ R15: policy re-test — operand outside UNION still ASK (tamper-resistant)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/command-policy/path-authority.temporary-external.test.ts [ src/runtime/command-policy/path-authority.temporary-external.test.ts ]
+ReferenceError: mkdirSync is not defined
+ ❯ src/runtime/command-policy/path-authority.temporary-external.test.ts:56:2
+     54|  SECRET_FILE = join(TMP_ROOT, "secret.txt")
+     55|
+     56|  mkdirSync(PROJECT_DIR, { recursive: true })
+       |  ^
+     57|  mkdirSync(TEMP_DIR, { recursive: true })
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 skipped (15)
+   Start at <TIME>
+   Duration <DURATION>
+
+EXIT=1

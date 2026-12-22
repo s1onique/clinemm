@@ -1,0 +1,42 @@
+{
+  "act": "ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01",
+  "measurement": "E2 executable baseline-failure discriminator (single test file, isolated worktrees)",
+  "failing_test_file": "sdk/packages/core/src/runtime/command-policy/path-authority.temporary-external.test.ts",
+  "git_blob_sha1": "ada75ac755476ea7bd6320df2813560772aa7e99",
+  "baseline": {
+    "commit": "bd0019271f0570f9dc8f8dfa430e2ed4e0ebb757",
+    "tree": "b62e8febec1b3f5e8baa9df5b9a016404ac32d5b",
+    "worktree": "/tmp/aa0505c2-baseline-bd0019271",
+    "command": "cd <worktree>/sdk/packages/core && bunx vitest run --config vitest.config.ts src/runtime/command-policy/path-authority.temporary-external.test.ts",
+    "exit": 1,
+    "raw_log": ".factory/evidence/ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01/e2/baseline-bd0019271.raw.log",
+    "raw_sha256": "cf7db3f31243ad7a882fa9717f5a1710ad5c0cf86f03eca5280dc3ac962ceff6",
+    "normalized_log": ".factory/evidence/ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01/e2/baseline-bd0019271.normalized.log",
+    "normalized_sha256": "e3586300242afe37c406cc669148df0df50c924efa09c51fab7aebd0754f4630",
+    "failing_test_identity": "ReferenceError: mkdirSync is not defined at path-authority.temporary-external.test.ts:56:2",
+    "test_files": "1 failed (1)",
+    "tests": "15 skipped (15)"
+  },
+  "subject": {
+    "commit": "ac299ee3c84e8ca05e637a31766adee5bab05fe9",
+    "tree": "341665e7306c7a4b0ed3d9488d84d57ea6d066d4",
+    "worktree": "/tmp/aa0505c2-subject-ac299ee3c",
+    "command": "cd <worktree>/sdk/packages/core && bunx vitest run --config vitest.config.ts src/runtime/command-policy/path-authority.temporary-external.test.ts",
+    "exit": 1,
+    "raw_log": ".factory/evidence/ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01/e2/subject-ac299ee3c.raw.log",
+    "raw_sha256": "4d9925d2b1f886f4bb6a688b39854ecc8f639f92fd810b24894a1c455951a471",
+    "normalized_log": ".factory/evidence/ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01/e2/subject-ac299ee3c.normalized.log",
+    "normalized_sha256": "e3586300242afe37c406cc669148df0df50c924efa09c51fab7aebd0754f4630",
+    "failing_test_identity": "ReferenceError: mkdirSync is not defined at path-authority.temporary-external.test.ts:56:2",
+    "test_files": "1 failed (1)",
+    "tests": "15 skipped (15)"
+  },
+  "normalized_identical": true,
+  "normalization": "absolute worktree path -> <WORKTREE>; node pid -> <PID>; Start at/Duration lines -> placeholders. Failure text and stack unchanged.",
+  "toolchain": "bun 1.4.4; vitest 4.1.10 (incumbent root node_modules); vitest.config.ts from each worktree; worktree dependencies resolved read-only from incumbent bun store; per-worktree isolated vite cache dirs; no dependency installation; no network.",
+  "subject_artifacts_note": "test imports source modules inside its own worktree (vitest config aliases @cline/shared|agents|llms to worktree source); no dist cross-use between the two subjects; failing file unchanged.",
+  "worktree_cleanup": "both worktrees status clean before removal; removed with git worktree remove; incumbent HEAD/tree/status/stashes unchanged.",
+  "classification": "PRE_EXISTING_EXECUTED",
+  "classification_basis": "same concrete failing condition (ReferenceError: mkdirSync is not defined at line 56 of the identical blob) executed on both the original pre-AA-05-05 baseline bd0019271 and the qualifying subject ac299ee3c; not inferred from identical bytes.",
+  "exclusion_recorded": "The pre-existing failure in path-authority.temporary-external.test.ts is excluded from AA-05-05 qualification transparently (classification, not a fix). No repair performed in this ACT."
+}

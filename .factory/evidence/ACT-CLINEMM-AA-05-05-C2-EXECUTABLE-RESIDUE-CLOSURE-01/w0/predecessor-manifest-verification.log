@@ -1,0 +1,45 @@
+== AA-05-05 parent SHA256SUMS ==
+w0/aa0505.candidate-family.json: OK
+w0/aa0505.w0-determinations.json: OK
+w1/aa0505.w1-green-focused-tests.log: OK
+w1/aa0505.w1-red-focused-tests.log: OK
+w2/aa0505.w2-witness-tests.log: OK
+w4/aa0505.roster30-after-repair.json: OK
+w4/gate-aa02-aa03-authority.log: OK
+w4/gate-aa0501-roster30.log: OK
+w4/gate-command-policy-suite.log: OK
+w4/gate-extension-typecheck.log: OK
+w4/gate-repository-hygiene.log: OK
+w4/gate-subject-head.txt: OK
+== parent frozen-12-file-inventory ==
+w0/aa0505.candidate-family.json: OK
+w0/aa0505.w0-determinations.json: OK
+w1/aa0505.w1-green-focused-tests.log: OK
+w1/aa0505.w1-red-focused-tests.log: OK
+w2/aa0505.w2-witness-tests.log: OK
+w4/aa0505.roster30-after-repair.json: OK
+w4/gate-aa02-aa03-authority.log: OK
+w4/gate-aa0501-roster30.log: OK
+w4/gate-command-policy-suite.log: OK
+w4/gate-extension-typecheck.log: OK
+w4/gate-repository-hygiene.log: OK
+w4/gate-subject-head.txt: OK
+== C1 SHA256SUMS ==
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/terminal-report.md: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w0/entry-head-tree.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w0/entry-log.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w0/entry-stashes.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w0/entry-status.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w0/frozen-12-file-inventory.sha256: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w1/aa02c5.predecessor-formal-receipt.json: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w1/aa02c5.predecessor-formal-verify.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w1/aa0505c1.w1-formal-verify.json: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w2/aa0505c1.w2-correspondence-receipt.json: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w2/aa0505c1.w2-model-oracle-rows.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w2/aa0505c1.w2-observed-rows.json: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-aa02-aa03-authority.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-command-policy-suite.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-extension-typecheck.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w3/gate-repository-hygiene.log: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w4/FINAL_HEAD.txt: OK
+.factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w4/manifest-verification.log: OK

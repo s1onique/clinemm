@@ -1,0 +1,12 @@
+date=2026-12-22T11:05:43Z
+entry_head=5e766cd4e48657e45bc165e6a75406615e350f80
+entry_tree=ed799700891441029bb4cad905f3f4923e4956d2
+helper_sha256=13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee
+helper_path=sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper (2670354 bytes)
+build_sdk_cmd=bun run build:sdk
+build_sdk_exit=[?2026lEXIT=0
+--- verify-runtime-build-id ---
+EXIT=0
+--- dist mtimes (local) ---
+Dec 22 14:01 sdk/packages/core/dist/index.js
+Dec 22 14:01 sdk/packages/core/dist/runtime/command-policy/command-risk-internal.js

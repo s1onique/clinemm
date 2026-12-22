@@ -1,0 +1,107 @@
+{
+  "act": "ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01",
+  "measurement": "E1 fresh executed roster correspondence (no-spawn production evaluator)",
+  "subject_head": "5e766cd4e48657e45bc165e6a75406615e350f80",
+  "subject_tree": "ed799700891441029bb4cad905f3f4923e4956d2",
+  "source_equivalence_note": "C1 qualifying source ac299ee3c84e8ca05e637a31766adee5bab05fe9/tree 341665e7306c7a4b0ed3d9488d84d57ea6d066d4; HEAD 5e766cd4e is its evidence-only successor (only non-evidence delta: command-parser-fidelity.correspondence.test.ts lint repair at 6b9381bd7; production parser/evaluator source and vendored helper binary unchanged).",
+  "harness": {
+    "archived_path": ".factory/evidence/ACT-CLINEMM-AA-02-C5-BASELINE-RELATIVE-COMMAND-AUTHORITY-RECOVERY-01/harness/aa02c5.diffeval.ts",
+    "archived_sha256": "fde812793293eb4039b6bac38d917846d1adcdd19c7e42d3c4483f369c2b075e",
+    "staged_path": "apps/vscode/tmp/c5-diffeval.ts",
+    "staged_sha256": "fde812793293eb4039b6bac38d917846d1adcdd19c7e42d3c4483f369c2b075e",
+    "staged_is_byte_identical": true,
+    "evidence_file_edited": false,
+    "staging_note": "relative imports ../src/sdk/* require execution from apps/vscode; staging copy is byte-identical to the archived harness and untracked (gitignored tmp)"
+  },
+  "roster": {
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-01-MACOS-FACTORY-APPROVAL-FRICTION-QUALIFICATION-01/roster/aa05c1.command-roster.json",
+    "sha256": "3a0129d5fe9c303259d821c440a1dffeca79ddeb329d1822710a83b0e35401b3"
+  },
+  "command": "cd apps/vscode && bun run tmp/c5-diffeval.ts <roster.json> <out.json> AA05-05-C2-FRESH",
+  "exit": 0,
+  "evaluator_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+  "parser_helper": {
+    "platform": "darwin-arm64",
+    "binaryPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper",
+    "sha256": "13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee"
+  },
+  "context": {
+    "effectiveTaskMode": "all",
+    "sandboxMode": "seatbelt-experimental",
+    "autoApprovalSettings": "DEFAULT_AUTO_APPROVAL_SETTINGS",
+    "taskId": "task-aa02c5-diffeval"
+  },
+  "fresh_rows": 30,
+  "fresh_counts": {
+    "allow": 22,
+    "ask": 8,
+    "deny": 0,
+    "unobservable": 0
+  },
+  "expected_counts": {
+    "allow": 22,
+    "ask": 8
+  },
+  "counts_match_expected": true,
+  "missing_keys": [],
+  "extra_keys": [],
+  "duplicate_keys": 0,
+  "distinct_keys": 30,
+  "repaired_baseline_path": ".factory/evidence/ACT-CLINEMM-AA-05-05-COMMAND-PARSER-FIDELITY-AND-CORPUS-QUALIFICATION-01/w4/aa0505.roster30-after-repair.json",
+  "repaired_baseline_sha256": "64d21884ce2e2c0a9ea448cc61b7f300653d6b507e9c017f7aabfa1c17cbe73d",
+  "comparison_vs_repaired_baseline": {
+    "difference_count": 0,
+    "differences": [],
+    "exact_correspondence": true
+  },
+  "historical_wb05_wb08_wb09_wb10": {
+    "AA05-WB-05": {
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate"
+    },
+    "AA05-WB-08": {
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate"
+    },
+    "AA05-WB-09": {
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate"
+    },
+    "AA05-WB-10": {
+      "aggregateKind": "ask",
+      "aggregateSource": "host_mode_all_opaque_authority_indeterminate"
+    }
+  },
+  "inherited_baseline_to_repaired_differences": {
+    "difference_count": 3,
+    "differences": [
+      {
+        "id": "AA05-WN-07",
+        "field": "parseStatus",
+        "aa0501_baseline": null,
+        "repaired_baseline": "complete"
+      },
+      {
+        "id": "AA05-WN-07",
+        "member": 0,
+        "field": "structuredReasons",
+        "aa0501_baseline": [
+          "structured analysis skipped (no parser result provided)"
+        ],
+        "repaired_baseline": [
+          "structured analysis opaque (command substitution present)"
+        ]
+      },
+      {
+        "id": "AA05-WN-07",
+        "member": 0,
+        "field": "parseStatus",
+        "aa0501_baseline": null,
+        "repaired_baseline": "complete"
+      }
+    ],
+    "note": "inherited observation (AA-05-01 baseline vs parent repaired baseline). The repaired parser made the AA05-WN-07 parseStatus/structured-analysis attribution observable; the decision is unchanged (ask, host_mode_all_opaque_authority_indeterminate) and no extra ASK occurrence is added."
+  },
+  "authority_note": "No real shell dispatch occurred; the historical defensive admissions (W-N family) are not OS enforcement evidence; genuine ASK/DENY preserved; routine approval count not reduced.",
+  "pass": true
+}
