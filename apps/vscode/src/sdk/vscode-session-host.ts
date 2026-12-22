@@ -98,6 +98,7 @@ import {
 } from "./roundc-latency-trace-runtime"
 import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import { resolveActiveWorkspaceRootsForSandbox, resolveCompleteWorkspaceRootPopulation } from "./sandbox-policy"
+import { createVscodeScopedIntegrityHost } from "./scoped-integrity-host"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
 // ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2) —
@@ -416,6 +417,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	private readonly codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number }
 	/**
+	 * ACT-CLINEMM-AA-05-02-C1: the host-OBJECT-owned incumbent read authority
+	 * for the bounded typed `scoped_integrity_verify` route. Bound to the session
+	 * cwd and revoked (disposed) when the session is replaced or this host is
+	 * disposed.
+	 */
+	private readonly scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number }
+	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
 	 * the host-wired background notify coordinator. Held so the incumbent
 	 * ABORT lifecycle can release this session's deferred canonical
@@ -430,6 +438,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		options: VscodeSessionHostOptions,
 		shadowInstallation: { current?: HepCompactionShadowInstallation },
 		codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
+		scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
@@ -438,6 +447,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		this.gitTelemetry = new VscodeGitTelemetryManager(options.telemetry)
 		this.shadowInstallation = shadowInstallation
 		this.codeIntelligenceAuthority = codeIntelligenceAuthority
+		this.scopedIntegrityAuthority = scopedIntegrityAuthority
 		this.backgroundNotifyCoordinator = options.backgroundNotifyCoordinator
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
@@ -538,6 +548,10 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// ACT-CLINEMM-ALS-04-C2 (F08): holder for the session-bound incumbent read
 		// authority (replaced + revoked on session replacement / host dispose).
 		const codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number } = { token: 0 }
+		// ACT-CLINEMM-AA-05-02-C1: holder for the bounded typed integrity
+		// capability's incumbent session read authority (same revocation
+		// lifecycle: replaced + disposed on session replacement / host dispose).
+		const scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number } = { token: 0 }
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -961,10 +975,39 @@ export class VscodeSessionHost implements SdkSessionHost {
 					codeIntelligenceAuthorityRevision = () => (authority.isLive() ? authority.identity : 0)
 				}
 			}
+			// ACT-CLINEMM-AA-05-02-C1: the bounded typed integrity capability's
+			// incumbent session read authority. Same lifecycle discipline as the
+			// code-intelligence authority above: bound to the session cwd, revoked
+			// (disposed) on session replacement and on host dispose, with the
+			// monotonic token preventing a superseded initialization from being
+			// re-installed. The host seam derives EVERY authority fact from these
+			// incumbent boundaries; an absent fact fails closed.
+			const scopedIntegrityToken = scopedIntegrityAuthority.token + 1
+			scopedIntegrityAuthority.token = scopedIntegrityToken
+			const previousScopedAuthority = scopedIntegrityAuthority.current
+			scopedIntegrityAuthority.current = undefined
+			if (previousScopedAuthority !== undefined) await previousScopedAuthority.dispose()
+			let scopedIntegrityHost: import("./scoped-integrity-tool").ScopedIntegrityHost | undefined
+			{
+				const authority = createSessionCodeIntelligenceReadAuthority(inputWithRemoteConfig.config.cwd)
+				await authority.initialize()
+				if (scopedIntegrityAuthority.token !== scopedIntegrityToken) {
+					await authority.dispose()
+				} else if (authority.isLive()) {
+					scopedIntegrityAuthority.current = authority
+					scopedIntegrityHost = createVscodeScopedIntegrityHost({
+						authority,
+						workspaceRoot: inputWithRemoteConfig.config.cwd,
+						resolveActiveOwner: options.resolveActiveOwner,
+						resolveWorkspaceTrust: options.resolveWorkspaceTrust,
+					})
+				}
+			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				codeIntelligenceReadAuthority,
 				codeIntelligenceAuthorityRevision,
+				scopedIntegrityHost,
 				getTerminalManager: options.getTerminalManager,
 				vscodeTerminalExecutionMode: effectiveTerminalExecutionMode,
 				backgroundJoinMode,
@@ -1291,6 +1334,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			options,
 			shadowInstallation,
 			codeIntelligenceAuthority,
+			scopedIntegrityAuthority,
 		)
 		// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 		// BJLA diagnostic — capture `manager_constructed` AFTER the
@@ -1609,6 +1653,20 @@ export class VscodeSessionHost implements SdkSessionHost {
 			} catch (error) {
 				Logger.warn(
 					`[VscodeSessionHost] the code-intelligence read authority disposal failed: ${error instanceof Error ? error.message : String(error)}`,
+				)
+			}
+		}
+		// ACT-CLINEMM-AA-05-02-C1: revoke the bounded typed integrity
+		// capability's session read authority (same token discipline).
+		const ownedScopedAuthority = this.scopedIntegrityAuthority.current
+		this.scopedIntegrityAuthority.current = undefined
+		this.scopedIntegrityAuthority.token += 1
+		if (ownedScopedAuthority !== undefined) {
+			try {
+				await ownedScopedAuthority.dispose()
+			} catch (error) {
+				Logger.warn(
+					`[VscodeSessionHost] the scoped-integrity read authority disposal failed: ${error instanceof Error ? error.message : String(error)}`,
 				)
 			}
 		}

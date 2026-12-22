@@ -10,6 +10,8 @@ import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
 import { resolveCodeIntelligenceEnabled, resolveTaskEvidenceViewEnabled } from "./dogfood-feature-activation"
+import type { ScopedIntegrityHost } from "./scoped-integrity-tool"
+import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { createTaskEvidenceViewTool, createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
@@ -251,6 +253,15 @@ export interface VscodeExtraToolsOptions {
 	 * `mcpHub.getServers()` path.
 	 */
 	sessionId?: string
+	/**
+	 * ACT-CLINEMM-AA-05-02-C1: the host seam for the bounded, typed, read-only
+	 * `scoped_integrity_verify` operation. When supplied, the task-authorized
+	 * workspace root, active owner/task identity, live session read authority +
+	 * monotonic revision and host-established workspace trust are resolved from
+	 * the incumbent trusted boundaries; when omitted the tool is not registered at
+	 * all, so the incumbent production tool set is unchanged.
+	 */
+	scopedIntegrityHost?: ScopedIntegrityHost
 }
 
 export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExtraToolsOptions): Promise<AgentTool[]> {
@@ -486,6 +497,17 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 			}),
 		)
 		Logger.log("[VscodeRuntimeTools] Added code_intelligence tool (read-only semantic navigation)")
+	}
+
+	// ACT-CLINEMM-AA-05-02-C1: the bounded, typed, read-only scoped integrity
+	// verification operation. Registered ONLY when the host supplies a complete
+	// authority binding resolved from the incumbent trusted boundaries; an
+	// absent binding leaves the production tool set byte-identical. The tool is
+	// NOT a shell authorization, NOT a shell-to-tool translation layer and NOT
+	// an approval-default change: every incumbent shell decision is unchanged.
+	if (options?.scopedIntegrityHost) {
+		tools.push(createScopedIntegrityTool({ host: options.scopedIntegrityHost }))
+		Logger.log("[VscodeRuntimeTools] Added scoped_integrity_verify tool (bounded read-only integrity verification)")
 	}
 
 	Logger.log(`[VscodeRuntimeTools] Prepared ${tools.length} VSCode extra tools`)
