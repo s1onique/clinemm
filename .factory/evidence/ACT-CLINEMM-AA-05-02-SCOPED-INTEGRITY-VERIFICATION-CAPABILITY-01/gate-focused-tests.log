@@ -1,0 +1,16 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts src/sdk/scoped-integrity.test.ts[0m
+(node:23851) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/scoped-integrity.test.ts (17 tests) 11ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  10:40:03
+   Duration  1.90s (transform 1.25s, setup 1.83s, import 7ms, tests 11ms, environment 0ms)
+
