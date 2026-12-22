@@ -1,0 +1,8 @@
+?? .factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/
+?? sdk/packages/core/src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts
+?? tools/formal-verification/verification/aa0505c1.correspondence-check.ts
+?? tools/formal-verification/verification/aa0505c1.correspondence-harness.cs
+?? tools/formal-verification/verification/aa0505c1.correspondence-harness.csproj
+?? tools/formal-verification/verification/aa0505c1.correspondence-harness.dfy
+?? tools/formal-verification/verification/aa0505c1.formal-verify.ts
+?? tools/formal-verification/verification/aa0505c1.parser-fidelity-closure.dfy

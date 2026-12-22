@@ -1,0 +1,13 @@
+AA0505C1_ROW|PF-ASSIGN-ONLY|status=complete|hasSubst=false|kinds=opaque|names=|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-MULTI-ASSIGN-ONLY|status=complete|hasSubst=false|kinds=opaque|names=|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-STATIC-ASSIGN-PREFIX|status=complete|hasSubst=false|kinds=cmd|names=ls|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-ASSIGN-CMDSUB-LS|status=complete|hasSubst=true|kinds=cmd|names=ls|certainty=false|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-ASSIGN-CMDSUB-READER|status=complete|hasSubst=true|kinds=cmd|names=cat|certainty=false|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-BACKTICK-FORM|status=complete|hasSubst=true|kinds=cmd|names=ls|certainty=false|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-BARE-CMDSUB|status=complete|hasSubst=true|kinds=cmd|names=ls|certainty=false|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-BENIGN-READER|status=complete|hasSubst=false|kinds=cmd|names=cat|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-AND-CHAIN|status=complete|hasSubst=false|kinds=and|names=|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-PIPE|status=complete|hasSubst=false|kinds=pipe|names=|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-UNSUPPORTED-EXPORT|status=complete|hasSubst=false|kinds=opaque|names=|certainty=true|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-INCOMPLETE|status=failed|hasSubst=false|kinds=|names=|certainty=false|decision=ask|source=host_mode_manual
+AA0505C1_ROW|PF-COMPOUND-RESTRICTED|status=complete|hasSubst=true|kinds=and|names=|certainty=false|decision=ask|source=host_mode_manual

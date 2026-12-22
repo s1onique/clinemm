@@ -1,0 +1,3 @@
+3fd6db896 AA-05-05: preserve partial qualification evidence
+1ecc30296 ACT-CLINEMM-AA-05-05: append parser-fidelity corpus witnesses (W2)
+105cc964c ACT-CLINEMM-AA-05-05: rebuild vendored parser-helper from repaired source

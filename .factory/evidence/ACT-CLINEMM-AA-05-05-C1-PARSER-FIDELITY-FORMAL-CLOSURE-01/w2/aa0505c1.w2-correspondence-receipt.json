@@ -1,0 +1,59 @@
+{
+  "act": "ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01",
+  "comparator": "aa0505c1.correspondence-check.ts",
+  "comparatorSha256": "335d2a45af33fe0c90f03175e08b4084af304d8006cfa2ae8bdb07a1912a5026",
+  "oracleRowsPath": ".factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w2/aa0505c1.w2-model-oracle-rows.txt",
+  "oracleRowsSha256": "feb79b21b06dd07246e88f94061877dea7829e7711d79792d5d1019f338e31ea",
+  "observedRowsPath": ".factory/evidence/ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01/w2/aa0505c1.w2-observed-rows.json",
+  "observedRowsSha256": "36cfb9783b247b0fb841d0a99025a312d8e0dd4f8f6d027a0f5baa9c278bb4c5",
+  "observedHelper": {
+    "platform": "darwin-arm64",
+    "helperPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper",
+    "helperSha256": "13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee"
+  },
+  "oracleRowCount": 13,
+  "observedRowCount": 13,
+  "requiredKeyCount": 13,
+  "missingObserved": [],
+  "extraObserved": [],
+  "duplicateOracleKeys": [],
+  "duplicateObservedKeys": [],
+  "mismatchCount": 0,
+  "mismatches": [],
+  "negativeControls": [
+    {
+      "name": "A-missing-fidelity",
+      "detected": true,
+      "detail": "hasSubst oracle=true observed=false"
+    },
+    {
+      "name": "B-false-certainty",
+      "detected": true,
+      "detail": "certainty model=false observed parseConfidence=complete; certainty model=false observed promoteToAllow=true"
+    },
+    {
+      "name": "C-incorrect-disposition",
+      "detected": true,
+      "detail": "decision oracle=ask observed=allow"
+    },
+    {
+      "name": "D-stale-subject-binding",
+      "detected": true,
+      "detail": "observed sourceSha256 invalid"
+    },
+    {
+      "name": "E-oracle-omission",
+      "detected": true,
+      "detail": "hasSubst oracle=false observed=true"
+    },
+    {
+      "name": "F-oracle-false-determinacy",
+      "detected": true,
+      "detail": "kinds oracle=cmd observed=opaque"
+    }
+  ],
+  "negativeControlsAllDetected": true,
+  "coverageOk": true,
+  "uniquenessOk": true,
+  "pass": true
+}

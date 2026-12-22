@@ -1,0 +1,27 @@
+ACT_ID=ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01
+TERMINAL_DISPOSITION=D2 AA05_05_C1_PARTIAL_QUALIFICATION
+ENTRY_HEAD/TREE=3fd6db89638ff3f5cde35e8c5e92c5cf54af2e31 / b11a18483299e39eb98b292a15d2b829c59cdbb3
+ACTUAL_INHERITED_EVIDENCE_COMMIT_OR_PRESERVATION_COMMIT=3fd6db89638ff3f5cde35e8c5e92c5cf54af2e31 (existing evidence-only commit; direct child of parent source subject 1ecc30296ee1137251e036ac59be3e6a225cfc2e; not duplicated, not amended)
+FROZEN_12_FILE_HASH_INVENTORY_VERIFICATION_BEFORE_AND_AFTER=12/12 byte-exact (w0/frozen-12-file-inventory.sha256)
+PARENT_SUBJECT_CUSTODY_AND_PRESERVED_RED_GREEN=Parent commits 03493d055 (repair), 105cc964c (helper rebuild), 1ecc30296 (corpus/witnesses). Inherited RED (7 failed/20 passed) and GREEN (27/27) logs preserved byte-exact; focused witness suite re-executed 17/17 PASS. Production source and vendored helper unchanged.
+PARSER_HELPER_SOURCE_BINARY_PROTOCOL_TOOLCHAIN_IDENTITY=platform darwin-arm64; path sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper; sha256 13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee (2670354 bytes); observed protocolVersion=4; rebuilt at 105cc964c from parser-helper-src via cross-compile.sh --install (go1.26.6, mvdan.cc/sh/v3 v3.13.1, CGO_ENABLED=0).
+PRODUCTION_DELTA=NONE
+TARGETED_DAFNY_MODEL_THEOREM_ROSTER_WITNESSES_MUTANTS=tools/formal-verification/verification/aa0505c1.parser-fidelity-closure.dfy sha256 32974be36fdecb0c86a571372032b1ddfe101d677290f95d97eeec2bb46b18af; dafny 4.11.0; 44 verified / 0 errors / 0 timeouts; audit 0 findings; no-bypass static scan CLEAN; LEMMA_COUNT=30; WITNESS_METHODS=6; REQUIRED_ROSTER successor=27 missing=0 witnesses=6 missing=0. Theorems F1..F7 + mutants M1/M2/M2b/M3.
+PARENT_PROOFS_AND_PROOF_AUDIT_RESULTS=predecessor model digests byte-preserved (aa02c5 e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14; aa02c3c4c1 187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b; aa02c3c4 e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d). Predecessor C5 producer re-executed PASS: 32 verified / 0 errors, audit 0 findings, no-bypass CLEAN (w1/aa02c5.predecessor-formal-receipt.json).
+EXECUTED_MODEL_ORACLE_REAL_PARSER_AND_PRODUCTION_CORRESPONDENCE=PASS. Oracle aa0505c1.correspondence-harness.dfy compiled with `dafny translate py --include-runtime` and executed with python3 (13 AA0505C1_ROW rows). Observation harness sdk/packages/core/src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts drove the REAL MvdanShHelper + evaluateStructuredCommandRisk + evaluateCommandRiskWithParser on 13 inert parse-only fixtures (no payload executed). Comparator aa0505c1.correspondence-check.ts: 13 oracle rows, 13 observed rows, 0 missing, 0 extra, 0 duplicates, MISMATCH_COUNT=0, AA0505C1_CORRESPONDENCE=PASS.
+COMPLETE_ROW_ROSTER_AND_COMPARATOR_SENSITIVITY=13 keys (PF-ASSIGN-ONLY, PF-MULTI-ASSIGN-ONLY, PF-STATIC-ASSIGN-PREFIX, PF-ASSIGN-CMDSUB-LS, PF-ASSIGN-CMDSUB-READER, PF-BACKTICK-FORM, PF-BARE-CMDSUB, PF-BENIGN-READER, PF-AND-CHAIN, PF-PIPE, PF-UNSUPPORTED-EXPORT, PF-INCOMPLETE, PF-COMPOUND-RESTRICTED). 6 negative controls all detected (A-missing-fidelity, B-false-certainty, C-incorrect-disposition, D-stale-subject-binding, E-oracle-omission, F-oracle-false-determinacy).
+FROZEN_GENERAL_AND_30_ROW_CORPUS_REGRESSIONS=PARTIAL. Command-policy suite: 1130 passed / 15 skipped, 1 failing file path-authority.temporary-external.test.ts (ReferenceError: mkdirSync is not defined). Focused parser-fidelity witness suite 17/17 PASS. NOT EXECUTED: frozen AA-05-01 30-row no-spawn roster re-run (no producer script present in the tree or history).
+BASELINE_FAILURE_EXECUTABLE_DISCRIMINATOR=NOT ESTABLISHED. The failure class was reproduced on the current subject only; no isolated authorized baseline checkout comparison was executed.
+AA02_AA03_AND_CONTAINMENT_OBLIGATION_REGRESSIONS=6 suites, 53 passed / 0 failed (aa-02-c2 authority conservation, aa-02-c3 compound authority, aa-02-c3-c4 residual opaque, aa-02-c5 composed lifecycle, aa-03-c1 operator ingress, aa-03-c2 grant invalidation).
+NATIVE_INTEGRITY_FAIL_CLOSED_REGRESSION=scoped-integrity-protection-authority.c2.test.ts 8 passed; production capability remains unavailable.
+QUALIFYING_COMMITTED_SUBJECT_HEAD/TREE=ac299ee3c84e8ca05e637a31766adee5bab05fe9 / 341665e7306c7a4b0ed3d9488d84d57ea6d066d4
+EXACT_SUBJECT_GATE_RECEIPTS=w1/ (formal), w2/ (correspondence), w3/ (gates)
+PARENT_AND_C1_EVIDENCE_SHA256SUMS_VERIFICATION=manifests written and verified (see w4/manifest-verification.log)
+FINAL_HEAD/TREE=see w4/FINAL_HEAD.txt
+LEDGER_SETTLEMENT=task_work_ledger attestation
+ARTIFACT_IDENTITY=NOT_PRODUCED
+LIVE_QUALIFICATION=NOT_PERFORMED
+OS_ENFORCEMENT_QUALIFICATION=DEFERRED
+PARENT_AA05_05_SOURCE_STATUS=D2 AA05_05_PARTIAL_QUALIFICATION unchanged (no D1 successor attestation issued)
+REMAINING_SCOPE_AND_REOPEN_CONDITION=(1) execute the frozen AA-05-01 30-row no-spawn roster binding every verdict/source/member observation (expected 22 ALLOW / 8 ASK); (2) establish the baseline failure discriminator by executing path-authority.temporary-external.test.ts on an isolated authorized checkout of parent entry subject 1ecc30296 and comparing the failure class.
+NEXT_SINGLE_ACT_RECOMMENDATION=bounded ACT to execute the frozen 30-row roster and the baseline discriminator (W3 remainder), then issue the D1 successor attestation.

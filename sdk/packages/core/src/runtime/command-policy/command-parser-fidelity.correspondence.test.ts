@@ -24,7 +24,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { arch as processArch, platform as processPlatform } from "node:process";
 import { fileURLToPath } from "node:url";
@@ -114,9 +114,7 @@ function sha256Hex(text: string): string {
 }
 
 function sha256Binary(path: string): string {
-	// eslint-disable-next-line @typescript-eslint/no-require-imports
-	const fs = require("node:fs") as typeof import("node:fs");
-	return createHash("sha256").update(fs.readFileSync(path)).digest("hex");
+	return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 
 interface ObservedRow {
@@ -214,14 +212,7 @@ describeWithHelper(
 							act: "ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01",
 							platform: HELPER_PLATFORM,
 							helperPath: HELPER_PATH,
-							helperSha256: HELPER_PATH
-								? sha256Hex(
-										Buffer.from(
-											// read the vendored binary bytes for the artifact identity
-											(require("node:fs") as typeof import("node:fs")).readFileSync(HELPER_PATH),
-										).toString("base64"),
-									)
-								: null,
+							helperSha256: HELPER_PATH ? sha256Binary(HELPER_PATH) : null,
 							rowCount: rows.length,
 							rows,
 						},

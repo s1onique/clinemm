@@ -1,0 +1,73 @@
+{
+  "act": "ACT-CLINEMM-AA-05-05-C1-PARSER-FIDELITY-FORMAL-CLOSURE-01",
+  "producer": "aa0505c1.formal-verify.ts",
+  "producerSha256": "ecdc1625620d28c2e37c90ee2512795a6dd19449e11f7789520659e34a1543ea",
+  "model": "tools/formal-verification/verification/aa0505c1.parser-fidelity-closure.dfy",
+  "modelSha256": "32974be36fdecb0c86a571372032b1ddfe101d677290f95d97eeec2bb46b18af",
+  "predecessors": [
+    {
+      "label": "aa02c5",
+      "expected": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "actual": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "ok": true
+    },
+    {
+      "label": "aa02c3c4c1",
+      "expected": "187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b",
+      "actual": "187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b",
+      "ok": true
+    },
+    {
+      "label": "aa02c3c4",
+      "expected": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+      "actual": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+      "ok": true
+    }
+  ],
+  "dafnyVersion": "4.11.0",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0505c1.parser-fidelity-closure.dfy"
+    ],
+    "exit": 0,
+    "verified": 44,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 3287
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0505c1.parser-fidelity-closure.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 1884
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "successor": 27,
+    "missingSuccessor": [],
+    "witnesses": 6,
+    "missingWitnesses": []
+  },
+  "lemmaCount": 30,
+  "witnessMethodCount": 6,
+  "subjectHead": "3fd6db89638ff3f5cde35e8c5e92c5cf54af2e31",
+  "subjectTree": "b11a18483299e39eb98b292a15d2b829c59cdbb3",
+  "pass": true
+}
