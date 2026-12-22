@@ -28,6 +28,13 @@ ZERO_REDUNDANT_APPROVAL_PRODUCT_TARGET=NOT_CLAIMED_UNTIL_QUALIFIED
 REMAINING_SCOPE_AND_REOPEN_CONDITION=D1 baseline qualification only: it does not claim zero user interruptions overall, a new capability, OS equivalence or LIVE. Reopen when: (a) the operator accepts AA-05-02 with the G1 typed integrity-verification contract (or declines it); (b) a fresh macOS artifact bound to a qualified subject is produced under operator-only packaging authority (AA-05-04); (c) an isolated OS-level Seatbelt witness outside nested containment is required; (d) a live, correlated approval-interruption sample becomes available in authorized custody (the baseline would then be re-measured rather than inferred).
 ```
 
+## SHA256SUMS verification (recorded at closure)
+
+`SHA256SUMS` in this evidence root covers **27** committed evidence files (every file except
+`SHA256SUMS` itself) plus the manifest commit adds this verification record.
+`shasum -a 256 -c SHA256SUMS` in the evidence root → **27/27 OK, exit 0** (executed before this
+addendum; the regenerated manifest after this addendum was re-verified with the same result).
+
 ## Scope honoured (no unintended delta)
 
 - Only this evidence root was added; no production authorization, policy, routing, containment
