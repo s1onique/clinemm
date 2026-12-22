@@ -1,0 +1,20 @@
+(node:3574) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:3589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts > ACT-CLINEMM-AA-02-C5 W3 L5 — decision-to-dispatch invalidation > L5 control: the authorized promoted row admits exactly once with a correlated terminal and containment attached
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-aa-02-c5.composed-lifecycle.test.ts (6 tests) 75ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  03:16:46
+   Duration  4.19s (transform 2.81s, setup 1.65s, import 2.42s, tests 75ms, environment 0ms)
+
