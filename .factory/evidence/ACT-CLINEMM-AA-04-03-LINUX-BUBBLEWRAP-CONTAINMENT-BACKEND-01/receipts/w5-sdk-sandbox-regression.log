@@ -1,0 +1,128 @@
+(node:68541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:68570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68563) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68565) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68566) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68561) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/sandbox/toolchain-cache-roots.test.ts (19 tests) 34ms
+ ✓ src/runtime/sandbox/macos/seatbelt-host-helper-authority.test.ts (8 tests) 29ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-boundary.test.ts (6 tests) 34ms
+ ❯ src/runtime/sandbox/macos/seatbelt-availability.test.ts (5 tests | 1 failed | 1 skipped) 27ms
+     ↓ returns false on non-darwin hosts
+     × returns true on darwin when /usr/bin/sandbox-exec is present and functional 10ms
+     ✓ is non-throwing 9ms
+     ✓ caches the result across calls 7ms
+     ✓ is /usr/bin/sandbox-exec 0ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority01.test.ts (10 tests) 74ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority02.test.ts (13 tests) 69ms
+ ✓ src/runtime/sandbox/macos/seatbelt-go-default-cache-authority01.test.ts (13 tests) 53ms
+(node:68594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/sandbox/macos/seatbelt-profile.test.ts (46 tests) 118ms
+(node:68601) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68602) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/sandbox/environment.test.ts (20 tests) 5ms
+(node:68606) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/sandbox/canonical-paths.test.ts (9 tests) 4ms
+(node:68609) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68610) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/sandbox/linux/bwrap-backend.test.ts (12 tests) 8ms
+ ✓ src/runtime/sandbox/no-sandbox-backend.test.ts (6 tests) 3ms
+ ✓ src/runtime/sandbox/linux/bwrap-policy.test.ts (11 tests) 4ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts (17 tests) 305ms
+ ↓ src/runtime/sandbox/macos/seatbelt-posix-sem01.live.test.ts (10 tests | 10 skipped)
+ ❯ src/runtime/sandbox/sandbox-backend.test.ts (12 tests | 1 failed) 632ms
+     ✓ is 'disabled' 1ms
+     ✓ returns the noSandboxBackend instance 0ms
+     ✓ returns noSandboxBackend even when optIn is provided (opt-in is moot in disabled mode) 0ms
+     ✓ returns undefined (opt-in gate) 0ms
+     ✓ returns undefined when env var is unset (shared SDK conservation) 0ms
+     ✓ returns undefined when env var is empty 0ms
+     ✓ returns undefined when env var is 'off' 0ms
+     ✓ returns undefined when env var is set to an unsupported value 0ms
+     ✓ returns the seatbelt-experimental opt-in when env var is 'seatbelt' 0ms
+     ✓ returns undefined on non-darwin even with opt-in (fail-closed)  613ms
+     × on darwin with opt-in and substrate present, returns the SeatbeltSandboxBackendExperimental instance 8ms
+     ✓ caches the Seatbelt backend across calls 8ms
+ ✓ src/runtime/sandbox/correction01-red.test.ts (14 tests | 4 skipped) 16ms
+ ✓ src/runtime/sandbox/macos/seatbelt-ssh-agent-authority.test.ts (11 tests | 4 skipped) 19ms
+ ✓ src/runtime/sandbox/macos/seatbelt-same-sandbox-signal-repair01.test.ts (11 tests) 29ms
+ ✓ src/runtime/sandbox/macos/seatbelt-backend.test.ts (25 tests | 19 skipped) 21ms
+ ✓ src/runtime/sandbox/toolchain-cache-guidance.test.ts (7 tests) 2ms
+ ✓ src/runtime/sandbox/macos/independent-worker-seatbelt01.live.test.ts (6 tests | 3 skipped) 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/sandbox/sandbox-backend.test.ts > getSandboxBackend — seatbelt-experimental WITH opt-in > on darwin with opt-in and substrate present, returns the SeatbeltSandboxBackendExperimental instance
+AssertionError: expected undefined not to be undefined
+ ❯ src/runtime/sandbox/sandbox-backend.test.ts:144:18
+    142|     mode: "seatbelt-experimental",
+    143|    });
+    144|    expect(b).not.toBeUndefined();
+       |                  ^
+    145|    expect(b?.id).toBe("seatbelt-experimental");
+    146|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-availability.test.ts > probeSeatbeltAvailability > returns true on darwin when /usr/bin/sandbox-exec is present and functional
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/sandbox/macos/seatbelt-availability.test.ts:39:19
+     37|    _resetSeatbeltAvailabilityCache();
+     38|    const result = probeSeatbeltAvailability();
+     39|    expect(result).toBe(true);
+       |                   ^
+     40|   },
+     41|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 19 passed | 1 skipped (22)
+      Tests  2 failed | 248 passed | 41 skipped (291)
+   Start at  10:05:45
+   Duration  1.00s (transform 4.48s, setup 0ms, import 5.79s, tests 1.51s, environment 1ms)
+

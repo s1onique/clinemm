@@ -1,0 +1,9 @@
+AA0403_CORR|NEGATIVE_NO_OPTIN|MATCH|{"outcome":"RefusedContainment","supported":"false"}
+AA0403_CORR|NEGATIVE_UNREADY_REJECTED|MATCH|{"outcome":"RefusedContainment","supported":"false","admit":"false"}
+AA0403_CORR|NEGATIVE_UNREADY_UNAVAILABLE|MATCH|{"outcome":"RefusedContainment","supported":"false","admit":"false"}
+AA0403_CORR|NEGATIVE_UNSUPPORTED_REQUIREMENT|MATCH|{"outcome":"RefusedUnsupported","refused":"true"}
+AA0403_CORR|POSITIVE_LINUX_READY|MATCH|{"outcome":"Admitted","supported":"true","admit":"true"}
+AA0403_CORR|PROJECTION_SCOPE_CONSERVED|MATCH|{"refused":"false","writableProjected":"{ws}","networkDenyProjected":"true"}
+AA0403_CORR_ROWS=6 MISMATCHES=0
+AA0403_CORR_NEGATIVE_CONTROL=DETECTED
+AA0403_CORRESPONDENCE=PASS

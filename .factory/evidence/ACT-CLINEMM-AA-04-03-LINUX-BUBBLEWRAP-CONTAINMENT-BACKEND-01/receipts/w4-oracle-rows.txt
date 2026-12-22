@@ -1,0 +1,8 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+AA0403_ROW|POSITIVE_LINUX_READY|outcome=OutcomeKind.Admitted|supported=true|admit=true
+AA0403_ROW|NEGATIVE_UNREADY_REJECTED|outcome=OutcomeKind.RefusedContainment|supported=false|admit=false
+AA0403_ROW|NEGATIVE_UNREADY_UNAVAILABLE|outcome=OutcomeKind.RefusedContainment|supported=false|admit=false
+AA0403_ROW|NEGATIVE_UNSUPPORTED_REQUIREMENT|outcome=OutcomeKind.RefusedUnsupported|refused=true
+AA0403_ROW|NEGATIVE_NO_OPTIN|outcome=OutcomeKind.RefusedContainment|supported=false
+AA0403_ROW|PROJECTION_SCOPE_CONSERVED|refused=false|writableProjectedCount=1|networkDenyProjected=true
