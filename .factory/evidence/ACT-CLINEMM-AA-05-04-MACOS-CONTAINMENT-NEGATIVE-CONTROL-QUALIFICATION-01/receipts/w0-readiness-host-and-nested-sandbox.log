@@ -1,0 +1,18 @@
+== W0 host identity ==
+ProductName:		macOS
+ProductVersion:		14.7.4
+BuildVersion:		23H420
+Darwin MacBook-Pro-3.local 23.6.0 Darwin Kernel Version 23.6.0: Thu Dec 19 20:47:16 PST 2024; root:xnu-10063.141.1.703.2~1/RELEASE_ARM64_T6031 arm64 arm Darwin
+hostname=MacBook-Pro-3.local
+== git subject ==
+66647c87924258e9a9205a3c1111be095bcf32ac
+da6ccd0351836eb4481262e55fb4a72efb6603bb
+?? .factory/evidence/ACT-CLINEMM-AA-05-04-MACOS-CONTAINMENT-NEGATIVE-CONTROL-QUALIFICATION-01/
+== stashes ==
+stash@{0}: On main: daf01-wip
+stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+== nested-sandbox refusal probe (benign) ==
+sandbox-exec: sandbox_apply: Operation not permitted
+EXIT=71
+== sandbox-exec binary ==
+-rwxr-xr-x 1 root wheel 118944 Feb  4  2025 /usr/bin/sandbox-exec
