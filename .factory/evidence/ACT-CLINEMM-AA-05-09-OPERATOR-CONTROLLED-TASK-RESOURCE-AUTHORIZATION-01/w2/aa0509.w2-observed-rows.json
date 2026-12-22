@@ -1,0 +1,70 @@
+{
+ "actId": "ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01",
+ "source": "apps/vscode/src/sdk/task-resource-scope-review.ts",
+ "evidenceClass": "REAL_PRODUCTION_MODULE",
+ "rows": [
+  {
+   "id": "P1",
+   "consentState": "OPERATOR_ACCEPTED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "P2",
+   "consentState": "OPERATOR_ACCEPTED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "P3",
+   "consentState": "OPERATOR_DECLINED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "P4",
+   "consentState": "OPERATOR_WITHDRAWN",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "N1",
+   "consentState": "PROPOSED_UNREVIEWED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "N2",
+   "consentState": "PROPOSED_UNREVIEWED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "N3",
+   "consentState": "OPERATOR_ACCEPTED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "N4",
+   "consentState": "OUT_OF_SCOPE",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  },
+  {
+   "id": "N5",
+   "consentState": "OPERATOR_ACCEPTED",
+   "enforceability": "NOT_CURRENTLY_ENFORCEABLE",
+   "admitsExecution": false,
+   "admitsResourceAccess": false
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "actId": "ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01",
+  "frozen": true,
+  "note": "Inert fixture identities only. No repository is read, no command is executed, no filesystem path is used. Labels are inert repository labels, not paths.",
+  "identity": { "taskId": "10", "ownerId": "20" },
+  "fixtureRepositories": ["inert-sibling-a", "inert-sibling-b"],
+  "cases": [
+    { "key": "P1", "class": "review-observation", "description": "explicit operator accept of a read-only sibling proposal; accepted, not enforceable, zero new admissions" },
+    { "key": "P2", "class": "review-observation", "description": "second distinct sibling proposal independently accepted; no carry-over to P1" },
+    { "key": "P3", "class": "review-observation", "description": "operator decline; fresh separate review starts unreviewed" },
+    { "key": "P4", "class": "review-observation", "description": "accept then explicit withdraw; replay cannot resurrect consent" },
+    { "key": "P4b", "class": "review-observation", "description": "owner switch / task settlement invalidates accepted scope" },
+    { "key": "P5", "class": "not-available", "description": "positive control for an already-authorized incumbent read operation: NO qualified boundary exists (scoped_integrity_verify fails closed per AA-05-02-C2; session read authority is bound to the session cwd). No positive access outcome is invented. Model-only qualified row emitted separately." },
+    { "key": "N1", "class": "review-observation", "description": "model/diagnostic/command origin cannot consent" },
+    { "key": "N2", "class": "review-observation", "description": "mismatched task/owner or stale epoch decision cannot establish consent" },
+    { "key": "N3", "class": "review-observation", "description": "duplicate decision / re-proposal adds no second consent occurrence" },
+    { "key": "N4", "class": "review-observation", "description": "out-of-scope operation (write) is OUT_OF_SCOPE and never consented" },
+    { "key": "N5", "class": "review-observation", "description": "accepted but unenforceable keeps truthful limitation and remains refused" },
+    { "key": "N9", "class": "review-observation", "description": "projection schema discloses only the defined minimal fields; no permission-bearing field" }
+  ]
+}

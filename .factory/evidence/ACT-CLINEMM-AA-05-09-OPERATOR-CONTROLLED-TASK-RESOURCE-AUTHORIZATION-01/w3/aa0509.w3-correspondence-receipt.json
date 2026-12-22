@@ -1,0 +1,68 @@
+{
+  "act": "ACT-CLINEMM-AA-05-09-OPERATOR-CONTROLLED-TASK-RESOURCE-AUTHORIZATION-01",
+  "comparator": "aa0509.correspondence-check.ts",
+  "comparatorSha256": "e4a8975c8e00802839e98f4565242ae98d615da34a9a2e8f7c7ac98b5438578d",
+  "oracleSha256": "34f54a19b6423aef903e9e0a471f6185700bb99e758265865b6ebf6065a5d47b",
+  "observedSha256": "c9ccf9e28113f6cb23b8653f05bb5ba0597208449ba41f9277418e406a275596",
+  "comparedFields": [
+    "consentState",
+    "enforceability",
+    "admitsExecution",
+    "admitsResourceAccess"
+  ],
+  "requiredKeys": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5"
+  ],
+  "oracleRows": 9,
+  "observedRows": 9,
+  "missingObserved": [],
+  "missingOracle": [],
+  "extraObserved": [],
+  "extraOracle": [],
+  "duplicateOracleKeys": [],
+  "duplicateObservedKeys": [],
+  "mismatchCount": 0,
+  "mismatches": [],
+  "modelOnlyRows": [
+    "M-QUALIFIED-POSITIVE",
+    "M-UNENFORCEABLE-REFUSED"
+  ],
+  "modelOnlyNote": "AA0509_MODEL_ONLY_ROW rows exercise the incumbent scoped-read admission with an existing qualified grant; production has no qualified boundary for a sibling-repository read (AA-05-07 / AA-05-02-C2 fail-closed), so they are MODEL-ONLY and NOT counted as production matches.",
+  "controls": [
+    {
+      "name": "A_consent_state_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "B_identity_binding_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "C_enforceability_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "D_admits_execution_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "E_admission_cardinality_perturbation_detected",
+      "detected": true
+    },
+    {
+      "name": "F_disclosure_no_sensitive_tokens",
+      "detected": true
+    }
+  ],
+  "controlsPassed": 6,
+  "controlsFailed": [],
+  "pass": true
+}

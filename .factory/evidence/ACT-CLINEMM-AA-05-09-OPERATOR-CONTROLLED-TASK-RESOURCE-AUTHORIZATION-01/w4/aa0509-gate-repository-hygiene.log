@@ -1,0 +1,2 @@
+repository-root hygiene gate PASS: 24711 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=24710, tree entries=28262)
+EXIT=0
