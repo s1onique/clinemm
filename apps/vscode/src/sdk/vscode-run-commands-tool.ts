@@ -64,6 +64,7 @@ import {
 import { abbreviateHomePath } from "./filesystem-permission-report"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { isStructuredJoinAdmitted, resolveStructuredJoinDisposition } from "./structured-command-join-policy"
+import { appendToolchainDiagnosticLine } from "./toolchain-readiness-diagnostic"
 import { isStandaloneHost } from "./vscode-terminal-execution-mode"
 
 // ---------------------------------------------------------------------------
@@ -874,10 +875,21 @@ export async function executeForeground(
 			// output as-is. Unobserved completion is handled explicitly above.
 			const exitCode = completionDetails?.exitCode
 			if (exitCode !== undefined && exitCode !== null && exitCode !== 0) {
+				// ACT-CLINEMM-AA-05-08-HOST-OWNED-TOOLCHAIN-READINESS-DIAGNOSTICS-01:
+				// additive host-owned diagnostic on the observed terminal result.
+				// It classifies the already-observed outcome; it changes no exit
+				// code, error class, authorization or environment. The raw
+				// output text is UNTRUSTED and is only used to classify what the
+				// command REPORTED (never to establish readiness).
+				const diagnosticLine = appendToolchainDiagnosticLine({
+					terminalState: "exited",
+					exitCode,
+					output: bufferedOutput,
+				})
 				const result =
 					output.length > 0
-						? `[Command exited with code ${exitCode}]\n${output}`
-						: `[Command exited with code ${exitCode}]`
+						? `[Command exited with code ${exitCode}]\n${output}${diagnosticLine ? `\n${diagnosticLine}` : ""}`
+						: `[Command exited with code ${exitCode}]${diagnosticLine ? `\n${diagnosticLine}` : ""}`
 				throw new CommandExitError(exitCode, result)
 			}
 
@@ -2776,14 +2788,35 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 					throw new CommandExitError(start.exitCode ?? 1, text)
 				}
 				if (start.state === "spawn_failed") {
-					throw new Error(start.signal ?? "Command failed to spawn")
+					// ACT-CLINEMM-AA-05-08-HOST-OWNED-TOOLCHAIN-READINESS-DIAGNOSTICS-01:
+					// additive host-owned diagnostic; START_FAILED, never mislabeled
+					// as a missing tool or an ordinary exit.
+					const spawnDiagnostic = appendToolchainDiagnosticLine({
+						terminalState: "spawn_failed",
+						output: combinedOutput,
+						occurrenceId: start.jobId,
+					})
+					const base = start.signal ?? "Command failed to spawn"
+					throw new Error(spawnDiagnostic ? `${base}\n${spawnDiagnostic}` : base)
 				}
 				// exited with non-zero — preserve CommandExitError shape.
+				// ACT-CLINEMM-AA-05-08-HOST-OWNED-TOOLCHAIN-READINESS-DIAGNOSTICS-01:
+				// additive host-owned diagnostic. `start.state` is "exited" or
+				// "containment_failed" here; both keep their incumbent
+				// CommandExitError class and exit code.
+				const backgroundDiagnostic = appendToolchainDiagnosticLine({
+					terminalState: start.state === "containment_failed" ? "containment_failed" : "exited",
+					exitCode: start.exitCode,
+					output: combinedOutput,
+					occurrenceId: start.jobId,
+				})
 				throw new CommandExitError(
 					start.exitCode ?? 1,
-					combinedOutput.length > 0
-						? `[Command exited with code ${start.exitCode ?? 1}]\n${combinedOutput}`
-						: `[Command exited with code ${start.exitCode ?? 1}]`,
+					`${
+						combinedOutput.length > 0
+							? `[Command exited with code ${start.exitCode ?? 1}]\n${combinedOutput}`
+							: `[Command exited with code ${start.exitCode ?? 1}]`
+					}${backgroundDiagnostic ? `\n${backgroundDiagnostic}` : ""}`,
 				)
 			} catch (error) {
 				// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
