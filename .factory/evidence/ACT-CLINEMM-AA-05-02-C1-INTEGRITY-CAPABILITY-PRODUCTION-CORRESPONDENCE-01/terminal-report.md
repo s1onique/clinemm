@@ -1,0 +1,28 @@
+```
+ACT_ID=ACT-CLINEMM-AA-05-02-C1-INTEGRITY-CAPABILITY-PRODUCTION-CORRESPONDENCE-01
+TERMINAL_DISPOSITION=D2 AA05_02_C1_PARTIAL_QUALIFICATION
+ENTRY_HEAD/TREE=f226e1add9591ac6fb9b39b0979389c3fcc91921 / b75c67b168bc5bd962cb90df4060fd3989f57ce5
+AA05_02_AND_AA05_01_CUSTODY=AA-05-02 evidence root SHA256SUMS verify all OK (parent preserved byte-for-byte; FINAL_HEAD.txt residue 0db2844 noted, not an ancestry floor). Frozen roster aa05c1.command-roster.json sha256 3a0129d5fe9c303259d821c440a1dffeca79ddeb329d1822710a83b0e35401b3. Stashes protected (daf01-wip, DURABLE-JOB-OBSERVATION-01-CORRECTION-02). SDK dist rebuilt fresh (FRESH_AFTER_REBUILD ok=true).
+FROZEN_ROSTER_IDENTITY_AND_DENOMINATOR=30 rows / 22 ALLOW / 8 ASK (AA-05-01 roster sha256 verified unchanged); NOT re-executed in this ACT.
+ACTUAL_CALLABLE_PRODUCTION_SEAM_AND_RED=Real seams: sdk/packages/core/.../tools/definitions.ts (createDefaultTools), apps/vscode/src/sdk/vscode-runtime-builder.ts (createVscodeExtraTools), apps/vscode/src/sdk/vscode-session-host.ts (authority wiring), incumbent scoped-read template code-intelligence-tool.ts/-host/-session-authority.ts. RED: scoped_integrity_verify existed ONLY in sdk-tool-policies.ts (lines 77,110) as a policy label — no AgentTool/executor/registry/authority binding anywhere. Reproduced at source seam (dist freshly rebuilt; not a stale artifact).
+PRODUCTION_DELTA_OR_REUSE_ONLY=ADDITIVE production delta (5 files, commit 530d5ce8): NEW scoped-integrity-tool.ts, NEW scoped-integrity-host.ts, NEW scoped-integrity-tool.test.ts; vscode-runtime-builder.ts (optional scopedIntegrityHost + registration); vscode-session-host.ts (scopedIntegrityAuthority holder lifecycle). No shell-policy, parser, ALL/ASK/DENY or approval-default change.
+TRUSTED_SCOPED_AUTHORITY_AND_PROTECTION_BINDING=Every ScopedIntegrityAuthority field derived from incumbent trusted boundaries by the host adapter: approvedRoots<-session cwd; taskId/ownerId<-resolveActiveOwner(); grantEpoch<-live session read authority identity; decisionEpoch<-entry epoch (mismatch refused); valid<-authority.isLive(); protectionInForce<-workspace trust===true. Model cannot supply authority (strict schema). Missing fact => undefined => refuse (no fallback).
+WC03_TYPED_RESULT_AND_REAL_LIFECYCLE=PARTIAL — typed tool is callable and verifies a manifest (P1-equivalent) under host authority at the tool seam (scoped-integrity-tool.test.ts, 8/8); NOT composed through the real coordinator/runtime, no 0-card/0-wait count claimed.
+WC04_TYPED_RESULT_AND_REAL_LIFECYCLE=PARTIAL — typed outcome preserved at the tool seam; NOT composed through the real coordinator/runtime.
+NEGATIVE_AUTHORITY_PROTECTION_RESULT_REPLAY_CONTROLS=Tool-seam controls PASS: strict schema rejects authority-shaped input; authority unavailable refusal; protection-not-in-force refusal; revoked/non-live refusal; unbound owner refusal; mismatch truthful; pre-abort cancellation. Parent module suite 17/17 PASS (N1-N5 etc.). Composed-coordinator L1-L10 NOT performed.
+FORMAL_MODEL_IDENTITY_PROOF_AUDIT_ROSTER_MUTANTS=Dafny 4.11.0; MODEL_SHA256=2c22a2101b8f0675756c911ef8d876844de14b8ddae0aa58e571da1c32033b03; VERIFY_EXIT=0 VERIFIED=49 ERRORS=0 TIMEOUTS=0; AUDIT_FINDINGS=0; NO_BYPASS=CLEAN; LEMMA_COUNT=26 WITNESS_METHODS=8; roster successor=20 witnesses=8 mutants=5 all present; predecessorMismatch=0 (aa02c5 digest unchanged). AA0502_FORMAL_VERIFY=PASS. Parent model/kernel bytes unchanged.
+EXECUTED_MODEL_ORACLE_AND_PRODUCTION_CORRESPONDENCE=NOT PERFORMED — model oracle was not compiled/executed; no row-by-row correspondence against production observations.
+COMPARATOR_SENSITIVITY_AND_ROW_COMPLETENESS=NOT PERFORMED — no comparator-sensitivity negative controls executed.
+FROZEN_30_ROW_SHELL_REGRESSION_AND_DEFENSIVE_RECONCILIATION=NOT RE-EXECUTED in this ACT (frozen roster sha256 verified unchanged).
+AA02_AA03_AND_SCOPED_TOOL_REGRESSIONS=sdk-tool-policies 37/37 PASS; scoped-integrity 17/17 PASS; scoped-integrity-tool 8/8 PASS (62 total on subject). AA-02/AA-03 regression suites NOT independently re-run here.
+QUALIFYING_COMMITTED_SUBJECT_HEAD/TREE=530d5ce862db44d390a5d1ef78c2a28a3a35b5d9 / 0ec881fed0c412073496c81648c17aeab651f3f5
+FRESHNESS_AND_MANDATORY_HOST_GATE_RECEIPTS=On subject 530d5ce8 (clean tree): extension typecheck exit 0 (0 errors); repository-hygiene PASS 24489 tracked paths exit 0; focused+policy 62/62; formal PASS 49/0/0 audit 0 CLEAN. Child gates repository-hygiene & extension-typecheck pending host verification.
+EVIDENCE_SHA256SUMS_VERIFICATION=see SHA256SUMS in this root (verify below).
+FINAL_HEAD/TREE=see FINAL_HEAD.txt (evidence-only successor; a commit cannot embed its own id).
+LEDGER_SETTLEMENT=children repository-hygiene/extension-typecheck left for host verification; root attested on this partial evidence.
+ARTIFACT_IDENTITY=NOT_PRODUCED
+LIVE_QUALIFICATION=NOT_PERFORMED
+PARENT_AA05_02_SOURCE_STATUS=D2 remains (NOT closed to D1 by this ACT); AA-05-02 stays D2 AA05_02_PARTIAL_QUALIFICATION.
+REMAINING_SCOPE_AND_REOPEN_CONDITION=Not closed: (1) W2 real composed coordinator/runtime lifecycle witnesses for P1/P2 (callable through route, grant+protection at use boundary, 0 cards/0 distinct waits, one admitted occurrence + one terminal, workload counts) and L1-L10; (2) W3 executed Dafny model-oracle correspondence with compiled model + comparator sensitivity controls; (3) W4 frozen 30-row shell roster re-execution + AA-02/AA-03 regressions. Reopen when these are delivered on a clean subject.
+NEXT_SINGLE_ACT_RECOMMENDATION=Build the composed coordinator/runtime lifecycle witness for P1/P2 on this callable tool + execute the model-oracle correspondence with comparator sensitivity; then re-run W4 regressions.
+```

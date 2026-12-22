@@ -1,0 +1,63 @@
+{
+  "act": "ACT-CLINEMM-AA-05-02-SCOPED-INTEGRITY-VERIFICATION-CAPABILITY-01",
+  "producer": "aa0502.formal-verify.ts",
+  "producerSha256": "37111f14cca84f0badf95489332b6dfda2e6cfe0614aa602638c39eaf54333ae",
+  "model": "tools/formal-verification/verification/aa0502.scoped-integrity-authority.dfy",
+  "modelSha256": "2c22a2101b8f0675756c911ef8d876844de14b8ddae0aa58e571da1c32033b03",
+  "predecessors": [
+    {
+      "label": "aa02c5",
+      "expected": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "actual": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+      "ok": true
+    }
+  ],
+  "dafnyVersion": "4.11.0",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0502.scoped-integrity-authority.dfy"
+    ],
+    "exit": 0,
+    "verified": 49,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 2675
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa0502.scoped-integrity-authority.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 1428
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "successor": 20,
+    "missingSuccessor": [],
+    "witnesses": 8,
+    "missingWitnesses": [],
+    "mutants": 5,
+    "missingMutants": []
+  },
+  "lemmaCount": 26,
+  "witnessMethodCount": 8,
+  "subjectHead": "530d5ce862db44d390a5d1ef78c2a28a3a35b5d9",
+  "subjectTree": "0ec881fed0c412073496c81648c17aeab651f3f5",
+  "pass": true
+}
