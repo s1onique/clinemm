@@ -2944,12 +2944,12 @@ export const OPD_MUTANT_IDS: readonly string[] = [
 	"c3c3_m1", "c3c3_m2", "c3c3_m3", "c3c3_m4", "c3c3_m5", "c3c3_m6", "c3c3_m7", "c3c3_m8", "c3c3_m9", "c3c3_m10",
 	"c8_m1", "c8_m2", "c8_m3",
 ]
-// ACT-CLINEMM-OPD-01-C5-C3 — versioned successor manifest. The C5-C1 and C5-C2
-// manifests are preserved byte-exact; the successor differs ONLY in the digests
-// of subjects whose bytes genuinely changed (the HAA-04-03-C7 dispatch-admission
-// ordering runtime drift + the C5-C3 ACT-modified binding files). The exact
-// subject-key roster is conserved.
-export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c3.correspondence.manifest.json`
+// ACT-CLINEMM-OPD-01-C5-C4 — versioned successor manifest. The C5-C1, C5-C2 and
+// C5-C3 manifests are preserved byte-exact; the successor differs ONLY in the
+// digests of subjects whose bytes genuinely changed (the AA-05-09 operator
+// task-resource review SdkController insertion + the C5-C4 ACT-modified binding
+// files). The exact subject-key roster is conserved.
+export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c4.correspondence.manifest.json`
 export const OPD_IDENTITY_SETS = `${OPD_HERE}/opd01c5.identity-sets.ts`
 export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`
 export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`

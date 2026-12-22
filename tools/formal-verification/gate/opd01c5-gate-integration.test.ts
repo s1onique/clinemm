@@ -711,10 +711,10 @@ describe("OPD C5-C3 — E4 excluded OPD scope never runs OPD admission or claims
 	})
 })
 
-describe("OPD C5-C3 — E5 canonical successor wiring (native/child select the same manifest)", () => {
-	it("the native registry selects the C5-C3 successor manifest; it admits 40 subjects", () => {
+describe("OPD C5-C4 — E5 canonical successor wiring (native/child select the same manifest)", () => {
+	it("the native registry selects the C5-C4 successor manifest; it admits 40 subjects", () => {
 		expect(OPD_TARGET.manifest).toBe(
-			"tools/formal-verification/verification/opd01c5c3.correspondence.manifest.json",
+			"tools/formal-verification/verification/opd01c5c4.correspondence.manifest.json",
 		)
 		const v = validateOpdSourceManifest(readCanonical(), OPD_C5_REPO_ROOT)
 		expect(v.ok).toBe(true)
@@ -722,19 +722,125 @@ describe("OPD C5-C3 — E5 canonical successor wiring (native/child select the s
 	})
 })
 
-describe("OPD C5-C3 — E6 successor conserves the OPD obligations (changed-digest ledger)", () => {
-	it("only the four intended subject digests changed vs C5-C2; model/oracle/mutant/roster bytes conserved", () => {
-		const c2 = JSON.parse(readC5c2Manifest())
-		const c3 = JSON.parse(readCanonical())
-		expect(Object.keys(c3.subjects).sort()).toEqual(Object.keys(c2.subjects).sort())
-		expect(Object.keys(c3.subjects).length).toBe(40)
-		const changed = Object.keys(c2.subjects)
-			.filter((k) => c2.subjects[k] !== c3.subjects[k])
+describe("OPD C5-C4 — E6 successor conserves the OPD obligations (changed-digest ledger)", () => {
+	it("only the three intended subject digests changed vs C5-C3; model/oracle/mutant/roster bytes conserved", () => {
+		const c3 = JSON.parse(readC5c3Manifest())
+		const c4 = JSON.parse(readCanonical())
+		expect(Object.keys(c4.subjects).sort()).toEqual(Object.keys(c3.subjects).sort())
+		expect(Object.keys(c4.subjects).length).toBe(40)
+		const changed = Object.keys(c3.subjects)
+			.filter((k) => c3.subjects[k] !== c4.subjects[k])
 			.sort()
-		expect(changed).toEqual(["driver:c5", "gate:kernels", "gate:vtk-qualify", "production:agent-runtime"])
+		expect(changed).toEqual(["driver:c5", "gate:kernels", "production:SdkController"])
 		for (const k of ["model:c3c3", "model:c8", "oracle:c3c3", "roster:c5", "admission:c5", "identity-sets:c5"]) {
-			expect(c3.subjects[k]).toBe(c2.subjects[k])
+			expect(c4.subjects[k]).toBe(c3.subjects[k])
 		}
+	})
+
+	it("the preserved C5-C3 manifest remains byte-exact and still rejects the AA-05-09 drifted subject", () => {
+		const c3Text = readC5c3Manifest()
+		expect(sha256Hex(c3Text)).toBe("5fa71063ef181d92c30e29423491aeddb381c591bc2c9990d79c65022bd0af1c")
+		const v = validateOpdSourceManifest(c3Text, OPD_C5_REPO_ROOT)
+		expect(v.ok).toBe(false)
+		// The preserved C5-C3 manifest still refuses the AA-05-09 drifted
+		// SdkController (plus this ACT's own successor binding-file edits).
+		expect(v.mismatched).toContain("production:SdkController")
+		expect(v.reasons.join("; ")).toContain(
+			"subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…",
+		)
+	})
+})
+
+function readC5c3Manifest(): string {
+	return readFileSync(
+		join(OPD_C5_REPO_ROOT, "tools/formal-verification/verification/opd01c5c3.correspondence.manifest.json"),
+		"utf8",
+	)
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-OPD-01-C5-C4 — AA-05-09 SUBJECT-DRIFT RECOVERY + FAIL-CLOSED.
+// F1–F2 drive the REAL orchestration (`qualifyOpdTarget` /
+// `opdUnscopedEarlySourceAdmissionPreflight`) and the REAL validator
+// (`validateOpdSourceManifest`). SYNTHETIC_REAL through the REAL_PRODUCTION_SEAM;
+// no LIVE claim. The seam is observation/negative-control ONLY and cannot admit.
+// ---------------------------------------------------------------------------
+describe("OPD C5-C4 — F1 incident manifest mismatch reproduces at the OPD route boundary", () => {
+	it("the SdkController incident key/expected/actual reproduces, and the route rejects it at OPD_A02_SOURCE_ADMISSION", () => {
+		// A focused incident manifest (canonical successor + the pre-AA-05-09
+		// expectation for production:SdkController) reproduces exactly one mismatch.
+		const incident = JSON.parse(readCanonical())
+		incident.subjects["production:SdkController"] = "efff5b66f14deb302f4535f4a20d80e0df381aa113130ecaa9e7624a7b9c2d81"
+		const incidentText = JSON.stringify(incident, null, 2)
+		const v = validateOpdSourceManifest(incidentText, OPD_C5_REPO_ROOT)
+		expect(v.mismatched).toEqual(["production:SdkController"])
+		expect(v.reasons.join("; ")).toContain(
+			"subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…",
+		)
+		const dir = mkdtempSync(join(tmpdir(), "opd-c5c4-f1-"))
+		let boundary = "NO_THROW"
+		let detail = ""
+		try {
+			qualifyOpdTarget(dir, undefined, undefined, { manifestText: incidentText })
+		} catch (error) {
+			boundary = (error as GateFailure).boundary ?? "?"
+			detail = (error as GateFailure).detail ?? String(error)
+		}
+		expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
+		expect(detail).toContain("production:SdkController")
+		expect(detail).toContain("efff5b66f14deb30")
+		expect(detail).toContain("d1ee6d61c286aa0b")
+	})
+})
+
+describe("OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt before any costly layer", () => {
+	function staleText(): string {
+		const m = JSON.parse(readCanonical())
+		m.subjects["production:SdkController"] = "deadbeef".repeat(8)
+		return JSON.stringify(m, null, 2)
+	}
+	const cases: Array<{ label: string; manifestText: string | null }> = [
+		{ label: "stale SdkController subject", manifestText: staleText() },
+		{ label: "malformed", manifestText: "{ not-json" },
+		{ label: "missing", manifestText: null },
+	]
+	for (const c of cases) {
+		it(`scoped OPD route: ${c.label} => OPD_A02_SOURCE_ADMISSION, zero costly calls`, () => {
+			const dir = mkdtempSync(join(tmpdir(), "opd-c5c4-f2-"))
+			let costly = 0
+			let boundary = "NO_THROW"
+			try {
+				qualifyOpdTarget(dir, undefined, undefined, {
+					manifestText: c.manifestText,
+					onCostlyCall: () => {
+						costly += 1
+						throw new GateFailure("TEST_SEAM_ABORT", "costly layer reached")
+					},
+				})
+			} catch (error) {
+				boundary = (error as GateFailure).boundary ?? "?"
+			}
+			expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
+			expect(costly).toBe(0)
+		})
+		it(`unscoped orchestration: ${c.label} => fails fast before costly work`, () => {
+			let boundary = "NO_THROW"
+			try {
+				opdUnscopedEarlySourceAdmissionPreflight(null, { manifestText: c.manifestText })
+			} catch (error) {
+				boundary = (error as GateFailure).boundary ?? "?"
+			}
+			expect(boundary).toBe("OPD_A02_SOURCE_ADMISSION")
+		})
+	}
+
+	it("admission never yields a false PASS: the canonical successor admits; a bad subject is refused", () => {
+		expect(opdSourceAdmissionPreflight(OPD_TARGET).checked).toBe(40)
+		expect(opdUnscopedEarlySourceAdmissionPreflight(null).run).toBe(true)
+		const bad = JSON.parse(readCanonical())
+		bad.subjects["production:SdkController"] = "0".repeat(64)
+		expect(validateOpdSourceManifest(JSON.stringify(bad), OPD_C5_REPO_ROOT).ok).toBe(false)
+		expect(opdUnscopedEarlySourceAdmissionPreflight("vtk04.editor-auto-approval", { manifestText: "{ bad" }).run).toBe(false)
 	})
 })
 

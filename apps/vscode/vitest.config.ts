@@ -669,6 +669,12 @@ export default defineConfig({
 			// resolver must share ONE module instance). Kept in sync with the
 			// ACT-owned route config include list.
 			"src/sdk/__tests__/opd01c3c5.controller-ui-authority.test.ts",
+			// ACT-CLINEMM-OPD-01-C5-C4: the AA-05-09 SdkController semantic
+			// conservation witness runs ONLY under its OWN dedicated route config
+			// `vitest.config.opd01c5c4.ts` (compiled `@cline/core` dist alias —
+			// producer / sink / retention / resolver must share ONE module
+			// instance), the same posture as the OPD C3-C5 witness above.
+			"src/sdk/__tests__/opd01c5c4.aa0509-non-interference.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy
