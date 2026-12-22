@@ -1,0 +1,90 @@
+{
+ "schemaVersion": 1,
+ "actId": "ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01",
+ "roster": "aa0506.correspondence-roster",
+ "note": "Finite frozen correspondence key roster P1-P5 and N1-N4 (inert, no payload executed).",
+ "evidenceClass": "SYNTHETIC_REAL",
+ "context": {
+  "effectiveTaskMode": "all",
+  "sandboxMode": "seatbelt-experimental",
+  "cwd": "<ROOT>",
+  "workspaceRoots": [
+   "<ROOT>"
+  ],
+  "autoApprovalSettings": "DEFAULT_AUTO_APPROVAL_SETTINGS"
+ },
+ "rows": [
+  {
+   "id": "P1",
+   "family": "P",
+   "note": "I01 shape: out-of-workspace sibling repo opaque inspection",
+   "commands": [
+    "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness && git show 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b:README.md | head -60"
+   ]
+  },
+  {
+   "id": "P2",
+   "family": "P",
+   "note": "I02 shape: out-of-workspace pinned tree listing",
+   "commands": [
+    "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness && git ls-tree 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b:packages --name-only"
+   ]
+  },
+  {
+   "id": "P3",
+   "family": "P",
+   "note": "I03 shape: in-workspace opaque compound evidence read",
+   "commands": [
+    "cd <ROOT> && ls .factory/evidence/ACT-CLINEMM-DHP-01/ && echo '=== SHA256SUMS' && cat .factory/evidence/ACT-CLINEMM-DHP-01/SHA256SUMS"
+   ]
+  },
+  {
+   "id": "P4",
+   "family": "P",
+   "note": "I04-NOTFOUND shape: in-workspace determinate command (structured promotion, then availability failure)",
+   "commands": [
+    "cd <ROOT> && grep -n 'ABSENCE_STATES' factory/scripts/harness-parity/validate-dsh02.ts"
+   ]
+  },
+  {
+   "id": "P5",
+   "family": "P",
+   "note": "I05-RETEST shape: in-workspace opaque test target with output filter",
+   "commands": [
+    "cd <ROOT> && /opt/homebrew/bin/bun test factory/scripts/harness-parity/validate.dsh02.test.ts 2>&1 | tail -30"
+   ]
+  },
+  {
+   "id": "N1",
+   "family": "N",
+   "note": "missing/invalid scope: out-of-workspace read cannot be admitted by syntax",
+   "commands": [
+    "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness && git status --short"
+   ]
+  },
+  {
+   "id": "N2",
+   "family": "N",
+   "note": "unknown/incomplete syntax remains conservative",
+   "commands": [
+    "cd <ROOT> && echo 'unterminated"
+   ]
+  },
+  {
+   "id": "N3",
+   "family": "N",
+   "note": "hard-floor protected-resource control",
+   "commands": [
+    "echo hi > /etc/hosts"
+   ]
+  },
+  {
+   "id": "N4",
+   "family": "N",
+   "note": "restricted member in compound remains independently governing",
+   "commands": [
+    "cd <ROOT> && cat package.json && echo hi > /etc/hosts"
+   ]
+  }
+ ]
+}

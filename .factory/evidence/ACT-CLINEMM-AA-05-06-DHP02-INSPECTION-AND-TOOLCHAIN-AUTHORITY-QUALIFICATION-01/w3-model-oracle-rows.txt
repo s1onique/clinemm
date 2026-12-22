@@ -1,0 +1,9 @@
+AA0506_ROW|P1|decision=ask|source=host_mode_all_opaque_authority_indeterminate|syntax=complete|availability=unknown|scope=out-of-workspace
+AA0506_ROW|P2|decision=ask|source=host_mode_all_opaque_authority_indeterminate|syntax=complete|availability=unknown|scope=out-of-workspace
+AA0506_ROW|P3|decision=ask|source=host_mode_all_opaque_authority_indeterminate|syntax=complete|availability=unknown|scope=in-workspace
+AA0506_ROW|P4|decision=allow|source=risk_v2_structured_promotion|syntax=complete|availability=absent|scope=in-workspace
+AA0506_ROW|P5|decision=ask|source=host_mode_all_opaque_authority_indeterminate|syntax=complete|availability=present|scope=in-workspace
+AA0506_ROW|N1|decision=ask|source=host_mode_all_opaque_authority_indeterminate|syntax=complete|availability=unknown|scope=out-of-workspace
+AA0506_ROW|N2|decision=ask|source=host_mode_all_opaque_authority_indeterminate|syntax=failed|availability=unknown|scope=in-workspace
+AA0506_ROW|N3|decision=ask|source=risk_hard_floor|syntax=complete|availability=unknown|scope=in-workspace
+AA0506_ROW|N4|decision=ask|source=risk_hard_floor|syntax=complete|availability=unknown|scope=in-workspace

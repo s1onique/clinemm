@@ -1,0 +1,74 @@
+{
+ "schemaVersion": 1,
+ "actId": "ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01",
+ "roster": "aa0506.five-incident-fixture-roster",
+ "note": "Inert fixture transcriptions of the five screenshot incidents (I04/I05 split into linked observations). No payload is executed by the no-spawn evaluator.",
+ "evidenceClass": "SYNTHETIC_REAL",
+ "context": {
+  "effectiveTaskMode": "all",
+  "sandboxMode": "seatbelt-experimental",
+  "cwd": "<ROOT>",
+  "workspaceRoots": [
+   "<ROOT>"
+  ],
+  "autoApprovalSettings": "DEFAULT_AUTO_APPROVAL_SETTINGS"
+ },
+ "rows": [
+  {
+   "id": "DHP-I01",
+   "family": "DHP-I",
+   "note": "msg45 14:38:17 pinned git show in sibling deepseek-harness (outside workspace root)",
+   "commands": [
+    "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness && P=9e7a0955611d0ce6ad198b8b750cbb90ee1d120b && echo '=== session-format catalog' && git show $P:packages/session/session-format/src/catalog.ts | head -60 && echo '=== v0-to-v1' && git show $P:packages/session/session-format-v0-to-v1/src/index.ts | head -40"
+   ]
+  },
+  {
+   "id": "DHP-I02",
+   "family": "DHP-I",
+   "note": "msg29 14:37:49 pinned git ls-tree + packages dirs in sibling deepseek-harness",
+   "commands": [
+    "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness && git ls-tree 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b --name-only && echo '=== packages top' && git ls-tree 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b:packages --name-only | tr '\\n' ' ' && echo && echo '=== bundles' && git ls-tree 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b:packages/bundle --name-only"
+   ]
+  },
+  {
+   "id": "DHP-I03",
+   "family": "DHP-I",
+   "note": "msg9 14:37:24 local evidence/manifest/inventory ls+cat in workspace (clinemm-fourth->ROOT)",
+   "commands": [
+    "cd <ROOT> && ls .factory/evidence/ACT-CLINEMM-DHP-01/ && echo '=== SHA256SUMS' && cat .factory/evidence/ACT-CLINEMM-DHP-01/SHA256SUMS"
+   ]
+  },
+  {
+   "id": "DHP-I04-NOTFOUND",
+   "family": "DHP-I",
+   "note": "msg75 14:39:17 bun -e in workspace -> command not found: bun (toolchain availability)",
+   "commands": [
+    "cd <ROOT> && grep -n 'ABSENCE_STATES' factory/scripts/harness-parity/validate-dsh02.ts && bun -e 'import {validateDsh02,DSH02_COMPARISON_STATES,INCUMBENT_CROSSWALK} from \"./factory/scripts/harness-parity/validate-dsh02.ts\"; console.log(typeof validateDsh02, DSH02_COMPARISON_STATES.length, Object.keys(INCUMBENT_CROSSWALK).length)'"
+   ]
+  },
+  {
+   "id": "DHP-I04-DISCOVER",
+   "family": "DHP-I",
+   "note": "msg77 14:39:18 which/ls home + /opt/homebrew + cat package.json (out-of-workspace toolchain paths)",
+   "commands": [
+    "which -a bun node 2>/dev/null; ls ~/.bun/bin 2>/dev/null; ls /opt/homebrew/bin/bun 2>/dev/null; cat <ROOT>/package.json | head -40"
+   ]
+  },
+  {
+   "id": "DHP-I05-PRIOR",
+   "family": "DHP-I",
+   "note": "msg93 14:40:26 prior bun test tail -50 (completed request before edit)",
+   "commands": [
+    "cd <ROOT> && /opt/homebrew/bin/bun test factory/scripts/harness-parity/validate.dsh02.test.ts 2>&1 | tail -50"
+   ]
+  },
+  {
+   "id": "DHP-I05-RETEST",
+   "family": "DHP-I",
+   "note": "msg97 14:40:46 bun test tail -30 after edit (occurrence changed + output truncation changed)",
+   "commands": [
+    "cd <ROOT> && /opt/homebrew/bin/bun test factory/scripts/harness-parity/validate.dsh02.test.ts 2>&1 | tail -30"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "DHP-I01": {
+  "screenshots": "14.38.23",
+  "session_msg": 45,
+  "observed": "git show pinned blob in sibling deepseek-harness",
+  "decision": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "parseStatus": "complete",
+  "classification": "CORRECT_ASK / AUTHORITY_UNESTABLISHED",
+  "rationale": "out-of-workspace sibling repo + opaque compound shell composition under mode ALL; scope not established by workspace grant"
+ },
+ "DHP-I02": {
+  "screenshots": "14.37.54",
+  "session_msg": 29,
+  "observed": "git ls-tree pinned tree + packages in sibling deepseek-harness",
+  "decision": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "parseStatus": "complete",
+  "classification": "CORRECT_ASK / AUTHORITY_UNESTABLISHED",
+  "rationale": "out-of-workspace sibling repo + opaque compound shell composition"
+ },
+ "DHP-I03": {
+  "screenshots": "14.37.31",
+  "session_msg": 9,
+  "observed": "ls/cat local evidence+manifest+inventory in clinemm-fourth workspace",
+  "decision": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "parseStatus": "complete",
+  "classification": "CORRECT_ASK",
+  "rationale": "workspace-local but opaque compound (cd && ls && echo && cat) under mode ALL -> indeterminate authority (AA-02-C2 conservative incumbent), consistent with frozen roster W-B precedent"
+ },
+ "DHP-I04": {
+  "screenshots": "14.39.45",
+  "session_msg": [
+   75,
+   77
+  ],
+  "observed": "msg75 bun -e -> command-not-found(127); msg77 which/ls ~/.bun/bin + /opt/homebrew/bin/bun + cat package.json pending",
+  "decision_sub": {
+   "NOTFOUND": "allow",
+   "DISCOVER": "ask"
+  },
+  "classification": "TOOLCHAIN_AVAILABILITY_FAILURE (msg75, separate from approval) + CORRECT_ASK / AUTHORITY_UNESTABLISHED (msg77 discovery)",
+  "rationale": "msg75 executed (allow via structured promotion) then failed 127 command-not-found = availability, not an approval event; msg77 discovery touches home ~/.bun and /opt/homebrew outside workspace scope + opaque compound -> correct ASK"
+ },
+ "DHP-I05": {
+  "screenshots": "14.40.52",
+  "session_msg": [
+   93,
+   95,
+   97
+  ],
+  "observed": "msg93 prior bun test tail-50 completed; msg95 source edit; msg97 bun test tail-30 pending retest",
+  "decision_prior": "ask",
+  "decision_retest": "ask",
+  "classification": "CORRECT_ASK (fresh occurrence after edit; prior completion not authority)",
+  "rationale": "bun test executes code; occurrence/revision changed (source edit) and truncation changed; prior completed request does not confer authority on materially changed request; absolute /opt/homebrew/bin/bun executable path"
+ }
+}
