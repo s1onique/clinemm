@@ -1,0 +1,156 @@
+(node:34523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ❯ src/runtime/command-policy/structured-command-risk.real-binary.test.ts (13 tests | 3 failed) 46ms
+     ✓ real parser strips quotes from echo '---BRANCH---' argv 5ms
+     ✓ real parser strips quotes from echo "---BRANCH---" argv 3ms
+     ✓ real parser produces args=['hello'] for echo hello 2ms
+     ✓ real parser splits -n from echo body (echo -n hello -> args=[-n, hello]) 2ms
+     ✓ echo '---BRANCH---' && git status --short -> ALLOW (parser-proven + V1 git_status, real-helper driven) 6ms
+     ✓ user's exact 5-leaf && chain -> ALLOW (parser-proven + V1 git_*, real-helper driven) 3ms
+     ✓ echo '---BRANCH---' && git branch -D __CLINEMM_SENTINEL__ -> ASK (mutating leaf blocks) 3ms
+     ✓ echo "$(rm -rf foo)" -> ASK (V2 conservative on command substitution) 2ms
+     ✓ echo $HOME -> ASK (literal $-prefixed arg is not echo-safe) 3ms
+     × x=$(echo hi) ls . -> ASK (CmdSubst in assign value is not determined) 5ms
+     × x=$(touch zz) ls . -> ASK (side-effecting CmdSubst in assign value) 2ms
+     ✓ FOO=bar ls . -> ASK (static assign prefix does not become authority) 3ms
+     × FOO=bar (assignment-only) -> ASK (opaque stmt, no promotion) 5ms
+ ❯ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts (14 tests | 4 failed) 48ms
+     ✓ helper binary at the expected vendor layout (or skip if absent) 1ms
+     ✓ pwd; pwd → complete AST with two cmd stmts 5ms
+     ✓ echo "$(rm -rf foo)" → complete AST + hasCommandSubstitution=true 3ms
+     ✓ bash -c 'rm -rf "$HOME"' → wrapper AST with inner source 2ms
+     ✓ rm -rf "$HOME" → complete AST with rm cmd (no parse failure) 2ms
+     ✓ pwd > ~/.ssh/authorized_keys → complete AST with redirect captured 6ms
+     ✓ malformed input → parseStatus: failed (no throw, V2 dormant) 3ms
+     ✓ sourceSha256 is a 64-char hex string 2ms
+     × FOO=bar (assignment-only) → complete AST + opaque stmt (no helper crash) 7ms
+     × a=1 b=2 (multi-assignment-only) → complete AST + opaque stmt 5ms
+     × x=$(echo hi) ls . → hasCommandSubstitution=true (CmdSubst in assign value) 3ms
+     × x=`echo hi` ls . → hasCommandSubstitution=true (backtick CmdSubst in assign value) 3ms
+     ✓ FOO=bar ls . → hasCommandSubstitution=false (static assign-value control) 2ms
+     ✓ malformed assignment with unterminated quote → parseStatus failed, no throw 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/command-policy/structured-command-risk.real-binary.test.ts > structured-command-risk -- REAL parser-helper V2 end-to-end (CORRECTION01) > x=$(echo hi) ls . -> ASK (CmdSubst in assign value is not determined)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/command-policy/structured-command-risk.real-binary.test.ts:380:42
+    378|   expect(parsed).not.toBeNull();
+    379|   expect(parsed!.parseStatus).toBe("complete");
+    380|   expect(parsed!.hasCommandSubstitution).toBe(true);
+       |                                          ^
+    381|
+    382|   const r = evaluateCommandRiskWithParser({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/runtime/command-policy/structured-command-risk.real-binary.test.ts > structured-command-risk -- REAL parser-helper V2 end-to-end (CORRECTION01) > x=$(touch zz) ls . -> ASK (side-effecting CmdSubst in assign value)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/command-policy/structured-command-risk.real-binary.test.ts:395:42
+    393|   const parsed = await helper.invoke({ command: liveCmd });
+    394|   expect(parsed).not.toBeNull();
+    395|   expect(parsed!.hasCommandSubstitution).toBe(true);
+       |                                          ^
+    396|
+    397|   const r = evaluateCommandRiskWithParser({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/runtime/command-policy/structured-command-risk.real-binary.test.ts > structured-command-risk -- REAL parser-helper V2 end-to-end (CORRECTION01) > FOO=bar (assignment-only) -> ASK (opaque stmt, no promotion)
+AssertionError: expected null not to be null
+ ❯ src/runtime/command-policy/structured-command-risk.real-binary.test.ts:435:22
+    433|   const liveCmd = "FOO=bar";
+    434|   const parsed = await helper.invoke({ command: liveCmd });
+    435|   expect(parsed).not.toBeNull();
+       |                      ^
+    436|   expect(parsed!.parseStatus).toBe("complete");
+    437|   expect(parsed!.program?.stmts[0].kind).toBe("opaque");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts > parser-helper/runtime — REAL binary RED/GREEN (Phase 3) > FOO=bar (assignment-only) → complete AST + opaque stmt (no helper crash)
+AssertionError: expected null not to be null
+ ❯ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts:239:17
+    237|  it("FOO=bar (assignment-only) → complete AST + opaque stmt (no helper…
+    238|   const r = await helper.invoke({ command: "FOO=bar" });
+    239|   expect(r).not.toBeNull();
+       |                 ^
+    240|   expect(r!.parseStatus).toBe("complete");
+    241|   expect(r!.hasCommandSubstitution).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts > parser-helper/runtime — REAL binary RED/GREEN (Phase 3) > a=1 b=2 (multi-assignment-only) → complete AST + opaque stmt
+AssertionError: expected null not to be null
+ ❯ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts:248:17
+    246|  it("a=1 b=2 (multi-assignment-only) → complete AST + opaque stmt", as…
+    247|   const r = await helper.invoke({ command: "a=1 b=2" });
+    248|   expect(r).not.toBeNull();
+       |                 ^
+    249|   expect(r!.parseStatus).toBe("complete");
+    250|   expect(r!.program?.stmts[0].kind).toBe("opaque");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts > parser-helper/runtime — REAL binary RED/GREEN (Phase 3) > x=$(echo hi) ls . → hasCommandSubstitution=true (CmdSubst in assign value)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts:264:37
+    262|   expect(r).not.toBeNull();
+    263|   expect(r!.parseStatus).toBe("complete");
+    264|   expect(r!.hasCommandSubstitution).toBe(true);
+       |                                     ^
+    265|  });
+    266|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts > parser-helper/runtime — REAL binary RED/GREEN (Phase 3) > x=`echo hi` ls . → hasCommandSubstitution=true (backtick CmdSubst in assign value)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts:271:37
+    269|   expect(r).not.toBeNull();
+    270|   expect(r!.parseStatus).toBe("complete");
+    271|   expect(r!.hasCommandSubstitution).toBe(true);
+       |                                     ^
+    272|  });
+    273|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 20 passed (27)
+   Start at  13:19:45
+   Duration  525ms (transform 642ms, setup 0ms, import 857ms, tests 94ms, environment 0ms)
+
+EXIT=1

@@ -1,0 +1,14 @@
+(node:36196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ✓ src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts (14 tests) 206ms
+ ✓ src/runtime/command-policy/structured-command-risk.real-binary.test.ts (13 tests) 206ms
+
+ Test Files  2 passed (2)
+      Tests  27 passed (27)
+   Start at  13:20:05
+   Duration  731ms (transform 712ms, setup 0ms, import 954ms, tests 413ms, environment 0ms)
+
+EXIT=0

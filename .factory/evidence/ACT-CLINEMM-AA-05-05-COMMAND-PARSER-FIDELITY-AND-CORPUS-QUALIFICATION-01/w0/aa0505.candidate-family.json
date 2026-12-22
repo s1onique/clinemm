@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "actId": "ACT-CLINEMM-AA-05-05-COMMAND-PARSER-FIDELITY-AND-CORPUS-QUALIFICATION-01",
+  "frozenFrom": ".factory/evidence/ACT-CLINEMM-AA-05-01-MACOS-FACTORY-APPROVAL-FRICTION-QUALIFICATION-01/roster/aa05c1.command-roster.json",
+  "frozenFromSha256": "3a0129d5fe9c303259d821c440a1dffeca79ddeb329d1822710a83b0e35401b3",
+  "note": "W0 frozen candidate family: the four unresolved W-B source-inspection ASK rows, transcribed BYTE-IDENTICAL from the AA-05-01 frozen roster. Never edited after the first observation.",
+  "context": {
+    "effectiveTaskMode": "all",
+    "sandboxMode": "seatbelt-experimental",
+    "cwd": "<ROOT>",
+    "workspaceRoots": [
+      "<ROOT>"
+    ],
+    "autoApprovalSettings": "DEFAULT_AUTO_APPROVAL_SETTINGS"
+  },
+  "rows": [
+    {
+      "id": "AA05-WB-05",
+      "family": "W-B",
+      "c5Ref": "READ-COMPOUND-CD-LS",
+      "note": "previously qualified C3 compound family: cd && read-only listing",
+      "commands": [
+        "cd <ROOT> && ls .factory/acts/"
+      ]
+    },
+    {
+      "id": "AA05-WB-08",
+      "family": "W-B",
+      "c5Ref": "INC-I1-EXACT",
+      "note": "incident batch I1 (4-member: ancestry + inventory + act listing + bounded head), transcribed verbatim",
+      "commands": [
+        "cd <ROOT> && git merge-base --is-ancestor e279b592108dd5108508e91a4e725444a6fb600a HEAD && echo 'ANCESTOR_OK' || echo 'NOT_ANCESTOR'; git log --oneline e279b592108dd5108508e91a4e725444a6fb600a -1; echo '--- DHP01 evidence dir'; ls .factory/evidence/ACT-CLINEMM-DHP-01/ 2>&1 | head -60",
+        "cd <ROOT> && ls .factory/evidence/ACT-CLINEMM-DHP-01/ 2>/dev/null | head -80; echo '--- acts'; ls .factory/acts/ | grep -i -E 'DHP|HAR' ",
+        "cd <ROOT> && ls .factory/evidence/ | grep -i -E 'DHP|HAR|CHP'",
+        "cd <ROOT> && ls factory/inventories/harness-parity/dsh/ && echo '---' && head -c 2000 factory/inventories/harness-parity/dsh/pins.dsh.json"
+      ]
+    },
+    {
+      "id": "AA05-WB-09",
+      "family": "W-B",
+      "c5Ref": "INC-I1-M1",
+      "note": "incident member I1-1: two-member inventory listing",
+      "commands": [
+        "cd <ROOT> && ls .factory/evidence/ACT-CLINEMM-DHP-01/ 2>/dev/null | head -80; echo '--- acts'; ls .factory/acts/ | grep -i -E 'DHP|HAR' "
+      ]
+    },
+    {
+      "id": "AA05-WB-10",
+      "family": "W-B",
+      "c5Ref": "INC-I1-M3",
+      "note": "incident member I1-3: inventory listing + bounded head",
+      "commands": [
+        "cd <ROOT> && ls factory/inventories/harness-parity/dsh/ && echo '---' && head -c 2000 factory/inventories/harness-parity/dsh/pins.dsh.json"
+      ]
+    }
+  ]
+}
