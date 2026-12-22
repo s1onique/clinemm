@@ -1,0 +1,18 @@
+(node:8111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:8131) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/command-policy/command-risk-corpus.baseline.test.ts (7 tests) 18ms
+ ✓ src/runtime/command-policy/command-parser-fidelity.witness.test.ts (17 tests) 88ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  19:41:29
+   Duration  1.06s (transform 1.33s, setup 0ms, import 1.76s, tests 106ms, environment 0ms)
+
+EXIT=0

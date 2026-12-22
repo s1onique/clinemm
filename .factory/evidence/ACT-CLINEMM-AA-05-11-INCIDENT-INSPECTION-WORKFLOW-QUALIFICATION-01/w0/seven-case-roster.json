@@ -1,0 +1,140 @@
+{
+  "act": "ACT-CLINEMM-AA-05-11-INCIDENT-INSPECTION-WORKFLOW-QUALIFICATION-01",
+  "incident_session": "1797956873145_4bo5f",
+  "screenshot_clock_local": "2026-12-22",
+  "entry_subject": {
+    "head": "d956629958269a60141b0d086ba7112542ec8e92",
+    "tree": "5ce862be5146f88f996218c68c7079b3ff7c1a32"
+  },
+  "denominator": {
+    "screenshot_keys": 7,
+    "recovered_command_occurrences": 25,
+    "note": "N=25 exact recovered run_commands entries across K01-K07; a command occurrence is a tool request, not a sub-intent."
+  },
+  "cases": [
+    {
+      "key": "K01",
+      "messages": [
+        7
+      ],
+      "tool_use_ts": [
+        1797956876214
+      ],
+      "offset_ms_from_start": [
+        2490
+      ],
+      "classification": "MIXED: GENUINE_CONSENT_REQUIRED (external ~/Downloads read) + ALREADY_SUPPORTED (in-workspace git/pwd/ls/cat AGENTS.md by incumbent read-class tools)",
+      "baseline_decision_counts": {
+        "ask": 3,
+        "allow": 0
+      }
+    },
+    {
+      "key": "K02",
+      "messages": [
+        9
+      ],
+      "tool_use_ts": [
+        1797956884770
+      ],
+      "offset_ms_from_start": [
+        11046
+      ],
+      "classification": "MIXED: GENUINE_CONSENT_REQUIRED (external ~/Downloads discovery) + ALREADY_SUPPORTED (in-workspace ls .factory/evidence, tools/formal-verification)",
+      "baseline_decision_counts": {
+        "ask": 4,
+        "allow": 0
+      }
+    },
+    {
+      "key": "K03",
+      "messages": [
+        11
+      ],
+      "tool_use_ts": [
+        1797956893602
+      ],
+      "offset_ms_from_start": [
+        19878
+      ],
+      "classification": "GENUINE_CONSENT_REQUIRED (external ~/Downloads traversal via ls/find, out of approved workspace scope)",
+      "baseline_decision_counts": {
+        "ask": 3,
+        "allow": 0
+      }
+    },
+    {
+      "key": "K04",
+      "messages": [
+        13
+      ],
+      "tool_use_ts": [
+        1797956899450
+      ],
+      "offset_ms_from_start": [
+        25726
+      ],
+      "classification": "GENUINE_CONSENT_REQUIRED + CAPABILITY_UNAVAILABLE (mkdir /tmp write + unzip archive import; no qualified protected import route; extraction not implemented)",
+      "baseline_decision_counts": {
+        "ask": 2,
+        "allow": 0
+      }
+    },
+    {
+      "key": "K05",
+      "messages": 15,
+      "tool_use_ts": [
+        1797956906514
+      ],
+      "offset_ms_from_start": [
+        32790
+      ],
+      "classification": "MIXED: GENUINE_CONSENT_REQUIRED (external /tmp artifact read) + ALREADY_SUPPORTED (in-workspace wc -l, git log)",
+      "baseline_decision_counts": {
+        "ask": 2,
+        "allow": 1
+      },
+      "note": "git log --oneline -15 evaluated ALLOW auto-approve-eligible"
+    },
+    {
+      "key": "K06",
+      "messages": [
+        17
+      ],
+      "tool_use_ts": [
+        1797956913096
+      ],
+      "offset_ms_from_start": [
+        39372
+      ],
+      "classification": "GENUINE_CONSENT_REQUIRED (external /tmp artifact content custody) ; transformation over already-held authorized content ALREADY_SUPPORTED via reuse of AA-05-10 inspect_json for structured JSON (not shell line-range)",
+      "baseline_decision_counts": {
+        "ask": 2,
+        "allow": 0
+      }
+    },
+    {
+      "key": "K07",
+      "messages": [
+        39,
+        41,
+        75
+      ],
+      "tool_use_ts": [
+        1797956934038,
+        1797956940877,
+        1797957040558
+      ],
+      "offset_ms_from_start": [
+        60314,
+        67161,
+        216834
+      ],
+      "classification": "GENUINE_CONSENT_REQUIRED: repository metadata queries (git cat-file, merge-base, log -S, show, diff) not in safe allowlist; no typed git-metadata read operation; no shell-policy change in scope",
+      "baseline_decision_counts": {
+        "ask": 8,
+        "allow": 0
+      }
+    }
+  ]
+}

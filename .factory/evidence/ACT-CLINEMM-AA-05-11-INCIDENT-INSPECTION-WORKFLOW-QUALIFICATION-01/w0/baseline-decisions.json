@@ -1,0 +1,277 @@
+[
+  {
+    "key": "K01",
+    "index": 0,
+    "command": "pwd && git rev-parse --abbrev-ref HEAD && git rev-parse HEAD && git rev-parse HEAD^{tree} && git status --short | head -50 && git stash list | head -20 && git remote -v",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K01",
+    "index": 1,
+    "command": "ls -la ~/Downloads/ | head -40",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K01",
+    "index": 2,
+    "command": "ls -la && cat AGENTS.md | head -40",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K02",
+    "index": 0,
+    "command": "ls -la ~/Downloads/ | grep -i -E 'zip|incident|mxypy1d7' | head -20",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K02",
+    "index": 1,
+    "command": "ls -la ~/Downloads/*.zip 2>/dev/null | tail -20",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K02",
+    "index": 2,
+    "command": "ls .factory/evidence/ | tail -30",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K02",
+    "index": 3,
+    "command": "ls tools/formal-verification/verification/ | tail -40 && cat tools/formal-verification/gate/roster.json 2>/dev/null | head -60",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K03",
+    "index": 0,
+    "command": "ls -lat ~/Downloads/*.zip 2>/dev/null | head -10",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K03",
+    "index": 1,
+    "command": "ls -lat ~/Downloads/ | head -30",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K03",
+    "index": 2,
+    "command": "find ~/Downloads -maxdepth 2 -iname '*incident*' -o -maxdepth 2 -iname '*mxypy1d7*' 2>/dev/null | head -20",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K04",
+    "index": 0,
+    "command": "mkdir -p /tmp/ccc01c1_incident && cd /tmp/ccc01c1_incident && unzip -o ~/Downloads/clinemm-incident-manual-incident-mxypy1d7-1-zo0pfh.zip > /tmp/ccc01c1_unzip.log 2>&1; ls -la; find . -type f | head -40",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K04",
+    "index": 1,
+    "command": "ls apps/vscode/src/sdk/sdk-task-resume.ts sdk/packages/core/src/runtime/host/local-runtime-host.ts sdk/packages/core/src/extensions/context/compaction.ts sdk/packages/core/src/session/models/session-compaction.ts 2>&1",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K05",
+    "index": 0,
+    "command": "cat /tmp/ccc01c1_incident/README.txt; echo '=== BUILD ==='; cat /tmp/ccc01c1_incident/build-identity.json; echo '=== SUMMARY ==='; head -c 4000 /tmp/ccc01c1_incident/summary.json",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K05",
+    "index": 1,
+    "command": "wc -l apps/vscode/src/sdk/sdk-task-resume.ts sdk/packages/core/src/runtime/host/local-runtime-host.ts sdk/packages/core/src/extensions/context/compaction.ts sdk/packages/core/src/session/models/session-compaction.ts sdk/packages/core/src/session/stores/session-manifest-store.ts 2>&1",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K05",
+    "index": 2,
+    "command": "git log --oneline -15",
+    "decision": "allow",
+    "disposition": "auto-approve-eligible",
+    "source": "host_mode_safe_only_rule",
+    "reasons": [
+      "host-proven safe (host_safe_git_log)"
+    ]
+  },
+  {
+    "key": "K06",
+    "index": 0,
+    "command": "cd /tmp/ccc01c1_incident && sed -n '165,176p' evidence-model-behavior-trace.jsonl | cut -c1-1500",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K06",
+    "index": 1,
+    "command": "cd /tmp/ccc01c1_incident && sed -n '240,250p;460,470p;516,526p' evidence-model-behavior-trace.jsonl | cut -c1-1200",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 0,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git cat-file -t 2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2>&1; git merge-base --is-ancestor 2767b0f3797b2278df961dd3edd9eeefcbe8f62c HEAD 2>&1 && echo IS_ANCESTOR || echo NOT_ANCESTOR",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 1,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git log --oneline -20 -- sdk/packages/core/src/runtime/host/local-runtime-host.ts 2>&1 | head -25",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 2,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git log --all --oneline -S 'isContinuationStart' -- sdk/packages/core/src/runtime/host/local-runtime-host.ts 2>&1 | head -10",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 3,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git merge-base --is-ancestor c672df278 2767b0f3797b2278df961dd3edd9eeefcbe8f62c 2>&1 && echo FIX_IN_INCIDENT || echo FIX_NOT_IN_INCIDENT; git log --oneline 2767b0f3797b2278df961dd3edd9eeefcbe8f62c -3; echo '---'; git log --oneline c672df278 -1 --format='%H %ci %s'",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 4,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git show --stat c672df278 | head -40",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 5,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git diff 2767b0f3797b2278df961dd3edd9eeefcbe8f62c HEAD --stat -- sdk/packages/core/src/session/models/session-compaction.ts sdk/packages/core/src/extensions/context/compaction.ts sdk/packages/core/src/runtime/host/local-runtime-host.ts | cat; echo \"EXIT=$?\"",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 6,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git diff 2767b0f3797b2278df961dd3edd9eeefcbe8f62c HEAD --numstat -- sdk/packages/core/src/session/models/session-compaction.ts sdk/packages/core/src/extensions/context/compaction.ts sdk/packages/core/src/runtime/host/local-runtime-host.ts | cat",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  },
+  {
+    "key": "K07",
+    "index": 7,
+    "command": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && git diff 2767b0f3797b2278df961dd3edd9eeefcbe8f62c HEAD --numstat | head -30",
+    "decision": "ask",
+    "disposition": "ask",
+    "source": "host_mode_safe_only_fallthrough",
+    "reasons": [
+      "safe-only mode did not match any host safe rule"
+    ]
+  }
+]
