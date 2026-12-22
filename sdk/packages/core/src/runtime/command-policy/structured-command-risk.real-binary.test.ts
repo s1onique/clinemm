@@ -355,4 +355,93 @@ describeWithHelper("structured-command-risk -- REAL parser-helper V2 end-to-end 
 		expect(r.decision).toBe("ask");
 		expect(r.disposition).not.toBe("auto-approve-eligible");
 	});
+
+	// ------------------------------------------------------------------ //
+	// ACT-CLINEMM-AA-05-05-COMMAND-PARSER-FIDELITY-AND-CORPUS-QUALIFICATION-01
+	// W1 bounded parser-fidelity repair — end-to-end regressions
+	// (trusted helper -> evaluateCommandRiskWithParser).
+	// ------------------------------------------------------------------ //
+
+	/**
+	 * RED before the repair: the helper reported
+	 * `hasCommandSubstitution=false` for a CmdSubst nested in an
+	 * assignment VALUE, so the V2 "command substitution present"
+	 * certainty gate never fired and the reader leaf could be
+	 * structurally promoted. The same substitution as a bare ARG
+	 * (`ls $(pwd)`) was already ASK.
+	 *
+	 * Now the evidence field is truthful and the leaf stays ASK.
+	 */
+	it("x=$(echo hi) ls . -> ASK (CmdSubst in assign value is not determined)", async () => {
+		const liveCmd = "x=$(echo hi) ls .";
+		const parsed = await helper.invoke({ command: liveCmd });
+		expect(parsed).not.toBeNull();
+		expect(parsed!.parseStatus).toBe("complete");
+		expect(parsed!.hasCommandSubstitution).toBe(true);
+
+		const r = evaluateCommandRiskWithParser({
+			toolInput: liveCmd,
+			hostAuthorization: SAFE,
+			parserResult: parsed,
+		});
+		expect(r.decision).toBe("ask");
+		expect(r.disposition).not.toBe("auto-approve-eligible");
+	});
+
+	it("x=$(touch zz) ls . -> ASK (side-effecting CmdSubst in assign value)", async () => {
+		const liveCmd = "x=$(touch zz) ls .";
+		const parsed = await helper.invoke({ command: liveCmd });
+		expect(parsed).not.toBeNull();
+		expect(parsed!.hasCommandSubstitution).toBe(true);
+
+		const r = evaluateCommandRiskWithParser({
+			toolInput: liveCmd,
+			hostAuthorization: SAFE,
+			parserResult: parsed,
+		});
+		expect(r.decision).toBe("ask");
+		expect(r.disposition).not.toBe("auto-approve-eligible");
+	});
+
+	/**
+	 * Scope/authority contrast: the SAME syntax shape with a purely
+	 * STATIC assignment value is not a command substitution and gains
+	 * no authority from the repair either (safe-only mode still does
+	 * not promote an assignment-prefixed command).
+	 */
+	it("FOO=bar ls . -> ASK (static assign prefix does not become authority)", async () => {
+		const liveCmd = "FOO=bar ls .";
+		const parsed = await helper.invoke({ command: liveCmd });
+		expect(parsed).not.toBeNull();
+		expect(parsed!.hasCommandSubstitution).toBe(false);
+
+		const r = evaluateCommandRiskWithParser({
+			toolInput: liveCmd,
+			hostAuthorization: SAFE,
+			parserResult: parsed,
+		});
+		expect(r.decision).toBe("ask");
+		expect(r.disposition).not.toBe("auto-approve-eligible");
+	});
+
+	/**
+	 * Conservation: the assignment-only program that CRASHED the
+	 * helper is now truthfully `opaque` and MUST NOT become an
+	 * auto-approvable leaf.
+	 */
+	it("FOO=bar (assignment-only) -> ASK (opaque stmt, no promotion)", async () => {
+		const liveCmd = "FOO=bar";
+		const parsed = await helper.invoke({ command: liveCmd });
+		expect(parsed).not.toBeNull();
+		expect(parsed!.parseStatus).toBe("complete");
+		expect(parsed!.program?.stmts[0].kind).toBe("opaque");
+
+		const r = evaluateCommandRiskWithParser({
+			toolInput: liveCmd,
+			hostAuthorization: SAFE,
+			parserResult: parsed,
+		});
+		expect(r.decision).toBe("ask");
+		expect(r.disposition).not.toBe("auto-approve-eligible");
+	});
 });

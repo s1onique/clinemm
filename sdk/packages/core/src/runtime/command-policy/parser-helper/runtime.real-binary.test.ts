@@ -215,4 +215,83 @@ describeWithHelper("parser-helper/runtime — REAL binary RED/GREEN (Phase 3)", 
 		expect(r).not.toBeNull();
 		expect(r!.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
 	});
+
+	// ------------------------------------------------------------------ //
+	// ACT-CLINEMM-AA-05-05-COMMAND-PARSER-FIDELITY-AND-CORPUS-QUALIFICATION-01
+	// W1 bounded parser-fidelity repair regressions (helper seam).
+	// ------------------------------------------------------------------ //
+
+	/**
+	 * Defect A (RED before the repair): an assignment-only statement
+	 * (`FOO=bar`, `a=1 b=2`) is a *CallExpr with ZERO Args, and the
+	 * narrow `cmd` projection has NO command word for it. The helper
+	 * indexed `call.Args[0]` and PANICKED (exit 2, empty stdout), so
+	 * `MvdanShHelper.invoke` returned `null` and ALL structured
+	 * evidence for a valid, benign program was lost.
+	 *
+	 * Contract-compatible projection: the declared `opaque` node. It
+	 * is the protocol's node for "not expressible in the narrow
+	 * projection" and the consumer treats it as an ASK-risk leaf, so
+	 * the repair cannot create authority.
+	 */
+	it("FOO=bar (assignment-only) → complete AST + opaque stmt (no helper crash)", async () => {
+		const r = await helper.invoke({ command: "FOO=bar" });
+		expect(r).not.toBeNull();
+		expect(r!.parseStatus).toBe("complete");
+		expect(r!.hasCommandSubstitution).toBe(false);
+		expect(r!.program?.stmts).toHaveLength(1);
+		expect(r!.program?.stmts[0].kind).toBe("opaque");
+	});
+
+	it("a=1 b=2 (multi-assignment-only) → complete AST + opaque stmt", async () => {
+		const r = await helper.invoke({ command: "a=1 b=2" });
+		expect(r).not.toBeNull();
+		expect(r!.parseStatus).toBe("complete");
+		expect(r!.program?.stmts[0].kind).toBe("opaque");
+	});
+
+	/**
+	 * Defect B (RED before the repair): projection rule (4) declares
+	 * `hasCommandSubstitution` true iff a CmdSubst appears ANYWHERE in
+	 * the program. Assignment VALUES are program syntax. Walking only
+	 * `Args` reported `false` for `x=$(cmd) ls .`, so the consumer's
+	 * "command substitution present" certainty gate never fired.
+	 */
+	it("x=$(echo hi) ls . → hasCommandSubstitution=true (CmdSubst in assign value)", async () => {
+		const r = await helper.invoke({ command: "x=$(echo hi) ls ." });
+		expect(r).not.toBeNull();
+		expect(r!.parseStatus).toBe("complete");
+		expect(r!.hasCommandSubstitution).toBe(true);
+	});
+
+	it("x=`echo hi` ls . → hasCommandSubstitution=true (backtick CmdSubst in assign value)", async () => {
+		const r = await helper.invoke({ command: "x=`echo hi` ls ." });
+		expect(r).not.toBeNull();
+		expect(r!.parseStatus).toBe("complete");
+		expect(r!.hasCommandSubstitution).toBe(true);
+	});
+
+	/**
+	 * Positive (non-over-reporting) control: a PURELY STATIC
+	 * assignment value is not a command substitution, so the common
+	 * `FOO=bar cmd` prefix shape must keep reporting `false`.
+	 */
+	it("FOO=bar ls . → hasCommandSubstitution=false (static assign-value control)", async () => {
+		const r = await helper.invoke({ command: "FOO=bar ls ." });
+		expect(r).not.toBeNull();
+		expect(r!.parseStatus).toBe("complete");
+		expect(r!.hasCommandSubstitution).toBe(false);
+	});
+
+	/**
+	 * Negative control: the repair must NOT turn a parse failure into
+	 * a parse success, and must NOT erase the existing truthful
+	 * uncertainty for malformed input.
+	 */
+	it("malformed assignment with unterminated quote → parseStatus failed, no throw", async () => {
+		const r = await helper.invoke({ command: "x=$(echo hi" });
+		expect(r).not.toBeNull();
+		expect(r!.parseStatus).toBe("failed");
+		expect(r!.program).toBeNull();
+	});
 });

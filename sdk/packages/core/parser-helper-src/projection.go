@@ -124,6 +124,25 @@ func projectStmt(stmt *syntax.Stmt, source string) map[string]any {
 // redirects (in that order: stmt-level first, then expr-level, matching
 // shell semantics where stmt-level redirects apply to the whole command).
 func projectCallExpr(call *syntax.CallExpr, stmtRedirs []*syntax.Redirect, source string) map[string]any {
+	// ACT-CLINEMM-AA-05-05-PARSER-FIDELITY... :
+	// An assignment-only / declaration-only statement (`FOO=bar`,
+	// `a=1 b=2`) is a *CallExpr with ZERO Args. The narrow `cmd`
+	// projection has no representation for a statement that has no
+	// command word (its `name` is mandatory), and indexing
+	// `call.Args[0]` on an empty slice PANICKED, which aborted the
+	// whole helper process (non-zero exit, no stdout) and made the
+	// host treat the input as "helper unavailable" — losing ALL
+	// structured evidence for a valid, benign program.
+	//
+	// Conservative, contract-compatible projection: emit the
+	// declared `opaque` node. It is the protocol's node for "this
+	// statement cannot be expressed in the narrow projection", and
+	// the consumer treats it as an ASK-risk leaf (never a positive
+	// authority signal), so no authority is created by the repair.
+	if len(call.Args) == 0 {
+		return map[string]any{"kind": "opaque"}
+	}
+
 	assigns := make([]map[string]string, 0, len(call.Assigns))
 	for _, a := range call.Assigns {
 		assigns = append(assigns, map[string]string{
@@ -336,6 +355,18 @@ func hasCmdSubst(stmt *syntax.Stmt) bool {
 				return true
 			}
 		}
+		// ACT-CLINEMM-AA-05-05... : projection rule (4) declares
+		// `hasCommandSubstitution` true iff a CmdSubst appears
+		// ANYWHERE in the program. Assignment VALUES are program
+		// syntax: `x=$(cmd) ls .` evaluates `cmd`. Walking only
+		// `c.Args` reported `false` for that program, so the
+		// consumer's "command substitution present" certainty gate
+		// never fired and the leaf could be structurally promoted.
+		for _, a := range c.Assigns {
+			if assignHasCmdSubst(a) {
+				return true
+			}
+		}
 		for _, r := range stmt.Redirs {
 			if wordHasCmdSubst(r.Word) {
 				return true
@@ -349,6 +380,27 @@ func hasCmdSubst(stmt *syntax.Stmt) bool {
 		}
 	case *syntax.BinaryCmd:
 		return hasCmdSubst(c.X) || hasCmdSubst(c.Y)
+	}
+	return false
+}
+
+// assignHasCmdSubst reports whether an assignment's value (or any
+// element of an array assignment) contains a CmdSubst. See the
+// projection rule (4) contract: hasCommandSubstitution is true iff
+// a CmdSubst appears ANYWHERE in the program.
+func assignHasCmdSubst(a *syntax.Assign) bool {
+	if a == nil {
+		return false
+	}
+	if wordHasCmdSubst(a.Value) {
+		return true
+	}
+	if a.Array != nil {
+		for _, el := range a.Array.Elems {
+			if el != nil && wordHasCmdSubst(el.Value) {
+				return true
+			}
+		}
 	}
 	return false
 }
