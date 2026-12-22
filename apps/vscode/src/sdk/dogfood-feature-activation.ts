@@ -154,6 +154,19 @@ export const CODE_INTELLIGENCE_FEATURE_ID = "code-intelligence"
 export const TASK_EVIDENCE_VIEW_FEATURE_ID = "task-evidence-view"
 
 /**
+ * ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01 — the
+ * feature identity of the DELIVERED read-only, pure, bounded structured-data
+ * inspection operation (`inspect_json`).
+ *
+ * REACHABILITY only, and AUTHORITY-FREE: when this bit is ON the host registers
+ * the `inspect_json` tool. The tool opens no path, resolves no reference,
+ * spawns no subprocess, contacts no network and mutates nothing — it is a
+ * bounded transformation of JSON text the CALLER supplied. Enabling the flag
+ * discloses nothing that the caller did not already hold.
+ */
+export const STRUCTURED_DATA_INSPECTION_FEATURE_ID = "structured-data-inspection"
+
+/**
  * ACT-CLINEMM-HAA-04-03-C3 — the feature identity of the DELIVERED
  * content-free context-economics preparation-attribution capture
  * (`context-economics-preparation-capture` in `@cline/core`).
@@ -276,6 +289,15 @@ export interface DogfoodFeatureActivationState {
 	 */
 	readonly taskEvidenceView: boolean
 	/**
+	 * ACT-CLINEMM-AA-05-10 — the EFFECTIVE activation bit of the read-only,
+	 * pure, bounded structured-data inspection operation (`inspect_json`).
+	 *
+	 * REACHABILITY only, and authority-free: when true the host registers the
+	 * tool. The tool processes only the JSON text the caller supplies, opens no
+	 * resource and mutates nothing, so this bit confers no authority.
+	 */
+	readonly structuredDataInspection: boolean
+	/**
 	 * ACT-CLINEMM-HAA-04-03-C3 — the EFFECTIVE activation bit of the
 	 * content-free context-economics preparation-attribution capture.
 	 *
@@ -387,6 +409,13 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// EXPLICIT_OPT_IN, so BOTH profiles leave it OFF unless the operator
 		// overrides it — and even then it requires a host-recorded operator grant.
 		taskEvidenceView: isDogfoodFeatureEnabled(TASK_EVIDENCE_VIEW_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-AA-05-10: the pure bounded structured-data inspection
+		// operation is resolved through the SAME registry, so the dogfood
+		// profile makes it reachable with no environment variable of its own
+		// while the stable profile leaves it OFF and an explicit operator
+		// override wins in either direction. It is authority-free: the tool
+		// processes only caller-supplied JSON text.
+		structuredDataInspection: isDogfoodFeatureEnabled(STRUCTURED_DATA_INSPECTION_FEATURE_ID, env, profile),
 		// ACT-CLINEMM-HAA-04-03-C3 — DOGFOOD_DEFAULT_ON_PUBLIC_STABLE_OFF.
 		//
 		// The registry resolves the feature's frozen precedence (an explicit
@@ -486,6 +515,20 @@ export function resolveCodeIntelligenceEnabled(): boolean {
  */
 export function resolveTaskEvidenceViewEnabled(): boolean {
 	return activationState?.taskEvidenceView === true
+}
+
+/**
+ * ACT-CLINEMM-AA-05-10 — the EFFECTIVE activation bit of the read-only, pure,
+ * bounded structured-data inspection operation (`inspect_json`), per the
+ * resolved registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state and this returns `false` — the same answer the
+ * stable profile gives, so the disabled path leaves the incumbent tool set
+ * byte-identical. An explicit operator override still wins inside the registry.
+ */
+export function resolveStructuredDataInspectionEnabled(): boolean {
+	return activationState?.structuredDataInspection === true
 }
 
 /**

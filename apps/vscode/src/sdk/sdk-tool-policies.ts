@@ -75,6 +75,10 @@ export function buildToolPolicies(
 		"code_intelligence",
 		// ACT-CLINEMM-AA-05-02: bounded read-only scoped integrity verification.
 		"scoped_integrity_verify",
+		// ACT-CLINEMM-AA-05-10: bounded, pure structured inspection of JSON text
+		// the caller already holds. Read-class because it opens no resource and
+		// mutates nothing: it is a bounded transformation of caller-supplied data.
+		"inspect_json",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command", "cancel_command"])

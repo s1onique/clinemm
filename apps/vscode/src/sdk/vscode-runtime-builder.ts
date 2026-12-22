@@ -9,8 +9,9 @@ import { createVscodeCodeIntelligenceHost, type VscodeCodeIntelligenceModule } f
 import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
-import { resolveCodeIntelligenceEnabled, resolveTaskEvidenceViewEnabled } from "./dogfood-feature-activation"
+import { resolveCodeIntelligenceEnabled, resolveStructuredDataInspectionEnabled, resolveTaskEvidenceViewEnabled } from "./dogfood-feature-activation"
 import type { ScopedIntegrityHost } from "./scoped-integrity-tool"
+import { createStructuredDataInspectionTool } from "./structured-data-inspection-tool"
 import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { createTaskEvidenceViewTool, createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
@@ -508,6 +509,19 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 	if (options?.scopedIntegrityHost) {
 		tools.push(createScopedIntegrityTool({ host: options.scopedIntegrityHost }))
 		Logger.log("[VscodeRuntimeTools] Added scoped_integrity_verify tool (bounded read-only integrity verification)")
+	}
+
+	// ACT-CLINEMM-AA-05-10: the bounded, pure structured-data inspection
+	// operation. Registered ONLY when the resolved registry bit is ON, so the
+	// stable profile keeps its incumbent tool set byte-for-byte; the operator
+	// override `CLINEMM_STRUCTURED_DATA_INSPECTION` still wins in either
+	// direction. The tool needs NO host authority binding because it performs
+	// no resource access of its own: it transforms only the JSON text the
+	// caller already holds. It is not a shell surface, not an interpreter and
+	// not an approval-default change.
+	if (resolveStructuredDataInspectionEnabled()) {
+		tools.push(createStructuredDataInspectionTool())
+		Logger.log("[VscodeRuntimeTools] Added inspect_json tool (bounded pure structured inspection of caller-supplied JSON)")
 	}
 
 	Logger.log(`[VscodeRuntimeTools] Prepared ${tools.length} VSCode extra tools`)

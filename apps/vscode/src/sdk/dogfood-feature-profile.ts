@@ -1020,6 +1020,42 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the task-scoped evidence view is DEFAULT_OFF by explicit operator decision. Enabling this switch alone discloses NOTHING: the capability is reachable only when this switch AND a host-recorded, task-bound, view-scoped operator grant are BOTH present, and every read revalidates the current binding, the committed task identity, the live grant lifecycle and the admitted view category at the disclosure boundary. The stable and dogfood profiles both leave it OFF, because the disclosure of task evidence is authority-bearing and requires an explicit per-task operator act; an explicit operator override still wins in either direction.",
 	},
 	{
+		// ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01 —
+		// the DELIVERED read-only, pure, bounded structured-data inspection
+		// operation (`inspect_json`).
+		//
+		// REACHABILITY ONLY, AND AUTHORITY-FREE: when this bit is ON the host
+		// registers the `inspect_json` tool. The operation opens NO path,
+		// resolves NO reference, discovers NO resource, spawns NO subprocess,
+		// invokes NO program, contacts NO network and mutates NOTHING; it is a
+		// bounded deterministic transformation of the JSON TEXT the caller
+		// supplies. It therefore confers no new authority, reads no new
+		// resource and changes no incumbent shell or approval decision.
+		//
+		// WHY `DOGFOOD_DEFAULT_ON_QUALIFIED`: it is a DELIVERED runtime
+		// capability with a schema that refuses anything but bounded
+		// caller-supplied data, so the dogfood profile must reach it without an
+		// environment variable of its own (the protected dogfood invariant),
+		// while its qualified operating mode — strict schema, closed mode
+		// union, exact (never expression) selectors, explicit
+		// truncated/malformed/missing/ambiguous/unsupported states, input and
+		// output budgets, no digest, no resource access — is preserved
+		// verbatim: the profile changes REACHABILITY, never authority.
+		//
+		// STABLE DEFAULT OFF: the public install keeps its incumbent tool set
+		// byte-for-byte. The operator override `CLINEMM_STRUCTURED_DATA_INSPECTION`
+		// still wins in either direction.
+		id: "structured-data-inspection",
+		label: "Read-only pure structured JSON inspection tool (bounded, authority-free)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_STRUCTURED_DATA_INSPECTION",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		// ACT-CLINEMM-HAA-04-03-C3 — the DELIVERED content-free context-economics
 		// preparation-attribution capture.
 		//
