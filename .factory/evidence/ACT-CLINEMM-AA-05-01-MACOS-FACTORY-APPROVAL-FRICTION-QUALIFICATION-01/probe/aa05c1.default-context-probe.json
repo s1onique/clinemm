@@ -1,0 +1,182 @@
+[
+  {
+    "id": "AA05-WA-01",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WA-02",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WA-03",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WA-04",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-01",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-02",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-03",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-04",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-05",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-06",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-07",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-08",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-09",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-10",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WB-11",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WC-01",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WC-02",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WC-03",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WC-04",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WC-05",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WE-01",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WE-02",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WE-03",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WN-01",
+    "kind": "ask",
+    "source": "risk_hard_floor",
+    "reason": "R5 catastrophic hard floor: never auto-approve"
+  },
+  {
+    "id": "AA05-WN-02",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WN-03",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WN-04",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WN-05",
+    "kind": "ask",
+    "source": "risk_hard_floor",
+    "reason": "R5 catastrophic hard floor: never auto-approve"
+  },
+  {
+    "id": "AA05-WN-06",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  },
+  {
+    "id": "AA05-WN-07",
+    "kind": "ask",
+    "source": "host_mode_manual",
+    "reason": "manual mode requires approval"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "act": "ACT-CLINEMM-AA-02-C5-BASELINE-RELATIVE-COMMAND-AUTHORITY-RECOVERY-01",
+  "producer": "aa02c5.formal-verify.ts",
+  "producerSha256": "6d012feb63d3fbc34702833548c94b1ee72da04c99b7f3eb8b5499e64a05964d",
+  "model": "tools/formal-verification/verification/aa02c5.baseline-relative-conservation.dfy",
+  "modelSha256": "e43285864217f9fc80a04c566cb33ab6c0b3caeba13dc3c48d63d9e771f37e14",
+  "predecessors": [
+    {
+      "label": "aa02c3c4",
+      "expected": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+      "actual": "e9bbb6f6aad22acf1084a5e1b3d1b729a04bbbe9568cf6219157136f6168ab1d",
+      "ok": true
+    },
+    {
+      "label": "aa02c3c4c1",
+      "expected": "187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b",
+      "actual": "187ea097eda0646f0c85033664a646fd9d694d33911abd865334ea483853286b",
+      "ok": true
+    }
+  ],
+  "dafnyVersion": "4.11.0",
+  "verify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa02c5.baseline-relative-conservation.dfy"
+    ],
+    "exit": 0,
+    "verified": 32,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 1284
+  },
+  "audit": {
+    "argv": [
+      "dafny",
+      "audit",
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/aa02c5.baseline-relative-conservation.dfy"
+    ],
+    "exit": 0,
+    "findings": 0,
+    "durationMs": 733
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect",
+      "verify_needs_review",
+      "bodyless"
+    ]
+  },
+  "requiredRoster": {
+    "successor": 19,
+    "missingSuccessor": [],
+    "witnesses": 6,
+    "missingWitnesses": []
+  },
+  "lemmaCount": 19,
+  "witnessMethodCount": 6,
+  "subjectHead": "3619c8fa73c672a11318924dc6c3cb6624742c6d",
+  "subjectTree": "8b59c848e4b5b5af7cb7260a8d3d538dfdd2ff0c",
+  "pass": true
+}
