@@ -1,0 +1,19 @@
+== own SHA256SUMS ==
+terminal-report.md: OK
+w0/aa0506.incident-fixture-roster.json: OK
+w0/aa0506.incident-fixture-result.json: OK
+w0/aa0506.five-case-classification.json: OK
+w0/aa0506.roster30-fresh.json: OK
+w0/aa0506.correspondence-roster.json: OK
+w0/aa0506.correspondence-observed.json: OK
+w3-model-oracle-rows.txt: OK
+w3-correspondence-receipt.json: OK
+w4-gate-repository-hygiene.log: OK
+w4-gate-extension-typecheck.log: OK
+OWN_EXIT=0
+== AA0501 ==
+AA0501_EXIT=0
+== AA0505C1 ==
+AA0505C1_EXIT=0
+== AA0505C2 ==
+AA0505C2_EXIT=0
