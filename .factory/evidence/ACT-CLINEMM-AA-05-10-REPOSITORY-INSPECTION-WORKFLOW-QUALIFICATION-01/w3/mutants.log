@@ -1,0 +1,7 @@
+m1-authority-conflation.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error
+m2-effect-expansion.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error
+m3-stale-identity.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error
+m4-false-result-truth.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error
+m5-unbounded-disclosure.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error
+m6-containment-loss.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error
+m7-false-equivalence.dfy: exit=4 Dafny program verifier finished with 0 verified, 1 error

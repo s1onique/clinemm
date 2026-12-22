@@ -1,0 +1,15 @@
+{
+  "act": "ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01",
+  "screenshot_clock_local": "2026-12-22",
+  "incident_session": "1797951987322_pdiz3",
+  "evidence_class": "screenshot LIVE UI + transcript-recovered request bytes; decision/source NOT recorded (RECOMPUTED-CLASS)",
+  "cases": [
+    {"key":"J01","clock":"18:06:38","intent":"current repository source identity/status and inventory/evidence listing","governing_distinction":"existing workspace inspection vs metadata and opaque composition","selected":false,"aa0510_outcome":"PARTIAL: authorized read/list supported by incumbents; opaque compound shell request remains a correct ASK"},
+    {"key":"J02","clock":"18:06:45","intent":"git object identity, catalogue checksums and evidence discovery","governing_distinction":"metadata/integrity; a checksum of projected/truncated data is not file verification","selected":false,"aa0510_outcome":"UNSUPPORTED for exact integrity metadata without a qualified protection authority (AA-05-02-C2 fail-closed preserved)"},
+    {"key":"J03","clock":"18:06:54","intent":"catalogue checksums, recent history and predecessor report excerpt","governing_distinction":"metadata/integrity and authorized text reading","selected":false,"aa0510_outcome":"PARTIAL: authorized text reading supported; exact checksum metadata UNSUPPORTED"},
+    {"key":"J04","clock":"18:07:01","intent":"JSON keys/count, file excerpt and bounded inventory/evidence discovery","governing_distinction":"structured data inspection vs arbitrary interpreter execution","selected":true,"aa0510_outcome":"SUPPORTED sub-intent: shape/count/select/excerpt over already-read JSON text via inspect_json"},
+    {"key":"J05","clock":"18:07:19","intent":"sibling repository identity/status plus local source-chain excerpt","governing_distinction":"separate resource authorization; no inferred sibling access","selected":false,"aa0510_outcome":"NOT ESTABLISHED: sibling resource authorization absent; AA-05-09 review consent confers no access; no reduction claimed"},
+    {"key":"J06","clock":"18:07:28","intent":"bounded local discovery and qualification JSON excerpt","governing_distinction":"structured data inspection vs arbitrary interpreter execution","selected":true,"aa0510_outcome":"SUPPORTED sub-intent: bounded excerpt of already-read JSON via inspect_json"},
+    {"key":"J07","clock":"18:07:36","intent":"inventory names/line counts and selected JSON record","governing_distinction":"structured data inspection vs arbitrary interpreter execution","selected":true,"aa0510_outcome":"SUPPORTED sub-intent: exact single-record match over an already-read JSON array via inspect_json"}
+  ]
+}

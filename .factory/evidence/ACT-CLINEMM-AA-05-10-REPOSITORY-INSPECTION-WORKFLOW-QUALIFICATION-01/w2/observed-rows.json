@@ -1,0 +1,145 @@
+{
+  "budget": 4096,
+  "rows": [
+    {
+      "id": "J04-SHAPE",
+      "status": "complete",
+      "truncated": false,
+      "carriesData": true,
+      "emittedChars": 42,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "J04-COUNT",
+      "status": "complete",
+      "truncated": false,
+      "carriesData": true,
+      "emittedChars": 1,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "J06-EXCERPT",
+      "status": "complete",
+      "truncated": false,
+      "carriesData": true,
+      "emittedChars": 67,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "J07-RECORD",
+      "status": "complete",
+      "truncated": false,
+      "carriesData": true,
+      "emittedChars": 133,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "N-MALFORMED",
+      "status": "malformed",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "malformed_json"
+    },
+    {
+      "id": "N-MISSING-LOCATION",
+      "status": "missing",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "location_not_found"
+    },
+    {
+      "id": "N-MISSING-FIELD",
+      "status": "complete",
+      "truncated": false,
+      "carriesData": true,
+      "emittedChars": 19,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "N-AMBIGUOUS",
+      "status": "ambiguous",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "record_ambiguous"
+    },
+    {
+      "id": "N-RECORD-ABSENT",
+      "status": "missing",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "record_not_found"
+    },
+    {
+      "id": "N-TRUNCATED",
+      "status": "truncated",
+      "truncated": true,
+      "carriesData": true,
+      "emittedChars": 24,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "N-WIDE-KEYS",
+      "status": "truncated",
+      "truncated": true,
+      "carriesData": true,
+      "emittedChars": 897,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "none"
+    },
+    {
+      "id": "N-KIND-UNSUPPORTED",
+      "status": "unsupported",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "mode_unsupported_for_kind"
+    },
+    {
+      "id": "N-OVER-IN-BUDGET",
+      "status": "refused",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "content_over_budget"
+    },
+    {
+      "id": "N-FORBIDDEN-FIELD",
+      "status": "refused",
+      "truncated": false,
+      "carriesData": false,
+      "emittedChars": 0,
+      "emittedCharsLeqBudget": true,
+      "dataScope": "caller_supplied_content_only",
+      "reason": "request_invalid"
+    }
+  ]
+}

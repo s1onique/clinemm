@@ -1,0 +1,14 @@
+AA0510_ROW|J04-SHAPE|status=complete|truncated=false|carriesData=true|emittedChars=4096
+AA0510_ROW|J04-COUNT|status=complete|truncated=false|carriesData=true|emittedChars=4096
+AA0510_ROW|J06-EXCERPT|status=complete|truncated=false|carriesData=true|emittedChars=4096
+AA0510_ROW|J07-RECORD|status=complete|truncated=false|carriesData=true|emittedChars=4096
+AA0510_ROW|N-MALFORMED|status=malformed|truncated=false|carriesData=false|emittedChars=0
+AA0510_ROW|N-MISSING-LOCATION|status=missing|truncated=false|carriesData=false|emittedChars=0
+AA0510_ROW|N-MISSING-FIELD|status=complete|truncated=false|carriesData=true|emittedChars=4096
+AA0510_ROW|N-AMBIGUOUS|status=ambiguous|truncated=false|carriesData=false|emittedChars=0
+AA0510_ROW|N-RECORD-ABSENT|status=missing|truncated=false|carriesData=false|emittedChars=0
+AA0510_ROW|N-TRUNCATED|status=truncated|truncated=true|carriesData=true|emittedChars=4096
+AA0510_ROW|N-WIDE-KEYS|status=truncated|truncated=true|carriesData=true|emittedChars=4096
+AA0510_ROW|N-KIND-UNSUPPORTED|status=unsupported|truncated=false|carriesData=false|emittedChars=0
+AA0510_ROW|N-OVER-IN-BUDGET|status=refused|truncated=false|carriesData=false|emittedChars=0
+AA0510_ROW|N-FORBIDDEN-FIELD|status=refused|truncated=false|carriesData=false|emittedChars=0

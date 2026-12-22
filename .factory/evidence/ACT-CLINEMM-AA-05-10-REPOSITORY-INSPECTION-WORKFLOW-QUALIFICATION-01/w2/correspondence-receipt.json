@@ -1,0 +1,27 @@
+{
+  "act": "ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01",
+  "class": "REAL_PRODUCTION_SEAM/SYNTHETIC_REAL (inert fixtures; not LIVE)",
+  "oracle_sha256": "eb6197b08e54219bceddba1b1148d8e6fd934deb30e1c3d50f056fda83876ebd",
+  "observed_sha256": "67ac9de29f45575069501fe6d462ba6359bc3a87581c0993d2c98447a1e6c985",
+  "oracle_rows": 14,
+  "observed_rows": 14,
+  "required_keys": 14,
+  "missing": [],
+  "extra": [],
+  "duplicates": [],
+  "mismatch_count": 0,
+  "mismatches": [],
+  "model_only_fields": [
+    "emittedChars equality (abstracted to the budget; compared only as a bound)"
+  ],
+  "sensitivity_controls": {
+    "A_observed_status_flip": "DETECTED",
+    "B_observed_truthfulness_flip": "DETECTED",
+    "C_oracle_result_conflation": "DETECTED",
+    "D_disclosure_bound_breach": "DETECTED",
+    "E_roster_coverage_gap": "DETECTED",
+    "F_duplicate_occurrence": "DETECTED"
+  },
+  "sensitivity_detected": "6/6",
+  "verdict": "AA0510_CORRESPONDENCE=PASS"
+}
