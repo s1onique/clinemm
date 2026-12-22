@@ -1,0 +1,10 @@
+ACT-CLINEMM-DHP-02-C3 canonical hashes (recomputed at final subject)
+
+048eb82d038e8b67309031d7596efeacd26a7fec8c62e6b773d59162384d3d1c  factory/inventories/harness-parity/dsh/semantic.dsh02c3.json
+bad461177eec387c3f22b5feccffcd46f9b3d12ade1a6fed16201a99fd17d529  factory/inventories/harness-parity/dsh/semantic.dsh02c2.json
+3c8be741ab30eb01a67c5f5365e445e63124f5eecfa4eeeaa2694e27dc52d836  factory/inventories/harness-parity/dsh/semantic.dsh02c1.json
+ad1b3a55f2c3e204480c134335cbbc2dd03007040a100dc3c6b1307f8c46022b  factory/inventories/harness-parity/dsh/semantic.dsh02.json
+cfcd10cb6c84c70c38c078965751c93dbf2bb036dbe24f7f8493c97dac94d894  factory/inventories/harness-parity/dsh/capabilities.dsh.json
+b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72  factory/inventories/harness-parity/capabilities.json
+ed7a0380b0f886934aae22f91a5789deabad0b7ea9a4f82b2b3e5209a6cd3f3b  docs/upstream-parity/dhp-dsh-semantic-c3.md
+58adc16e9cb313b43bf32dc37399a79b6389ee009b6a0a752f39d35fef929a7a  docs/upstream-parity/dhp-dsh-semantic-c3.csv

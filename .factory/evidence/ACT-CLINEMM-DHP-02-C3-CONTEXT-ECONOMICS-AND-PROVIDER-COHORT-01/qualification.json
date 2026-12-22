@@ -1,0 +1,87 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C3",
+	"observed_date": "2026-12-22",
+	"terminal_disposition": "D1 DHP02_C3_COHORT_C_SOURCE_REVIEW_CLOSED",
+	"dshp02_overall_disposition": "D2 DHP02_SEMANTIC_COMPARISON_PARTIAL",
+	"note": "Executed receipts for the comparison successor data and repository gates ONLY. No DSH code, CLI, service, test, plugin or installer was executed; no network operation, no provider request, no cache warming call and no credential access. Static production-path evidence at the pinned trees is never executable or live qualification of DSH behaviour. No tooling change was needed: the incumbent validator accepted the honest successor data through its existing optional path parameters; no new fixture suite was added.",
+	"commands": [
+		{
+			"id": "parent-custody",
+			"command": "shasum -a 256 -c SHA256SUMS in the C2 / DHP-02 / DHP-01 evidence roots",
+			"exit_status": 0,
+			"result": "C2 12/12 OK, DHP-02 10/10 OK, DHP-01 11/11 OK",
+			"receipt": "raw/parent-custody-sha256.txt"
+		},
+		{
+			"id": "dsh02c3-render-determinism",
+			"command": "bun factory/scripts/harness-parity/render-dsh02-matrix.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c3.json --md docs/upstream-parity/dhp-dsh-semantic-c3.md --csv docs/upstream-parity/dhp-dsh-semantic-c3.csv (twice, shasum -a 256 compared)",
+			"exit_status": 0,
+			"result": "byte-identical outputs on both runs; 109 rendered rows",
+			"receipt": "raw/render-hashes-run1.txt == raw/render-hashes-run2.txt"
+		},
+		{
+			"id": "dsh02c3-validator",
+			"command": "bun factory/scripts/harness-parity/dsh02-validate.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c3.json --rendered docs/upstream-parity/dhp-dsh-semantic-c3.csv",
+			"exit_status": 0,
+			"result": "ok=true, 0 failures, 109 rows, 51 reviewed, 0 unresolved, 58 pending",
+			"receipt": "raw/dsh02c3-validator-receipt.json"
+		},
+		{
+			"id": "harness-parity-regression",
+			"command": "bun test factory/scripts/harness-parity/",
+			"exit_status": 0,
+			"result": "115 pass, 0 fail, 431 expect() calls across 8 files",
+			"receipt": "raw/harness-parity-tests.log"
+		},
+		{
+			"id": "gate-repository-hygiene",
+			"command": "bun run verify:repository-hygiene",
+			"exit_status": 0,
+			"result": "repository-root hygiene gate PASS: 24742 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths",
+			"receipt": "raw/gate-repository-hygiene.log"
+		},
+		{
+			"id": "gate-extension-typecheck",
+			"command": "bun -F @cline/vscode typecheck",
+			"exit_status": 0,
+			"result": "tsc --noEmit clean (Done in 4.93 s)",
+			"receipt": "raw/gate-extension-typecheck.log"
+		},
+		{
+			"id": "canonical-hashes",
+			"command": "shasum -a 256 over the C3 sidecar, the four parent canonical artefacts, the CHP catalogue and the two rendered projections",
+			"exit_status": 0,
+			"result": "recorded; c3 sidecar 048eb82d038e8b67309031d7596efeacd26a7fec8c62e6b773d59162384d3d1c; parent hashes unchanged",
+			"receipt": "raw/canonical-hashes.txt"
+		}
+	],
+	"cohort_c_results_by_id": {
+		"provider.catalog": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.custom": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.local": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.auth": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.switch": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.reasoning": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.discovery": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"policy.provider": "STATIC_REVIEWED / EQUIVALENT (bounded two-sided negative: no enforcing provider allow/deny policy)",
+		"provider.cache": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.usage": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"provider.warming": "STATIC_REVIEWED / EQUIVALENT (bounded two-sided negative: no dedicated warming feature)",
+		"cm.capture.provider": "STATIC_REVIEWED / CLINEMM_ONLY",
+		"context.attachments": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"context.references": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"context.compaction": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"context.compaction.background": "STATIC_REVIEWED / PARTIAL_OVERLAP",
+		"context.compaction.objective": "STATIC_REVIEWED / CLINEMM_STRONGER",
+		"context.media": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"context.search": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"cm.policy.shadow": "STATIC_REVIEWED / CLINEMM_ONLY",
+		"cm.instructions.provenance": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"dsh.context.spill": "STATIC_REVIEWED / DIFFERENT_SEMANTICS (reexamined; was REVIEWED_UNRESOLVED at DHP-02-C1)"
+	},
+	"spill_review_outcome": "RESOLVED_BY_LOCATED_COUNTERPART: the ClineMM volatile tool-result cache plus message-builder recovery notice exist at the same frozen pin f53b976a; comparison is concrete (durable private spill store vs session-owned volatile cache), so the row leaves REVIEWED_UNRESOLVED and is reviewed as DIFFERENT_SEMANTICS at bounded component scope",
+	"population": {"rows": 109, "reviewed": 51, "reviewed_unresolved": 0, "pending": 58},
+	"remaining_ids_by_cohort": {"D": 24, "E": 14, "F": 20},
+	"dshp02_overall_disposition_unchanged": true,
+	"adoption": "NONE — candidate crosswalk only, no adoption authorized"
+}

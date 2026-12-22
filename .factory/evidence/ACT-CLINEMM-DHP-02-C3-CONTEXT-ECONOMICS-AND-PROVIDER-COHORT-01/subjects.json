@@ -1,0 +1,40 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C3",
+	"observed_date": "2026-12-22",
+	"epistemic_purpose": "STATIC_SEMANTIC_COMPARISON_COHORT",
+	"mode": "PINNED_SOURCE_ONLY / UPSTREAM_READ_ONLY / COMPARISON_DATA_AND_EVIDENCE_ONLY",
+	"dsh": {
+		"repository": "deepseek-ai/deepseek-harness",
+		"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+		"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+		"pin_kind": "PREVIEW_PINNED",
+		"manifest_version": "0.3.0-rc.4",
+		"profile_scope": "component-level at the shipped headless composition (base + headless); web-app-only components scoped explicitly to web-app; experimental opt-in layers recorded with profile null"
+	},
+	"clinemm": {
+		"repository": "s1onique/clinemm",
+		"ref": "main",
+		"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+		"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-02-C2",
+		"sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c2.json",
+		"sidecar_sha256": "bad461177eec387c3f22b5feccffcd46f9b3d12ade1a6fed16201a99fd17d529",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C2-SESSION-LIFECYCLE-AND-ORCHESTRATION-COHORT-01/",
+		"evidence_manifest_entries": 12,
+		"evidence_custody": "12/12 OK (raw/parent-custody-sha256.txt)"
+	},
+	"successor_sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c3.json",
+	"successor_sidecar_sha256": "048eb82d038e8b67309031d7596efeacd26a7fec8c62e6b773d59162384d3d1c",
+	"projection": {
+		"md": "docs/upstream-parity/dhp-dsh-semantic-c3.md",
+		"md_sha256": "ed7a0380b0f886934aae22f91a5789deabad0b7ea9a4f82b2b3e5209a6cd3f3b",
+		"csv": "docs/upstream-parity/dhp-dsh-semantic-c3.csv",
+		"csv_sha256": "58adc16e9cb313b43bf32dc37399a79b6389ee009b6a0a752f39d35fef929a7a"
+	},
+	"cohort": "C",
+	"cohort_ids": ["provider.catalog", "provider.custom", "provider.local", "provider.auth", "provider.switch", "provider.reasoning", "provider.discovery", "policy.provider", "provider.cache", "provider.usage", "provider.warming", "cm.capture.provider", "context.attachments", "context.references", "context.compaction", "context.compaction.background", "context.compaction.objective", "context.media", "context.search", "cm.policy.shadow", "cm.instructions.provenance", "dsh.context.spill"],
+	"population": {"rows": 109, "reviewed": 51, "reviewed_unresolved": 0, "pending": 58},
+	"no_runtime_execution": "No DSH or ClineMM runtime, CLI, adapter, endpoint, credential, cache or live agent was executed; only local incumbent validator/renderer/regression and mandatory repository gates ran."
+}
