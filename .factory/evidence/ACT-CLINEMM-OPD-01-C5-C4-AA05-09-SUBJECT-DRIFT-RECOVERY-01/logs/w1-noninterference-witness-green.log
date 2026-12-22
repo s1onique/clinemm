@@ -1,0 +1,21 @@
+(node:84917) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd01c5c4.ts:11:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:84930) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/opd01c5c4.aa0509-non-interference.test.ts > ACT-CLINEMM-OPD-01-C5-C4 — AA-05-09 review boundary is display-only at the REAL SdkController > N1: an OPERATOR_ACCEPTED review never admits execution/access and leaves the published OPD state identical
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/opd01c5c4.aa0509-non-interference.test.ts (4 tests) 535ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:04:32
+   Duration  4.45s (transform 2.51s, setup 0ms, import 3.87s, tests 535ms, environment 0ms)
+

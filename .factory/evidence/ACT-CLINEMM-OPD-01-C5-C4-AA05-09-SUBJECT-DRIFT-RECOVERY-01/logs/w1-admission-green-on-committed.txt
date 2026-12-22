@@ -1,0 +1,3 @@
+HEAD=68e1ab3148833b3e452aca55a1e2df531e804cfd TREE=4890b20ee0e48b7e39d801a2ce7cf34defeb7b82
+{"ok":true,"checked":40,"missing":[],"extra":[],"duplicateKeys":[],"malformedHashes":[],"mismatched":[],"missingFiles":[],"reasons":[]}
+VALIDATOR_EXIT=0

@@ -1,0 +1,16 @@
+(node:88433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/task-resource-scope-review.test.ts (11 tests) 5ms
+ ✓ src/core/controller/state/reviewTaskResourceScope.test.ts (4 tests) 4ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  17:05:20
+   Duration  2.35s (transform 3.06s, setup 4.27s, import 175ms, tests 9ms, environment 0ms)
+

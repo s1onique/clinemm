@@ -1,0 +1,13 @@
+./CHANGED-DIGEST-LEDGER.md: OK
+./FINAL_HEAD.txt: OK
+./REPORT.md: OK
+./logs/extension-typecheck.log: OK
+./logs/opd-integration-e2-ablation-red.log: OK
+./logs/opd-integration-green-after-restore.log: OK
+./logs/opd-integration-green.log: OK
+./logs/predecessor-custody.log: OK
+./logs/repository-hygiene.log: OK
+./logs/w0-causal-discriminator.txt: OK
+./logs/w0-w1-admission-receipt.txt: OK
+./logs/w2-native-qualify.log: OK
+./logs/w3-unscoped-qualify.log: OK

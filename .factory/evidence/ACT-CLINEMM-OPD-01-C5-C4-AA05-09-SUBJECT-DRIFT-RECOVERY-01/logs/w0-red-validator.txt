@@ -1,0 +1,21 @@
+== W0 RED: validateOpdSourceManifest(opd01c5c3.manifest, current source) ==
+manifest_sha256=5fa71063ef181d92c30e29423491aeddb381c591bc2c9990d79c65022bd0af1c
+head=f4cb5f80df923b38f6fa9b4b9658bb093d44c033 tree=7f9efa97cf0196463a991425c2c10f51c6b98e88
+observed_sdkcontroller_sha256=d1ee6d61c286aa0b81618680c0de9154a9ca5511a043f9219ac7b66287438c7d
+sdkcontroller_at_330bedb9^=efff5b66f14deb302f4535f4a20d80e0df381aa113130ecaa9e7624a7b9c2d81
+{
+  "ok": false,
+  "checked": 40,
+  "missing": [],
+  "extra": [],
+  "duplicateKeys": [],
+  "malformedHashes": [],
+  "mismatched": [
+    "production:SdkController"
+  ],
+  "missingFiles": [],
+  "reasons": [
+    "subject 'production:SdkController' hash mismatch: expected efff5b66f14deb30… actual d1ee6d61c286aa0b…"
+  ]
+}
+validator_exit=3
