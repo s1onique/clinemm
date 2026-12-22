@@ -1,0 +1,19 @@
+# AA-05-07 evidence manifest verification at exit
+## own SHA256SUMS (files below verified OK)
+  terminal-report.md: OK
+  w0/seam-map.md: OK
+  w0/aa0507.incident-fixture-fresh.json: OK
+  w0/aa0507.roster30-fresh.json: OK
+  w0/aa0507.correspondence-observed-fresh.json: OK
+  w1/resource-and-readiness-contract.md: OK
+  w3/aa0507.w3-formal-receipt.json: OK
+  w3/aa0507.w3-model-oracle-rows.txt: OK
+  w3/aa0507.w3-correspondence-receipt.json: OK
+  w3/aa0506.correspondence-refresh-receipt.json: OK
+  w4-gate-repository-hygiene.log: OK
+  w4-gate-extension-typecheck.log: OK
+## predecessor manifests re-verified from repo root
+  AA-05-05-C1 OK count: 18
+  ACT-CLINEMM-AA-05-01-MACOS-FACTORY-APPROVAL-FRICTION-QUALIFICATION-01 OK
+  ACT-CLINEMM-AA-05-05-C2-EXECUTABLE-RESIDUE-CLOSURE-01 OK
+  ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01 OK
