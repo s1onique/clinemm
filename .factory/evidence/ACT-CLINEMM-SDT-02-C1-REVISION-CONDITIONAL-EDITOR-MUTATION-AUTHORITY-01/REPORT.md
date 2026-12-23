@@ -3,8 +3,8 @@
 ACT_ID=ACT-CLINEMM-SDT-02-C1-REVISION-CONDITIONAL-EDITOR-MUTATION-AUTHORITY-01
 TERMINAL_DISPOSITION=D2 SDT02_C1_CONDITIONAL_MUTATION_PARTIAL
 ENTRY_HEAD/TREE=c8c02a165b21c19eed40c113d579e3b0db0652a0 / 55feceafa6118448d6f01ab7ebb5706170e31006
-SUBJECT_HEAD/TREE=(bound at commit; see pre-commit-identity.txt)
-FINAL_HEAD/TREE=(see pre-commit-identity.txt)
+SUBJECT_HEAD/TREE=37f0ae477f0fb02a04aed556e7fb467e89ab4813 / cf77ddd24e7f3332d9447baa8efbd26dc16cac9f
+FINAL_HEAD/TREE=fd698b74408a3e79149139b3f3837823a5b9085c / 0f6c73c1daf07c45e1edc02336b89fadf19cdfc4 (evidence-closure commit). This report-finalization commit is the FINAL subject; a commit cannot embed its own object identity, so its exact HEAD/TREE is taken from git (git rev-parse HEAD HEAD^{tree}) and from pre-commit-identity.txt, not from this line.
 CUSTODY_AND_PREDECESSOR_MANIFEST_CONSERVATION=origin s1onique/clinemm; branch main; clean entry; 2 protected stashes + foreign worktrees untouched; SDT-01/C1/C2, SDT-02, editor-write-scope, HAA-03 evidence preserved; frozen SDT-02 gate report NOT rewritten and its unexecuted gates NOT claimed passed.
 
 W0_TOOLCHAIN_DETECTION_CORRECTION_CONTEXT_AUTHORITY_AND_RESOLUTION=cold-start PATH lacked bun/node (NOT_DETECTED_IN_CONTEXT); dafny on PATH. Operator-confirmed toolchain resolved by ABSOLUTE PATH (no PATH mutation, no install): bun, node, dafny. Gates run via absolute bun. Successor correction to SDT-02's NOT_DETECTED_IN_CONTEXT finding.
