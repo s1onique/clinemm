@@ -1,0 +1,27 @@
+=== aa0521c1_m1.alias_as_callable EXIT=4
+aa0521c1_m1.alias_as_callable.dfy(10,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m2.selection_as_admission EXIT=4
+aa0521c1_m2.selection_as_admission.dfy(12,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m3.revoked_permits EXIT=4
+aa0521c1_m3.revoked_permits.dfy(13,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m4.truncation_as_complete EXIT=4
+aa0521c1_m4.truncation_as_complete.dfy(11,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m5.unavailable_not_reported EXIT=4
+aa0521c1_m5.unavailable_not_reported.dfy(10,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m6.mutation_visible EXIT=4
+aa0521c1_m6.mutation_visible.dfy(12,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m7.guidance_as_success EXIT=4
+aa0521c1_m7.guidance_as_success.dfy(10,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m8.missing_evidence_positive EXIT=4
+aa0521c1_m8.missing_evidence_positive.dfy(10,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error
+=== aa0521c1_m9.unqualified_default_truthful EXIT=4
+aa0521c1_m9.unqualified_default_truthful.dfy(10,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 0 verified, 1 error

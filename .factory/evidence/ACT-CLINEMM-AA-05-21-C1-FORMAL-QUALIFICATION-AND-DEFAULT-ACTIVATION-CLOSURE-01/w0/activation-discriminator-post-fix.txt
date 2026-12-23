@@ -1,0 +1,4 @@
+REGISTRY {"id":"repository-inspection","classification":"EXPLICIT_OPT_IN","behaviour":"CHANGES","authorityImpact":"SECURITY_OR_AUTHORITY","stableDefault":false,"dogfoodDefault":false,"overrideEnvVar":"CLINEMM_REPOSITORY_INSPECTION"}
+IS_ENABLED_DOGFOOD_DEFAULT [0m[33mfalse[0m
+EFFECTIVE_REPOSITORY_INSPECTION [0m[33mfalse[0m profile dogfood resolveEnabled [0m[33mfalse[0m
+STABLE_REPOSITORY_INSPECTION [0m[33mfalse[0m profile stable

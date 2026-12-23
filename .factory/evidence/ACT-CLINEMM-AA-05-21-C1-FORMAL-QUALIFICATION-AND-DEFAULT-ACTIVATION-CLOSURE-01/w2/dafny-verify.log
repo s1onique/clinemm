@@ -1,0 +1,6 @@
+$ dafny --version
+4.11.0
+$ dafny verify tools/formal-verification/verification/aa0521c1.repository-inspection-qualification.dfy
+
+Dafny program verifier finished with 46 verified, 0 errors
+VERIFY_EXIT=0

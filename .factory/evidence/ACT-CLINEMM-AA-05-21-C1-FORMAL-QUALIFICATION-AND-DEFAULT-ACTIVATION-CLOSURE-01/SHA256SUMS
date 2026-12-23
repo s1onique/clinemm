@@ -1,0 +1,10 @@
+5d24e6b3690162530da1b85bd685144afe357638ab9a8cfa887f703fc243ca92  ./terminal-report.md
+7c4ecb5f04e849a4be7c80b1857bd81b83d849cb69254b6cb9cbb8a32ca577c0  ./w0/activation-discriminator-post-fix.txt
+9431f9c471d83cb3976bb2d147af3b886c847f040f04dec1a04d75ed73809dba  ./w0/activation-discriminator-probe.ts
+bafb7fa970397a69a17f99ec45622c9fea693822b57f38434c8d7c8d6496f63a  ./w0/custody.txt
+13a61b75e2fc1291e62a56199655a297c28df9fbff6c3025c18424b702384398  ./w2/dafny-audit.log
+3788e90d3cc4dc3df4b63ed04ccb5e02d8eac618b5e52e1c488d29f3459d7259  ./w2/dafny-verify.log
+61d696b075cc6e1ccbf3171ecda0b3c08cd03e164826983f5665ba9eb7928326  ./w2/mutants.log
+32ec79e0d5d6dbc0bfc0065b84939a2bef8557ef0ef7a87657abb105edc9e445  ./w3/check-types.log
+4b44c3f2729ca99c767bd11fefb61a4a6364c37631df58cf6cbb1d7cad2ae08f  ./w3/source-gates.log
+a210b2bfab0f00cc4dcc87c87d86a8fc90be85fc5111ecc960e43e5e290fbf7b  ./w3/witness.log

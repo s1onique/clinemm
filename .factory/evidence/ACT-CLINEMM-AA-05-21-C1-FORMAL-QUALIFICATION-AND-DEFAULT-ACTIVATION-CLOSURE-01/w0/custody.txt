@@ -1,0 +1,23 @@
+ENTRY_HEAD=f7058291a9aedfa2251381c13af15d6c0e7e1b02
+ENTRY_TREE=83bb34e8013e218d956d3f29cff4b92ae655c631
+FINAL_HEAD=ca3814cce5b07ff506e67bb8afe1ca9e24b81897
+FINAL_TREE=8f988f0978ada1675ccd4178dbf77e8c3c42aa38
+--- parent reported 9c2316d4 content equivalence (empty diff for 4 subject files) ---
+ .../aa0521c1.repository-inspection.witness.test.ts | 31 ++++++++++++++++++++--
+ 1 file changed, 29 insertions(+), 2 deletions(-)
+--- changed files in this commit ---
+ca3814cce5b07ff506e67bb8afe1ca9e24b81897 8f988f0978ada1675ccd4178dbf77e8c3c42aa38 ACT-CLINEMM-AA-05-21-C1: repository-inspection activation qualification correction (EXPLICIT_OPT_IN, dogfoodDefault=false) + additive Dafny F1-F8/AQ model (46 verified/0 errors, 0 audit findings, 9/9 mutants rejected)
+
+ .../aa0521c1.repository-inspection.witness.test.ts |  31 +-
+ apps/vscode/src/sdk/dogfood-feature-profile.ts     |  36 +-
+ ...a0521c1.repository-inspection-qualification.dfy | 474 +++++++++++++++++++++
+ .../mutants/aa0521c1_m1.alias_as_callable.dfy      |  10 +
+ .../mutants/aa0521c1_m2.selection_as_admission.dfy |  12 +
+ .../mutants/aa0521c1_m3.revoked_permits.dfy        |  13 +
+ .../mutants/aa0521c1_m4.truncation_as_complete.dfy |  11 +
+ .../aa0521c1_m5.unavailable_not_reported.dfy       |  10 +
+ .../mutants/aa0521c1_m6.mutation_visible.dfy       |  12 +
+ .../mutants/aa0521c1_m7.guidance_as_success.dfy    |  10 +
+ .../aa0521c1_m8.missing_evidence_positive.dfy      |  10 +
+ .../aa0521c1_m9.unqualified_default_truthful.dfy   |  10 +
+ 12 files changed, 629 insertions(+), 10 deletions(-)
