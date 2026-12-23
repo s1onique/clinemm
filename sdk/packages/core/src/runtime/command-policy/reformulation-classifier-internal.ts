@@ -54,3 +54,16 @@ export {
 	REFORMULATION_MODEL_FACING_MESSAGE,
 	REFORMULATION_REASON_CODE,
 } from "./reformulation-classifier";
+
+/**
+ * ACT-CLINEMM-AA-05-15-FACTORY-INSPECTION-UX-REPAIR-01: the SECOND bounded
+ * reformulation family (avoidable opaque composition). Same provenance
+ * invariant as the family above — reachable only via the in-process trusted
+ * host composition layer, never from model/MCP/webview/proto/remote payloads.
+ */
+export {
+	COMPOSITION_REFORMULATION_MODEL_FACING_MESSAGE,
+	COMPOSITION_REFORMULATION_REASON_CODE,
+	isCompositionReformulatable,
+	type CompositionReformulationContext,
+} from "./composition-reformulation";

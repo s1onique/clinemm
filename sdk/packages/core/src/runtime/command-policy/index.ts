@@ -163,3 +163,15 @@ export {
 	REFORMULATION_MODEL_FACING_MESSAGE,
 	REFORMULATION_REASON_CODE,
 } from "./reformulation-classifier";
+
+// ACT-CLINEMM-AA-05-15-FACTORY-INSPECTION-UX-REPAIR-01:
+// Second bounded reformulation family — the AVOIDABLE opaque-composition
+// class (mode-ALL conservative ASK whose structured refusal classification is
+// a pure composition-form refusal). Bounded delivery only: no authority is
+// conferred and the raw composed request is still never executed.
+export {
+	COMPOSITION_REFORMULATION_MODEL_FACING_MESSAGE,
+	COMPOSITION_REFORMULATION_REASON_CODE,
+	isCompositionReformulatable,
+	type CompositionReformulationContext,
+} from "./composition-reformulation";

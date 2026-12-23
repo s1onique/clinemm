@@ -1165,7 +1165,13 @@ function withOpaqueAuthorityRefusalClause(decision: CommandDecision, riskReasons
 	const fallbackPhrase = OPAQUE_REFUSAL_CLAUSE_TEXT["indeterminate-unknown"] ?? "the refusal cause could not be determined"
 	const phrases = classes.map((c) => OPAQUE_REFUSAL_CLAUSE_TEXT[c] ?? fallbackPhrase)
 	const clause = `refusal class: ${phrases.join("; ")}`
-	return { ...decision, reason: `${decision.reason} [${clause}]` }
+	// ACT-CLINEMM-AA-05-15-FACTORY-INSPECTION-UX-REPAIR-01: attach the
+	// STRUCTURED classification (tokens, never raw command text) alongside the
+	// rendered prose clause so the bounded reformulation delivery can reason
+	// about the refusal class without parsing prose. `kind`, `source`,
+	// `approved`, the execution plan and the containment obligation are
+	// unchanged — this is additive diagnostic input only.
+	return { ...decision, reason: `${decision.reason} [${clause}]`, refusalClasses: classes }
 }
 
 /**

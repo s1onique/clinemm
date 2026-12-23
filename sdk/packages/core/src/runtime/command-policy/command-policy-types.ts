@@ -205,6 +205,16 @@ export interface CommandDecision {
 	 * Undefined for non-`host_mode_safe_only_rule` verdicts.
 	 */
 	matchedRuleSource?: string;
+	/**
+	 * ACT-CLINEMM-AA-05-15-FACTORY-INSPECTION-UX-REPAIR-01:
+	 * Structured refusal classification attached to the conservative
+	 * mode-ALL opaque-authority ASK (`host_mode_all_opaque_authority_indeterminate`).
+	 * It is DERIVED from the authoritative structured determination (never from
+	 * raw command text) and it is a diagnostic / bounded-delivery input only:
+	 * it never changes `kind`, `source`, `approved`, the execution plan or the
+	 * mandatory containment obligation. Absent for every other decision source.
+	 */
+	refusalClasses?: ReadonlyArray<string>;
 }
 
 /**

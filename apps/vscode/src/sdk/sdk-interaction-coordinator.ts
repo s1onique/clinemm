@@ -1,5 +1,10 @@
 import type { AskQuestionExecutor, CommandExecutionPlan, CommandHostAuthorization } from "@cline/core"
-import { isReformulatable, REFORMULATION_REASON_CODE } from "@cline/core/internal/reformulation-classifier"
+import {
+	COMPOSITION_REFORMULATION_REASON_CODE,
+	isCompositionReformulatable,
+	isReformulatable,
+	REFORMULATION_REASON_CODE,
+} from "@cline/core/internal/reformulation-classifier"
 import type { ConsecutiveMistakeLimitContext, ConsecutiveMistakeLimitDecision, ImageContent, TextContent } from "@cline/shared"
 import type { ClineAskQuestion, ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
@@ -135,7 +140,13 @@ export interface SdkInteractionCoordinatorOptions {
 		| Promise<
 				| {
 						approved: boolean
-						decision?: { kind: "allow" | "ask" | "deny"; reason: string; source: string }
+						decision?: {
+							kind: "allow" | "ask" | "deny"
+							reason: string
+							source: string
+							/** ACT-CLINEMM-AA-05-15: structured refusal classification (tokens only). */
+							refusalClasses?: ReadonlyArray<string>
+						}
 						executionPlan?: CommandExecutionPlan
 						hostAuthorization?: CommandHostAuthorization
 						mandatorySeatbeltExecution?: boolean
@@ -145,7 +156,13 @@ export interface SdkInteractionCoordinatorOptions {
 		  >
 		| {
 				approved: boolean
-				decision?: { kind: "allow" | "ask" | "deny"; reason: string; source: string }
+				decision?: {
+					kind: "allow" | "ask" | "deny"
+					reason: string
+					source: string
+					/** ACT-CLINEMM-AA-05-15: structured refusal classification (tokens only). */
+					refusalClasses?: ReadonlyArray<string>
+				}
 				executionPlan?: CommandExecutionPlan
 				hostAuthorization?: CommandHostAuthorization
 				mandatorySeatbeltExecution?: boolean
@@ -603,6 +620,51 @@ export class SdkInteractionCoordinator {
 						reasonCode: REFORMULATION_REASON_CODE,
 					}
 					return { approved: false, reason }
+				}
+			}
+			// ACT-CLINEMM-AA-05-15-FACTORY-INSPECTION-UX-REPAIR-01:
+			// Bounded reformulation delivery for the AVOIDABLE opaque-composition
+			// class. Same one-shot, no-approval-card delivery contract as
+			// COMMAND-SAFETY-REFORMULATION01 above, driven ONLY by structured
+			// inputs (decision kind/source, the evaluated hostAuthorization mode
+			// and the structured refusal classification) — never by raw command
+			// text.
+			//
+			// CONSERVATION: this confers NO authority. The raw composed request is
+			// still never executed, and the reformulated work stays governed by
+			// the incumbent consent gates (`readFiles` for the read class, the
+			// canonical lattice for commands). A genuinely new access
+			// (`path-authority-unbound`) or an unresolvable cause
+			// (`indeterminate-unknown`) is NOT eligible, so the approval card —
+			// the required consent — is still published for it.
+			if (!reformulationBlockedForThisCall && commandEval.decision?.kind === "ask" && commandEval.hostAuthorization) {
+				const compositionReason = isCompositionReformulatable(
+					{
+						kind: "ask" as const,
+						reason: commandEval.decision.reason,
+						source: commandEval.decision.source as Parameters<typeof isReformulatable>[0]["source"],
+						...(commandEval.decision.refusalClasses === undefined
+							? {}
+							: { refusalClasses: commandEval.decision.refusalClasses }),
+					},
+					commandEval.hostAuthorization,
+				)
+				if (compositionReason !== null) {
+					Logger.log(`[SdkController] Composition reformulation short-circuit for tool=${request.toolName}`)
+					emitV2Capture({
+						codePoint: "commandSafety.reformulation.v1",
+						data: {
+							reasonCode: COMPOSITION_REFORMULATION_REASON_CODE,
+							attempt: 1,
+							maxAttempts: 1,
+						},
+					})
+					this.pendingReformulationSlot = {
+						agentId: request.agentId,
+						conversationId: request.conversationId,
+						reasonCode: COMPOSITION_REFORMULATION_REASON_CODE,
+					}
+					return { approved: false, reason: compositionReason }
 				}
 			}
 			if (commandEval.approved) {
