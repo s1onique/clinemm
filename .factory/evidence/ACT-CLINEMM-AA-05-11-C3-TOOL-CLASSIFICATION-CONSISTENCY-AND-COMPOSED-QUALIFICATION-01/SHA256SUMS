@@ -7,4 +7,5 @@ a228f808165832af67346154331e6de2fbecc38139514001ea9cf87f9c6a9b4c  ./w1/red-witne
 2d9cca347aa689305061a7ed4765082710861eb24e40088fecf194af6464b9d9  ./w1/red-witness.tests.log
 361b9ca4fb4c92c5ba308d5dffb77c5b8cdd26c3d19cca338419d951559b9f3c  ./w2/corrected-lifecycle-accounting.md
 e9a1edb959fde58a593e59a63064f8178dd324dcad0f6033c5a29c6cd599400b  ./w4/gate-extension-typecheck.log
+fed234ecc640bfc06d087476ecb1ddf3127da35245fd1b4aac30786520e83f1e  ./w4/gate-repository-hygiene-postcommit.log
 9b40491be5a2b5bc5ebbb11f593542826a31d341efe9dc3c855a89581f911716  ./w4/gate-repository-hygiene.log
