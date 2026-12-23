@@ -1,0 +1,92 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-C1-ADMISSION-SETTLEMENT-CORRESPONDENCE-CLOSURE-01",
+  "terminal_disposition": "D1",
+  "disposition_code": "DHP03_04_C1_ADMISSION_SETTLEMENT_CORRESPONDENCE_CLOSED",
+  "qualification_class": "SOURCE_QUALIFICATION_ONLY_NOT_HOST_ACTIVATION_NOT_LIVE",
+  "subject_head": "c6779b47da398c395a11fc85065f968207812d11",
+  "subject_tree": "50bb3c198077bfd7acaa46b852a24c4f819480be",
+  "entry_head": "b9deb78634cf680169b2e593c605c1f047e1e85a",
+  "entry_tree": "f9559aaa6346032a620da918e1343bd48350bcea",
+  "r_case_results": {
+    "R1": "PASS",
+    "R2": "PASS",
+    "R3": "PASS",
+    "R4": "PASS_REPAIRED_AFTER_REPRODUCED_RED",
+    "R5": "PASS",
+    "R6": "PASS",
+    "R7": "PASS_REPAIRED_AFTER_REPRODUCED_RED",
+    "R8": "PASS"
+  },
+  "reproduced_reds": [
+    "conflicting persisted admissions restored last-record-wins (adopted usurper owner session)",
+    "isDurableJobAdmissionRecord accepted admission records missing admittedAtMs/reexecutionAllowed",
+    "admissions map never evicted under maxRecords (unbounded accumulation)"
+  ],
+  "bounded_repairs": [
+    "restoreAdmissionRecord conserves incumbent (first-committed) identity",
+    "complete admission schema validation + isAdmissionRecordClaim; malformed claims dropped from admission and disposition projection",
+    "evictExcessAdmissions/enforceAdmissionRetention bound admissions by incumbent maxRecords (default 256), never evicting pending or live-obligation facts, re-persisting trimmed snapshot"
+  ],
+  "formal": {
+    "toolchain": "Dafny 4.11.0",
+    "model_verified": "104 verified, 0 errors",
+    "harness_verified": "2 verified, 0 errors",
+    "assumptions": 0,
+    "axioms": 0,
+    "proof_disabling_flags": 0,
+    "f_obligations": {
+      "F1": "VERIFIED",
+      "F2": "VERIFIED",
+      "F3": "VERIFIED",
+      "F4": "VERIFIED",
+      "F5": "VERIFIED",
+      "F6": "VERIFIED",
+      "F7": "VERIFIED"
+    },
+    "evict_correction": "Evict restated to admission-fact-only expiry matching production evictExcessAdmissions; F5_evict_preserves_terminal_fact proves terminal/settlement independence"
+  },
+  "oracle": {
+    "artifact_sha256": "327cb8f2da830ab40335e1ea98397cf1405eb55ec561e899890e98886e081e88",
+    "executed_exit": 0,
+    "rows_total": 37,
+    "rows_matched": 37,
+    "rows_missing": 0,
+    "rows_extra": 0,
+    "rows_mismatched": 0,
+    "rows_skipped": 0,
+    "parent_22_preserved": true
+  },
+  "tests": {
+    "c1_oracle_correspondence": "15 passed",
+    "c1_real_seam_witness": "8 passed",
+    "parent_probe": "1 passed",
+    "parent_witness": "7 passed",
+    "parent_oracle_correspondence": "6 passed",
+    "djo_regressions": "50 passed",
+    "settlement_and_notify_regressions": "32 passed"
+  },
+  "gates": {
+    "repository_hygiene": "EXIT 0 PASS",
+    "extension_typecheck": "EXIT 0, 0 diagnostics",
+    "act_attributable_new_diagnostics": 0
+  },
+  "boundary_labels": {
+    "store_coordinator_elm_paths": "REAL_PRODUCTION_SEAM",
+    "reconstruction_witnesses": "RECONSTRUCTED_SERVICE_ONLY",
+    "live": "NEVER"
+  },
+  "unobserved_runtime_boundaries": [
+    "no crash/power-loss/fsync/native-restart/live-delivery claim",
+    "acknowledged means incumbent commit acknowledgement, not OS durability",
+    "retention proven only for the incumbent maxRecords bound (default 256)"
+  ],
+  "authority": {
+    "no_authority_expansion": true,
+    "no_automatic_replay": true,
+    "no_host_activation": true,
+    "no_dsh_runtime": true,
+    "no_network": true,
+    "no_provider": true,
+    "no_push_release_vsix": true
+  }
+}

@@ -1,0 +1,23 @@
+(node:26508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:26547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/dhp0304.c1-correspondence.witness.test.ts > DHP-03-04-C1 — real-seam correspondence witnesses > R6: recording and reconstruction cause no delivery and leave the incumbent Elm decision intact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/dhp0304.c1-correspondence.witness.test.ts (8 tests) 188ms
+ ✓ src/sdk/__tests__/dhp0304c1.oracle-correspondence.test.ts (15 tests) 406ms
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  11:21:01
+   Duration  10.34s (transform 13.50s, setup 8.70s, import 10.75s, tests 594ms, environment 0ms)
+

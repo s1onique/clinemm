@@ -1,0 +1,13 @@
+02ec08a413a57777108f1887efefe94e252eccfce8c4212e5c33c278f55d7119  ./README.md
+3f0a41726befafe88a0b19aeb8a44c7334ea94bbcaa69e1b6960f49e83d2e2ee  ./qualification.json
+07985f43a3bcaca0298e754ee38b68b10ef75485c4b3e3910793aa7db7572e07  ./raw/dafny-oracle-rows.txt
+8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c  ./raw/dafny-verify-harness.log
+1a9d64dd816965a7fc305d9c5b41bd1572e71c155c94b504b30ebf0176e50939  ./raw/dafny-verify-model.log
+14545984ebf13e32f8725a4b763ecaef84f11489210750477940fd8de776eb5a  ./raw/dafny-version.log
+d37bbe1ee6ec993b202caadca7a965335cb9770ff48783a2fd626ece4eb6bfbd  ./raw/dhp0304c1-witnesses-vitest.log
+bcb1a61798abda8d8a3a775a1373725c955f1de0a18ef7e131bc06475bdc0f16  ./raw/gate-extension-typecheck.log
+2055e8ec41349f53f45570ea25d3fb303c537aab7d7dfdfbf58fe65bc2479b6f  ./raw/gate-repository-hygiene.log
+daa02a29285e0b4b976f59cf1d7ce11d70d83463f28c3dc64fc2eee57b42cf52  ./raw/oracle-artifact-sha256.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/oracle-execute-stderr.log
+8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c  ./raw/oracle-translate.log
+a141cbefcf8a10770509c5dc4db3f4b37c0e99094f1218154b83379374061045  ./subjects.json

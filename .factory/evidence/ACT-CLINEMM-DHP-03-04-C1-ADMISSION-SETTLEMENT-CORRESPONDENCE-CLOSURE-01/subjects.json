@@ -1,0 +1,68 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-C1-ADMISSION-SETTLEMENT-CORRESPONDENCE-CLOSURE-01",
+  "branch": "main",
+  "entry": {
+    "head": "b9deb78634cf680169b2e593c605c1f047e1e85a",
+    "tree": "f9559aaa6346032a620da918e1343bd48350bcea",
+    "working_tree_clean": true,
+    "protected_stash_preserved": "stash@{0} SEP01-baseline-vscode",
+    "active_git_operation": "none"
+  },
+  "parent_custody": {
+    "act": "ACT-CLINEMM-DHP-03-04-DURABLE-ADMISSION-AND-SETTLEMENT-CONSERVATION-01",
+    "final_head": "eb06c0b6b904d15a4216f0f4a7563350f94142a0",
+    "final_tree": "f0d79a22fceceae8336744b9b270a16dfc9bc60a",
+    "evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-03-04-DURABLE-ADMISSION-AND-SETTLEMENT-CONSERVATION-01",
+    "sha256sums_verified": "9/9 OK",
+    "bytes_conserved": true
+  },
+  "c6_custody": {
+    "canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+    "canonical_snapshot_blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+    "canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+    "digest_reconciled": true
+  },
+  "subject": {
+    "head": "c6779b47da398c395a11fc85065f968207812d11",
+    "tree": "50bb3c198077bfd7acaa46b852a24c4f819480be",
+    "commit_message": "ACT-CLINEMM-DHP-03-04-C1: admission/settlement correspondence closure (independent facts, complete identity, Elm-authority, committed-bytes readback, bounded retention)"
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "bun": "1.3.14 (used); repository declares 1.4.2",
+    "node": "v26.0.0"
+  },
+  "formal_subjects": {
+    "model": "tools/formal-verification/verification/dhp0304c1.admission-settlement.model.dfy",
+    "harness": "tools/formal-verification/verification/dhp0304c1.correspondence-harness.dfy",
+    "parent_model_untouched": "tools/formal-verification/verification/dhp0304.admission-settlement.model.dfy",
+    "parent_harness_untouched": "tools/formal-verification/verification/dhp0304.correspondence-harness.dfy",
+    "oracle_translation": "dafny translate js --include-runtime -> /tmp/dhp0304c1oracle/dhp0304c1oracle.js",
+    "oracle_artifact_sha256": "327cb8f2da830ab40335e1ea98397cf1405eb55ec561e899890e98886e081e88",
+    "oracle_rows": "raw/dafny-oracle-rows.txt",
+    "oracle_row_count": 37,
+    "oracle_row_columns": [
+      "tag",
+      "occ",
+      "admission",
+      "ownerSession",
+      "ownerTask",
+      "admissionIdentity",
+      "admittedAtMs",
+      "reexecutionAllowed",
+      "receipt",
+      "settled",
+      "delivered",
+      "authority"
+    ]
+  },
+  "source_subjects": {
+    "production_change": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "c1_witness_test": "apps/vscode/src/sdk/__tests__/dhp0304.c1-correspondence.witness.test.ts",
+    "c1_oracle_correspondence_test": "apps/vscode/src/sdk/__tests__/dhp0304c1.oracle-correspondence.test.ts"
+  },
+  "gates": {
+    "repository_hygiene": "raw/gate-repository-hygiene.log",
+    "extension_typecheck": "raw/gate-extension-typecheck.log"
+  }
+}
