@@ -1,7 +1,8 @@
 8acf50e88ccd88439139d74ce38522a32722bc15daf41f51b395b90186fc0e77  ./00-custody-and-predecessor.md
 aa561ecb8ac57769fe4c45ace7a4113d0c4dc782cf5a887bd0ef34a5f74d5cf8  ./01-w0-findings-and-disposition.md
-2fc3f7c63d7aeefa0e51942016d82e1a9a34b7022c775d813f2ac0a96ae3c496  ./02-terminal-report.md
+857ba48c7c09ab7747dc3091f8df1af66fca3ac5e1354a84ab04adfaf4778154  ./02-terminal-report.md
 16f10905d6e924984a8a665a28b8ea7c20d792416d2da73ab894f04b8e7c2740  ./w0/absence-inventory.txt
 ec25e8eb4b4d53e5182bd6c3ab55e9724d52e81b1c2a8c37b9419b5f87eed949  ./w0/custody.txt
-feeb8fa3792d9a8681cb7e7c8c25df659c8bcc53c2f2c4c2084676240aa885a0  ./w4/extension-typecheck.log
-30825b31ea96e055fb82f2b589edc0dd370a0522be15b747321de91cc0a0c69d  ./w4/repository-hygiene.log
+6fa6da23d037827136ef3406d20e185d70183cad5c3acdb69009a31caa87b603  ./w4/extension-typecheck.log
+c5095b364dbb57fc221dc147364e9d6e7ac13103e56f22fdf9b811518ba64ca6  ./w4/final-head.txt
+85bbc2c95cd739c89a4aa69a5a9f15dda2c3f0c3a9033ea66fc3d9b70a13fff9  ./w4/repository-hygiene.log

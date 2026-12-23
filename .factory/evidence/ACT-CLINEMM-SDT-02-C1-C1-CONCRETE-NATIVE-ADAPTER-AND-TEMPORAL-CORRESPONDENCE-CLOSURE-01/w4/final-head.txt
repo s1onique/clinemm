@@ -1,0 +1,7 @@
+ACT_ID=ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01
+ENTRY_HEAD=f04b21a9a8add13c0337c5d67539c412d3dc3508 tree 375661e1117cce6c9b79cc020c544eb2b6b5a22d
+SUBJECT_HEAD=97006a51ad231acf25b6d9bbb30c699bed1be288 tree 1e13b9db70304c15a0925e6fb1d8a0fa67884da6
+evidence manifest commit (FINAL_HEAD)=the commit that introduces this file
+FINAL_HEAD_TREE=see: this commit's own identity, reported in the ACT terminal report
+PRODUCTION_DELTA=NONE (evidence-only; no production/proof/test/config file touched)
+gates on committed subject: repository-hygiene EXIT=0 (26208 tracked paths), extension-typecheck EXIT=0

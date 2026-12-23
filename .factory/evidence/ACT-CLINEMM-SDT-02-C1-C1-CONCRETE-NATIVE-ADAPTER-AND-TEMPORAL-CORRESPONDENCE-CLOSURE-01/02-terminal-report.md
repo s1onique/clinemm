@@ -79,7 +79,7 @@ W4_BUFFER_DISK_SCOPE_AND_EXISTING_EDIT_CONSERVATION=CONSERVED. No production fil
 ## Gates and delivery
 
 ```
-REGRESSION_TESTS_AND_MANDATORY_HOST_GATES=repository-hygiene PASS (exit 0, "26199 tracked paths, 0 ephemeral
+REGRESSION_TESTS_AND_MANDATORY_HOST_GATES=repository-hygiene PASS (exit 0 on the committed subject, "26208 tracked paths, 0 ephemeral
    root fixtures, 0 non-portable tracked paths"; w4/repository-hygiene.log) and extension-typecheck PASS
    (bun -F @cline/vscode typecheck -> tsc --noEmit, exit 0, no diagnostics; w4/extension-typecheck.log),
    both run with the resolved bun 1.4.4. No new test suite was authored, so no test-pass claim is made.
