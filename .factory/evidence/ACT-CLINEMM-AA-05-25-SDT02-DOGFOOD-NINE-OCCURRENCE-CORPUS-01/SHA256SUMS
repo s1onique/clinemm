@@ -17,5 +17,4 @@ c0d622cdf927bc03a348eb9d1c19c93400214755a7e8e0c65e9fa253d6961dff  ./w2/mutants.l
 360f94a95eb7a5c538fd6c7590e3cf274dc49f2ad7c4bcd430643cbd462f3993  ./w2/oracle-run-banner.log
 b115f3c170d5e3edde072f41bc75673efca5cc66cf7f60818d7d98ae604633b9  ./w3/extension-typecheck.log
 657b555cf38c8df6fbbb37cfb14ca3e294a5ffc670d72ead195e3b906490739f  ./w3/repository-hygiene.log
-589b002afaf9f8f33080894f2da1c4ae5be86a94f8771f657dd54deea1d00f7b  ./w4/final-head-sha.txt
-9cd47e87ab68a2a1001aace8268fbccea129ae0b6339cbe951eab56eb271ae36  ./w4/final-head.txt
+30518a8e935d121c056d19e99cff445840063a6a400553725d416b01c61e8bf3  ./w4/final-head.txt

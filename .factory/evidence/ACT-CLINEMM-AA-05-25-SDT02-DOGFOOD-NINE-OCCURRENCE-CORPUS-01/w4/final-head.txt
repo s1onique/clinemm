@@ -1,1 +1,3 @@
-HEAD=d67cb702724b2c0afb6c6455787fe36845cb018e TREE=3e0bcdbcbe88cef3fd06bceac310c9e4d8a5e66f
+source delta commit: d67cb702724b2c0afb6c6455787fe36845cb018e tree 3e0bcdbcbe88cef3fd06bceac310c9e4d8a5e66f
+evidence manifest commit: 3f29cf9cf3d67cc7a849bee36d73e8856800ddf2 tree 4111076af2005404a815761b1f9684c34d006ea6
+tracked state: clean (git status --short empty)
