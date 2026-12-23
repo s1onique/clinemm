@@ -71,6 +71,13 @@ interface CachedResult {
 	text: string;
 	bytes: number;
 	lastReadIteration: number;
+	/**
+	 * ACT-CLINEMM-DHP-03-02-C1: occurrence identity this resident copy was
+	 * issued for — the derived reference id over (owning session, canonical
+	 * tool-use id, canonical content). A resident copy is only ever the copy
+	 * of THAT occurrence; it is never served for a different occurrence.
+	 */
+	bindingId: string;
 }
 
 /** Session-owned volatile text cache. Looking up a URI never extends its lifetime. */
@@ -79,7 +86,7 @@ export class ToolResultCache {
 	// References outlive cached content so eviction never rewrites old notices.
 	private readonly referencesByToolCall = new Map<
 		string,
-		{ id: string; uri: string }
+		{ id: string; uri: string; bindingId: string }
 	>();
 	private readonly canonicalOccurrences?: () => readonly ToolResultCanonicalOccurrence[];
 	private iteration = 0;
@@ -127,16 +134,29 @@ export class ToolResultCache {
 		const durable =
 			canonicalContent !== undefined &&
 			prepareToolResultRecovery(canonicalContent).text === text;
-		const id = durable
-			? toolResultReferenceId(this.sessionId, toolCallId, canonicalContent)
-			: randomUUID();
+		// ACT-CLINEMM-DHP-03-02-C1: the occurrence identity of this result is
+		// derived from the canonical persisted content whenever the caller can
+		// supply it. The issued reference id is that identity only when the
+		// approved recovery copy is reconstructible from it (`durable`);
+		// structured outputs keep the opaque identity but still carry the
+		// occurrence binding of the canonical result they were produced from.
+		const bindingId =
+			canonicalContent !== undefined
+				? toolResultReferenceId(this.sessionId, toolCallId, canonicalContent)
+				: undefined;
+		const id = durable ? bindingId! : randomUUID();
 		const uri = this.uriForId(id);
 		this.entries.set(id, {
 			text,
 			bytes,
 			lastReadIteration: this.iteration,
+			bindingId: bindingId ?? id,
 		});
-		this.referencesByToolCall.set(toolCallId, { id, uri });
+		this.referencesByToolCall.set(toolCallId, {
+			id,
+			uri,
+			bindingId: bindingId ?? id,
+		});
 		this.bytes += bytes;
 		return uri;
 	}
@@ -157,15 +177,37 @@ export class ToolResultCache {
 		tool_use_id: string;
 		content?: unknown;
 	}): string | undefined {
-		const resident = this.referencesByToolCall.get(result.tool_use_id);
-		if (resident) return resident.uri;
+		// ACT-CLINEMM-DHP-03-02-C1: the projection decision is bound to the FULL
+		// occurrence identity (owning session, tool-use id, canonical content)
+		// AND to authoritative retention. A resident reference is only the
+		// reference of the occurrence it was issued for, and it is offered only
+		// while the owning session still retains exactly that occurrence. An
+		// in-lifetime copy never promotes an uncommitted or removed occurrence
+		// to durable availability.
 		if (result.content === undefined) return undefined;
-		const id = toolResultReferenceId(
+		const bindingId = toolResultReferenceId(
 			this.sessionId,
 			result.tool_use_id,
 			result.content,
 		);
-		return this.canonicalMatches(id).length === 1 ? this.uriForId(id) : undefined;
+		// A cache with no canonical occurrence authority can make no durable
+		// availability claim (in-memory-only callers keep the incumbent
+		// opaque in-lifetime reference via `uriFor`).
+		if (!this.canonicalOccurrences) return undefined;
+		if (this.canonicalMatches(bindingId).length !== 1) return undefined;
+		const resident = this.referencesByToolCall.get(result.tool_use_id);
+		if (resident && resident.bindingId === bindingId) return resident.uri;
+		return this.uriForId(bindingId);
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-02-C1: authoritative-retention check for one occurrence
+	 * binding. A cache with no canonical occurrence provider has no durable
+	 * authority (in-memory-only callers), so residency alone decides.
+	 */
+	private isAuthoritativelyRetained(bindingId: string): boolean {
+		if (!this.canonicalOccurrences) return true;
+		return this.canonicalMatches(bindingId).length === 1;
 	}
 
 	private uriForId(id: string): string {
@@ -196,7 +238,11 @@ export class ToolResultCache {
 			throw new Error("Invalid tool result cache URI for this session");
 		}
 		const entry = this.entries.get(match[2]);
-		if (entry) {
+		// ACT-CLINEMM-DHP-03-02-C1: a resident copy is served only while the
+		// occurrence it was issued for is still authoritatively retained by the
+		// owning session; a stale in-memory copy cannot revive a removed
+		// occurrence.
+		if (entry && this.isAuthoritativelyRetained(entry.bindingId)) {
 			entry.lastReadIteration = this.iteration;
 			// Explicit reads refresh LRU order. Model projection calls only uriFor.
 			this.entries.delete(match[2]);

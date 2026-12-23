@@ -71,6 +71,16 @@ function ResolutionReason(r: Resolution): string {
   case _ => "none"
 }
 
+// ACT-CLINEMM-DHP-03-02-C1: the EXACT occurrence identity the notice emits, or
+// "none". The production adapter compares this semantically (the emitted
+// reference must derive from exactly this occurrence identity), not as a
+// presence boolean.
+function NoticeTargetName(d: NoticeDecision): string {
+  match d
+  case NoNotice => "none"
+  case Notice(occ) => occ.toolUseId + ":" + TagOf(occ.content)
+}
+
 function RenderOcc(occ: Occurrence): string {
   occ.toolUseId + "=" + TagOf(occ.content)
 }
@@ -131,6 +141,7 @@ method EmitRow(
     "|target=", ResolutionTarget(r),
     "|reason=", ResolutionReason(r),
     "|notice=", BoolName(notice),
+    "|notice_target=", NoticeTargetName(NoticeDecisionOf(s, queryOcc)),
     "\n";
 }
 
@@ -185,4 +196,15 @@ method Main() {
     "UNRELATED_OCCURRENCE_PRESERVED",
     s, [keepA], [], [Publish(otherB, true), Reconstruct, Evict], RefOf(s, keepA)
   );
+
+  // ---- ACT-CLINEMM-DHP-03-02-C1: occurrence-bound projection + lifecycle ----
+  // A resident entry bound to (t1, A) does NOT make a query for (t1, B)
+  // available, and no notice is emitted for (t1, B).
+  EmitRow("RESIDENT_DIFFERENT_CONTENT", s, [t1A], [res1A], [], Reference(s, "t1", ContentOf("B")));
+  // Authoritative removal leaves the stale resident entry in the cache; it is
+  // filtered out by authoritative retention, so availability ends.
+  EmitRow("RESIDENT_REMOVED_AUTHORITATIVE", s, [t1A], [res1A], [RemoveAuthoritative(t1A)], RefOf(s, t1A));
+  // A stored-but-uncommitted occurrence (resident, never authoritatively
+  // retained) is never published as durably recoverable.
+  EmitRow("RESIDENT_UNCOMMITTED", s, [], [res1A], [], RefOf(s, t1A));
 }

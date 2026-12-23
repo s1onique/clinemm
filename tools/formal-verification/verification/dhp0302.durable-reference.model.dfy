@@ -30,20 +30,29 @@
 //       identity: two occurrences with equal payload and distinct tool-use ids
 //       are distinct. The reference identity (sessionId, toolUseId, content)
 //       is opaque; occurrence identity is a pair, reference identity a triple.
-//   A4. AUTHORITATIVE RETENTION. `State.retained` is the canonical persisted
-//       transcript's eligible oversized tool-result occurrences of the OWNING
-//       session (production: canonicalRecoveryOccurrences over the session's
-//       own conversation). The production adapter supplies it from the real
-//       persisted messages; this model verifies the decision over it.
+//   A4. AUTHORITATIVE RETENTION. `State.retained` is the canonical input the
+//       OWNING session presents as its eligible oversized tool-result
+//       occurrences at the decision boundary (production:
+//       canonicalRecoveryOccurrences over the session's own transcript). The
+//       boundary between that retained set and an acknowledged durable save is
+//       an EXPLICIT ENVIRONMENTAL ASSUMPTION: this model does not prove
+//       filesystem acknowledgment/durability. That boundary is established
+//       (with stated limits) by the real-seam persistence tests (R1/R2/R8),
+//       not here.
 //   A5. VOLATILE RESIDENCY. `State.resident` is the bounded in-memory
 //       ToolResultCache residency (bytes / idle-iteration bounded). It is an
 //       optimization: it can satisfy a lookup inside one runtime instance, it
 //       never survives `clear`/eviction or a reconstructed runtime.
-//   A5b. RESIDENT KEYING. Production keys the resident map by toolCallId and
-//       the content entries by the derived id. In the supported flow one
-//       toolCallId has one tool result, so a resident entry is modelled as
-//       keyed by its occurrence's derived Reference. A different-content
-//       resident entry for the same toolCallId is outside the supported flow.
+//   A5b. RESIDENT BINDING AND STALENESS (ACT-CLINEMM-DHP-03-02-C1).
+//       Production stores, with each resident copy, the occurrence identity it
+//       was issued for (session, tool-use id, canonical-content digest). A
+//       resident entry is modelled as carrying exactly that reference binding
+//       (WellFormed). Production does NOT eagerly evict a resident copy when
+//       the authoritative occurrence goes away, so a STALE resident entry is a
+//       REACHABLE state; every decision here filters resident entries by
+//       authoritative retention (`ResidentHit` / `ResidentResolution`), which
+//       is what the production decision seam does. A resident entry for a
+//       different occurrence of the same tool-use id is therefore never a hit.
 //   A6. OUT OF SCOPE. Filesystem persistence fidelity, fsync/atomic write,
 //       OS process restart, editor/host integration and live provider
 //       behaviour are NOT modelled as theorems here; they are covered (with
@@ -72,6 +81,12 @@ datatype State = State(
   producerCalls: nat
 )
 
+// ACT-CLINEMM-DHP-03-02-C1 notice decision. `Notice(occ)` means the model-facing
+// projection offers a recovery reference; the reference denotes EXACTLY `occ`.
+datatype NoticeDecision =
+  | NoNotice
+  | Notice(occurrence: Occurrence)
+
 datatype Reason = OwnerMismatch | NoCanonicalMatch | AmbiguousCanonicalMatch
 
 datatype Resolution =
@@ -93,10 +108,17 @@ predicate EligibleOccurrence(occ: Occurrence) {
   occ.toolUseId != ""
 }
 
+// ACT-CLINEMM-DHP-03-02-C1: a resident entry carries the binding of the
+// occurrence it was issued for. Production does NOT eagerly evict a resident
+// entry when the authoritative occurrence goes away (authoritative removal is
+// the occurrence leaving the owning session's retained transcript). Such a
+// STALE resident entry is permitted in a reachable state; every decision below
+// filters resident entries by authoritative retention, so a stale entry is
+// never observable. This models the actual supported production transition
+// instead of assuming the cache is cleaned in lock-step with the transcript.
 predicate WellFormed(s: State) {
   forall i :: 0 <= i < |s.resident| ==>
-    s.resident[i].ref == RefOf(s.owner, s.resident[i].occurrence) &&
-    s.resident[i].occurrence in s.retained
+    s.resident[i].ref == RefOf(s.owner, s.resident[i].occurrence)
 }
 
 // ---------------------------------------------------------------------------
@@ -131,6 +153,9 @@ function CanonicalResolution(
 }
 
 // Production resident lookup (ToolResultCache.entries) then canonical fallback.
+// ACT-CLINEMM-DHP-03-02-C1: a resident entry answers a lookup ONLY when it is
+// bound to the queried reference AND the occurrence it binds is still
+// authoritatively retained. A stale resident entry is transparent.
 function ResidentResolution(
   resident: seq<CachedEntry>,
   ref: Reference,
@@ -140,7 +165,7 @@ function ResidentResolution(
   decreases |resident|
 {
   if |resident| == 0 then CanonicalResolution(retained, ref, sessionId)
-  else if resident[0].ref == ref then
+  else if resident[0].ref == ref && resident[0].occurrence in retained then
     ResolvedFromResident(resident[0].occurrence)
   else
     ResidentResolution(resident[1..], ref, retained, sessionId)
@@ -155,18 +180,33 @@ function Resolve(s: State, ref: Reference): Resolution {
 }
 
 // Production notice decision (uriForResult): resident hit OR exactly one
-// canonical match. Bound to the same availability condition as Resolve.
-function ResidentHit(resident: seq<CachedEntry>, ref: Reference): bool
+// canonical match. Bound to the same availability condition as Resolve, and
+// bound to the FULL occurrence identity: the resident entry must be bound to
+// Reference(owner, occ.toolUseId, occ.content) AND the occurrence must still
+// be authoritatively retained. A resident entry for a DIFFERENT occurrence
+// (same tool-use id, different content) is not a hit, and an uncommitted or
+// removed occurrence is never offered.
+function ResidentHit(
+  resident: seq<CachedEntry>,
+  ref: Reference,
+  retained: seq<Occurrence>
+): bool
   decreases |resident|
 {
   if |resident| == 0 then false
-  else if resident[0].ref == ref then true
-  else ResidentHit(resident[1..], ref)
+  else if resident[0].ref == ref && resident[0].occurrence in retained then true
+  else ResidentHit(resident[1..], ref, retained)
 }
 
 function NoticeAvailable(s: State, occ: Occurrence): bool {
-  ResidentHit(s.resident, RefOf(s.owner, occ)) ||
+  ResidentHit(s.resident, RefOf(s.owner, occ), s.retained) ||
     |CanonicalMatches(s.retained, RefOf(s.owner, occ), s.owner)| == 1
+}
+
+// The notice decision names the EXACT occurrence the emitted reference
+// denotes: either no notice, or that occurrence itself.
+function NoticeDecisionOf(s: State, occ: Occurrence): NoticeDecision {
+  if NoticeAvailable(s, occ) then Notice(occ) else NoNotice
 }
 
 predicate ResolutionAvailable(r: Resolution) {
@@ -216,11 +256,16 @@ function ApplyStep(s: State, step: Step): State {
   case Publish(occ, committed) => PublishStep(s, occ, committed)
   case Reconstruct => State(s.owner, s.retained, [], s.producerCalls)
   case Evict => State(s.owner, s.retained, [], s.producerCalls)
+  // ACT-CLINEMM-DHP-03-02-C1 production refinement: authoritative removal is
+  // the occurrence leaving the owning session's retained transcript. The
+  // volatile cache is NOT eagerly cleaned in lock-step; the stale resident
+  // entry stays in the cache but is filtered out of every decision by the
+  // authoritative-retention condition, so availability ends immediately.
   case RemoveAuthoritative(occ) =>
     State(
       s.owner,
       FilterOutOccurrence(s.retained, occ),
-      FilterOutResidentEntry(s.resident, occ),
+      s.resident,
       s.producerCalls
     )
 }
@@ -314,10 +359,12 @@ lemma F1_IdentitySoundness(s: State, ref: Reference)
     CanonicalResolutionBound(s.retained, ref, s.owner);
     if res.ResolvedFromResident? {
       var occ := res.occurrence;
-      assert exists i :: (0 <= i < |s.resident| && s.resident[i].ref == ref && s.resident[i].occurrence == occ);
-      var i :| 0 <= i < |s.resident| && s.resident[i].ref == ref && s.resident[i].occurrence == occ;
+      assert exists i :: (0 <= i < |s.resident| && s.resident[i].ref == ref && s.resident[i].occurrence in s.retained && s.resident[i].occurrence == occ);
+      var i :| 0 <= i < |s.resident| && s.resident[i].ref == ref && s.resident[i].occurrence in s.retained && s.resident[i].occurrence == occ;
       assert s.resident[i].ref == RefOf(s.owner, s.resident[i].occurrence);
-      assert s.resident[i].occurrence in s.retained;
+      assert RefOf(s.owner, occ) == ref;
+      assert ref.sessionId == s.owner;
+      assert occ in s.retained;
       assert occ == s.resident[i].occurrence;
     } else if res.ResolvedFromCanonical? {
       assert ResidentResolution(s.resident, ref, s.retained, s.owner) == CanonicalResolution(s.retained, ref, s.owner);
@@ -337,8 +384,10 @@ lemma ResidentResolutionCanonicalFallback(
         CanonicalResolution(retained, ref, sessionId)
   decreases |resident|
 {
-  if |resident| > 0 && resident[0].ref != ref {
-    ResidentResolutionCanonicalFallback(resident[1..], ref, retained, sessionId);
+  if |resident| > 0 {
+    if !(resident[0].ref == ref && resident[0].occurrence in retained) {
+      ResidentResolutionCanonicalFallback(resident[1..], ref, retained, sessionId);
+    }
   }
 }
 
@@ -351,19 +400,18 @@ lemma ResidentResolutionSound(
   ensures match ResidentResolution(resident, ref, retained, sessionId)
     case ResolvedFromResident(occ) =>
       exists i :: 0 <= i < |resident| &&
-        resident[i].ref == ref && resident[i].occurrence == occ
+        resident[i].ref == ref && resident[i].occurrence in retained &&
+        resident[i].occurrence == occ
     case _ => true
   decreases |resident|
 {
   if |resident| > 0 {
-    if resident[0].ref == ref {
-      assert resident[0].ref == ref;
-    } else {
+    if !(resident[0].ref == ref && resident[0].occurrence in retained) {
       ResidentResolutionSound(resident[1..], ref, retained, sessionId);
       if ResidentResolution(resident[1..], ref, retained, sessionId).ResolvedFromResident? {
         var occ := ResidentResolution(resident[1..], ref, retained, sessionId).occurrence;
-        assert exists i :: (0 <= i < |resident[1..]| && resident[1..][i].ref == ref && resident[1..][i].occurrence == occ);
-        assert exists i :: (0 <= i < |resident| && resident[i].ref == ref && resident[i].occurrence == occ);
+        assert exists i :: (0 <= i < |resident[1..]| && resident[1..][i].ref == ref && resident[1..][i].occurrence in retained && resident[1..][i].occurrence == occ);
+        assert exists i :: (0 <= i < |resident| && resident[i].ref == ref && resident[i].occurrence in retained && resident[i].occurrence == occ);
       }
     }
   }
@@ -446,24 +494,27 @@ lemma WellFormedResidentMember(s: State, e: CachedEntry)
   requires WellFormed(s)
   requires e in s.resident
   ensures e.ref == RefOf(s.owner, e.occurrence)
-  ensures e.occurrence in s.retained
 {
   var i :| 0 <= i < |s.resident| && s.resident[i] == e;
 }
 
 lemma ResidentHitImpliesEntry(
   xs: seq<CachedEntry>,
-  ref: Reference
+  ref: Reference,
+  retained: seq<Occurrence>
 )
-  requires ResidentHit(xs, ref)
-  ensures exists i :: 0 <= i < |xs| && xs[i].ref == ref
+  requires ResidentHit(xs, ref, retained)
+  ensures exists i :: (0 <= i < |xs| &&
+    xs[i].ref == ref && xs[i].occurrence in retained)
   decreases |xs|
 {
   if |xs| > 0 {
-    if xs[0].ref != ref {
-      ResidentHitImpliesEntry(xs[1..], ref);
-      var i :| 0 <= i < |xs[1..]| && xs[1..][i].ref == ref;
+    if !(xs[0].ref == ref && xs[0].occurrence in retained) {
+      ResidentHitImpliesEntry(xs[1..], ref, retained);
+      var i :| 0 <= i < |xs[1..]| &&
+        xs[1..][i].ref == ref && xs[1..][i].occurrence in retained;
       assert xs[i + 1].ref == ref;
+      assert xs[i + 1].occurrence in retained;
     }
   }
 }
@@ -474,14 +525,14 @@ lemma ResidentResolutionNoHit(
   retained: seq<Occurrence>,
   sessionId: string
 )
-  requires !ResidentHit(resident, ref)
+  requires !ResidentHit(resident, ref, retained)
   ensures ResidentResolution(resident, ref, retained, sessionId) ==
     CanonicalResolution(retained, ref, sessionId)
   decreases |resident|
 {
   if |resident| > 0 {
-    assert resident[0].ref != ref;
-    assert !ResidentHit(resident[1..], ref);
+    assert !(resident[0].ref == ref && resident[0].occurrence in retained);
+    assert !ResidentHit(resident[1..], ref, retained);
     ResidentResolutionNoHit(resident[1..], ref, retained, sessionId);
   }
 }
@@ -594,6 +645,115 @@ lemma F1_OccurrenceExactTarget(s: State, a: Occurrence)
   }
 }
 
+// Resident-hit implies resident-resolution (used by the notice lemmas).
+lemma ResidentHitImpliesResolvedFromResident(
+  resident: seq<CachedEntry>,
+  ref: Reference,
+  retained: seq<Occurrence>,
+  sessionId: string
+)
+  requires ResidentHit(resident, ref, retained)
+  ensures ResidentResolution(resident, ref, retained, sessionId).ResolvedFromResident?
+  decreases |resident|
+{
+  if |resident| > 0 {
+    if !(resident[0].ref == ref && resident[0].occurrence in retained) {
+      ResidentHitImpliesResolvedFromResident(
+        resident[1..],
+        ref,
+        retained,
+        sessionId
+      );
+    }
+  }
+}
+
+// F1/F4/F5 for the PROJECTION decision: the notice names the EXACT occurrence.
+// It is emitted only for an authoritatively retained occurrence, and the
+// reference it emits resolves to THAT occurrence — never to a different
+// occurrence with the same content or the same tool-use id.
+lemma F1_NoticeExactTarget(s: State, occ: Occurrence)
+  requires WellFormed(s)
+  ensures NoticeAvailable(s, occ) ==> occ in s.retained
+  ensures NoticeAvailable(s, occ) ==>
+    (match Resolve(s, RefOf(s.owner, occ))
+      case ResolvedFromResident(o) => o == occ
+      case ResolvedFromCanonical(o) => o == occ
+      case Unavailable(_) => false)
+{
+  if NoticeAvailable(s, occ) {
+    var ref := RefOf(s.owner, occ);
+    assert ref.sessionId == s.owner;
+    if ResidentHit(s.resident, ref, s.retained) {
+      ResidentHitImpliesEntry(s.resident, ref, s.retained);
+      var i :| 0 <= i < |s.resident| &&
+        s.resident[i].ref == ref && s.resident[i].occurrence in s.retained;
+      var e := s.resident[i];
+      WellFormedResidentMember(s, e);
+      assert e.ref == RefOf(s.owner, e.occurrence);
+      assert RefOf(s.owner, e.occurrence) == ref;
+      assert RefOf(s.owner, e.occurrence) == RefOf(s.owner, occ);
+      RefOfInjective(s.owner, e.occurrence, occ);
+      assert e.occurrence == occ;
+      assert occ in s.retained;
+      ResidentHitImpliesResolvedFromResident(s.resident, ref, s.retained, s.owner);
+      assert Resolve(s, ref) ==
+        ResidentResolution(s.resident, ref, s.retained, s.owner);
+      ResidentResolutionSound(s.resident, ref, s.retained, s.owner);
+      var o := Resolve(s, ref).occurrence;
+      assert exists j :: (0 <= j < |s.resident| &&
+        s.resident[j].ref == ref && s.resident[j].occurrence in s.retained &&
+        s.resident[j].occurrence == o);
+      var j :| 0 <= j < |s.resident| &&
+        s.resident[j].ref == ref && s.resident[j].occurrence in s.retained &&
+        s.resident[j].occurrence == o;
+      WellFormedResidentMember(s, s.resident[j]);
+      assert RefOf(s.owner, o) == ref;
+      assert RefOf(s.owner, o) == RefOf(s.owner, occ);
+      RefOfInjective(s.owner, o, occ);
+      assert o == occ;
+    } else {
+      assert |CanonicalMatches(s.retained, ref, s.owner)| == 1;
+      CanonicalMatchesSingletonBound(s.retained, ref, s.owner);
+      var m := CanonicalMatches(s.retained, ref, s.owner);
+      assert m[0] in s.retained;
+      assert RefOf(s.owner, m[0]) == ref;
+      assert RefOf(s.owner, m[0]) == RefOf(s.owner, occ);
+      RefOfInjective(s.owner, m[0], occ);
+      assert m[0] == occ;
+      assert occ in s.retained;
+      assert Resolve(s, ref) ==
+        ResidentResolution(s.resident, ref, s.retained, s.owner);
+      ResidentResolutionNoHit(s.resident, ref, s.retained, s.owner);
+      assert CanonicalResolution(s.retained, ref, s.owner) ==
+        ResolvedFromCanonical(m[0]);
+      assert Resolve(s, ref) == ResolvedFromCanonical(occ);
+    }
+  }
+}
+
+// F4 publication/unavailable-state safety for the projection decision: an
+// occurrence that was never committed (not authoritatively retained) or was
+// removed gets NO notice.
+lemma F4_NoticeOnlyForRetainedOccurrence(s: State, occ: Occurrence)
+  requires WellFormed(s)
+  ensures NoticeAvailable(s, occ) ==> occ in s.retained
+{
+  F1_NoticeExactTarget(s, occ);
+}
+
+// F5 exact content conservation for the projection decision.
+lemma F5_NoticeResolvesExactContent(s: State, occ: Occurrence)
+  requires WellFormed(s)
+  ensures NoticeAvailable(s, occ) ==>
+    (match Resolve(s, RefOf(s.owner, occ))
+      case ResolvedFromResident(o) => o.content == occ.content
+      case ResolvedFromCanonical(o) => o.content == occ.content
+      case Unavailable(_) => false)
+{
+  F1_NoticeExactTarget(s, occ);
+}
+
 // F2 stable identity / re-entry conservation.
 lemma F2_ReconstructConservesBinding(
   s: State,
@@ -676,28 +836,33 @@ lemma FilteredRetainedHasNoOccurrenceRef(
   }
 }
 
+// F3 (stale resident copy): after authoritative removal the resident entry may
+// still exist in the volatile cache, but it is filtered out by the
+// authoritative-retention condition — no notice and no resolution.
 lemma FilteredResidentHasNoRef(s: State, occ: Occurrence)
   requires WellFormed(s)
   ensures !ResidentHit(
-    FilterOutResidentEntry(s.resident, occ),
-    RefOf(s.owner, occ)
+    s.resident,
+    RefOf(s.owner, occ),
+    FilterOutOccurrence(s.retained, occ)
   )
 {
-  var filtered := FilterOutResidentEntry(s.resident, occ);
+  var filtered := FilterOutOccurrence(s.retained, occ);
   var ref := RefOf(s.owner, occ);
-  if ResidentHit(filtered, ref) {
-    ResidentHitImpliesEntry(filtered, ref);
-    var i :| 0 <= i < |filtered| && filtered[i].ref == ref;
-    var e := filtered[i];
-    assert e in filtered;
-    FilterOutResidentEntrySpec(s.resident, occ, e);
+  if ResidentHit(s.resident, ref, filtered) {
+    ResidentHitImpliesEntry(s.resident, ref, filtered);
+    var i :| 0 <= i < |s.resident| &&
+      s.resident[i].ref == ref && s.resident[i].occurrence in filtered;
+    var e := s.resident[i];
     WellFormedResidentMember(s, e);
-    assert e.occurrence != occ;
     assert e.ref == RefOf(s.owner, e.occurrence);
-    assert e.ref == ref;
+    assert RefOf(s.owner, e.occurrence) == ref;
     assert RefOf(s.owner, e.occurrence) == RefOf(s.owner, occ);
     RefOfInjective(s.owner, e.occurrence, occ);
     assert e.occurrence == occ;
+    FilterOutOccurrenceSpec(s.retained, occ, occ);
+    assert !(occ in filtered);
+    assert false;
   }
 }
 
@@ -712,7 +877,7 @@ lemma F3_AuthoritativeRemovalEndsAvailability(
   ensures ApplyStep(s, RemoveAuthoritative(occ)).retained ==
     FilterOutOccurrence(s.retained, occ)
   ensures ApplyStep(s, RemoveAuthoritative(occ)).resident ==
-    FilterOutResidentEntry(s.resident, occ)
+    s.resident
   ensures Resolve(
     ApplyStep(s, RemoveAuthoritative(occ)),
     RefOf(s.owner, occ)
@@ -730,10 +895,10 @@ lemma F3_AuthoritativeRemovalEndsAvailability(
   var t := ApplyStep(s, RemoveAuthoritative(occ));
   assert t.owner == s.owner;
   assert t.retained == FilterOutOccurrence(s.retained, occ);
-  assert t.resident == FilterOutResidentEntry(s.resident, occ);
+  assert t.resident == s.resident;
   FilteredRetainedHasNoOccurrenceRef(s, occ);
   FilteredResidentHasNoRef(s, occ);
-  assert !ResidentHit(t.resident, ref);
+  assert !ResidentHit(t.resident, ref, t.retained);
   assert ref.sessionId == t.owner;
   ResidentResolutionNoHit(t.resident, ref, t.retained, t.owner);
   assert CanonicalResolution(t.retained, ref, t.owner) ==
@@ -774,7 +939,7 @@ lemma F4_IneligiblePublicationIsNoOp(s: State, occ: Occurrence)
 lemma F4_UnmappedReferenceUnavailable(s: State, ref: Reference)
   requires WellFormed(s)
   requires ref.sessionId == s.owner
-  requires !ResidentHit(s.resident, ref)
+  requires !ResidentHit(s.resident, ref, s.retained)
   requires |CanonicalMatches(s.retained, ref, s.owner)| == 0
   ensures Resolve(s, ref) == Unavailable(NoCanonicalMatch)
 {
@@ -847,7 +1012,7 @@ lemma F5_TransitionsConserveProducerCalls(s: State, step: Step)
         State(
           s.owner,
           FilterOutOccurrence(s.retained, occ),
-          FilterOutResidentEntry(s.resident, occ),
+          s.resident,
           s.producerCalls
         );
   }
@@ -902,12 +1067,10 @@ lemma F6_StepPreservesWellFormed(s: State, step: Step)
         forall i | 0 <= i < |t.resident|
           ensures t.resident[i].ref ==
             RefOf(t.owner, t.resident[i].occurrence)
-          ensures t.resident[i].occurrence in t.retained
         {
           assert t.resident[i] == s.resident[i];
           assert t.resident[i].ref ==
             RefOf(s.owner, t.resident[i].occurrence);
-          InAppendLeft(s.retained, [occ], t.resident[i].occurrence);
         }
       } else {
         assert t == s;
@@ -920,21 +1083,16 @@ lemma F6_StepPreservesWellFormed(s: State, step: Step)
       assert t == State(
         s.owner,
         FilterOutOccurrence(s.retained, occ),
-        FilterOutResidentEntry(s.resident, occ),
+        s.resident,
         s.producerCalls
       );
       forall i | 0 <= i < |t.resident|
         ensures t.resident[i].ref ==
           RefOf(t.owner, t.resident[i].occurrence)
-        ensures t.resident[i].occurrence in t.retained
       {
-        var e := t.resident[i];
-        assert e in t.resident;
-        FilterOutResidentEntrySpec(s.resident, occ, e);
-        assert e in s.resident && e.occurrence != occ;
-        assert e.ref == RefOf(s.owner, e.occurrence);
-        FilterOutOccurrenceSpec(s.retained, occ, e.occurrence);
-        assert e.occurrence in t.retained;
+        assert t.resident[i] == s.resident[i];
+        assert t.resident[i].ref ==
+          RefOf(s.owner, t.resident[i].occurrence);
       }
   }
 }
@@ -1005,7 +1163,7 @@ lemma F6_PublishReconstructEvictResolve(s: State, occ: Occurrence)
   );
   assert ApplySteps(s, [Publish(occ, true), Reconstruct, Evict]) == t3;
   assert ref.sessionId == t3.owner;
-  assert !ResidentHit(t3.resident, ref);
+  assert !ResidentHit(t3.resident, ref, t3.retained);
   ResidentResolutionNoHit(t3.resident, ref, t3.retained, t3.owner);
   assert CanonicalMatches(t3.retained, ref, t3.owner) == [occ];
   assert CanonicalResolution(t3.retained, ref, t3.owner) ==
@@ -1077,7 +1235,7 @@ lemma F6_UnrelatedOccurrencePreserved(
   ApplyStepsUnfold3(s, Publish(other, true), Reconstruct, Evict);
   assert ApplySteps(s, [Publish(other, true), Reconstruct, Evict]) == t3;
   assert keepRef.sessionId == t3.owner;
-  assert !ResidentHit(t3.resident, keepRef);
+  assert !ResidentHit(t3.resident, keepRef, t3.retained);
   ResidentResolutionNoHit(t3.resident, keepRef, t3.retained, t3.owner);
   CanonicalMatchesCovers(t3.retained, keepRef, t3.owner, keep);
   assert keep in CanonicalMatches(t3.retained, keepRef, t3.owner);
@@ -1099,9 +1257,32 @@ lemma NonVacuityReachableStates()
   ) == Unavailable(NoCanonicalMatch)
   ensures RefOf("s", Occurrence("t1", [1, 2])) !=
     RefOf("s", Occurrence("t2", [1, 2]))
+  // ACT-CLINEMM-DHP-03-02-C1 non-vacuity: a REACHABLE state may hold a stale
+  // resident entry (occurrence no longer authoritatively retained); it is
+  // well-formed but offers no notice and resolves to unavailable.
+  ensures WellFormed(State("s", [], [CachedEntry(RefOf("s", Occurrence("t1", [1, 2])), Occurrence("t1", [1, 2]))], 1))
+  ensures !NoticeAvailable(State("s", [], [CachedEntry(RefOf("s", Occurrence("t1", [1, 2])), Occurrence("t1", [1, 2]))], 1), Occurrence("t1", [1, 2]))
+  ensures Resolve(State("s", [], [CachedEntry(RefOf("s", Occurrence("t1", [1, 2])), Occurrence("t1", [1, 2]))], 1), RefOf("s", Occurrence("t1", [1, 2]))) == Unavailable(NoCanonicalMatch)
+  // ... and a resident entry bound to a DIFFERENT content than the query does
+  // not make that query available.
+  ensures !NoticeAvailable(State("s", [Occurrence("t1", [1, 2])], [CachedEntry(RefOf("s", Occurrence("t1", [1, 2])), Occurrence("t1", [1, 2]))], 1), Occurrence("t1", [9, 9]))
 {
   var occA := Occurrence("t1", [1, 2]);
   var occB := Occurrence("t2", [1, 2]);
+  var occA2 := Occurrence("t1", [9, 9]);
+  var stale := State("s", [], [CachedEntry(RefOf("s", occA), occA)], 1);
+  assert WellFormed(stale);
+  assert !ResidentHit(stale.resident, RefOf("s", occA), stale.retained);
+  assert !NoticeAvailable(stale, occA);
+  ResidentResolutionNoHit(stale.resident, RefOf("s", occA), stale.retained, "s");
+  assert CanonicalResolution(stale.retained, RefOf("s", occA), "s") == Unavailable(NoCanonicalMatch);
+  assert Resolve(stale, RefOf("s", occA)) == Unavailable(NoCanonicalMatch);
+  var otherQuery := State("s", [occA], [CachedEntry(RefOf("s", occA), occA)], 1);
+  assert WellFormed(otherQuery);
+  assert RefOf("s", occA2) != RefOf("s", occA);
+  assert !ResidentHit(otherQuery.resident, RefOf("s", occA2), otherQuery.retained);
+  assert |CanonicalMatches(otherQuery.retained, RefOf("s", occA2), "s")| == 0;
+  assert !NoticeAvailable(otherQuery, occA2);
   assert RefOf("s", occA) != RefOf("s", occB);
   var s0 := State("s", [occA], [], 1);
   assert WellFormed(s0);

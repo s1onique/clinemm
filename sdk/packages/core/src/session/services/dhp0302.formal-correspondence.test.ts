@@ -66,6 +66,7 @@ interface OracleRow {
 	target: string;
 	reason: string;
 	notice: boolean;
+	noticeTarget: string;
 }
 
 interface ObservedRow {
@@ -73,6 +74,7 @@ interface ObservedRow {
 	target: string;
 	reason: string;
 	notice: boolean;
+	noticeTarget: string;
 }
 
 
@@ -109,6 +111,7 @@ function parseOracle(text: string): OracleRow[] {
 			target: kv.target!,
 			reason: kv.reason!,
 			notice: kv.notice === "true",
+			noticeTarget: kv.notice_target!,
 		});
 	}
 	return rows;
@@ -133,6 +136,43 @@ function cacheUri(sessionId: string, id: string): string {
 	return `cline://cache/${encodeURIComponent(sessionId)}/${id}.result.txt`;
 }
 
+function uriId(uri: string): string {
+	const match = /^cline:\/\/cache\/([^/]+)\/([a-f0-9-]+)\.result\.txt$/.exec(uri);
+	expect(match, `malformed cache uri '${uri}'`).not.toBeNull();
+	return match![2]!;
+}
+
+/**
+ * ACT-CLINEMM-DHP-03-02-C1: the declared (toolUseId, tag) occurrence candidates
+ * of ONE row. Semantic target comparison maps the emitted reference identity to
+ * the occurrence it denotes through the derived reference identity (never by
+ * comparing arbitrary formatted random ids).
+ */
+function declaredOccurrences(row: OracleRow): Array<{ toolUseId: string; tag: string }> {
+	const toolUseIds = new Set<string>();
+	const collect = (list: string) => {
+		for (const entry of parseOccList(list)) toolUseIds.add(entry.toolUseId);
+	};
+	collect(row.retained);
+	collect(row.resident);
+	const steps = row.steps === "-" ? [] : row.steps.split(";");
+	for (const step of steps) {
+		const publish = /^publish:([^=]+)=(.+):(true|false)$/.exec(step);
+		if (publish) toolUseIds.add(publish[1]!);
+		const remove = /^remove:([^=]+)=(.+)$/.exec(step);
+		if (remove) toolUseIds.add(remove[1]!);
+	}
+	const [refSession, refToolUse] = row.ref.split("/");
+	if (refSession === row.owner) toolUseIds.add(refToolUse!);
+	const candidates: Array<{ toolUseId: string; tag: string }> = [];
+	for (const toolUseId of toolUseIds) {
+		for (const tag of Object.keys(CONTENT_BY_TAG)) {
+			candidates.push({ toolUseId, tag });
+		}
+	}
+	return candidates;
+}
+
 /** Replays ONE oracle row's normalized case through the REAL production seam. */
 function runProductionCase(row: OracleRow): ObservedRow {
 	const retained: ToolResultCanonicalOccurrence[] = parseOccList(row.retained).map(
@@ -143,35 +183,38 @@ function runProductionCase(row: OracleRow): ObservedRow {
 			canonicalOccurrences: () => retained,
 		});
 	let cache = makeCache();
-	let residentIds = new Set<string>();
 
 	// Resident entries are created through the real store path in one instance.
 	for (const entry of parseOccList(row.resident)) {
 		const occurrence = occurrenceOf(entry.toolUseId, entry.tag);
 		const uri = cache.store(entry.toolUseId, occurrence.recoveryText, occurrence.content);
 		expect(uri, `resident store must succeed for ${entry.toolUseId}`).toBeDefined();
-		residentIds.add(entry.toolUseId);
 	}
 
 	const steps = row.steps === "-" ? [] : row.steps.split(";");
 	for (const step of steps) {
 		if (step === "reconstruct") {
 			cache = makeCache();
-			residentIds = new Set<string>();
 			continue;
 		}
 		if (step === "evict") {
 			cache.clear();
-			residentIds = new Set<string>();
 			continue;
 		}
 		if (step.startsWith("publish:")) {
 			const match = /^publish:([^=]+)=(.+):(true|false)$/.exec(step);
 			expect(match, `malformed publish step '${step}'`).not.toBeNull();
 			const [, toolUseId, tag, committed] = match!;
+			// Publication = the occurrence entering the owning session's
+			// authoritative retained transcript. This IS the production commit
+			// boundary (canonicalOccurrences).
 			if (committed === "true" && toolUseId.length > 0) {
 				retained.push(occurrenceOf(toolUseId, tag));
 			}
+			// ACT-CLINEMM-DHP-03-02-C1: the adapter does NOT apply cache cleanup
+			// or fabricate any other transition state. Committed == false leaves
+			// the authoritative retained set unchanged, exactly as production
+			// persistence does when the result was never retained.
 			continue;
 		}
 		if (step.startsWith("remove:")) {
@@ -179,14 +222,14 @@ function runProductionCase(row: OracleRow): ObservedRow {
 			expect(match, `malformed remove step '${step}'`).not.toBeNull();
 			const [, toolUseId, tag] = match!;
 			const content = CONTENT_BY_TAG[tag]!;
+			// ACT-CLINEMM-DHP-03-02-C1: authoritative removal = the occurrence
+			// leaving the owning session's retained transcript. The adapter does
+			// NOT clear or otherwise mutate the resident cache; ending
+			// availability is the PRODUCTION seam's own responsibility.
 			const index = retained.findIndex(
 				(entry) => entry.toolUseId === toolUseId && entry.content === content,
 			);
 			if (index >= 0) retained.splice(index, 1);
-			if (residentIds.has(toolUseId)) {
-				cache.clear();
-				residentIds.delete(toolUseId);
-			}
 			continue;
 		}
 		throw new Error(`unknown abstract step '${step}'`);
@@ -235,7 +278,34 @@ function runProductionCase(row: OracleRow): ObservedRow {
 		tool_use_id: refToolUse!,
 		content: refContent,
 	});
-	return { outcome, target, reason, notice: noticeUri !== undefined };
+	// ACT-CLINEMM-DHP-03-02-C1: the notice is compared by its EXACT
+	// occurrence-bound target, not by a presence boolean. Semantic identity is
+	// established through the derived reference identity of each declared
+	// occurrence (justified normalisation: an emitted reference denotes the
+	// occurrence whose derived identity it equals; anything else is an
+	// unmapped reference).
+	let noticeTarget = "none";
+	if (noticeUri !== undefined) {
+		const id = uriId(noticeUri);
+		noticeTarget = "unmapped_reference";
+		for (const candidate of declaredOccurrences(row)) {
+			const candidateContent = CONTENT_BY_TAG[candidate.tag]!;
+			if (
+				toolResultReferenceId(row.owner, candidate.toolUseId, candidateContent) ===
+				id
+			) {
+				noticeTarget = `${candidate.toolUseId}:${candidate.tag}`;
+				break;
+			}
+		}
+	}
+	return {
+		outcome,
+		target,
+		reason,
+		notice: noticeUri !== undefined,
+		noticeTarget,
+	};
 }
 
 /** Normalize the model's finer availability reason to the production-observable class. */
@@ -266,6 +336,11 @@ function compareRow(model: OracleRow, observed: ObservedRow): string[] {
 	if (model.notice !== observed.notice) {
 		mismatches.push(`notice model=${model.notice} observed=${observed.notice}`);
 	}
+	if (model.noticeTarget !== observed.noticeTarget) {
+		mismatches.push(
+			`notice_target model=${model.noticeTarget} observed=${observed.noticeTarget}`,
+		);
+	}
 	return mismatches;
 }
 
@@ -292,6 +367,9 @@ const EXPECTED_IDS = [
 	"COMPOSED_PUBLISH_RECONSTRUCT_EVICT",
 	"COMPOSED_CLEANUP_AFTER_PUBLISH",
 	"UNRELATED_OCCURRENCE_PRESERVED",
+	"RESIDENT_DIFFERENT_CONTENT",
+	"RESIDENT_REMOVED_AUTHORITATIVE",
+	"RESIDENT_UNCOMMITTED",
 ];
 
 describe.skipIf(!hasOracle)("W2F — executed model-to-production correspondence", () => {
@@ -383,6 +461,7 @@ describe.skipIf(!hasOracle)("W2F — executed model-to-production correspondence
 					tool_use_id: "t1",
 					content: CONTENT_BY_TAG["A"]!,
 				}) !== undefined,
+			noticeTarget: "none",
 		};
 		expect(compareRow(reconstructed, staleRow).length).toBeGreaterThan(0);
 		const ambiguous = rows.find((r) => r.id === "AMBIGUOUS_DUPLICATE")!;
@@ -390,6 +469,53 @@ describe.skipIf(!hasOracle)("W2F — executed model-to-production correspondence
 		expect(ambiguousObserved.outcome).toBe("unavailable");
 		expect(ambiguousObserved.reason).toBe("canonical_miss");
 		expect(ambiguousObserved.notice).toBe(false);
+	});
+
+	it("negative control: exact notice TARGET is compared, not only presence/availability", () => {
+		const rows = readOracle();
+		// The model's notice_target must agree with the model's own boolean and
+		// with the declared query occurrence identity on every row.
+		for (const row of rows) {
+			expect(row.notice).toBe(row.noticeTarget !== "none");
+			if (row.notice) {
+				const [, refToolUse, refTag] = row.ref.split("/");
+				expect(row.noticeTarget).toBe(`${refToolUse}:${refTag}`);
+			}
+		}
+		const resident = rows.find((r) => r.id === "PRIOR_RESIDENT")!;
+		const observed = runProductionCase(resident);
+		expect(compareRow(resident, observed)).toEqual([]);
+		expect(observed.notice).toBe(true);
+		expect(observed.noticeTarget).toBe("t1:A");
+		// Same availability boolean, different occurrence target: the comparator
+		// must distinguish them.
+		expect(
+			compareRow(resident, { ...observed, noticeTarget: "t2:A" }).length,
+		).toBeGreaterThan(0);
+		// The boundary rows must be genuinely unavailable (no notice, no target).
+		for (const id of [
+			"RESIDENT_DIFFERENT_CONTENT",
+			"RESIDENT_REMOVED_AUTHORITATIVE",
+			"RESIDENT_UNCOMMITTED",
+		]) {
+			const row = rows.find((r) => r.id === id)!;
+			expect(row).toBeDefined();
+			expect(row.notice).toBe(false);
+			expect(row.noticeTarget).toBe("none");
+			const boundaryObserved = runProductionCase(row);
+			expect(boundaryObserved.notice).toBe(false);
+			expect(boundaryObserved.noticeTarget).toBe("none");
+			// A wrong-availability observation must be detected by the comparator.
+			expect(
+				compareRow(row, {
+					...boundaryObserved,
+					outcome: "available",
+					reason: "none",
+					notice: true,
+					noticeTarget: row.ref.split("/").slice(1).join(":"),
+				}).length,
+			).toBeGreaterThan(0);
+		}
 	});
 });
 
