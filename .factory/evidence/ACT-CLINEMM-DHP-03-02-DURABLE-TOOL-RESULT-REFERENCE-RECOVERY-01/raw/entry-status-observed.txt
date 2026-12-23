@@ -1,0 +1,13 @@
+ M sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts
+ M sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts
+ M sdk/packages/core/src/session/services/tool-result-cache.ts
+?? .factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/raw/entry-status-observed.txt
+?? .factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/raw/production-seam-diff.patch
+?? .factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/raw/source-drift-stat.txt
+?? .factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/raw/w0-custody.txt
+?? sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts
+?? sdk/packages/core/src/session/services/dhp0302.formal-correspondence.test.ts
+?? tools/formal-verification/verification/dhp0302.correspondence-harness.dfy
+?? tools/formal-verification/verification/dhp0302.durable-reference.model.dfy
+?? tools/formal-verification/verification/dhp0302.formal-correspondence.ts
+?? tools/formal-verification/verification/dhp0302.necessity-ablation.ts

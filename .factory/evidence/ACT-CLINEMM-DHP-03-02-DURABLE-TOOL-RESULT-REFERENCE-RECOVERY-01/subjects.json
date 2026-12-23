@@ -1,0 +1,71 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-02",
+	"full_act_id": "ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "BOUNDED_PRODUCT_REPAIR_WITH_EXECUTABLE_CONSERVATION_AND_MANDATORY_FORMAL_QUALIFICATION",
+	"mode": "ONE_BOUNDED_REPAIR / FORMAL_MODEL_AND_COMPILED_ORACLE / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "82a9667413413df1d4df75f7363716085e81f81a",
+		"tree": "e0230024ffb6f8e61781a82366cf38cbb41b67ec",
+		"protected_stashes_preserved": [
+			"stash@{0}: On main: SEP01-baseline-vscode"
+		],
+		"foreign_prunable_worktrees_untouched": true,
+		"seam_files_identical_to_frozen_pin": true
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-03-01",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01/",
+		"evidence_manifest_entries": 10,
+		"evidence_custody": "10/10 OK (raw/w0-custody.txt)",
+		"subject_commit": "57cbaad0e48a572a69430624af7fbd56543839c5",
+		"subject_tree": "dadf1563b7990cf88a55fc2a2260fc619d2aca3d",
+		"final_commit": "8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85",
+		"final_tree": "2a7315fc193e79a352f59278b5dab57f92a3d0fe",
+		"witness_blob_at_subject": "6c691dd0ea7fd70d948b36d54cb926f3c42696b5",
+		"witness_blob_at_entry": "6c691dd0ea7fd70d948b36d54cb926f3c42696b5"
+	},
+	"c6_parent": {
+		"act_id": "ACT-CLINEMM-DHP-02-C6",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"evidence_manifest_entries": 16,
+		"evidence_custody": "16/16 OK (raw/w0-custody.txt)",
+		"final_commit": "6e79462870bdab4f4b11336f2426ef39af2e0f80",
+		"final_tree": "82a546ec1d92c90450548c85b58e0e2e80191659",
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_blob_oid": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_conserved_byte_identical": true
+	},
+	"subject_commit": {
+		"head": "68b403662ce629fb3a7c4a06340595ae80d5951b",
+		"tree": "c95d5ae8ad5274a68aefcb60150c37e4f433f969",
+		"content": "production repair, DHP-03-02 witness fixture, formal model/harness/runner/ablation, correspondence test"
+	},
+	"source_chain": {
+		"result_store_and_reference_identity": "sdk/packages/core/src/session/services/tool-result-cache.ts",
+		"orchestration_wiring_and_durable_availability": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+		"model_facing_projection": "sdk/packages/core/src/session/services/message-builder.ts",
+		"retrieval": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+		"persistence": "sdk/packages/core/src/session/services/persistence-service.ts",
+		"manifest_store": "sdk/packages/core/src/session/stores/session-manifest-store.ts",
+		"canonical_tool_result_codec": "sdk/packages/core/src/session/persisted-tool-result-content.ts",
+		"entry_drift": "none in the seven seam files; ENTRY blobs equal frozen pin f53b976a1c92ebdb8b5c46627863230267dfefa2"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0302.durable-reference.model.dfy",
+		"model_sha256": "74ea0f9fa3a1705b1ab296ce07e0f7589e0d2beef802b600300cc41b1fa0174a",
+		"harness": "tools/formal-verification/verification/dhp0302.correspondence-harness.dfy",
+		"harness_sha256": "cc2745b97ae580f3069c61e74af33440fd278e0b56725f98e4a64b92896dd781",
+		"runner": "tools/formal-verification/verification/dhp0302.formal-correspondence.ts",
+		"ablation": "tools/formal-verification/verification/dhp0302.necessity-ablation.ts",
+		"dafny_version": "4.11.0",
+		"verified_count_model_and_harness": 61,
+		"verify_errors": 0,
+		"oracle_rows": 17,
+		"correspondence_tests": 5,
+		"harness_artifact_sha256": "7809c8c1ce1e681d391963df271f8bc970eff515aea577d3c3e87636460de0ab"
+	},
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, network fetch, dependency installation, push, release or VSIX packaging was performed."
+}

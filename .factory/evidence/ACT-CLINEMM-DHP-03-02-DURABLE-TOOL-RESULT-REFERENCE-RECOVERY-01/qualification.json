@@ -1,0 +1,154 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-02",
+	"full_act_id": "ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01",
+	"terminal_disposition": "D1 DHP03_02_REFERENCE_RECOVERY_SOURCE_QUALIFIED",
+	"decision_scope": "bounded source qualification of durable tool-result reference recovery across reconstructed-service re-entry; not live/OS process restart, GUI or host integration",
+	"entry": {
+		"head": "82a9667413413df1d4df75f7363716085e81f81a",
+		"tree": "e0230024ffb6f8e61781a82366cf38cbb41b67ec"
+	},
+	"subject_commit": {
+		"head": "68b403662ce629fb3a7c4a06340595ae80d5951b",
+		"tree": "c95d5ae8ad5274a68aefcb60150c37e4f433f969"
+	},
+	"predecessor_custody": {
+		"dhp0301_evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01/",
+		"dhp0301_manifest_verified_ok": 10,
+		"dhp0301_manifest_entries": 10,
+		"dhp0301_subject": "57cbaad0e48a572a69430624af7fbd56543839c5",
+		"dhp0301_subject_tree": "dadf1563b7990cf88a55fc2a2260fc619d2aca3d",
+		"dhp0301_final": "8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85",
+		"dhp0301_final_tree": "2a7315fc193e79a352f59278b5dab57f92a3d0fe",
+		"c6_final": "6e79462870bdab4f4b11336f2426ef39af2e0f80",
+		"c6_final_tree": "82a546ec1d92c90450548c85b58e0e2e80191659",
+		"c6_manifest_verified_ok": 16,
+		"c6_manifest_entries": 16,
+		"canonical_snapshot_blob_oid": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"predecessor_witness_blob_at_subject": "6c691dd0ea7fd70d948b36d54cb926f3c42696b5",
+		"predecessor_witness_blob_at_entry": "6c691dd0ea7fd70d948b36d54cb926f3c42696b5",
+		"receipt": "raw/w0-custody.txt"
+	},
+	"source_and_contract_map": {
+		"repair_files": [
+			"sdk/packages/core/src/session/services/tool-result-cache.ts",
+			"sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts"
+		],
+		"entry_drift": "none in the seven seam files (ENTRY blobs equal frozen pin f53b976a1c92ebdb8b5c46627863230267dfefa2)",
+		"occurrence_binding": "reference id = SHA-256(sessionId, toolUseId, canonicalContent) with string\\0/json\\0 domain separation; equal-content occurrences with distinct toolUseId stay distinct; duplicated occurrence discriminator resolved as unavailable",
+		"durable_availability": "durable reference claimed only when prepareToolResultRecovery(canonicalResult).text equals the issued recovery text; bounded ToolResultCache retained as idle/byte-capped optimization",
+		"publication_boundary": "notice emitted only when durable availability condition holds; failed/partial persistence yields no reference",
+		"compatibility": "historical sessions without metadata open normally; old random-UUID references remain unavailable; post-repair references are deterministic",
+		"diff_patch": "raw/production-seam-diff.patch",
+		"diff_stat": "raw/source-drift-stat.txt"
+	},
+	"receipts": {
+		"witness_r1_r8": {
+			"label": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+			"fixture": "sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts",
+			"command": "bunx vitest run --config vitest.config.ts src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts",
+			"result": "1 file passed, 7 tests passed, 0 failed, 0 skipped",
+			"log": "raw/r1-r8-dhp0302-witness-vitest.log"
+		},
+		"incumbent": {
+			"command": "bunx vitest run --config vitest.config.ts <4 incumbent files>",
+			"result": "4 files passed, 20 tests passed, 0 failed",
+			"log": "raw/incumbent-suites-vitest.log"
+		},
+		"necessity_ablation": {
+			"command": "bun tools/formal-verification/verification/dhp0302.necessity-ablation.ts",
+			"result": "DHP0302_NECESSITY_ABLATION=PASS",
+			"log": "raw/necessity-ablation.log"
+		},
+		"formal": {
+			"command": "DAFNY_BIN=/run/current-system/sw/bin/dafny DHP0302_EVIDENCE_OUT=<fresh dir> bun tools/formal-verification/verification/dhp0302.formal-correspondence.ts",
+			"result": "DHP0302_CORRESPONDENCE=PASS; verify_exit=0; verified_count=61; verify_errors=0; separate/normalized rows matched=17; vitest total=5 passed=5 failed=0 skipped=0",
+			"receipt": "raw/formal-correspondence/dhp0302-correspondence-receipt.txt",
+			"rows": "raw/formal-correspondence/model-oracle-rows.txt",
+			"dafny_verify_log": "raw/formal-correspondence/raw/01-dafny-verify.log",
+			"harness_translate_run_log": "raw/formal-correspondence/raw/02-harness-translate-run.log",
+			"vitest_json": "raw/formal-correspondence/raw/03-correspondence-vitest.json"
+		},
+		"gates": {
+			"repository_hygiene": {
+				"command": "bun factory/scripts/check-repository-hygiene.ts",
+				"result": "PASS",
+				"log": "raw/gate-repository-hygiene.log"
+			},
+			"extension_typecheck": {
+				"command": "cd apps/vscode && bun run check-types",
+				"result": "EXIT=0",
+				"log": "raw/gate-extension-typecheck.log"
+			},
+			"core_typecheck": {
+				"command": "cd sdk/packages/core && bun tsc -p tsconfig.dev.json --noEmit",
+				"result": "EXIT=2 with 60 pre-existing errors, none in ACT-edited or ACT-added files",
+				"log": "raw/core-typecheck.log"
+			},
+			"core_typecheck_smoke": {
+				"command": "bun run typecheck:smoke",
+				"result": "EXIT=2 on same pre-existing errors",
+				"log": "raw/core-typecheck-smoke.log"
+			},
+			"core_typecheck_barrel_witness": {
+				"command": "bun run typecheck:barrel-witness",
+				"result": "EXIT=0",
+				"log": "raw/core-typecheck-barrel.log"
+			}
+		}
+	},
+	"r1_r8_results": {
+		"synthetic": {"rows": 900, "bytes": 43199, "sha256": "aa85fb35d4775b480df0ec4f80bfc08e33c678300cd27a0d1f9fa7f3b226e309"},
+		"R1_R2": {
+			"in_lifetime_projection_bytes": 8495,
+			"issued_reference": "cline://cache/dhp0302-durable-recovery-reference/99f229473d0972c169c174c6c8bef0f06d8b046c45ab4ac520eea20a93c9ef0b.result.txt",
+			"range_lines": "700-701",
+			"range_digest": "7a2bcc633253c25c2e4648a74ecdd15cab85de1fea37d940d7979fe3682b39b1",
+			"resumed_same_reference": true,
+			"resumed_notice_present": true,
+			"resumed_range_digest": "7a2bcc633253c25c2e4648a74ecdd15cab85de1fea37d940d7979fe3682b39b1",
+			"producer_calls": {"after_run": 1, "after_resume": 1}
+		},
+		"R3": {
+			"distinct_references": 2,
+			"repeated_content_reads_equal": true,
+			"preserved_across_reentry": true,
+			"ambiguous_notice": false,
+			"ambiguous_read_cache_miss": true,
+			"fabricated_range": false
+		},
+		"R4": {"foreign_session_rejected": true, "same_session_unavailable_cache_miss": true, "fabricated_range": false},
+		"R5": {"after_eviction_resolved": true, "after_authoritative_removal_cache_miss": true, "fabricated_range": false, "producer_calls": 1},
+		"R6": {"historical_opens_normally": true, "old_style_unavailable": true, "new_reference_exact": true, "producer_calls": 0},
+		"R7": {"projection_bytes": 8482, "bounded": true, "middle_omitted": true, "durable_payload_files_containing": 1, "durable_payload_occurrences": 1, "producer_calls": 1},
+		"R8": {
+			"tested_boundary": "real FileSessionService rejection path + partially-saved canonical content",
+			"untested_boundary": "crash-mid-write / power-loss atomicity (no failure injection exists in incumbent infrastructure)",
+			"unregistered_persistence_rejected": true,
+			"manifest_absent": true,
+			"partial_save_emits_reference": false,
+			"partial_save_read_cache_miss": true,
+			"fabricated_range": false
+		}
+	},
+	"limits": [
+		"Lifecycle exercised is RECONSTRUCTED_SERVICE_ONLY: fresh service/runtime in one process reading real on-disk session artifacts. No OS process restart, VS Code window reload, hub restart or cross-process recovery was performed.",
+		"Evidence is SYNTHETIC_REAL / REAL_PRODUCTION_SEAM with deterministic synthetic text only; no provider request, no network, no DSH runtime, no paid inference, never LIVE.",
+		"R8 exercised the real FileSessionService rejection path and a partially-saved canonical content; crash-mid-write and power-loss atomicity were not testable (no incumbent failure injection).",
+		"Formal model proves abstract identity/lifetime/conservation only under stated assumptions; it does not prove filesystem writes, fsync, corruption immunity, native process restart, live host behaviour, UTF-8/line-range implementation or producer-invocation counts.",
+		"normalizeModelReason collapses model NoCanonicalMatch and AmbiguousCanonicalMatch into canonical_miss because production returns TOOL_RESULT_CACHE_MISS for both; this is a declared normalisation, not a mismatch.",
+		"Core package tsc retains 60 pre-existing errors unrelated to ACT files; barrel-witness typecheck exits 0; extension check-types exits 0; repository-hygiene exits 0."
+	],
+	"changed_files": [
+		"sdk/packages/core/src/session/services/tool-result-cache.ts",
+		"sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+		"sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts",
+		"sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts",
+		"sdk/packages/core/src/session/services/dhp0302.formal-correspondence.test.ts",
+		"tools/formal-verification/verification/dhp0302.durable-reference.model.dfy",
+		"tools/formal-verification/verification/dhp0302.correspondence-harness.dfy",
+		"tools/formal-verification/verification/dhp0302.formal-correspondence.ts",
+		"tools/formal-verification/verification/dhp0302.necessity-ablation.ts",
+		".factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/"
+	]
+}

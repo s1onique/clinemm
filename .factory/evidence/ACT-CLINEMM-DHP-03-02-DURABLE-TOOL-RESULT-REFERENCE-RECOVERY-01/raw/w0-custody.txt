@@ -1,0 +1,73 @@
+== ENTRY custody (observed) ==
+ENTRY_HEAD=82a9667413413df1d4df75f7363716085e81f81a
+ENTRY_TREE=e0230024ffb6f8e61781a82366cf38cbb41b67ec
+BRANCH=main
+== stash list ==
+stash@{0}: On main: SEP01-baseline-vscode
+== worktree list ==
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 82a966741 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/ci03-absence                                         580476706 (detached HEAD) prunable
+/private/tmp/ci03-red                                             580476706 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
+== predecessor evidence SHA256SUMS ==
+README.md: OK
+qualification.json: OK
+raw/entry-git-status.txt: OK
+raw/gate-extension-typecheck.log: OK
+raw/gate-repository-hygiene.log: OK
+raw/incumbent-and-witness-vitest.log: OK
+raw/source-correspondence.txt: OK
+raw/w0-custody.txt: OK
+raw/w1-witness-observations.json: OK
+subjects.json: OK
+PREDECESSOR_OK_COUNT=10
+== C6 evidence SHA256SUMS ==
+README.md: OK
+qualification.json: OK
+raw/canonical-hashes-after.txt: OK
+raw/coverage-aggregation.txt: OK
+raw/dsh02c6-validator-receipt.json: OK
+raw/gate-extension-typecheck.log: OK
+raw/gate-repository-hygiene.log: OK
+raw/harness-parity-tests.log: OK
+raw/non-f-conservation.txt: OK
+raw/parent-custody-sha256.txt: OK
+raw/render-hashes-run1.txt: OK
+raw/render-hashes-run2.txt: OK
+raw/render-run1.json: OK
+raw/render-run2.json: OK
+raw/source-chain-map.md: OK
+subjects.json: OK
+C6_OK_COUNT=16
+== parent identities ==
+57cbaad0e48a572a69430624af7fbd56543839c5 -> tree dadf1563b7990cf88a55fc2a2260fc619d2aca3d
+8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85 -> tree 2a7315fc193e79a352f59278b5dab57f92a3d0fe
+6e79462870bdab4f4b11336f2426ef39af2e0f80 -> tree 82a546ec1d92c90450548c85b58e0e2e80191659
+82a9667413413df1d4df75f7363716085e81f81a -> tree e0230024ffb6f8e61781a82366cf38cbb41b67ec
+== canonical snapshot ==
+blob_oid_at_C6=2fdb981aacb805f9c90e07da4072096baf6818fb
+blob_oid_at_C6_final=2fdb981aacb805f9c90e07da4072096baf6818fb
+88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a  factory/inventories/harness-parity/dsh/semantic.dsh02c6.json
+== predecessor witness bytes at subject vs ENTRY ==
+dhp0301_witness_blob_at_subject=6c691dd0ea7fd70d948b36d54cb926f3c42696b5
+dhp0301_witness_blob_at_entry=6c691dd0ea7fd70d948b36d54cb926f3c42696b5
+== load-bearing seam blob drift at ENTRY (vs DHP-03-01 frozen pin) ==
+sdk/packages/core/src/session/services/tool-result-cache.ts ENTRY=6850f6faf19fd9184cda9ae4a9bcddd3c2b3c1f2 PIN=6850f6faf19fd9184cda9ae4a9bcddd3c2b3c1f2
+sdk/packages/core/src/session/services/message-builder.ts ENTRY=0dff9a6e73e6dfa22b25068af12024b3fda58852 PIN=0dff9a6e73e6dfa22b25068af12024b3fda58852
+sdk/packages/core/src/extensions/tools/executors/file-read.ts ENTRY=1808ae712f924babc740531c54006db6812d7577 PIN=1808ae712f924babc740531c54006db6812d7577
+sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts ENTRY=e949d53f9e98bc787ccaab7f64d6eba1e3493087 PIN=e949d53f9e98bc787ccaab7f64d6eba1e3493087
+sdk/packages/core/src/session/services/persistence-service.ts ENTRY=a94f33a45530a2c1737429f894f61966db99e6e2 PIN=a94f33a45530a2c1737429f894f61966db99e6e2
+sdk/packages/core/src/session/stores/session-manifest-store.ts ENTRY=8b30876781ad132153e388cf3d99ffc8b57f75ac PIN=8b30876781ad132153e388cf3d99ffc8b57f75ac
+sdk/packages/core/src/session/persisted-tool-result-content.ts ENTRY=b30c7539c00722f3922a2489ceffc81e46e451f8 PIN=b30c7539c00722f3922a2489ceffc81e46e451f8
+== current status ==
+ M sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts
+ M sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts
+ M sdk/packages/core/src/session/services/tool-result-cache.ts
+?? .factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/
+?? sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts
+?? sdk/packages/core/src/session/services/dhp0302.formal-correspondence.test.ts
+?? tools/formal-verification/verification/dhp0302.correspondence-harness.dfy
+?? tools/formal-verification/verification/dhp0302.durable-reference.model.dfy
+?? tools/formal-verification/verification/dhp0302.formal-correspondence.ts
+?? tools/formal-verification/verification/dhp0302.necessity-ablation.ts

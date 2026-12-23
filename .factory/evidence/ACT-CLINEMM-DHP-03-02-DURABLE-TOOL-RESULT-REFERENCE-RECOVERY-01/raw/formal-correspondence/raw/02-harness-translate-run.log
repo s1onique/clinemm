@@ -1,0 +1,25 @@
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 6 verified, 0 errors
+
+ARTIFACT_SHA256=7809c8c1ce1e681d391963df271f8bc970eff515aea577d3c3e87636460de0ab
+ARTIFACT_BYTES=64554
+RUN_EXIT=0
+DHP0302_ROW|PRIOR_RESIDENT|owner=s|retained=t1=A|resident=t1=A|steps=-|ref=s/t1/A|outcome=available|target=t1:A|reason=none|notice=true
+DHP0302_ROW|PRIOR_RECONSTRUCTED|owner=s|retained=t1=A|resident=t1=A|steps=reconstruct|ref=s/t1/A|outcome=available|target=t1:A|reason=none|notice=true
+DHP0302_ROW|EVICTED_RETAINED|owner=s|retained=t1=A|resident=t1=A|steps=evict|ref=s/t1/A|outcome=available|target=t1:A|reason=none|notice=true
+DHP0302_ROW|TWO_EQUAL_CONTENT_FIRST|owner=s|retained=t1=A,t2=A|resident=-|steps=-|ref=s/t1/A|outcome=available|target=t1:A|reason=none|notice=true
+DHP0302_ROW|TWO_EQUAL_CONTENT_SECOND|owner=s|retained=t1=A,t2=A|resident=-|steps=-|ref=s/t2/A|outcome=available|target=t2:A|reason=none|notice=true
+DHP0302_ROW|AMBIGUOUS_DUPLICATE|owner=s|retained=t1=A,t1=A|resident=-|steps=-|ref=s/t1/A|outcome=unavailable|target=none|reason=ambiguous_canonical_match|notice=false
+DHP0302_ROW|AMBIGUOUS_FROM_PUBLISH|owner=s|retained=t1=A|resident=-|steps=publish:t1=A:true|ref=s/t1/A|outcome=unavailable|target=none|reason=ambiguous_canonical_match|notice=false
+DHP0302_ROW|AMBIGUOUS_AFTER_EVICT|owner=s|retained=t1=A|resident=t1=A|steps=publish:t1=A:true;evict|ref=s/t1/A|outcome=unavailable|target=none|reason=ambiguous_canonical_match|notice=false
+DHP0302_ROW|HISTORICAL_UNMAPPED|owner=s|retained=hist_0=A|resident=-|steps=-|ref=s/legacy_0/B|outcome=unavailable|target=none|reason=no_canonical_match|notice=false
+DHP0302_ROW|HISTORICAL_REISSUED_BOUND|owner=s|retained=hist_0=A|resident=-|steps=-|ref=s/hist_0/A|outcome=available|target=hist_0:A|reason=none|notice=true
+DHP0302_ROW|OTHER_SESSION_REJECTED|owner=s|retained=t1=A|resident=-|steps=-|ref=other/t1/A|outcome=unavailable|target=none|reason=owner_mismatch|notice=true
+DHP0302_ROW|AUTHORITATIVE_REMOVAL|owner=s|retained=t1=A|resident=t1=A|steps=remove:t1=A|ref=s/t1/A|outcome=unavailable|target=none|reason=no_canonical_match|notice=false
+DHP0302_ROW|UNCOMMITTED_PUBLISH|owner=s|retained=-|resident=-|steps=publish:t1=A:false|ref=s/t1/A|outcome=unavailable|target=none|reason=no_canonical_match|notice=false
+DHP0302_ROW|COMMITTED_PUBLISH|owner=s|retained=-|resident=-|steps=publish:t1=A:true|ref=s/t1/A|outcome=available|target=t1:A|reason=none|notice=true
+DHP0302_ROW|COMPOSED_PUBLISH_RECONSTRUCT_EVICT|owner=s|retained=-|resident=-|steps=publish:t1=A:true;reconstruct;evict|ref=s/t1/A|outcome=available|target=t1:A|reason=none|notice=true
+DHP0302_ROW|COMPOSED_CLEANUP_AFTER_PUBLISH|owner=s|retained=-|resident=-|steps=publish:t1=A:true;reconstruct;evict;remove:t1=A|ref=s/t1/A|outcome=unavailable|target=none|reason=no_canonical_match|notice=false
+DHP0302_ROW|UNRELATED_OCCURRENCE_PRESERVED|owner=s|retained=keep=A|resident=-|steps=publish:other=B:true;reconstruct;evict|ref=s/keep/A|outcome=available|target=keep:A|reason=none|notice=true
+
