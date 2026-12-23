@@ -1,0 +1,16 @@
+ACT-CLINEMM-DHP-03-02-C1 W0 custody
+date_utc=2026-12-23T06:14:54Z
+ENTRY_HEAD=a807d2bd635de401ba750812071082abdec465d9
+ENTRY_TREE=93989635e3f2259adedef6aee60f20100d1e4e78
+branch=main
+tracked_worktree_at_entry=CLEAN (git status --short empty)
+protected_stash_preserved=stash@{0}: On main: SEP01-baseline-vscode
+foreign_prunable_worktrees_untouched=accepted (acos-base-0f9, ci03-absence, ci03-red, wt-bjcc04c1)
+
+--- parent evidence custody ---
+parent_03_02_entries=21
+21
+10
+16
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a  factory/inventories/harness-parity/dsh/semantic.dsh02c6.json

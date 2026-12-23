@@ -1,0 +1,44 @@
+{
+  "label": "DHP0302_NECESSITY_ABLATION",
+  "seam": "sdk/packages/core/src/session/services/tool-result-cache.ts",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "synthetic": {
+    "rows": 900,
+    "bytes": 43199,
+    "digest": "aa85fb35d4775b480df0ec4f80bfc08e33c678300cd27a0d1f9fa7f3b226e309"
+  },
+  "expectedDerivedId": "949102c2a701af0cf5554e57ba624d83c1117da1eb06306ac3b71f47b0a49840",
+  "repaired": {
+    "uri": "cline://cache/dhp0302-necessity-ablation/949102c2a701af0cf5554e57ba624d83c1117da1eb06306ac3b71f47b0a49840.result.txt",
+    "uriDerivedFromOccurrence": true,
+    "read": {
+      "outcome": "available",
+      "textDigest": "aa85fb35d4775b480df0ec4f80bfc08e33c678300cd27a0d1f9fa7f3b226e309",
+      "reason": null
+    },
+    "noticePresent": true,
+    "noticeUriEqualsIssued": true
+  },
+  "authorityAblation": {
+    "uri": "cline://cache/dhp0302-necessity-ablation/949102c2a701af0cf5554e57ba624d83c1117da1eb06306ac3b71f47b0a49840.result.txt",
+    "sameIdentityAsRepaired": true,
+    "read": {
+      "outcome": "unavailable",
+      "textDigest": null,
+      "reason": "TOOL_RESULT_CACHE_MISS"
+    },
+    "noticePresent": false
+  },
+  "identityAblation": {
+    "uri": "cline://cache/dhp0302-necessity-ablation/3d48754e-9ba1-4a58-b9af-a60f6c48a4a5.result.txt",
+    "equalsDerivedIdentity": false,
+    "readOfOriginalOpaqueReference": {
+      "outcome": "unavailable",
+      "textDigest": null,
+      "reason": "TOOL_RESULT_CACHE_MISS"
+    },
+    "noticeAfterReentry": "cline://cache/dhp0302-necessity-ablation/949102c2a701af0cf5554e57ba624d83c1117da1eb06306ac3b71f47b0a49840.result.txt",
+    "noticeYieldsDifferentReference": true
+  }
+}
+DHP0302_NECESSITY_ABLATION=PASS

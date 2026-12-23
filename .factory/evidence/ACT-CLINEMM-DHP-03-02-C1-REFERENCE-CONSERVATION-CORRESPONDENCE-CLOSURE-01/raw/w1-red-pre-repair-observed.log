@@ -1,0 +1,33 @@
+W1 FRESH RED — observed pre-repair run of the real-seam discriminator.
+
+NOTE (evidence class): this is the observed terminal output of the pre-repair
+run at ENTRY tree (a807d2bd635de401ba750812071082abdec465d9) with the bounded
+repair NOT yet applied. It is transcribed verbatim from the ACT session tool
+output. It is NOT re-executable after the repair (the discriminator now passes;
+see w1-discriminator-green-vitest.log). No historical log was reconstructed.
+
+Command:
+  cd sdk/packages/core && bun x vitest run --config vitest.config.ts \
+    src/session/services/dhp0302c1.correspondence-boundary.test.ts
+
+Observed result (pre-repair):
+     x A1: the projection's emitted reference denotes the queried occurrence, not a different resident one
+     v A2: the existing read interface never serves a different occurrence for the queried binding
+     x B1: after the authoritative retained set drops an occurrence, no stale resident copy keeps it available
+     x B2: an uncommitted occurrence is never published as a durable-success reference
+
+FAIL A1:
+  AssertionError: notice for occurrence (t1, B) must be unavailable: only (t1, A) is retained/resident: expected 'cline://cache/dhp0302c1-owner-session…' to be undefined
+  - Expected: undefined
+  + Received: "cline://cache/dhp0302c1-owner-session/0ee5f0258edbd7d7001fa22359a50cb3b0d6574906f1bcb5b229a2aa4c339835.result.txt"
+
+FAIL B1:
+  AssertionError: an authoritatively removed occurrence must not still be projected as available: expected 'cline://cache/dhp0302c1-owner-session…' to be undefined
+  + Received: "cline://cache/dhp0302c1-owner-session/0ee5f0258edbd7d7001fa22359a50cb3b0d6574906f1bcb5b229a2aa4c339835.result.txt"
+
+FAIL B2:
+  AssertionError: an uncommitted occurrence must not be published as durably recoverable: expected 'cline://cache/dhp0302c1-owner-session…' to be undefined
+  + Received: "cline://cache/dhp0302c1-owner-session/0ee5f0258edbd7d7001fa22359a50cb3b0d6574906f1bcb5b229a2aa4c339835.result.txt"
+
+Test Files  1 failed (1)
+     Tests  3 failed | 1 passed (4)

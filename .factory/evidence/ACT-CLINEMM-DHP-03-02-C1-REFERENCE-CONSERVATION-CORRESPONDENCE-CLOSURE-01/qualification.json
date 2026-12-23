@@ -1,0 +1,109 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-02-C1",
+	"terminal_disposition_candidate": "D1 DHP03_02_C1_CONSERVATION_CORRESPONDENCE_CLOSED",
+	"evidence_class": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM / RECONSTRUCTED_SERVICE_ONLY (parent witness) — NOT LIVE",
+	"w0_admission": {
+		"entry_head": "a807d2bd635de401ba750812071082abdec465d9",
+		"entry_tree": "93989635e3f2259adedef6aee60f20100d1e4e78",
+		"tracked_dirt": "none",
+		"staged_dirt": "none",
+		"active_git_mutation": "none",
+		"protected_stash_preserved": true,
+		"parent_03_02_sha256sums": "21/21 OK",
+		"parent_03_01_sha256sums": "10/10 OK",
+		"parent_02_c6_sha256sums": "16/16 OK",
+		"c6_canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"receipt": "raw/w0-custody.txt"
+	},
+	"w1_real_seam_discriminator": {
+		"fixture": "sdk/packages/core/src/session/services/dhp0302c1.correspondence-boundary.test.ts",
+		"label": "REAL_PRODUCTION_SEAM (real ToolResultCache + toolResultReferenceId + prepareToolResultRecovery)",
+		"pre_repair_red": {
+			"observed": "3 failed | 1 passed (4)",
+			"failed": ["A1 resident reference emitted for a different occurrence", "B1 authoritative removal did not end availability", "B2 uncommitted occurrence published as recoverable"],
+			"passed": ["A2 read of unretained queried binding refused"],
+			"receipt": "raw/w1-red-pre-repair-observed.log",
+			"limitation": "pre-repair terminal output transcribed from the ACT session; not re-executable after repair"
+		},
+		"post_repair_green": {
+			"observed": "4 passed (4)",
+			"receipt": "raw/w1-discriminator-green-vitest.log"
+		},
+		"source_discrepancy_established": {
+			"identity_projection": "model NoticeAvailable required full Reference(owner, toolUseId, content) resident binding; production uriForResult selected a resident reference by tool_use_id only",
+			"lifetime_publication": "model synchronized RemoveAuthoritative with resident invalidation and treated uncommitted publish as no-op; production resident fast path ignored authoritative retention; correspondence adapter performed cache cleanup itself"
+		}
+	},
+	"w2_bounded_repair": {
+		"files": ["sdk/packages/core/src/session/services/tool-result-cache.ts"],
+		"change": [
+			"resident references and cached entries carry the occurrence bindingId issued at store()",
+			"uriForResult requires the queried occurrence identity (session, tool_use_id, canonical content) AND exactly one authoritative canonical occurrence match; no canonical authority => no durable notice",
+			"read() serves a resident copy only while its occurrence binding is still authoritatively retained",
+			"structured (non-durable) resident references and in-memory-only caches (no provider) keep incumbent in-lifetime behavior"
+		],
+		"conserved": ["canonical storage (no second durable payload copy)", "bounded cache limits/idle iteration", "result policy", "owning-session authority", "stale/unavailable behavior", "producer invocation count"]
+	},
+	"w2_formal": {
+		"verified": 65,
+		"errors": 0,
+		"warnings": 0,
+		"assumptions": [
+			"A1 content abstracted as seq<nat>",
+			"A2 SHA-256 collision resistance (content identified with digest)",
+			"A3 occurrence identity (toolUseId, content) != reference identity triple",
+			"A4 retained set = owning session's authoritative retained transcript occurrences; acknowledged durable save boundary is an EXPLICIT ENVIRONMENTAL ASSUMPTION established by real-seam persistence tests R1/R2/R8, not proven formally",
+			"A5 volatile residency optimization",
+			"A5b resident entries carry the issued occurrence binding; STALE resident entries are reachable states filtered by authoritative retention at every decision"
+		],
+		"lemmas": [
+			"F1_IdentitySoundness / F1_OccurrenceExactTarget / F1_NoticeExactTarget (occurrence-bound projection target)",
+			"F2_ReconstructConservesBinding",
+			"F3_EvictPreservesAuthoritativeRecovery / F3_AuthoritativeRemovalEndsAvailability (resident entries NOT eagerly filtered; stale copy unobservable)",
+			"F4_FailedPublicationIsNoOp / F4_IneligiblePublicationIsNoOp / F4_UnmappedReferenceUnavailable / F4_NoticeOnlyForRetainedOccurrence",
+			"F5_ResolutionConservesContent / F5_NoticeResolvesExactContent / F5_*ProducerCalls",
+			"F6_PublishReconstructEvictResolve / F6_PublishReconstructEvictRemoveRevokes / F6_UnrelatedOccurrencePreserved / F6_StepPreservesWellFormed",
+			"NonVacuityReachableStates (incl. reachable stale-resident and different-content-query states)"
+		],
+		"receipt": "raw/dafny-verify-standalone.log; raw/formal-correspondence/raw/01-dafny-verify.log"
+	},
+	"w2_correspondence": {
+		"runner": "tools/formal-verification/verification/dhp0302.formal-correspondence.ts",
+		"oracle_rows": 20,
+		"roster_regression_rows": 17,
+		"added_rows": ["RESIDENT_DIFFERENT_CONTENT", "RESIDENT_REMOVED_AUTHORITATIVE", "RESIDENT_UNCOMMITTED"],
+		"matched": 20,
+		"missing": 0,
+		"mismatched": 0,
+		"skipped_tests": 0,
+		"vitest_tests": 6,
+		"exact_notice_target_normalisation": "emitted reference id is mapped to the declared occurrence (toolUseId:tag) whose derived identity toolResultReferenceId(owner, toolUseId, content) equals it; anything else is unmapped_reference. Model notice_target is toolUseId:tag of the query occurrence or none.",
+		"transition_construction": "correspondence adapter no longer performs cache cleanup on remove; it only mutates the authoritative retained set (production canonicalOccurrences boundary). Production refinement/availability of publish/reconstruct/evict/remove is established by the real-seam witness (R1/R2/R5/R8) and the W1 discriminator (B1/B2), not by the adapter.",
+		"receipt": "raw/formal-correspondence/dhp0302-correspondence-receipt.txt",
+		"oracle_rows_file": "raw/formal-correspondence/model-oracle-rows.txt"
+	},
+	"parent_recovery_conserved": {
+		"dhp0302_witness": "7 passed (7) — R1-R8, same reference re-entry, exact range digest, producer count 1->1",
+		"receipt": "raw/dhp0302-witness-vitest.log"
+	},
+	"incumbent_suites": {
+		"files": ["session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts", "tool-result-cache.test.ts", "message-builder-recovery.test.ts", "file-read.test.ts"],
+		"observed": "36 passed (36)",
+		"receipt": "raw/incumbent-suites-vitest.log"
+	},
+	"necessity_ablation": {
+		"observed": "DHP0302_NECESSITY_ABLATION=PASS",
+		"receipt": "raw/necessity-ablation.log"
+	},
+	"gates": {
+		"repository_hygiene": "PASS (raw/gate-repository-hygiene.log)",
+		"extension_typecheck": "EXIT=0 (raw/gate-extension-typecheck.log)",
+		"core_tsc_baseline": "EXIT=2 with 60 pre-existing errors, 0 in ACT files (raw/core-typecheck.log)"
+	},
+	"unobserved_runtime_boundaries": [
+		"live provider / live host / VS Code",
+		"OS process restart / power-loss durability / fsync",
+		"compaction-driven conversation replacement observed through a public SessionRuntime API (production refinement rests on the canonical occurrence provider + real-seam decision seam; reopen condition: a supported public transition that drops a retained occurrence without clearing the cache)",
+		"crash-mid-write atomicity"
+	]
+}

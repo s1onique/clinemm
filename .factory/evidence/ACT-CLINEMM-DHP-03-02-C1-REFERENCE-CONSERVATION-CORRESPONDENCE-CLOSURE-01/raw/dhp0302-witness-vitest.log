@@ -1,0 +1,166 @@
+(node:21567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:21605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R1/R2: the ORIGINAL reference issued before re-entry resolves through a fresh service and fresh runtime
+{
+  "label": "DHP0302_R1_R2_OBSERVATIONS",
+  "lifecycle": "RECONSTRUCTED_SERVICE_ONLY",
+  "sessionId": "dhp0302-durable-recovery-reference",
+  "synthetic": {
+    "rows": 900,
+    "bytes": 43199,
+    "digest": "aa85fb35d4775b480df0ec4f80bfc08e33c678300cd27a0d1f9fa7f3b226e309"
+  },
+  "inLifetimeProjection": {
+    "bytes": 8495,
+    "uriPresent": true,
+    "uri": "cline://cache/dhp0302-durable-recovery-reference/99f229473d0972c169c174c6c8bef0f06d8b046c45ab4ac520eea20a93c9ef0b.result.txt"
+  },
+  "inLifetimeRecovery": {
+    "rangeDigest": "7a2bcc633253c25c2e4648a74ecdd15cab85de1fea37d940d7979fe3682b39b1",
+    "exactBytesMatched": true
+  },
+  "persistedCanonical": {
+    "bytes": 43199,
+    "digest": "aa85fb35d4775b480df0ec4f80bfc08e33c678300cd27a0d1f9fa7f3b226e309"
+  },
+  "resumedProjection": {
+    "bytes": 8495,
+    "uriPresent": true,
+    "sameReference": true
+  },
+  "resumedRecovery": {
+    "success": false,
+    "projectionDedupPointer": true,
+    "projectionText": "[same content as earlier read result run_1] The read completed successfully and returned byte-identical content for lines 700-701 of the same file. The referenced result remains the visible source of that content.",
+    "rangeDigest": "7a2bcc633253c25c2e4648a74ecdd15cab85de1fea37d940d7979fe3682b39b1",
+    "containsCacheMiss": false
+  },
+  "producerCalls": {
+    "afterRun": 1,
+    "afterResume": 1
+  }
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R3: two eligible occurrences (incl. repeated content) keep independent bindings; ambiguous occurrence is unavailable
+{
+  "label": "DHP0302_R3_OBSERVATIONS",
+  "sessionId": "dhp0302-r3-two-occurrences",
+  "distinctReferences": {
+    "count": 2,
+    "distinct": 2
+  },
+  "repeatedContentReads": {
+    "firstDigest": "7a2bcc633253c25c2e4648a74ecdd15cab85de1fea37d940d7979fe3682b39b1",
+    "secondDigest": "7a2bcc633253c25c2e4648a74ecdd15cab85de1fea37d940d7979fe3682b39b1"
+  },
+  "resumedDistinctReferences": {
+    "count": 2,
+    "distinct": 2,
+    "preservedSet": true
+  },
+  "resumedReads": {
+    "noCacheMiss": true,
+    "projectionDedupPointer": false
+  },
+  "ambiguousProjectionNotice": false,
+  "ambiguousRead": {
+    "containsCacheMiss": true,
+    "fabricatedRange": false
+  }
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R4: owning-session isolation and same-session unavailable control conserve the existing boundary
+{
+  "label": "DHP0302_R4_OBSERVATIONS",
+  "ownerSession": "dhp0302-r4-owner",
+  "otherSession": "dhp0302-r4-other-session",
+  "foreignSessionRead": {
+    "rejected": true,
+    "fabricatedRange": false
+  },
+  "sameSessionUnavailable": {
+    "containsCacheMiss": true,
+    "fabricatedRange": false
+  }
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R5: idle eviction stays bounded but does not destroy authoritative recovery; authoritative removal ends availability
+{
+  "label": "DHP0302_R5_OBSERVATIONS",
+  "sessionId": "dhp0302-r5-lifetime",
+  "afterEviction": {
+    "containsCacheMiss": false,
+    "resolved": true
+  },
+  "afterAuthoritativeRemoval": {
+    "containsCacheMiss": true,
+    "fabricatedRange": false
+  },
+  "producerCalls": 1
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R6: historical session data with no durable metadata opens normally; no retroactive old-ID promise; a newly issued reference binds exactly
+{
+  "label": "DHP0302_R6_OBSERVATIONS",
+  "sessionId": "dhp0302-r6-historical",
+  "newlyIssued": {
+    "uri": "cline://cache/dhp0302-r6-historical/5e583590f3fcf908065d5c1ebdb43549240fcb79394a5177d0d366ad5f850d84.result.txt",
+    "matchesDerivedBinding": true,
+    "distinctFromOldStyle": true
+  },
+  "reads": {
+    "newReferenceExact": true,
+    "oldStyleUnavailable": true
+  },
+  "producerCalls": 0
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R7: bounded projection, exact UTF-8 semantics, no duplicate durable payload, producer called once
+{
+  "label": "DHP0302_R7_OBSERVATIONS",
+  "sessionId": "dhp0302-r7-projection",
+  "projection": {
+    "bytes": 8482,
+    "bounded": true,
+    "referencePresent": true,
+    "middleOmitted": true
+  },
+  "durablePayload": {
+    "filesScanned": 3,
+    "filesContainingPayload": 1,
+    "totalOccurrences": 1
+  },
+  "producerCalls": 1
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts > ACT-CLINEMM-DHP-03-02 — durable tool-result reference recovery > R8: unsupported/unavailable canonical persistence never yields a durable-success claim
+{
+  "label": "DHP0302_R8_OBSERVATIONS",
+  "sessionId": "dhp0302-r8-publication",
+  "testedBoundary": "real FileSessionService rejection path + partially-saved canonical content",
+  "untestedBoundary": "crash-mid-write / power-loss atomicity (no failure injection exists in incumbent infrastructure)",
+  "unregisteredPersistence": {
+    "rejected": true,
+    "manifestAbsent": true
+  },
+  "partialSaveProjection": {
+    "emitsReference": false
+  },
+  "partialSaveRead": {
+    "containsCacheMiss": true,
+    "fabricatedRange": false
+  }
+}
+
+ ✓ src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0302.witness.test.ts (7 tests) 150ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  09:13:40
+   Duration  5.57s (transform 4.31s, setup 0ms, import 5.22s, tests 150ms, environment 0ms)
+

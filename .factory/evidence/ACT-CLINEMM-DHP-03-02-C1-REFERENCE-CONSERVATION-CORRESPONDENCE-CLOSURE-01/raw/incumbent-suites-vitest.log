@@ -1,0 +1,73 @@
+(node:22154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:22190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/session/services/tool-result-cache.test.ts (8 tests) 15ms
+ ✓ src/session/services/message-builder-recovery.test.ts (7 tests) 13ms
+ ✓ src/extensions/tools/executors/file-read.test.ts (19 tests) 89ms
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts > ACT-CLINEMM-DHP-03-01 — durable tool-result recovery witness > W1A/W1B/W1C: in-lifetime recovery succeeds, and a fresh service over real on-disk session data cannot recover the SAME reference
+{
+  "label": "DHP0301_W1_OBSERVATIONS",
+  "lifecycle": "RECONSTRUCTED_SERVICE_ONLY",
+  "sessionId": "dhp0301-durable-recovery",
+  "synthetic": {
+    "rows": 900,
+    "bytes": 43199,
+    "digest": "60619d196e5a7634c3ed26a7d5d348ecd60bd684f460c8f745bd0fc0fac3c4c8"
+  },
+  "inLifetimeProjection": {
+    "bytes": 8485,
+    "uriPresent": true,
+    "uri": "cline://cache/dhp0301-durable-recovery/30c036adf7c9ccbe87d8e6a17714249d32ffed6d05aefe48dcc31dfa9c7f9fbb.result.txt"
+  },
+  "inLifetimeRecovery": {
+    "startLine": 700,
+    "endLine": 701,
+    "rangeDigest": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04",
+    "expectedRangeDigest": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04",
+    "exactBytesMatched": true
+  },
+  "persistedCanonical": {
+    "bytes": 43199,
+    "digest": "60619d196e5a7634c3ed26a7d5d348ecd60bd684f460c8f745bd0fc0fac3c4c8",
+    "completeBytesConserved": true
+  },
+  "resumedProjection": {
+    "bytes": 8485,
+    "uriPresent": true,
+    "sameReference": true
+  },
+  "resumedRecovery": {
+    "containsCacheMiss": false,
+    "dedupPointer": true,
+    "expectedRangeDigest": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04"
+  },
+  "producerCalls": {
+    "afterRun": 1,
+    "afterResume": 1
+  }
+}
+
+stdout | src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts > ACT-CLINEMM-DHP-03-01 — durable tool-result recovery witness > W1C: an unavailable reference in the same synthetic session misses without fabricating data
+{
+  "label": "DHP0301_W1C_OBSERVATIONS",
+  "unavailableReferenceMiss": true,
+  "fabricatedData": false
+}
+
+ ✓ src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts (2 tests) 42ms
+
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  09:13:46
+   Duration  3.75s (transform 4.17s, setup 0ms, import 5.55s, tests 158ms, environment 1ms)
+

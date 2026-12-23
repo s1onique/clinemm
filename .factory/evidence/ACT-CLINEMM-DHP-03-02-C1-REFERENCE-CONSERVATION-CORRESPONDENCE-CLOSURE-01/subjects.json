@@ -1,0 +1,68 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-02-C1",
+	"full_act_id": "ACT-CLINEMM-DHP-03-02-C1-REFERENCE-CONSERVATION-CORRESPONDENCE-CLOSURE-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "CONSERVATION_QUALIFICATION_CLOSURE_WITH_ONE_BOUNDED_REPAIR",
+	"mode": "BOUNDED_REAL_SEAM_DISCRIMINATOR / ONE_BOUNDED_REPAIR / MANDATORY_FORMAL_CORRESPONDENCE_CLOSURE / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "a807d2bd635de401ba750812071082abdec465d9",
+		"tree": "93989635e3f2259adedef6aee60f20100d1e4e78",
+		"tracked_worktree": "CLEAN",
+		"protected_stashes_preserved": [
+			"stash@{0}: On main: SEP01-baseline-vscode"
+		],
+		"foreign_prunable_worktrees_untouched": true
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-03-02",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-03-02-DURABLE-TOOL-RESULT-REFERENCE-RECOVERY-01/",
+		"evidence_manifest_entries": 21,
+		"evidence_custody": "21/21 OK (raw/w0-custody.txt)",
+		"subject_commit": "68b403662ce629fb3a7c4a06340595ae80d5951b",
+		"subject_tree": "c95d5ae8ad5274a68aefcb60150c37e4f433f969",
+		"final_commit": "a3ecb60df3a4b65cb8c24b1345f4acd86d784416",
+		"final_tree": "bf2461422e9090a2468e1ed5d8e50a14e8b26d50"
+	},
+	"parent_dhp0301": {
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01/",
+		"evidence_manifest_entries": 10,
+		"evidence_custody": "10/10 OK (raw/w0-custody.txt)"
+	},
+	"parent_dhp02c6": {
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"evidence_manifest_entries": 16,
+		"evidence_custody": "16/16 OK (raw/w0-custody.txt)",
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a"
+	},
+	"subject_commit": {
+		"head": "82be86bbf634af1a7ed3e0b3d8e0d1529c704e18",
+		"tree": "5d76edba3d5431a5e7b63c00ca3b87dc0303dd93",
+		"content": "bounded occurrence-bound projection + retention-bound lifetime repair in tool-result-cache.ts; real-seam discriminator; refined F1-F6 model/harness; exact notice-target + no-adapter-cleanup correspondence adapter/runner"
+	},
+	"source_chain": {
+		"result_store_and_reference_identity": "sdk/packages/core/src/session/services/tool-result-cache.ts",
+		"orchestration_wiring_and_durable_availability": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+		"model_facing_projection": "sdk/packages/core/src/session/services/message-builder.ts",
+		"retrieval": "sdk/packages/core/src/extensions/tools/executors/file-read.ts"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0302.durable-reference.model.dfy",
+		"model_sha256": "39e364b0dc0a9b3ee4ca6eed0f998e34e48a21aff8399b6db806dffdce2f7680",
+		"harness": "tools/formal-verification/verification/dhp0302.correspondence-harness.dfy",
+		"harness_sha256": "69b8db1b94d77956d740a91e3fa5e4ee0ab1ce3cd3762ba10a2d7e4860280f5e",
+		"runner": "tools/formal-verification/verification/dhp0302.formal-correspondence.ts",
+		"ablation": "tools/formal-verification/verification/dhp0302.necessity-ablation.ts",
+		"dafny_version": "4.11.0",
+		"verified_count_model_and_harness": 65,
+		"verify_errors": 0,
+		"oracle_rows": 20,
+		"correspondence_tests": 6,
+		"harness_artifact_sha256": "874f73cbe43cf65b651283c4c77fca1932e52da648ec34bcb54b2db46e329c5a"
+	},
+	"extension_drift": {
+		"worktree_added_when_inspecting_extensions_default___was_scoped_out_and_removed": true
+	},
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, dependency installation, network fetch, push, release or VSIX packaging was performed."
+}
