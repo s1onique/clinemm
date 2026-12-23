@@ -711,6 +711,18 @@
 		// The base compile excludes it for the same TS6059 rootDir reason; the
 		// dedicated `tsconfig.ccc01c4.json` project OWNS its static typecheck and
 		// `tsconfig.test.json`/`vitest.config.ts` own its execution.
-		"src/sdk/ccc01c4.successor.dispatch.witness.test.ts"
+		"src/sdk/ccc01c4.successor.dispatch.witness.test.ts",
+		// ACT-CLINEMM-CCC-01-C5: same deep-relative-witness shape as C1-C4. The
+		// shared C5 harness and every C5 witness are excluded here for the same
+		// TS6059 rootDir reason; `tsconfig.ccc01c5.json` OWNS their static
+		// typecheck and `vitest.config.ts` owns their execution.
+		"src/sdk/ccc01c5.witness-harness.ts",
+		"src/sdk/ccc01c5.g7-boundary.witness.test.ts",
+		"src/sdk/ccc01c5.g1-canonical.witness.test.ts",
+		"src/sdk/ccc01c5.g4-positive-regeneration.witness.test.ts",
+		"src/sdk/ccc01c5.g4-equal-values.witness.test.ts",
+		"src/sdk/ccc01c5.g6-durable-ack.witness.test.ts",
+		"src/sdk/ccc01c5.wire-variants.witness.test.ts",
+		"src/sdk/ccc01c5.pairing-defects.witness.test.ts"
 	]
 }

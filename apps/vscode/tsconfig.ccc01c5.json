@@ -1,0 +1,22 @@
+{
+	// ACT-CLINEMM-CCC-01-C5-BOUNDARY-AND-WIRE-CONSERVATION-CLOSURE-01.
+	//
+	// Dedicated static-typecheck project for the ACT-owned C5 witness suite.
+	// The C5 witnesses reach the REAL production source tree by deep relative
+	// imports (`../../../../sdk/packages/core/src/...`), outside the base
+	// extension project rootDir `.` (TS6059). This project widens rootDir to the
+	// repository root so the shared harness and all C5 witnesses are actually
+	// part of a TypeScript program, not only Vitest-transpiled.
+	"extends": "./tsconfig.ccc01c4.json",
+	"include": [
+		"src/sdk/ccc01c4.successor.dispatch.witness.test.ts",
+		"src/sdk/ccc01c5.witness-harness.ts",
+		"src/sdk/ccc01c5.g7-boundary.witness.test.ts",
+		"src/sdk/ccc01c5.g1-canonical.witness.test.ts",
+		"src/sdk/ccc01c5.g4-positive-regeneration.witness.test.ts",
+		"src/sdk/ccc01c5.g4-equal-values.witness.test.ts",
+		"src/sdk/ccc01c5.g6-durable-ack.witness.test.ts",
+		"src/sdk/ccc01c5.wire-variants.witness.test.ts",
+		"src/sdk/ccc01c5.pairing-defects.witness.test.ts"
+	]
+}
