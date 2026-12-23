@@ -1610,6 +1610,13 @@ export function createContextCompactionPrepareTurn(
 				// The RAW provider-reported prior input: an ABSENT value stays
 				// UNKNOWN (never the incumbent's 0-coerced floor operand, which
 				// would turn an unavailable observation into a known zero).
+				//
+				// ACT-CLINEMM-DHP-03-03-C1: this scalar is the runtime's LAST
+				// provider-reported input count; the seam supplies NO certified
+				// prior receipt identity/scope. The projection therefore labels
+				// it UNJOINED_PRIOR_OBSERVATION — never a certified, same-scope
+				// provider receipt, and never attributed to the next request's
+				// route/model. No receipt identity is inferred by chronology.
 				observedPromptInputTokens: context.previousRequestInputTokens,
 				projectedNextPromptTokens: requestInputTokens,
 				effectiveMaxInputTokens: maxInputTokens,
@@ -1621,6 +1628,8 @@ export function createContextCompactionPrepareTurn(
 					providerId: context.model.provider,
 					modelId: context.model.id,
 				},
+				// No `observedReceipt`: the seam has no attributable prior receipt.
+				// An absent receipt yields UNJOINED provenance (fail-closed).
 			}),
 		});
 		if (effectiveMode === "auto" && !shouldCompact) {

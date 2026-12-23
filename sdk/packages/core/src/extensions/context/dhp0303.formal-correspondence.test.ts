@@ -24,6 +24,7 @@ interface OracleRow {
 	inCap: string;
 	inThr: string;
 	inHead: string;
+	inReceipt: string;
 	observed: string;
 	projected: string;
 	capacity: string;
@@ -32,6 +33,11 @@ interface OracleRow {
 	ratio: string;
 	tclass: string;
 	observational: string;
+	prov: string;
+	provReceipt: string;
+	provProvider: string;
+	provModel: string;
+	provSameScope: string;
 }
 
 const ORACLE_PATH = process.env.DHP0303_ORACLE_PATH ?? "";
@@ -66,6 +72,7 @@ function parseRow(line: string): OracleRow {
 		inCap: kv.in_cap ?? "",
 		inThr: kv.in_thr ?? "",
 		inHead: kv.in_head ?? "",
+		inReceipt: kv.in_receipt ?? "",
 		observed: kv.observed ?? "",
 		projected: kv.projected ?? "",
 		capacity: kv.capacity ?? "",
@@ -74,7 +81,21 @@ function parseRow(line: string): OracleRow {
 		ratio: kv.ratio ?? "",
 		tclass: kv.tclass ?? "",
 		observational: kv.observational ?? "",
+		prov: kv.prov ?? "",
+		provReceipt: kv.prov_receipt ?? "",
+		provProvider: kv.prov_provider ?? "",
+		provModel: kv.prov_model ?? "",
+		provSameScope: kv.prov_same_scope ?? "",
 	};
+}
+
+/** Map a rendered `ReceiptOptional` to the production input receipt. */
+function receipt(tag: string): { receiptId?: string; providerId?: string; modelId?: string } | undefined {
+	if (tag === "none") {
+		return undefined;
+	}
+	const [receiptId, providerId, modelId] = tag.split("/");
+	return { receiptId, providerId, modelId };
 }
 
 /** Render the production `Q` (PredictiveQuantity) the same way the oracle does. */
@@ -83,6 +104,16 @@ function renderQ(q: { status: string; value: number | undefined }): string {
 		return `KNOWN:${q.value}`;
 	}
 	return q.status; // UNKNOWN or INVALID
+}
+
+/** Render the production optional-string the same way the oracle `OptStrName` does. */
+function renderOptStr(v: string | undefined): string {
+	return v === undefined ? "none" : `v:${v}`;
+}
+
+/** Render the production optional-bool the same way the oracle `OptBoolName` does. */
+function renderOptBool(v: boolean | undefined): string {
+	return v === undefined ? "none" : v ? "true" : "false";
 }
 
 const rows: OracleRow[] = ORACLE_PATH
@@ -111,6 +142,13 @@ const REQUIRED_CASES = [
 	"SUPERSEDED_PREP",
 	"MISSING_ANCHOR_DIRECT",
 	"OVER_CAPACITY",
+	// ACT-CLINEMM-DHP-03-03-C1 bounded provenance / admission rows:
+	"PROV_CERTIFIED_SAME_SCOPE",
+	"PROV_CERTIFIED_DIFF_SCOPE",
+	"PROV_EMPTY_RECEIPT_UNJOINED",
+	"PROV_SUPERSEDED_CERTIFIED",
+	"PROV_UNJOINED_NO_RECEIPT",
+	"PROV_CERTIFIED_KNOWN_ZERO",
 ] as const;
 
 describe("DHP-03-03 W2F — production ↔ compiled Dafny oracle exact correspondence", () => {
@@ -129,6 +167,7 @@ describe("DHP-03-03 W2F — production ↔ compiled Dafny oracle exact correspon
 				return;
 			}
 			const [prepId, provider, model] = row.scope.split("/");
+			const receiptInput = receipt(row.inReceipt);
 			const result = projectPredictiveContextPressure({
 				observedPromptInputTokens: operand(row.inObs),
 				projectedNextPromptTokens: operand(row.inProj),
@@ -140,6 +179,7 @@ describe("DHP-03-03 W2F — production ↔ compiled Dafny oracle exact correspon
 					providerId: provider,
 					modelId: model,
 				},
+				...(receiptInput !== undefined ? { observedReceipt: receiptInput } : {}),
 			});
 
 			expect(renderQ(result.observed)).toBe(row.observed);
@@ -154,6 +194,12 @@ describe("DHP-03-03 W2F — production ↔ compiled Dafny oracle exact correspon
 			expect(result.scope.preparationRequestId).toBe(prepId);
 			expect(result.scope.providerId).toBe(provider);
 			expect(result.scope.modelId).toBe(model);
+			// ACT-CLINEMM-DHP-03-03-C1: exact provenance correspondence.
+			expect(result.observedProvenance.status).toBe(row.prov);
+			expect(renderOptStr(result.observedProvenance.receiptId)).toBe(row.provReceipt);
+			expect(renderOptStr(result.observedProvenance.providerId)).toBe(row.provProvider);
+			expect(renderOptStr(result.observedProvenance.modelId)).toBe(row.provModel);
+			expect(renderOptBool(result.observedProvenance.sameScopeAsCurrent)).toBe(row.provSameScope);
 		});
 	}
 });

@@ -30,7 +30,7 @@ const CORE = join(REPO, "sdk/packages/core")
 const MODEL = join(HERE, "dhp0303.predictive-pressure.model.dfy")
 const HARNESS = join(HERE, "dhp0303.correspondence-harness.dfy")
 const CORRESPONDENCE_TEST = "src/extensions/context/dhp0303.formal-correspondence.test.ts"
-const EXPECTED_ORACLE_ROWS = 17
+const EXPECTED_ORACLE_ROWS = 23
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
 const HOME_BUN = join(process.env.HOME ?? "", ".bun/bin/bun")
 const BUN = process.env.BUN_BIN ?? (existsSync(HOME_BUN) ? HOME_BUN : "bun")
@@ -223,7 +223,7 @@ check(vitestFailed === 0, `VITEST: failed=${String(vitestFailed)}`)
 check(vitestSkipped === 0, `VITEST: skipped=${String(vitestSkipped)} (skipped suite is not PASS)`)
 check(vitestTotal > 0 && vitestTotal === vitestPassed, `VITEST: total=${String(vitestTotal)} passed=${String(vitestPassed)}`)
 check(vitestReportedTests === vitestTotal, `VITEST: reported assertions=${String(vitestReportedTests)} total=${String(vitestTotal)}`)
-check(vitestTotal === 18, `VITEST: total=${String(vitestTotal)} expected=18`)
+check(vitestTotal === 24, `VITEST: total=${String(vitestTotal)} expected=24`)
 
 // ---- 6. receipt ----------------------------------------------------------
 const pass = failures.length === 0

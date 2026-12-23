@@ -61,6 +61,63 @@ export interface PredictiveQuantity {
 /** The classification of the estimate-derived threshold comparison. */
 export type PredictiveThresholdClass = "ABOVE_OR_EQUAL_THRESHOLD" | "BELOW_THRESHOLD" | "UNKNOWN";
 
+/**
+ * ACT-CLINEMM-DHP-03-03-C1-PRESSURE-LINEAGE-AND-ADMISSION-CORRESPONDENCE-CLOSURE-01.
+ *
+ * HOW the historical observed quantity is bound to a receipt — the provenance
+ * of the `observed` quantity, kept SEPARATE from the projection's current scope.
+ *
+ *   CERTIFIED_PRIOR_RECEIPT   the historical quantity was bound by an EXPLICIT
+ *                             certified prior receipt identity (receiptId) that
+ *                             carries its OWN route/model scope; the historical
+ *                             scope is retained and compared to the current one;
+ *   UNJOINED_PRIOR_OBSERVATION a historical scalar was supplied with NO
+ *                             attributable receipt identity: its numeric meaning
+ *                             is preserved but it is NEVER presented as a
+ *                             certified, same-scope provider receipt and is
+ *                             NEVER attributed to the next request's route/model;
+ *   UNKNOWN                   no historical quantity was supplied at all.
+ */
+export type PredictiveObservedProvenanceStatus =
+	| "CERTIFIED_PRIOR_RECEIPT"
+	| "UNJOINED_PRIOR_OBSERVATION"
+	| "UNKNOWN";
+
+/**
+ * The provenance of one historical observed quantity.
+ *
+ * `receiptId` / `providerId` / `modelId` describe the HISTORICAL receipt's own
+ * identity and scope — never the current preparation's route/model, which stays
+ * on `PredictiveContextPressureProjection.scope`. All three stay `undefined`
+ * unless the provenance is a CERTIFIED prior receipt; `sameScopeAsCurrent` is
+ * only established when BOTH the historical and the current scopes are known.
+ */
+export interface PredictiveObservedProvenance {
+	readonly status: PredictiveObservedProvenanceStatus;
+	/** The certified prior receipt identity (only when CERTIFIED). */
+	readonly receiptId: string | undefined;
+	/** The HISTORICAL receipt's own route (never the current projection scope). */
+	readonly providerId: string | undefined;
+	/** The HISTORICAL receipt's own model (never the current projection scope). */
+	readonly modelId: string | undefined;
+	/**
+	 * Whether the HISTORICAL receipt scope EQUALS the current preparation scope.
+	 * Established only when CERTIFIED and both scopes are known; otherwise
+	 * `undefined` (an unjoined observation is never "same scope").
+	 */
+	readonly sameScopeAsCurrent: boolean | undefined;
+}
+
+/**
+ * The certified prior receipt identity and its OWN scope, when the incumbent
+ * producer supplies one at the seam. Absent ⇒ the observed scalar is UNJOINED.
+ */
+export interface PredictiveObservedReceipt {
+	readonly receiptId?: string | undefined;
+	readonly providerId?: string | undefined;
+	readonly modelId?: string | undefined;
+}
+
 /** The identity scope the projection is bound to. */
 export interface PredictivePressureScope {
 	readonly preparationRequestId: string | undefined;
@@ -95,6 +152,14 @@ export interface PredictiveContextPressureProjection {
 	readonly pressureRatioPermille: PredictiveQuantity;
 	/** The estimate-derived threshold classification. */
 	readonly thresholdClass: PredictiveThresholdClass;
+	/**
+	 * ACT-CLINEMM-DHP-03-03-C1: the PROVENANCE of the historical `observed`
+	 * quantity — bound to a certified prior receipt with its OWN scope, or
+	 * explicitly UNJOINED, or UNKNOWN. Kept SEPARATE from `scope` (the current
+	 * preparation's route/model), so an unjoined historical scalar is never
+	 * attributed to the next request's route/model.
+	 */
+	readonly observedProvenance: PredictiveObservedProvenance;
 }
 
 /** The largest exact JS safe integer. */
@@ -140,6 +205,13 @@ export interface PredictiveContextPressureInputs {
 		readonly providerId?: string | undefined;
 		readonly modelId?: string | undefined;
 	};
+	/**
+	 * ACT-CLINEMM-DHP-03-03-C1: the CERTIFIED prior receipt identity + its OWN
+	 * route/model scope, when the incumbent producer supplies one. ABSENT ⇒ the
+	 * historical observation is UNJOINED. Never inferred from chronology or the
+	 * current route.
+	 */
+	readonly observedReceipt?: PredictiveObservedReceipt | undefined;
 }
 
 /**
@@ -213,6 +285,69 @@ export function projectPredictiveContextPressure(
 			(projected.value as number) >= (threshold.value as number) ? "ABOVE_OR_EQUAL_THRESHOLD" : "BELOW_THRESHOLD";
 	}
 
+	// ACT-CLINEMM-DHP-03-03-C1: the HISTORICAL observation PROVENANCE.
+	//
+	// The provenance is bound to an EXPLICIT certified prior receipt identity
+	// ONLY when one is supplied. It is NEVER manufactured from the numeric
+	// value, the candidate identity, chronology or the current route/model. The
+	// historical receipt keeps its OWN scope, compared to (but never merged into)
+	// the current preparation scope.
+	let observedProvenance: PredictiveObservedProvenance;
+	if (observed.status === "UNKNOWN") {
+		// No historical quantity at all.
+		observedProvenance = {
+			status: "UNKNOWN",
+			receiptId: undefined,
+			providerId: undefined,
+			modelId: undefined,
+			sameScopeAsCurrent: undefined,
+		};
+	} else {
+		const receipt = inputs.observedReceipt;
+		const receiptId =
+			receipt !== undefined && typeof receipt.receiptId === "string" && receipt.receiptId.length > 0
+				? receipt.receiptId
+				: undefined;
+		if (receiptId === undefined) {
+			// A scalar with NO attributable receipt identity: an UNJOINED
+			// historical observation. Its historical scope is UNKNOWN — never the
+			// current preparation's route/model — and it is NOT a certified,
+			// same-scope provider receipt.
+			observedProvenance = {
+				status: "UNJOINED_PRIOR_OBSERVATION",
+				receiptId: undefined,
+				providerId: undefined,
+				modelId: undefined,
+				sameScopeAsCurrent: undefined,
+			};
+		} else {
+			const historicalProvider = receipt?.providerId;
+			const historicalModel = receipt?.modelId;
+			const currentProvider = inputs.scope.providerId;
+			const currentModel = inputs.scope.modelId;
+			// sameScopeAsCurrent is established ONLY when BOTH the historical and
+			// the current scopes are known; otherwise undefined.
+			const sameScopeAsCurrent =
+				typeof historicalProvider === "string" &&
+				historicalProvider.length > 0 &&
+				typeof historicalModel === "string" &&
+				historicalModel.length > 0 &&
+				typeof currentProvider === "string" &&
+				currentProvider.length > 0 &&
+				typeof currentModel === "string" &&
+				currentModel.length > 0
+					? historicalProvider === currentProvider && historicalModel === currentModel
+					: undefined;
+			observedProvenance = {
+				status: "CERTIFIED_PRIOR_RECEIPT",
+				receiptId,
+				providerId: historicalProvider,
+				modelId: historicalModel,
+				sameScopeAsCurrent,
+			};
+		}
+	}
+
 	return {
 		kind: "predictive_context_pressure_projection",
 		shadowOnly: true,
@@ -234,6 +369,7 @@ export function projectPredictiveContextPressure(
 		availableInputBudget,
 		pressureRatioPermille,
 		thresholdClass,
+		observedProvenance,
 	};
 }
 

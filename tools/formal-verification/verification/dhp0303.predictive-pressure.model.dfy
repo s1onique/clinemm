@@ -51,6 +51,57 @@ datatype ThresholdClass = AboveOrEqual | Below | ClassUnknown
 // ---- the identity scope ----------------------------------------------------
 datatype Scope = Scope(prepId: string, provider: string, model: string)
 
+// ---- ACT-CLINEMM-DHP-03-03-C1: historical observation provenance -----------
+//
+// The provenance of the historical observed quantity, kept SEPARATE from the
+// current preparation scope. A certified prior receipt carries its OWN
+// route/model scope; an UNJOINED historical scalar carries NO receipt identity
+// and NO historical scope; an ABSENT observation is UNKNOWN.
+datatype ProvenanceStatus = CertifiedPriorReceipt | UnjoinedPriorObservation | ProvenanceUnknown
+
+datatype OptStr = OAbsent | OValue(v: string)
+datatype OptBool = OBUnknown | OBValue(v: bool)
+
+// No certified receipt identity was supplied at the seam, or an explicit
+// receipt identity + its own route/model scope.
+datatype ReceiptOptional = NoReceipt | Receipt(rid: string, prov: string, mdl: string)
+
+datatype Provenance = Provenance(
+  status: ProvenanceStatus,
+  receiptId: OptStr,
+  provider: OptStr,
+  model: OptStr,
+  sameScopeAsCurrent: OptBool
+)
+
+/** The provenance of the historical observation (mirrors production exactly). */
+function ProvenanceOf(obs: Raw, r: ReceiptOptional, currentScope: Scope): Provenance {
+  var o := Classify(obs);
+  if o.Unknown? then
+    // No historical quantity at all.
+    Provenance(ProvenanceUnknown, OAbsent, OAbsent, OAbsent, OBUnknown)
+  else
+    match r
+      case NoReceipt =>
+        // A scalar with NO attributable receipt identity: UNJOINED, historical
+        // scope UNKNOWN (never the current route/model), never "same scope".
+        Provenance(UnjoinedPriorObservation, OAbsent, OAbsent, OAbsent, OBUnknown)
+      case Receipt(rid, prov, mdl) =>
+        if rid == "" then
+          Provenance(UnjoinedPriorObservation, OAbsent, OAbsent, OAbsent, OBUnknown)
+        else
+          Provenance(
+            CertifiedPriorReceipt,
+            OValue(rid),
+            OValue(prov),
+            OValue(mdl),
+            if prov == "" || mdl == "" || currentScope.provider == "" || currentScope.model == "" then
+              OBUnknown
+            else
+              OBValue(prov == currentScope.provider && mdl == currentScope.model)
+          )
+}
+
 // ---- the typed projection ---------------------------------------------------
 datatype Projection = Projection(
   scope: Scope,
@@ -66,7 +117,9 @@ datatype Projection = Projection(
   estimatedBasis: string,
   observedBasis: string,
   coverage: string,
-  observational: bool
+  observational: bool,
+  // ACT-CLINEMM-DHP-03-03-C1: the historical observation provenance.
+  observedProvenance: Provenance
 )
 
 // ---- classification (mirrors production classifyQuantity) ------------------
@@ -117,7 +170,7 @@ function TClassOf(proj: Q, thr: Q): ThresholdClass {
 }
 
 /** THE PURE PROJECTION DECISION. */
-function Project(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw): Projection {
+function Project(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw, receipt: ReceiptOptional): Projection {
   var o := Classify(obs);
   var p := Classify(proj);
   var c := Classify(cap);
@@ -126,6 +179,7 @@ function Project(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Ra
   var b := BudgetOf(c, h);
   var r := RatioOf(p, b);
   var tc := TClassOf(p, t);
+  var prov := ProvenanceOf(obs, receipt, scope);
   Projection(
     scope,
     o,
@@ -138,7 +192,8 @@ function Project(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Ra
     "CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600",
     "PROVIDER_REPORTED_PREVIOUS_REQUEST",
     "PREPARED_SURFACE_SYSTEM_PROMPT_MESSAGES_TOOLS",
-    true
+    true,
+    prov
   )
 }
 
@@ -149,9 +204,9 @@ function Project(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Ra
 // The two quantities are DRAWN FROM THEIR OWN OPERAND: `projected` is the
 // classification of `proj` only, `observed` the classification of `obs` only.
 // No path feeds the historical observation into the next-prompt projection.
-lemma F1_QuantitySeparation(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw)
-  ensures Project(scope, obs, proj, cap, thr, head).observed == Classify(obs)
-  ensures Project(scope, obs, proj, cap, thr, head).projected == Classify(proj)
+lemma F1_QuantitySeparation(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw, receipt: ReceiptOptional)
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).observed == Classify(obs)
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).projected == Classify(proj)
 {
 }
 
@@ -176,10 +231,74 @@ lemma F1_KnownZeroPreserved()
 }
 
 // The estimator basis and the provider-observation basis are DISTINCT labels.
-lemma F1_BasisLabels(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw)
-  ensures Project(scope, obs, proj, cap, thr, head).estimatedBasis == "CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600"
-  ensures Project(scope, obs, proj, cap, thr, head).observedBasis == "PROVIDER_REPORTED_PREVIOUS_REQUEST"
-  ensures Project(scope, obs, proj, cap, thr, head).estimatedBasis != Project(scope, obs, proj, cap, thr, head).observedBasis
+lemma F1_BasisLabels(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw, receipt: ReceiptOptional)
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).estimatedBasis == "CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600"
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).observedBasis == "PROVIDER_REPORTED_PREVIOUS_REQUEST"
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).estimatedBasis != Project(scope, obs, proj, cap, thr, head, receipt).observedBasis
+{
+}
+
+// ============================================================================
+// F1' — ACT-CLINEMM-DHP-03-03-C1: historical observation PROVENANCE
+// ============================================================================
+
+// Provenance is NOT manufactured from the numeric value: two different known
+// values with the SAME receipt/scope yield the SAME provenance.
+lemma F1_ProvenanceNotFromValue(scope: Scope, v1: int, v2: int, receipt: ReceiptOptional)
+  requires 0 <= v1 <= MAX_SAFE && 0 <= v2 <= MAX_SAFE
+  ensures ProvenanceOf(Present(v1), receipt, scope) == ProvenanceOf(Present(v2), receipt, scope)
+{
+}
+
+// Provenance status is NOT manufactured from the CANDIDATE identity: the status
+// depends only on the observation's presence and the receipt — never on the
+// current scope's route/model.
+lemma F1_ProvenanceStatusIndependentOfCandidate(obs: Raw, receipt: ReceiptOptional, s1: Scope, s2: Scope)
+  ensures ProvenanceOf(obs, receipt, s1).status == ProvenanceOf(obs, receipt, s2).status
+{
+}
+
+// An absent observation yields UNKNOWN provenance (never a certified receipt).
+lemma F1_AbsentProvenanceUnknown(receipt: ReceiptOptional, scope: Scope)
+  ensures ProvenanceOf(Absent, receipt, scope).status == ProvenanceUnknown
+  ensures ProvenanceOf(Absent, receipt, scope).receiptId == OAbsent
+{
+}
+
+// A known observation with NO attributable receipt is explicitly UNJOINED, its
+// historical scope is UNKNOWN (never the current route/model), and it is never
+// certified or "same scope".
+lemma F1_UnjoinedHasNoScope(scope: Scope, v: int)
+  requires 0 <= v <= MAX_SAFE
+  ensures ProvenanceOf(Present(v), NoReceipt, scope).status == UnjoinedPriorObservation
+  ensures ProvenanceOf(Present(v), NoReceipt, scope).receiptId == OAbsent
+  ensures ProvenanceOf(Present(v), NoReceipt, scope).provider == OAbsent
+  ensures ProvenanceOf(Present(v), NoReceipt, scope).model == OAbsent
+  ensures ProvenanceOf(Present(v), NoReceipt, scope).sameScopeAsCurrent == OBUnknown
+{
+}
+
+// An EMPTY receipt identity cannot certify: it stays UNJOINED.
+lemma F1_EmptyReceiptCannotCertify(scope: Scope, prov: string, mdl: string)
+  ensures ProvenanceOf(Present(12000), Receipt("", prov, mdl), scope).status == UnjoinedPriorObservation
+{
+}
+
+// A genuinely observed zero with no receipt is conserved as a KNOWN zero AND is
+// UNJOINED (known zero is never lost, never certified).
+lemma F1_KnownZeroUnjoinedConserved(scope: Scope)
+  ensures Classify(Present(0)) == Known(0)
+  ensures ProvenanceOf(Present(0), NoReceipt, scope).status == UnjoinedPriorObservation
+{
+}
+
+// A certified receipt carries ITS OWN scope and reports an exact same-scope
+// comparison — true when equal, false when the historical differs.
+lemma F1_CertifiedCarriesOwnScope()
+  ensures ProvenanceOf(Present(12000), Receipt("r1", "anthropic", "claude-test"), Scope("cur", "anthropic", "claude-test")).status == CertifiedPriorReceipt
+  ensures ProvenanceOf(Present(12000), Receipt("r1", "anthropic", "claude-test"), Scope("cur", "anthropic", "claude-test")).provider == OValue("anthropic")
+  ensures ProvenanceOf(Present(12000), Receipt("r1", "anthropic", "claude-test"), Scope("cur", "anthropic", "claude-test")).sameScopeAsCurrent == OBValue(true)
+  ensures ProvenanceOf(Present(12000), Receipt("r1", "anthropic", "claude-test"), Scope("cur", "openai", "gpt-test")).sameScopeAsCurrent == OBValue(false)
 {
 }
 
@@ -190,9 +309,9 @@ lemma F1_BasisLabels(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head
 // `observed` passes through unchanged (the incumbent normalization is the
 // authority); it is NEVER added into `projected`. This shows the cache subset
 // can never be counted twice: changing `obs` cannot change `projected`.
-lemma F3_ProjectedIndependentOfObserved(scope: Scope, obs1: Raw, obs2: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw)
-  ensures Project(scope, obs1, proj, cap, thr, head).projected
-        == Project(scope, obs2, proj, cap, thr, head).projected
+lemma F3_ProjectedIndependentOfObserved(scope: Scope, obs1: Raw, obs2: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw, receipt: ReceiptOptional)
+  ensures Project(scope, obs1, proj, cap, thr, head, receipt).projected
+        == Project(scope, obs2, proj, cap, thr, head, receipt).projected
 {
 }
 
@@ -254,16 +373,16 @@ lemma F4_ExactThresholdTest(t: nat)
 
 // A known estimate is INDEPENDENTLY available while the historical anchor is
 // unknown (the direct estimate does not require an anchor).
-lemma F5_DirectEstimateWhileAnchorUnknown(scope: Scope, proj: Raw, cap: Raw, thr: Raw, head: Raw)
-  ensures Project(scope, Absent, proj, cap, thr, head).projected == Classify(proj)
+lemma F5_DirectEstimateWhileAnchorUnknown(scope: Scope, proj: Raw, cap: Raw, thr: Raw, head: Raw, receipt: ReceiptOptional)
+  ensures Project(scope, Absent, proj, cap, thr, head, receipt).projected == Classify(proj)
 {
 }
 
 // The projection is never promoted to provider-exact: it is observational and
 // keeps its estimator basis.
-lemma F5_ObservationalAndBasis(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw)
-  ensures Project(scope, obs, proj, cap, thr, head).observational == true
-  ensures Project(scope, obs, proj, cap, thr, head).estimatedBasis == "CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600"
+lemma F5_ObservationalAndBasis(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr: Raw, head: Raw, receipt: ReceiptOptional)
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).observational == true
+  ensures Project(scope, obs, proj, cap, thr, head, receipt).estimatedBasis == "CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600"
 {
 }
 
@@ -281,9 +400,16 @@ lemma F5_ObservationalAndBasis(scope: Scope, obs: Raw, proj: Raw, cap: Raw, thr:
 datatype Event =
   | Prepare(sc: Scope)
   | RouteSwitch(sc: Scope)
-  | ClassifyEv(o: Raw, p: Raw, c: Raw, t: Raw, h: Raw)
+  | ClassifyEv(o: Raw, p: Raw, c: Raw, t: Raw, h: Raw, receipt: ReceiptOptional)
+  // ACT-CLINEMM-DHP-03-03-C1: a COMPACTION DECLINE (the candidate's compaction
+  // strategy declined, e.g. below threshold). This is a PROJECTION-DECISION
+  // outcome — it is NOT an admission denial and NOT a submission.
+  | CompactionDecline
+  // An ACTUAL refusal of PHYSICAL provider submission.
   | Deny
-  | Receipt
+  // An ACTUAL certified submission/receipt: the ONLY transition that supplies
+  // a submitted attempt and its historical accounting.
+  | CertifiedReceipt(obs: Raw)
   | Retry
 
 datatype OptProjection = NoProjection | SomeProjection(value: Projection)
@@ -291,18 +417,28 @@ datatype OptProjection = NoProjection | SomeProjection(value: Projection)
 datatype LifecycleState = LifecycleState(
   currentScope: Scope,
   projection: OptProjection,
-  submitted: nat
+  submitted: nat,
+  // The HISTORICAL provider accounting, advanced ONLY by an actual certified
+  // submission/receipt (`Receipt`). A prepared candidate — even a declined
+  // compaction — never modifies it.
+  accounted: Q
 )
 
 function Step(s: LifecycleState, e: Event): LifecycleState {
   match e
-  case Prepare(sc) => LifecycleState(sc, NoProjection, s.submitted)
-  case RouteSwitch(sc) => LifecycleState(sc, NoProjection, s.submitted)
-  case ClassifyEv(o, p, c, t, h) =>
-    LifecycleState(s.currentScope, SomeProjection(Project(s.currentScope, o, p, c, t, h)), s.submitted)
-  case Deny => LifecycleState(s.currentScope, s.projection, s.submitted)
-  case Receipt => LifecycleState(s.currentScope, s.projection, s.submitted + 1)
-  case Retry => LifecycleState(s.currentScope, s.projection, s.submitted)
+  case Prepare(sc) => LifecycleState(sc, NoProjection, s.submitted, s.accounted)
+  case RouteSwitch(sc) => LifecycleState(sc, NoProjection, s.submitted, s.accounted)
+  case ClassifyEv(o, p, c, t, h, receipt) =>
+    LifecycleState(
+      s.currentScope,
+      SomeProjection(Project(s.currentScope, o, p, c, t, h, receipt)),
+      s.submitted,
+      s.accounted
+    )
+  case CompactionDecline => LifecycleState(s.currentScope, s.projection, s.submitted, s.accounted)
+  case Deny => LifecycleState(s.currentScope, s.projection, s.submitted, s.accounted)
+  case CertifiedReceipt(obs) => LifecycleState(s.currentScope, s.projection, s.submitted + 1, Classify(obs))
+  case Retry => LifecycleState(s.currentScope, s.projection, s.submitted, s.accounted)
 }
 
 predicate ProjectionCurrent(s: LifecycleState, p: Projection) {
@@ -318,14 +454,14 @@ predicate ScopeInvariant(s: LifecycleState) {
 // switch / supersede to a different scope.
 lemma F2_SupersessionInvalidates(p: Projection, newScope: Scope)
   requires p.scope != newScope
-  ensures !ProjectionCurrent(LifecycleState(newScope, SomeProjection(p), 0), p)
+  ensures !ProjectionCurrent(LifecycleState(newScope, SomeProjection(p), 0, Unknown), p)
 {
 }
 
 // F2: a Classify binds its projection to the CURRENT eligible scope only.
-lemma F2_ClassifyBindsCurrentScope(s: LifecycleState, o: Raw, p: Raw, c: Raw, t: Raw, h: Raw)
-  ensures Step(s, ClassifyEv(o, p, c, t, h)).projection.SomeProjection?
-  ensures Step(s, ClassifyEv(o, p, c, t, h)).projection.value.scope == s.currentScope
+lemma F2_ClassifyBindsCurrentScope(s: LifecycleState, o: Raw, p: Raw, c: Raw, t: Raw, h: Raw, receipt: ReceiptOptional)
+  ensures Step(s, ClassifyEv(o, p, c, t, h, receipt)).projection.SomeProjection?
+  ensures Step(s, ClassifyEv(o, p, c, t, h, receipt)).projection.value.scope == s.currentScope
 {
 }
 
@@ -337,17 +473,56 @@ lemma F6_PrepareClearsProjection(s: LifecycleState, sc: Scope)
 {
 }
 
-// F6: Deny never creates a phantom submission.
+// F6: Deny (an ACTUAL refused physical submission) never creates a phantom
+// submission and never modifies historical accounting.
 lemma F6_DenyNoPhantomAttempt(s: LifecycleState)
   ensures Step(s, Deny).submitted == s.submitted
+  ensures Step(s, Deny).accounted == s.accounted
 {
 }
 
-// F6: Classify is OBSERVATIONAL — it changes no authority (scope) and submits
-// nothing.
-lemma F6_ClassifyNoAuthorityEffect(s: LifecycleState, o: Raw, p: Raw, c: Raw, t: Raw, h: Raw)
-  ensures Step(s, ClassifyEv(o, p, c, t, h)).submitted == s.submitted
-  ensures Step(s, ClassifyEv(o, p, c, t, h)).currentScope == s.currentScope
+// F6': a COMPACTION DECLINE (a projection-decision outcome) is NOT an admission
+// denial or a submission: it advances neither the submitted count nor the
+// historical accounting.
+lemma F6_CompactionDeclineIsNotSubmission(s: LifecycleState)
+  ensures Step(s, CompactionDecline).submitted == s.submitted
+  ensures Step(s, CompactionDecline).accounted == s.accounted
+  ensures Step(s, CompactionDecline).projection == s.projection
+{
+}
+
+// F6: Classify is OBSERVATIONAL — it changes no authority (scope), submits
+// nothing and modifies no historical accounting.
+lemma F6_ClassifyNoAuthorityEffect(s: LifecycleState, o: Raw, p: Raw, c: Raw, t: Raw, h: Raw, receipt: ReceiptOptional)
+  ensures Step(s, ClassifyEv(o, p, c, t, h, receipt)).submitted == s.submitted
+  ensures Step(s, ClassifyEv(o, p, c, t, h, receipt)).currentScope == s.currentScope
+  ensures Step(s, ClassifyEv(o, p, c, t, h, receipt)).accounted == s.accounted
+{
+}
+
+// F6': ONLY an actual certified submission/receipt transition (`Receipt`)
+// supplies a submitted attempt and its historical accounting. Every other
+// supported transition conserves BOTH.
+lemma F6_OnlyReceiptSuppliesSubmission(s: LifecycleState, e: Event)
+  requires !e.CertifiedReceipt?
+  ensures Step(s, e).submitted == s.submitted
+  ensures Step(s, e).accounted == s.accounted
+{
+  match e
+  case Prepare(sc) =>
+  case RouteSwitch(sc) =>
+  case ClassifyEv(o, p, c, t, h, receipt) =>
+  case CompactionDecline =>
+  case Deny =>
+  case CertifiedReceipt(obs) =>
+  case Retry =>
+}
+
+// F6': a Receipt advances the submitted count by exactly ONE and captures the
+// receipt's OWN observation as the historical accounting (never fabricated).
+lemma F6_ReceiptAdvancesOnceAndAccountsObs(s: LifecycleState, obs: Raw)
+  ensures Step(s, CertifiedReceipt(obs)).submitted == s.submitted + 1
+  ensures Step(s, CertifiedReceipt(obs)).accounted == Classify(obs)
 {
 }
 
@@ -365,9 +540,10 @@ lemma F6_StepPreservesScopeInvariant(s: LifecycleState, e: Event)
   match e
   case Prepare(sc) =>
   case RouteSwitch(sc) =>
-  case ClassifyEv(o, p, c, t, h) =>
+  case ClassifyEv(o, p, c, t, h, receipt) =>
+  case CompactionDecline =>
   case Deny =>
-  case Receipt =>
+  case CertifiedReceipt(obs) =>
   case Retry =>
 }
 

@@ -738,6 +738,9 @@ export type {
 export type {
 	PredictiveContextPressureInputs,
 	PredictiveContextPressureProjection,
+	PredictiveObservedProvenance,
+	PredictiveObservedProvenanceStatus,
+	PredictiveObservedReceipt,
 	PredictivePressureScope,
 	PredictiveQuantity,
 	PredictiveQuantityStatus,
