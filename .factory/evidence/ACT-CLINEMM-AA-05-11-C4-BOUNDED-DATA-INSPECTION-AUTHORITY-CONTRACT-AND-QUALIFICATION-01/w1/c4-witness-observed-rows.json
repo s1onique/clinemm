@@ -1,0 +1,78 @@
+{
+  "rows": [
+    {
+      "witness": "G1",
+      "buildToolPoliciesInspectJson": {
+        "autoApprove": false
+      },
+      "isReadToolInspectJson": true,
+      "isEditToolInspectJson": false,
+      "isCommandToolInspectJson": false
+    },
+    {
+      "witness": "G2",
+      "defaultReadFiles": true,
+      "defaultApproved": true,
+      "readFilesOnlyApproved": true,
+      "noReadFilesApproved": false,
+      "editOnlyApproved": false
+    },
+    {
+      "witness": "G3",
+      "publications": 0,
+      "rawAwaitingApprovalPhaseWrites": 0,
+      "distinctCommittedWaits": "UNKNOWN",
+      "approved": true,
+      "denialReason": null
+    },
+    {
+      "witness": "C1-no-readFiles",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "approved": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "C2-session-rebound",
+      "withAuthorityPublications": 0,
+      "withoutAuthorityPublications": 0
+    },
+    {
+      "witness": "C3-foreign-replay",
+      "liveRequestIdObserved": true,
+      "replayAccepted": false
+    },
+    {
+      "witness": "B1",
+      "resourceRefused": "refused",
+      "lawful": "complete",
+      "malformed": "malformed",
+      "missing": "missing",
+      "oversized": "refused",
+      "ambiguous": "ambiguous",
+      "dataScope": "caller_supplied_content_only"
+    },
+    {
+      "witness": "B2",
+      "count": "complete",
+      "record": "complete",
+      "selected": "complete",
+      "excerpt": "complete",
+      "selectedChars": 20
+    },
+    {
+      "witness": "N-TARGET",
+      "shellPublications": 1,
+      "shellApproved": false,
+      "unknownToolApproved": false,
+      "readFilesWithoutAuthority": false
+    },
+    {
+      "witness": "NECESSITY",
+      "memberEligible": true,
+      "nonMemberRefused": false,
+      "equalsReadFiles": true
+    }
+  ]
+}

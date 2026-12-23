@@ -1,0 +1,19 @@
+(node:18440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:18486) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[AA0511C2-SCOREBOARD] {"kind":"PAIRED","key":"P3-INSPECTION-WORKFLOW","beforePublications":1,"beforeCommittedWaits":2,"beforeSteps":1,"afterPublications":0,"afterCommittedWaits":0,"afterSteps":2,"strictDecrease":true,"elapsedMs":"UNMEASURED"}
+ ✓ src/sdk/aa0511c2.composed-workflow.test.ts (14 tests) 397ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  05:26:34
+   Duration  7.18s (transform 4.29s, setup 4.66s, import 1.88s, tests 397ms, environment 0ms)
+

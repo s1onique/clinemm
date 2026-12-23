@@ -1,0 +1,25 @@
+(node:18438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:18489) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18487) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0511c3.classification-consistency.witness.test.ts (4 tests) 19ms
+
+[AA0511C2-SCOREBOARD] {"kind":"PAIRED","key":"P3-INSPECTION-WORKFLOW","beforePublications":1,"beforeCommittedWaits":2,"beforeSteps":1,"afterPublications":0,"afterCommittedWaits":0,"afterSteps":2,"strictDecrease":true,"elapsedMs":"UNMEASURED"}
+ ✓ src/sdk/aa0511c4.bounded-data-inspection-eligibility.witness.test.ts (10 tests) 234ms
+ ✓ src/sdk/aa0511c2.composed-workflow.test.ts (14 tests) 391ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  05:26:34
+   Duration  7.15s (transform 12.72s, setup 13.99s, import 5.62s, tests 644ms, environment 0ms)
+
