@@ -1,0 +1,104 @@
+(node:74940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:74963) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74958) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74961) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74959) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/ccc01c5.pairing-defects.witness.test.ts > ACT-CLINEMM-CCC-01-C5 PAIRING — real sanitizer -> adapter defect controls > PAIRING: missing, duplicate and out-of-order defects are repaired to valid association at the real adapter
+PAIRING row {"case":"missing","contract":"REPAIRED_VALID_WIRE_PROVIDER_REQUEST_OCCURRED","dispatches":1,"providerRequestOccurred":true,"toolCallIds":["defect_m1","defect_m2"],"toolContents":["DEFECT-M1-OWN","[migration] Tool result missing in legacy conversation history."],"markerCounts":[1],"summarizerCalls":0}
+
+stdout | src/sdk/ccc01c5.g4-equal-values.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-EQUAL — equal-value ordered occurrences > G4-EQUAL: equal canonical values preserve order/cardinality; reorder/cardinality change and visible equal tail are honoured
+G4-EQUAL row {"case":"swap-equal","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"equalPrefixOccurrences":2,"equalTailOccurrences":0,"sidecarUnchanged":true,"persistedBytes":12316}
+
+stdout | src/sdk/ccc01c5.g7-boundary.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G7 — exact real threshold boundary > G7: real decision and durable install at W=T-1, W=T and W=T+1
+G7 probe {"W0":298,"T_probe":900000,"budget":1000000,"P_probe":0}
+
+stdout | src/sdk/ccc01c5.pairing-defects.witness.test.ts > ACT-CLINEMM-CCC-01-C5 PAIRING — real sanitizer -> adapter defect controls > PAIRING: missing, duplicate and out-of-order defects are repaired to valid association at the real adapter
+PAIRING row {"case":"duplicate","contract":"REPAIRED_VALID_WIRE_PROVIDER_REQUEST_OCCURRED","dispatches":1,"providerRequestOccurred":true,"toolCallIds":["defect_d1","defect_d2"],"toolContents":["DEFECT-D1-FIRST","DEFECT-D2-OWN"],"markerCounts":[1,0,1],"summarizerCalls":0}
+
+stdout | src/sdk/ccc01c5.g4-positive-regeneration.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-POSITIVE — regeneration and same-envelope refusal > G4-POSITIVE: regenerated volatile id/ts is adopted; same-envelope canonical mutation is refused with no summary leak
+G4-POSITIVE row {"case":"regenerate","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"sidecarUnchanged":true,"boundary":25}
+
+stdout | src/sdk/ccc01c5.wire-variants.witness.test.ts > ACT-CLINEMM-CCC-01-C5 WIRE — visible-tail split results on adopted state > WIRE-VARIANTS: split tool results with/without prepopulated name survive real serialization and durable readback
+WIRE row {"case":"mixed-name","toolCallIds":["wv_call_mixed-name_1","wv_call_mixed-name_2"],"wireToolNames":[null,null],"durableName1":true,"durableName2":false,"occurrences":[1,1],"summaryOccurrences":1,"dispatches":1,"prefixConserved":true,"sidecarUnchanged":true,"boundary":25,"diskBefore":32,"diskAfter":35}
+
+stdout | src/sdk/ccc01c5.g1-canonical.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G1-CANONICAL — canonical prefix and exact append conservation > G1-CANONICAL: prior canonical occurrences and exact authorized append survive cancel->resume
+G1-CANONICAL readback {"P":0,"W":353,"T":1350,"D":false,"sidecarSha256":"72d3472d2465fda81b272a9ef1b4ecba7fe6ef97647d36ad619c155f6c618026","boundary":25,"owner":"ccc01c5-g1canon-session","prefixHash":"sha256:d0d9b4d687f209e8e36c31dc37d2616e468c4149e5a7b9579bc6991422d8c197","prefixKeyBefore":"sha256:d0d9b4d687f209e8e36c31dc37d2616e468c4149e5a7b9579bc6991422d8c197","prefixKeyAfter":"sha256:d0d9b4d687f209e8e36c31dc37d2616e468c4149e5a7b9579bc6991422d8c197","totalBefore":29,"totalAfter":32,"appendedCount":3,"appendedRoles":["user","user","assistant"],"instructionOccurrences":1,"answerOccurrences":1,"displayMarkerOccurrences":2,"summarizerCalls":0,"dispatches":1}
+
+stdout | src/sdk/ccc01c5.g6-durable-ack.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G6 — cancellation after durable acknowledgement > G6: durable ack precedes active cancel; fresh restore adopts committed bytes with volatile regeneration and no re-summarization
+G6 receipt {"ackSha":"06dad771f3e860f4281a812a4eca080ecb678625cbf69675ccfc3a0f66f017d9","sidecarAtDispatchSha":"06dad771f3e860f4281a812a4eca080ecb678625cbf69675ccfc3a0f66f017d9","sidecarFinalSha":"06dad771f3e860f4281a812a4eca080ecb678625cbf69675ccfc3a0f66f017d9","boundary":25,"ackIndex":1,"cancelReqIndex":5,"successorDispatchIndex":7,"freshSummarizerCalls":0,"successorDispatches":1,"ackAtFirstDispatch":1,"prefixConserved":true,"persistedTail":4,"summaryOccurrences":1}
+
+stdout | src/sdk/ccc01c5.g1-canonical.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G1-CANONICAL — canonical prefix and exact append conservation > G1-CANONICAL-SENSITIVITY: violated canonical/appended shapes are rejected; volatile envelope regeneration is accepted
+G1-CANONICAL-SENSITIVITY controls {"validVolatileRegenerationAccepted":true,"changedRoleRejected":true,"changedValueRejected":true,"changedDurableRejected":true,"changedAppendMetricRejected":true,"duplicateAppendRejected":true,"missingAppendRejected":true,"insertedEqualOccurrenceRejected":true}
+
+ ✓ src/sdk/ccc01c5.g6-durable-ack.witness.test.ts (1 test) 248ms
+ ✓ src/sdk/ccc01c5.g1-canonical.witness.test.ts (2 tests) 249ms
+stdout | src/sdk/ccc01c5.g4-equal-values.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-EQUAL — equal-value ordered occurrences > G4-EQUAL: equal canonical values preserve order/cardinality; reorder/cardinality change and visible equal tail are honoured
+G4-EQUAL row {"case":"reorder-unequal","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"equalPrefixOccurrences":2,"equalTailOccurrences":0,"sidecarUnchanged":true,"persistedBytes":12316}
+
+stdout | src/sdk/ccc01c5.pairing-defects.witness.test.ts > ACT-CLINEMM-CCC-01-C5 PAIRING — real sanitizer -> adapter defect controls > PAIRING: missing, duplicate and out-of-order defects are repaired to valid association at the real adapter
+PAIRING row {"case":"out-of-order","contract":"REPAIRED_VALID_WIRE_PROVIDER_REQUEST_OCCURRED","dispatches":1,"providerRequestOccurred":true,"toolCallIds":["defect_o1","defect_o2"],"toolContents":["DEFECT-O1-OWN","DEFECT-O2-OWN"],"markerCounts":[1,1],"summarizerCalls":0}
+PAIRING matrix [{"case":"missing","contract":"REPAIRED_VALID_WIRE_PROVIDER_REQUEST_OCCURRED","dispatches":1,"providerRequestOccurred":true,"toolCallIds":["defect_m1","defect_m2"],"toolContents":["DEFECT-M1-OWN","[migration] Tool result missing in legacy conversation history."],"markerCounts":[1],"summarizerCalls":0},{"case":"duplicate","contract":"REPAIRED_VALID_WIRE_PROVIDER_REQUEST_OCCURRED","dispatches":1,"providerRequestOccurred":true,"toolCallIds":["defect_d1","defect_d2"],"toolContents":["DEFECT-D1-FIRST","DEFECT-D2-OWN"],"markerCounts":[1,0,1],"summarizerCalls":0},{"case":"out-of-order","contract":"REPAIRED_VALID_WIRE_PROVIDER_REQUEST_OCCURRED","dispatches":1,"providerRequestOccurred":true,"toolCallIds":["defect_o1","defect_o2"],"toolContents":["DEFECT-O1-OWN","DEFECT-O2-OWN"],"markerCounts":[1,1],"summarizerCalls":0}]
+
+ ✓ src/sdk/ccc01c5.pairing-defects.witness.test.ts (1 test) 288ms
+stdout | src/sdk/ccc01c5.g7-boundary.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G7 — exact real threshold boundary > G7: real decision and durable install at W=T-1, W=T and W=T+1
+G7 case {"case":"G7-","relation":-1,"budget":1500,"P":0,"W":1349,"T":1350,"D":false,"mode":"auto","underestimateFactor":1,"maxInputTokens":1500,"rawMaxInputTokens":1500,"decisionId":"ccc01c5-g7-G7minus#1#0","decisionOrdinal":0,"iteration":1,"preparationRequestId":"req_smsKm1jN","summary":"C5-G7-PRIMARY-SUMMARY","dispatches":1,"summarizerCalls":0,"sidecarBeforeSha256":"3ae0fbe2621684879505f38ef9e636454224ac42fbf82a6bd3837e521326e319","sidecarAfterSha256":"3ae0fbe2621684879505f38ef9e636454224ac42fbf82a6bd3837e521326e319","sidecarBoundaryBefore":25,"sidecarBoundaryAfter":25,"sidecarAtDispatchSha256":"3ae0fbe2621684879505f38ef9e636454224ac42fbf82a6bd3837e521326e319","timeline":["dispatch#0"]}
+
+stdout | src/sdk/ccc01c5.g4-positive-regeneration.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-POSITIVE — regeneration and same-envelope refusal > G4-POSITIVE: regenerated volatile id/ts is adopted; same-envelope canonical mutation is refused with no summary leak
+G4-POSITIVE row {"case":"same-envelope-content","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"sidecarUnchanged":true,"boundary":25}
+
+stdout | src/sdk/ccc01c5.wire-variants.witness.test.ts > ACT-CLINEMM-CCC-01-C5 WIRE — visible-tail split results on adopted state > WIRE-VARIANTS: split tool results with/without prepopulated name survive real serialization and durable readback
+WIRE row {"case":"both-name","toolCallIds":["wv_call_both-name_1","wv_call_both-name_2"],"wireToolNames":[null,null],"durableName1":true,"durableName2":true,"occurrences":[1,1],"summaryOccurrences":1,"dispatches":1,"prefixConserved":true,"sidecarUnchanged":true,"boundary":25,"diskBefore":32,"diskAfter":35}
+
+stdout | src/sdk/ccc01c5.g4-equal-values.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-EQUAL — equal-value ordered occurrences > G4-EQUAL: equal canonical values preserve order/cardinality; reorder/cardinality change and visible equal tail are honoured
+G4-EQUAL row {"case":"remove-one","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"equalPrefixOccurrences":1,"equalTailOccurrences":0,"sidecarUnchanged":true,"persistedBytes":12316}
+
+stdout | src/sdk/ccc01c5.g4-equal-values.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-EQUAL — equal-value ordered occurrences > G4-EQUAL: equal canonical values preserve order/cardinality; reorder/cardinality change and visible equal tail are honoured
+G4-EQUAL row {"case":"equal-tail","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"equalPrefixOccurrences":2,"equalTailOccurrences":2,"sidecarUnchanged":true,"persistedBytes":12316}
+G4-EQUAL matrix [{"case":"swap-equal","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"equalPrefixOccurrences":2,"equalTailOccurrences":0,"sidecarUnchanged":true,"persistedBytes":12316},{"case":"reorder-unequal","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"equalPrefixOccurrences":2,"equalTailOccurrences":0,"sidecarUnchanged":true,"persistedBytes":12316},{"case":"remove-one","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"equalPrefixOccurrences":1,"equalTailOccurrences":0,"sidecarUnchanged":true,"persistedBytes":12316},{"case":"equal-tail","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"equalPrefixOccurrences":2,"equalTailOccurrences":2,"sidecarUnchanged":true,"persistedBytes":12316}]
+
+ ✓ src/sdk/ccc01c5.g4-equal-values.witness.test.ts (1 test) 414ms
+     ✓ G4-EQUAL: equal canonical values preserve order/cardinality; reorder/cardinality change and visible equal tail are honoured  413ms
+stdout | src/sdk/ccc01c5.g7-boundary.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G7 — exact real threshold boundary > G7: real decision and durable install at W=T-1, W=T and W=T+1
+G7 case {"case":"G7=","relation":0,"budget":1500,"P":0,"W":1350,"T":1350,"D":true,"mode":"auto","underestimateFactor":1,"maxInputTokens":1500,"rawMaxInputTokens":1500,"decisionId":"ccc01c5-g7-G7eq#1#0","decisionOrdinal":0,"iteration":1,"preparationRequestId":"req_4Zp9uSrX","summary":"C5-G7-SUCCESSOR-SUMMARY","dispatches":1,"summarizerCalls":1,"sidecarBeforeSha256":"26973ab2e8115f82b45dae489fe6838e47eb8a0a1e2dd3650d61a57f0c0ad490","sidecarAfterSha256":"e8778fd25a6245e2c271a8f2882e22f3a5b709db5ed9144099603869807edd1d","sidecarBoundaryBefore":25,"sidecarBoundaryAfter":29,"sidecarAtDispatchSha256":"e8778fd25a6245e2c271a8f2882e22f3a5b709db5ed9144099603869807edd1d","timeline":["summarizer#1","dispatch#0"]}
+
+stdout | src/sdk/ccc01c5.g4-positive-regeneration.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G4-POSITIVE — regeneration and same-envelope refusal > G4-POSITIVE: regenerated volatile id/ts is adopted; same-envelope canonical mutation is refused with no summary leak
+G4-POSITIVE row {"case":"same-envelope-metadata","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"sidecarUnchanged":true,"boundary":25}
+G4-POSITIVE matrix [{"case":"regenerate","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"sidecarUnchanged":true,"boundary":25},{"case":"same-envelope-content","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"sidecarUnchanged":true,"boundary":25},{"case":"same-envelope-metadata","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"sidecarUnchanged":true,"boundary":25}]
+
+ ✓ src/sdk/ccc01c5.g4-positive-regeneration.witness.test.ts (1 test) 426ms
+     ✓ G4-POSITIVE: regenerated volatile id/ts is adopted; same-envelope canonical mutation is refused with no summary leak  425ms
+stdout | src/sdk/ccc01c5.wire-variants.witness.test.ts > ACT-CLINEMM-CCC-01-C5 WIRE — visible-tail split results on adopted state > WIRE-VARIANTS: split tool results with/without prepopulated name survive real serialization and durable readback
+WIRE row {"case":"no-name","toolCallIds":["wv_call_no-name_1","wv_call_no-name_2"],"wireToolNames":[null,null],"durableName1":false,"durableName2":false,"occurrences":[1,1],"summaryOccurrences":1,"dispatches":1,"prefixConserved":true,"sidecarUnchanged":true,"boundary":25,"diskBefore":32,"diskAfter":35}
+WIRE matrix [{"case":"mixed-name","toolCallIds":["wv_call_mixed-name_1","wv_call_mixed-name_2"],"wireToolNames":[null,null],"durableName1":true,"durableName2":false,"occurrences":[1,1],"summaryOccurrences":1,"dispatches":1,"prefixConserved":true,"sidecarUnchanged":true,"boundary":25,"diskBefore":32,"diskAfter":35},{"case":"both-name","toolCallIds":["wv_call_both-name_1","wv_call_both-name_2"],"wireToolNames":[null,null],"durableName1":true,"durableName2":true,"occurrences":[1,1],"summaryOccurrences":1,"dispatches":1,"prefixConserved":true,"sidecarUnchanged":true,"boundary":25,"diskBefore":32,"diskAfter":35},{"case":"no-name","toolCallIds":["wv_call_no-name_1","wv_call_no-name_2"],"wireToolNames":[null,null],"durableName1":false,"durableName2":false,"occurrences":[1,1],"summaryOccurrences":1,"dispatches":1,"prefixConserved":true,"sidecarUnchanged":true,"boundary":25,"diskBefore":32,"diskAfter":35}]
+
+ ✓ src/sdk/ccc01c5.wire-variants.witness.test.ts (1 test) 447ms
+     ✓ WIRE-VARIANTS: split tool results with/without prepopulated name survive real serialization and durable readback  445ms
+stdout | src/sdk/ccc01c5.g7-boundary.witness.test.ts > ACT-CLINEMM-CCC-01-C5 G7 — exact real threshold boundary > G7: real decision and durable install at W=T-1, W=T and W=T+1
+G7 case {"case":"G7+","relation":1,"budget":1500,"P":0,"W":1351,"T":1350,"D":true,"mode":"auto","underestimateFactor":1,"maxInputTokens":1500,"rawMaxInputTokens":1500,"decisionId":"ccc01c5-g7-G7plus#1#0","decisionOrdinal":0,"iteration":1,"preparationRequestId":"req_MKKwzSFO","summary":"C5-G7-SUCCESSOR-SUMMARY","dispatches":1,"summarizerCalls":1,"sidecarBeforeSha256":"5e2aa6599f7f37d7371aedfe6e1de6189bea1a1e9a96c4af1c7077d100814784","sidecarAfterSha256":"2f32f2cf4a04f921b4576ee604c62b6f0e17676114d48ad6be8c78b65e2d532c","sidecarBoundaryBefore":25,"sidecarBoundaryAfter":29,"sidecarAtDispatchSha256":"2f32f2cf4a04f921b4576ee604c62b6f0e17676114d48ad6be8c78b65e2d532c","timeline":["summarizer#1","dispatch#0"]}
+G7 measured boundary table [{"case":"G7-","relation":-1,"budget":1500,"P":0,"W":1349,"T":1350,"D":false,"mode":"auto","underestimateFactor":1,"maxInputTokens":1500,"rawMaxInputTokens":1500,"decisionId":"ccc01c5-g7-G7minus#1#0","decisionOrdinal":0,"iteration":1,"preparationRequestId":"req_smsKm1jN","summary":"C5-G7-PRIMARY-SUMMARY","dispatches":1,"summarizerCalls":0,"sidecarBeforeSha256":"3ae0fbe2621684879505f38ef9e636454224ac42fbf82a6bd3837e521326e319","sidecarAfterSha256":"3ae0fbe2621684879505f38ef9e636454224ac42fbf82a6bd3837e521326e319","sidecarBoundaryBefore":25,"sidecarBoundaryAfter":25,"sidecarAtDispatchSha256":"3ae0fbe2621684879505f38ef9e636454224ac42fbf82a6bd3837e521326e319","timeline":["dispatch#0"]},{"case":"G7=","relation":0,"budget":1500,"P":0,"W":1350,"T":1350,"D":true,"mode":"auto","underestimateFactor":1,"maxInputTokens":1500,"rawMaxInputTokens":1500,"decisionId":"ccc01c5-g7-G7eq#1#0","decisionOrdinal":0,"iteration":1,"preparationRequestId":"req_4Zp9uSrX","summary":"C5-G7-SUCCESSOR-SUMMARY","dispatches":1,"summarizerCalls":1,"sidecarBeforeSha256":"26973ab2e8115f82b45dae489fe6838e47eb8a0a1e2dd3650d61a57f0c0ad490","sidecarAfterSha256":"e8778fd25a6245e2c271a8f2882e22f3a5b709db5ed9144099603869807edd1d","sidecarBoundaryBefore":25,"sidecarBoundaryAfter":29,"sidecarAtDispatchSha256":"e8778fd25a6245e2c271a8f2882e22f3a5b709db5ed9144099603869807edd1d","timeline":["summarizer#1","dispatch#0"]},{"case":"G7+","relation":1,"budget":1500,"P":0,"W":1351,"T":1350,"D":true,"mode":"auto","underestimateFactor":1,"maxInputTokens":1500,"rawMaxInputTokens":1500,"decisionId":"ccc01c5-g7-G7plus#1#0","decisionOrdinal":0,"iteration":1,"preparationRequestId":"req_MKKwzSFO","summary":"C5-G7-SUCCESSOR-SUMMARY","dispatches":1,"summarizerCalls":1,"sidecarBeforeSha256":"5e2aa6599f7f37d7371aedfe6e1de6189bea1a1e9a96c4af1c7077d100814784","sidecarAfterSha256":"2f32f2cf4a04f921b4576ee604c62b6f0e17676114d48ad6be8c78b65e2d532c","sidecarBoundaryBefore":25,"sidecarBoundaryAfter":29,"sidecarAtDispatchSha256":"2f32f2cf4a04f921b4576ee604c62b6f0e17676114d48ad6be8c78b65e2d532c","timeline":["summarizer#1","dispatch#0"]}]
+
+ ✓ src/sdk/ccc01c5.g7-boundary.witness.test.ts (1 test) 508ms
+     ✓ G7: real decision and durable install at W=T-1, W=T and W=T+1  508ms
+
+ Test Files  7 passed (7)
+      Tests  8 passed (8)
+   Start at  07:43:13
+   Duration  4.97s (transform 19.40s, setup 30.10s, import 328ms, tests 2.58s, environment 0ms)
+

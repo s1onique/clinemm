@@ -1,0 +1,45 @@
+(node:74045) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:74071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74073) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74074) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts (1 test) 84ms
+ ✓ src/sdk/ccc01c2.resume-loader.witness.test.ts (1 test) 81ms
+stdout | src/sdk/ccc01c3.integrated.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C3 G1 — real persistence -> cancel/resume -> provider dispatch > G1: the real agent dispatches the compacted projection through the real provider adapter; the accepted C1 guard preserves continuity across cancel->resume
+{
+  "dispatchCount": 1,
+  "summarizerCalls": 1,
+  "firstUrl": "http://fake.local/v1/chat/completions",
+  "firstBodyHasSummary": true,
+  "firstBodyHasFillerPrefix": false,
+  "messageRoles": [
+    {
+      "role": "system",
+      "contentHead": "You are a test agent"
+    },
+    {
+      "role": "user",
+      "contentHead": "COMPACTED SUMMARY OF THE CANONICAL HISTORY"
+    }
+  ]
+}
+
+stdout | src/sdk/ccc01c3.integrated.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C3 G1 — real persistence -> cancel/resume -> provider dispatch > G1-WIRE: a valid split parallel tool-result span in the visible history is serialized by the real openai-compatible adapter with correct tool-call association
+{"wireDispatch":1,"assistantToolCallIds":["call_t1","call_t2"],"toolMessageIds":["call_t1","call_t2"],"hasMarker":true}
+
+ ✓ src/sdk/ccc01c3.integrated.dispatch.witness.test.ts (2 tests) 144ms
+
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  07:43:07
+   Duration  3.33s (transform 6.28s, setup 9.19s, import 47ms, tests 308ms, environment 0ms)
+
