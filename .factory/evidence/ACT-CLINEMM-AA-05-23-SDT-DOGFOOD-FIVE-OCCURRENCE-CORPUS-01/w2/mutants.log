@@ -1,0 +1,50 @@
+# aa0523 semantic mutants (F1..F7) — dafny 4.11.0
+=== tools/formal-verification/verification/mutants/aa0523_m1.newkeys_four_claims_sixty_nine.dfy
+tools/formal-verification/verification/mutants/aa0523_m1.newkeys_four_claims_sixty_nine.dfy(71,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m1.newkeys_four_claims_sixty_nine.dfy(70,29): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 59 verified, 1 error
+=== tools/formal-verification/verification/mutants/aa0523_m2.truncation_as_exact_complete.dfy
+tools/formal-verification/verification/mutants/aa0523_m2.truncation_as_exact_complete.dfy(176,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m2.truncation_as_exact_complete.dfy(172,10): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m2.truncation_as_exact_complete.dfy(217,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m2.truncation_as_exact_complete.dfy(214,69): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 57 verified, 2 errors
+=== tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(260,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(257,90): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(245,17): Related location: this proposition could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(260,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(257,90): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(246,30): Related location: this proposition could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(260,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(257,90): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(247,2): Related location: this proposition could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(260,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(258,38): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(269,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(268,10): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(298,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m3.name_match_alone_completes_q02.dfy(295,10): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 57 verified, 6 errors
+=== tools/formal-verification/verification/mutants/aa0523_m4.resource_grant_ignored.dfy
+tools/formal-verification/verification/mutants/aa0523_m4.resource_grant_ignored.dfy(340,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m4.resource_grant_ignored.dfy(339,10): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m4.resource_grant_ignored.dfy(365,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m4.resource_grant_ignored.dfy(364,10): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 57 verified, 2 errors
+=== tools/formal-verification/verification/mutants/aa0523_m5.terminal_alone_completes.dfy
+tools/formal-verification/verification/mutants/aa0523_m5.terminal_alone_completes.dfy(436,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m5.terminal_alone_completes.dfy(434,10): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m5.terminal_alone_completes.dfy(444,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m5.terminal_alone_completes.dfy(442,10): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 58 verified, 2 errors
+=== tools/formal-verification/verification/mutants/aa0523_m6.listing_is_readiness.dfy
+tools/formal-verification/verification/mutants/aa0523_m6.listing_is_readiness.dfy(486,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m6.listing_is_readiness.dfy(485,59): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 59 verified, 1 error
+=== tools/formal-verification/verification/mutants/aa0523_m7.elapsed_label_is_measured_wait.dfy
+tools/formal-verification/verification/mutants/aa0523_m7.elapsed_label_is_measured_wait.dfy(604,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m7.elapsed_label_is_measured_wait.dfy(600,10): Related location: this is the postcondition that could not be proved
+tools/formal-verification/verification/mutants/aa0523_m7.elapsed_label_is_measured_wait.dfy(662,0): Error: a postcondition could not be proved on this return path
+tools/formal-verification/verification/mutants/aa0523_m7.elapsed_label_is_measured_wait.dfy(659,10): Related location: this is the postcondition that could not be proved
+Dafny program verifier finished with 58 verified, 2 errors

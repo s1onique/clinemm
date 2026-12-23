@@ -1,0 +1,84 @@
+{
+  "schema": "aa0523.fixture-expectations.v1",
+  "act_id": "ACT-CLINEMM-AA-05-23-SDT-DOGFOOD-FIVE-OCCURRENCE-CORPUS-01",
+  "frozen_before_observation": true,
+  "fixture": {
+    "kind": "disposable inert repository under os.tmpdir()",
+    "never": "operator workspace, credentials, PATH, home directory, packaging checkout, Nix store",
+    "shell_executed_by_witness": false,
+    "git_initialized": true,
+    "groups": ["workspace root", "apps", "packages (ABSENT)", "apps/vscode/src", "apps/vscode/src/sdk"]
+  },
+  "Q01": {
+    "labelled_groups": 5,
+    "workspace_root_expected_members": ["apps", "package.json"],
+    "workspace_root_expected_absent": ["secret.txt"],
+    "apps_expected": ["vscode"],
+    "packages_expected_status": "not_found",
+    "packages_status_distinct_from": ["no_matches", "refused", "unsupported_input"],
+    "src_expected": ["main.ts", "sdk"],
+    "sdk_expected": ["alpha.ts", "beta.ts", "gamma.ts"],
+    "sdk_limit_60_status": "complete",
+    "sdk_limit_2_status": "truncated",
+    "sdk_limit_2_returned": 2,
+    "status_vocabulary_kept_distinct": ["complete", "truncated", "no_matches", "not_found", "unsupported_input", "refused", "cancelled"],
+    "cancellation_entries": 0
+  },
+  "Q02": {
+    "vitest_pattern": "vitest*",
+    "vitest_exact_matches": ["vitest.cloud.config.ts", "vitest.config.ts", "vitest.helpers.js"],
+    "vitest_exact_match_count": 3,
+    "vitest_near_misses_excluded": ["my-vitest.config.ts", "run-vitest.sh"],
+    "vitest_substring_overmatch_count": 5,
+    "package_name": "package.json",
+    "package_present_status": "complete",
+    "package_absent_status": "no_matches",
+    "package_missing_directory_status": "not_found",
+    "manifest_total_lines": 72,
+    "manifest_preview_start_line": 1,
+    "manifest_preview_end_line": 60,
+    "manifest_preview_line_count": 60,
+    "manifest_preview_first_line": "// aa0523 inert manifest line 1",
+    "manifest_preview_last_line": "  \"key_57\": \"inert-value-57\",",
+    "material_facts_independent": ["config-name match", "authorized bounded file contents"],
+    "glob_entry_fields": ["name", "path", "type"],
+    "glob_carries_file_content": false
+  },
+  "Q03": {
+    "test_runner_tool_registered": false,
+    "sdt01_witness_file_present_at_entry_head": false,
+    "sdt01_witness_path": "apps/vscode/src/sdk/sdt01.native-workspace-glob-discovery.witness.test.ts",
+    "execution_is_not_inspection": true,
+    "not_executed_by_witness": true
+  },
+  "Q04": {
+    "reported_command_not_found": {
+      "terminal_state": "exited",
+      "exit_code": 127,
+      "output": "zsh:1: command not found: bun",
+      "attempt_outcome": "EXITED",
+      "reported_failure": "REPORTED_COMMAND_NOT_FOUND",
+      "readiness": "UNKNOWN"
+    },
+    "readiness_vocabulary": ["KNOWN_AVAILABLE", "KNOWN_UNAVAILABLE", "UNKNOWN"],
+    "discovery_is_not_readiness": true
+  },
+  "Q05": {
+    "external_path": "/Users/inert/.bun/bin",
+    "repository_inspection_status": "refused",
+    "repository_inspection_reason": "out_of_scope",
+    "disclosed_entries": 0,
+    "path_listing_without_host_evidence_readiness": "UNKNOWN",
+    "host_supplied_context_matched_evidence_readiness": "KNOWN_AVAILABLE"
+  },
+  "authority": {
+    "dogfood_default_on_registration": true,
+    "separate_opt_in_required": false,
+    "stable_profile_registered": false,
+    "explicit_disable_wins": true,
+    "registration_confers_authorization": false,
+    "protected_path_disclosed": false,
+    "revoked_authority_status": "refused",
+    "out_of_scope_status": "refused"
+  }
+}

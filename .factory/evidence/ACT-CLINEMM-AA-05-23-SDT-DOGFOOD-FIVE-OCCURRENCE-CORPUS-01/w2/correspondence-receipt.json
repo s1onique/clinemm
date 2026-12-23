@@ -1,0 +1,88 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-23-SDT-DOGFOOD-FIVE-OCCURRENCE-CORPUS-01",
+  "matched_keys": [
+    "q00-dogfood-registered",
+    "q00-stable-absent",
+    "q00-explicit-disable",
+    "q00-authority-controls",
+    "q01-groups",
+    "q01-bounded",
+    "q01-statuses",
+    "q01-cancelled",
+    "q02-vitest-pattern",
+    "q02-package",
+    "q02-manifest-preview",
+    "q02-material-facts",
+    "q03-boundary",
+    "q04-reported-not-found",
+    "q05-readiness",
+    "q05-external-scope"
+  ],
+  "matched_rows": 16,
+  "model_only_counted_as_production": false,
+  "model_only_keys": [
+    "m1-sixty-four-plus-five",
+    "m2-supporting-rows",
+    "m3-truncated-not-complete",
+    "m4-q02-needs-both",
+    "m5-stale-receipt"
+  ],
+  "model_only_witness_rows": 5,
+  "observed_rows": 16,
+  "observed_sha256": "7b777417f8105583d41a7a6ef0a7230f2da3a48535a445001276f725297eff4c",
+  "oracle_rows": 16,
+  "oracle_sha256": "5bdcc85d81c26b7ee342df536358fa202f1e5bead63819a23d841a2c78443292",
+  "problems": [],
+  "sensitivity": {
+    "all_rejected": true,
+    "authority_loss_mismatch": {
+      "problems": [
+        "VALUE mismatch in row q00-authority-controls: outOfScope oracle=refused observed=allowed"
+      ],
+      "rejected": true
+    },
+    "duplicate_row": {
+      "problems": [
+        "duplicate observed row: q00-dogfood-registered"
+      ],
+      "rejected": true
+    },
+    "extra_row": {
+      "problems": [
+        "EXTRA observed row: q99-extra"
+      ],
+      "rejected": true
+    },
+    "false_completion": {
+      "problems": [
+        "VALUE mismatch in row q01-bounded: status oracle=truncated observed=complete, truncated oracle=true observed=false"
+      ],
+      "rejected": true
+    },
+    "false_readiness": {
+      "problems": [
+        "VALUE mismatch in row q04-reported-not-found: readiness oracle=UNKNOWN observed=KNOWN_AVAILABLE"
+      ],
+      "rejected": true
+    },
+    "field_set_mismatch": {
+      "problems": [
+        "FIELD-SET mismatch in row q02-package: oracle=['absent', 'missingDir', 'present'] observed=['absent', 'present']"
+      ],
+      "rejected": true
+    },
+    "malformed_row": {
+      "problems": [
+        "field without '=' in row q98-malformed: novalue"
+      ],
+      "rejected": true
+    },
+    "missing_row": {
+      "problems": [
+        "MISSING observed row: q00-dogfood-registered"
+      ],
+      "rejected": true
+    }
+  },
+  "verdict": "CORRESPONDENCE_PASS"
+}

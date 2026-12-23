@@ -1,0 +1,6 @@
+# dafny run banner (verification of the oracle module itself)
+Dafny program verifier finished with 6 verified, 0 errors
+# dafny version
+4.11.0
+# run exit
+0

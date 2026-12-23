@@ -1,0 +1,11 @@
+CORRESPONDENCE_PASS
+oracle_rows=16 observed_rows=16 matched=16 problems=0
+SELFTEST_ALL_REJECTED=True
+SELFTEST missing_row rejected=True MISSING observed row: q00-dogfood-registered
+SELFTEST extra_row rejected=True EXTRA observed row: q99-extra
+SELFTEST duplicate_row rejected=True duplicate observed row: q00-dogfood-registered
+SELFTEST authority_loss_mismatch rejected=True VALUE mismatch in row q00-authority-controls: outOfScope oracle=refused observed=allowed
+SELFTEST false_readiness rejected=True VALUE mismatch in row q04-reported-not-found: readiness oracle=UNKNOWN observed=KNOWN_AVAILABLE
+SELFTEST false_completion rejected=True VALUE mismatch in row q01-bounded: status oracle=truncated observed=complete, truncated oracle=true observed=false
+SELFTEST malformed_row rejected=True field without '=' in row q98-malformed: novalue
+SELFTEST field_set_mismatch rejected=True FIELD-SET mismatch in row q02-package: oracle=['absent', 'missingDir', 'present'] observed=['absent', 'present']

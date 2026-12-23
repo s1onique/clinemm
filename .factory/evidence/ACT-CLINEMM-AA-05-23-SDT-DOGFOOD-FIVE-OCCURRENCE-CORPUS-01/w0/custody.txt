@@ -1,0 +1,75 @@
+ACT-CLINEMM-AA-05-23-SDT-DOGFOOD-FIVE-OCCURRENCE-CORPUS-01
+W0 — CUSTODY (verified by content, not chronology)
+
+ENTRY_HEAD=ae7e5ef537fecb54f8f83f5747d567867a8dc1a9
+ENTRY_TREE=42fb3a73a5538bb9bdc19be24b253520bc57ec58
+BRANCH=main
+WORKTREE_AT_ENTRY=CLEAN (git status --short empty)
+STASHES=0   WORKTREES=1 (the designated checkout)
+DESIGNATED_DEV_CHECKOUT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+OPERATOR_PACKAGING_CHECKOUT=NOT_INSPECTED
+FETCH/MERGE/SWITCH/RESET/STASH/PUSH=NOT_PERFORMED
+VSIX_BUILD_INSTALL_ACTIVATE=NOT_PERFORMED (operator-owned)
+
+PREDECESSOR CUSTODY (content-bound, fresh digests this ACT)
+AA-05-19 frozen ledger  : .factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w0/workload-ledger.json
+  rows=60  sha256=d7fc25962742e14fedd17c5f0805cf7a6c11ac66b624d48ab379afb9896b15fd
+AA-05-22 frozen ledger  : .factory/evidence/ACT-CLINEMM-AA-05-22-DOGFOOD-EDITOR-RECON-FOUR-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+  rows=64  sha256=8729ac92b3161c08c80afccb2bf193e65fa426a5ac87f6dd84aedf6496f50aec
+AA-05-22 manifest (fresh, this ACT): shasum -a 256 -c SHA256SUMS -> all OK (EXIT 0)
+AA-05-22-C1 manifest (fresh, this ACT): shasum -a 256 -c SHA256SUMS -> all OK (EXIT 0)
+NO predecessor file was modified. The successor ledger carries the 64 rows
+byte-for-byte (JSON deep-equal, field order preserved) and appends 5 new rows.
+
+APPEND
+cohort Q: Q01, Q02, Q03, Q04, Q05 (screenshot-derived shapes; exact bytes,
+governing decision, owner identity, grant epoch, publication identity and
+terminal identity are UNAVAILABLE_FROM_TRACE; home prefix of Q05 redacted in
+the transcription and NOT reconstructed)
+denominator 64 + 5 = 69 (cohort Q = 5); per-cohort I=7 J=7 K=25 L=5 M=5 N=6 O=5 P=4 Q=5
+supporting observations (4) EXCLUDED from the positive denominator:
+  (1) the previous completed Git custody card,
+  (2) the 07:51 completed command of Q04 shape,
+  (3) the 07:30 rejected/guidance-only bun x invocation,
+  (4) the SDT-01 work-in-progress screenshots.
+A screenshot header elapsed label is NOT a measured approval wait.
+
+SDT-01 SEAM DISCOVERY (this ACT, entry HEAD)
+SDT-01 workspace-glob discovery is NOT MERGED at entry HEAD:
+  - no file matching *sdt01* / *sdt-01* exists in the repository
+  - no symbol matching workspaceGlob / globDiscovery / native-workspace-glob exists
+  - `git log --all --grep=SDT-01` is EMPTY; no branch carries it
+  - the Q03 request names src/sdk/sdt01.native-workspace-glob-discovery.witness.test.ts
+    which does NOT exist at entry HEAD
+Consequently this ACT reuses the INCUMBENT bounded repository-inspection seam
+only and builds NO competing glob engine. The SDT-01 screenshots show work in
+progress, not an installed, qualified capability.
+
+ACTUAL REGISTERED SEAM INVENTORY (entry HEAD)
+- repository-inspection tools: apps/vscode/src/sdk/repository-inspection-tool.ts
+  (list_repository_files, inspect_git) + repository-inspection.ts kernel +
+  repository-inspection-host.ts host adapter; registration through
+  vscode-runtime-builder.ts createVscodeExtraTools.
+- dogfood registry: apps/vscode/src/sdk/dogfood-feature-profile.ts L1099
+  id="repository-inspection", classification=DOGFOOD_DEFAULT_ON_QUALIFIED,
+  dogfoodDefault=true, stableDefault=false, overrideEnvVar=CLINEMM_REPOSITORY_INSPECTION.
+- read_files: sdk/packages/core/src/extensions/tools/definitions.ts createReadFilesTool
+  + executors/file-read.ts createFileReadExecutor (bounded start_line/end_line).
+- readiness: apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts
+  deriveToolchainFailureDiagnostic (readiness UNKNOWN unless a host supplies
+  context-matched evidence; never an authority).
+- execution: no test-runner tool is registered among the inspection tools; a
+  test runner is a CODE EXECUTION capability, not an inspection/read capability.
+
+ARTIFACT / RUNTIME DOMAIN
+artifact identity: UNBOUND (footer marker 4.1.26-ce3aa0cf1 is a version marker)
+evidence domain: SCREENSHOT_OBSERVATION for the five rows; SOURCE_WITNESS for the
+  fixture observations; MODEL_ONLY for the Dafny oracle rows (labelled separately,
+  never counted as production); NATIVE/LIVE: NOT_OBSERVED_IN_THIS_ACT.
+
+TOOLCHAIN (pinned, resolved this ACT)
+  dafny 4.11.0 (/run/current-system/sw/bin/dafny)
+  bun 1.4.4 (/Volumes/UserData/Users/chistyakov/.bun/bin/bun; repo packageManager pin 1.4.2 — reported, not changed)
+  bun/node/npx are NOT on the default PATH of the ACT shell (exact Q04 shape)
+  python3 3.12.14 (dafny --target:py backend for the compiled oracle)
+  vitest 4.1.10 via `bunx vitest`
