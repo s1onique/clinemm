@@ -1,0 +1,4 @@
+CMD: dafny verify sdt01c2.final-envelope-and-terminal.dfy
+
+Dafny program verifier finished with 43 verified, 0 errors
+EXIT=0

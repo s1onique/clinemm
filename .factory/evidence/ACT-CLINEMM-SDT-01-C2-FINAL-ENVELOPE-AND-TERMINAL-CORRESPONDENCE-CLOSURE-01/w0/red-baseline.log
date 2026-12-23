@@ -1,0 +1,179 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts (16 tests | 10 failed) 17ms
+     × an early refusal envelope is bounded by a reduced host cap 4ms
+     × an early cancelled envelope is bounded by a reduced host cap 1ms
+     × an early request_invalid envelope is bounded by a reduced host cap 1ms
+     × a zero-match result is bounded by a reduced host cap 2ms
+     ✓ an infeasible minimal envelope never returns a knowingly oversized response 1ms
+     × an over-long caller-supplied correlation field cannot bypass the bound 1ms
+     ✓ a truncated normal result preserves whole entries and the cause 2ms
+     × an unfinished state is never classified COMPLETE/NO_MATCHES 1ms
+     × successful exhaustion is terminal and absorbs later events 1ms
+     × a late event after successful exhaustion does not change the classification 1ms
+     ✓ a valid non-terminal sequence still reaches complete with entries 0ms
+     ✓ a normal empty frontier still reaches no_matches 0ms
+     × a deadline crossed during an awaited EOF read on an empty directory is NOT success 0ms
+     × a deadline crossed during an awaited entry read admits no further work 0ms
+     ✓ ordinary EOF before the deadline is a positive control 0ms
+     ✓ an abort while awaiting a read admits no late output 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P0 total final-output envelope > an early refusal envelope is bounded by a reduced host cap
+AssertionError: expected 301 to be less than or equal to 120
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:118:26
+    116|    { globLimits: { ...DEFAULT_GLOB_WORKSPACE_FILES_LIMITS, maxOutputCh…
+    117|   )
+    118|   expect(bytes(bounded)).toBeLessThanOrEqual(cap)
+       |                          ^
+    119|  })
+    120|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P0 total final-output envelope > an early cancelled envelope is bounded by a reduced host cap
+AssertionError: expected 288 to be less than or equal to 120
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:134:26
+    132|   )
+    133|   expect(bounded.status).toBe("cancelled")
+    134|   expect(bytes(bounded)).toBeLessThanOrEqual(cap)
+       |                          ^
+    135|  })
+    136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P0 total final-output envelope > an early request_invalid envelope is bounded by a reduced host cap
+AssertionError: expected 287 to be less than or equal to 120
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:145:26
+    143|   )
+    144|   expect(bounded.status).toBe("unsupported_input")
+    145|   expect(bytes(bounded)).toBeLessThanOrEqual(cap)
+       |                          ^
+    146|  })
+    147|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P0 total final-output envelope > a zero-match result is bounded by a reduced host cap
+AssertionError: expected 421 to be less than or equal to 120
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:156:26
+    154|    { globLimits: { ...DEFAULT_GLOB_WORKSPACE_FILES_LIMITS, maxOutputCh…
+    155|   )
+    156|   expect(bytes(bounded)).toBeLessThanOrEqual(cap)
+       |                          ^
+    157|  })
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P0 total final-output envelope > an over-long caller-supplied correlation field cannot bypass the bound
+AssertionError: expected 4409 to be less than or equal to 512
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:182:26
+    180|    { globLimits: { ...DEFAULT_GLOB_WORKSPACE_FILES_LIMITS, maxOutputCh…
+    181|   )
+    182|   expect(bytes(bounded)).toBeLessThanOrEqual(cap)
+       |                          ^
+    183|  })
+    184|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P1-A exhaustion soundness and terminal absorption > an unfinished state is never classified COMPLETE/NO_MATCHES
+AssertionError: expected 'no_matches' not to be 'no_matches' // Object.is equality
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:224:26
+    222|  it("an unfinished state is never classified COMPLETE/NO_MATCHES", () …
+    223|   const cls = classifyGlobDiscovery(INITIAL_GLOB_DECISION_STATE)
+    224|   expect(cls.status).not.toBe("no_matches")
+       |                          ^
+    225|   expect(cls.status).not.toBe("complete")
+    226|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P1-A exhaustion soundness and terminal absorption > successful exhaustion is terminal and absorbs later events
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:231:37
+    229|   const exhausted = stepGlobDiscovery(INITIAL_GLOB_DECISION_STATE, { k…
+    230|   expect(exhausted.exhausted).toBe(true)
+    231|   expect(isGlobTerminal(exhausted)).toBe(true)
+       |                                     ^
+    232|   const after = stepGlobDiscovery(exhausted, { kind: "match_found", co…
+    233|   expect(after.admitted).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P1-A exhaustion soundness and terminal absorption > a late event after successful exhaustion does not change the classification
+AssertionError: expected { status: 'truncated', …(1) } to deeply equal { status: 'no_matches' }
+
+- Expected
++ Received
+
+  {
+-   "status": "no_matches",
++   "status": "truncated",
++   "truncatedBy": "enumeration_error",
+  }
+
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:241:17
+    239|   const before = classifyGlobDiscovery(exhausted)
+    240|   const after = classifyGlobDiscovery(stepGlobDiscovery(exhausted, { k…
+    241|   expect(after).toEqual(before)
+       |                 ^
+    242|  })
+    243|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P1-B post-await deadline observation > a deadline crossed during an awaited EOF read on an empty directory is NOT success
+AssertionError: expected 'no_matches' not to be 'no_matches' // Object.is equality
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:309:24
+    307|    },
+    308|   )
+    309|   expect(r.status).not.toBe("no_matches")
+       |                        ^
+    310|   expect(r.status).toBe("truncated")
+    311|   expect((r as { truncatedBy?: string }).truncatedBy).toBe("time_budge…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/sdk/sdt01c2.red-baseline.probe.test.ts > SDT-01-C2 RED — P1-B post-await deadline observation > a deadline crossed during an awaited entry read admits no further work
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/sdt01c2.red-baseline.probe.test.ts:326:34
+    324|   expect(r.status).toBe("truncated")
+    325|   expect((r as { truncatedBy?: string }).truncatedBy).toBe("time_budge…
+    326|   expect(r.consideredEntryCount).toBe(0)
+       |                                  ^
+    327|  })
+    328|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 6 passed (16)
+   Start at  00:47:42
+   Duration  2.72s (transform 1.84s, setup 2.57s, import 21ms, tests 17ms, environment 0ms)
+
+EXIT=0

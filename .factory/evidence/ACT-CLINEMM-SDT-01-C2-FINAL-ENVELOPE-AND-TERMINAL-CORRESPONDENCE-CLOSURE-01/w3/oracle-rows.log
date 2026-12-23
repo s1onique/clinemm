@@ -1,0 +1,22 @@
+CMD: dafny run --target:py sdt01c2.final-envelope-and-terminal.dfy
+SDT01C2_ROW|complete|status=complete|truncatedBy=none|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=10|exhausted=true
+SDT01C2_ROW|no-matches|status=no_matches|truncatedBy=none|emitted=0|considered=1|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=true
+SDT01C2_ROW|excluded-complete|status=complete|truncatedBy=none|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=5|exhausted=true
+SDT01C2_ROW|unfinished-initial|status=truncated|truncatedBy=incomplete|emitted=0|considered=0|visited=0|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|unfinished-after-match|status=truncated|truncatedBy=incomplete|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=10|exhausted=false
+SDT01C2_ROW|enum-error-before|status=truncated|truncatedBy=enumeration_error|emitted=0|considered=1|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|enum-error-after|status=truncated|truncatedBy=enumeration_error|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=5|exhausted=false
+SDT01C2_ROW|entry-budget|status=truncated|truncatedBy=entry_budget|emitted=0|considered=2|visited=0|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|queue-budget|status=truncated|truncatedBy=queue_budget|emitted=0|considered=0|visited=0|enqueued=1|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|scan-budget|status=truncated|truncatedBy=scan_budget|emitted=0|considered=0|visited=2|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|limit-cut|status=truncated|truncatedBy=limit|emitted=1|considered=0|visited=0|enqueued=0|matched=2|outputBytes=5|exhausted=false
+SDT01C2_ROW|output-budget-unfit-envelope|status=truncated|truncatedBy=output_budget|emitted=0|considered=0|visited=0|enqueued=0|matched=1|outputBytes=0|exhausted=false
+SDT01C2_ROW|feasible-exact-envelope|status=complete|truncatedBy=none|emitted=1|considered=0|visited=0|enqueued=0|matched=1|outputBytes=40|exhausted=true
+SDT01C2_ROW|time-budget|status=truncated|truncatedBy=time_budget|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|time-budget-before-eof|status=truncated|truncatedBy=time_budget|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|cancelled|status=cancelled|truncatedBy=none|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|authority-loss|status=refused|truncatedBy=none|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|late-event-after-success|status=complete|truncatedBy=none|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=10|exhausted=true
+SDT01C2_ROW|late-event-after-failure|status=refused|truncatedBy=none|emitted=0|considered=0|visited=0|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C2_ROW|multi-match-complete|status=complete|truncatedBy=none|emitted=2|considered=2|visited=1|enqueued=0|matched=2|outputBytes=20|exhausted=true
+EXIT=0

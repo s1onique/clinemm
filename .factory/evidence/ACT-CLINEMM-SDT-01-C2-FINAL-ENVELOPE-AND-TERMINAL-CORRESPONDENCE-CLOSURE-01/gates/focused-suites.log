@@ -1,0 +1,31 @@
+CMD: vitest run SDT-01 C1+C2 suites
+(node:95608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:95629) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95630) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95627) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdt01c2.final-envelope-and-terminal.correspondence.test.ts (23 tests) 3ms
+ ✓ src/sdk/sdt01c1.bounded-discovery.correspondence.test.ts (16 tests) 3ms
+ ✓ src/sdk/sdt01c1.red-baseline.probe.test.ts (7 tests) 17ms
+ ✓ src/sdk/sdt01c2.red-baseline.probe.test.ts (17 tests) 18ms
+ ✓ src/sdk/sdt01c1.bounded-discovery.witness.test.ts (12 tests) 25ms
+
+ Test Files  5 passed (5)
+      Tests  75 passed (75)
+   Start at  00:55:59
+   Duration  2.97s (transform 9.76s, setup 14.03s, import 139ms, tests 66ms, environment 0ms)
+
+EXIT=0

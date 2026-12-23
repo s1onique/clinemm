@@ -1,0 +1,5 @@
+CMD: dafny audit sdt01c2.final-envelope-and-terminal.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+EXIT=0
