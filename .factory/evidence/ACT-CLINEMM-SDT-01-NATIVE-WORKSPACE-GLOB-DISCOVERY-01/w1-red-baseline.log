@@ -1,0 +1,37 @@
+# SDT-01 W1 — executable RED baseline at ENTRY_HEAD (isolated worktree)
+
+ENTRY_HEAD = 52113cc8b3cb339a15bf4318d33b53d68a47741b (tree f90cf3ffdb3b343354199e0fe5c2f3c29b02ff77)
+
+Procedure: `git worktree add --detach /private/tmp/sdt01-red HEAD` (isolated; main
+working tree untouched), node_modules and workspace dist/generated sources
+symlinked/copied into the worktree so the real production seam runs, then the
+probe test `sdt01.red-baseline.probe.test.ts` executed against the ENTRY_HEAD
+production code.
+
+Command:
+  bun x vitest run --root /private/tmp/sdt01-red/apps/vscode \
+    --config /private/tmp/sdt01-red/apps/vscode/vitest.config.ts \
+    src/sdk/sdt01.red-baseline.probe.test.ts
+
+Observed result (exit 1):
+  ❯ src/sdk/sdt01.red-baseline.probe.test.ts (2 tests | 1 failed) 9ms
+       × the model-facing surface exposes a workspace path-glob operation 6ms
+       ✓ the incumbent namePattern cannot express a nested path glob 2ms
+  Test Files  1 failed (1)
+       Tests  1 failed | 1 passed (2)
+
+Failure:
+  AssertionError: expected false to be true // Object.is equality
+  expect(tools.some((t) => t.name === "glob_workspace_files")).toBe(true)
+  -> received false  (no model-facing workspace path-glob tool is registered)
+
+The second probe assertion PASSED at ENTRY_HEAD: the incumbent
+`list_repository_files` `namePattern` refuses `**/*.test.ts` as
+`unsupported_input` (its pattern grammar is whole-basename only and rejects `/`).
+
+Interpretation: genuine capability absence (no path-segment glob semantics on the
+model-facing surface at ENTRY_HEAD); disposition REUSE_WITH_BOUNDED_ADAPTATION.
+Post-implementation GREEN of the same probe is recorded in `w3-green-witness.log`.
+
+Note: the worktree was removed after capturing the evidence; no protected stash
+was touched and the main checkout was never mutated.

@@ -35,18 +35,30 @@
 import { type AgentTool, type AgentToolContext, createTool } from "@cline/shared"
 import { z } from "zod"
 import {
+	DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
 	DEFAULT_LIST_REPOSITORY_FILES_LIMITS,
+	type GlobWorkspaceFilesLimits,
+	type GlobWorkspaceFilesRequest,
+	type GlobWorkspaceFilesResult,
 	type InspectGitRequest,
 	type InspectGitResult,
 	type ListRepositoryFilesLimits,
 	type ListRepositoryFilesResult,
 	type RepositoryInspectionAuthority,
+	runGlobWorkspaceFiles,
 	runInspectGit,
 	runListRepositoryFiles,
 } from "./repository-inspection"
 
 export const LIST_REPOSITORY_FILES_TOOL_NAME = "list_repository_files"
 export const INSPECT_GIT_TOOL_NAME = "inspect_git"
+/**
+ * ACT-CLINEMM-SDT-01 — the bounded, model-facing, workspace-relative path-glob
+ * discovery tool. A distinct name (no collision with the incumbent
+ * `list_repository_files` / `inspect_git`, and NOT the legacy `list_files`
+ * alias to `run_commands`).
+ */
+export const GLOB_WORKSPACE_FILES_TOOL_NAME = "glob_workspace_files"
 
 /**
  * Authority facts the host resolves from the incumbent trusted production
@@ -78,6 +90,8 @@ export interface RepositoryInspectionHost {
 export interface RepositoryInspectionToolOptions {
 	host: RepositoryInspectionHost
 	limits?: ListRepositoryFilesLimits
+	/** ACT-CLINEMM-SDT-01: optional host-owned bounds for `glob_workspace_files`. */
+	globLimits?: GlobWorkspaceFilesLimits
 }
 
 /** Strict input contract for `list_repository_files`. */
@@ -98,6 +112,22 @@ export const ListRepositoryFilesToolInputSchema = z
 export const InspectGitToolInputSchema = z
 	.object({
 		operationId: z.string().min(1),
+	})
+	.strict()
+
+/**
+ * ACT-CLINEMM-SDT-01 — strict input contract for `glob_workspace_files`.
+ *
+ * `glob` is the only required field. There is deliberately NO absolute path,
+ * NO root selector, NO authority field and NO limit-raiser: the host owns every
+ * bound and resolves the authorized root from its own boundaries.
+ */
+export const GlobWorkspaceFilesToolInputSchema = z
+	.object({
+		operationId: z.string().min(1),
+		glob: z.string().min(1).max(DEFAULT_GLOB_WORKSPACE_FILES_LIMITS.maxGlobChars),
+		directory: z.string().optional(),
+		limit: z.number().int().min(1).max(DEFAULT_GLOB_WORKSPACE_FILES_LIMITS.maxEntries).optional(),
 	})
 	.strict()
 
@@ -145,6 +175,30 @@ const INSPECT_GIT_INPUT_JSON_SCHEMA = {
 	additionalProperties: false,
 } as const
 
+const GLOB_WORKSPACE_FILES_INPUT_JSON_SCHEMA = {
+	type: "object",
+	properties: {
+		operationId: { type: "string", description: "Caller occurrence identity for this inspection." },
+		glob: {
+			type: "string",
+			description:
+				"Nonempty workspace-RELATIVE path pattern, `/`-separated. `**` as a WHOLE segment matches zero or more path segments (recursive); inside a segment `*` matches zero or more characters and `?` matches exactly one; every other character is literal. `[]{}` and backslash are unsupported, as are absolute paths, `~`, `.`/`..`, empty segments and a trailing `/` (refused as `unsupported_input`).",
+		},
+		directory: {
+			type: "string",
+			description:
+				"Optional directory RELATIVE to the task-authorized repository root restricting the traversal subtree (default: the root). The pattern is still matched against ROOT-relative paths. Absolute paths and '..' escapes are refused (out-of-scope).",
+		},
+		limit: {
+			type: "number",
+			description: "Maximum returned entries 1..200 (default 200); a host ceiling that the caller cannot raise.",
+		},
+	},
+	required: ["operationId", "glob"],
+	additionalProperties: false,
+} as const
+
+
 export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
 	"Bounded, READ-ONLY directory/file inventory of the task-authorized repository scope. " +
 	"Returns a stable-sorted, finite list of entries (name + root-relative path + file/directory type). " +
@@ -153,6 +207,16 @@ export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
 	"Never runs a shell, never substitutes arbitrary execution, opens no file CONTENT, and never discloses protected paths, symbolic links or other repositories. " +
 	"Report the returned `status` honestly: `complete` is the full bounded set; `truncated` means `limit` was reached; `no_matches` is an empty result distinct from an error; " +
 	"`not_found` is a missing directory; `unsupported_input` is an unsupported filter/depth/limit; `refused` covers unavailable authority or an out-of-scope target."
+
+export const GLOB_WORKSPACE_FILES_TOOL_DESCRIPTION =
+	"Bounded, READ-ONLY workspace file discovery by a workspace-relative path PATTERN. " +
+	"Use this to LOCATE files by path shape (e.g. `**/*.test.ts`, `src/**/*.ts`) instead of a shell command or a full recursive listing. " +
+	"Returns a stable-sorted, finite list of matching entries (name + ROOT-relative POSIX path + file/directory type); never file CONTENT and never an absolute machine path. " +
+	"Arguments: operationId; required `glob` (nonempty workspace-relative pattern: `**` as a whole segment is recursive, `*`/`?` apply within a segment, everything else literal; `[]{}` and backslash, absolute paths, `~`, `.`/`..`, empty segments and a trailing `/` are refused as `unsupported_input`); " +
+	"optional relative `directory` restricting the traversal subtree (the pattern is still matched against root-relative paths); optional `limit` (1..200, a host ceiling the caller cannot raise). " +
+	"Authorization (the authorized root and the per-path disclosure boundary) is established by the host, never by the caller; the operation never follows or discloses symbolic links and never mutates anything. " +
+	"Report the returned `status` honestly: `complete` is the full bounded match; `truncated` means a bound (`truncatedBy`: limit|scan_budget|time_budget|output_budget) cut the result and it is NOT exhaustive; `no_matches` is an empty match; " +
+	"`not_found` is a missing directory; `unsupported_input` is a malformed pattern or an out-of-range limit; `refused` covers unavailable authority or an out-of-scope target; `cancelled` means the caller cancelled."
 
 export const INSPECT_GIT_TOOL_DESCRIPTION =
 	"Finite, READ-ONLY repository-custody facts for the task-authorized repository. " +
@@ -278,6 +342,77 @@ export function runListRepositoryFilesToolRequest(
 	)
 }
 
+/** The `glob_workspace_files` tool entry point. */
+export function runGlobWorkspaceFilesToolRequest(
+	rawInput: unknown,
+	context: AgentToolContext,
+	host: RepositoryInspectionHost,
+	limits: GlobWorkspaceFilesLimits = DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
+): GlobWorkspaceFilesResult {
+	const parsed = GlobWorkspaceFilesToolInputSchema.safeParse(rawInput)
+	if (!parsed.success) {
+		return {
+			operationId: "",
+			status: "unsupported_input",
+			reason: "request_invalid",
+			glob: "",
+			directory: ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			visitedDirectoryCount: 0,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		}
+	}
+	const data = parsed.data
+	const globLabel = data.glob
+	if (context.signal?.aborted) {
+		return {
+			operationId: data.operationId,
+			status: "cancelled",
+			reason: "cancelled",
+			glob: globLabel,
+			directory: data.directory ?? ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			visitedDirectoryCount: 0,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		}
+	}
+	const resolved = resolveAuthorityOrRefuse(host)
+	if (!resolved.ok) {
+		return {
+			operationId: data.operationId,
+			status: "refused",
+			reason: resolved.reason,
+			glob: globLabel,
+			directory: data.directory ?? ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			visitedDirectoryCount: 0,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		}
+	}
+	const request: GlobWorkspaceFilesRequest = {
+		operationId: data.operationId,
+		glob: data.glob,
+		...(data.directory === undefined ? {} : { directory: data.directory }),
+		...(data.limit === undefined ? {} : { limit: data.limit }),
+	}
+	return runGlobWorkspaceFiles(request, resolved.authority, limits, () => context.signal?.aborted === true)
+}
+
 /** The `inspect_git` tool entry point. */
 export async function runInspectGitToolRequest(
 	rawInput: unknown,
@@ -315,6 +450,26 @@ export function createListRepositoryFilesTool(options: RepositoryInspectionToolO
 	tool.validateInput = (input: unknown) => {
 		const parsed = ListRepositoryFilesToolInputSchema.safeParse(input)
 		return parsed.success ? undefined : `Invalid input for tool ${LIST_REPOSITORY_FILES_TOOL_NAME}: invalid arguments`
+	}
+	return tool
+}
+
+/** Build the model-visible `glob_workspace_files` tool (ACT-CLINEMM-SDT-01). */
+export function createGlobWorkspaceFilesTool(options: RepositoryInspectionToolOptions): AgentTool {
+	const globLimits: GlobWorkspaceFilesLimits = options.globLimits ?? DEFAULT_GLOB_WORKSPACE_FILES_LIMITS
+	const tool: AgentTool = createTool({
+		name: GLOB_WORKSPACE_FILES_TOOL_NAME,
+		description: GLOB_WORKSPACE_FILES_TOOL_DESCRIPTION,
+		inputSchema: GLOB_WORKSPACE_FILES_INPUT_JSON_SCHEMA,
+		retryable: false,
+		maxRetries: 0,
+		timeoutMs: 5_000,
+		execute: async (input: unknown, context: AgentToolContext) =>
+			runGlobWorkspaceFilesToolRequest(input, context, options.host, globLimits),
+	})
+	tool.validateInput = (input: unknown) => {
+		const parsed = GlobWorkspaceFilesToolInputSchema.safeParse(input)
+		return parsed.success ? undefined : `Invalid input for tool ${GLOB_WORKSPACE_FILES_TOOL_NAME}: invalid arguments`
 	}
 	return tool
 }

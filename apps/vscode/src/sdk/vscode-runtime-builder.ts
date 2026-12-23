@@ -16,7 +16,7 @@ import {
 	resolveTaskEvidenceViewEnabled,
 } from "./dogfood-feature-activation"
 import type { RepositoryInspectionHost } from "./repository-inspection-tool"
-import { createInspectGitTool, createListRepositoryFilesTool } from "./repository-inspection-tool"
+import { createGlobWorkspaceFilesTool, createInspectGitTool, createListRepositoryFilesTool } from "./repository-inspection-tool"
 import type { ScopedIntegrityHost } from "./scoped-integrity-tool"
 import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
@@ -554,8 +554,13 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 	if (resolveRepositoryInspectionEnabled() && options?.repositoryInspectionHost) {
 		tools.push(createListRepositoryFilesTool({ host: options.repositoryInspectionHost }))
 		tools.push(createInspectGitTool({ host: options.repositoryInspectionHost }))
+		// ACT-CLINEMM-SDT-01: bounded workspace-relative path-glob discovery,
+		// registered through the SAME gate and the SAME host authority seam as
+		// the two inspection tools above. It adds no new feature bit and no new
+		// env var; enabling the flag stays REACHABILITY only.
+		tools.push(createGlobWorkspaceFilesTool({ host: options.repositoryInspectionHost }))
 		Logger.log(
-			"[VscodeRuntimeTools] Added list_repository_files and inspect_git tools (bounded read-only repository inspection)",
+			"[VscodeRuntimeTools] Added list_repository_files, inspect_git and glob_workspace_files tools (bounded read-only repository inspection)",
 		)
 	}
 

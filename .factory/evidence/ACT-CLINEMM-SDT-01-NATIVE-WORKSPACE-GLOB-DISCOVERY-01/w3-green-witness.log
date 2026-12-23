@@ -1,0 +1,20 @@
+(node:25397) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:25423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:25424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdt01.red-baseline.probe.test.ts (2 tests) 7ms
+ ✓ src/sdk/sdt01.native-workspace-glob-discovery.witness.test.ts (16 tests) 64ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  23:56:35
+   Duration  4.59s (transform 6.14s, setup 3.69s, import 5.29s, tests 71ms, environment 0ms)
+

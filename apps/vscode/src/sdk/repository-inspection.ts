@@ -718,3 +718,438 @@ export async function runInspectGit(
 		authorityApplied: true,
 	}
 }
+
+// ---------------------------------------------------------------------------
+// glob_workspace_files — bounded workspace-relative path-glob discovery
+// ACT-CLINEMM-SDT-01-NATIVE-WORKSPACE-GLOB-DISCOVERY-01
+//
+// A typed, bounded, READ-ONLY discovery operation over the SAME authorized
+// repository scope the `list_repository_files` inventory uses. It adds the one
+// semantic the incumbent lacked: a workspace-relative path PATTERN with single
+// (`*`) and multi (`**`) path-segment wildcards (e.g. `**/*.test.ts`,
+// `src/**/*.ts`). The incumbent `namePattern` is whole-basename only and rejects
+// `/`, so nested path matching was previously impossible.
+//
+// It grants no authority of its own: the authorized root, the live read
+// authority, the active owner identity, editor trust and the PER-PATH disclosure
+// boundary all come from the host seam. Symlinks are never followed or
+// disclosed. Traversal is pruned by the pattern (a directory that cannot be a
+// prefix of any match is never entered), so a small result never requires
+// enumerating the whole tree. Every limit is host-owned: the model can narrow
+// `limit` but can never expand it.
+// ---------------------------------------------------------------------------
+
+/** Default host-owned bounds for `glob_workspace_files`. */
+export const DEFAULT_GLOB_WORKSPACE_FILES_LIMITS = Object.freeze({
+	/** Maximum length in characters of the workspace-relative glob pattern. */
+	maxGlobChars: 256,
+	/** Maximum number of returned entries (also the model `limit` ceiling). */
+	maxEntries: 200,
+	/** Maximum number of directories read before the scan budget is exhausted. */
+	maxVisitedDirectories: 2000,
+	/** Wall-clock scan budget in milliseconds. */
+	maxElapsedMs: 2000,
+	/** Total characters of returned relative paths before output is truncated. */
+	maxOutputChars: 65536,
+})
+
+export interface GlobWorkspaceFilesLimits {
+	readonly maxGlobChars: number
+	readonly maxEntries: number
+	readonly maxVisitedDirectories: number
+	readonly maxElapsedMs: number
+	readonly maxOutputChars: number
+}
+
+/** Why a bounded glob result is not exhaustive. */
+export type GlobTruncationCause = "limit" | "scan_budget" | "time_budget" | "output_budget"
+
+export interface GlobWorkspaceFilesRequest {
+	readonly operationId: string
+	/** Nonempty workspace-RELATIVE path pattern (`/`-separated segments). */
+	readonly glob: string
+	/** Optional relative project directory restricting the traversal subtree. */
+	readonly directory?: string
+	/** Optional result cap (1..maxEntries); the host ceiling is never raised. */
+	readonly limit?: number
+}
+
+export type GlobWorkspaceFilesStatus =
+	| "complete"
+	| "truncated"
+	| "no_matches"
+	| "not_found"
+	| "unsupported_input"
+	| "refused"
+	| "cancelled"
+
+export interface GlobWorkspaceFilesResult {
+	readonly operationId: string
+	readonly status: GlobWorkspaceFilesStatus
+	readonly reason?: RepositoryInspectionReason
+	/** The caller-supplied pattern, echoed for correlation. */
+	readonly glob: string
+	/** The traversal subtree, root-relative POSIX path (`.` for the root). */
+	readonly directory: string
+	/** Matched entries with root-relative POSIX paths only (never absolute). */
+	readonly entries: RepositoryInspectionEntry[]
+	readonly entryCount: number
+	/** Matches found before the `limit` cap (advisory when truncated). */
+	readonly matchedCount: number
+	readonly truncated: boolean
+	/** The bound that truncated the result; present only when `truncated` is true. */
+	readonly truncatedBy?: GlobTruncationCause
+	/** Directories read during this call (observable budget seam). */
+	readonly visitedDirectoryCount: number
+	/** Entries EXCLUDED because the read boundary marked them protected. */
+	readonly filteredProtectedCount: number
+	/** Symbolic-link entries that were NOT followed or disclosed. */
+	readonly skippedLinkCount: number
+	readonly authorityApplied: boolean
+	readonly note?: string
+}
+
+/** Characters outside the supported bounded glob grammar. */
+const GLOB_UNSUPPORTED_CHARS = "[]{}\\\0"
+
+/**
+ * Parse a workspace-relative glob into path segments.
+ *
+ * Grammar (deliberately small and literal):
+ *   - segments are separated by `/`;
+ *   - a segment that is EXACTLY `**` matches zero or more path segments;
+ *   - inside a segment, `*` matches zero or more characters and `?` matches
+ *     exactly one character; every other character is literal;
+ *   - `[]{}` and `\` are unsupported, as are absolute paths, `~`, `..`, `.`,
+ *     empty segments (`a//b`) and a trailing `/`.
+ *
+ * Returns `undefined` for any pattern outside the grammar, which the caller
+ * reports as `unsupported_input` BEFORE any traversal.
+ */
+function parseWorkspaceGlob(pattern: string, maxChars: number): string[] | undefined {
+	if (typeof pattern !== "string") return undefined
+	const trimmed = pattern.trim()
+	if (trimmed.length === 0 || trimmed.length > maxChars) return undefined
+	if (trimmed.startsWith("/") || trimmed.startsWith("~")) return undefined
+	if (trimmed.endsWith("/")) return undefined
+	for (const ch of trimmed) {
+		if (GLOB_UNSUPPORTED_CHARS.includes(ch)) return undefined
+	}
+	const segments = trimmed.split("/")
+	for (const segment of segments) {
+		if (segment.length === 0) return undefined
+		if (segment === "." || segment === "..") return undefined
+		if (segment === "**") continue
+		// `**` is recursive only as a WHOLE segment; `a**b` is ambiguous.
+		if (segment.includes("**")) return undefined
+	}
+	return segments
+}
+
+/** Bounded wildcard match of ONE segment pattern against ONE path segment. */
+function globSegmentMatches(patternSegment: string, name: string): boolean {
+	let p = 0
+	let n = 0
+	let star = -1
+	let mark = 0
+	while (n < name.length) {
+		if (p < patternSegment.length && (patternSegment[p] === "?" || patternSegment[p] === name[n])) {
+			p += 1
+			n += 1
+		} else if (p < patternSegment.length && patternSegment[p] === "*") {
+			star = p
+			p += 1
+			mark = n
+		} else if (star !== -1) {
+			p = star + 1
+			mark += 1
+			n = mark
+		} else {
+			return false
+		}
+	}
+	while (p < patternSegment.length && patternSegment[p] === "*") p += 1
+	return p === patternSegment.length
+}
+
+/**
+ * Epsilon closure of the glob NFA: a `**` at index i may match ZERO segments,
+ * so index i+1 is reachable without consuming input.
+ */
+function globClosure(patternSegments: readonly string[], states: ReadonlySet<number>): Set<number> {
+	const out = new Set(states)
+	let changed = true
+	while (changed) {
+		changed = false
+		for (const i of out) {
+			if (i < patternSegments.length && patternSegments[i] === "**" && !out.has(i + 1)) {
+				out.add(i + 1)
+				changed = true
+			}
+		}
+	}
+	return out
+}
+
+/** Consume ONE path segment from the NFA state set. */
+function globStep(patternSegments: readonly string[], states: ReadonlySet<number>, name: string): Set<number> {
+	const next = new Set<number>()
+	for (const i of states) {
+		if (i >= patternSegments.length) continue
+		const segment = patternSegments[i]
+		if (segment === "**") {
+			// `**` consumes this segment and may consume further segments.
+			next.add(i)
+		} else if (globSegmentMatches(segment, name)) {
+			next.add(i + 1)
+		}
+	}
+	return globClosure(patternSegments, next)
+}
+
+function emptyGlobResult(
+	operationId: string,
+	status: GlobWorkspaceFilesStatus,
+	glob: string,
+	directory: string,
+	extra?: Partial<GlobWorkspaceFilesResult>,
+): GlobWorkspaceFilesResult {
+	return {
+		operationId,
+		status,
+		glob,
+		directory,
+		entries: [],
+		entryCount: 0,
+		matchedCount: 0,
+		truncated: false,
+		visitedDirectoryCount: 0,
+		filteredProtectedCount: 0,
+		skippedLinkCount: 0,
+		authorityApplied: false,
+		...extra,
+	}
+}
+
+/**
+ * Bounded workspace-relative path-glob discovery over the authorized scope.
+ *
+ * Authorization is applied PER PATH before any name is disclosed: a path the
+ * boundary marks `false` (protected) never appears in the result and is never
+ * descended into; a path whose authority is `"unavailable"` aborts the whole
+ * operation (fail-closed).
+ */
+export function runGlobWorkspaceFiles(
+	request: GlobWorkspaceFilesRequest,
+	authority: RepositoryInspectionAuthority,
+	limits: GlobWorkspaceFilesLimits = DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
+	isCancelled?: () => boolean,
+): GlobWorkspaceFilesResult {
+	const dirLabel = request.directory?.trim() || "."
+	const globLabel = typeof request.glob === "string" ? request.glob : ""
+	if (isCancelled?.() === true) {
+		return emptyGlobResult(request.operationId, "cancelled", globLabel, dirLabel, { reason: "cancelled" })
+	}
+
+	// Supported input domain — unsupported values refuse BEFORE any traversal.
+	const patternSegments = parseWorkspaceGlob(request.glob, limits.maxGlobChars)
+	if (patternSegments === undefined) {
+		return emptyGlobResult(request.operationId, "unsupported_input", globLabel, dirLabel, {
+			reason: "unsupported_input",
+		})
+	}
+	const limit = request.limit ?? limits.maxEntries
+	if (!Number.isInteger(limit) || limit < 1 || limit > limits.maxEntries) {
+		return emptyGlobResult(request.operationId, "unsupported_input", globLabel, dirLabel, {
+			reason: "unsupported_input",
+		})
+	}
+
+	let authorizedRoot: string
+	try {
+		authorizedRoot = fs.realpathSync(authority.authorizedRoot)
+	} catch {
+		return emptyGlobResult(request.operationId, "refused", globLabel, dirLabel, { reason: "authority_unbound" })
+	}
+	const normalized = resolveContainedDirectory(authorizedRoot, request.directory)
+	if (normalized === undefined) {
+		return emptyGlobResult(request.operationId, "refused", globLabel, dirLabel, { reason: "out_of_scope" })
+	}
+	const rootDirLabel = path.relative(authorizedRoot, normalized.abs).split(path.sep).join("/") || "."
+
+	const dirAuthority = authority.resolvePathAuthority(normalized.abs)
+	if (dirAuthority === "unavailable") {
+		return emptyGlobResult(request.operationId, "refused", globLabel, rootDirLabel, {
+			reason: "authority_unavailable",
+		})
+	}
+	if (dirAuthority === false) {
+		return emptyGlobResult(request.operationId, "refused", globLabel, rootDirLabel, { reason: "out_of_scope" })
+	}
+
+	let stat: fs.Stats
+	try {
+		stat = fs.statSync(normalized.abs)
+	} catch {
+		return emptyGlobResult(request.operationId, "not_found", globLabel, rootDirLabel, { reason: "not_found" })
+	}
+	if (!stat.isDirectory()) {
+		return emptyGlobResult(request.operationId, "unsupported_input", globLabel, rootDirLabel, {
+			reason: "unsupported_input",
+		})
+	}
+
+	return globDirectoryBounded(
+		request.operationId,
+		globLabel,
+		patternSegments,
+		normalized.abs,
+		authorizedRoot,
+		limit,
+		authority,
+		limits,
+		isCancelled,
+	)
+}
+
+/**
+ * The bounded, pattern-pruned breadth-first enumeration.
+ *
+ * BFS over byte-order-sorted directory entries gives a deterministic order for
+ * a fixed filesystem snapshot. A child whose NFA state set becomes empty can
+ * neither match nor have a matching descendant, so it is pruned and never read.
+ */
+function globDirectoryBounded(
+	operationId: string,
+	globLabel: string,
+	patternSegments: readonly string[],
+	startAbs: string,
+	authorizedRoot: string,
+	limit: number,
+	authority: RepositoryInspectionAuthority,
+	limits: GlobWorkspaceFilesLimits,
+	isCancelled?: () => boolean,
+): GlobWorkspaceFilesResult {
+	const rootDirLabel = path.relative(authorizedRoot, startAbs).split(path.sep).join("/") || "."
+	const baseRel = rootDirLabel === "." ? [] : rootDirLabel.split("/")
+
+	// Consume the base subtree path so `directory` + `glob` compose correctly
+	// against root-relative paths.
+	let baseStates = globClosure(patternSegments, new Set<number>([0]))
+	for (const segment of baseRel) {
+		baseStates = globStep(patternSegments, baseStates, segment)
+	}
+	if (baseStates.size === 0) {
+		return {
+			...emptyGlobResult(operationId, "no_matches", globLabel, rootDirLabel),
+			authorityApplied: true,
+		}
+	}
+
+	const matched: RepositoryInspectionEntry[] = []
+	let filteredProtected = 0
+	let skippedLinks = 0
+	let visitedDirectories = 0
+	let truncatedBy: GlobTruncationCause | undefined
+	let authorityLost = false
+	let outputChars = 0
+	const startedAt = Date.now()
+	const queue: Array<{ abs: string; states: Set<number> }> = [{ abs: startAbs, states: baseStates }]
+
+	const cancelledResult = (): GlobWorkspaceFilesResult =>
+		emptyGlobResult(operationId, "cancelled", globLabel, rootDirLabel, { reason: "cancelled" })
+
+	while (queue.length > 0 && truncatedBy === undefined && !authorityLost) {
+		if (isCancelled?.() === true) return cancelledResult()
+		if (visitedDirectories >= limits.maxVisitedDirectories) {
+			truncatedBy = "scan_budget"
+			break
+		}
+		if (Date.now() - startedAt > limits.maxElapsedMs) {
+			truncatedBy = "time_budget"
+			break
+		}
+		const current = queue.shift() as { abs: string; states: Set<number> }
+		visitedDirectories += 1
+		let dirents: fs.Dirent[]
+		try {
+			dirents = fs.readdirSync(current.abs, { withFileTypes: true })
+		} catch {
+			continue
+		}
+		// Stable ordering: byte-order over names, independent of FS enumeration.
+		dirents.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+		for (const dirent of dirents) {
+			if (isCancelled?.() === true) return cancelledResult()
+			const childAbs = path.join(current.abs, dirent.name)
+			// Never follow or disclose symbolic links.
+			if (dirent.isSymbolicLink()) {
+				skippedLinks += 1
+				continue
+			}
+			const isDirectory = dirent.isDirectory()
+			const isFile = dirent.isFile()
+			if (!isDirectory && !isFile) continue
+
+			const childAuthority = authority.resolvePathAuthority(childAbs)
+			if (childAuthority === "unavailable") {
+				authorityLost = true
+				break
+			}
+			if (childAuthority === false) {
+				// Protected: excluded and never disclosed. Never recursed into.
+				filteredProtected += 1
+				continue
+			}
+
+			const childStates = globStep(patternSegments, current.states, dirent.name)
+			if (childStates.size === 0) continue
+
+			if (childStates.has(patternSegments.length)) {
+				const relPath = path.relative(authorizedRoot, childAbs).split(path.sep).join("/")
+				if (outputChars + relPath.length > limits.maxOutputChars) {
+					truncatedBy = "output_budget"
+					break
+				}
+				outputChars += relPath.length
+				matched.push({ name: dirent.name, path: relPath, type: isDirectory ? "directory" : "file" })
+				if (matched.length > limit) {
+					truncatedBy = "limit"
+					break
+				}
+			}
+			if (isDirectory) {
+				queue.push({ abs: childAbs, states: childStates })
+			}
+		}
+	}
+
+	if (authorityLost) {
+		return emptyGlobResult(operationId, "refused", globLabel, rootDirLabel, { reason: "authority_unavailable" })
+	}
+
+	const entries = matched.slice(0, limit)
+	const truncated = truncatedBy !== undefined || matched.length > limit
+	const status: GlobWorkspaceFilesStatus = truncated ? "truncated" : entries.length === 0 ? "no_matches" : "complete"
+
+	return {
+		operationId,
+		status,
+		glob: globLabel,
+		directory: rootDirLabel,
+		entries,
+		entryCount: entries.length,
+		matchedCount: matched.length,
+		truncated,
+		...(truncatedBy === undefined ? {} : { truncatedBy }),
+		visitedDirectoryCount: visitedDirectories,
+		filteredProtectedCount: filteredProtected,
+		skippedLinkCount: skippedLinks,
+		authorityApplied: true,
+		...(truncated
+			? {
+					note: "The result is a BOUNDED PARTIAL match, not an exhaustive listing. Narrow the pattern or directory to see more.",
+				}
+			: {}),
+	}
+}

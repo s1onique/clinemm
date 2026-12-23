@@ -86,6 +86,12 @@ export function buildToolPolicies(
 		// trust and the per-path disclosure boundary, fail-closed.
 		"list_repository_files",
 		"inspect_git",
+		// ACT-CLINEMM-SDT-01: bounded workspace-relative path-glob discovery.
+		// Read-class ONLY for auto-approval governance — the class label confers
+		// no resource authority: every call still requires the host-established
+		// authorized root, live read authority, active owner identity, editor
+		// trust and the per-path disclosure boundary, fail-closed.
+		"glob_workspace_files",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command", "cancel_command"])
@@ -140,6 +146,10 @@ export function isReadTool(toolName: string): boolean {
 		// stale or overridden.
 		"list_repository_files",
 		"inspect_git",
+		// ACT-CLINEMM-SDT-01: bounded workspace-relative path-glob discovery is
+		// governed by the SAME incumbent readFiles consent gate as its read-class
+		// peers. The class label confers no resource authority.
+		"glob_workspace_files",
 	].includes(toolName)
 }
 
