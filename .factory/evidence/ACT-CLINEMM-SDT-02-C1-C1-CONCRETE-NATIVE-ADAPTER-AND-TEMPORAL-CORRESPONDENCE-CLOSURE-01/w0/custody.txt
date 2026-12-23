@@ -1,0 +1,31 @@
+=== custody capture 2026-12-23T23:23:31Z ===
+-- rev-parse --show-toplevel
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+-- rev-parse HEAD
+f04b21a9a8add13c0337c5d67539c412d3dc3508
+-- rev-parse HEAD^{tree}
+375661e1117cce6c9b79cc020c544eb2b6b5a22d
+-- branch
+main
+-- status --short (empty means clean)
+?? .factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/
+-- status --porcelain=v2 --untracked-files=all | wc -l
+1
+-- stash list
+-- worktree list
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review f04b21a9a [main]
+-- operation markers
+ls: cannot access '.git/rebase-merge': No such file or directory
+ls: cannot access '.git/rebase-apply': No such file or directory
+ls: cannot access '.git/MERGE_HEAD': No such file or directory
+ls: cannot access '.git/CHERRY_PICK_HEAD': No such file or directory
+-- reported C1 objects
+fatal: git cat-file: could not get object info
+fatal: git cat-file: could not get object info
+-- predecessor commit c8c02a165
+commit
+-- expected C1 artifacts
+ABSENT  apps/vscode/src/sdk/revision-conditional-editor-mutation.ts
+ABSENT  tools/formal-verification/verification/sdt02c1.revision-conditional-editor-mutation.dfy
+ABSENT  .factory/evidence/ACT-CLINEMM-SDT-02-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01
+ABSENT  .factory/acts/ACT-CLINEMM-SDT-02-C1.md

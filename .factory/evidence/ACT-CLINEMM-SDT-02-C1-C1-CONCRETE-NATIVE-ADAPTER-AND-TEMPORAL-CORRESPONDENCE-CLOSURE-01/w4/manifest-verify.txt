@@ -1,0 +1,7 @@
+./00-custody-and-predecessor.md: OK
+./01-w0-findings-and-disposition.md: OK
+./02-terminal-report.md: OK
+./w0/absence-inventory.txt: OK
+./w0/custody.txt: OK
+./w4/extension-typecheck.log: OK
+./w4/repository-hygiene.log: OK

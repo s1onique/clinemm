@@ -1,0 +1,31 @@
+=== subject/absence inventory (executed at ENTRY_HEAD f04b21a9a) ===
+-- adapter symbols in tracked source/tests/models/evidence
+./.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/01-w0-findings-and-disposition.md:31:| T1 | `applyRevisionConditionalEdit` computes `versionMovedAtEffect = host.version !== expectedVersion` after `await applyEdits` | No such function exists. `grep -rn 'applyRevisionConditionalEdit\|RevisionConditionalEditorHost\|revisionConditionalEditorMutation'` over the tree → 0 results in any source, test, model or evidence file. The words "revision-conditional" occur only as *hypothetical filenames* inside the AA-05-25 recon fixture (`aa0525.sdt02-recon-workload.witness.test.ts` and `aa0525.correspondence-harness.dfy`), in synthetic path lists asserting such files are NOT present | **NOT_REPRODUCED — subject absent** |
+./.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/01-w0-findings-and-disposition.md:33:| T3 | Concrete VSCodium host implementation referenced only in comments is not delivered | **Structural fact confirmed, in the stronger form**: no `RevisionConditionalEditorHost`, no synthetic fixture and no concrete host binding exists in this repository. Production (non-test) occurrence count of `.edit(`, `applyEdit(`, `new WorkspaceEdit`, `TextEditorEdit` in `apps/vscode/src` is **0**. The only editor-host adapter, `apps/vscode/src/hosts/vscode/code-intelligence-editor-host.ts`, is read-only (`openTextDocument` + one of a closed set of fixed `executeCommand`s). The only `workspace.applyEdit` occurrences in the tree are two lines in a **test** file (`src/hosts/vscode/hostbridge/window/getVisibleTabs.test.ts`). No formatter seam either: `executeFormatDocumentProvider` / `registerDocumentFormattingEditProvider` / `formatDocument` → 0 production occurrences | **CONFIRMED (structural) — capability absent; no executable RED invented for a nonexistent API** |
+(count: 2)
+-- C1 dafny model / correspondence harness
+zsh:1: no matches found: tools/formal-verification/verification/sdt02c1*
+-- sdt02c1-named files anywhere
+./.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/00-custody-and-predecessor.md
+./.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/01-w0-findings-and-disposition.md
+./.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/w0/absence-inventory.txt
+./.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/w0/custody.txt
+-- production editor mutation API occurrences in apps/vscode/src (non-test)
+(count: 0)
+-- formatter seam production occurrences (apps + packages, non-test)
+(count: 0)
+-- applyEdit occurrences anywhere (incl. tests)
+apps/vscode/src/hosts/vscode/hostbridge/window/getVisibleTabs.test.ts:25:		await vscode.workspace.applyEdit(edit)
+apps/vscode/src/hosts/vscode/hostbridge/window/getVisibleTabs.test.ts:166:		await vscode.workspace.applyEdit(edit)
+-- SDT-02 evidence roots present
+ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01
+ACT-CLINEMM-SDT-02-REVISION-SAFE-FORMATTER-INTEGRATION-01
+-- EPIC-SDT ledger records
+(epic count: 0)
+-- toolchain identities resolved in this context
+bun(~/.bun/bin/bun)=1.4.4
+bun(/opt/homebrew/bin/bun)=1.3.14
+node(/opt/homebrew/bin/node)=v26.0.0
+dafny(/run/current-system/sw/bin/dafny)=4.11.0
+cold-PATH bun: NOT_DETECTED_IN_CONTEXT
+cold-PATH node: NOT_DETECTED_IN_CONTEXT
