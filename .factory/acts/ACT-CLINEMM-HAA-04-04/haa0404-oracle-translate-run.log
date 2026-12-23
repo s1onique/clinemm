@@ -1,0 +1,7 @@
+DAFNY_VERSION=4.11.0
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 6 verified, 0 errors
+
+ARTIFACT_SHA256=e04e20a7c3a74b7ef006669693b8f72cad9dddbc964cbf2af0b137763f1406f7
+RUN_EXIT=0

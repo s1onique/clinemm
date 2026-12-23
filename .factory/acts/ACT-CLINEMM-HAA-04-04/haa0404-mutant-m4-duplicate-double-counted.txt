@@ -1,0 +1,7 @@
+haa0404.compaction-economics-composition.dfy(467,2): Error: assertion might not hold
+    |
+467 |   assert ObservedCharge(recs, complete) == Rollup(recs, complete);
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 238 verified, 1 error

@@ -1,0 +1,54 @@
+(node:58485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ❯ src/extensions/context/compaction.economics-composition.haa0404.test.ts (7 tests | 2 failed) 237ms
+     ✓ C01: below threshold leaves a decision POINT and NO compaction span; no installed effect 136ms
+     × C02: the sanitized decision record carries the candidate estimate with its provenance 17ms
+     ✓ C03: a missing preparation identity reports UNAVAILABLE and never a positive join 14ms
+     ✓ C03: two decisions for ONE preparation are AMBIGUOUS — distinct ordinals, same preparation 20ms
+     ✓ C04: manual initiation carries shouldCompact=false — the two facts are distinct 1ms
+     × C06: previousRequestInputTokens is a PRIOR provider value, not the candidate's usage 12ms
+     ✓ C07: observer OFF, observer ON and a THROWING observer produce the same compaction outcome 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/extensions/context/compaction.economics-composition.haa0404.test.ts > ACT-CLINEMM-HAA-04-04 / C02 the CANDIDATE estimate survives to the consumer > C02: the sanitized decision record carries the candidate estimate with its provenance
+AssertionError: expected undefined to be type of 'number'
+
+Expected: "number"
+Received: "undefined"
+
+ ❯ src/extensions/context/compaction.economics-composition.haa0404.test.ts:201:39
+    199|   //     producer always published it, and this field is now admitted …
+    200|   //     the trace allowlist, so the CONSUMER can read it.
+    201|   expect(decision.requestInputTokens).toBeTypeOf("number");
+       |                                       ^
+    202|   expect(decision.requestInputTokens as number).toBeGreaterThan(0);
+    203|   // (c) the calibrated max is NOT published, but it is EXACTLY deriva…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/extensions/context/compaction.economics-composition.haa0404.test.ts > ACT-CLINEMM-HAA-04-04 / C06 prior provider input is NOT candidate usage > C06: previousRequestInputTokens is a PRIOR provider value, not the candidate's usage
+AssertionError: expected undefined to be type of 'number'
+
+Expected: "number"
+Received: "undefined"
+
+ ❯ src/extensions/context/compaction.economics-composition.haa0404.test.ts:316:39
+    314|   expect(decision.actualPreviousInputTokens).toBe(123_456);
+    315|   // The CANDIDATE estimate is a separate quantity with its own value.
+    316|   expect(decision.requestInputTokens).toBeTypeOf("number");
+       |                                       ^
+    317|   expect(decision.requestInputTokens as number).not.toBe(123_456);
+    318|   // No provider-reported INPUT usage count is published for the candi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  11:27:50
+   Duration  2.51s (transform 1.70s, setup 0ms, import 2.20s, tests 237ms, environment 0ms)
+

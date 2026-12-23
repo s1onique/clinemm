@@ -1,0 +1,18 @@
+(node:68755) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ✓ src/observability/latency/latency-trace.test.ts (42 tests) 246ms
+ ✓ src/extensions/context/compaction.token-evidence-capture01.test.ts (5 tests) 381ms
+     ✓ T1: the early preparation identity survives the prepare-turn/compaction boundary  356ms
+ ✓ src/observability/latency/latency-sink.compaction-token-evidence-capture01.test.ts (5 tests) 24ms
+ ✓ src/extensions/context/compaction.decision-capture.conservation.test.ts (2 tests) 190ms
+ ✓ src/extensions/context/compaction.decision-capture.matrix.test.ts (18 tests) 805ms
+     ✓ Retention overflow: the truncation metadata states the capture is incomplete  371ms
+
+ Test Files  5 passed (5)
+      Tests  72 passed (72)
+   Start at  11:30:05
+   Duration  4.35s (transform 9.73s, setup 0ms, import 13.09s, tests 1.65s, environment 1ms)
+

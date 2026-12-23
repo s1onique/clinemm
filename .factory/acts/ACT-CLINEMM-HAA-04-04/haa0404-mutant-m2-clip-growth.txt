@@ -1,0 +1,22 @@
+haa0404.compaction-economics-composition.dfy(229,0): Error: a postcondition could not be proved on this return path
+    |
+229 | {
+    | ^
+
+haa0404.compaction-economics-composition.dfy(227,4): Related location: this is the postcondition that could not be proved
+    |
+227 |     == StageEdge(EExact, a as int - b as int)
+    |     ^^
+
+haa0404.compaction-economics-composition.dfy(260,0): Error: a postcondition could not be proved on this return path
+    |
+260 | {
+    | ^
+
+haa0404.compaction-economics-composition.dfy(259,4): Related location: this is the postcondition that could not be proved
+    |
+259 |     == SignedDelta(Present(a), Present(b), true)
+    |     ^^
+
+
+Dafny program verifier finished with 237 verified, 2 errors

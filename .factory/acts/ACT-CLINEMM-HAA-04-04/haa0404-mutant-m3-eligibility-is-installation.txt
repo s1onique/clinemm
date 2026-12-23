@@ -1,0 +1,17 @@
+haa0404.compaction-economics-composition.dfy(355,4): Error: assertion might not hold
+    |
+355 |     assert !s1.installed || s1.initiated;
+    |     ^^^^^^
+
+haa0404.compaction-economics-composition.dfy(379,0): Error: a postcondition could not be proved on this return path
+    |
+379 | {
+    | ^
+
+haa0404.compaction-economics-composition.dfy(374,4): Related location: this is the postcondition that could not be proved
+    |
+374 |   ).installed
+    |     ^^^^^^^^^
+
+
+Dafny program verifier finished with 237 verified, 2 errors

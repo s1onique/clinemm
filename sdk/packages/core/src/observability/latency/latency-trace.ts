@@ -291,6 +291,22 @@ export const LATENCY_METADATA_ALLOWLIST: readonly string[] = [
 	// provider ever reported because the candidate was not submitted.
 	//
 	// No message text, prompt, tool result, URL or credential is carried.
+	//
+	// ACT-CLINEMM-HAA-04-04-COMPACTION-ECONOMICS-COMPOSITION-AND-SUBSUMPTION-01
+	// — the CANDIDATE ESTIMATE itself.
+	//
+	// The prose above already documented `requestInputTokens` as a
+	// captured decision-record field, but the literal was MISSING from
+	// this list, so `sanitizeLatencyMetadata` DROPPED it: the exported
+	// trace could not report the estimator's candidate input-token
+	// estimate, which is the first quantity of the bounded compaction
+	// economics question. The producer published it and only the
+	// allowlist discarded it.
+	//
+	// It is a token COUNT — the same class as `apiMessageTokens`,
+	// `requestOverheadTokens` and `requestTriggerTokens` already
+	// admitted here — so no privacy boundary is weakened.
+	"requestInputTokens",
 	"rawMaxInputTokens",
 	"actualPreviousInputTokens",
 	"underestimateFactor",

@@ -1,0 +1,8 @@
+BASELINE|before|status=0|errors=0
+MUTANT|(M1)|m1-accept-absent-identity|status=4|errors=1|rejected=true|an ABSENT preparation identity can never contribute a positive association
+MUTANT|(M2)|m2-clip-growth|status=4|errors=2|rejected=true|growth is preserved as a NEGATIVE composite delta (never clipped to zero)
+MUTANT|(M2)|m2-compare-incompatible-estimates|status=4|errors=1|rejected=true|incompatible/missing estimates yield NO delta (never a comparable number)
+MUTANT|(M3)|m3-eligibility-is-installation|status=4|errors=2|rejected=true|an eligibility CHECK is not an installation (a positive check installs nothing)
+MUTANT|(M4)|m4-duplicate-double-counted|status=4|errors=1|rejected=true|a repeated receipt is counted once (a duplicate adds no charge)
+MUTANT|(M5)|m5-delta-confers-usage|status=4|errors=1|rejected=true|an estimated composite delta never confers provider-reported usage
+BASELINE|after|status=0|errors=0

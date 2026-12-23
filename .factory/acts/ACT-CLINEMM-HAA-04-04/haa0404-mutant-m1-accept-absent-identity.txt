@@ -1,0 +1,7 @@
+haa0404.compaction-economics-composition.dfy(103,4): Error: assertion might not hold
+    |
+103 |     assert !DecisionEligible(target, recs[|recs| - 1]);
+    |     ^^^^^^
+
+
+Dafny program verifier finished with 238 verified, 1 error

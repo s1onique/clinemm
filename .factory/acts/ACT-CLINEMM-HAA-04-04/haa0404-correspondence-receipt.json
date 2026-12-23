@@ -1,0 +1,30 @@
+{
+  "dafnyVersion": "4.11.0",
+  "modelSha256": "a864321ccbc18a686ec4a64b81f4ff6a859c7edd8decd1732b3af9481a6fa70a",
+  "harnessSha256": "fa47162220e7d2e909254315d11600190e33d71950048b883cf5529430e9fc4c",
+  "oracleRowCount": 26,
+  "rows": [
+    "K1|absent|prod=UNAVAILABLE|oracle=unjoined|OK",
+    "K1|unique|prod=AUTHORITATIVE|oracle=joined|OK",
+    "K1|ambiguous|prod=two-eligible|oracle=ambiguous|OK",
+    "K1|foreign|prod=prep-a!=prep-x|oracle=unjoined|OK",
+    "K2|shrink|prod=exact:300|oracle=exact:300|OK",
+    "K2|growth|prod=exact:-40|oracle=exact:-40|OK",
+    "K2|equal|prod=exact:0|oracle=exact:0|OK",
+    "K2|missing-a|prod=unknown|oracle=unknown|OK",
+    "K2|missing-b|prod=unknown|oracle=unknown|OK",
+    "K2|missing-both|prod=unknown|oracle=unknown|OK",
+    "K2|scope-mismatch|prod=incompatible|oracle=incompatible|OK",
+    "K3|check-true|prod=initiated:false,no-span|oracle=installed=0|initiated=0|failed=0|OK",
+    "K3|initiated-installed|prod=initiated:true,outcome:completed|oracle=installed=1|initiated=1|failed=0|OK",
+    "K4|exact|prod=incumbent-E5-Rollup|oracle=exact:150|OK",
+    "K4|partial|prod=incumbent-E5-Rollup|oracle=partial|OK",
+    "K4|conflict|prod=incumbent-E5-Rollup|oracle=conflict|OK",
+    "K4|known-zero|prod=incumbent-E5-Rollup|oracle=exact:0|OK",
+    "K5|below|prod=0|oracle=0|OK",
+    "K5|above|prod=1|oracle=1|OK",
+    "K5|boundary|prod=1|oracle=1|OK",
+    "K5|zero|prod=1|oracle=1|OK"
+  ],
+  "failures": []
+}

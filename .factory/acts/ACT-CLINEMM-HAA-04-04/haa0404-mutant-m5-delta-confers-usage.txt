@@ -1,0 +1,12 @@
+haa0404.compaction-economics-composition.dfy(614,0): Error: a postcondition could not be proved on this return path
+    |
+614 | {
+    | ^
+
+haa0404.compaction-economics-composition.dfy(613,10): Related location: this is the postcondition that could not be proved
+    |
+613 |   ensures !(ClaimProviderReportedUsage in DerivableClaims(true, false, false))
+    |           ^
+
+
+Dafny program verifier finished with 238 verified, 1 error

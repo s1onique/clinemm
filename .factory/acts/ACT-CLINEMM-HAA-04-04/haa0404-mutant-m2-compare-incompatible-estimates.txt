@@ -1,0 +1,12 @@
+haa0404.compaction-economics-composition.dfy(251,0): Error: a postcondition could not be proved on this return path
+    |
+251 | {
+    | ^
+
+haa0404.compaction-economics-composition.dfy(250,80): Related location: this is the postcondition that could not be proved
+    |
+250 |   ensures CompositeDelta(EstimatePresent(a, pa), EstimatePresent(b, pb)).status == EIncompatible
+    |                                                                                 ^^
+
+
+Dafny program verifier finished with 238 verified, 1 error
