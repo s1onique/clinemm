@@ -1,4 +1,6 @@
---- extension typecheck (bun -F @cline/vscode typecheck) ---
+# committed subject:
+fbf886157cc66440a8ead3b3eaed908073232c0a
+$ bun -F @cline/vscode typecheck
 [?2026h[1m@cline/vscode[0m typecheck $ [2mtsc --noEmit[0m
-[36m└─[0m [36mDone in 8.74 s[0m
+[36m└─[0m [36mDone in 5.85 s[0m
 [?2026lexit=0

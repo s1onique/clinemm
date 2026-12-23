@@ -1,1 +1,7 @@
-repository-root hygiene gate PASS: 26025 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26024, tree entries=29805)
+# committed subject:
+fbf886157cc66440a8ead3b3eaed908073232c0a
+# tree:
+81fb80a77d49ac377a7cee1bd7d08ae55ce3e0ee
+$ bun factory/scripts/check-repository-hygiene.ts
+repository-root hygiene gate PASS: 26054 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26053, tree entries=29839)
+exit=0

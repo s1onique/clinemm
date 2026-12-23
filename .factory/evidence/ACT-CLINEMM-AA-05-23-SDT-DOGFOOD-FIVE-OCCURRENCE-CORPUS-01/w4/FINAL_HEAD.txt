@@ -1,0 +1,4 @@
+COMMIT_SUBJECT_HEAD=fbf886157cc66440a8ead3b3eaed908073232c0a
+COMMIT_SUBJECT_TREE=81fb80a77d49ac377a7cee1bd7d08ae55ce3e0ee
+PARENT_HEAD=ae7e5ef537fecb54f8f83f5747d567867a8dc1a9
+IDENTITY=WORKTREE_AFTER_SUBJECT_COMMIT: generated dafny build dirs removed; only tracked additions remain
