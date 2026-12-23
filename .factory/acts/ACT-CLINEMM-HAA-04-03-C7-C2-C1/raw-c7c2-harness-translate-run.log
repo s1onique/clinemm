@@ -1,0 +1,21 @@
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 9 verified, 0 errors
+
+ARTIFACT_SHA256=5ec11587ae445545f05b5e4ac00bc30075eaea1e31852d003b58eacb541d9aaf
+ARTIFACT_BYTES=135787
+RUN_EXIT=0
+ARCHIVE|a01|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:known(0)|1|0|0|0|1|1|0
+ARCHIVE|a02|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:unknown|1|0|0|0|1|0|1
+ARCHIVE|a03|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:known(0),att-2:unknown|1|0|0|0|2|1|1
+ARCHIVE|a04|S-HAA|task-A|S-HAA|task-A|prep-1|F|0|unjoined|0|1|0|0|0|0|0
+ARCHIVE|a05|S-HAA|task-A|S-HAA|task-A|prep-1|F|1|unjoined|0|1|0|0|0|0|0
+ARCHIVE|a06|S-HAA|task-A|S-HAA|task-A|prep-1|F|1|unjoined|0|1|0|0|0|0|0
+ARCHIVE|a12|S-HAA|task-A|S-HAA|task-A|prep-1|F|1|unjoined|0|1|0|0|0|0|0
+ARCHIVE|a07|S-HAA|task-A|S-HAA|task-A|prep-1|T|2|ambiguous|0|0|1|0|0|0|0
+ARCHIVE|a08|S-HAA|task-A|S-HAA|task-A|prep-1|T|2|joined:att-1:known(0)|1|0|0|0|1|1|0
+ARCHIVE|a09|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:known(0)|1|0|0|0|1|1|0
+ARCHIVE|a10|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:known(0)|1|0|0|0|1|1|0
+ARCHIVE|a11|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:known(7)|1|0|0|0|1|1|0
+ARCHIVE|a13|S-HAA|task-A|S-HAA|task-A|prep-1|T|1|joined:att-1:known(0),att-2:known(0)|1|0|0|0|2|2|0
+

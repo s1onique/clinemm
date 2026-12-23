@@ -1,0 +1,144 @@
+(node:93891) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ↓ src/sdk/__tests__/haa0403c7c1-exact-submission-scope-oracle-correspondence.test.ts (1 test | 1 skipped)
+ ✓ src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts (4 tests) 14ms
+ ✓ src/sdk/__tests__/tdp03c6.attempt-population-scope.red.test.ts (4 tests) 21ms
+ ✓ src/sdk/__tests__/haa0403c3-dogfood-activation-and-projection.witness.test.ts (6 tests) 29ms
+ ↓ src/sdk/__tests__/haa0403c5-binding-oracle-correspondence.test.ts (30 tests | 30 skipped)
+ ✓ src/sdk/__tests__/cache-economics-export01.ceex01.test.ts (7 tests) 13ms
+ ❯ src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts (10 tests | 1 failed) 140ms
+     ✓ carries the retained usage evidence into the archive 7ms
+     ✓ reports a DISABLED capture only when capture was actually never armed 1ms
+     ✓ reports the producer evidence as UNAVAILABLE rather than DISABLED when no configuration is known 1ms
+     ✓ counts a duplicate receipt once and conserves the summary against the attempt member 1ms
+     ✓ does not attach a usage record with an unrelated identity 1ms
+     ✓ generates and reopens an actual ZIP whose manifest conserves the members 114ms
+     × measures the archive growth of the cache members against the existing fixture 8ms
+     ✓ discloses truncation and the omitted records explicitly 1ms
+     ✓ does not retain the previous session's usage after a session replacement 1ms
+     ✓ does not carry sensitive payload into the archive 1ms
+ ↓ src/sdk/__tests__/haa0403c7c2-archive-scope-oracle-correspondence.test.ts (1 test | 1 skipped)
+stderr | src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real route > C6-RED-1: two distinct actual requests in one scope under INCOMPLETE comparability facts are NOT falsely compatible — second classification is unknown
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7c2-x07-integration-namespace.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7-C2-C1 — X-07 integration namespace > C7C21-X07: the retained preparation task identity EQUALS the certified TDP logical invocation task identity, and the archive ZIP reads back the matching attempt with attributable usage
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-RETRY-1: the runtime's prepared-reissue control issues ONE prepared request as TWO distinct certified physical attempts and reaches the archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-1: the real dogfood beforeModel preparation carries the ACTUAL runtime preparation identity, joins its physical attempt + usage receipt, and reaches the incident archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW1: an ADMITTED preparation that actually invokes the adapter yields ONE eligible lineage observation bound to the exact preparation/attempt and the FINAL representation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W1 — certified attempt economics through the REAL runtime and sink > distinguishes provider input 10 vs 100 with immutable original ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c7c2-x07-integration-namespace.witness.test.ts (1 test) 257ms
+stderr | src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts > ACT-CLINEMM-HAA-04-03-C4 — preparation identity bound to dispatch, attempt, usage and archive > C4-REAL-2: the public profile stays OFF, emits no record and leaves the provider-ready outcome unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real route > C6-CONTROL-1: a KNOWN model boundary in one scope is still a real scope change (changed wins over absences)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > exports distinguishable 10 vs 100 attempt numeric subtotals (live capture)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW2: an EVALUATED preparation stopped before dispatch advances NO submitted lineage, and the next real submission does not compare to the stopped projection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts (2 tests) 271ms
+ ✓ src/sdk/__tests__/haa0403c4-dispatch-identity-binding.witness.test.ts (2 tests) 274ms
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW3: the PHYSICAL attempt ceiling emits NO submission observation for a denied attempt; emitted eligible identities match the actual adapter invocations
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > carries the frozen attempt economics on the RETAINED path after disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ↓ src/sdk/__tests__/haa0403c6c1-scope-comparability-oracle-correspondence.test.ts (431 tests | 431 skipped)
+stderr | src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts > W2 — the attempt economics reaches a REAL incident ZIP/JSONL member > reports unknown provider usage as unavailable attempt economics, never zero
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ↓ src/sdk/__tests__/haa0403c7-submission-lineage-oracle-correspondence.test.ts (1 test | 1 skipped)
+ ✓ src/sdk/__tests__/tdp03c5.attempt-economics-export.test.ts (4 tests) 562ms
+ ✓ src/sdk/__tests__/haa0403c7c2-archive-scope-qualification.witness.test.ts (11 tests) 798ms
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-REPLAY-1 (DIRECT_INGRESS): replaying the SAME completion receipt changes neither the attempt population nor the archive
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-CONFLICT-1 (DIRECT_INGRESS): a conflicting duplicate receipt is disclosed as the authority reports it, with no second attempt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-UNKNOWN-1: ABSENT usage stays unknown (never fabricated zero); an all-zero runtime usage delta is NOT a usage report; a KNOWN ZERO receipt at the actual ingress is preserved as known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-UNKNOWN-1: ABSENT usage stays unknown (never fabricated zero); an all-zero runtime usage delta is NOT a usage report; a KNOWN ZERO receipt at the actual ingress is preserved as known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-UNKNOWN-1: ABSENT usage stays unknown (never fabricated zero); an all-zero runtime usage delta is NOT a usage report; a KNOWN ZERO receipt at the actual ingress is preserved as known
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-STOP-1: a prepared pre-submit STOP has no physical attempt and stays unjoined, and the NEXT valid request joins independently
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-SCOPE-1: another session's retained preparation never joins THIS incident and the ring accounting stays GLOBAL_RING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-SCOPE-1: another session's retained preparation never joins THIS incident and the ring accounting stays GLOBAL_RING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts > ACT-CLINEMM-HAA-04-03-C5 — adversarial retry, replay, conflict, scope and usage rows > C5-OBSERVER-1: a malformed profile stays OFF with the SAME provider dispatch and ZERO rows, and an unresolved activation is OFF
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c5-binding-adversarial.witness.test.ts (7 tests) 1585ms
+     ✓ C5-RETRY-1: the runtime's prepared-reissue control issues ONE prepared request as TWO distinct certified physical attempts and reaches the archive  1143ms
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW4: a LATER beforeModel transform changes the FINAL client representation — the lineage compares the FINAL representation, never the earlier message-builder projection, and a known difference is never a manufactured append/replaced
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW6: observer OFF and observer FAULT do not change the request, admission, dispatch or terminal outcome
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts (6 tests) 3385ms
+     ✓ C7-ROW3: the PHYSICAL attempt ceiling emits NO submission observation for a denied attempt; emitted eligible identities match the actual adapter invocations  3088ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts > CE-01-C01 — the connected ordinary incident export > measures the archive growth of the cache members against the existing fixture
+AssertionError: expected 482 to be 481 // Object.is equality
+
+- Expected
++ Received
+
+- 481
++ 482
+
+ ❯ src/sdk/__tests__/cache-economics-export01.ce01c01.test.ts:285:54
+    283|   // The archive growth is BOUNDED: the whole bundle grows by exactly …
+    284|   // cache content delta and by nothing else.
+    285|   expect(bytesOf(withCache) - bytesOf(withoutCache)).toBe(cacheDelta)
+       |                                                      ^
+    286|
+    287|   // The member set is unchanged: the cache evidence never adds a memb…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed | 5 skipped (17)
+      Tests  1 failed | 63 passed | 464 skipped (528)
+   Start at  09:08:01
+   Duration  13.19s (transform 50.86s, setup 120.85s, import 17.98s, tests 7.35s, environment 4ms)
+
+AFF_EXIT=1

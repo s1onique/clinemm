@@ -1,0 +1,15 @@
+{
+  "act": "ACT-CLINEMM-HAA-04-03-C7-C2",
+  "model_sha256": "c81f05b9cafa6343390ba31e3c4e241ce234875c45a66a59e09f7faf9cdd0008",
+  "failures": [],
+  "rows": [
+    "BASELINE|before|status=0|errors=0",
+    "MUTANT|X1|x1-omit-task-equality|status=4|errors=9|rejected=true|the certified TASK equality is load-bearing for eligibility",
+    "MUTANT|X1|x1-accept-absent-identity|status=4|errors=7|rejected=true|an ABSENT required identity never yields a positive association",
+    "MUTANT|X2|x2-count-all-candidates|status=4|errors=3|rejected=true|the eligible population excludes ineligible candidates",
+    "MUTANT|X3|x3-ambiguous-attaches-attempts|status=4|errors=3|rejected=true|a NON-JOINED outcome carries no attempt attribution",
+    "MUTANT|X3|x3-unknown-usage-coerced-to-zero|status=4|errors=2|rejected=true|UNKNOWN usage is never converted to a known zero",
+    "MUTANT|X5|x5-missing-epoch-is-agreement|status=4|errors=3|rejected=true|a missing epoch fact never establishes epoch agreement",
+    "BASELINE|after|status=0|errors=0"
+  ]
+}
