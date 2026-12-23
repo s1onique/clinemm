@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {
+      "witness": "RED-1",
+      "buildToolPoliciesInspectJson": {
+        "autoApprove": false
+      },
+      "isReadToolInspectJson": false,
+      "isReadToolReadFiles": true
+    },
+    {
+      "witness": "RED-2",
+      "readFiles": true,
+      "inspectJsonAutoApproved": false,
+      "readFilesAutoApproved": true
+    },
+    {
+      "witness": "RED-3",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "approved": true
+    },
+    {
+      "witness": "DISCRIMINATOR",
+      "isEditTool": false,
+      "isCommandTool": false,
+      "resourceFieldRefused": "refused",
+      "lawfulTransform": "complete",
+      "dataScope": "caller_supplied_content_only"
+    }
+  ]
+}
