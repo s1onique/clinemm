@@ -1,0 +1,37 @@
+# ACT-CLINEMM-HAA-05-03-C1 — RED CAUSAL WITNESS (observed, pre-repair tree)
+#
+# Subject of this RED: ENTRY 418d3129654ff1680d5a697f75d28e0d157eddd6.
+# Witness file: sdk/packages/core/src/runtime/orchestration/
+#               session-runtime-orchestrator.extension-hook-granularity.haa0503c1.test.ts
+# Command:
+#   cd sdk/packages/core && vitest run --config vitest.config.ts \
+#     src/runtime/orchestration/session-runtime-orchestrator.extension-hook-granularity.haa0503c1.test.ts
+#
+# OBSERVED: 7 tests total — 4 failed, 3 passed.
+#
+# Failure 1 (appendContext lost under a scoped transformation decline):
+#   expect(control?.appendContext).toBe("benign-hook-context")
+#   Expected: "benign-hook-context"  Received: undefined
+# Failure 2 (stop/reason short-circuit control lost):
+#   expect(control?.stop).toBe(true)
+#   Expected: true  Received: undefined
+# Failure 3 (MIXED contribution: control dimension lost):
+#   expect(control?.appendContext).toBe("benign-hook-context")
+#   Expected: "benign-hook-context"  Received: undefined
+# Failure 4 (host-core + mixed contribution under a scoped decline):
+#   expect(control?.appendContext).toBe("benign-hook-context")
+#   Expected: "benign-hook-context"  Received: undefined
+#
+# CAUSE (established, not symptom-matched): in
+# SessionRuntimeOrchestrator.composeExtensionHookLayers() the MANAGED route
+# handled a non-admitted extension by returning
+# `{ ...extensionHooks, afterTool: undefined }` — i.e. it removed the ENTIRE
+# `afterTool` handler although the operator policy is scoped only to the
+# RESULT-TRANSFORMATION dimension (`afterToolResultTransform`, i.e.
+# AgentAfterToolResult.result). The independent control dimensions of the same
+# typed hook result (`stop`/`reason`, `appendContext`) were therefore lost for
+# an OTHERWISE ELIGIBLE extension.
+#
+# The 3 passing tests at RED were the ones asserting only that a non-admitted
+# transformation does not become effective (admitted-transform, disabled
+# lifecycle, legacy route).

@@ -1,0 +1,20 @@
+AUDIT | proof-bypass scan | OK
+MATCH | k01-admitted | admitted=true | reason=admitted | route=managed | effective=extension
+MATCH | k02-grant-absent | admitted=false | reason=operator_grant_absent | route=managed | effective=host_core
+MATCH | k03-denied | admitted=false | reason=operator_denied | route=managed | effective=host_core
+MATCH | k04-decl-absent | admitted=false | reason=declaration_absent | route=managed | effective=host_core
+MATCH | k05-hook-absent | admitted=false | reason=hook_absent | route=managed | effective=host_core
+MATCH | k06-disabled | admitted=false | reason=lifecycle_disabled | route=managed | effective=host_core
+MATCH | k07-invalid-id | admitted=false | reason=invalid_identity | route=managed | effective=host_core
+MATCH | k08-invalid-id-precedence | admitted=false | reason=invalid_identity | route=managed | effective=none
+MATCH | k09-admitted-no-core | admitted=true | reason=admitted | route=managed | effective=extension
+MATCH | k10-declined-no-core | admitted=false | reason=operator_grant_absent | route=managed | effective=none
+MATCH | k11-legacy-conserved | admitted=false | reason=operator_grant_absent | route=legacy | effective=extension
+MATCH | k12-legacy-with-core | admitted=false | reason=operator_grant_absent | route=legacy | effective=extension
+MATCH | g01-named-deny | admitted=false | reason=operator_denied | route=managed | effective=host_core
+MATCH | g02-wildcard-allow | admitted=true | reason=admitted | route=managed | effective=extension
+MATCH | g03-none | admitted=false | reason=operator_grant_absent | route=managed | effective=host_core
+MATCH | g04-named-allow | admitted=true | reason=admitted | route=managed | effective=extension
+MATCH | g05-wildcard-deny | admitted=false | reason=operator_denied | route=managed | effective=host_core
+HAA0503_CORRESPONDENCE_ROWS=17
+HAA0503_CORRESPONDENCE_FAILURES=0
