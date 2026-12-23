@@ -53,6 +53,7 @@ import {
 	type WitnessSetVerdict,
 } from "./opd01c5.witness.roster.ts"
 import { validateOpdSourceManifest, sha256Hex, type OpdManifestVerdict } from "./opd01c5.source-admission.ts"
+import { successorReceiptLines } from "./opd01c5c5.correspondence.ts"
 // ACT-CLINEMM-OPD-01-C5-C1 — the authoritative CORP identity set lives in the pure
 // (compiled-dist-free) shared module so the native gate CONSUMER can conserve the
 // exact set without importing THIS driver (which statically imports @cline dist).
@@ -66,7 +67,7 @@ const REPO = resolve(HERE, "../../..")
 // native OPD registry selects). `OPD_MANIFEST_PATH` remains honored for the
 // ISOLATED negative-control use; the native gate always passes the canonical
 // manifest explicitly so an inherited override cannot diverge from native A02.
-const DEFAULT_MANIFEST = join(HERE, "opd01c5c4.correspondence.manifest.json")
+const DEFAULT_MANIFEST = join(HERE, "opd01c5c5.correspondence.manifest.json")
 const MANIFEST = process.env.OPD_MANIFEST_PATH && process.env.OPD_MANIFEST_PATH.length > 0
 	? resolve(process.env.OPD_MANIFEST_PATH)
 	: DEFAULT_MANIFEST
@@ -472,6 +473,18 @@ export function main(): number {
 	}
 	out.push("SEAM_RESULT=PASS")
 	console.log(`SEAM exact witness set: ${seam.verdict.matchedIds.length}/${seam.verdict.expectedCount} matched, status PASS`)
+
+	// SUCC — ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01.
+	// The successor correspondence rows (expected from the VERIFIED successor
+	// model via the independent oracle, observed at the REAL production seams)
+	// plus the perturbation controls the comparator MUST reject.
+	const succ = successorReceiptLines()
+	out.push(...succ.lines)
+	if (!succ.ok) {
+		console.log(succ.failures.join("\n"))
+		return fail("C5C5_SUCCESSOR_CORRESPONDENCE", succ.failures.join("; "))
+	}
+	console.log("SUCC successor correspondence rows + perturbation controls PASS")
 
 	out.push(
 		"OPD_C5_CORRESPONDENCE=PASS",

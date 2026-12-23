@@ -2938,18 +2938,28 @@ const OPD_MODEL_C8_SHA = "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd
 const OPD_ORACLE_SHA = "25cbe6ac5300dd6a2ac6c6029de0b4a572ddabd46dd2edd939da73b68142219d"
 const OPD_MODEL_C3C3_VERIFIED = 70
 const OPD_MODEL_C8_VERIFIED = 32
+// ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — the
+// successor model (P1-P6) is verified fresh alongside the two frozen predecessor
+// models; its frozen sha256 and exact verification count are bound here.
+const OPD_MODEL_C5C5_SHA = "bb4a4dc39c1f40053a193c6b2dfa5d4ef8a6d01b47968c656d7ffaedd3a672d9"
+const OPD_MODEL_C5C5_VERIFIED = 61
 export const OPD_CORP_ROW_COUNT = 27
 export const OPD_SEAM_WITNESS_COUNT = 33
+export const OPD_C5C5_ROW_COUNT = 21
+export const OPD_C5C5_CONTROL_COUNT = 8
 export const OPD_MUTANT_IDS: readonly string[] = [
 	"c3c3_m1", "c3c3_m2", "c3c3_m3", "c3c3_m4", "c3c3_m5", "c3c3_m6", "c3c3_m7", "c3c3_m8", "c3c3_m9", "c3c3_m10",
 	"c8_m1", "c8_m2", "c8_m3",
+	"c5c5_m1", "c5c5_m2", "c5c5_m3", "c5c5_m4", "c5c5_m5", "c5c5_m6",
+	"c5c5_m7", "c5c5_m8", "c5c5_m9", "c5c5_m10", "c5c5_m11", "c5c5_m12",
 ]
-// ACT-CLINEMM-OPD-01-C5-C4 — versioned successor manifest. The C5-C1, C5-C2 and
-// C5-C3 manifests are preserved byte-exact; the successor differs ONLY in the
-// digests of subjects whose bytes genuinely changed (the AA-05-09 operator
-// task-resource review SdkController insertion + the C5-C4 ACT-modified binding
-// files). The exact subject-key roster is conserved.
-export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c4.correspondence.manifest.json`
+// ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — versioned
+// successor manifest. The C5-C1 … C5-C4 manifests are preserved byte-exact. The
+// C5-C5 successor binds the genuine OPD-owned production delta (C8-C1 + C8-C1-C1
+// in sdk-session-event-coordinator.ts), the NEW dependency module those bytes
+// consume (terminal-occurrence-attribution.ts), the successor proof/harness
+// (model, oracle, driver) and the 12 successor semantic mutants.
+export const OPD_MANIFEST = `${OPD_HERE}/opd01c5c5.correspondence.manifest.json`
 export const OPD_IDENTITY_SETS = `${OPD_HERE}/opd01c5.identity-sets.ts`
 export const OPD_DRIVER = `${OPD_HERE}/opd01c5.formal-verify.ts`
 export const OPD_ROSTER = `${OPD_HERE}/opd01c5.witness.roster.ts`
@@ -2961,6 +2971,7 @@ export const OPD_TARGET: OpdTargetSpec = {
 	models: [
 		{ id: "c3c3", path: `${OPD_HERE}/opd01c3c3.terminal-application-authority.dfy`, sha256: OPD_MODEL_C3C3_SHA, expectedVerified: OPD_MODEL_C3C3_VERIFIED },
 		{ id: "c8", path: `${OPD_HERE}/opd01c3c8.terminal-admission-atomicity.dfy`, sha256: OPD_MODEL_C8_SHA, expectedVerified: OPD_MODEL_C8_VERIFIED },
+		{ id: "c5c5", path: `${OPD_HERE}/opd01c5c5.source-admission-successor.dfy`, sha256: OPD_MODEL_C5C5_SHA, expectedVerified: OPD_MODEL_C5C5_VERIFIED },
 	],
 	oracle: `${OPD_HERE}/opd01c3c3.oracle.ts`,
 	oracleSha256: OPD_ORACLE_SHA,
@@ -2994,6 +3005,16 @@ export const OPD_TARGET: OpdTargetSpec = {
 				`SEAM_WITNESSES_EXPECTED=${OPD_SEAM_WITNESS_COUNT}`,
 				`SEAM_WITNESSES_MATCHED=${OPD_SEAM_WITNESS_COUNT}`,
 				"SEAM_VITEST_EXIT=0",
+				// ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 —
+				// the successor correspondence rows (expected from the verified model,
+				// observed at the real production seams) and its perturbation controls.
+				"C5C5_RESULT=PASS",
+				"C5C5_ROWS_RESULT=PASS",
+				`C5C5_ROWS_EXPECTED=${OPD_C5C5_ROW_COUNT}`,
+				`C5C5_ROWS_PASSED=${OPD_C5C5_ROW_COUNT}`,
+				"C5C5_CONTROLS_RESULT=PASS",
+				`C5C5_CONTROLS_EXPECTED=${OPD_C5C5_CONTROL_COUNT}`,
+				`C5C5_CONTROLS_REJECTED=${OPD_C5C5_CONTROL_COUNT}`,
 				`GATE=${OPD_DRIVER}`,
 			],
 			forbiddenKeys: ["FAILURE"],
@@ -3002,6 +3023,9 @@ export const OPD_TARGET: OpdTargetSpec = {
 	bindingFiles: [
 		`${OPD_HERE}/opd01c3c3.terminal-application-authority.dfy`,
 		`${OPD_HERE}/opd01c3c8.terminal-admission-atomicity.dfy`,
+		`${OPD_HERE}/opd01c5c5.source-admission-successor.dfy`,
+		`${OPD_HERE}/opd01c5c5.oracle.ts`,
+		`${OPD_HERE}/opd01c5c5.correspondence.ts`,
 		`${OPD_HERE}/opd01c3c3.oracle.ts`,
 		OPD_DRIVER,
 		OPD_ROSTER,

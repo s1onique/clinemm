@@ -1,0 +1,5 @@
+ad19c5dea28a3c0a5b15ff37f490b45c16e134c6806ea851c7dd2c5e825555df  capture-report.md
+6fa339533280612472996de1b695d1e9ed6bf9e1be5861eff5f931ce68d47705  logs/repository-hygiene.log
+0da66a90bf59c092079ee34022d9bff5a7223ca26143aaad57ab0e6317b94ba3  logs/w0-canonical-gate-red.log
+e10b5bb95644be4834cee4d5283e6698ed3ce1ff1001db4f5aede854a5b26e00  logs/w2-dafny-verify-audit.log
+b344d4cdaf04852eb8612d2ea1fdebbad73f95ef959129664f19e3da42da8de6  logs/w2-successor-correspondence.log

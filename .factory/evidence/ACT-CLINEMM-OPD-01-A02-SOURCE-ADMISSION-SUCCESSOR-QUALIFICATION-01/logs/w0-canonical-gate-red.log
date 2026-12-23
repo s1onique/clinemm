@@ -1,0 +1,9 @@
+VTK-03 qualification gate  mode=adversarial
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+
+  FAIL  OPD_A02_SOURCE_ADMISSION: subject 'production:sdk-session-event-coordinator' hash mismatch: expected d2802b7c7476914c… actual d931e528689bfa25…
+QUALIFICATION_VERDICT=FAIL
+  boundary=OPD_A02_SOURCE_ADMISSION
+--- receipt OPD_SOURCE_ADMISSION_PREFLIGHT FAIL ---
+RESULT=FAIL
+GATE_EXIT=1

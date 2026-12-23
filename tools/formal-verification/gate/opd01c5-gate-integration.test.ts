@@ -24,7 +24,23 @@ import {
 	WitnessReportSchemaError,
 } from "../verification/opd01c5.witness.roster"
 import { OPD_C5_REPO_ROOT, sha256Hex, validateOpdSourceManifest } from "../verification/opd01c5.source-admission"
-import { OPD_TARGET } from "./kernels"
+import { OPD_C5C5_CONTROL_COUNT, OPD_C5C5_ROW_COUNT, OPD_TARGET } from "./kernels"
+
+// ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — the
+// SUCCESSOR correspondence markers the canonical driver emits and the native
+// consumer requires (registry: OPD_TARGET.externalGates[0].markers). A receipt
+// without them cannot compose a canonical result.
+function successorMarkers(): string[] {
+	return [
+		"C5C5_RESULT=PASS",
+		"C5C5_ROWS_RESULT=PASS",
+		`C5C5_ROWS_EXPECTED=${OPD_C5C5_ROW_COUNT}`,
+		`C5C5_ROWS_PASSED=${OPD_C5C5_ROW_COUNT}`,
+		"C5C5_CONTROLS_RESULT=PASS",
+		`C5C5_CONTROLS_EXPECTED=${OPD_C5C5_CONTROL_COUNT}`,
+		`C5C5_CONTROLS_REJECTED=${OPD_C5C5_CONTROL_COUNT}`,
+	]
+}
 import {
 	GateFailure,
 	assertOpdIdentityUnchanged,
@@ -174,6 +190,7 @@ describe("OPD C5 — native gate receipt acceptance + failure propagation", () =
 			"SEAM_VITEST_EXIT=0",
 			`SEAM_WITNESS_IDS=${OPD_EXPECTED_WITNESSES.map((w) => w.id).join(",")}`,
 			`CORP_ROW_IDS=${CORP_IDS.join(",")}`,
+			...successorMarkers(),
 			`GATE=${gate.gate}`,
 		].join("\n") + "\n"
 	}
@@ -372,6 +389,7 @@ describe("OPD C5-C1 — R-ROSTER: exact CORP/SEAM identity conservation at the n
 			"SEAM_VITEST_EXIT=0",
 			...(seam === null ? [] : [`SEAM_WITNESS_IDS=${seam}`]),
 			...(corp === null ? [] : [`CORP_ROW_IDS=${corp}`]),
+			...successorMarkers(),
 			`GATE=${gate.gate}`,
 		]
 		return lines.join("\n") + "\n"
@@ -476,6 +494,7 @@ function validCorrespondenceReceipt(): string {
 			"SEAM_VITEST_EXIT=0",
 			`SEAM_WITNESS_IDS=${OPD_EXPECTED_SEAM_WITNESS_IDS.join(",")}`,
 			`CORP_ROW_IDS=${OPD_CORP_EXPECTED_ROW_IDS.join(",")}`,
+			...successorMarkers(),
 			`GATE=${gate.gate}`,
 		].join("\n") + "\n"
 	)
@@ -668,9 +687,9 @@ describe("OPD C5-C3 — E2 fail-fast: bad selected manifest rejected before any 
 })
 
 describe("OPD C5-C3 — E3 valid canonical manifest admits; work proceeds; later identity mismatch blocks PASS", () => {
-	it("the canonical successor manifest admits all 40 required subjects", () => {
+	it("the canonical successor manifest admits all 56 required subjects", () => {
 		const r = opdSourceAdmissionPreflight(OPD_TARGET)
-		expect(r.checked).toBe(40)
+		expect(r.checked).toBe(56)
 		expect(r.manifestSha256).toBe(sha256Hex(readCanonical()))
 		expect(opdUnscopedEarlySourceAdmissionPreflight(null).run).toBe(true)
 	})
@@ -712,20 +731,23 @@ describe("OPD C5-C3 — E4 excluded OPD scope never runs OPD admission or claims
 })
 
 describe("OPD C5-C4 — E5 canonical successor wiring (native/child select the same manifest)", () => {
-	it("the native registry selects the C5-C4 successor manifest; it admits 40 subjects", () => {
+	it("the native registry selects the C5-C5 successor manifest; it admits 56 subjects", () => {
 		expect(OPD_TARGET.manifest).toBe(
-			"tools/formal-verification/verification/opd01c5c4.correspondence.manifest.json",
+			"tools/formal-verification/verification/opd01c5c4.correspondence.manifest.json".replace(
+				"opd01c5c4",
+				"opd01c5c5",
+			),
 		)
 		const v = validateOpdSourceManifest(readCanonical(), OPD_C5_REPO_ROOT)
 		expect(v.ok).toBe(true)
-		expect(v.checked).toBe(40)
+		expect(v.checked).toBe(56)
 	})
 })
 
 describe("OPD C5-C4 — E6 successor conserves the OPD obligations (changed-digest ledger)", () => {
 	it("only the three intended subject digests changed vs C5-C3; model/oracle/mutant/roster bytes conserved", () => {
 		const c3 = JSON.parse(readC5c3Manifest())
-		const c4 = JSON.parse(readCanonical())
+		const c4 = JSON.parse(readC5c4Manifest())
 		expect(Object.keys(c4.subjects).sort()).toEqual(Object.keys(c3.subjects).sort())
 		expect(Object.keys(c4.subjects).length).toBe(40)
 		const changed = Object.keys(c3.subjects)
@@ -757,6 +779,65 @@ function readC5c3Manifest(): string {
 		"utf8",
 	)
 }
+
+// ACT-CLINEMM-OPD-01-A02-SOURCE-ADMISSION-SUCCESSOR-QUALIFICATION-01 — the
+// PRESERVED C5-C4 predecessor manifest (byte-exact; the canonical manifest is now
+// the C5-C5 successor).
+function readC5c4Manifest(): string {
+	return readFileSync(
+		join(OPD_C5_REPO_ROOT, "tools/formal-verification/verification/opd01c5c4.correspondence.manifest.json"),
+		"utf8",
+	)
+}
+
+describe("OPD C5-C5 — successor qualification of the genuine changed source (changed-digest ledger)", () => {
+	it("binds 56 subjects: 4 changed digests + 16 added successor bindings; no subject removed", () => {
+		const c4 = JSON.parse(readC5c4Manifest()).subjects as Record<string, string>
+		const c5 = JSON.parse(readCanonical()).subjects as Record<string, string>
+		expect(Object.keys(c5).length).toBe(56)
+		// No predecessor subject key is dropped.
+		expect(Object.keys(c4).filter((k) => !(k in c5))).toEqual([])
+		const changed = Object.keys(c4).filter((k) => c5[k] !== c4[k]).sort()
+		expect(changed).toEqual([
+			"admission:c5",
+			"driver:c5",
+			"gate:kernels",
+			"production:sdk-session-event-coordinator",
+		])
+		const added = Object.keys(c5)
+			.filter((k) => !(k in c4))
+			.sort()
+		expect(added).toEqual([
+			"driver:c5c5",
+			"model:c5c5",
+			"mutant:c5c5_m1",
+			"mutant:c5c5_m10",
+			"mutant:c5c5_m11",
+			"mutant:c5c5_m12",
+			"mutant:c5c5_m2",
+			"mutant:c5c5_m3",
+			"mutant:c5c5_m4",
+			"mutant:c5c5_m5",
+			"mutant:c5c5_m6",
+			"mutant:c5c5_m7",
+			"mutant:c5c5_m8",
+			"mutant:c5c5_m9",
+			"oracle:c5c5",
+			"production:terminal-occurrence-attribution",
+		])
+	})
+
+	it("the frozen predecessor models/digests are conserved byte-exact and the C5-C4 manifest still admits only its own subject", () => {
+		const c4 = JSON.parse(readC5c4Manifest()).subjects as Record<string, string>
+		const c5 = JSON.parse(readCanonical()).subjects as Record<string, string>
+		for (const k of ["model:c3c3", "model:c8", "oracle:c3c3", "roster:c5", "identity-sets:c5"]) {
+			expect(c5[k]).toBe(c4[k])
+		}
+		const frozen = validateOpdSourceManifest(readC5c4Manifest(), OPD_C5_REPO_ROOT)
+		expect(frozen.ok).toBe(false)
+		expect(frozen.mismatched).toContain("production:sdk-session-event-coordinator")
+	})
+})
 
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-OPD-01-C5-C4 — AA-05-09 SUBJECT-DRIFT RECOVERY + FAIL-CLOSED.
@@ -835,7 +916,7 @@ describe("OPD C5-C4 — F2 fail-closed: stale/rejected/mismatched subjects halt 
 	}
 
 	it("admission never yields a false PASS: the canonical successor admits; a bad subject is refused", () => {
-		expect(opdSourceAdmissionPreflight(OPD_TARGET).checked).toBe(40)
+		expect(opdSourceAdmissionPreflight(OPD_TARGET).checked).toBe(56)
 		expect(opdUnscopedEarlySourceAdmissionPreflight(null).run).toBe(true)
 		const bad = JSON.parse(readCanonical())
 		bad.subjects["production:SdkController"] = "0".repeat(64)
