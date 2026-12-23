@@ -1,0 +1,12 @@
+(node:52388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts (11 tests) 49ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  02:51:27
+   Duration  1.73s (transform 1.20s, setup 0ms, import 1.61s, tests 49ms, environment 0ms)
+

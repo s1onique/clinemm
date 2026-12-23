@@ -1,0 +1,13 @@
+(node:47847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/shared
+
+ ✓ src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts (6 tests) 10ms
+ ✓ src/agents/execution-stagnation.sep01c01-history-bound.test.ts (10 tests) 27ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  02:50:28
+   Duration  166ms (transform 92ms, setup 0ms, import 116ms, tests 37ms, environment 0ms)
+

@@ -1,0 +1,9 @@
+version: 4.11.0
+--- F02 final ---
+
+Dafny program verifier finished with 55 verified, 0 errors
+F02_FINAL_EXIT=0
+--- F08 final ---
+
+Dafny program verifier finished with 42 verified, 0 errors
+F08_FINAL_EXIT=0
