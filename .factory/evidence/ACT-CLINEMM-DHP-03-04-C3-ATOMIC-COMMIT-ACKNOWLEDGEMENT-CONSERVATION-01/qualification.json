@@ -5,9 +5,9 @@
   "qualified_scope": "Overlapping admission / settlement requests through the incumbent single serialized writer (runExclusiveCommit + commitDurablyAsync) conserve previously acknowledged retained facts in the authoritative committed representation, given the explicit commit/acknowledgement and independent-reader assumptions recorded below. Source qualification only; NOT host activation, NOT LIVE.",
   "defect": {
     "reproduced": true,
-    "seam": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts — runExclusiveCommit (writeInFlight + FIFO writeWaiters) and commitDurablyAsync; the acknowledgement flag (admissionDurability / receiptSettled / delivered / evidenceUnavailable) was recorded by the caller AFTER commitDurablyAsync resolved, i.e. AFTER the exclusive section had been released",
+    "seam": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts \u2014 runExclusiveCommit (writeInFlight + FIFO writeWaiters) and commitDurablyAsync; the acknowledgement flag (admissionDurability / receiptSettled / delivered / evidenceUnavailable) was recorded by the caller AFTER commitDurablyAsync resolved, i.e. AFTER the exclusive section had been released",
     "red_receipt": "raw/c3-necessity-prefix-red.log",
-    "red_observation": "overlapping recordAdmissionAsync(jA), recordAdmissionAsync(jB) both returned kind=admitted, durability=acknowledged_recorded, yet the independently read committed globalState.json carried only ['jB'] — an acknowledged fact absent from the committed representation",
+    "red_observation": "overlapping recordAdmissionAsync(jA), recordAdmissionAsync(jB) both returned kind=admitted, durability=acknowledged_recorded, yet the independently read committed globalState.json carried only ['jB'] \u2014 an acknowledged fact absent from the committed representation",
     "c2_counterexample_preserved": "C2 oracle rows C2_OVERLAP_GAP_A/B and the C2 evidence bundle are byte-for-byte preserved and remain the HISTORICAL failing invariant"
   },
   "repair": {
@@ -25,12 +25,12 @@
   "necessity": {
     "witness": "raw/c3-necessity-prefix-red.log (pre-fix source at ENTRY_HEAD, SAME fixture) vs raw/c3-green-witness.log (corrected source, SAME fixture)",
     "semantic_delta": "single-file restoration of the pre-fix durable-job-lifecycle-store.ts (git show HEAD:<path>); the tests, fixture and reader are unchanged",
-    "pre_fix_result": "9 tests: 6 failed | 3 passed — the conservation assertions fail",
+    "pre_fix_result": "9 tests: 6 failed | 3 passed \u2014 the conservation assertions fail",
     "post_fix_result": "9 tests: 9 passed",
     "model_level": "F4_legacy_ordering_violates_conservation proves the legacy ordering violates Conserved; F6_legacy_state_violates_and_is_repaired_by_a_corrected_commit proves a corrected commit re-establishes it"
   },
   "r1_r6": {
-    "R1": "GREEN: raw/c3-green-witness.log — overlapping pair conserves BOTH acknowledged facts with exact identities in independently read committed bytes; no later compensating write awaited",
+    "R1": "GREEN: raw/c3-green-witness.log \u2014 overlapping pair conserves BOTH acknowledged facts with exact identities in independently read committed bytes; no later compensating write awaited",
     "R2": "GREEN: 4 outstanding requests all conserved; deferred-sink successor snapshot carries the predecessor's already-acknowledged fact with maxInFlight=1 (serialization observed, conservation asserted)",
     "R3": "GREEN: rejected commit certifies nothing, prior acknowledged fact conserved, a later valid opportunity commits the same fact",
     "R4": "GREEN: independent terminal + admission facts conserved through the same shared writer; two overlapping settlements both durable; settlement/delivery semantics retained",
@@ -76,5 +76,15 @@
     "arbitrary external writers, process crashes between flush and acknowledgement, and OS-level durability are out of scope."
   ],
   "no_authority_expansion": true,
-  "reopen_condition": "CLOSED for the reproduced atomic commit/acknowledgement boundary. Anything beyond (serializing persistSafely() advisory writes, cross-restart live-authority recovery, host activation) requires a separately authorized ACT."
+  "reopen_condition": "CLOSED for the reproduced atomic commit/acknowledgement boundary. Anything beyond (serializing persistSafely() advisory writes, cross-restart live-authority recovery, host activation) requires a separately authorized ACT.",
+  "gates": {
+    "repository_hygiene": "EXIT 0, PASS (raw/gate-repository-hygiene.log)",
+    "extension_typecheck": "EXIT 0, 0 diagnostics (raw/gate-extension-typecheck.log)",
+    "note": "narrow extension-typecheck is not a full build"
+  },
+  "subject_binding": {
+    "subject_head": "5c07a22a2c972e8d53a301058574b083c32eb714",
+    "subject_tree": "649cd3f5ef258ab22ed9dc1a304f30d09e217036",
+    "binding_note": "Qualification is bound to SUBJECT_HEAD/TREE, not ENTRY. All C3 tests, oracle correspondence, predecessor regressions and both gates were re-run on this committed subject. An evidence-settlement commit adds only evidence metadata; the tested production source bytes remain those of SUBJECT_HEAD."
+  }
 }

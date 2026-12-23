@@ -34,9 +34,14 @@
     "repair_file": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
     "repair_file_sha256": "97de88a2398ba09643a55e314aaca1c2ad3b5be3babc72a8fc55ea91766b02e2",
     "witness_test": "apps/vscode/src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts",
-    "witness_test_sha256": "85377d9cf346eb3d88f640ba1eaf5c94db9ffdc585d7345e11d5896803d8282c",
+    "witness_test_sha256": "57d0d187678ba259934224b3c125f43dcb170287b42a746f1addb9a57c8dd54e",
     "correspondence_test": "apps/vscode/src/sdk/__tests__/dhp0304c3.oracle-correspondence.test.ts",
-    "correspondence_test_sha256": "3c7672ad0b6f607048d1a721c5d5bc365c5df47df8d0a60c9d111c457a49fbb3",
+    "correspondence_test_sha256": "c482987273a4f2d64b6c0557d5fced85a2a1a4c96bbd5046c7d8d8247b163ca2",
     "c2_correspondence_test_reclassified": "apps/vscode/src/sdk/__tests__/dhp0304c2.oracle-correspondence.test.ts (C2_OVERLAP_GAP_A/B retained as HISTORY, no longer required to match the corrected production seam)"
+  },
+  "subject": {
+    "subject_head": "5c07a22a2c972e8d53a301058574b083c32eb714",
+    "subject_tree": "649cd3f5ef258ab22ed9dc1a304f30d09e217036",
+    "binding_note": "Qualification is bound to SUBJECT_HEAD/TREE, not ENTRY. All C3 tests, oracle correspondence, predecessor regressions and both gates were re-run on this committed subject. An evidence-settlement commit adds only evidence metadata; the tested production source bytes remain those of SUBJECT_HEAD."
   }
 }

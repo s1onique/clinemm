@@ -1,0 +1,20 @@
+(node:86023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:86040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/dhp0304c3.oracle-correspondence.test.ts > DHP-03-04-C3 — compiled oracle <-> real seam correspondence > corresponds the compiled oracle roster to real-seam observations (exact)
+C3-CORR-SUMMARY {"oracleRows":16,"oracleMandatory":14,"oracleHistorical":2,"oracleOther":0,"productionRows":14,"matched":14,"missing":[],"extra":[],"mismatched":0,"skipped":0,"historicalRows":["C3_HIST_LEGACY_GAP_A|jA|jA/sA/tA/permit-a/10/false|true|false|false|na|false","C3_HIST_LEGACY_GAP_B|jB|jB/sB/-/permit-b/20/false|true|true|false|na|false"],"historicalConserved":["false","false"]}
+
+ ✓ src/sdk/__tests__/dhp0304c3.oracle-correspondence.test.ts (1 test) 146ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:17:25
+   Duration  5.48s (transform 3.57s, setup 2.12s, import 3.17s, tests 146ms, environment 0ms)
+
