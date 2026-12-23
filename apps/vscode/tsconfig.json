@@ -673,6 +673,7 @@
 		// pending-prompt-service`), whose source tree lives outside this
 		// project's `rootDir` → TS6059 in the base compile. Same exclusion as
 		// the D08 probe, the C01 witness and the C03 witness above.
+		"src/sdk/__tests__/opd-01-c8-error-terminal-lifecycle.bridge.test.ts",
 		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
 		// ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A2: the prompt-retirement paired
 		// witness drives the REAL `PendingPromptsController` (the reachable
