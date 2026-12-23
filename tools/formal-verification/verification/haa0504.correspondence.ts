@@ -132,11 +132,11 @@ for (const line of oracleOutput.split("\n")) {
 		authorization: fields.authorization ?? "",
 	})
 }
-if (oracleRows.size !== 12) {
+if (oracleRows.size !== 15) {
 	failures += 1
-	rows.push(`ORACLE_ROW_COUNT_FAIL | expected=12 | actual=${oracleRows.size}`)
+	rows.push(`ORACLE_ROW_COUNT_FAIL | expected=15 | actual=${oracleRows.size}`)
 }
-if (!oracleOutput.includes("HAA0504_ORACLE_COMPLETE|rows=12")) {
+if (!oracleOutput.includes("HAA0504_ORACLE_COMPLETE|rows=15")) {
 	failures += 1
 	rows.push("ORACLE_COMPLETE_MARKER_MISSING")
 }
@@ -153,6 +153,10 @@ interface RecordSpec {
 
 interface RepSpec {
 	readonly inspectable: boolean
+	/** Supported typed message/content representation (not arbitrary text). */
+	readonly supported: boolean
+	/** Complete inspection of the qualified domain within the resource bound. */
+	readonly completeInspection: boolean
 	readonly contains: boolean
 	readonly ambiguous: boolean
 	readonly revisionMatches: boolean
@@ -204,33 +208,69 @@ const unauthorizedRecord: RecordSpec = { ...completeRecord, authorization: "gran
 
 const observedRep: RepSpec = {
 	inspectable: true,
+	supported: true,
+	completeInspection: true,
 	contains: true,
 	ambiguous: false,
 	revisionMatches: true,
 }
 const absentRep: RepSpec = {
 	inspectable: true,
+	supported: true,
+	completeInspection: true,
 	contains: false,
 	ambiguous: false,
 	revisionMatches: false,
 }
 const changedRep: RepSpec = {
 	inspectable: true,
+	supported: true,
+	completeInspection: true,
 	contains: true,
 	ambiguous: false,
 	revisionMatches: false,
 }
 const ambiguousRep: RepSpec = {
 	inspectable: true,
+	supported: true,
+	completeInspection: true,
 	contains: true,
 	ambiguous: true,
 	revisionMatches: true,
 }
 const unknownRep: RepSpec = {
 	inspectable: false,
+	supported: false,
+	completeInspection: false,
 	contains: false,
 	ambiguous: false,
 	revisionMatches: false,
+}
+// C1: an incomplete (truncated) inspection of the supported representation.
+const incompleteRep: RepSpec = {
+	inspectable: true,
+	supported: true,
+	completeInspection: false,
+	contains: true,
+	ambiguous: false,
+	revisionMatches: true,
+}
+const incompleteAbsentRep: RepSpec = {
+	inspectable: true,
+	supported: true,
+	completeInspection: false,
+	contains: false,
+	ambiguous: false,
+	revisionMatches: false,
+}
+// C1: an unsupported (arbitrary textual) representation, not the typed one.
+const unsupportedRep: RepSpec = {
+	inspectable: true,
+	supported: false,
+	completeInspection: true,
+	contains: true,
+	ambiguous: false,
+	revisionMatches: true,
 }
 
 const noObservation: ExpectedOutcome = {
@@ -268,6 +308,10 @@ const GRID: readonly GridRow[] = [
 	{ rowId: "k10-no-metadata", record: null, rep: observedRep, expected: noObservation },
 	{ rowId: "k11-operator-instruction-rejected", record: operatorRecord, rep: observedRep, expected: expected("unknown", false, "unavailable") },
 	{ rowId: "k12-authorization-granted-rejected", record: unauthorizedRecord, rep: observedRep, expected: expected("unknown", false, "unavailable") },
+	// C1 — INSPECTION COMPLETENESS / REPRESENTATION FIDELITY.
+	{ rowId: "k13-complete-incomplete-inspection", record: completeRecord, rep: incompleteRep, expected: expected("unknown", false, "unavailable") },
+	{ rowId: "k14-complete-incomplete-absent-inspection", record: completeRecord, rep: incompleteAbsentRep, expected: expected("unknown", false, "unavailable") },
+	{ rowId: "k15-complete-unsupported-representation", record: completeRecord, rep: unsupportedRep, expected: expected("unknown", false, "unavailable") },
 ]
 
 
@@ -305,7 +349,23 @@ function buildRecord(spec: RecordSpec): Record<string, unknown> {
 
 function buildPayload(rep: RepSpec): unknown {
 	if (!rep.inspectable) return { body: "not-json" }
+	// An UNSUPPORTED representation: arbitrary textual material, not the
+	// supported typed message/content representation.
+	if (!rep.supported) return { prompt: packetText(TEXT) }
 	const messages: unknown[] = []
+	if (!rep.completeInspection) {
+		// Exceed the bounded inspection limit so the qualified domain was NOT
+		// fully inspected; place any claimed contribution BEYOND the bound.
+		const many: unknown[] = []
+		for (let i = 0; i < 5000; i += 1) {
+			many.push({ type: "text", text: `filler-${i}` })
+		}
+		if (rep.contains) {
+			many.push({ type: "text", text: packetText(TEXT) })
+		}
+		messages.push({ role: "user", content: many })
+		return { messages }
+	}
 	if (rep.contains) {
 		if (rep.ambiguous) {
 			messages.push(
@@ -377,6 +437,9 @@ checkInDafny("k05", modelText, "Observe(Present(completeRec), unknownRep).presen
 checkInDafny("k06", modelText, "Observe(Present(partialRec), observedRep).availability == Partial")
 checkInDafny("k09", modelText, "Observe(Present(unavailableRec), observedRep).availability == Unavailable")
 checkInDafny("k10", modelText, "Observe(NoMetadata, observedRep) == NoObservation")
+checkInDafny("k13", modelText, "Observe(Present(completeRec), incompleteRep).presence == Unknown")
+checkInDafny("k14", modelText, "Observe(Present(completeRec), incompleteAbsentRep).presence != Absent")
+checkInDafny("k15", modelText, "Observe(Present(completeRec), unsupportedRep).presence == Unknown")
 
 for (const row of rows) console.log(row)
 console.log(`CORRESPONDENCE_FAILURES=${failures}`)

@@ -49,11 +49,29 @@ datatype RecallRecord = RecallRecord(
 datatype MaybeRecord = NoMetadata | Present(record: RecallRecord)
 
 // What the ACTUAL observed request representation shows.
+//
+// ACT-CLINEMM-HAA-05-04-01-C1: INSPECTION COMPLETENESS and REPRESENTATION
+// VALIDITY are INDEPENDENTLY OBSERVED facts, not inferred from the existence of
+// an inventory property:
+//   * inspectable            — an inventory could be located at the boundary;
+//   * supportedRepresentation — it is the SUPPORTED typed message/content
+//                              representation (not arbitrary textual material);
+//   * completeInspection     — the whole qualified domain was inspected within
+//                              the resource bound (not truncated/incomplete);
+//   * containsContribution / ambiguous / revisionMatches — what was observed.
 datatype RequestRepresentation = RequestRepresentation(
   inspectable: bool,
+  supportedRepresentation: bool,
+  completeInspection: bool,
   containsContribution: bool,
   ambiguous: bool,
   revisionMatches: bool)
+
+// A DEFINITIVE presence verdict requires an inspectable, supported, COMPLETE
+// inspection of the qualified representation.
+predicate DefinitiveInspection(rep: RequestRepresentation) {
+  rep.inspectable && rep.supportedRepresentation && rep.completeInspection
+}
 
 datatype ObservationResult =
   | NoObservation
@@ -76,7 +94,7 @@ predicate WellFormed(r: RecallRecord) {
 }
 
 function PresenceOf(r: RecallRecord, rep: RequestRepresentation): Presence {
-  if !rep.inspectable then Unknown
+  if !DefinitiveInspection(rep) then Unknown
   else if !rep.containsContribution then Absent
   else if rep.ambiguous then Ambiguous
   else if !r.hasDigest then Presence.Observed
@@ -158,7 +176,7 @@ lemma ObservationAlwaysAuthorizesNothing(m: MaybeRecord, rep: RequestRepresentat
 
 lemma AbsentIsNeverComplete(m: MaybeRecord, rep: RequestRepresentation)
   requires Observe(m, rep).Observed?
-  requires rep.inspectable && !rep.containsContribution
+  requires DefinitiveInspection(rep) && !rep.containsContribution
   ensures Observe(m, rep).availability != Complete
   ensures Observe(m, rep).presence != Presence.Observed
 {
@@ -166,7 +184,7 @@ lemma AbsentIsNeverComplete(m: MaybeRecord, rep: RequestRepresentation)
 
 lemma ChangedIsNeverComplete(r: RecallRecord, rep: RequestRepresentation)
   requires ValidRecord(r) && WellFormed(r)
-  requires rep.inspectable && rep.containsContribution && !rep.ambiguous && !rep.revisionMatches
+  requires DefinitiveInspection(rep) && rep.containsContribution && !rep.ambiguous && !rep.revisionMatches
   requires r.hasDigest
   ensures Observe(Present(r), rep).Observed?
   ensures Observe(Present(r), rep).presence == Changed
@@ -176,7 +194,7 @@ lemma ChangedIsNeverComplete(r: RecallRecord, rep: RequestRepresentation)
 
 lemma AmbiguousIsNeverComplete(m: MaybeRecord, rep: RequestRepresentation)
   requires Observe(m, rep).Observed?
-  requires rep.inspectable && rep.containsContribution && rep.ambiguous
+  requires DefinitiveInspection(rep) && rep.containsContribution && rep.ambiguous
   ensures Observe(m, rep).availability != Complete
 {
 }
@@ -189,6 +207,56 @@ lemma UninspectableIsNeverComplete(m: MaybeRecord, rep: RequestRepresentation)
 {
 }
 
+// ---------------------------------------------------------------------- //
+// T4b — C1: INCOMPLETE or UNSUPPORTED inspection is NEVER a definitive     //
+//       absence, unique observation or complete effective availability,    //
+//       even when the record is fully valid and consistent                 //
+// ---------------------------------------------------------------------- //
+
+lemma IncompleteInspectionIsNeverDefinitive(
+  r: RecallRecord,
+  rep: RequestRepresentation)
+  requires ValidRecord(r) && WellFormed(r)
+  requires rep.inspectable && rep.supportedRepresentation && !rep.completeInspection
+  ensures Observe(Present(r), rep).Observed?
+  ensures Observe(Present(r), rep).presence == Unknown
+  ensures !Observe(Present(r), rep).revisionVerified
+  ensures Observe(Present(r), rep).availability == Unavailable
+{
+}
+
+lemma UnsupportedRepresentationIsNeverDefinitive(
+  r: RecallRecord,
+  rep: RequestRepresentation)
+  requires ValidRecord(r) && WellFormed(r)
+  requires rep.inspectable && !rep.supportedRepresentation
+  ensures Observe(Present(r), rep).Observed?
+  ensures Observe(Present(r), rep).presence == Unknown
+  ensures !Observe(Present(r), rep).revisionVerified
+  ensures Observe(Present(r), rep).availability == Unavailable
+{
+}
+
+lemma DefinitiveAbsenceRequiresCompleteSupportedInspection(
+  m: MaybeRecord,
+  rep: RequestRepresentation)
+  requires Observe(m, rep).Observed?
+  requires Observe(m, rep).presence == Absent
+  ensures DefinitiveInspection(rep)
+  ensures !rep.containsContribution
+{
+}
+
+lemma DefinitiveUniqueObservationRequiresCompleteSupportedInspection(
+  m: MaybeRecord,
+  rep: RequestRepresentation)
+  requires Observe(m, rep).Observed?
+  requires Observe(m, rep).presence == Presence.Observed
+  ensures DefinitiveInspection(rep)
+  ensures rep.containsContribution && !rep.ambiguous
+{
+}
+
 lemma CompleteRequiresObservedVerifiedConsistent(
   r: RecallRecord,
   rep: RequestRepresentation)
@@ -198,7 +266,7 @@ lemma CompleteRequiresObservedVerifiedConsistent(
   ensures Observe(Present(r), rep).presence == Presence.Observed
   ensures Observe(Present(r), rep).revisionVerified
   ensures r.availability == Complete && r.binding == Consistent
-  ensures rep.inspectable && rep.containsContribution && !rep.ambiguous && rep.revisionMatches
+  ensures DefinitiveInspection(rep) && rep.containsContribution && !rep.ambiguous && rep.revisionMatches
   ensures r.hasDigest
 {
 }
@@ -238,7 +306,7 @@ lemma LaterRequestRetainedMetadataAbsentContribution(
   r: RecallRecord,
   laterRep: RequestRepresentation)
   requires ValidRecord(r) && WellFormed(r)
-  requires laterRep.inspectable && !laterRep.containsContribution
+  requires DefinitiveInspection(laterRep) && !laterRep.containsContribution
   ensures Observe(Present(r), laterRep).Observed?
   ensures Observe(Present(r), laterRep).presence == Absent
   ensures Observe(Present(r), laterRep).availability == Unavailable
@@ -269,11 +337,18 @@ lemma OracleOutputGrid() {
   var operatorRec := RecallRecord(OperatorInstruction, true, Complete, Consistent, true, true);
   var unauthorizedRec := RecallRecord(RecalledBackgroundData, false, Complete, Consistent, true, true);
 
-  var observedRep := RequestRepresentation(true, true, false, true);
-  var absentRep := RequestRepresentation(true, false, false, false);
-  var changedRep := RequestRepresentation(true, true, false, false);
-  var ambiguousRep := RequestRepresentation(true, true, true, true);
-  var unknownRep := RequestRepresentation(false, false, false, false);
+  var observedRep := RequestRepresentation(true, true, true, true, false, true);
+  var absentRep := RequestRepresentation(true, true, true, false, false, false);
+  var changedRep := RequestRepresentation(true, true, true, true, false, false);
+  var ambiguousRep := RequestRepresentation(true, true, true, true, true, true);
+  var unknownRep := RequestRepresentation(false, false, false, false, false, false);
+  // C1: incomplete (truncated) inspection of a supported representation, and
+  // an unsupported (arbitrary textual) representation. Both may claim the
+  // contribution is present / revision matches, yet neither may yield a
+  // definitive absence, a unique observation or complete availability.
+  var incompleteRep := RequestRepresentation(true, true, false, true, false, true);
+  var incompleteAbsentRep := RequestRepresentation(true, true, false, false, false, false);
+  var unsupportedRep := RequestRepresentation(true, false, true, true, false, true);
 
   // k01 complete + observed + revision verified -> complete, verified.
   assert Observe(Present(completeRec), observedRep).Observed?;
@@ -327,4 +402,26 @@ lemma OracleOutputGrid() {
   // k12 authorization present -> rejected (unknown, unavailable).
   assert Observe(Present(unauthorizedRec), observedRep).presence == Unknown;
   assert Observe(Present(unauthorizedRec), observedRep).availability == Unavailable;
+
+  // k13 C1: incomplete (truncated) inspection + complete record, contribution
+  // claimed present with matching revision -> unknown, unverified, unavailable.
+  assert Observe(Present(completeRec), incompleteRep).Observed?;
+  assert Observe(Present(completeRec), incompleteRep).presence == Unknown;
+  assert !Observe(Present(completeRec), incompleteRep).revisionVerified;
+  assert Observe(Present(completeRec), incompleteRep).availability == Unavailable;
+
+  // k14 C1: incomplete inspection with NO contribution observed -> still
+  // NOT a definitive absence.
+  assert Observe(Present(completeRec), incompleteAbsentRep).Observed?;
+  assert Observe(Present(completeRec), incompleteAbsentRep).presence == Unknown;
+  assert Observe(Present(completeRec), incompleteAbsentRep).presence != Absent;
+  assert Observe(Present(completeRec), incompleteAbsentRep).availability == Unavailable;
+
+  // k15 C1: unsupported (arbitrary textual) representation + complete record
+  // whose packet text happens to match -> unknown, unverified, unavailable.
+  assert Observe(Present(completeRec), unsupportedRep).Observed?;
+  assert Observe(Present(completeRec), unsupportedRep).presence == Unknown;
+  assert Observe(Present(completeRec), unsupportedRep).presence != Presence.Observed;
+  assert !Observe(Present(completeRec), unsupportedRep).revisionVerified;
+  assert Observe(Present(completeRec), unsupportedRep).availability == Unavailable;
 }

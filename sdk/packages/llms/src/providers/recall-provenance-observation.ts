@@ -258,48 +258,105 @@ function parseJson(value: string): unknown {
 }
 
 /**
- * Extract the observed provider message inventory from a capture payload.
+ * Extract the SUPPORTED typed message inventory from a capture payload.
  *
- * `ai_sdk_prompt` carries the adapter's message array directly; the wire
- * stage carries a serialized body. An unparseable/unknown representation
- * yields `undefined` (the observation is then `unknown`, never complete).
+ * Only the typed `messages` array is a supported observation representation:
+ *   - `ai_sdk_prompt` carries the adapter's message array directly;
+ *   - the wire stage carries a serialized body whose `messages` array is the
+ *     same typed model-message shape.
+ *
+ * Alternate arbitrary textual material (`prompt`, `contents`, unrelated object
+ * fields) is NOT proof of host-contribution identity, and an unparseable or
+ * absent inventory establishes nothing; both yield `undefined` so the
+ * observation is `unknown`, never a definitive presence verdict.
  */
-function extractObservedMessages(payload: unknown): unknown {
+function extractSupportedMessages(payload: unknown): unknown[] | undefined {
 	if (!payload || typeof payload !== "object") return undefined;
 	const record = payload as Record<string, unknown>;
-	if ("messages" in record) return record.messages;
+	if ("messages" in record) {
+		return Array.isArray(record.messages) ? record.messages : undefined;
+	}
 	const body = record.body;
 	if (typeof body === "string") {
 		const parsed = parseJson(body);
 		if (parsed && typeof parsed === "object") {
 			const bodyRecord = parsed as Record<string, unknown>;
-			if ("messages" in bodyRecord) return bodyRecord.messages;
-			if ("prompt" in bodyRecord) return bodyRecord.prompt;
-			if ("contents" in bodyRecord) return bodyRecord.contents;
+			if ("messages" in bodyRecord) {
+				return Array.isArray(bodyRecord.messages)
+					? bodyRecord.messages
+					: undefined;
+			}
 		}
 	}
 	return undefined;
 }
 
-const MAX_LEAF_DEPTH = 12;
-const MAX_LEAF_COUNT = 4096;
+const MAX_INSPECTION_LEAVES = 4096;
 
-/** Collect bounded string leaves of the observed message inventory. */
-function collectTextLeaves(value: unknown, out: string[], depth = 0): void {
-	if (out.length >= MAX_LEAF_COUNT || depth > MAX_LEAF_DEPTH) return;
-	if (typeof value === "string") {
-		out.push(value);
-		return;
-	}
-	if (Array.isArray(value)) {
-		for (const item of value) collectTextLeaves(item, out, depth + 1);
-		return;
-	}
-	if (value && typeof value === "object") {
-		for (const nested of Object.values(value as Record<string, unknown>)) {
-			collectTextLeaves(nested, out, depth + 1);
+/**
+ * An INDEPENDENT completeness fact about the actual inspected domain.
+ *
+ *   - `complete`    — every typed text content part was inspected within the
+ *                     resource bound (the qualified domain is exhaustive);
+ *   - `incomplete`  — the supported representation exceeded the bound, so the
+ *                     qualified domain was NOT fully inspected;
+ *   - `unsupported` — the representation is not the supported typed shape.
+ *
+ * `incomplete` and `unsupported` are NOT absence: only a `complete` inspection
+ * may produce a definitive absence or a unique/verified contribution claim.
+ */
+type MessageInspection =
+	| { readonly kind: "complete"; readonly leaves: readonly string[] }
+	| { readonly kind: "incomplete" }
+	| { readonly kind: "unsupported" };
+
+/**
+ * Bounded traversal of the SUPPORTED typed message/content representation.
+ *
+ * Only typed text content (a string `content`, or `{ type: "text", text }`
+ * parts) is inspected. Unrelated textual material is never treated as proof of
+ * host-contribution identity, and any shape that cannot be authoritatively
+ * bounded yields `unsupported`. The resource bound is preserved: exceeding it
+ * yields `incomplete` rather than silently dropping the remainder.
+ */
+function inspectSupportedMessages(
+	messages: readonly unknown[],
+): MessageInspection {
+	const leaves: string[] = [];
+	for (const message of messages) {
+		if (!message || typeof message !== "object") {
+			return { kind: "unsupported" };
+		}
+		const record = message as Record<string, unknown>;
+		if (typeof record.role !== "string") {
+			return { kind: "unsupported" };
+		}
+		const content = record.content;
+		if (typeof content === "string") {
+			if (leaves.length >= MAX_INSPECTION_LEAVES) {
+				return { kind: "incomplete" };
+			}
+			leaves.push(content);
+			continue;
+		}
+		if (!Array.isArray(content)) {
+			return { kind: "unsupported" };
+		}
+		for (const part of content) {
+			if (!part || typeof part !== "object") {
+				return { kind: "unsupported" };
+			}
+			const partRecord = part as Record<string, unknown>;
+			if (partRecord.type !== "text" || typeof partRecord.text !== "string") {
+				return { kind: "unsupported" };
+			}
+			if (leaves.length >= MAX_INSPECTION_LEAVES) {
+				return { kind: "incomplete" };
+			}
+			leaves.push(partRecord.text);
 		}
 	}
+	return { kind: "complete", leaves };
 }
 
 interface PrimePacketMatch {
@@ -398,15 +455,21 @@ export function observeRecallProvenanceAtFinalRequest(input: {
 			availability: "unavailable",
 		};
 	}
-	const messages = extractObservedMessages(input.payload);
+	const messages = extractSupportedMessages(input.payload);
+	const inspection: MessageInspection =
+		messages === undefined
+			? { kind: "unsupported" }
+			: inspectSupportedMessages(messages);
 	let presence: RecallFinalRequestPresence;
 	let revisionVerified = false;
-	if (messages === undefined) {
+	// ONLY a complete inspection of the supported typed representation can
+	// produce a definitive absence or a unique/verified contribution claim.
+	// An incomplete or unsupported inspection is NOT absence: it is `unknown`
+	// and never promotes availability.
+	if (inspection.kind !== "complete") {
 		presence = "unknown";
 	} else {
-		const leaves: string[] = [];
-		collectTextLeaves(messages, leaves);
-		const candidates = leaves
+		const candidates = inspection.leaves
 			.flatMap((leaf) => findPrimePackets(leaf))
 			.filter(
 				(packet) =>

@@ -371,6 +371,67 @@ describe("HAA-05-04 final-request recall provenance at the capture boundary", ()
 		expect(inconsistent.authorization).toBe(MYC_RECALL_AUTHORIZATION);
 	});
 
+	it("RR11: an INCOMPLETE (truncated) representation can NOT produce a definitive absence or unique contribution", () => {
+		const dir = arm("haa0504-rr11-");
+		// A bounded inspection can only traverse a finite number of text leaves.
+		// Place the genuine contribution BEYOND that bound so a truthful
+		// inspection has NOT established whether it is present.
+		const many: unknown[] = [];
+		for (let i = 0; i < 5000; i += 1) {
+			many.push({ type: "text", text: `filler-${i}` });
+		}
+		many.push({ type: "text", text: packetText() });
+		recordMyc(dir, makeRequest(captureMetadata(makeRecord())), {
+			messages: [{ role: "user", content: many }],
+		});
+		const [captured] = readCaptureRecords(dir);
+		const recall = recallOf(captured ?? {});
+		// Incomplete inspection: NEVER a definitive absence, NEVER a complete claim.
+		expect(recall.presence).not.toBe("absent");
+		expect(recall.presence).toBe("unknown");
+		expect(recall.revisionVerified).toBe(false);
+		expect(recall.availability).toBe("unavailable");
+	});
+
+	it("RR12: an UNSUPPORTED representation is NOT treated as proof of host-contribution identity", () => {
+		const dir = arm("haa0504-rr12-");
+		// A: an alternate arbitrary textual field (`prompt`/`contents`) is not the
+		// supported typed message/content representation.
+		recordProviderRequestCapture({
+			stage: "wire_request",
+			request: makeRequest(captureMetadata(makeRecord())),
+			payload: {
+				url: "https://example.invalid/v1",
+				method: "POST",
+				body: JSON.stringify({ prompt: packetText() }),
+			},
+		});
+		// B: unrelated metadata material outside the typed text content parts is
+		// not proof of host-contribution identity either.
+		recordMyc(dir, makeRequest(captureMetadata(makeRecord())), {
+			messages: [
+				{
+					role: "user",
+					content: [{ type: "text", text: "hello" }],
+					unrelated: packetText(),
+				},
+			],
+		});
+		const records = readCaptureRecords(dir);
+		expect(records).toHaveLength(2);
+		const wire = records.find((r) => r.captureStage === "wire_request");
+		const unrelated = records.find((r) => r.captureStage === "ai_sdk_prompt");
+		expect(wire).toBeDefined();
+		expect(unrelated).toBeDefined();
+		const wireRecall = recallOf(wire!);
+		expect(wireRecall.presence).toBe("unknown");
+		expect(wireRecall.availability).toBe("unavailable");
+		const unrelatedRecall = recallOf(unrelated!);
+		expect(unrelatedRecall.presence).not.toBe("observed");
+		expect(unrelatedRecall.revisionVerified).toBe(false);
+		expect(unrelatedRecall.availability).toBe("unavailable");
+	});
+
 	it("RR10: a request with NO preparation identity still reports the honest observation without inventing one", () => {
 		const dir = arm("haa0504-rr10-");
 		recordProviderRequestCapture({

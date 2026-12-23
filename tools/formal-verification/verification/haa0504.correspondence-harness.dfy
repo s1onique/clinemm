@@ -62,11 +62,14 @@ method Main() {
   var operatorRec := RecallRecord(OperatorInstruction, true, Complete, Consistent, true, true);
   var unauthorizedRec := RecallRecord(RecalledBackgroundData, false, Complete, Consistent, true, true);
 
-  var observedRep := RequestRepresentation(true, true, false, true);
-  var absentRep := RequestRepresentation(true, false, false, false);
-  var changedRep := RequestRepresentation(true, true, false, false);
-  var ambiguousRep := RequestRepresentation(true, true, true, true);
-  var unknownRep := RequestRepresentation(false, false, false, false);
+  var observedRep := RequestRepresentation(true, true, true, true, false, true);
+  var absentRep := RequestRepresentation(true, true, true, false, false, false);
+  var changedRep := RequestRepresentation(true, true, true, true, false, false);
+  var ambiguousRep := RequestRepresentation(true, true, true, true, true, true);
+  var unknownRep := RequestRepresentation(false, false, false, false, false, false);
+  var incompleteRep := RequestRepresentation(true, true, false, true, false, true);
+  var incompleteAbsentRep := RequestRepresentation(true, true, false, false, false, false);
+  var unsupportedRep := RequestRepresentation(true, false, true, true, false, true);
 
   EmitRow("k01-complete-observed", Present(completeRec), observedRep);
   EmitRow("k02-complete-absent", Present(completeRec), absentRep);
@@ -80,6 +83,9 @@ method Main() {
   EmitRow("k10-no-metadata", NoMetadata, observedRep);
   EmitRow("k11-operator-instruction-rejected", Present(operatorRec), observedRep);
   EmitRow("k12-authorization-granted-rejected", Present(unauthorizedRec), observedRep);
+  EmitRow("k13-complete-incomplete-inspection", Present(completeRec), incompleteRep);
+  EmitRow("k14-complete-incomplete-absent-inspection", Present(completeRec), incompleteAbsentRep);
+  EmitRow("k15-complete-unsupported-representation", Present(completeRec), unsupportedRep);
 
-  print "HAA0504_ORACLE_COMPLETE|rows=12\n";
+  print "HAA0504_ORACLE_COMPLETE|rows=15\n";
 }
