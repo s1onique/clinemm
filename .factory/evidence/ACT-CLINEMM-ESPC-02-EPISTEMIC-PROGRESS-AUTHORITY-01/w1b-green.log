@@ -1,0 +1,13 @@
+PASS  RED-A precondition: the real producer reader returned an identity
+RED-A observed: streak 0 -> 0, noveltyAdvances=1, remainingEntitlement=149/150
+PASS  RED-A: a NEW trusted observation with entitlement available must not be charged to the stagnation streak
+CTRL-B observed: streak 0 -> 1
+PASS  CTRL-B: the SAME observation repeated must still be charged
+PASS  CTRL-C: a round with NO observation fact is charged
+PASS  CTRL-D: a malformed observation identity contributes nothing
+PASS  CTRL-D: a FAILED operation contributes no identity
+{
+  "kind": "W1B_REAL_SEAM_RED",
+  "failures": [],
+  "red": false
+}

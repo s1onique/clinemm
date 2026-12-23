@@ -292,10 +292,10 @@ describe("ESRC-01-C1 — the long-horizon discriminator for advancing reconnaiss
 		expect(runChargesAtTerminal).toBe(0);
 
 		// The reconnaissance graces were consumed on CONTIGUOUS rounds —
-		// every round after the first advanced, so the run obtained one
-		// grace per round.
+		// EVERY round advanced, including the first, which ESPC-02
+		// established is new evidence when the episode has seen nothing.
 		noveltyAdvancesAtTerminal = accounting.noveltyAdvances;
-		expect(noveltyAdvancesAtTerminal).toBe(HORIZON - 1);
+		expect(noveltyAdvancesAtTerminal).toBe(HORIZON);
 	});
 });
 
@@ -304,8 +304,17 @@ describe("D2 — repeated equivalent reconnaissance", () => {
 		let accounting = createExecutionStagnationAccounting();
 
 		// The SAME observation identity, over and over.
+		//
+		// ESPC-02: the FIRST occurrence of the identity is new evidence (the
+		// episode had seen nothing), so the run needs `threshold + 1` rounds
+		// to reach the threshold: one advance, then `threshold` repetitions
+		// charged in full.
 		let streak = 0;
-		for (let index = 0; index < 5; index += 1) {
+		for (
+			let index = 0;
+			index < INCIDENT_POLICY.unproductiveRoundThreshold + 1;
+			index += 1
+		) {
 			const result = step(accounting, round("inspected", ["obs-same"]));
 			accounting = result.accounting;
 			streak = result.streakAsFolded;
@@ -318,8 +327,9 @@ describe("D2 — repeated equivalent reconnaissance", () => {
 		expect(streak).toBeGreaterThanOrEqual(
 			INCIDENT_POLICY.unproductiveRoundThreshold,
 		);
-		// And the novelty allowance was NOT consumed by a repetition.
-		expect(accounting.noveltyAdvances).toBe(0);
+		// And the novelty allowance was NOT consumed by a repetition: the
+		// ONE grace spent is the first occurrence's new-evidence advance.
+		expect(accounting.noveltyAdvances).toBe(1);
 	});
 });
 

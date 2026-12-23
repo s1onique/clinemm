@@ -1,0 +1,636 @@
+/**
+ * ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 — W4.
+ *
+ * REAL PRODUCTION CORRESPONDENCE HARNESS (Q01–Q13; Q14 is w4-ablation.ts).
+ *
+ * The oracle below is an INDEPENDENT re-derivation of the verified Dafny
+ * model `espc02.epistemic-progress-authority.dfy` (Fold / Injectable /
+ * Terminates / Productive). It is written from the MODEL text, not from the
+ * production code, and every row compares the real production seam
+ * (`foldExecutionRound`, `decideExecutionStagnation`,
+ * `applyExecutionStagnationDecision`, `decideExecutionStagnationTermination`,
+ * `readVerifiedObservationIdentities`) against the model expectation.
+ *
+ * Run: bun <this file>
+ */
+import { createHash } from "node:crypto"
+import { readFileSync, writeFileSync } from "node:fs"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+
+import {
+	applyExecutionStagnationDecision,
+	createExecutionStagnationAccounting,
+	decideExecutionStagnation,
+	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_TERMINATION_REASON,
+	type ExecutionRoundProductivity,
+	type ExecutionStagnationAccounting,
+	type ExecutionStagnationPolicy,
+	foldExecutionRound,
+	MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
+	readVerifiedObservationIdentities,
+	remainingReconnaissanceContinuationRounds,
+	TRUSTED_OBSERVATION_PRODUCERS,
+} from "../../../sdk/packages/shared/src/agents/execution-stagnation"
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const REPO = resolve(HERE, "../../..")
+const MODEL_PATH = join(
+	REPO,
+	"tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+)
+const PROD_PATH = join(
+	REPO,
+	"sdk/packages/shared/src/agents/execution-stagnation.ts",
+)
+const sha256 = (v: string | Buffer) => createHash("sha256").update(v).digest("hex")
+
+const POLICY: ExecutionStagnationPolicy = {
+	unproductiveRoundThreshold: 5,
+	maxRecoveryInstructions: 2,
+	maxTotalRecoveryInstructions: 4,
+	enabled: true,
+}
+const GRACE_BOUND = MAX_RECONNAISSANCE_CONTINUATION_ROUNDS
+
+function digestFor(content: string): string {
+	let acc = 0x811c9dc5
+	for (let i = 0; i < content.length; i++) {
+		acc ^= content.charCodeAt(i)
+		acc = Math.imul(acc, 0x01000193) >>> 0
+	}
+	return acc.toString(16).padStart(8, "0").repeat(8)
+}
+
+// ============================================================================
+// INDEPENDENT MODEL ORACLE (from espc02.epistemic-progress-authority.dfy)
+// ============================================================================
+type MProductivity = "edited" | "executed" | "awaiting" | "inspected" | "failed" | "idle"
+interface MState {
+	streak: number
+	episodeCharges: number
+	runCharges: number
+	novel: number
+	seen: Set<string>
+}
+const isProductive = (k: MProductivity) =>
+	k === "edited" || k === "executed" || k === "awaiting"
+const continuationGranted = (s: MState) => s.novel < GRACE_BOUND
+const correctiveAvailable = (s: MState) =>
+	s.episodeCharges < POLICY.maxRecoveryInstructions &&
+	s.runCharges < POLICY.maxTotalRecoveryInstructions
+
+function modelFold(s: MState, k: MProductivity, ids: readonly string[]): MState {
+	const seen = new Set([...s.seen, ...ids])
+	const establishesNew = ids.length > 0 && ids.every((id) => !s.seen.has(id))
+	if (k === "inspected" && establishesNew && continuationGranted(s)) {
+		return { ...s, novel: s.novel + 1, seen }
+	}
+	if (isProductive(k)) {
+		return { streak: 0, episodeCharges: 0, runCharges: s.runCharges, novel: 0, seen }
+	}
+	return { ...s, streak: s.streak + 1, seen }
+}
+const modelTerminates = (s: MState, k: MProductivity) =>
+	POLICY.enabled &&
+	!isProductive(k) &&
+	s.streak >= POLICY.unproductiveRoundThreshold &&
+	!correctiveAvailable(s)
+
+// ============================================================================
+// PRODUCTION ADAPTERS
+// ============================================================================
+function prodFold(
+	acc: ExecutionStagnationAccounting,
+	productivity: ExecutionRoundProductivity,
+	ids: readonly string[],
+	tool = "search_codebase",
+): ExecutionStagnationAccounting {
+	return foldExecutionRound(acc, {
+		productivity,
+		toolNames: [tool],
+		editAttempts: 0,
+		successfulEdits: 0,
+		observationIds: ids,
+	})
+}
+const toM = (acc: ExecutionStagnationAccounting): MState => ({
+	streak: acc.unproductiveRounds,
+	episodeCharges: acc.instructionsInjected,
+	runCharges: acc.runInstructionsInjected,
+	novel: acc.noveltyAdvances,
+	seen: new Set(acc.seenObservationIds),
+})
+function producerIds(content: string): readonly string[] {
+	return readVerifiedObservationIdentities([
+		{ success: true, observation: { observationId: digestFor(content) } },
+	])
+}
+
+interface RowResult {
+	row: string
+	result: "MATCH" | "MISMATCH"
+	observed: Record<string, unknown>
+}
+const rows: RowResult[] = []
+function record(row: string, ok: boolean, observed: Record<string, unknown>): void {
+	rows.push({ row, result: ok ? "MATCH" : "MISMATCH", observed })
+	if (!ok) console.log(`MISMATCH ${row}: ${JSON.stringify(observed)}`)
+}
+
+function main(): void {
+	// ---- Q01: recorded 21-round incident accounting -------------------------
+	{
+		const recorded: Array<[MProductivity, number, number, "other" | "command" | "search" | "read"]> = [
+			["inspected", 0, 1, "other"],
+			["inspected", 1, 2, "other"],
+			["failed", 2, 3, "command"],
+			["inspected", 3, 4, "other"],
+			["inspected", 4, 5, "command"],
+			["inspected", 0, 1, "search"],
+			["inspected", 1, 1, "read"],
+			["inspected", 1, 1, "search"],
+			["inspected", 1, 1, "search"],
+			["inspected", 1, 2, "other"],
+			["inspected", 2, 3, "other"],
+			["inspected", 3, 3, "read"],
+			["inspected", 3, 4, "other"],
+			["inspected", 4, 4, "search"],
+			["inspected", 4, 5, "search"],
+			["inspected", 0, 0, "search"],
+			["inspected", 0, 1, "command"],
+			["inspected", 1, 2, "command"],
+			["inspected", 2, 3, "other"],
+			["inspected", 3, 4, "command"],
+			["inspected", 4, 5, "command"],
+		]
+		const toolFor = (c: string) => (c === "read" ? "read_files" : "search_codebase")
+		let acc = createExecutionStagnationAccounting()
+		const mismatches: number[] = []
+		const charges: number[] = []
+		let terminal = "NONE"
+		recorded.forEach(([productivity, before, after, category], idx) => {
+			const iteration = idx + 1
+			const preserved = before === after
+			let ids: readonly string[] = []
+			if (category === "read" || category === "search") {
+				if (preserved || iteration === 6) ids = producerIds(`obs-${iteration}`)
+				else ids = [
+					acc.seenObservationIds[acc.seenObservationIds.length - 1] ?? digestFor("obs-1"),
+				]
+			}
+			const modelBefore = toM(acc)
+			const modelAfter = modelFold(modelBefore, productivity, ids)
+			const actualBefore = acc.unproductiveRounds
+			acc = prodFold(acc, productivity, ids, toolFor(category))
+			const observedPreserved = acc.unproductiveRounds === actualBefore
+			if (observedPreserved !== preserved) mismatches.push(iteration)
+			if (
+				acc.unproductiveRounds !== modelAfter.streak ||
+				acc.instructionsInjected !== modelAfter.episodeCharges ||
+				acc.runInstructionsInjected !== modelAfter.runCharges ||
+				acc.noveltyAdvances !== modelAfter.novel
+			) {
+				mismatches.push(-iteration)
+			}
+			const decision = decideExecutionStagnation(acc, POLICY)
+			if (decision.kind === "inject") {
+				charges.push(iteration)
+				acc = applyExecutionStagnationDecision(acc, decision)
+			}
+			const termination = decideExecutionStagnationTermination(
+				{
+					unproductiveRounds: acc.unproductiveRounds,
+					toolNames: acc.toolNames,
+					editAttempts: acc.editAttempts,
+					roundProductivity: productivity,
+					recoveryInstructionsInjected: acc.instructionsInjected,
+					runRecoveryInstructionsInjected: acc.runInstructionsInjected,
+					authorizedInterventionReachable: false,
+				},
+				POLICY,
+			)
+			if (termination.kind === "terminate") {
+				terminal = `iteration=${iteration} reason=${termination.reason}`
+			}
+		})
+		record(
+			"Q01",
+			JSON.stringify(mismatches) === JSON.stringify([6]) &&
+				charges.join(",") === "5,17" &&
+				terminal === "NONE",
+			{
+				mismatchedIterations: mismatches,
+				charges,
+				terminal,
+				noveltyAdvances: acc.noveltyAdvances,
+			},
+		)
+	}
+
+	// ---- Q02: the W1b failing observation class (repaired = GREEN) ---------
+	{
+		const fresh = createExecutionStagnationAccounting()
+		const ids = producerIds("first-observation-q02")
+		const after = prodFold(fresh, "inspected", ids)
+		const model = modelFold(toM(fresh), "inspected", ids)
+		const term = decideExecutionStagnationTermination(
+			{
+				unproductiveRounds: after.unproductiveRounds,
+				toolNames: after.toolNames,
+				editAttempts: 0,
+				roundProductivity: "inspected",
+				recoveryInstructionsInjected: after.instructionsInjected,
+				runRecoveryInstructionsInjected: after.runInstructionsInjected,
+				authorizedInterventionReachable: false,
+			},
+			POLICY,
+		)
+		record(
+			"Q02",
+			ids.length === 1 &&
+				after.unproductiveRounds === model.streak &&
+				after.noveltyAdvances === model.novel &&
+				after.unproductiveRounds === 0 &&
+				after.noveltyAdvances === 1 &&
+				term.kind === "continue",
+			{
+				identities: ids.length,
+				streakBefore: fresh.unproductiveRounds,
+				streakAfter: after.unproductiveRounds,
+				noveltyAdvances: after.noveltyAdvances,
+				remainingEntitlement: remainingReconnaissanceContinuationRounds(after, POLICY),
+				terminal: term.kind,
+			},
+		)
+	}
+
+	// ---- Q03: matched repeated identical substantive observation -----------
+	{
+		const ids = producerIds("repeat-q03")
+		const first = prodFold(createExecutionStagnationAccounting(), "inspected", ids)
+		const second = prodFold(first, "inspected", ids)
+		const model = modelFold(toM(first), "inspected", ids)
+		record(
+			"Q03",
+			second.unproductiveRounds === first.unproductiveRounds + 1 &&
+				second.noveltyAdvances === first.noveltyAdvances &&
+				second.unproductiveRounds === model.streak,
+			{
+				streak: `${first.unproductiveRounds}->${second.unproductiveRounds}`,
+				novelty: `${first.noveltyAdvances}->${second.noveltyAdvances}`,
+			},
+		)
+	}
+
+	// ---- Q04: distinct arguments/metadata, unchanged observation ------------
+	{
+		const ids = producerIds("same-observation-q04")
+		const first = prodFold(createExecutionStagnationAccounting(), "inspected", ids, "search_codebase")
+		const second = foldExecutionRound(first, {
+			productivity: "inspected",
+			toolNames: ["read_files"],
+			editAttempts: 0,
+			successfulEdits: 0,
+			observationIds: ids,
+		})
+		record(
+			"Q04",
+			second.unproductiveRounds === first.unproductiveRounds + 1 &&
+				second.noveltyAdvances === first.noveltyAdvances,
+			{
+				streak: `${first.unproductiveRounds}->${second.unproductiveRounds}`,
+				novelty: `${first.noveltyAdvances}->${second.noveltyAdvances}`,
+			},
+		)
+	}
+
+	// ---- Q05: untrusted / malformed / failed / foreign ----------------------
+	{
+		const malformed = readVerifiedObservationIdentities([
+			{ success: true, observation: { observationId: "NOT-A-DIGEST" } },
+		])
+		const uppercase = readVerifiedObservationIdentities([
+			{ success: true, observation: { observationId: "A".repeat(64) } },
+		])
+		const failed = readVerifiedObservationIdentities([
+			{ success: false, observation: { observationId: digestFor("x") } },
+		])
+		const noObservation = readVerifiedObservationIdentities([{ success: true }])
+		const absent = prodFold(createExecutionStagnationAccounting(), "inspected", malformed)
+		const absent2 = prodFold(createExecutionStagnationAccounting(), "inspected", failed)
+		const absent3 = prodFold(createExecutionStagnationAccounting(), "inspected", noObservation)
+		const failedWithIdentity = prodFold(
+			createExecutionStagnationAccounting(),
+			"failed",
+			producerIds("foreign-q05"),
+		)
+		const idleWithIdentity = prodFold(
+			createExecutionStagnationAccounting(),
+			"idle",
+			producerIds("foreign-q05b"),
+		)
+		record(
+			"Q05",
+			malformed.length === 0 &&
+				uppercase.length === 0 &&
+				failed.length === 0 &&
+				noObservation.length === 0 &&
+				absent.unproductiveRounds === 1 &&
+				absent2.unproductiveRounds === 1 &&
+				absent3.unproductiveRounds === 1 &&
+				failedWithIdentity.unproductiveRounds === 1 &&
+				failedWithIdentity.noveltyAdvances === 0 &&
+				idleWithIdentity.unproductiveRounds === 1 &&
+				idleWithIdentity.noveltyAdvances === 0,
+			{
+				malformed: malformed.length,
+				uppercase: uppercase.length,
+				failed: failed.length,
+				failedWithIdentity: `streak=${failedWithIdentity.unproductiveRounds},novelty=${failedWithIdentity.noveltyAdvances}`,
+				idleWithIdentity: `streak=${idleWithIdentity.unproductiveRounds},novelty=${idleWithIdentity.noveltyAdvances}`,
+			},
+		)
+	}
+
+	// ---- Q06: mixed batch polarity / cardinality ----------------------------
+	{
+		const good = digestFor("mixed-good")
+		const bad = digestFor("mixed-bad")
+		const mixed = readVerifiedObservationIdentities([
+			{ success: false, observation: { observationId: bad } },
+			{ success: true, observation: { observationId: good } },
+			{ success: true, observation: { observationId: "not-a-digest" } },
+			{ success: true, observation: { observationId: good } },
+		])
+		const permuted = readVerifiedObservationIdentities([
+			{ success: true, observation: { observationId: good } },
+			{ success: false, observation: { observationId: bad } },
+			{ success: true, observation: { observationId: good } },
+			{ success: true, observation: { observationId: "not-a-digest" } },
+		])
+		const foldA = prodFold(createExecutionStagnationAccounting(), "inspected", mixed)
+		const foldB = prodFold(createExecutionStagnationAccounting(), "inspected", permuted)
+		record(
+			"Q06",
+			mixed.length === 1 &&
+				mixed[0] === good &&
+				permuted.length === 1 &&
+				foldA.noveltyAdvances === 1 &&
+				foldB.noveltyAdvances === 1,
+			{ mixed: mixed.length, permuted: permuted.length, noveltyA: foldA.noveltyAdvances },
+		)
+	}
+
+	// ---- Q07: productive rounds + legitimate wait + redundant poll ----------
+	{
+		let acc = createExecutionStagnationAccounting()
+		for (let i = 0; i < 3; i++) acc = prodFold(acc, "inspected", [])
+		const before = acc.unproductiveRounds
+		const edited = foldExecutionRound(acc, {
+			productivity: "edited",
+			toolNames: ["edit_file"],
+			editAttempts: 1,
+			successfulEdits: 1,
+			observationIds: [],
+		})
+		const awaiting = foldExecutionRound(edited, {
+			productivity: "awaiting",
+			toolNames: ["run_commands"],
+			editAttempts: 0,
+			successfulEdits: 0,
+			observationIds: [],
+		})
+		const executed = foldExecutionRound(awaiting, {
+			productivity: "executed",
+			toolNames: ["run_commands"],
+			editAttempts: 0,
+			successfulEdits: 0,
+			observationIds: [],
+		})
+		const poll = prodFold(executed, "inspected", [])
+		record(
+			"Q07",
+			before === 3 &&
+				edited.unproductiveRounds === 0 &&
+				edited.instructionsInjected === 0 &&
+				awaiting.unproductiveRounds === 0 &&
+				executed.unproductiveRounds === 0 &&
+				poll.unproductiveRounds === 1,
+			{
+				debtBefore: before,
+				edited: edited.unproductiveRounds,
+				awaiting: awaiting.unproductiveRounds,
+				executed: executed.unproductiveRounds,
+				poll: poll.unproductiveRounds,
+			},
+		)
+	}
+
+	// ---- Q08: long bounded advancing reconnaissance, entitlement exhausted --
+	{
+		let acc = createExecutionStagnationAccounting()
+		for (let i = 0; i < GRACE_BOUND; i++) {
+			acc = prodFold(acc, "inspected", producerIds(`advance-${i}`))
+		}
+		const atBound = acc
+		const afterBound = prodFold(acc, "inspected", producerIds("advance-after-bound"))
+		record(
+			"Q08",
+			atBound.unproductiveRounds === 0 &&
+				atBound.noveltyAdvances === GRACE_BOUND &&
+				remainingReconnaissanceContinuationRounds(atBound, POLICY) === 0 &&
+				afterBound.unproductiveRounds === 1 &&
+				afterBound.noveltyAdvances === GRACE_BOUND,
+			{
+				atBound: `streak=${atBound.unproductiveRounds},novelty=${atBound.noveltyAdvances}`,
+				remaining: remainingReconnaissanceContinuationRounds(atBound, POLICY),
+				afterBound: `streak=${afterBound.unproductiveRounds},novelty=${afterBound.noveltyAdvances}`,
+			},
+		)
+	}
+
+	// ---- Q09: debt + interleaved novelty + productive reset ----------------
+	{
+		let acc = createExecutionStagnationAccounting()
+		for (let i = 0; i < 3; i++) acc = prodFold(acc, "inspected", [])
+		acc = prodFold(acc, "inspected", producerIds("q09-novel"))
+		const afterNovel = acc.unproductiveRounds
+		const decision = decideExecutionStagnation(acc, POLICY)
+		if (decision.kind === "inject") acc = applyExecutionStagnationDecision(acc, decision)
+		const injected = acc.runInstructionsInjected
+		const edited = foldExecutionRound(acc, {
+			productivity: "edited",
+			toolNames: ["edit_file"],
+			editAttempts: 1,
+			successfulEdits: 1,
+			observationIds: [],
+		})
+		const afterEdit = prodFold(edited, "inspected", [])
+		record(
+			"Q09",
+			afterNovel === 3 &&
+				edited.unproductiveRounds === 0 &&
+				edited.instructionsInjected === 0 &&
+				edited.runInstructionsInjected === injected &&
+				afterEdit.unproductiveRounds === 1,
+			{
+				afterNovel,
+				runChargesConserved: `${injected}->${edited.runInstructionsInjected}`,
+				afterEdit: afterEdit.unproductiveRounds,
+			},
+		)
+	}
+
+	// ---- Q10: sustained non-progress, recoveries consumed, genuine stop -----
+	{
+		let acc = createExecutionStagnationAccounting()
+		const charges: number[] = []
+		let terminal: { iteration: number; reason: string } | undefined
+		for (let i = 1; i <= 30; i++) {
+			acc = prodFold(acc, "inspected", [])
+			const decision = decideExecutionStagnation(acc, POLICY)
+			if (decision.kind === "inject") {
+				charges.push(i)
+				acc = applyExecutionStagnationDecision(acc, decision)
+			}
+			const t = decideExecutionStagnationTermination(
+				{
+					unproductiveRounds: acc.unproductiveRounds,
+					toolNames: acc.toolNames,
+					editAttempts: 0,
+					roundProductivity: "inspected",
+					recoveryInstructionsInjected: acc.instructionsInjected,
+					runRecoveryInstructionsInjected: acc.runInstructionsInjected,
+					authorizedInterventionReachable: false,
+				},
+				POLICY,
+			)
+			if (t.kind === "terminate" && terminal === undefined) {
+				terminal = { iteration: i, reason: t.reason }
+				break
+			}
+		}
+		record(
+			"Q10",
+			terminal !== undefined &&
+				terminal.reason === EXECUTION_STAGNATION_TERMINATION_REASON &&
+				charges.join(",") === "5,10" &&
+				modelTerminates(
+					{ streak: 5, episodeCharges: 2, runCharges: 2, novel: 0, seen: new Set() },
+					"inspected",
+				),
+			{ charges, terminal },
+		)
+	}
+
+	// ---- Q11: mixed producers, permutation, retention bound -----------------
+	{
+		const a = producerIds("q11-a")
+		const b = producerIds("q11-b")
+		const one = prodFold(createExecutionStagnationAccounting(), "inspected", [...a, ...b])
+		const two = prodFold(createExecutionStagnationAccounting(), "inspected", [...b, ...a])
+		let acc = createExecutionStagnationAccounting()
+		for (let i = 0; i < 100; i++) acc = prodFold(acc, "inspected", producerIds(`q11-${i}`))
+		record(
+			"Q11",
+			one.noveltyAdvances === two.noveltyAdvances &&
+				one.unproductiveRounds === two.unproductiveRounds &&
+				acc.seenObservationIds.length <= 32 &&
+				new Set(acc.seenObservationIds).size === acc.seenObservationIds.length,
+			{
+				permutationNovelty: `${one.noveltyAdvances}/${two.noveltyAdvances}`,
+				retainedSeen: acc.seenObservationIds.length,
+				unique: new Set(acc.seenObservationIds).size,
+			},
+		)
+	}
+
+	// ---- Q12: successor trajectory (recon then edit; no premature stop) -----
+	{
+		let acc = createExecutionStagnationAccounting()
+		let terminated = false
+		for (let i = 0; i < 6; i++) acc = prodFold(acc, "inspected", producerIds(`q12-recon-${i}`))
+		for (let i = 0; i < 5; i++) {
+			acc = foldExecutionRound(acc, {
+				productivity: "edited",
+				toolNames: ["edit_file"],
+				editAttempts: 1,
+				successfulEdits: 1,
+				observationIds: [],
+			})
+			const t = decideExecutionStagnationTermination(
+				{
+					unproductiveRounds: acc.unproductiveRounds,
+					toolNames: acc.toolNames,
+					editAttempts: 0,
+					roundProductivity: "edited",
+					recoveryInstructionsInjected: acc.instructionsInjected,
+					runRecoveryInstructionsInjected: acc.runInstructionsInjected,
+					authorizedInterventionReachable: false,
+				},
+				POLICY,
+			)
+			if (t.kind === "terminate") terminated = true
+		}
+		record("Q12", !terminated && acc.unproductiveRounds === 0 && acc.runInstructionsInjected === 0, {
+			terminal: terminated ? "TERMINATE" : "NONE",
+			streak: acc.unproductiveRounds,
+			runCharges: acc.runInstructionsInjected,
+		})
+	}
+
+	// ---- Q13: incumbent semantics preserved ----------------------------------
+	{
+		const trusted =
+			TRUSTED_OBSERVATION_PRODUCERS.includes("read_files") &&
+			TRUSTED_OBSERVATION_PRODUCERS.includes("search_codebase")
+		const once = prodFold(createExecutionStagnationAccounting(), "inspected", producerIds("q13"))
+		const twice = prodFold(createExecutionStagnationAccounting(), "inspected", producerIds("q13"))
+		const deterministic =
+			once.unproductiveRounds === twice.unproductiveRounds &&
+			once.noveltyAdvances === twice.noveltyAdvances &&
+			once.seenObservationIds.length === twice.seenObservationIds.length
+		record("Q13", trusted && deterministic && GRACE_BOUND === 150, {
+			trusted,
+			deterministic,
+			graceBound: GRACE_BOUND,
+		})
+	}
+
+	const mismatches = rows.filter((r) => r.result !== "MATCH")
+	const receipt = {
+		kind: "W4_MODEL_TO_PRODUCTION_CORRESPONDENCE",
+		model: {
+			path: "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+			sha256: sha256(readFileSync(MODEL_PATH)),
+		},
+		harness: {
+			path: "w4-correspondence.ts",
+			sha256: sha256(readFileSync(join(HERE, "w4-correspondence.ts"))),
+		},
+		production: {
+			path: "sdk/packages/shared/src/agents/execution-stagnation.ts",
+			sha256: sha256(readFileSync(PROD_PATH)),
+		},
+		policy: POLICY,
+		graceBound: GRACE_BOUND,
+		rows,
+		denominator: {
+			total: rows.length,
+			executed: rows.length,
+			matched: rows.length - mismatches.length,
+			mismatched: mismatches.length,
+		},
+		ok: mismatches.length === 0,
+	}
+	writeFileSync(
+		join(HERE, "w4-correspondence.receipt.json"),
+		JSON.stringify(receipt, null, 2) + "\n",
+	)
+	console.log(JSON.stringify(receipt.denominator) + ` ok=${receipt.ok}`)
+	if (!receipt.ok) process.exitCode = 1
+}
+
+main()

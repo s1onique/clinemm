@@ -89,8 +89,15 @@ function foldAll(
 
 describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 	it("RED: a FAILED round with a novel observation does NOT reset the streak", () => {
-		// Establish the streak with an ordinary inspection.
-		const before = foldAll([round("inspected", ["seed"])]);
+		// ESPC-02: the FIRST trusted observation of a run now establishes
+		// new evidence, so the seed observation is an ADVANCE. The streak is
+		// therefore established by a round that produced NO observation fact
+		// (a fact-less inspection), which is the case that is genuinely
+		// charged.
+		const before = foldAll([
+			round("inspected", ["seed"]),
+			round("inspected"),
+		]);
 		expect(before.unproductiveRounds).toBe(1);
 
 		// A FAILED round that also carries an otherwise-eligible NOVEL
@@ -98,22 +105,27 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		// and failed. A novel observation must NOT override that verdict.
 		const after = foldAll([
 			round("inspected", ["seed"]),
+			round("inspected"),
 			round("failed", ["novel-in-a-failed-round"]),
 		]);
 		expect(after.unproductiveRounds).toBe(2);
 		// No reconnaissance grace was consumed by the failed round.
-		expect(after.noveltyAdvances).toBe(0);
+		expect(after.noveltyAdvances).toBe(before.noveltyAdvances);
 	});
 
 	it("a failed round never consumes the novelty allowance", () => {
+		// ESPC-02: the first trusted observation advances (one grace), so the
+		// FACT-LEVEL claim is that the FAILED rounds consume NOTHING beyond
+		// that first, genuinely-new observation.
+		const seeded = foldAll([round("inspected", ["seed"])]);
 		const accounting = foldAll([
 			round("inspected", ["seed"]),
 			round("failed", ["novel-1"]),
 			round("failed", ["novel-2"]),
 			round("failed", ["novel-3"]),
 		]);
-		expect(accounting.noveltyAdvances).toBe(0);
-		expect(accounting.unproductiveRounds).toBe(4);
+		expect(accounting.noveltyAdvances).toBe(seeded.noveltyAdvances);
+		expect(accounting.unproductiveRounds).toBe(3);
 	});
 
 	it("an IDLE round with a novel observation does not reset the streak", () => {
@@ -123,8 +135,8 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 			round("inspected", ["seed"]),
 			round("idle", ["novel-in-an-idle-round"]),
 		]);
-		expect(accounting.unproductiveRounds).toBe(2);
-		expect(accounting.noveltyAdvances).toBe(0);
+		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.noveltyAdvances).toBe(1);
 	});
 
 	it("a round with NO observation is charged to the streak", () => {
@@ -132,8 +144,8 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 			round("inspected", ["seed"]),
 			round("inspected"),
 		]);
-		expect(accounting.unproductiveRounds).toBe(2);
-		expect(accounting.noveltyAdvances).toBe(0);
+		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.noveltyAdvances).toBe(1);
 	});
 
 	it("the incumbent PRODUCIVE verdicts still reset the streak and resolve the episode", () => {
@@ -151,16 +163,15 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		// The legitimate case is preserved: an INSPECTED round whose
 		// observation is new is recognised as an advance.
 		//
-		// ESPC-01: an advancing round carries NO stagnation debt, so the
-		// streak is left UNCHANGED rather than reset. The advance is still
-		// recognised — the grace is still consumed — and the streak still
-		// measures the consecutive NON-ADVANCING rounds.
+		// ESPC-02: the first trusted observation of the run now advances too,
+		// so both folds are advances: the streak stays at 0 and TWO graces
+		// are consumed (one per advancing round).
 		const accounting = foldAll([
 			round("inspected", ["seed"]),
 			round("inspected", ["novel"]),
 		]);
-		expect(accounting.unproductiveRounds).toBe(1);
-		expect(accounting.noveltyAdvances).toBe(1);
+		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.noveltyAdvances).toBe(2);
 	});
 
 	it("the novelty allowance remains FINITE and independent of the round verdicts", () => {
@@ -366,10 +377,15 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		// The SAME observation is repeated, so the rounds are charged to the
 		// streak rather than recognised as advances, and the streak reaches
 		// the incumbent threshold.
+		//
+		// ESPC-02: the FIRST observation of an identity is new evidence, so
+		// the run needs `threshold + 1` folded rounds to reach the threshold
+		// (the first advances, the remaining `threshold` are repetitions and
+		// are charged in full).
 		let accounting = createExecutionStagnationAccounting();
 		for (
 			let index = 0;
-			index < PRODUCTION_POLICY.unproductiveRoundThreshold;
+			index < PRODUCTION_POLICY.unproductiveRoundThreshold + 1;
 			index += 1
 		) {
 			accounting = foldExecutionRound(

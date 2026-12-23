@@ -166,6 +166,12 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			createExecutionStagnationAccounting(),
 			inspectedRound(["established"]),
 		);
+		// ESPC-02: the FIRST trusted observation of the run establishes new
+		// evidence, so the seed round is an ADVANCE. The streak is established
+		// by a following round that produced NO observation fact.
+		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.noveltyAdvances).toBe(1);
+		accounting = foldExecutionRound(accounting, inspectedRound([]));
 		expect(accounting.unproductiveRounds).toBe(1);
 
 		// A batch of 100 identities, one of which the episode has already
@@ -177,7 +183,7 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 
 		// Charged to the streak: the mixed batch established nothing new.
 		expect(accounting.unproductiveRounds).toBe(2);
-		expect(accounting.noveltyAdvances).toBe(0);
+		expect(accounting.noveltyAdvances).toBe(1);
 	});
 
 	it("P1-02: eviction CANNOT replenish the novelty grace", () => {
@@ -241,11 +247,16 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 	});
 
 	it("repeat detection is PRESERVED: a repeated observation is still recognised as a repetition", () => {
-		// Establish the streak with one observation.
+		// ESPC-02: the FIRST trusted observation of the run establishes new
+		// evidence, so the seed round is an ADVANCE. The streak is then
+		// established by a round that produced NO observation fact.
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
 			inspectedRound(["first"]),
 		);
+		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.noveltyAdvances).toBe(1);
+		accounting = foldExecutionRound(accounting, inspectedRound([]));
 		expect(accounting.unproductiveRounds).toBe(1);
 
 		// ESPC-01: A NOVEL observation is an advance, and an advancing
@@ -257,7 +268,7 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		// already incurred either.
 		accounting = foldExecutionRound(accounting, inspectedRound(["second"]));
 		expect(accounting.unproductiveRounds).toBe(1);
-		expect(accounting.noveltyAdvances).toBe(1);
+		expect(accounting.noveltyAdvances).toBe(2);
 
 		// The SAME observation as an earlier round is NOT an advance: the
 		// streak is charged. This is the required repeat-detection

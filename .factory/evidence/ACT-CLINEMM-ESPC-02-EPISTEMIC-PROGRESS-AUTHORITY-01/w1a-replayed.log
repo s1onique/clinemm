@@ -1,0 +1,36 @@
+it= 1 other   inspected fold=0->1 recorded=0->1 MATCH advances=0 ep=0 run=0
+it= 2 other   inspected fold=1->2 recorded=1->2 MATCH advances=0 ep=0 run=0
+it= 3 command failed    fold=2->3 recorded=2->3 MATCH advances=0 ep=0 run=0
+it= 4 other   inspected fold=3->4 recorded=3->4 MATCH advances=0 ep=0 run=0
+it= 5 command inspected fold=4->5 recorded=4->5 MATCH advances=0 ep=1 run=1 INJECT
+it= 6 search  inspected fold=0->0 recorded=0->1 MISMATCH advances=1 ep=1 run=1
+it= 7 read    inspected fold=0->0 recorded=1->1 MATCH advances=2 ep=1 run=1
+it= 8 search  inspected fold=0->0 recorded=1->1 MATCH advances=3 ep=1 run=1
+it= 9 search  inspected fold=0->0 recorded=1->1 MATCH advances=4 ep=1 run=1
+it=10 other   inspected fold=0->1 recorded=1->2 MATCH advances=4 ep=1 run=1
+it=11 other   inspected fold=1->2 recorded=2->3 MATCH advances=4 ep=1 run=1
+it=12 read    inspected fold=2->2 recorded=3->3 MATCH advances=5 ep=1 run=1
+it=13 other   inspected fold=2->3 recorded=3->4 MATCH advances=5 ep=1 run=1
+it=14 search  inspected fold=3->3 recorded=4->4 MATCH advances=6 ep=1 run=1
+it=15 search  inspected fold=3->4 recorded=4->5 MATCH advances=6 ep=1 run=1
+it=16 search  inspected fold=4->4 recorded=0->0 MATCH advances=7 ep=1 run=1
+it=17 command inspected fold=4->5 recorded=0->1 MATCH advances=7 ep=2 run=2 INJECT
+it=18 command inspected fold=0->1 recorded=1->2 MATCH advances=7 ep=2 run=2
+it=19 other   inspected fold=1->2 recorded=2->3 MATCH advances=7 ep=2 run=2
+it=20 command inspected fold=2->3 recorded=3->4 MATCH advances=7 ep=2 run=2
+it=21 command inspected fold=3->4 recorded=4->5 MATCH advances=7 ep=2 run=2
+{
+  "kind": "RECORDED_VERDICT_REPLAY",
+  "evidenceBoundary": "STRUCTURAL",
+  "charges": [
+    5,
+    17
+  ],
+  "terminal": "NONE",
+  "finalNoveltyAdvances": 7,
+  "finalSeenObservationIds": 7,
+  "mismatchedIterations": [
+    6
+  ],
+  "allRecordedTransitionsReproduced": false
+}

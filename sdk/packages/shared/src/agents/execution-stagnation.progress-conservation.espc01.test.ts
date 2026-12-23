@@ -204,11 +204,9 @@ describe("ESPC-01 — A: long-horizon qualified reconnaissance continues", () =>
 		expect(outcome.final.runInstructionsInjected).toBe(0);
 
 		// The reconnaissance graces were consumed on CONTIGUOUS rounds:
-		// every round after the first advanced, so the run obtained one
-		// grace per round. This is the recognition the incumbent already
-		// owned, now exercised on every round instead of on alternating
-		// ones.
-		expect(outcome.graces).toBe(HORIZON - 1);
+		// EVERY round advanced — including the FIRST one, which ESPC-02
+		// established is new evidence when the episode has seen nothing yet.
+		expect(outcome.graces).toBe(HORIZON);
 	});
 });
 
@@ -229,7 +227,11 @@ describe("ESPC-01 — B: repeated equivalent observations remain contained", () 
 
 		// And NO grace was consumed by a repetition: a repeated
 		// observation is not new evidence.
-		expect(outcome.graces).toBe(0);
+		//
+		// ESPC-02: the FIRST occurrence of the identity is new evidence (the
+		// episode had seen nothing), so exactly ONE grace is consumed; every
+		// subsequent repetition is charged in full.
+		expect(outcome.graces).toBe(1);
 	});
 });
 

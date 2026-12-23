@@ -1005,12 +1005,15 @@ describe("ESR-01 Q07 — trusted read-only observation identity vs repeated insp
 			),
 		).toBe(true);
 		// a repeated observation advances the streak exactly like inspection
-		expect(observed.slice(0, 5).map((o) => o.unproductiveRoundsAfter)).toEqual([
-			1, 2, 3, 4, 5,
+		//
+		// ESPC-02: the FIRST trusted observation of the run establishes new
+		// evidence (the episode has seen nothing yet), so the first round is
+		// an ADVANCE (streak 0) and the remaining five are repetitions
+		// charged in full.
+		expect(observed.slice(0, 6).map((o) => o.unproductiveRoundsAfter)).toEqual([
+			0, 1, 2, 3, 4, 5,
 		]);
 		expect(byKind(run.records, "recovery_charge")).toHaveLength(1);
-		// after the charge resets the streak, the 6th repeated read starts over at 1
-		expect(observed[5]?.unproductiveRoundsAfter).toBe(1);
 	});
 
 	it("a NOVEL trusted observation identity is a BOUNDED grace, never accepted progress", async () => {
@@ -1037,19 +1040,23 @@ describe("ESR-01 Q07 — trusted read-only observation identity vs repeated insp
 		const preserved = observed.filter((o) => o.transition === "preserved");
 		expect(preserved).toHaveLength(NOVELTY_GRACE_ROUNDS);
 		// the grace PRESERVES the streak: no counter debt, no reset claim
+		//
+		// ESPC-02: the FIRST trusted observation of the run establishes new
+		// evidence, so the streak starts at 0 (not 1) and every preserved
+		// round leaves it there.
 		for (const round of preserved) {
 			expect(round.unproductiveRoundsAfter).toBe(
 				round.unproductiveRoundsBefore,
 			);
-			expect(round.unproductiveRoundsAfter).toBe(1);
+			expect(round.unproductiveRoundsAfter).toBe(0);
 		}
 		// the grace is FINITE: afterwards the streak advances again and the
 		// bounded recovery admission fires exactly once in the scripted rounds
-		expect(observed[0]?.unproductiveRoundsAfter).toBe(1);
-		const afterGrace = observed.slice(1 + NOVELTY_GRACE_ROUNDS);
+		expect(observed[0]?.unproductiveRoundsAfter).toBe(0);
+		const afterGrace = observed.slice(NOVELTY_GRACE_ROUNDS);
 		expect(
 			afterGrace.slice(0, 4).map((o) => o.unproductiveRoundsAfter),
-		).toEqual([2, 3, 4, 5]);
+		).toEqual([1, 2, 3, 4]);
 		expect(byKind(run.records, "recovery_charge")).toHaveLength(1);
 	});
 

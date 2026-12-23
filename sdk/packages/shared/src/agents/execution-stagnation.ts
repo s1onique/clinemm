@@ -2684,11 +2684,48 @@ function observationEstablishedNewEvidence(
 	// sound reference for "have I already seen this observation?", and it is
 	// independent of the streak's value, so a contiguous sequence of new
 	// observations is recognised as such on EVERY round.
-	if (accounting.seenObservationIds.length === 0) {
-		// There is no PRIOR evidence to compare against, so no advance can be
-		// established from the observation identities alone.
-		return false;
-	}
+	// ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01 (W2) — THE
+	// EMPTY-HISTORY GUARD REMOVED.
+	//
+	// THE DEFECT THIS REPAIRS
+	// -----------------------
+	// The predecessor returned `false` (NOT established) whenever the
+	// episode's seen-set was empty:
+	//
+	//     if (accounting.seenObservationIds.length === 0) return false;
+	//
+	// That guard CONTRADICTS the contract this function states for itself.
+	// The question it answers is "did this round produce an observation the
+	// run had not seen before?" — and when the run has seen NOTHING, an
+	// observation identity it produced has by definition not been seen
+	// before. The guard asked a different question ("is there any prior
+	// evidence to DIFFER from?") and answered the first one with its result.
+	//
+	// THE CAUSAL CONSEQUENCE (the ACT's W1b RED)
+	// ------------------------------------------
+	// The run's FIRST trusted observation — a successful `search_codebase` /
+	// `read_files` call whose real producer envelope carries a well-formed
+	// observation identity — was charged to the stagnation streak even
+	// though the run's finite reconnaissance entitlement was entirely
+	// unspent. That is the transition the incident recorded at iteration 6:
+	// the run's first search was charged 0 -> 1, and the charge shifted the
+	// whole recovery schedule so that the run reached the threshold and
+	// stopped at iteration 21 while its observations were still new.
+	//
+	// WHY THIS IS NOT A TRUST EXPANSION AND NOT UNBOUNDED
+	// ----------------------------------------------------
+	//   - the identity still comes ONLY from the trusted producer path
+	//     (`readVerifiedObservationIdentities` on a `read_files` /
+	//     `search_codebase` envelope), with the operation-polarity and
+	//     canonical-digest contracts unchanged;
+	//   - a round that produced NO identity still establishes nothing (the
+	//     `current.length === 0` guard above is untouched), so an
+	//     untrusted tool, a failed call, a malformed fact and a fact-less
+	//     `run_commands` round all stay charged;
+	//   - the grace is still FINITE: the advance consumes one unit of the
+	//     run-scoped `noveltyAdvances` allowance and leaves the streak
+	//     unchanged, so the incumbent threshold and the recovery authorities
+	//     remain reachable exactly as before.
 	// THE PER-INSPECTION COMPARISON.
 	//
 	// A round may contain SEVERAL inspections. The question is whether the

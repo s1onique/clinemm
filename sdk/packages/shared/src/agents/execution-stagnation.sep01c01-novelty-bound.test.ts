@@ -364,12 +364,18 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 	});
 
 	it("a novelty advance is a BOUNDED grace, not an unlimited exemption", () => {
-		// Establish one unproductive round.
+		// Establish one unproductive round with a FACT-LESS inspection.
+		//
+		// ESPC-02: the FIRST trusted observation of a run now establishes new
+		// evidence, so a round carrying an observation identity is an ADVANCE.
+		// The streak is therefore established by a round that produced no
+		// observation fact — the case that is genuinely charged.
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
-			inspectedRound(["a"]),
+			inspectedRound([]),
 		);
 		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.noveltyAdvances).toBe(0);
 
 		// A NOVEL observation. It receives the RECOGNITION (it carries NO
 		// stagnation debt, so a legitimate bounded reconnaissance round is

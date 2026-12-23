@@ -1,0 +1,114 @@
+{
+  "model": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+  "modelSha": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+  "rows": [
+    {
+      "id": "M1-admit-unsupported-evidence",
+      "changed": true,
+      "intendedObligation": "F01 authority safety — unauthenticated/foreign evidence must not grant credit",
+      "expectedFailingLemmas": [
+        "F01_AuthoritySafety",
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "actualFailingLemmas": [
+        "F01_AuthoritySafety",
+        "F01_NoCreditWithoutEvidence",
+        "F09_RejectsIneligibleClasses"
+      ],
+      "errorLineCount": 3,
+      "intendedFailed": true,
+      "dafnyExit": 4,
+      "summary": "Dafny program verifier finished with 40 verified, 3 errors",
+      "outputHead": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M1-admit-unsupported-evidence-orZTT6/model.dfy(139,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M1-admit-unsupported-evidence-orZTT6/model.dfy(146,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M1-admit-unsupported-evidence-orZTT6/model.dfy(505,0): Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M2-duplicate-buys-credit",
+      "changed": true,
+      "intendedObligation": "F01/F02 — a duplicate observation must not buy additional novelty credit",
+      "expectedFailingLemmas": [
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "actualFailingLemmas": [
+        "F01_AuthoritySafety",
+        "F01_NoCreditWithoutEvidence",
+        "F09_PositiveAndNegativePair"
+      ],
+      "errorLineCount": 3,
+      "intendedFailed": true,
+      "dafnyExit": 4,
+      "summary": "Dafny program verifier finished with 40 verified, 3 errors",
+      "outputHead": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M2-duplicate-buys-credit-3jwE2B/model.dfy(139,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M2-duplicate-buys-credit-3jwE2B/model.dfy(146,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M2-duplicate-buys-credit-3jwE2B/model.dfy(497,2): Error: assertion might not hold"
+    },
+    {
+      "id": "M3-unlimited-grace",
+      "changed": true,
+      "intendedObligation": "F04 — never grant grace beyond the finite graceBound",
+      "expectedFailingLemmas": [
+        "F04_SingleStepBounds"
+      ],
+      "actualFailingLemmas": [
+        "F03_ExhaustionIsNotRepetition",
+        "F04_SingleStepBounds",
+        "F10_GraceIsFiniteAndIndependent"
+      ],
+      "errorLineCount": 3,
+      "intendedFailed": true,
+      "dafnyExit": 4,
+      "summary": "Dafny program verifier finished with 40 verified, 3 errors",
+      "outputHead": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M3-unlimited-grace-e8yB5c/model.dfy(185,2): Error: assertion might not hold | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M3-unlimited-grace-e8yB5c/model.dfy(199,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M3-unlimited-grace-e8yB5c/model.dfy(523,0): Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M4-terminal-below-threshold-or-with-authority",
+      "changed": true,
+      "intendedObligation": "F08 — termination requires threshold AND exhaustion of corrective authority",
+      "expectedFailingLemmas": [
+        "F08_TerminationRequiresThresholdAndExhaustion"
+      ],
+      "actualFailingLemmas": [
+        "F05_LegitimateExplorationProtection",
+        "F08_TerminationRequiresThresholdAndExhaustion"
+      ],
+      "errorLineCount": 2,
+      "intendedFailed": true,
+      "dafnyExit": 4,
+      "summary": "Dafny program verifier finished with 41 verified, 2 errors",
+      "outputHead": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M4-terminal-below-threshold-or-with-authority-NzMaSY/model.dfy(224,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M4-terminal-below-threshold-or-with-authority-NzMaSY/model.dfy(463,0): Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M5-erase-admitted-evidence",
+      "changed": true,
+      "intendedObligation": "F02 — an admitted observation's identities must be conserved into seen history",
+      "expectedFailingLemmas": [
+        "F02_ObservationConservation"
+      ],
+      "actualFailingLemmas": [
+        "F02_ObservationConservation",
+        "F10_ObservationCannotExpandAuthority"
+      ],
+      "errorLineCount": 2,
+      "intendedFailed": true,
+      "dafnyExit": 4,
+      "summary": "Dafny program verifier finished with 41 verified, 2 errors",
+      "outputHead": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M5-erase-admitted-evidence-er10CY/model.dfy(156,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M5-erase-admitted-evidence-er10CY/model.dfy(531,0): Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M6-empty-history-guard-restored",
+      "changed": true,
+      "intendedObligation": "F05b — the ESPC-02 causal discriminator: the first observation of a run must not be charged",
+      "expectedFailingLemmas": [
+        "F05b_FirstObservationAdmitted"
+      ],
+      "actualFailingLemmas": [
+        "F03_ExhaustionIsNotRepetition",
+        "F05b_FirstObservationAdmitted",
+        "F09_PositiveAndNegativePair"
+      ],
+      "errorLineCount": 3,
+      "intendedFailed": true,
+      "dafnyExit": 4,
+      "summary": "Dafny program verifier finished with 40 verified, 3 errors",
+      "outputHead": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M6-empty-history-guard-restored-Km1xWw/model.dfy(184,31): Error: assertion might not hold | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M6-empty-history-guard-restored-Km1xWw/model.dfy(235,0): Error: a postcondition could not be proved on this return path | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GXv1x6/espc02-mut-M6-empty-history-guard-restored-Km1xWw/model.dfy(496,2): Error: assertion might not hold"
+    }
+  ],
+  "ok": true
+}
