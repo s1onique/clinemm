@@ -1,0 +1,17 @@
+(node:68952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:68962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/dhp0304c2.classification.probe.test.ts (2 tests) 43ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:10:39
+   Duration  5.33s (transform 3.59s, setup 2.29s, import 2.95s, tests 43ms, environment 0ms)
+

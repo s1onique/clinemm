@@ -466,8 +466,24 @@ export function createDurableJobLifecycleStore(dependencies: {
 						// an admission fact ONLY. It is filtered out of the
 						// disposition projection so a recorded admission can never
 						// be rehydrated as an execution/terminal outcome.
+						//
+						// ACT-CLINEMM-DHP-03-04-C2 (R1/P0): the disposition
+						// projection is the FIRST authoritative classification
+						// boundary, and it must use the ADMISSION-CLAIM
+						// discrimination — NOT the complement of the VALID
+						// admission predicate. A malformed record that CLAIMS the
+						// admission kind (recordKind === "admission") but fails
+						// the admission schema is rejected by
+						// `isDurableJobAdmissionRecord`, and projecting it with the
+						// complement of that VALID predicate would re-interpret a
+						// rejected admission claim as a terminal disposition. The
+						// three categories are thereby disjoint: valid admission
+						// contributes only admission evidence, a legitimate
+						// disposition contributes only terminal evidence, and a
+						// rejected/unrecognized admission claim contributes
+						// NEITHER.
 						const dispositionRecords = persisted.filter(
-							(record): record is DurableJobLifecyclePersistedRecord => !isDurableJobAdmissionRecord(record),
+							(record): record is DurableJobLifecyclePersistedRecord => !isAdmissionRecordClaim(record),
 						)
 						return {
 							version: 1,

@@ -1,0 +1,88 @@
+(node:68126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:68141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/dhp0304c2.classification.probe.test.ts (2 tests | 2 failed) 47ms
+     × R1-A: a MALFORMED admission claim establishes NEITHER an admission fact NOR a disposition 13ms
+     × R1-B: from ONE mixed artifact the three categories stay disjoint and valid facts are conserved 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c2.classification.probe.test.ts > DHP-03-04-C2 — persisted-record classification discriminator (R1) > R1-A: a MALFORMED admission claim establishes NEITHER an admission fact NOR a disposition
+AssertionError: expected { …(13) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "containment": undefined,
+  "delivered": undefined,
+  "evidenceUnavailable": undefined,
+  "evidenceUnavailableReason": null,
+  "executionOutcome": undefined,
+  "exitCode": null,
+  "jobId": "cmd_c2_malformed_admission",
+  "ownerSessionId": "session-dhp0304-c2",
+  "ownerTaskId": undefined,
+  "receiptSettled": undefined,
+  "recordedAtMs": undefined,
+  "reexecutionAllowed": false,
+  "signal": null,
+}
+
+ ❯ src/sdk/__tests__/dhp0304c2.classification.probe.test.ts:187:53
+    185|   expect(rebuilt.admissionFor("cmd_c2_malformed_admission")).toBeUndef…
+    186|   // It must ALSO NOT be projected as a terminal disposition.
+    187|   expect(rebuilt.get("cmd_c2_malformed_admission")).toBeUndefined()
+       |                                                     ^
+    188|  })
+    189|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c2.classification.probe.test.ts > DHP-03-04-C2 — persisted-record classification discriminator (R1) > R1-B: from ONE mixed artifact the three categories stay disjoint and valid facts are conserved
+AssertionError: expected { …(13) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "containment": undefined,
+  "delivered": undefined,
+  "evidenceUnavailable": undefined,
+  "evidenceUnavailableReason": null,
+  "executionOutcome": undefined,
+  "exitCode": null,
+  "jobId": "cmd_c2_malformed_admission",
+  "ownerSessionId": "session-dhp0304-c2",
+  "ownerTaskId": undefined,
+  "receiptSettled": undefined,
+  "recordedAtMs": undefined,
+  "reexecutionAllowed": false,
+  "signal": null,
+}
+
+ ❯ src/sdk/__tests__/dhp0304c2.classification.probe.test.ts:207:53
+    205|   // 3. malformed admission claim -> NEITHER fact.
+    206|   expect(rebuilt.admissionFor("cmd_c2_malformed_admission")).toBeUndef…
+    207|   expect(rebuilt.get("cmd_c2_malformed_admission")).toBeUndefined()
+       |                                                     ^
+    208|  })
+    209| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  12:10:28
+   Duration  5.78s (transform 3.66s, setup 2.19s, import 3.50s, tests 47ms, environment 0ms)
+

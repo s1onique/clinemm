@@ -1,0 +1,20 @@
+(node:69972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:69976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/dhp0304c2.oracle-correspondence.test.ts > DHP-03-04-C2 — compiled oracle <-> real seam correspondence > corresponds the compiled oracle roster to real-seam observations (exact)
+C2-ROSTER oracle=13 prod=13 missing=0 extra=0 mismatched=0
+
+ ✓ src/sdk/__tests__/dhp0304c2.oracle-correspondence.test.ts (1 test) 103ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:10:53
+   Duration  5.52s (transform 3.68s, setup 2.26s, import 3.11s, tests 103ms, environment 0ms)
+

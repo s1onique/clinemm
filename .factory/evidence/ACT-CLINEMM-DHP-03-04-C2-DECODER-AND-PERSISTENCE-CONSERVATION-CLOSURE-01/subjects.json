@@ -1,0 +1,55 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-C2-DECODER-AND-PERSISTENCE-CONSERVATION-CLOSURE-01",
+  "parent": "ACT-CLINEMM-DHP-03-04-C1-ADMISSION-SETTLEMENT-CORRESPONDENCE-CLOSURE-01",
+  "terminal_disposition": "D2",
+  "branch": "main",
+  "entry": {
+    "head": "0c3ea1a5ab9161c1b615085e7806d57b767717ac",
+    "tree": "8c00a5a0bee3857a70f7ae9e65061d92e59b8f9e",
+    "working_tree_clean": true,
+    "protected_stash_preserved": "stash@{0} SEP01-baseline-vscode",
+    "foreign_worktrees": "4 prunable detached worktrees under /private/tmp (not adopted, not modified)"
+  },
+  "parent_custody": {
+    "c1_subject_head": "c6779b47da398c395a11fc85065f968207812d11",
+    "c1_subject_tree": "50bb3c198077bfd7acaa46b852a24c4f819480be",
+    "c1_final_head": "0c3ea1a5ab9161c1b615085e7806d57b767717ac",
+    "c1_sha256sums_verified": "13/13 OK",
+    "parent_dhp0304_sha256sums_verified": "9/9 OK",
+    "c6_canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+    "c6_canonical_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+    "bytes_conserved": true
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "bun": "1.4.4 (used); repository declares 1.4.2",
+    "node": "v26.0.0"
+  },
+  "formal_subjects": {
+    "model": "tools/formal-verification/verification/dhp0304c2.classification-persistence.model.dfy",
+    "harness": "tools/formal-verification/verification/dhp0304c2.classification-harness.dfy",
+    "model_verification": "38 verified, 0 errors (raw/dafny-verify-model.log)",
+    "harness_verification": "1 verified, 0 errors (raw/dafny-verify-harness.log)",
+    "parent_and_c1_untouched": [
+      "tools/formal-verification/verification/dhp0304.admission-settlement.model.dfy",
+      "tools/formal-verification/verification/dhp0304.correspondence-harness.dfy",
+      "tools/formal-verification/verification/dhp0304c1.admission-settlement.model.dfy",
+      "tools/formal-verification/verification/dhp0304c1.correspondence-harness.dfy"
+    ],
+    "oracle_translation": "dafny translate js --include-runtime -> /tmp/dhp0304c2oracle/dhp0304c2oracle.js",
+    "oracle_artifact_sha256": "6e658fcd617c968afa160febdd9ea274a1ee3443c3fa861adeb43421339fc71e",
+    "oracle_rows": "raw/dafny-oracle-rows.txt",
+    "oracle_row_count": 13,
+    "oracle_row_columns": ["tag", "occ", "class", "inAdmProj", "inDispProj", "acked", "committed"]
+  },
+  "source_subjects": {
+    "production_change": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "c2_classification_probe_test": "apps/vscode/src/sdk/__tests__/dhp0304c2.classification.probe.test.ts",
+    "c2_writer_scope_probe_test": "apps/vscode/src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts",
+    "c2_oracle_correspondence_test": "apps/vscode/src/sdk/__tests__/dhp0304c2.oracle-correspondence.test.ts"
+  },
+  "gates": {
+    "repository_hygiene": "raw/gate-repository-hygiene.log",
+    "extension_typecheck": "raw/gate-extension-typecheck.log"
+  }
+}

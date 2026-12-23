@@ -1,0 +1,32 @@
+(node:69576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:69592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts > DHP-03-04-C2 — writer serialization + acknowledgement scope (R2) > R2-A: two outstanding admission commits are SERIALIZED at the writer boundary (one in flight, second queued, no overlap)
+R2-DIAG captured.length= 2 snapshotBJids= ["cmd_r2_b"]
+
+stdout | src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts > DHP-03-04-C2 — writer serialization + acknowledgement scope (R2) > R2-B: OVERLAPPING pair against the REAL committed writer — observe whether both acknowledged admissions survive in committed bytes
+R2-DIAG overlap results: {"rA":"admitted","rB":"admitted","committedAdmissions":["cmd_r2_ov_b"]}
+
+stdout | src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts > DHP-03-04-C2 — writer serialization + acknowledgement scope (R2) > R2-C: overlapping admissions through the REAL coordinator registerMarker seam — observe committed bytes
+R2-DIAG coordinator overlap: {"cA":true,"cB":true,"committedAdmissionsAfterAdmit":["cmd_r2c_b"]}
+
+stdout | src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts > DHP-03-04-C2 — writer serialization + acknowledgement scope (R2) > R2-D: characterize the overlapping-pair outcome — in-memory durability of A, and whether a later commit restores A
+R2-DIAG overlap char (1) after pair: {"rA":"admitted","rB":"admitted","inMemoryA":"acknowledged_recorded","inMemoryB":"acknowledged_recorded","committedAdmissions":["cmd_r2d_b"]}
+
+stdout | src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts > DHP-03-04-C2 — writer serialization + acknowledgement scope (R2) > R2-D: characterize the overlapping-pair outcome — in-memory durability of A, and whether a later commit restores A
+R2-DIAG overlap char (2) after later admission C: {"rC":"admitted","committedAdmissions":["cmd_r2d_a","cmd_r2d_b","cmd_r2d_c"]}
+
+ ✓ src/sdk/__tests__/dhp0304c2.writer-scope.probe.test.ts (4 tests) 53ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:10:47
+   Duration  4.98s (transform 3.40s, setup 2.11s, import 2.77s, tests 53ms, environment 0ms)
+

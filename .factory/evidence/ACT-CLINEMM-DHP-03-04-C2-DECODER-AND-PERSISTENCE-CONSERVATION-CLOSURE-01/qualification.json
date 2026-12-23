@@ -1,0 +1,62 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-C2-DECODER-AND-PERSISTENCE-CONSERVATION-CLOSURE-01",
+  "terminal_disposition": "D2",
+  "disposition_reason": "The classification P0 (R1) was reproduced RED, corrected with ONE bounded source change and rerun GREEN; F1-F5 model/harness verified and the compiled oracle corresponds 13/13. However R2 reproduced a genuine conservation DEFECT at the writer boundary for concurrently-accepted overlapping admission commits: an acknowledged admission (A) is absent from the committed snapshot after an overlapping pair until a later commit. Per the ACT instruction ('If concurrent calls are accepted and the invariant cannot be established at the writer boundary, distinguish missing evidence from a reproduced defect and report D2 rather than redesigning the store under this ACT') the store was NOT redesigned; the qualified classification portion is preserved and the exact reopen condition is recorded.",
+  "qualified_scope": "SERIALIZED_COMMIT_CONSERVATION — conservation of acknowledged unrelated admission facts holds for the SERIALIZED (awaited / sequential) commit scope; NOT for arbitrary overlapping concurrent admission writes.",
+  "r1_classification": {
+    "red_reproduced": true,
+    "red_seam": "real createDurableJobLifecycleStore restore() over committed globalState.json bytes; malformed admission claim (recordKind='admission', missing admittedAtMs) projected into disposition map",
+    "red_receipt": "raw/r1-red-probe.log",
+    "green_receipt": "raw/r1-green-probe.log",
+    "repair": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts restore() disposition projection predicate changed from !isDurableJobAdmissionRecord(record) (complement of VALID admission) to !isAdmissionRecordClaim(record) (excludes ALL admission claims). Same fixture + seam; only the classification predicate changed.",
+    "necessity": "unchanged fixture/seam with only the bounded classification correction; causal explanation unambiguous"
+  },
+  "r2_persistence_scope": {
+    "serialization_mechanism": "runExclusiveCommit (writeInFlight + FIFO writeWaiters) keeps at most one commit in flight",
+    "acknowledgement_boundary": "commitDurablyAsync returns true only when the incumbent sink promise resolves true; admissionDurability flag is recorded AFTER commitDurablyAsync resolves",
+    "observed_sequential_conserves": true,
+    "observed_overlapping_defect": true,
+    "overlap_witness": "R2-A deferred sink snapshotB=[cmd_r2_b]; R2-B real writer committedAdmissions=[cmd_r2_ov_b]; R2-C real coordinator registerMarker committedAdmissionsAfterAdmit=[cmd_r2c_b]; R2-D inMemoryA=acknowledged_recorded but committed=[cmd_r2d_b], and after a LATER admission C committed=[cmd_r2d_a,cmd_r2d_b,cmd_r2d_c]",
+    "interleavings_observed": ["sequential/awaited commits (conserve)", "overlapping concurrent admission commits via real coordinator seam (DEFECT: acknowledged A absent from committed snapshot until a later commit)"],
+    "interleavings_excluded": ["arbitrary concurrent writes NOT claimed safe", "no crash/power-loss/native-restart durability claim"]
+  },
+  "formal": {
+    "model": "tools/formal-verification/verification/dhp0304c2.classification-persistence.model.dfy",
+    "model_result": "38 verified, 0 errors",
+    "harness": "tools/formal-verification/verification/dhp0304c2.classification-harness.dfy",
+    "harness_result": "1 verified, 0 errors",
+    "obligations": {
+      "F1": "total/exclusive classification (Classify total + disjoint; discriminator/schema correspondence)",
+      "F2": "projection conservation (FilterAdmission/FilterDisposition disjoint; rejected contributes to neither; valid admission+disposition survive mixed artifact; idempotent)",
+      "F3": "acknowledgement lineage (CertifiedBy only via resolved-true ack for exact identity; failed/pending/unrelated certify nothing)",
+      "F4": "supported persistence composition (SerializedCommit conserves acknowledged facts; failed commit conserves committed; honest F4_overlap_gap_witness proves the reproduced overlapping gap)",
+      "F5": "nonvacuity (RawAdmission/RawDisposition/RawMalformedAdmission reachable per class; mixed nonvacuous)"
+    },
+    "proof_audit": "no axioms, no disabled checks; the only environmental assumption (commit acknowledgement/serialization) is bound to named real implementation boundary DurableJobLifecycleStore.runExclusiveCommit + commitDurablyAsync and witnessed by R2-A/B/C"
+  },
+  "oracle_correspondence": {
+    "oracle_artifact_sha256": "6e658fcd617c968afa160febdd9ea274a1ee3443c3fa861adeb43421339fc71e",
+    "oracle_rows": 13,
+    "production_rows": 13,
+    "matched": 13,
+    "missing": 0,
+    "extra": 0,
+    "mismatched": 0,
+    "skipped": 0,
+    "receipt": "raw/c2-oracle-correspondence-vitest.log"
+  },
+  "regressions": {
+    "c1_witness": "8/8 passed",
+    "c1_oracle_correspondence": "15/15 passed",
+    "c1_regressions_receipt": "raw/c1-regressions-vitest.log",
+    "c2_classification_probe": "2/2 passed (raw/r1-green-probe.log)",
+    "c2_writer_scope_probe": "4/4 passed (raw/r2-writer-scope-probe.log)"
+  },
+  "gates": {
+    "repository_hygiene": "EXIT 0, PASS (raw/gate-repository-hygiene.log)",
+    "extension_typecheck": "EXIT 0, 0 diagnostics (raw/gate-extension-typecheck.log)",
+    "note": "narrow extension-typecheck is not a full build"
+  },
+  "reopen_condition": "Strengthen the acknowledgement/snapshot ordering so a serialized-but-queued commit's snapshot includes every fact already acknowledged before it (the durability flag must be recorded within the exclusive section / the snapshot must be built from the committed set, not the not-yet-updated ack flag). Re-qualify SERIALIZED_COMMIT_CONSERVATION against overlapping concurrent admission commits; this ACT does NOT authorize that change.",
+  "no_authority_expansion": true
+}
