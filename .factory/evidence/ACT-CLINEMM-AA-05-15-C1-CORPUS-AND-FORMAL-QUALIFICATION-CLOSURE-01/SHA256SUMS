@@ -17,3 +17,6 @@ b6dd6d7e9cac1f00a340201000be0f3cb0db0043bf9bc19c3ab1e5557581a934  ./w2/mutants/m
 7039006bb9d5f4a6e73cef6a7ca54e568190a03b9333238f29231cdfc4995ee8  ./w2/mutants/m8-unavailable-as-success.dfy
 30801ea43ac562de0dd9c7eea31306a440233ae93f2d05ce5849d634219f2879  ./w2/observed-rows.json
 a9999696ced57141eb1e1124bc8ef20501c98ddb63c17b8dfdac358ec2c89f8c  ./w2/oracle-rows.txt
+0eb6bdce4b300caf7c6d8be708138141252450c58243e6ace3bce55496c598df  ./w4/FINAL_HEAD.txt
+aa24a9a1ab68e132cf4979eb74689fae9dbca15a264f62369eb3e44359e961ec  ./w4/gate-extension-typecheck.log
+e4084e3bc2e3898035cc890f622137020e742f07e86672f3fc7d0526d25522bb  ./w4/gate-repository-hygiene.log
