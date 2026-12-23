@@ -1,0 +1,8 @@
+ M apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+ M apps/vscode/src/sdk/sdk-tool-policies.ts
+ M sdk/packages/core/src/runtime/command-policy/command-policy-types.ts
+ M sdk/packages/core/src/runtime/command-policy/index.ts
+ M sdk/packages/core/src/runtime/command-policy/reformulation-classifier-internal.ts
+?? .factory/evidence/ACT-CLINEMM-AA-05-15-FACTORY-INSPECTION-UX-REPAIR-01/
+?? apps/vscode/src/sdk/aa0515.composition-reformulation.witness.test.ts
+?? sdk/packages/core/src/runtime/command-policy/composition-reformulation.ts

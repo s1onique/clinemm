@@ -1,0 +1,63 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/aa0515.composition-reformulation.witness.test.ts"[0m
+(node:87523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:87543) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/aa0515.composition-reformulation.witness.test.ts (9 tests | 2 failed) 20653ms
+     ✓ S0 structured classification is ADDITIVE: the canonical decision is unchanged 19ms
+     × G1 GREEN: an avoidable composition class publishes NO approval card and returns bounded guidance 69ms
+     ✓ C1 CONSERVATION: a genuinely new access (path-authority-unbound) still publishes the consent card 61ms
+     ✓ C2 CONSERVATION: an unresolvable cause, a mixed classification and an absent classification keep the card 244ms
+     ✓ C3 CONSERVATION: a non-ALL host mode never reaches the bounded delivery 123ms
+     ✓ C4 CONSERVATION: a non-opaque decision source is not eligible (source predicate is load-bearing) 125ms
+     × C5 CONSERVATION: the one-shot slot stays bounded — the next proposal receives ordinary policy 20003ms
+     ✓ C6 CONSERVATION: the reformulated read-class work is still governed by readFiles and fails closed 1ms
+     ✓ N-TARGET: an unrelated allow / deny decision shape is untouched 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/aa0515.composition-reformulation.witness.test.ts > AA-05-15 W1 — avoidable opaque-composition bounded reformulation delivery > G1 GREEN: an avoidable composition class publishes NO approval card and returns bounded guidance
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/aa0515.composition-reformulation.witness.test.ts:249:31
+    247|   for (const [index, { command }] of inertPayloads().entries()) {
+    248|    const route = await observeRoute(composedRequest(command, `call-aa0…
+    249|    expect(route.publications).toBe(0)
+       |                               ^
+    250|    expect(route.rawAwaitingApprovalPhaseWrites).toBe(0)
+    251|    expect(route.distinctCommittedWaits).toBe("UNKNOWN")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/aa0515.composition-reformulation.witness.test.ts > AA-05-15 W1 — avoidable opaque-composition bounded reformulation delivery > C5 CONSERVATION: the one-shot slot stays bounded — the next proposal receives ordinary policy
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ <anonymous> src/sdk/aa0515.composition-reformulation.witness.test.ts:300:30
+    300|     }),
+    301|    })
+    302|    expect(route.publications).toBe(1)
+       |                ^
+    303|    expect(route.approved).toBe(false)
+    304|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  09:27:34
+   Duration  25.53s (transform 3.27s, setup 3.42s, import 1.39s, tests 20.65s, environment 0ms)
+
+[0m[31merror[0m[2m:[0m script [1m"test:vitest"[0m exited with code 1[0m

@@ -1,0 +1,9 @@
+4815d533568cf2be132727861d81fa4275e2edff45c064ff43f1e75843dcb846  ./terminal-report.md
+e565f75ffd6fd289f4a9e05f2469aed8ebb53662d54c71e007247ed08afb69f0  ./w0/entry-head-tree.txt
+7cebafdff028d591e402a2b9bcfb5cefe12399345619fe67bc3bc4301331c7d3  ./w0/entry-status.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./w0/stash-list.txt
+5a8327096bdc47b7951f9df80e75b9b2042e6295f1471395d7d79c8c29a6541c  ./w1/necessity-ablation-red.log
+bd9c3880527b8909b25fd7242a2f4cbe6f3262f9afb6363379946d35d61abfd4  ./w1/witness-green.log
+a020a100f769cd83294abe53ccebe40d3c277cc2e201422ee7b220d13ca2cab8  ./w4/gate-extension-typecheck.log
+577c06e3c76daefa969bfa8c8cb665f18e63f1e25b5f88a778f2694eaf63ab49  ./w4/gate-repository-hygiene.log
+a12211fb448811e707542452b3e98e1e70f68790770d1fb80e3c8efbcec59956  ./w4/sdk-dist-rebuild.log
