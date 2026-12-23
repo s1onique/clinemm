@@ -1,0 +1,64 @@
+{
+  "act": "ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01",
+  "note": "Claims submitted to the executed context-correspondence discriminator. The parent 24-ASK/1-ALLOW result is submitted BOTH as its legitimate counterfactual comparator claim and as a candidate historical-equivalence claim, so the discriminator must ACCEPT the former and REJECT the latter.",
+  "claims": [
+    {
+      "claimId": "PARENT-COUNTERFACTUAL-24-1",
+      "claimKind": "COUNTERFACTUAL_COMPARATOR",
+      "subject": {
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "contextIdentity": {
+        "decisionContext": "safe-only+DEFAULT no-spawn comparator",
+        "observedInContext": "safe-only+DEFAULT no-spawn comparator"
+      },
+      "declaredEvidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+      "note": "Preserved unchanged as COUNTERFACTUAL_SAFE_ONLY for its declared domain."
+    },
+    {
+      "claimId": "PARENT-HISTORICAL-EQUIVALENCE-ATTEMPT",
+      "claimKind": "HISTORICAL_EQUIVALENCE",
+      "subject": {
+        "occurrenceKey": "K01#0",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "contextIdentity": {
+        "decisionContext": "interactive-factory-safe-only-all",
+        "observedInContext": "safe-only+DEFAULT no-spawn comparator",
+        "epoch": "4.1.26-6d98a3d09"
+      },
+      "observedDecision": {
+        "decision": "ask"
+      },
+      "declaredEvidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+      "note": "Rejected: the observation was produced in a declared alternative context, and no historical observed decision record exists in the transcript."
+    },
+    {
+      "claimId": "HISTORICAL-25-KEYS-CLAIM",
+      "claimKind": "HISTORICAL_EQUIVALENCE",
+      "subject": {
+        "occurrenceKey": "K05#2",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "contextIdentity": {
+        "decisionContext": "interactive-factory-safe-only-all",
+        "observedInContext": "interactive-factory-safe-only-all",
+        "epoch": "4.1.26-6d98a3d09"
+      },
+      "observedDecision": {
+        "decision": "allow"
+      },
+      "declaredEvidenceClass": "HISTORICAL_OBSERVED",
+      "note": "Rejected: per-occurrence decision record is UNAVAILABLE_FROM_TRACE."
+    },
+    {
+      "claimId": "SYNTHETIC-DOMAIN-CLAIM",
+      "claimKind": "SYNTHETIC_DOMAIN",
+      "subject": {
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredEvidenceClass": "SYNTHETIC_REAL",
+      "note": "Independently scoped synthetic observations are accepted only for the synthetic domain, never as historical correspondence."
+    }
+  ]
+}

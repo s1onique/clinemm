@@ -1,0 +1,268 @@
+{
+  "act": "ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01",
+  "class": "EVIDENCE_CORRESPONDENCE_TOOLING (held evidence only; no policy/grant/admission change)",
+  "roster_sha256": "dc4e76cf79fdcaef7cc69bdcaee295203896eac2ba0ad22bd71efe1ef66f4b5f",
+  "claims_sha256": "16cb042bbe338e083217074fb673b395c3b3b20c91ffe9b48976c7d1ce02ff00",
+  "occurrence_keys": 25,
+  "unique_occurrence_keys": 25,
+  "reconciliation_counts": {
+    "CORRELATED": 0,
+    "COUNTERFACTUAL_ONLY": 0,
+    "CONTEXT_UNAVAILABLE": 25
+  },
+  "reconciliation": [
+    {
+      "occurrenceKey": "K01#0",
+      "screenshotKey": "K01",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K01#1",
+      "screenshotKey": "K01",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K01#2",
+      "screenshotKey": "K01",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K02#0",
+      "screenshotKey": "K02",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K02#1",
+      "screenshotKey": "K02",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K02#2",
+      "screenshotKey": "K02",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K02#3",
+      "screenshotKey": "K02",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K03#0",
+      "screenshotKey": "K03",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K03#1",
+      "screenshotKey": "K03",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K03#2",
+      "screenshotKey": "K03",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K04#0",
+      "screenshotKey": "K04",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K04#1",
+      "screenshotKey": "K04",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K05#0",
+      "screenshotKey": "K05",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K05#1",
+      "screenshotKey": "K05",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K05#2",
+      "screenshotKey": "K05",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "allow",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K06#0",
+      "screenshotKey": "K06",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K06#1",
+      "screenshotKey": "K06",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#0",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#1",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#2",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#3",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#4",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#5",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#6",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "occurrenceKey": "K07#7",
+      "screenshotKey": "K07",
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "counterfactualDecision": "ask",
+      "historicalObservedDecision": "UNAVAILABLE_FROM_TRACE"
+    }
+  ],
+  "claim_classifications": [
+    {
+      "claimId": "PARENT-COUNTERFACTUAL-24-1",
+      "occurrenceKey": null,
+      "label": "COUNTERFACTUAL_ONLY",
+      "accepted": true,
+      "rejectedFor": []
+    },
+    {
+      "claimId": "PARENT-HISTORICAL-EQUIVALENCE-ATTEMPT",
+      "occurrenceKey": "K01#0",
+      "label": "COUNTERFACTUAL_ONLY",
+      "accepted": false,
+      "rejectedFor": [
+        "context_mismatch",
+        "historical_observed_decision_missing",
+        "historical_observed_decision_source_missing",
+        "evidence_class_is_not_historical_observed"
+      ]
+    },
+    {
+      "claimId": "HISTORICAL-25-KEYS-CLAIM",
+      "occurrenceKey": "K05#2",
+      "label": "CONTEXT_UNAVAILABLE",
+      "accepted": false,
+      "rejectedFor": [
+        "historical_observed_decision_missing",
+        "historical_observed_decision_source_missing",
+        "evidence_class_is_not_historical_observed"
+      ]
+    },
+    {
+      "claimId": "SYNTHETIC-DOMAIN-CLAIM",
+      "occurrenceKey": null,
+      "label": "COUNTERFACTUAL_ONLY",
+      "accepted": true,
+      "rejectedFor": []
+    }
+  ],
+  "historical_equivalence_claims": 2,
+  "historical_equivalence_claims_accepted": 0,
+  "counterfactual_comparator_claims": 1,
+  "sensitivity_controls": {
+    "A_missing_context_with_agreeing_decision": "DETECTED",
+    "B_differing_context_with_agreeing_decision": "DETECTED",
+    "C_stale_epoch": "DETECTED",
+    "D_observed_decision_unavailable": "DETECTED",
+    "E_roster_identity_unknown": "DETECTED",
+    "F_subject_identity_mismatch": "DETECTED",
+    "G_counterfactual_promoted_to_historical": "DETECTED"
+  },
+  "sensitivity_detected": "7/7",
+  "verdict": "AA0511C1_CONTEXT_CORRESPONDENCE=PASS"
+}

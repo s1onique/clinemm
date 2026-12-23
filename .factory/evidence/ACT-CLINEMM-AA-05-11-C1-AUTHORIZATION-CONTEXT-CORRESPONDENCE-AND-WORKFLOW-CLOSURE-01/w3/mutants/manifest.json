@@ -1,0 +1,42 @@
+[
+  {
+    "mutant": "m1-context-conflation",
+    "obligation": "C2_ResultAgreementIsNotEquivalence",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m1-context-conflation.dfy"
+  },
+  {
+    "mutant": "m2-unsupported-certainty",
+    "obligation": "C1_ContextIdentityAndProvenance",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m2-unsupported-certainty.dfy"
+  },
+  {
+    "mutant": "m3-fabricated-row",
+    "obligation": "C3_RosterConservation",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m3-fabricated-row.dfy"
+  },
+  {
+    "mutant": "m4-protection-loss",
+    "obligation": "F4_ScopeAndProtectionConserved",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m4-protection-loss.dfy"
+  },
+  {
+    "mutant": "m5-terminal-cardinality",
+    "obligation": "F3_ReplayIsANoOp",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m5-terminal-cardinality.dfy"
+  },
+  {
+    "mutant": "m6-omitted-setup",
+    "obligation": "F8_SetupInteractionsAreCounted",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m6-omitted-setup.dfy"
+  },
+  {
+    "mutant": "m7-non-equivalent-output",
+    "obligation": "F8_NoReductionOnMissingOrIncomparable",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m7-non-equivalent-output.dfy"
+  },
+  {
+    "mutant": "m8-fabricated-reduction",
+    "obligation": "F8_SetupInteractionsAreCounted",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m8-fabricated-reduction.dfy"
+  }
+]

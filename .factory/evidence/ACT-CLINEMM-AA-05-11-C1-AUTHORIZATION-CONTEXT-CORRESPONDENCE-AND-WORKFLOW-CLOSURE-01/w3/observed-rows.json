@@ -1,0 +1,390 @@
+{
+  "budget": 4096,
+  "rows": [
+    {
+      "key": "K01#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K01#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K01#2",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K02#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K02#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K02#2",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K02#3",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K03#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K03#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K03#2",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K04#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K04#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K05#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K05#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K05#2",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K06#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K06#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#0",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#1",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#2",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#3",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#4",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#5",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#6",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "K07#7",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only",
+        "decisionRecordPresent": "false"
+      }
+    },
+    {
+      "key": "W-MATCH",
+      "kind": "ROW",
+      "fields": {
+        "label": "correlated",
+        "historicalEquivalent": "true",
+        "evidence": "historical_observed"
+      }
+    },
+    {
+      "key": "W-MISMATCH",
+      "kind": "ROW",
+      "fields": {
+        "label": "counterfactual_only",
+        "historicalEquivalent": "false",
+        "evidence": "historical_observed"
+      }
+    },
+    {
+      "key": "W-UNAVAILABLE",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only"
+      }
+    },
+    {
+      "key": "W-COUNTERFACTUAL",
+      "kind": "ROW",
+      "fields": {
+        "label": "counterfactual_only",
+        "historicalEquivalent": "false",
+        "evidence": "counterfactual_safe_only"
+      }
+    },
+    {
+      "key": "W-SUBJECT-UNBOUND",
+      "kind": "ROW",
+      "fields": {
+        "label": "context_unavailable",
+        "historicalEquivalent": "false",
+        "evidence": "historical_observed"
+      }
+    },
+    {
+      "key": "D-COMPLETE",
+      "kind": "DATA",
+      "fields": {
+        "status": "complete",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "D-MALFORMED",
+      "kind": "DATA",
+      "fields": {
+        "status": "malformed",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "D-MISSING",
+      "kind": "DATA",
+      "fields": {
+        "status": "missing",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "D-AMBIGUOUS",
+      "kind": "DATA",
+      "fields": {
+        "status": "ambiguous",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "D-TRUNCATED",
+      "kind": "DATA",
+      "fields": {
+        "status": "truncated",
+        "truncated": "true",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "D-REFUSED",
+      "kind": "DATA",
+      "fields": {
+        "status": "refused",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "D-UNSUPPORTED",
+      "kind": "DATA",
+      "fields": {
+        "status": "unsupported",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "key": "P-EQUIV",
+      "kind": "PAIR",
+      "fields": {
+        "beforeTotal": "2",
+        "afterTotal": "1",
+        "improvement": "true"
+      }
+    },
+    {
+      "key": "P-INCOMPARABLE",
+      "kind": "PAIR",
+      "fields": {
+        "beforeTotal": "2",
+        "afterTotal": "0",
+        "improvement": "false"
+      }
+    },
+    {
+      "key": "P-RETAINED",
+      "kind": "PAIR",
+      "fields": {
+        "beforeTotal": "2",
+        "afterTotal": "2",
+        "improvement": "false"
+      }
+    }
+  ]
+}

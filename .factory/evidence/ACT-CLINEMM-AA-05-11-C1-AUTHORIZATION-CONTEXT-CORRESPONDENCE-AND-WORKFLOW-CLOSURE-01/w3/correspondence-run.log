@@ -1,0 +1,33 @@
+{
+  "act": "ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01",
+  "class": "REAL_PRODUCTION_SEAM + EVIDENCE_CORPUS / SYNTHETIC_REAL (inert fixtures; not LIVE)",
+  "oracle_sha256": "47583da25d1705bce0a097d48b011b7fbde7c2501ff3b717a91bd5a5cac9b59c",
+  "observed_sha256": "854c6ffd07281af4da5c2aca5aa47ed0226fc7e69c0bc0c524fcf919c65aef6f",
+  "oracle_rows": 40,
+  "observed_rows": 40,
+  "required_keys": 40,
+  "checked": 40,
+  "missing": [],
+  "extra": [],
+  "duplicates": [],
+  "mismatch_count": 0,
+  "mismatches": [],
+  "model_only_fields": [
+    "Occ.decisionAgrees / Occ.evidenceComplete are model inputs",
+    "occurrence decision record presence is observed as decisionRecordPresent (not an oracle field)"
+  ],
+  "perturbation_controls": {
+    "P1_occurrence_identity": "DETECTED",
+    "P2_context_identity_label": "DETECTED",
+    "P3_evidence_class": "DETECTED",
+    "P4_outcome_promotion": "DETECTED",
+    "P5_oracle_result_conflation": "DETECTED",
+    "P6_output_field_status": "DETECTED",
+    "P7_output_field_truncation": "DETECTED",
+    "P8_interaction_improvement": "DETECTED",
+    "P9_roster_coverage_gap": "DETECTED",
+    "P10_duplicate_occurrence": "DETECTED"
+  },
+  "perturbation_detected": "10/10",
+  "verdict": "AA0511C1_CORRESPONDENCE=PASS"
+}

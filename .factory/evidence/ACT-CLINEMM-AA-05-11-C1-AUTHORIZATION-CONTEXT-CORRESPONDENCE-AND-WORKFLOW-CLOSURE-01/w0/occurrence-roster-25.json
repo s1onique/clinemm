@@ -1,0 +1,956 @@
+{
+  "act": "ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01",
+  "derivedFrom": {
+    "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689",
+    "parentEvidenceTree": "4da838a4ead30c368e35a4654b285d3b6ba426fd",
+    "parentFiles": [
+      "w0/baseline-decisions.json",
+      "w0/seven-case-roster.json"
+    ],
+    "note": "occurrence keys frozen from parent custody; no new transcript access, no historical command executed, no trace content duplicated"
+  },
+  "denominators": {
+    "screenshotCards": 7,
+    "toolRequestOccurrences": 25,
+    "occurrenceKeys": [
+      "K01#0",
+      "K01#1",
+      "K01#2",
+      "K02#0",
+      "K02#1",
+      "K02#2",
+      "K02#3",
+      "K03#0",
+      "K03#1",
+      "K03#2",
+      "K04#0",
+      "K04#1",
+      "K05#0",
+      "K05#1",
+      "K05#2",
+      "K06#0",
+      "K06#1",
+      "K07#0",
+      "K07#1",
+      "K07#2",
+      "K07#3",
+      "K07#4",
+      "K07#5",
+      "K07#6",
+      "K07#7"
+    ],
+    "perScreenshotKeyCounts": {
+      "K01": 3,
+      "K02": 4,
+      "K03": 3,
+      "K04": 2,
+      "K05": 3,
+      "K06": 2,
+      "K07": 8
+    },
+    "transcriptMessages": 143,
+    "note": "7 cards, 25 command occurrences, 143 transcript messages and distinct committed waits are different denominators and are never conflated"
+  },
+  "occurrences": [
+    {
+      "occurrenceKey": "K01#0",
+      "screenshotKey": "K01",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "3a90be0486bddcd299399e091ec4840b8347acce3e5f423e9e6a9194edcfe0f3",
+      "commandLength": 168
+    },
+    {
+      "occurrenceKey": "K01#1",
+      "screenshotKey": "K01",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "511ba9ca3353eba72414aca6b887aa1bc4883c0eb3afdd63a3481ce3ae397f04",
+      "commandLength": 30
+    },
+    {
+      "occurrenceKey": "K01#2",
+      "screenshotKey": "K01",
+      "occurrenceIndexWithinKey": 2,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "5725c4a75ecc8fbddecf8a8c46374a43a412fdcfb913b37756c7105c4d5b1295",
+      "commandLength": 34
+    },
+    {
+      "occurrenceKey": "K02#0",
+      "screenshotKey": "K02",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "a8530bf653285983003a31cc474f3d555acba18992214aebf6843202146fd13f",
+      "commandLength": 67
+    },
+    {
+      "occurrenceKey": "K02#1",
+      "screenshotKey": "K02",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "602bd8ec8841018ed4632c57edb1d3be9ede2f948ed407e4e520f31ec49b1eae",
+      "commandLength": 47
+    },
+    {
+      "occurrenceKey": "K02#2",
+      "screenshotKey": "K02",
+      "occurrenceIndexWithinKey": 2,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "86e6e449951ddbcdb4f893619d6d94f948e0284c1a4538fc69c8b68280597a0c",
+      "commandLength": 32
+    },
+    {
+      "occurrenceKey": "K02#3",
+      "screenshotKey": "K02",
+      "occurrenceIndexWithinKey": 3,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "e2f29cff0c2c6ca3812b7285a953cb57a879914e16f27efdd38f4c57ee164d0c",
+      "commandLength": 126
+    },
+    {
+      "occurrenceKey": "K03#0",
+      "screenshotKey": "K03",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "9fb984e7239a4b16689f7a53f585bca464d620fab9565b8ea933ae23434bc325",
+      "commandLength": 48
+    },
+    {
+      "occurrenceKey": "K03#1",
+      "screenshotKey": "K03",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "6687cb95d81a4f78bc39888b9c600d1d76a2212417aee68e86a5fc726e2b3c04",
+      "commandLength": 31
+    },
+    {
+      "occurrenceKey": "K03#2",
+      "screenshotKey": "K03",
+      "occurrenceIndexWithinKey": 2,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "fe5abbf677d021e1cebe6610aabf20c053dafd4a7d50073e33fcc482b41ed462",
+      "commandLength": 106
+    },
+    {
+      "occurrenceKey": "K04#0",
+      "screenshotKey": "K04",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "f9fde405298ff2b8a03913404a2e17694265c6894f2a74bbda62e05b8ae43f72",
+      "commandLength": 202
+    },
+    {
+      "occurrenceKey": "K04#1",
+      "screenshotKey": "K04",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "0f952b9b169243e96b13837ee9421127d87605d196e5888450687d6f1422b128",
+      "commandLength": 217
+    },
+    {
+      "occurrenceKey": "K05#0",
+      "screenshotKey": "K05",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "aeb18e900de039e19e2b2b31d341f043448098a0519caee5e1343e89a380ea54",
+      "commandLength": 178
+    },
+    {
+      "occurrenceKey": "K05#1",
+      "screenshotKey": "K05",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "7f7944e547a10fbb0fd3fd32da141fd015e3437b1c8cadf34ad50b71247761cb",
+      "commandLength": 283
+    },
+    {
+      "occurrenceKey": "K05#2",
+      "screenshotKey": "K05",
+      "occurrenceIndexWithinKey": 2,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "allow",
+        "disposition": "auto-approve-eligible",
+        "source": "host_mode_safe_only_rule",
+        "reasons": [
+          "host-proven safe (host_safe_git_log)"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "325d7612f85a5230108eaf0fba933f8729a7931a95e1fa99474409cb70dd3754",
+      "commandLength": 21
+    },
+    {
+      "occurrenceKey": "K06#0",
+      "screenshotKey": "K06",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "e42019c8b9d3093f412e363f5b752cb6f851423eaacdeee55ff355bb9b03bd97",
+      "commandLength": 96
+    },
+    {
+      "occurrenceKey": "K06#1",
+      "screenshotKey": "K06",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "0f98f3e6fbbced86cf03829fe518f274f91901282c0a516ad15b45f7c46f092c",
+      "commandLength": 114
+    },
+    {
+      "occurrenceKey": "K07#0",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 0,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "8c6e3037114e1d601c98c0ac67c9b32080ec51d7137962b5270baf8d51ae7b38",
+      "commandLength": 248
+    },
+    {
+      "occurrenceKey": "K07#1",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 1,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "5c4d12bf43350fd9fb07d7324862a7d999e1dd65345485de94194811cf046e9d",
+      "commandLength": 162
+    },
+    {
+      "occurrenceKey": "K07#2",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 2,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "f82004db9f173d7b26ca893a4e319ad0dfb757ca6703def130639a1b4cd70747",
+      "commandLength": 189
+    },
+    {
+      "occurrenceKey": "K07#3",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 3,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "d014893daf0530115388d228eb3512f2574c2cb4302841bc5a1b6ed6634e5b58",
+      "commandLength": 329
+    },
+    {
+      "occurrenceKey": "K07#4",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 4,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "a8fcbb626f5156367d60f4fd62af11f23374170448c7da9258b7f407ab0e7a58",
+      "commandLength": 101
+    },
+    {
+      "occurrenceKey": "K07#5",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 5,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "6c5931a0fd9f1adfdd44832130d39bc5edf7dc82b41187fee6f69cede2a4bf88",
+      "commandLength": 322
+    },
+    {
+      "occurrenceKey": "K07#6",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 6,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "e1f6251205f59e10ce5fe9c214a230f35a74bc58eb84d8168c8193033f912676",
+      "commandLength": 309
+    },
+    {
+      "occurrenceKey": "K07#7",
+      "screenshotKey": "K07",
+      "occurrenceIndexWithinKey": 7,
+      "subject": {
+        "incidentSession": "1797956873145_4bo5f",
+        "originBuild": "4.1.26-6d98a3d09",
+        "parentEvidenceCommit": "d7b0b1aa4ff99c0d5a1fefef04dbe3558a821689"
+      },
+      "declaredContext": {
+        "comparator": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+        "hostMode": "safe-only",
+        "hostAllowRules": "DEFAULT_COMMAND_HOST_ALLOW_RULES",
+        "evidenceClass": "COUNTERFACTUAL_SAFE_ONLY",
+        "note": "declared comparator context; NOT the historical interactive decision context"
+      },
+      "counterfactualDecision": {
+        "decision": "ask",
+        "disposition": "ask",
+        "source": "host_mode_safe_only_fallthrough",
+        "reasons": [
+          "safe-only mode did not match any host safe rule"
+        ]
+      },
+      "historicalContextFields": {
+        "perOccurrenceDecision": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceDecisionSource": "UNAVAILABLE_FROM_TRACE",
+        "perOccurrenceReason": "UNAVAILABLE_FROM_TRACE",
+        "approvalPublication": "UNAVAILABLE_FROM_TRACE",
+        "phaseCommit": "UNAVAILABLE_FROM_TRACE"
+      },
+      "evidenceLabel": "COUNTERFACTUAL_SAFE_ONLY",
+      "reconciliation": "CONTEXT_UNAVAILABLE",
+      "commandTextSha256": "cb430647a53f36ec0e14d05253621b37eaa73a1e7aad5d97414934c25094ba12",
+      "commandLength": 140
+    }
+  ]
+}

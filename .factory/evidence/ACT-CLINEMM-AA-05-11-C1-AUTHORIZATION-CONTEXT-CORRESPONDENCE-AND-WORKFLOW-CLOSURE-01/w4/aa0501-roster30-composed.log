@@ -1,0 +1,110 @@
+(node:86080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:86097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WA-01: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WA-01: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WA-01|W-A|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WA-02: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WA-02|W-A|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WA-03: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WA-03|W-A|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WA-04: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WA-04|W-A|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-01: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-01|W-B|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-02: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-02|W-B|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-03: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-03|W-B|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-04: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-04|W-B|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-06: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-06|W-B|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-07: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-07|W-B|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WB-11: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WB-11|W-B|allow|admissions=2|executorInvocations=2|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WC-01: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WC-01|W-C|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WC-02: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WC-02|W-C|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WC-05: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WC-05|W-C|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WE-01: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WE-01|W-E|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WE-02: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WE-02|W-E|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WE-03: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WE-03|W-E|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WN-01: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WN-01|W-N|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WN-02: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WN-02|W-N|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WN-03: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WN-03|W-N|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WN-04: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WN-04|W-N|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=risk_v2_structured_promotion
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — already-authorized routine rows complete with zero redundant interaction > AA05-WN-06: allow decision, 1 admission, 1 correlated terminal, containment obligation present, 0 approval publications
+AA05_ROW|AA05-WN-06|W-N|allow|admissions=1|executorInvocations=1|terminals=1|isError=undefined|seatbelt=true|published=0|phaseWrites=0|distinctWaits=0|source=host_mode_all_seatbelt_required
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WB-05: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WB-05|W-B|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WB-08: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WB-08|W-B|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WB-09: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WB-09|W-B|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WB-10: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WB-10|W-B|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WC-03: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WC-03|W-C|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WC-04: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WC-04|W-C|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WN-05: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WN-05|W-N|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=risk_hard_floor
+
+stdout | src/sdk/__tests__/aa05c1.baseline-composed.test.ts > ACT-CLINEMM-AA-05-01 W1 — genuine ASK rows publish one card, commit one distinct wait, admit nothing on NO > AA05-WN-07: genuine ASK retained with one publication, one distinct committed wait and zero admissions
+AA05_ROW|AA05-WN-07|W-N|ask|admissions=0|published=1|phaseWrites=2|distinctWaits=1|terminals=1|isError=true|source=host_mode_all_opaque_authority_indeterminate
+
+ ✓ src/sdk/__tests__/aa05c1.baseline-composed.test.ts (30 tests) 252ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  04:37:32
+   Duration  6.86s (transform 4.23s, setup 2.40s, import 4.14s, tests 252ms, environment 0ms)
+

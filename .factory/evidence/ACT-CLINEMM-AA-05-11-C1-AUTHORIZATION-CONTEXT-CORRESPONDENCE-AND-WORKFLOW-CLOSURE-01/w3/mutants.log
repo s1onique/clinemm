@@ -1,0 +1,16 @@
+m1-context-conflation: exit=4 Dafny program verifier finished with 41 verified, 5 errors
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m1-context-conflation.dfy(84,0): Error: a postcondition could not be proved on this return path -- 
+m2-unsupported-certainty: exit=4 Dafny program verifier finished with 43 verified, 3 errors
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m2-unsupported-certainty.dfy(84,0): Error: a postcondition could not be proved on this return path -- 
+m3-fabricated-row: exit=4 Dafny program verifier finished with 45 verified, 1 error
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m3-fabricated-row.dfy(145,0): Error: a postcondition could not be proved on this return path 
+m4-protection-loss: exit=4 Dafny program verifier finished with 45 verified, 1 error
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m4-protection-loss.dfy(300,0): Error: a postcondition could not be proved on this return path 
+m5-terminal-cardinality: exit=4 Dafny program verifier finished with 44 verified, 2 errors
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m5-terminal-cardinality.dfy(286,0): Error: a postcondition could not be proved on this return path -- 
+m6-omitted-setup: exit=4 Dafny program verifier finished with 44 verified, 1 error
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m6-omitted-setup.dfy(408,0): Error: a postcondition could not be proved on this return path 
+m7-non-equivalent-output: exit=4 Dafny program verifier finished with 45 verified, 1 error
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m7-non-equivalent-output.dfy(401,0): Error: a postcondition could not be proved on this return path 
+m8-fabricated-reduction: exit=4 Dafny program verifier finished with 44 verified, 2 errors
+  first-error: .factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w3/mutants/m8-fabricated-reduction.dfy(408,0): Error: a postcondition could not be proved on this return path -- 
