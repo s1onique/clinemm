@@ -1,0 +1,10 @@
+MUTANT m1-presence-grants-readiness: REJECTED (exit=4, errors=2)
+MUTANT m2-stale-identity-attaches: REJECTED (exit=4, errors=2)
+MUTANT m3-evidence-grants-authority: REJECTED (exit=4, errors=1)
+MUTANT m4-report-is-absence: REJECTED (exit=4, errors=1)
+MUTANT m5-prospective-upgrades-historical: REJECTED (exit=4, errors=2)
+MUTANT m6-diagnostic-admits-retry: REJECTED (exit=4, errors=1)
+MUTANT m7-decision-conflated-with-admission: REJECTED (exit=4, errors=1)
+MUTANT m8-disclosure-raw-text: REJECTED (exit=4, errors=1)
+BASE_MODEL_RC=0
+Dafny program verifier finished with 11 verified, 0 errors

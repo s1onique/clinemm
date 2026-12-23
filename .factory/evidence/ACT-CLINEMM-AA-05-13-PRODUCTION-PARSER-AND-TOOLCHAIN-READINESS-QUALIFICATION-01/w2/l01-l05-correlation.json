@@ -1,0 +1,55 @@
+{
+ "schema": "aa0513.incident-correlation.v1",
+ "act_id": "ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01",
+ "evidence_class": "HISTORICAL (frozen predecessor roster; no prospective capture executed)",
+ "rows": [
+  {
+   "key": "L01",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L02",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L03",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L04",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L05",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  }
+ ],
+ "unavailable_fields_note": "artifact/context/parser/decision fields are UNAVAILABLE_FROM_TRACE; admission+terminal observed from tool_result success=true; a prospective observation cannot upgrade these rows (model T9/T10)",
+ "raw_phase_writes_vs_committed_waits": "raw awaiting-phase writes reported separately in AA-05-12; distinct committed waits UNKNOWN (setTurnPhase carries no occurrence identity)",
+ "publication_note": "UI ALL indicator and pending card are live UI evidence, not a governing decision record"
+}

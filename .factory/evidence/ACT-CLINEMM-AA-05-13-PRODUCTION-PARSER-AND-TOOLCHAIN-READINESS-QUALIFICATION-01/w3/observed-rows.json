@@ -1,0 +1,162 @@
+{
+ "actId": "ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01",
+ "sources": [
+  "sdk/packages/core/src/runtime/command-policy/parser-helper/runtime.ts",
+  "apps/vscode/src/sdk/toolchain-readiness-diagnostic.ts",
+  ".factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w0/five-key-incident-roster.json"
+ ],
+ "evidenceClass": "REAL_PRODUCTION_MODULE_AND_REAL_ARTIFACT_OBSERVATION",
+ "readinessRows": [
+  {
+   "key": "R-ARTIFACT-2767",
+   "helperPresent": true,
+   "helperDigestSha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+   "invokeAttempted": true,
+   "parsedOk": true,
+   "protocolVersion": 4,
+   "parseStatus": "complete",
+   "readiness": "KNOWN_AVAILABLE",
+   "reported": "NONE",
+   "note": "installed dogfood artifact 4.1.26-2767b0f37 helper parse probe (inert `echo hi`)"
+  },
+  {
+   "key": "R-ARTIFACT-90A",
+   "helperPresent": true,
+   "helperDigestSha256": "13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee",
+   "invokeAttempted": true,
+   "parsedOk": true,
+   "protocolVersion": 4,
+   "parseStatus": "complete",
+   "readiness": "KNOWN_AVAILABLE",
+   "reported": "NONE",
+   "note": "installed dogfood artifact 4.1.26-90a2649c8 helper parse probe (inert `echo hi`)"
+  },
+  {
+   "key": "R-REPO",
+   "helperPresent": true,
+   "helperDigestSha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+   "invokeAttempted": true,
+   "parsedOk": true,
+   "protocolVersion": 4,
+   "parseStatus": "complete",
+   "readiness": "KNOWN_AVAILABLE",
+   "reported": "NONE",
+   "note": "checkout consumer-mirror helper parse probe (inert `echo hi`)"
+  },
+  {
+   "key": "R-PARTIAL",
+   "helperPresent": true,
+   "helperDigestSha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+   "invokeAttempted": false,
+   "parsedOk": false,
+   "protocolVersion": null,
+   "parseStatus": null,
+   "readiness": "UNKNOWN",
+   "reported": "NONE",
+   "note": "artifact presence + digest only; NO parse probe executed (partial evidence)"
+  },
+  {
+   "key": "R-ABSENT",
+   "helperPresent": false,
+   "helperDigestSha256": "",
+   "invokeAttempted": true,
+   "parsedOk": false,
+   "protocolVersion": null,
+   "parseStatus": null,
+   "readiness": "UNKNOWN",
+   "reported": "NONE",
+   "note": "locator yields no binary for this platform (V1 preserved)"
+  },
+  {
+   "key": "R-STALE",
+   "helperPresent": false,
+   "helperDigestSha256": "",
+   "invokeAttempted": true,
+   "parsedOk": false,
+   "protocolVersion": null,
+   "parseStatus": null,
+   "readiness": "UNKNOWN",
+   "reported": "NONE",
+   "note": "locator path resolves to a non-existent binary (stale/foreign identity)"
+  }
+ ],
+ "toolRows": [
+  {
+   "key": "T-P1",
+   "readiness": "UNKNOWN",
+   "reported": "REPORTED_COMMAND_NOT_FOUND",
+   "outcome": "EXITED"
+  },
+  {
+   "key": "T-CLEAN",
+   "readiness": "UNKNOWN",
+   "reported": "NONE",
+   "outcome": "EXITED"
+  },
+  {
+   "key": "T-CONTAINMENT",
+   "readiness": "UNKNOWN",
+   "reported": "OTHER_COMMAND_FAILURE",
+   "outcome": "CONTAINMENT_UNAVAILABLE"
+  },
+  {
+   "key": "T-SPAWN",
+   "readiness": "UNKNOWN",
+   "reported": "OTHER_COMMAND_FAILURE",
+   "outcome": "START_FAILED"
+  },
+  {
+   "key": "T-L03-SHAPE",
+   "readiness": "UNKNOWN",
+   "reported": "OTHER_COMMAND_FAILURE",
+   "outcome": "EXITED"
+  }
+ ],
+ "correlationRows": [
+  {
+   "key": "L01",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L02",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L03",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L04",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  },
+  {
+   "key": "L05",
+   "artifactIdentity": "UNAVAILABLE",
+   "contextIdentity": "UNAVAILABLE",
+   "parserStatus": "UNAVAILABLE",
+   "decision": "UNAVAILABLE",
+   "admission": "ADMITTED_AND_EXECUTED",
+   "terminal": "SUCCESS_TRUE"
+  }
+ ]
+}

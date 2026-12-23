@@ -1,0 +1,61 @@
+{
+ "schema": "aa0513.per-tool-readiness.v1",
+ "act_id": "ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01",
+ "authoritative_readiness_producer": "ABSENT (AA-05-07 / AA-05-08 established; no host-owned context-matched producer exists)",
+ "tools": {
+  "bun": {
+   "classification": "NOT_RESOLVABLE_IN_OBSERVED_CONTEXT",
+   "observed_cause": "historical occurrence L03 (`which -a bun node`) reported `bun not found`, while the same occurrence `ls ~/.bun/bin` listed bun/bunx/omp and `/opt/homebrew/bin` grep listed bun; ACT testbed `command -v bun` also reported command not found until the operator-documented ~/.bun/bin was placed on PATH for gate runs",
+   "installation_absence_established": false,
+   "executable_observed_present_at": [
+    "~/.bun/bin/bun",
+    "/opt/homebrew/bin/bun"
+   ],
+   "provenance": "HISTORICAL incident trace (L03) + ACT testbed observation; NOT an authoritative readiness producer",
+   "diagnostic_effect_on_authority": "none"
+  },
+  "node": {
+   "classification": "NOT_RESOLVABLE_IN_OBSERVED_CONTEXT",
+   "observed_cause": "historical occurrence L03 reported `node not found`; `/opt/homebrew/bin/node` observed present (v26.0.0 in the ACT testbed)",
+   "installation_absence_established": false,
+   "executable_observed_present_at": [
+    "/opt/homebrew/bin/node"
+   ],
+   "provenance": "HISTORICAL incident trace (L03) + ACT testbed observation",
+   "diagnostic_effect_on_authority": "none"
+  }
+ },
+ "reported_not_found_is_not_absence": true,
+ "act_testbed_toolchain_rows": {
+  "T-P1": {
+   "key": "T-P1",
+   "readiness": "UNKNOWN",
+   "reported": "REPORTED_COMMAND_NOT_FOUND",
+   "outcome": "EXITED"
+  },
+  "T-CLEAN": {
+   "key": "T-CLEAN",
+   "readiness": "UNKNOWN",
+   "reported": "NONE",
+   "outcome": "EXITED"
+  },
+  "T-CONTAINMENT": {
+   "key": "T-CONTAINMENT",
+   "readiness": "UNKNOWN",
+   "reported": "OTHER_COMMAND_FAILURE",
+   "outcome": "CONTAINMENT_UNAVAILABLE"
+  },
+  "T-SPAWN": {
+   "key": "T-SPAWN",
+   "readiness": "UNKNOWN",
+   "reported": "OTHER_COMMAND_FAILURE",
+   "outcome": "START_FAILED"
+  },
+  "T-L03-SHAPE": {
+   "key": "T-L03-SHAPE",
+   "readiness": "UNKNOWN",
+   "reported": "OTHER_COMMAND_FAILURE",
+   "outcome": "EXITED"
+  }
+ }
+}

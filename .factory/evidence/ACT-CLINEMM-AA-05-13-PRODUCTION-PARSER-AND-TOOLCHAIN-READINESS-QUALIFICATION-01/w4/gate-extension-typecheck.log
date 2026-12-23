@@ -1,0 +1,6 @@
+$ bunx tsc --noEmit (full tsconfig)
+tsc_full_rc=0
+$ bunx tsc --project tsconfig.vscode-compat.json --noEmit
+compat_rc=0
+$ cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit
+webview_rc=0

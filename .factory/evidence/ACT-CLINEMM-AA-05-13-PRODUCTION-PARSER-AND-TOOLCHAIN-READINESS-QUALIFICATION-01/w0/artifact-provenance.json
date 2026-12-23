@@ -1,0 +1,45 @@
+{
+ "schema": "aa0513.artifact-provenance.v1",
+ "act_id": "ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01",
+ "artifact_domain": "operator-owned dogfood install dir (bounded read, names/queries only)",
+ "installed_artifacts": [
+  {
+   "id": "s1onique.clinemm-4.1.26-2767b0f37",
+   "version": "4.1.26-2767b0f37",
+   "extensions_json_pinned": true,
+   "source_head": "2767b0f3797b2278df961dd3edd9eeefcbe8f62c",
+   "source_tree": "1709f3ccda1f3d06c13c1dfe2dce2ecab3a4b71a",
+   "build_started_at": "2026-12-20T14:55:43Z",
+   "build_receipt_bundle_sha256": "0d42c8f0e80aef5d59567e8d9f787037a52c5baa827327e5131fcef777163643",
+   "observed_bundle_sha256": "0d42c8f0e80aef5d59567e8d9f787037a52c5baa827327e5131fcef777163643",
+   "bundle_digest_bound": true,
+   "source_package_sha256_receipt": "5a31072e2baa70c0a62a34729084556a319e7ab15eb56601252f465bf936b128",
+   "source_package_sha256_from_git": null,
+   "parser_helper_inventory_present": true,
+   "parser_helper_darwin_arm64_sha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+   "aa0508_toolchain_diagnostic_token_count": 0
+  },
+  {
+   "id": "s1onique.clinemm-4.1.26-90a2649c8",
+   "version": "4.1.26-90a2649c8",
+   "extensions_json_pinned": false,
+   "source_head": "90a2649c8b96a506f664335cf86ba4036fd0cdec",
+   "source_tree": "a40cdb7fc4cfd1e4892d0d0d75780a7b6bc4fb2c",
+   "build_started_at": "2026-12-22T14:27:17Z",
+   "build_receipt_bundle_sha256": "5f5c5cdcf9678a2d89a41464d7062eb4228671a4de15998f281c34652ab49ee1",
+   "observed_bundle_sha256": "5f5c5cdcf9678a2d89a41464d7062eb4228671a4de15998f281c34652ab49ee1",
+   "bundle_digest_bound": true,
+   "parser_helper_inventory_present": true,
+   "parser_helper_darwin_arm64_sha256": "13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee",
+   "aa0508_toolchain_diagnostic_token_count": 1
+  }
+ ],
+ "incident_version_marker": {
+  "value": "4.1.26-b10f14da5",
+  "bound_artifact_identity": "UNAVAILABLE_FROM_TRACE",
+  "matches_installed_artifacts": false,
+  "note": "version marker only; b10f14da5 = CCC-01-C3 entry head, NOT a bound installed artifact identity"
+ },
+ "source_checkout_helper_digest": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+ "platform": "darwin-arm64"
+}

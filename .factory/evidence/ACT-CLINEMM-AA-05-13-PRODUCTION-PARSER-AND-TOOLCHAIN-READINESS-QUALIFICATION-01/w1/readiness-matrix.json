@@ -1,0 +1,82 @@
+{
+ "schema": "aa0513.readiness-matrix.v1",
+ "act_id": "ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01",
+ "subject_identity": {
+  "installed_active_artifact": "s1onique.clinemm-4.1.26-2767b0f37 (pinned in extensions.json)",
+  "installed_second_artifact": "s1onique.clinemm-4.1.26-90a2649c8 (present, not pinned)",
+  "incident_version_marker": "4.1.26-b10f14da5 (NOT bound to either installed artifact)",
+  "platform_arch": "darwin-arm64"
+ },
+ "boundaries": {
+  "A_source_build_prerequisite": {
+   "status": "ESTABLISHED",
+   "expected_helper_identity": {
+    "protocol_version": 4,
+    "darwin_arm64_sha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+    "bytes": 2618786,
+    "go": "go1.25.8",
+    "mvdan": "mvdan.cc/sh/v3 v3.13.1",
+    "binding": "sdk/packages/core/parser-helper-src/.factory/oracle/VENDORED_ARTIFACTS_BINDING.json"
+   },
+   "shipping_contract": "sdk/packages/core/scripts/copy-parser-helper-to-apps.mjs mirrors sdk/packages/core/bin/parser-helper into <consumer>/bin/parser-helper at build; runtime locator (parser-helper/runtime.ts) checks SDK package root then consumerRoot mirror",
+   "source_checkout_helper_digest": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3"
+  },
+  "B_artifact_inclusion_and_identity": {
+   "status": "ESTABLISHED_FOR_BOTH_INSTALLED_ARTIFACTS",
+   "artifact_2767": {
+    "helper_present": true,
+    "darwin_arm64_sha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+    "matches_expected_vendored_digest": true,
+    "sha256sums_file_verified_ok": true,
+    "aa0508_diagnostic_present_in_bundle": false
+   },
+   "artifact_90a": {
+    "helper_present": true,
+    "darwin_arm64_sha256": "13d2558c3983b7d2f280d9efecf30e9eacdeb699345d7477d8983d27153874ee",
+    "matches_expected_vendored_digest": false,
+    "aa0508_diagnostic_present_in_bundle": true
+   },
+   "note": "presence + digest match establishes inclusion only, NOT runtime usability"
+  },
+  "C_runtime_initialization_availability": {
+   "status": "OBSERVED_IN_ARTIFACT_PARSE_PROBE_DOMAIN; EXTENSION_HOST_RUNTIME_UNOBSERVED",
+   "artifact_2767_probe": {
+    "parsed_ok": true,
+    "protocol_version": 4,
+    "parse_status": "complete"
+   },
+   "artifact_90a_probe": {
+    "parsed_ok": true,
+    "protocol_version": 4,
+    "parse_status": "complete"
+   },
+   "checkout_helper_probe": {
+    "parsed_ok": true,
+    "protocol_version": 4
+   },
+   "negative_controls": {
+    "partial_artifact_presence_only": {
+     "readiness": "UNKNOWN",
+     "parsed_ok": false
+    },
+    "helper_absent": {
+     "readiness": "UNKNOWN",
+     "helper_present": false
+    },
+    "stale_helper_path": {
+     "readiness": "UNKNOWN",
+     "helper_present": false
+    }
+   },
+   "note": "the probes ran in the ACT testbed process, invoking the exact installed helper binaries; they do NOT observe the VS Code extension-host process"
+  },
+  "D_evidence_consumed_at_real_evaluator": {
+   "status": "UNKNOWN",
+   "evidence_produced_for_authorized_benign_parse_only_fixture": true,
+   "dogfood_runtime_capture": "ABSENT (no capture artifact and no readiness producer receipt located in the operator-owned dogfood data dir)",
+   "historical_occurrences_parser_status": "UNAVAILABLE_FROM_TRACE",
+   "fail_closed_preserved": true,
+   "note": "whether trusted structured evidence was consumed by the real evaluator in the dogfood runtime is UNOBSERVED; the conservative V1 fallback remains the only historically evidenced behavior"
+  }
+ }
+}

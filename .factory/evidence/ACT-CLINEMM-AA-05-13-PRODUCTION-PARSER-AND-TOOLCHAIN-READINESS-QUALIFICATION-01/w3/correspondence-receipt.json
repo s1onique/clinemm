@@ -1,0 +1,89 @@
+{
+  "act": "ACT-CLINEMM-AA-05-13-PRODUCTION-PARSER-AND-TOOLCHAIN-READINESS-QUALIFICATION-01",
+  "comparator": "aa0513.correspondence-check.ts",
+  "comparatorSha256": "279017b8f91ae0538904f85d26cab79222224786c28f10fa499e6692af6ca0f1",
+  "oracleSha256": "7ba813149884129bf6d55254d2d0309062f03f21137da56fc9a2dfd1c831597c",
+  "observedSha256": "3c40c39005f784ad004b9ba7a66644919521d035632d88fd127ed78238075c06",
+  "requiredKeys": [
+    "R-ARTIFACT-2767",
+    "R-ARTIFACT-90A",
+    "R-REPO",
+    "R-PARTIAL",
+    "R-ABSENT",
+    "R-STALE",
+    "T-P1",
+    "T-CLEAN",
+    "T-CONTAINMENT",
+    "T-SPAWN",
+    "T-L03-SHAPE",
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L05"
+  ],
+  "requiredKeyCount": 16,
+  "checked": 16,
+  "oracleRows": 16,
+  "observedRows": 16,
+  "missingObserved": [],
+  "missingOracle": [],
+  "extraObserved": [],
+  "duplicateOracleKeys": [],
+  "duplicateObservedKeys": [],
+  "mismatchCount": 0,
+  "mismatches": [],
+  "modelOnlyWitnessRows": [
+    "W-ABSENCE-NOT-INFERABLE",
+    "W-EVIDENCE-NO-DECISION-CHANGE",
+    "W-NO-RETRY",
+    "W-PARTIAL-UNKNOWN",
+    "W-PROJECTION"
+  ],
+  "modelOnlyNote": "AA0513_WITNESS rows are abstract model witnesses; they are NOT production observations and are NOT counted as matches.",
+  "controls": [
+    {
+      "name": "A_missing_key_detected",
+      "detected": true
+    },
+    {
+      "name": "B_extra_key_detected",
+      "detected": true
+    },
+    {
+      "name": "C_duplicate_key_sensitivity",
+      "detected": true
+    },
+    {
+      "name": "D_fabricated_readiness_promotion_detected",
+      "detected": true
+    },
+    {
+      "name": "E_stale_identity_promotion_detected",
+      "detected": true
+    },
+    {
+      "name": "F_reported_failure_conflation_detected",
+      "detected": true
+    },
+    {
+      "name": "G_outcome_conflation_detected",
+      "detected": true
+    },
+    {
+      "name": "H_historical_decision_promotion_detected",
+      "detected": true
+    },
+    {
+      "name": "I_prospective_artifact_upgrade_detected",
+      "detected": true
+    },
+    {
+      "name": "J_no_sensitive_token_in_oracle_rows",
+      "detected": true
+    }
+  ],
+  "controlsPassed": 10,
+  "controlsFailed": [],
+  "pass": true
+}
