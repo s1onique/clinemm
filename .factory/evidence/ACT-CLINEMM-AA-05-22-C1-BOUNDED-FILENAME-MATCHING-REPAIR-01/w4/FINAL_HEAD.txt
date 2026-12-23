@@ -1,0 +1,5 @@
+COMMIT_SUBJECT_HEAD=f8c46aeb0d1df25144b97d3ba23eb039694d348e
+COMMIT_SUBJECT_TREE=3f0e2c65a46c49b24258a661ebfbc3484799cfa6
+PARENT_HEAD=0889e8bec62dda421f269fc7fe9e44356c79d2ae
+IDENTITY=WORKTREE_AFTER_SUBJECT_COMMIT: generated dafny build dir (aa0522c1.correspondence-harness-py) removed; only tracked additions remain; biome-reformatted staged sources re-verified GREEN (witness 13/13) on the committed subject
+NOTE=COMMIT_SUBJECT_* is the qualifying source commit (code+tests+proof+mutants+evidence). The w4 record + refreshed SHA256SUMS are committed in the immediately following record commit; the final repository HEAD is that record commit.
