@@ -14,6 +14,16 @@
  * repair: the only behavioural repair (adding `inspect_json` to `isReadTool`)
  * would change authorization eligibility, so it is withheld for independent
  * operator review (terminal disposition D4). No production source is changed.
+ *
+ * SUPERSEDED BY ACT-CLINEMM-AA-05-11-C4 (2026-12-23): the operator explicitly
+ * authorized the bounded consistency correction ("Option A") — `inspect_json`
+ * joins the `isReadTool` read-class list and is governed by the incumbent
+ * `settings.actions.readFiles` consent gate. C4 carries the authoritative
+ * contract witness (aa0511c4.bounded-data-inspection-eligibility.witness.test.ts).
+ * This file is retained as the historical C3 RED characterization updated to
+ * the corrected contract, so the superseded comparison stays visible: RED-1..RED-3
+ * now assert the CORRECTED consistency (membership, eligibility under
+ * readFiles authority, and zero approval-card publications on the composed route).
  */
 
 import { writeFileSync } from "node:fs"
@@ -138,13 +148,14 @@ function flush(): void {
 }
 
 describe("AA-05-11-C3 W1 — executed RED witness at the real decision/approval seam", () => {
-	it("RED-1 discriminator: inspect_json is registered in buildToolPolicies' read group but absent from isReadTool", () => {
+	it("RED-1 discriminator: inspect_json is registered in buildToolPolicies' read group AND is read-class (C4 corrected)", () => {
 		const policies = buildToolPolicies(DEFAULT_AUTO_APPROVAL_SETTINGS)
 		// Registered so the SDK routes it through the approval callback.
 		expect(policies.inspect_json).toEqual({ autoApprove: false })
-		// ... yet the read-class predicate that governs readFiles auto-approval
-		// omits it. The two incumbent read-class sets DISAGREE for this tool.
-		expect(isReadTool("inspect_json")).toBe(false)
+		// CORRECTED (C4): the read-class predicate that governs readFiles
+		// auto-approval now includes the operation, so the two incumbent
+		// read-class sets AGREE for this tool.
+		expect(isReadTool("inspect_json")).toBe(true)
 		// Control: genuine read-class peers ARE in isReadTool.
 		expect(isReadTool("read_files")).toBe(true)
 		expect(isReadTool("scoped_integrity_verify")).toBe(true)
@@ -157,12 +168,12 @@ describe("AA-05-11-C3 W1 — executed RED witness at the real decision/approval 
 		flush()
 	})
 
-	it("RED-2 decision: under legitimate readFiles=true authority inspect_json is NOT auto-approved while peers ARE", () => {
+	it("RED-2 decision: under legitimate readFiles=true authority inspect_json IS auto-approved like its peers (C4 corrected)", () => {
 		const settings: AutoApprovalSettings = DEFAULT_AUTO_APPROVAL_SETTINGS
 		expect(settings.actions.readFiles).toBe(true)
-		// The inconsistency at the decision seam, under an UNCHANGED legitimate
-		// authorization context:
-		expect(isToolAutoApproved("inspect_json", settings)).toBe(false)
+		// CORRECTED (C4): the bounded pure transform is eligible under the same
+		// incumbent authorization context as its read-class peers:
+		expect(isToolAutoApproved("inspect_json", settings)).toBe(true)
 		// Control: a genuine read-class peer is auto-approved under the same settings.
 		expect(isToolAutoApproved("read_files", settings)).toBe(true)
 		OBSERVED.push({
@@ -174,13 +185,13 @@ describe("AA-05-11-C3 W1 — executed RED witness at the real decision/approval 
 		flush()
 	})
 
-	it("RED-3 composed boundary: the real approval coordinator publishes a card for inspect_json under readFiles=true", async () => {
+	it("RED-3 composed boundary: the real approval coordinator needs NO card for inspect_json under readFiles=true (C4 corrected)", async () => {
 		const route = await observeInspectRoute(DEFAULT_AUTO_APPROVAL_SETTINGS)
-		// The composed workflow still requires a manual approval publication.
-		expect(route.publications).toBe(1)
-		// The raw awaiting_approval phase is written twice — RAW WRITES, not two
-		// distinct committed waits (C2 label defect corrected).
-		expect(route.rawAwaitingApprovalPhaseWrites).toBe(2)
+		// CORRECTED (C4): under the incumbent readFiles authority the bounded
+		// pure transform reaches a terminal without a manual approval card.
+		expect(route.publications).toBe(0)
+		// ... and no awaiting_approval phase is written for this occurrence.
+		expect(route.rawAwaitingApprovalPhaseWrites).toBe(0)
 		expect(route.distinctCommittedWaits).toBe("UNKNOWN")
 		expect(route.approved).toBe(true)
 		OBSERVED.push({ witness: "RED-3", ...route })

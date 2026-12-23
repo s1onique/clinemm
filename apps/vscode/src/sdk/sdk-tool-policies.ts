@@ -112,6 +112,17 @@ export function isReadTool(toolName: string): boolean {
 		// approved-roots authority is independently validated inside the
 		// operation, so the label alone never confers file authority.
 		"scoped_integrity_verify",
+		// ACT-CLINEMM-AA-05-11-C4 (operator-authorized bounded contract): the
+		// pure bounded structured-data inspection operation transforms JSON
+		// text the caller ALREADY supplied and opens no path, resolves no
+		// reference, spawns nothing, touches no network and mutates nothing.
+		// It is placed under the SAME incumbent readFiles consent gate as its
+		// read-class peers — the class label confers no resource authority
+		// (the strict schema has no path/uri/ref/root/grant field, so external
+		// resource access stays independently governed and fail-closed), and
+		// the approval requirement is CONSERVED whenever readFiles authority
+		// is absent, disabled, revoked, stale or overridden.
+		"inspect_json",
 	].includes(toolName)
 }
 

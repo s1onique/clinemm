@@ -418,7 +418,24 @@ describe("AA-05-11-C2 W2 — negative controls N1..N10 (fail-closed, unchanged a
 	})
 
 	it("N2: owner/session invalidation refuses to publish a stale approval", async () => {
-		const route = await observeRoute("N2-session-rebound", INSPECT_REQUEST, { mutateSessionDuringPrepare: true })
+		// ACT-CLINEMM-AA-05-11-C4 (operator-authorized bounded contract):
+		// `inspect_json` is now read-class, so under default settings no card is
+		// prepared at all. Conservation is therefore checked where a card IS
+		// prepared: with readFiles authority absent the rebound session must
+		// still refuse publication.
+		const noReadAuthority: AutoApprovalSettings = {
+			...DEFAULT_AUTO_APPROVAL_SETTINGS,
+			actions: { ...DEFAULT_AUTO_APPROVAL_SETTINGS.actions, readFiles: false },
+		}
+		const withAuthority = await observeRoute("N2-session-rebound-authority", INSPECT_REQUEST, {
+			mutateSessionDuringPrepare: true,
+		})
+		expect(withAuthority.publications).toBe(0)
+		const route = await observeRoute("N2-session-rebound", INSPECT_REQUEST, {
+			settings: noReadAuthority,
+			mutateSessionDuringPrepare: true,
+			settle: "reject",
+		})
 		expect(route.publications).toBe(0)
 		expect(route.approved).toBe(false)
 		record("N2", route)
@@ -545,12 +562,22 @@ describe("AA-05-11-C2 W2 — negative controls N1..N10 (fail-closed, unchanged a
 		// observed from the real classifier, not asserted from a fixture.
 		const policies = buildToolPolicies(DEFAULT_AUTO_APPROVAL_SETTINGS)
 		expect(policies.inspect_json).toEqual({ autoApprove: false })
-		// No write/browser authority is conferred by the read-class label.
+		// ACT-CLINEMM-AA-05-11-C4 (operator-authorized bounded contract): the
+		// read-class membership confers ONLY the incumbent readFiles decision —
+		// no write/browser/shell authority is created or delegated.
 		const noEditNoBrowser: AutoApprovalSettings = {
 			...DEFAULT_AUTO_APPROVAL_SETTINGS,
 			actions: { ...DEFAULT_AUTO_APPROVAL_SETTINGS.actions, editFiles: false, useBrowser: false, readFiles: true },
 		}
-		expect(isToolAutoApproved("inspect_json", noEditNoBrowser)).toBe(false)
+		expect(isToolAutoApproved("write_to_file", noEditNoBrowser)).toBe(false)
+		expect(isToolAutoApproved("fetch_web_content", noEditNoBrowser)).toBe(false)
+		expect(isToolAutoApproved("inspect_json", noEditNoBrowser)).toBe(true)
+		// ... and with readFiles authority absent it is refused (fail-closed).
+		const noReadAuthority: AutoApprovalSettings = {
+			...DEFAULT_AUTO_APPROVAL_SETTINGS,
+			actions: { ...DEFAULT_AUTO_APPROVAL_SETTINGS.actions, readFiles: false },
+		}
+		expect(isToolAutoApproved("inspect_json", noReadAuthority)).toBe(false)
 	})
 
 	it("N9: resource/output bounds are enforced and the bounded result is truthful", () => {
