@@ -1,0 +1,129 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C5",
+	"observed_date": "2026-12-23",
+	"terminal_disposition": "D1 DHP02_C5_COHORT_E_SOURCE_REVIEW_CLOSED",
+	"dshp02_overall_disposition": "D2 DHP02_SEMANTIC_COMPARISON_PARTIAL",
+	"note": "Executed receipts for the comparison successor data and repository gates ONLY. No DSH code, CLI, service, tool, plugin, skill, MCP server, gateway, installer or test was executed; no network operation, no credential access and no remote execution. Static production-path evidence at the pinned trees is never executable or live qualification of DSH behaviour. No tooling change was needed: the incumbent validator accepted the honest successor data through its existing optional path parameters; no new fixture suite was added.",
+	"c4_p2_clarification_append_only": {
+		"finding": "The historical C4 evidence README and root attestation incorrectly give cohort-D DIFFERENT_SEMANTICS=13. The actual C4 sidecar and qualification receipt give DIFFERENT_SEMANTICS=11.",
+		"verified_against": "factory/inventories/harness-parity/dsh/semantic.dsh02c4.json (sha256 35b508efcea537cac64e8ba2ac3a2d7aac9a6358b1d7343071fddd1e85f4d38b) and .factory/evidence/ACT-CLINEMM-DHP-02-C4-TOOLS-WORKSPACE-AND-HOST-AUTHORITY-COHORT-01/qualification.json",
+		"expected_cohort_d_counts": {
+			"DIFFERENT_SEMANTICS": 11,
+			"PARTIAL_OVERLAP": 4,
+			"DSH_ONLY": 5,
+			"EQUIVALENT": 1,
+			"UNQUALIFIED": 3,
+			"total": 24
+		},
+		"parent_mutation": "NONE - the historical C4 README, attestation, snapshot, projection and SHA256SUMS are untouched. This correction is recorded append-only in this C5 evidence root.",
+		"preserved_unqualified_ids": [
+			"tool.browser",
+			"cm.semantic.navigation",
+			"dsh.remote.exec.host"
+		]
+	},
+	"commands": [
+		{
+			"id": "parent-custody",
+			"command": "shasum -a 256 -c SHA256SUMS in the C4 / C3 / C2 / DHP-02 / DHP-01 evidence roots",
+			"exit_status": 0,
+			"result": "C4 13/13 OK, C3 12/12 OK, C2 13/13 OK, DHP-02 10/10 OK, DHP-01 11/11 OK",
+			"receipt": "raw/parent-custody-sha256.txt"
+		},
+		{
+			"id": "dsh02c5-render-determinism",
+			"command": "bun factory/scripts/harness-parity/render-dsh02-matrix.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c5.json --md docs/upstream-parity/dhp-dsh-semantic-c5.md --csv docs/upstream-parity/dhp-dsh-semantic-c5.csv (twice, shasum -a 256 compared)",
+			"exit_status": 0,
+			"result": "byte-identical outputs on both runs; 109 rendered rows",
+			"receipt": "raw/render-hashes-run1.txt == raw/render-hashes-run2.txt"
+		},
+		{
+			"id": "dsh02c5-validator",
+			"command": "bun factory/scripts/harness-parity/dsh02-validate.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c5.json --rendered docs/upstream-parity/dhp-dsh-semantic-c5.csv",
+			"exit_status": 0,
+			"result": "ok=true, 0 failures, 109 rows, 89 reviewed, 0 unresolved, 20 pending",
+			"receipt": "raw/dsh02c5-validator-receipt.json"
+		},
+		{
+			"id": "harness-parity-regression",
+			"command": "bun test factory/scripts/harness-parity/",
+			"exit_status": 0,
+			"result": "115 pass, 0 fail, 431 expect() calls across 8 files",
+			"receipt": "raw/harness-parity-tests.log"
+		},
+		{
+			"id": "gate-repository-hygiene",
+			"command": "bun run verify:repository-hygiene",
+			"exit_status": 0,
+			"result": "repository-root hygiene gate PASS: 25018 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths",
+			"receipt": "raw/gate-repository-hygiene.log"
+		},
+		{
+			"id": "gate-extension-typecheck",
+			"command": "bun -F @cline/vscode typecheck",
+			"exit_status": 0,
+			"result": "tsc --noEmit clean (Done in 9.97 s)",
+			"receipt": "raw/gate-extension-typecheck.log"
+		},
+		{
+			"id": "non-e-conservation",
+			"command": "deep structural equality of every non-cohort-E record against the parent sidecar",
+			"exit_status": 0,
+			"result": "109 rows in parent order; 0 non-E records changed; 95 carried rows unchanged; epoch identical; intent UNREVIEWED on all rows",
+			"receipt": "raw/non-e-conservation.txt"
+		},
+		{
+			"id": "canonical-hashes",
+			"command": "shasum -a 256 over the C5 sidecar, the five parent canonical sidecars, capabilities.dsh.json, the CHP catalogue and the rendered projections",
+			"exit_status": 0,
+			"result": "recorded; c5 sidecar ab3aa682c061fc3f173c8ef88b2d848a7d2a6001ed3c35ecef7f1554f9ffaf91; parent hashes unchanged",
+			"receipt": "raw/canonical-hashes.txt"
+		}
+	],
+	"cohort_e_results_by_id": {
+		"agent.skills": "STATIC_REVIEWED / PARTIAL_OVERLAP",
+		"agent.instructions": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"agent.commands": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"agent.plugin": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"agent.mcp.local": "STATIC_REVIEWED / PARTIAL_OVERLAP",
+		"agent.mcp.remote": "STATIC_REVIEWED / PARTIAL_OVERLAP (DSH scope: web-app/sdk-app bundles)",
+		"agent.mcp.oauth": "STATIC_REVIEWED / PARTIAL_OVERLAP (DSH scope: web-app/sdk-app bundles)",
+		"agent.mcp.resources": "STATIC_REVIEWED / DSH_ONLY (bounded ClineMM negative: no model-facing MCP resource tool; resources exist only as client/hub/UI plumbing)",
+		"policy.managed": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"policy.config": "STATIC_REVIEWED / DIFFERENT_SEMANTICS",
+		"policy.enterprise": "STATIC_REVIEWED / CLINEMM_ONLY (bounded DSH negative: no OIDC/enterprise policy surface in the shipped compositions)",
+		"dsh.extensibility.config.hmr": "STATIC_REVIEWED / DIFFERENT_SEMANTICS (DSH HMR is profile-gated; headless disables it)",
+		"dsh.api.typert.gateway": "STATIC_REVIEWED / DSH_ONLY (bounded ClineMM negative: untyped command/event hub, no typed per-method remote-access policy)",
+		"dsh.plugin.market": "STATIC_REVIEWED / UNQUALIFIED (DSH plugin-market declared-only, not mounted by a shipped bundle)"
+	},
+	"cohort_e_relation_counts": {
+		"PARTIAL_OVERLAP": 4,
+		"DIFFERENT_SEMANTICS": 6,
+		"DSH_ONLY": 2,
+		"CLINEMM_ONLY": 1,
+		"UNQUALIFIED": 1,
+		"total": 14
+	},
+	"unqualified_reviewed_ids_all_cohorts": [
+		"tool.browser",
+		"cm.semantic.navigation",
+		"dsh.remote.exec.host",
+		"dsh.plugin.market"
+	],
+	"unqualified_rows_note": "Four rows across the matrix are STATIC_REVIEWED with comparison UNQUALIFIED because the DSH-side slot is DECLARED_ONLY (present in the pinned tree, not mounted by any shipped bundle) and the comparison semantics forbid a relation verdict over a side that is not source-reachable. Three are carried cohort-D rows preserved unchanged; one (dsh.plugin.market) is the cohort-E row closed in this ACT. This is a settled scope finding, not an unresolved evidence question.",
+	"population": {
+		"rows": 109,
+		"reviewed": 89,
+		"reviewed_unresolved": 0,
+		"pending": 20
+	},
+	"cohort_e_preexisting_reviewed": 2,
+	"cohort_e_new_reviewed": 14,
+	"cohort_e_reviewed_unresolved": 0,
+	"cohort_e_pending": 0,
+	"remaining_ids_by_cohort": {
+		"F": 20
+	},
+	"dshp02_overall_disposition_unchanged": true,
+	"adoption": "NONE - candidate crosswalk only, no adoption authorized"
+}

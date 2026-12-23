@@ -1,0 +1,42 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C5",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "STATIC_SEMANTIC_COMPARISON_COHORT",
+	"mode": "PINNED_SOURCE_ONLY / UPSTREAM_READ_ONLY / COMPARISON_DATA_AND_EVIDENCE_ONLY",
+	"dsh": {
+		"repository": "deepseek-ai/deepseek-harness",
+		"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+		"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+		"pin_kind": "PREVIEW_PINNED",
+		"manifest_version": "0.3.0-rc.4",
+		"profile_scope": "component-level at the shipped headless composition (base + headless); rows needing another shipped bundle scope it explicitly (web-app for mcp-manager/mcp-account; desktop-host for remote-config); the declared-only plugin-market records profile null with a limitation"
+	},
+	"clinemm": {
+		"repository": "s1onique/clinemm",
+		"ref": "main",
+		"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+		"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-02-C4",
+		"sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c4.json",
+		"sidecar_sha256": "35b508efcea537cac64e8ba2ac3a2d7aac9a6358b1d7343071fddd1e85f4d38b",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C4-TOOLS-WORKSPACE-AND-HOST-AUTHORITY-COHORT-01/",
+		"evidence_manifest_entries": 13,
+		"evidence_custody": "13/13 OK (raw/parent-custody-sha256.txt)"
+	},
+	"successor_sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c5.json",
+	"successor_sidecar_sha256": "ab3aa682c061fc3f173c8ef88b2d848a7d2a6001ed3c35ecef7f1554f9ffaf91",
+	"projection": {
+		"md": "docs/upstream-parity/dhp-dsh-semantic-c5.md",
+		"md_sha256": "e1cb675df8173dfa9a50c40e5e4dd5d501a4671221859051f1716fb41cbac364",
+		"csv": "docs/upstream-parity/dhp-dsh-semantic-c5.csv",
+		"csv_sha256": "2a99007f195c9295ddf5df30558d973c499da3f168501fe0029af17e01e70044"
+	},
+	"cohort": "E",
+	"cohort_ids": ["agent.skills", "agent.instructions", "agent.commands", "agent.plugin", "agent.mcp.local", "agent.mcp.remote", "agent.mcp.oauth", "agent.mcp.resources", "policy.managed", "policy.config", "policy.enterprise", "dsh.extensibility.config.hmr", "dsh.api.typert.gateway", "dsh.plugin.market"],
+	"cohort_preexisting_reviewed_ids": ["dsh.extensibility.profile.layers", "dsh.agent.preset.registry"],
+	"population": { "rows": 109, "reviewed": 89, "reviewed_unresolved": 0, "pending": 20 },
+	"remaining_ids_by_cohort": { "F": 20 },
+	"no_runtime_execution": "No DSH or ClineMM runtime, CLI, adapter, plugin, skill, MCP server, gateway, installer, credential or cache was executed; only local incumbent validator/renderer/regression and mandatory repository gates ran."
+}
