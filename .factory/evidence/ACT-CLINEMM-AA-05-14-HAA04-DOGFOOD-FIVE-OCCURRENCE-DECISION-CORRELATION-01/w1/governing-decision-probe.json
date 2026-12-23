@@ -1,0 +1,512 @@
+{
+ "schema": "aa0514.governing-decision-probe.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01",
+ "observation_domain": "PRODUCTION_EVALUATOR_PURE_PROBE (no execution, no approval event, no policy widening)",
+ "host_observation_time_utc": "2026-12-23T05:42:18.273Z",
+ "persisted_settings_observed": {
+  "enabled": true,
+  "executeSafeCommands": true,
+  "executeAllCommands": true,
+  "note": "read from the operator dogfood globalState at evidence time; it is a POST-incident observation, not a proof of the incident-time setting"
+ },
+ "cline_version_observed": "4.1.26-7c3a5ea33",
+ "base_mode": "safe-only",
+ "session_all_override_mode": "all",
+ "sandbox_mode_applied_to_envelope": "undefined (probeSeatbeltAvailability false on this host at observation time)",
+ "limitations": [
+  "no parser evidence is supplied in this probe (parserResult undefined), so V2 stays dormant exactly as it does when the helper is unavailable",
+  "the probe observes what the CURRENT production evaluator would decide for the frozen payloads; it does not manufacture a historical decision record"
+ ],
+ "rows": [
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "authorization_case": "persisted_base",
+   "mode": "safe-only",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "safe-only mode did not match any host safe rule",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_safe_only_fallthrough",
+   "r5_reasons_redacted": [
+    "safe-only mode did not match any host safe rule"
+   ]
+  },
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "authorization_case": "persisted_manual",
+   "mode": "manual",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "manual mode requires approval",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_manual",
+   "r5_reasons_redacted": [
+    "manual mode requires approval"
+   ]
+  },
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "authorization_case": "session_all_override",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+    "opaque-authority-refusal:indeterminate-unknown"
+   ]
+  },
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "authorization_case": "session_all_override_with_parser_evidence",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+    "opaque-authority-refusal:indeterminate-unknown"
+   ]
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "authorization_case": "persisted_base",
+   "mode": "safe-only",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "safe-only mode did not match any host safe rule",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_safe_only_fallthrough",
+   "r5_reasons_redacted": [
+    "safe-only mode did not match any host safe rule"
+   ]
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "authorization_case": "persisted_manual",
+   "mode": "manual",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "manual mode requires approval",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_manual",
+   "r5_reasons_redacted": [
+    "manual mode requires approval"
+   ]
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "authorization_case": "session_all_override",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+    "opaque-authority-refusal:indeterminate-unknown"
+   ]
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "authorization_case": "session_all_override_with_parser_evidence",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+    "opaque-authority-refusal:path-authority-unbound+composition-leaf-refusal"
+   ]
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "authorization_case": "persisted_base",
+   "mode": "safe-only",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "safe-only mode did not match any host safe rule",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_safe_only_fallthrough",
+   "r5_reasons_redacted": [
+    "safe-only mode did not match any host safe rule"
+   ]
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "authorization_case": "persisted_manual",
+   "mode": "manual",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "manual mode requires approval",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_manual",
+   "r5_reasons_redacted": [
+    "manual mode requires approval"
+   ]
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "authorization_case": "session_all_override",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+    "opaque-authority-refusal:indeterminate-unknown"
+   ]
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "authorization_case": "session_all_override_with_parser_evidence",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+    "opaque-authority-refusal:path-authority-unbound+composition-leaf-refusal+cwd-composition-ineligible"
+   ]
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "authorization_case": "persisted_base",
+   "mode": "safe-only",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_safe_only_fallthrough, [1] host_mode_safe_only_fallthrough",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_safe_only_fallthrough",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_safe_only_fallthrough, [1] host_mode_safe_only_fallthrough"
+   ]
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "authorization_case": "persisted_manual",
+   "mode": "manual",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_manual, [1] host_mode_manual",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_manual",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_manual, [1] host_mode_manual"
+   ]
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "authorization_case": "session_all_override",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+    "opaque-authority-refusal:indeterminate-unknown"
+   ]
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "authorization_case": "session_all_override_with_parser_evidence",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+    "opaque-authority-refusal:path-authority-unbound+cwd-composition-ineligible"
+   ]
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "authorization_case": "persisted_base",
+   "mode": "safe-only",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_safe_only_fallthrough, [1] host_mode_safe_only_fallthrough",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_safe_only_fallthrough",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_safe_only_fallthrough, [1] host_mode_safe_only_fallthrough"
+   ]
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "authorization_case": "persisted_manual",
+   "mode": "manual",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_manual, [1] host_mode_manual",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_manual",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_manual, [1] host_mode_manual"
+   ]
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "authorization_case": "session_all_override",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+    "opaque-authority-refusal:indeterminate-unknown"
+   ]
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "authorization_case": "session_all_override_with_parser_evidence",
+   "mode": "all",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "per_command_match_sources": [
+    {
+     "index": 0,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    },
+    {
+     "index": 1,
+     "matched_rule_source": null,
+     "safe_execution_profile": null
+    }
+   ],
+   "r5_layer_disposition": "ask",
+   "r5_layer_decision": "ask",
+   "r5_layer_source": "host_mode_all_opaque_authority_indeterminate",
+   "r5_reasons_redacted": [
+    "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+    "opaque-authority-refusal:path-authority-unbound+composition-leaf-refusal"
+   ]
+  }
+ ]
+}

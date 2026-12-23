@@ -1,0 +1,228 @@
+{
+ "schema": "aa0514.m01-m05-correlation.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01",
+ "rows": [
+  {
+   "key": "M01",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.20.58",
+   "screenshot_derived_intent": "Entry repository identity, branch, remote, status, stash/worktree and Git-directory inventory",
+   "verified_request_identity": {
+    "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+    "message_index": 7,
+    "payload_digest_sha256": "c0f9a60a459919c2e076cdfae43f845911739d3ff0b14239f01f9fc4c1ffaae1"
+   },
+   "source_artifact_session_match": {
+    "session_id": "1798003242047_nuian",
+    "origin_version": "4.1.26-7c3a5ea33",
+    "installed_artifact": "s1onique.clinemm-4.1.26-7c3a5ea33",
+    "match": "VERSION_AND_SESSION_BIND",
+    "artifact_bundle_digest_bound": true
+   },
+   "effective_approval_context": "UNKNOWN_FROM_TRACE (no approval-decision record exists in the session trace); screenshot shows UI label Auto-approve: ALL - this task, which is a UI label only and is not permission-bearing evidence",
+   "parser_runtime_availability": "helper present in checkout mirror and parses the exact payloads (parseStatus complete); whether the incident extension host consumed a parser result is UNAVAILABLE_FROM_TRACE",
+   "decision_kind_source_reason_production_probe": {
+    "persisted_base_safe_only": "ask",
+    "persisted_base_source": "host_mode_safe_only_fallthrough",
+    "session_all_override_kind": "ask",
+    "session_all_override_source": "host_mode_all_opaque_authority_indeterminate",
+    "session_all_with_parser_evidence_source": "host_mode_all_opaque_authority_indeterminate"
+   },
+   "admission": "ADMITTED_AND_EXECUTED (tool_result present for the exact tool_use id)",
+   "terminal_outcome": {
+    "result_utc": "2026-12-23T05:20:59.879Z",
+    "result_record_count": 1,
+    "result_success_flag": true,
+    "note": "success flag is the tool_result envelope flag; per-command exit status is not independently established"
+   },
+   "phase_wait_observation": {
+    "pending_to_result_ms": 14446,
+    "note": "pending->result window is the card lifetime, not a validated distinct committed wait measurement"
+   },
+   "classification": "CORRELATED_CORRECT_DECISION",
+   "historical_axis_unavailable": [
+    "governing decision record (kind/source/reason) for the incident occurrence",
+    "publication identity of the approval card",
+    "distinct committed wait count"
+   ]
+  },
+  {
+   "key": "M02",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.04",
+   "screenshot_derived_intent": "Git object-type checks, ancestry check, bounded history",
+   "verified_request_identity": {
+    "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+    "message_index": 9,
+    "payload_digest_sha256": "18ba9760e76f0c99902837a0ff33c2766056cd709e632b029cc89410a204bdde"
+   },
+   "source_artifact_session_match": {
+    "session_id": "1798003242047_nuian",
+    "origin_version": "4.1.26-7c3a5ea33",
+    "installed_artifact": "s1onique.clinemm-4.1.26-7c3a5ea33",
+    "match": "VERSION_AND_SESSION_BIND",
+    "artifact_bundle_digest_bound": true
+   },
+   "effective_approval_context": "UNKNOWN_FROM_TRACE (no approval-decision record exists in the session trace); screenshot shows UI label Auto-approve: ALL - this task, which is a UI label only and is not permission-bearing evidence",
+   "parser_runtime_availability": "helper present in checkout mirror and parses the exact payloads (parseStatus complete); whether the incident extension host consumed a parser result is UNAVAILABLE_FROM_TRACE",
+   "decision_kind_source_reason_production_probe": {
+    "persisted_base_safe_only": "ask",
+    "persisted_base_source": "host_mode_safe_only_fallthrough",
+    "session_all_override_kind": "ask",
+    "session_all_override_source": "host_mode_all_opaque_authority_indeterminate",
+    "session_all_with_parser_evidence_source": "host_mode_all_opaque_authority_indeterminate"
+   },
+   "admission": "ADMITTED_AND_EXECUTED (tool_result present for the exact tool_use id)",
+   "terminal_outcome": {
+    "result_utc": "2026-12-23T05:21:06.404Z",
+    "result_record_count": 1,
+    "result_success_flag": true,
+    "note": "success flag is the tool_result envelope flag; per-command exit status is not independently established"
+   },
+   "phase_wait_observation": {
+    "pending_to_result_ms": 5453,
+    "note": "pending->result window is the card lifetime, not a validated distinct committed wait measurement"
+   },
+   "classification": "CORRELATED_CORRECT_DECISION",
+   "historical_axis_unavailable": [
+    "governing decision record (kind/source/reason) for the incident occurrence",
+    "publication identity of the approval card",
+    "distinct committed wait count"
+   ]
+  },
+  {
+   "key": "M03",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.11",
+   "screenshot_derived_intent": "ACT-directory inventory, branch containment and reflog inspection",
+   "verified_request_identity": {
+    "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+    "message_index": 11,
+    "payload_digest_sha256": "6e8f7beb9a58122c600000e362f94a4134bc887735bc01d1a7ad5b10fadce9cb"
+   },
+   "source_artifact_session_match": {
+    "session_id": "1798003242047_nuian",
+    "origin_version": "4.1.26-7c3a5ea33",
+    "installed_artifact": "s1onique.clinemm-4.1.26-7c3a5ea33",
+    "match": "VERSION_AND_SESSION_BIND",
+    "artifact_bundle_digest_bound": true
+   },
+   "effective_approval_context": "UNKNOWN_FROM_TRACE (no approval-decision record exists in the session trace); screenshot shows UI label Auto-approve: ALL - this task, which is a UI label only and is not permission-bearing evidence",
+   "parser_runtime_availability": "helper present in checkout mirror and parses the exact payloads (parseStatus complete); whether the incident extension host consumed a parser result is UNAVAILABLE_FROM_TRACE",
+   "decision_kind_source_reason_production_probe": {
+    "persisted_base_safe_only": "ask",
+    "persisted_base_source": "host_mode_safe_only_fallthrough",
+    "session_all_override_kind": "ask",
+    "session_all_override_source": "host_mode_all_opaque_authority_indeterminate",
+    "session_all_with_parser_evidence_source": "host_mode_all_opaque_authority_indeterminate"
+   },
+   "admission": "ADMITTED_AND_EXECUTED (tool_result present for the exact tool_use id)",
+   "terminal_outcome": {
+    "result_utc": "2026-12-23T05:21:12.960Z",
+    "result_record_count": 1,
+    "result_success_flag": true,
+    "note": "success flag is the tool_result envelope flag; per-command exit status is not independently established"
+   },
+   "phase_wait_observation": {
+    "pending_to_result_ms": 5346,
+    "note": "pending->result window is the card lifetime, not a validated distinct committed wait measurement"
+   },
+   "classification": "CORRELATED_CORRECT_DECISION",
+   "historical_axis_unavailable": [
+    "governing decision record (kind/source/reason) for the incident occurrence",
+    "publication identity of the approval card",
+    "distinct committed wait count"
+   ]
+  },
+  {
+   "key": "M04",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.29",
+   "screenshot_derived_intent": "Path-specific history, predecessor evidence inventory, manifest preview and Git operation-state inspection",
+   "verified_request_identity": {
+    "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+    "message_index": 13,
+    "payload_digest_sha256": "725020ca11190b87b590dc98677508c6d36172ebb32b144e9546fadd32e803ed"
+   },
+   "source_artifact_session_match": {
+    "session_id": "1798003242047_nuian",
+    "origin_version": "4.1.26-7c3a5ea33",
+    "installed_artifact": "s1onique.clinemm-4.1.26-7c3a5ea33",
+    "match": "VERSION_AND_SESSION_BIND",
+    "artifact_bundle_digest_bound": true
+   },
+   "effective_approval_context": "UNKNOWN_FROM_TRACE (no approval-decision record exists in the session trace); screenshot shows UI label Auto-approve: ALL - this task, which is a UI label only and is not permission-bearing evidence",
+   "parser_runtime_availability": "helper present in checkout mirror and parses the exact payloads (parseStatus complete); whether the incident extension host consumed a parser result is UNAVAILABLE_FROM_TRACE",
+   "decision_kind_source_reason_production_probe": {
+    "persisted_base_safe_only": "ask",
+    "persisted_base_source": "host_mode_safe_only_fallthrough",
+    "session_all_override_kind": "ask",
+    "session_all_override_source": "host_mode_all_opaque_authority_indeterminate",
+    "session_all_with_parser_evidence_source": "host_mode_all_opaque_authority_indeterminate"
+   },
+   "admission": "ADMITTED_AND_EXECUTED (tool_result present for the exact tool_use id)",
+   "terminal_outcome": {
+    "result_utc": "2026-12-23T05:21:31.338Z",
+    "result_record_count": 2,
+    "result_success_flag": true,
+    "note": "success flag is the tool_result envelope flag; per-command exit status is not independently established"
+   },
+   "phase_wait_observation": {
+    "pending_to_result_ms": 16710,
+    "note": "pending->result window is the card lifetime, not a validated distinct committed wait measurement"
+   },
+   "classification": "CORRELATED_CORRECT_DECISION",
+   "historical_axis_unavailable": [
+    "governing decision record (kind/source/reason) for the incident occurrence",
+    "publication identity of the approval card",
+    "distinct committed wait count"
+   ]
+  },
+  {
+   "key": "M05",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.35",
+   "screenshot_derived_intent": "SHA-256 manifest validation, entry count and result summary across two predecessor evidence roots",
+   "verified_request_identity": {
+    "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+    "message_index": 15,
+    "payload_digest_sha256": "97e2ebd3b53e1047ce4c270f003a0b0230726511e5a4b0aca6b524e2b142a4a7"
+   },
+   "source_artifact_session_match": {
+    "session_id": "1798003242047_nuian",
+    "origin_version": "4.1.26-7c3a5ea33",
+    "installed_artifact": "s1onique.clinemm-4.1.26-7c3a5ea33",
+    "match": "VERSION_AND_SESSION_BIND",
+    "artifact_bundle_digest_bound": true
+   },
+   "effective_approval_context": "UNKNOWN_FROM_TRACE (no approval-decision record exists in the session trace); screenshot shows UI label Auto-approve: ALL - this task, which is a UI label only and is not permission-bearing evidence",
+   "parser_runtime_availability": "helper present in checkout mirror and parses the exact payloads (parseStatus complete); whether the incident extension host consumed a parser result is UNAVAILABLE_FROM_TRACE",
+   "decision_kind_source_reason_production_probe": {
+    "persisted_base_safe_only": "ask",
+    "persisted_base_source": "host_mode_safe_only_fallthrough",
+    "session_all_override_kind": "ask",
+    "session_all_override_source": "host_mode_all_opaque_authority_indeterminate",
+    "session_all_with_parser_evidence_source": "host_mode_all_opaque_authority_indeterminate"
+   },
+   "admission": "ADMITTED_AND_EXECUTED (tool_result present for the exact tool_use id)",
+   "terminal_outcome": {
+    "result_utc": "2026-12-23T05:21:37.400Z",
+    "result_record_count": 2,
+    "result_success_flag": true,
+    "note": "success flag is the tool_result envelope flag; per-command exit status is not independently established"
+   },
+   "phase_wait_observation": {
+    "pending_to_result_ms": 5039,
+    "note": "pending->result window is the card lifetime, not a validated distinct committed wait measurement"
+   },
+   "classification": "CORRELATED_CORRECT_DECISION",
+   "historical_axis_unavailable": [
+    "governing decision record (kind/source/reason) for the incident occurrence",
+    "publication identity of the approval card",
+    "distinct committed wait count"
+   ]
+  }
+ ],
+ "aggregate": {
+  "keys": 5,
+  "correlated_correct_decision": 5,
+  "distinct_occurrence_identities": 5,
+  "all_keys_bound_uniquely": true
+ },
+ "note": "No permission/correctness verdict is drawn from a screenshot alone; the classification rests on the exact occurrence identity bound from the trace plus the production evaluator probe."
+}

@@ -1,0 +1,6 @@
+{
+ "out": "w1/m01-m05-occurrence-binding.json",
+ "distinct": 5,
+ "all_bound": true,
+ "all_elapsed": true
+}

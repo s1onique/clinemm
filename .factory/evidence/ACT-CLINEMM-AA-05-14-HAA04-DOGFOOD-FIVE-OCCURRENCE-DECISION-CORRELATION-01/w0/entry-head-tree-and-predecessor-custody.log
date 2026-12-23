@@ -1,0 +1,14 @@
+ENTRY_HEAD=8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85
+ENTRY_TREE=2a7315fc193e79a352f59278b5dab57f92a3d0fe
+BRANCH=main
+--- tracked/staged status ---
+?? .factory/evidence/ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01/
+--- stashes ---
+--- AA-05-13 evidence SHA256SUMS verify ---
+w4/gate-extension-typecheck.log: OK
+w4/gate-repository-hygiene.log: OK
+w4/sha256sums-verify.log: OK
+--- AA-05-12 evidence SHA256SUMS verify ---
+./w4/frozen-predecessor-witnesses.log: OK
+./w4/gate-extension-typecheck.log: OK
+./w4/gate-repository-hygiene.log: OK

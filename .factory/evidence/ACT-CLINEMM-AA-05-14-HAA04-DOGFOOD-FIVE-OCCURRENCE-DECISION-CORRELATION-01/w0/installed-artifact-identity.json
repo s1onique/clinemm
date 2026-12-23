@@ -1,0 +1,23 @@
+{
+ "schema": "aa0514.installed-artifact-identity.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01",
+ "artifact_domain": "operator-owned dogfood install dir (.vscodium-clinemm/extensions) - bounded read, names and digests only",
+ "installed_extension_id": "s1onique.clinemm-4.1.26-7c3a5ea33",
+ "extensions_json_pinned": true,
+ "installed_timestamp_ms": 1798003184773,
+ "installed_timestamp_utc": "2026-12-23T05:19:44.773Z",
+ "source_head": "7c3a5ea33c66cb9ce7ef2f61b91ff0e98d2ca06a",
+ "source_tree": "9e142d48490fc6df10bacb1cb6f41288ef82ae46",
+ "extension_version": "4.1.26-7c3a5ea33",
+ "build_started_at": "2026-12-23T04:56:31Z",
+ "build_receipt_bundled_extension_sha256": "31ef394e2c69f3dc1445a334c263d2a1f102ec29785aaa910a2b1b9a0d09e996",
+ "observed_bundle_sha256": "31ef394e2c69f3dc1445a334c263d2a1f102ec29785aaa910a2b1b9a0d09e996",
+ "bundle_digest_bound": true,
+ "source_package_sha256": "130634bcb1d94e80a4e4fd26239d1353ed460ae1585e9e8b9d1abb42ca6e3159",
+ "source_qualification": "SOURCE_QUALIFIED",
+ "vtk_qualification_status": "PASS",
+ "active_extension_host_session_origin_version": "4.1.26-7c3a5ea33",
+ "active_extension_host_pid": 55486,
+ "note": "installedTimestamp 1798003184773 = 2026-12-23T05:19:44.773Z, i.e. BEFORE the incident session start 05:20:42.758Z; the screenshot footer version marker 4.1.26-7c3a5ea33 equals the pinned installed artifact version and the session origin version",
+ "second_installed_artifact_present": "s1onique.clinemm-4.1.26-b10f14da5 (not pinned)"
+}

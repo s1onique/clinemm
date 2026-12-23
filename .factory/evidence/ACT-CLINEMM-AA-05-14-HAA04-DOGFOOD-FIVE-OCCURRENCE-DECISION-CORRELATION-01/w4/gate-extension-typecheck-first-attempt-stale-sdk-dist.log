@@ -1,0 +1,56 @@
+[0m[2m[35m$[0m [2m[1mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[1m[34mCompiling Protocol Buffers...[39m[22m
+[36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/proto
+Generated ProtoBus files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui/src/services/grpc-client.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+Generated Host Bridge client files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+Formatted 350 files in 67ms. Fixed 1 file.
+src/sdk/__tests__/act-clinemm-aa-02-c3-c4-c1.formal-correspondence.test.ts(23,41): error TS2305: Module '"@cline/core/internal/command-risk-internal"' has no exported member 'OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX'.
+src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(25,2): error TS2305: Module '"@cline/core"' has no exported member 'BUBBLEWRAP_BACKEND_ID'.
+src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(27,2): error TS2305: Module '"@cline/core"' has no exported member 'createBubblewrapSandboxBackend'.
+src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(203,61): error TS2345: Argument of type '"bubblewrap-experimental"' is not assignable to parameter of type 'SandboxMode'.
+src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(423,34): error TS2345: Argument of type '"bubblewrap-experimental"' is not assignable to parameter of type 'SandboxMode'.
+src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(425,34): error TS2345: Argument of type '"bubblewrap-experimental"' is not assignable to parameter of type 'SandboxMode'.
+src/sdk/__tests__/act-clinemm-aa-04-03.linux-bubblewrap-containment.test.ts(426,61): error TS2322: Type '"bubblewrap-experimental"' is not assignable to type '"seatbelt-experimental"'.
+src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts(301,14): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts(304,14): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts(305,14): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(32,2): error TS2305: Module '"@cline/core"' has no exported member 'observeSubmittedRequestLineage'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(371,12): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(375,12): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(414,20): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(424,20): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(469,52): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(471,54): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(530,13): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(535,13): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(563,49): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(591,13): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(608,13): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts(629,19): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-submission-lineage-oracle-correspondence.test.ts(20,2): error TS2305: Module '"@cline/core"' has no exported member 'observeSubmittedRequestLineage'.
+src/sdk/__tests__/haa0403c7-submission-lineage-oracle-correspondence.test.ts(100,22): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7-submission-lineage-oracle-correspondence.test.ts(149,76): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope-oracle-correspondence.test.ts(26,2): error TS2305: Module '"@cline/core"' has no exported member 'observeSubmittedRequestLineage'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope-oracle-correspondence.test.ts(416,70): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(134,16): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(137,16): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(151,16): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(160,61): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(172,16): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(188,16): error TS2339: Property 'submitted' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/__tests__/haa0403c7c1-exact-submission-scope.witness.test.ts(190,16): error TS2339: Property 'finalRepresentationRelation' does not exist on type 'PreparationAttributionRecord'.
+src/sdk/sandbox-policy.ts(326,4): error TS2322: Type '"bubblewrap-experimental"' is not assignable to type 'SandboxMode | undefined'.
+src/sdk/sandbox-policy.ts(898,42): error TS2322: Type '"bubblewrap-experimental"' is not assignable to type '"seatbelt-experimental"'.
+src/sdk/sdk-tool-policies.ts(15,41): error TS2305: Module '"@cline/core/internal/command-risk-internal"' has no exported member 'OPAQUE_AUTHORITY_REFUSAL_TOKEN_PREFIX'.
+src/sdk/task-work-ledger/dispatch-attribution-runtime.ts(40,15): error TS2305: Module '"@cline/core"' has no exported member 'FinalClientRepresentation'.
+src/sdk/task-work-ledger/dispatch-attribution-runtime.ts(40,42): error TS2305: Module '"@cline/core"' has no exported member 'observeSubmittedRequestLineage'.
+EXIT=2

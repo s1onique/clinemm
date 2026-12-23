@@ -1,0 +1,122 @@
+[
+ {
+  "key": "M01",
+  "case": "persisted_base",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough"
+ },
+ {
+  "key": "M01",
+  "case": "persisted_manual",
+  "kind": "ask",
+  "source": "host_mode_manual"
+ },
+ {
+  "key": "M01",
+  "case": "session_all_override",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M01",
+  "case": "session_all_override_with_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M02",
+  "case": "persisted_base",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough"
+ },
+ {
+  "key": "M02",
+  "case": "persisted_manual",
+  "kind": "ask",
+  "source": "host_mode_manual"
+ },
+ {
+  "key": "M02",
+  "case": "session_all_override",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M02",
+  "case": "session_all_override_with_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M03",
+  "case": "persisted_base",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough"
+ },
+ {
+  "key": "M03",
+  "case": "persisted_manual",
+  "kind": "ask",
+  "source": "host_mode_manual"
+ },
+ {
+  "key": "M03",
+  "case": "session_all_override",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M03",
+  "case": "session_all_override_with_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M04",
+  "case": "persisted_base",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough"
+ },
+ {
+  "key": "M04",
+  "case": "persisted_manual",
+  "kind": "ask",
+  "source": "host_mode_manual"
+ },
+ {
+  "key": "M04",
+  "case": "session_all_override",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M04",
+  "case": "session_all_override_with_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M05",
+  "case": "persisted_base",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough"
+ },
+ {
+  "key": "M05",
+  "case": "persisted_manual",
+  "kind": "ask",
+  "source": "host_mode_manual"
+ },
+ {
+  "key": "M05",
+  "case": "session_all_override",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ },
+ {
+  "key": "M05",
+  "case": "session_all_override_with_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate"
+ }
+]

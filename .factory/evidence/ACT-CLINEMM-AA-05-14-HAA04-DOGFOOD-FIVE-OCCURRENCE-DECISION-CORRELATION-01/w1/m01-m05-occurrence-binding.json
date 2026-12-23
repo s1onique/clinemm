@@ -1,0 +1,134 @@
+{
+ "schema": "aa0514.m01-m05-occurrence-binding.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01",
+ "trace": {
+  "session_id": "1798003242047_nuian",
+  "origin": {
+   "source": "vscode",
+   "mode": "user",
+   "sessionId": "1798003242047_nuian",
+   "version": "4.1.26-7c3a5ea33"
+  },
+  "message_count": 319,
+  "first_assistant_utc": "2026-12-23T05:20:44.207Z"
+ },
+ "method": {
+  "binding_rule": "a screenshot key binds to the unique run_commands occurrence whose tool_use -> tool_result window contains the screenshot's pending clock label (local zone Europe/Moscow, UTC+3, read from /etc/localtime); containment is corroborated by the header elapsed counter being reproduced from the first assistant message timestamp",
+  "privacy": "no command output, raw path, environment value, credential, or unrelated session data is exported; only identifiers, timestamps and SHA-256 digests of the command payload"
+ },
+ "cohort": [
+  {
+   "key": "M01",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.20.58",
+   "screenshot_clock_label_local": "08.20.58",
+   "screenshot_pending_epoch_ms": 1798003258000,
+   "screenshot_pending_utc": "2026-12-23T05:20:58.000Z",
+   "elapsed_label_from_screenshot": "00:14",
+   "elapsed_label_predicted_from_trace": "00:14",
+   "elapsed_label_matches": true,
+   "containment_candidates": 1,
+   "occurrence_identity": {
+    "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+    "message_index": 7,
+    "result_message_index": 8,
+    "payload_digest_sha256": "c0f9a60a459919c2e076cdfae43f845911739d3ff0b14239f01f9fc4c1ffaae1",
+    "use_utc": "2026-12-23T05:20:45.433Z",
+    "result_utc": "2026-12-23T05:20:59.879Z",
+    "pending_to_result_ms": 14446,
+    "result_record_count": 1,
+    "result_success_flag": true
+   }
+  },
+  {
+   "key": "M02",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.04",
+   "screenshot_clock_label_local": "08.21.04",
+   "screenshot_pending_epoch_ms": 1798003264000,
+   "screenshot_pending_utc": "2026-12-23T05:21:04.000Z",
+   "elapsed_label_from_screenshot": "00:20",
+   "elapsed_label_predicted_from_trace": "00:20",
+   "elapsed_label_matches": true,
+   "containment_candidates": 1,
+   "occurrence_identity": {
+    "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+    "message_index": 9,
+    "result_message_index": 10,
+    "payload_digest_sha256": "18ba9760e76f0c99902837a0ff33c2766056cd709e632b029cc89410a204bdde",
+    "use_utc": "2026-12-23T05:21:00.951Z",
+    "result_utc": "2026-12-23T05:21:06.404Z",
+    "pending_to_result_ms": 5453,
+    "result_record_count": 1,
+    "result_success_flag": true
+   }
+  },
+  {
+   "key": "M03",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.11",
+   "screenshot_clock_label_local": "08.21.11",
+   "screenshot_pending_epoch_ms": 1798003271000,
+   "screenshot_pending_utc": "2026-12-23T05:21:11.000Z",
+   "elapsed_label_from_screenshot": "00:27",
+   "elapsed_label_predicted_from_trace": "00:27",
+   "elapsed_label_matches": true,
+   "containment_candidates": 1,
+   "occurrence_identity": {
+    "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+    "message_index": 11,
+    "result_message_index": 12,
+    "payload_digest_sha256": "6e8f7beb9a58122c600000e362f94a4134bc887735bc01d1a7ad5b10fadce9cb",
+    "use_utc": "2026-12-23T05:21:07.614Z",
+    "result_utc": "2026-12-23T05:21:12.960Z",
+    "pending_to_result_ms": 5346,
+    "result_record_count": 1,
+    "result_success_flag": true
+   }
+  },
+  {
+   "key": "M04",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.29",
+   "screenshot_clock_label_local": "08.21.29",
+   "screenshot_pending_epoch_ms": 1798003289000,
+   "screenshot_pending_utc": "2026-12-23T05:21:29.000Z",
+   "elapsed_label_from_screenshot": "00:45",
+   "elapsed_label_predicted_from_trace": "00:45",
+   "elapsed_label_matches": true,
+   "containment_candidates": 1,
+   "occurrence_identity": {
+    "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+    "message_index": 13,
+    "result_message_index": 14,
+    "payload_digest_sha256": "725020ca11190b87b590dc98677508c6d36172ebb32b144e9546fadd32e803ed",
+    "use_utc": "2026-12-23T05:21:14.628Z",
+    "result_utc": "2026-12-23T05:21:31.338Z",
+    "pending_to_result_ms": 16710,
+    "result_record_count": 2,
+    "result_success_flag": true
+   }
+  },
+  {
+   "key": "M05",
+   "screenshot_label": "Screenshot 2026-12-23 at 08.21.35",
+   "screenshot_clock_label_local": "08.21.35",
+   "screenshot_pending_epoch_ms": 1798003295000,
+   "screenshot_pending_utc": "2026-12-23T05:21:35.000Z",
+   "elapsed_label_from_screenshot": "00:51",
+   "elapsed_label_predicted_from_trace": "00:51",
+   "elapsed_label_matches": true,
+   "containment_candidates": 1,
+   "occurrence_identity": {
+    "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+    "message_index": 15,
+    "result_message_index": 16,
+    "payload_digest_sha256": "97e2ebd3b53e1047ce4c270f003a0b0230726511e5a4b0aca6b524e2b142a4a7",
+    "use_utc": "2026-12-23T05:21:32.361Z",
+    "result_utc": "2026-12-23T05:21:37.400Z",
+    "pending_to_result_ms": 5039,
+    "result_record_count": 2,
+    "result_success_flag": true
+   }
+  }
+ ],
+ "distinct_occurrence_identities": 5,
+ "all_keys_bound_uniquely": true,
+ "all_elapsed_labels_match": true
+}

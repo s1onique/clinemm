@@ -1,0 +1,83 @@
+{
+ "schema": "aa0514.positive-witness-matrix.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01",
+ "observation_domain": "NOT_EXECUTED",
+ "native_enforcement_status": "NATIVE_ENFORCEMENT_UNAVAILABLE",
+ "native_enforcement_evidence": "w2/native-enforcement-availability.log (sandbox_exec_exit=71; no running disposable VM; all tart VMs stopped)",
+ "positive_executions_completed": 0,
+ "roster_keys_required": 5,
+ "roster_keys_blocked": 5,
+ "rows": [
+  {
+   "key": "M01",
+   "expected_material_result_from_fixture": "Correct repository identity, branch and requested custody inventory",
+   "operator_approved_fixture": "NONE_PROVIDED (no operator-approved disposable fixture repository and no explicit execution consent for a prospective positive witness in this ACT run)",
+   "status": "BLOCKED_AUTHORITY_NATIVE_SUBSTRATE_UNAVAILABLE",
+   "missing_prerequisites": [
+    "qualified native macOS containment boundary (seatbelt apply is refused on this host: /usr/bin/sandbox-exec exits 71 sandbox_apply Operation not permitted; mandatorySeatbeltExecution fails closed)",
+    "operator-owned installed-runtime campaign (packaging/install/live dogfood remain operator-owned)",
+    "operator-approved disposable fixture repository with frozen expected results and explicit execution consent"
+   ],
+   "independent_expected_result_frozen": false,
+   "admitted_execution_observed": false,
+   "material_result_verified": false
+  },
+  {
+   "key": "M02",
+   "expected_material_result_from_fixture": "Correct object-type/ancestry classifications and bounded history",
+   "operator_approved_fixture": "NONE_PROVIDED (no operator-approved disposable fixture repository and no explicit execution consent for a prospective positive witness in this ACT run)",
+   "status": "BLOCKED_AUTHORITY_NATIVE_SUBSTRATE_UNAVAILABLE",
+   "missing_prerequisites": [
+    "qualified native macOS containment boundary (seatbelt apply is refused on this host: /usr/bin/sandbox-exec exits 71 sandbox_apply Operation not permitted; mandatorySeatbeltExecution fails closed)",
+    "operator-owned installed-runtime campaign (packaging/install/live dogfood remain operator-owned)",
+    "operator-approved disposable fixture repository with frozen expected results and explicit execution consent"
+   ],
+   "independent_expected_result_frozen": false,
+   "admitted_execution_observed": false,
+   "material_result_verified": false
+  },
+  {
+   "key": "M03",
+   "expected_material_result_from_fixture": "Correct requested directory/branch/history observations",
+   "operator_approved_fixture": "NONE_PROVIDED (no operator-approved disposable fixture repository and no explicit execution consent for a prospective positive witness in this ACT run)",
+   "status": "BLOCKED_AUTHORITY_NATIVE_SUBSTRATE_UNAVAILABLE",
+   "missing_prerequisites": [
+    "qualified native macOS containment boundary (seatbelt apply is refused on this host: /usr/bin/sandbox-exec exits 71 sandbox_apply Operation not permitted; mandatorySeatbeltExecution fails closed)",
+    "operator-owned installed-runtime campaign (packaging/install/live dogfood remain operator-owned)",
+    "operator-approved disposable fixture repository with frozen expected results and explicit execution consent"
+   ],
+   "independent_expected_result_frozen": false,
+   "admitted_execution_observed": false,
+   "material_result_verified": false
+  },
+  {
+   "key": "M04",
+   "expected_material_result_from_fixture": "Correct predecessor history, evidence inventory, requested manifest excerpt and operation-state observation",
+   "operator_approved_fixture": "NONE_PROVIDED (no operator-approved disposable fixture repository and no explicit execution consent for a prospective positive witness in this ACT run)",
+   "status": "BLOCKED_AUTHORITY_NATIVE_SUBSTRATE_UNAVAILABLE",
+   "missing_prerequisites": [
+    "qualified native macOS containment boundary (seatbelt apply is refused on this host: /usr/bin/sandbox-exec exits 71 sandbox_apply Operation not permitted; mandatorySeatbeltExecution fails closed)",
+    "operator-owned installed-runtime campaign (packaging/install/live dogfood remain operator-owned)",
+    "operator-approved disposable fixture repository with frozen expected results and explicit execution consent"
+   ],
+   "independent_expected_result_frozen": false,
+   "admitted_execution_observed": false,
+   "material_result_verified": false
+  },
+  {
+   "key": "M05",
+   "expected_material_result_from_fixture": "Accurate per-manifest integrity results and counts for both manifests",
+   "operator_approved_fixture": "NONE_PROVIDED (no operator-approved disposable fixture repository and no explicit execution consent for a prospective positive witness in this ACT run)",
+   "status": "BLOCKED_AUTHORITY_NATIVE_SUBSTRATE_UNAVAILABLE",
+   "missing_prerequisites": [
+    "qualified native macOS containment boundary (seatbelt apply is refused on this host: /usr/bin/sandbox-exec exits 71 sandbox_apply Operation not permitted; mandatorySeatbeltExecution fails closed)",
+    "operator-owned installed-runtime campaign (packaging/install/live dogfood remain operator-owned)",
+    "operator-approved disposable fixture repository with frozen expected results and explicit execution consent"
+   ],
+   "independent_expected_result_frozen": false,
+   "admitted_execution_observed": false,
+   "material_result_verified": false
+  }
+ ],
+ "note": "No simulation, no unprotected run and no forced permission were substituted. An approval card alone, exit zero alone, a logged intent or a mocked output is never counted as a positive witness."
+}
