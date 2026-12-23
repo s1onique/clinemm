@@ -1,0 +1,14 @@
+57bb923ad63139f1820af92d808df1aa26a66a1d6d1ee1ff7f503dfbf12e2049  ./README.md
+1b6d486f3583dd046a18e087eaefa38fca02d7338ee76dc0991079e2867cbcab  ./dhp0305-correspondence-receipt.txt
+2addeacff22b96777e3643298247b3743b23159554aef9ec2c228796b5ca32ba  ./inventory.md
+5f540a654e341b829836747404094c1e4b2f39e6154f2d22f8a862f2efa6142a  ./model-oracle-rows.txt
+0c6570d623d801e7cdffdd6a19cea581c411c03c9fb9c69a33313095dc1086ac  ./qualification.json
+0c7a7c765968a5ccc67af959bab3657b2002f32721ef89c8b1fc71e08ae2bdae  ./raw/01-dafny-verify.log
+7f6f3a4c84f7a4fe6b3caf4369288cce86833966a117e96f8e102c170c877a24  ./raw/02-harness-translate-run.log
+1605d28e8fa6409f58b7da0bf3648e99ebcd965ff2284969ff46db194b29e39b  ./raw/03-correspondence-vitest.json
+d7791eb332caa687c2f1effdfbc27cbbf5b81dcb4f268fea96b8b9c6dafe38f5  ./raw/03-correspondence-vitest.log
+a1ccb237360885891e55a6ea37f85bffd9719c8c25904546a7dd7c12dc0fc1b9  ./raw/gate-extension-typecheck.log
+bc236fcf2057f383a8d109ff88fe02fbe859c2592f48f5805895dca5aa34e4b9  ./raw/gate-repository-hygiene.log
+5f6010e59718d4f1ab4af001ea121d5c77fc3bcd41abfc6730c6a367b3064c08  ./raw/incumbent-regression-vitest.json
+67d6e2b6dace82b3501df53cc1ef084d7f1ff351f70b08141a665368b177cc1f  ./raw/witness-r1-r6-vitest.json
+865cc695c9dd40d89d64bf98617ec8f63277b12fd430d2383ea3d7edc3971d7f  ./subjects.json

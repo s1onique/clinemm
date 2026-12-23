@@ -1,0 +1,74 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-05",
+	"terminal_disposition": "D1 DHP03_05_VERSION_BOUNDARY_SOURCE_QUALIFIED_NO_LEGACY_TRANSITION",
+	"adoption_branch": "VERSION_BOUNDARY_GAP",
+	"entry_head": "a558ba9bd25d090b793723c2f4c189c71af2040d",
+	"entry_tree": "e0f97920c9894f3a48cf90c7a502e2281a5e42e8",
+	"subject_head": "9d948a31cf47f04f211ee9bf6d8e021f14543d3f",
+	"subject_tree": "eefcf276544742335e94206b37a6dbf42b4888bb",
+	"gap_reproduction": {
+		"case": "R3 / version classification",
+		"red_before_repair": "readPersistedMessagesFile ACCEPTED {version:2,messages:[...]} and {version:2,timeline:[...],messages:[legacy]} and {version:'1'} and {messages:[...]} as current (returned the messages array) — no version dispatch existed",
+		"green_after_repair": "decodePersistedMessagesFile refuses future/unknown/unversioned/malformed; current-v1 and legacy bare array still supported; bytes unchanged",
+		"positive_control": "currentV1 artifact written by buildMessagesFilePayload opens through the real reader",
+		"causal_discriminator": "the only production change is the explicit version dispatch in decodePersistedMessagesFile/readPersistedMessagesFile; every witness row changes exactly along that dispatch"
+	},
+	"bounded_production_change": {
+		"file": "sdk/packages/core/src/runtime/host/runtime-host-support.ts",
+		"added": "decodePersistedMessagesFile(raw) explicit version-dispatch decoder (current-v1 / legacy-bare-array / refused: unsupported-version, unversioned-object, unknown-shape, malformed)",
+		"rewired": "readPersistedMessagesFile uses the decoder; read-only, no rewrite",
+		"no_gratuitous_bump": true,
+		"current_version_unchanged": 1
+	},
+	"historical_migration": "NOT_APPLICABLE",
+	"historical_migration_evidence": "incumbent writer buildMessagesFilePayload has emitted literal version:1 at every observed history point (f4fe3d36e..HEAD); the only earlier supported shape is the pre-versioned bare JSON array, which the reader interprets WITHOUT a format advance (no migration step exists, none invented)",
+	"supported_version_relation": "supported = version 1 (current-v1) and bare array (legacy-bare-array); unsupported = any other version, unversioned object, unknown shape, malformed",
+	"witnesses": {
+		"R1_current": "PASS (dhp0305.version-boundary.witness.test.ts)",
+		"R2_historical": "NOT_APPLICABLE (no qualifying historic migration format; bare array supported without advance)",
+		"R3_unsupported": "PASS (future v2/v3, string version, unversioned, malformed refused; current positive control)",
+		"R4_identity_conservation": "PASS (ids, roles, tool_use/tool_result correlation conserved)",
+		"R5_publication_failure": "PASS (read-only never rewrites; refused artifact byte-identical)",
+		"R6_idempotence": "PASS (repeated reads identical; version not bumped)"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0305.session-artifact-version.model.dfy",
+		"harness": "tools/formal-verification/verification/dhp0305.correspondence-harness.dfy",
+		"dafny_version": "4.11.0",
+		"verified_count": 39,
+		"verify_errors": 0,
+		"model_sha256": "d1d2bb889bdcb18f1c80e3f027f91ae40406f80cd3102794a5774faa8e806756",
+		"harness_sha256": "462db904f33801bd4468a5fdb9ef1134e6a6e70a818b6d25f2b099f56aa7aed4",
+		"obligations": "F1-F6",
+		"proof_audit": "no assume/axiom/verify false/extern/expect in model or harness (static scan); 0 errors; no load-bearing unproved assumptions"
+	},
+	"compiled_oracle": {
+		"artifact_sha256": "cbbeaf8138fe00cf052e05c160720232a99a7ae2ea42927ce8ca8446b6cd273b",
+		"rows": 21,
+		"correspondence_tests": 6,
+		"matched": "classification 10/10, read-only 6/6, publication 5/5",
+		"missing": 0,
+		"extra": 0,
+		"mismatched": 0,
+		"skipped": 0,
+		"negative_controls": "wrong version, reversed ids, changed id, unintended publication all discriminated"
+	},
+	"gates": {
+		"repository_hygiene": "PASS (raw/gate-repository-hygiene.log)",
+		"extension_typecheck": "PASS (raw/gate-extension-typecheck.log, EXIT=0)"
+	},
+	"prior_regressions_conserved": {
+		"runtime_host_support_test": "PASS",
+		"history_test": "PASS",
+		"session_data_test": "PASS"
+	},
+	"qualified_formats": ["current-v1 (version 1 object)", "legacy-bare-array"],
+	"unobserved_boundaries": "physical durability, fsync, power loss, native process restart, interprocess atomicity; multi-file atomicity not claimed",
+	"no_authority_expansion": true,
+	"no_automatic_replay": true,
+	"no_live_migration": true,
+	"no_dsh_runtime": true,
+	"no_network": true,
+	"no_provider": true,
+	"no_push_release_vsix": true
+}

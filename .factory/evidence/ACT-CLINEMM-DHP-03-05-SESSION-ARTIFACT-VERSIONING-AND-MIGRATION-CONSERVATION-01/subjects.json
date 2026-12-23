@@ -1,0 +1,72 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-05",
+	"full_act_id": "ACT-CLINEMM-DHP-03-05-SESSION-ARTIFACT-VERSIONING-AND-MIGRATION-CONSERVATION-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "BOUNDED_SESSION_ARTIFACT_VERSION_BOUNDARY_QUALIFICATION_WITH_ONE_BOUNDED_REPAIR",
+	"mode": "BOUNDED_REAL_SEAM_DISCRIMINATOR / ONE_BOUNDED_VERSION_DISPATCH_REPAIR / MANDATORY_FORMAL_CORRESPONDENCE / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "a558ba9bd25d090b793723c2f4c189c71af2040d",
+		"tree": "e0f97920c9894f3a48cf90c7a502e2281a5e42e8",
+		"tracked_worktree": "CLEAN",
+		"stashes_preserved": [
+			"stash@{0}: On main: daf01-wip",
+			"stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+		],
+		"foreign_prunable_worktrees_untouched": true,
+		"active_git_mutation": "none"
+	},
+	"parent_dhp02c6": {
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"evidence_manifest_entries": 16,
+		"evidence_custody": "16/16 OK (verified by shasum -a 256 -c SHA256SUMS from the evidence root)",
+		"manifest_sha256": "504616c36a2fa26b6cd897edf18154d84c345bd47021b8cacec79b5646656309",
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_git_blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"dsh_comparison_pin": {
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d"
+		},
+		"clinemm_comparison_pin": {
+			"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+			"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+		}
+	},
+	"predecessor_evidence": {
+		"dhp0302c1": ".factory/evidence/ACT-CLINEMM-DHP-03-02-C1-REFERENCE-CONSERVATION-CORRESPONDENCE-CLOSURE-01/",
+		"dhp0304c3": ".factory/evidence/ACT-CLINEMM-DHP-03-04-C1-ADMISSION-SETTLEMENT-CORRESPONDENCE-CLOSURE-01/",
+		"note": "Predecessor evidence bytes preserved; the selected artifact family is disjoint from the durable tool-result reference store and the acknowledged-admission/settlement store."
+	},
+	"selected_artifact": {
+		"family": "<sessionId>.messages.json (canonical persisted session messages artifact)",
+		"contract": "sdk/packages/core/docs/messages-contract-v1.md",
+		"writer": "buildMessagesFilePayload / writeEmptyMessagesFile (sdk/packages/core/src/services/session-data.ts)",
+		"writer_boundary": "SessionManifestStore.persistSessionMessages (sdk/packages/core/src/session/stores/session-manifest-store.ts) -> writeFileSync",
+		"reader": "readPersistedMessagesFile (sdk/packages/core/src/runtime/host/runtime-host-support.ts)",
+		"decoder": "decodePersistedMessagesFile (sdk/packages/core/src/runtime/host/runtime-host-support.ts)",
+		"current_version": 1,
+		"legacy_supported": "bare JSON array of messages (pre-versioned)",
+		"historical_migration_chain": "NOT_APPLICABLE within bounded evidence"
+	},
+	"adoption_branch": "VERSION_BOUNDARY_GAP",
+	"subject_commit": {
+		"head": "9d948a31cf47f04f211ee9bf6d8e021f14543d3f",
+		"tree": "eefcf276544742335e94206b37a6dbf42b4888bb",
+		"content": "explicit version-dispatch decoder (decodePersistedMessagesFile) + reader rewiring; R1-R6 witness suite; F1-F6 Dafny model + executable harness + correspondence test/runner"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0305.session-artifact-version.model.dfy",
+		"model_sha256": "d1d2bb889bdcb18f1c80e3f027f91ae40406f80cd3102794a5774faa8e806756",
+		"harness": "tools/formal-verification/verification/dhp0305.correspondence-harness.dfy",
+		"harness_sha256": "462db904f33801bd4468a5fdb9ef1134e6a6e70a818b6d25f2b099f56aa7aed4",
+		"runner": "tools/formal-verification/verification/dhp0305.formal-correspondence.ts",
+		"dafny_version": "4.11.0",
+		"verified_count_model_and_harness": 39,
+		"verify_errors": 0,
+		"oracle_rows": 21,
+		"correspondence_tests": 6,
+		"harness_artifact_sha256": "cbbeaf8138fe00cf052e05c160720232a99a7ae2ea42927ce8ca8446b6cd273b"
+	},
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, dependency installation, network fetch, push, release or VSIX packaging was performed."
+}
