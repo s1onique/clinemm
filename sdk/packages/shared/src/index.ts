@@ -803,6 +803,22 @@ export {
 	// AG-04 consistency rules.
 	validateInstructionProvenanceCarrier,
 } from "./runtime/instruction-provenance";
+// ACT-CLINEMM-HAA-05-04-01: the SHARED transport metadata key and closed
+// source-class vocabulary for the HAA-05-02 MYC recall provenance carrier.
+// Defined once here so the provider-request capture boundary (in `@cline/llms`)
+// and the extension carrier (`apps/vscode/src/sdk/myc-recall-provenance.ts`)
+// share ONE literal. No raw recall content is carried by these values.
+export type {
+	MycRecallAuthorization,
+	MycRecallRepresentationClass,
+	MycRecallSourceClass,
+} from "./runtime/myc-recall-provenance-metadata";
+export {
+	MYC_RECALL_AUTHORIZATION,
+	MYC_RECALL_PROVENANCE_METADATA_KEY,
+	MYC_RECALL_REPRESENTATION_CLASS,
+	MYC_RECALL_SOURCE_CLASS,
+} from "./runtime/myc-recall-provenance-metadata";
 // ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01: the shared primitives for
 // the post-compaction prefix-cache forensics boundary — the opt-in switch, the
 // KEYED fingerprint primitive and the structural request inventory.

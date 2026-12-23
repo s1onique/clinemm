@@ -36,33 +36,37 @@
  */
 
 import { createHash } from "node:crypto"
+import {
+	MYC_RECALL_AUTHORIZATION,
+	MYC_RECALL_REPRESENTATION_CLASS,
+	MYC_RECALL_SOURCE_CLASS,
+	type MycRecallAuthorization,
+	type MycRecallRepresentationClass,
+	type MycRecallSourceClass,
+} from "@cline/shared"
 
+export type {
+	MycRecallAuthorization,
+	MycRecallRepresentationClass,
+	MycRecallSourceClass,
+} from "@cline/shared"
 /**
  * The metadata key carrying the recall provenance from the first-request
  * contribution to the request observation. DISTINCT from the AG-04
  * instruction-composition key: recalled data is never reported as an
  * operator instruction document.
- */
-export const MYC_RECALL_PROVENANCE_METADATA_KEY = "__clineMycRecallProvenance" as const
-
-/** The closed source class of recalled background data. */
-export const MYC_RECALL_SOURCE_CLASS = "recalled_background_data" as const
-export type MycRecallSourceClass = typeof MYC_RECALL_SOURCE_CLASS
-
-/** Recalled background data is never an authorization input. */
-export const MYC_RECALL_AUTHORIZATION = "none" as const
-export type MycRecallAuthorization = typeof MYC_RECALL_AUTHORIZATION
-
-/**
- * The representation class of the injected recall on the model-facing side.
  *
- * A provider requires a user-role envelope for this contribution, so the
- * host states the classification HONESTLY on the host side and makes the
- * data-only semantics explicit in the envelope itself. This is a
- * classification, not an enforcement mechanism.
+ * ACT-CLINEMM-HAA-05-04-01: the key and the three closed source-class
+ * literals are now defined ONCE in `@cline/shared` so the provider-request
+ * capture boundary (in `@cline/llms`) observes the SAME literal. The values
+ * are UNCHANGED from HAA-05-02.
  */
-export const MYC_RECALL_REPRESENTATION_CLASS = "synthetic_user_message_envelope" as const
-export type MycRecallRepresentationClass = typeof MYC_RECALL_REPRESENTATION_CLASS
+export {
+	MYC_RECALL_AUTHORIZATION,
+	MYC_RECALL_PROVENANCE_METADATA_KEY,
+	MYC_RECALL_REPRESENTATION_CLASS,
+	MYC_RECALL_SOURCE_CLASS,
+} from "@cline/shared"
 
 /**
  * How complete the provenance observation is.

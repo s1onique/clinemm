@@ -160,11 +160,23 @@ export {
 	recordPrefixForensicsRuntimeProjection,
 } from "./providers/prefix-forensics-capture";
 export { resolveProviderModelCatalogKeys } from "./providers/provider-keys";
+export { recordProviderRequestCapture } from "./providers/provider-request-capture";
 // ACT-CLINEMM-CMP09-CONTEXT-BUDGET-AUTHORITY-01 (AMENDMENT-01, A2/A3): the
 // SINGLE destination origin-authority resolver. The wire gate and the
 // request-budget authority both use it, so they compare the recorded origin
 // against the IDENTICAL destination authority.
 export { buildReasoningOriginAuthority } from "./providers/reasoning-origin-authority";
+// ACT-CLINEMM-HAA-05-04-01: the EXISTING sanitized provider-request writer is
+// exported so a host-side qualification witness can drive the REAL capture
+// boundary with the REAL final request metadata/representation (no second
+// implementation). The observation module is exported alongside it.
+export {
+	observeRecallProvenanceAtFinalRequest,
+	type RecallFinalRequestAvailability,
+	type RecallFinalRequestObservationStage,
+	type RecallFinalRequestPresence,
+	type RecallFinalRequestProvenanceObservation,
+} from "./providers/recall-provenance-observation";
 export {
 	type OpenAICodexRequestHeaderContext,
 	type ProviderRequestHeaderClientContext,

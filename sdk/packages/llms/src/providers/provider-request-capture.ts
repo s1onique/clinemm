@@ -35,6 +35,12 @@ import {
 // ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01: the opt-in structural
 // capture of the serialized provider request. DEFAULT OFF.
 import { recordPrefixForensics } from "./prefix-forensics-capture";
+// ACT-CLINEMM-HAA-05-04-01: the HONEST final-request recall-provenance
+// observation. It observes the HAA-05-02 record at the SAME sanitized capture
+// boundary and validates it against the ACTUAL observed request representation.
+// It is `undefined` when the request carries no recall-provenance metadata, so
+// the feature-OFF capture record is conserved byte-for-byte.
+import { observeRecallProvenanceAtFinalRequest } from "./recall-provenance-observation";
 
 type CaptureMode = "off" | "summary" | "full";
 type CaptureStage = "ai_sdk_prompt" | "wire_request";
@@ -652,6 +658,14 @@ export function recordProviderRequestCapture(input: {
 				: { value: input.payload };
 		const messages = extractProviderMessages(payloadRecord);
 		const serializedPayload = safeStringify(input.payload);
+		// ACT-CLINEMM-HAA-05-04-01: the final-request recall observation.
+		// `undefined` when the request carries no recall-provenance metadata,
+		// so the feature-OFF record is conserved exactly.
+		const recallProvenance = observeRecallProvenanceAtFinalRequest({
+			request: input.request,
+			stage: input.stage,
+			payload: input.payload,
+		});
 		writeCapture({
 			timestamp: new Date().toISOString(),
 			captureStage: input.stage,
@@ -666,6 +680,7 @@ export function recordProviderRequestCapture(input: {
 			// payload. The attempt ordinal written by `writeCapture` keeps
 			// the retry/attempt behaviour of the incumbent contract intact.
 			...instructionProvenanceBlock(input.request, input.stage),
+			...(recallProvenance ? { recallProvenance } : {}),
 			...(input.wireReasoning && Object.keys(input.wireReasoning).length > 0
 				? { wireReasoning: input.wireReasoning }
 				: {}),
