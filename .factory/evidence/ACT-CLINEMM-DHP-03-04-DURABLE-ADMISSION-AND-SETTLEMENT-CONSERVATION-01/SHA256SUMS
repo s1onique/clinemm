@@ -1,0 +1,9 @@
+f62ed21c58cc6d40d3b579196bfd558dc6e57f9b3c02ef3abd652fce8504ad53  ./README.md
+2d15032638fc59134191777aaf62ed28f2f1712ee7b145330c8b1bc20f4382b4  ./qualification.json
+97e2f09b30e4e1e2a974825ccb8e4514a3576e1aa08d451393fa3e0167654063  ./raw/dafny-oracle-rows.txt
+c5801ac237aa18d65dcc5c1d0d373e095d2ff1db4876eb096fb594dc044ac17e  ./raw/dafny-verify-model.log
+02ed8d887cb4511f70c38b5e63da7db753a9a54e42d537896f0576901aa7248e  ./raw/dhp0304-witnesses-vitest.log
+418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  ./raw/gate-extension-typecheck.log
+9a50b7275a03b5b5759584619d2168d62e5eea5690f9172c0ec1a2334794782c  ./raw/gate-repository-hygiene.log
+142f99a0b2aa2eeb304c4dcec17f36e73b8d2d1623620c43eb22fecd7990c2ef  ./raw/w1-red-probe.log
+9ef35b18d865d226e2e28a81f19cccb58ed240f5744c2f3380b29b4366fe38f3  ./subjects.json

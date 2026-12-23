@@ -1,0 +1,120 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-DURABLE-ADMISSION-AND-SETTLEMENT-CONSERVATION-01",
+  "terminal_disposition": "D1",
+  "terminal_disposition_code": "DHP03_04_DURABLE_ADMISSION_AND_SETTLEMENT_SOURCE_QUALIFIED",
+  "evidence_class": "REAL_PRODUCTION_SEAM",
+  "selected_occurrence_class": {
+    "class": "observation-bearing background-job occurrence admitted by the incumbent BackgroundNotifyCoordinator",
+    "acceptance_seam": "apps/vscode/src/sdk/background-notify-coordinator.ts :: tryReserveObservationCapacity -> attachReservationToJob -> registerMarker",
+    "durable_owner": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts :: DurableJobLifecycleStore (persistence key clineDurableJobLifecycles)",
+    "settlement_seam": "DurableJobLifecycleStore.settleReceiptAsync (incumbent, unchanged)",
+    "delivery_seam": "Elm background notify authority + coordinator (incumbent, unchanged)",
+    "excluded": [
+      "inbox / pending-prompt admission",
+      "work-plane admission",
+      "HAA-02 audit promotion (audit stays passive, admissionFact = NotEstablished)"
+    ]
+  },
+  "gap": {
+    "reproduced": true,
+    "red_log": "raw/w1-red-probe.log",
+    "green_log": "raw/dhp0304-witnesses-vitest.log",
+    "finding": "pre-change an authoritatively ACCEPTED background-job occurrence left no persisted admission fact at all (probe failed at expect(admissionRecord).toBeTruthy()); post-change the same unmodified probe passes"
+  },
+  "bounded_change": {
+    "kind": "additive durable admission fact on the EXISTING lifecycle store and persistence key",
+    "second_source_of_truth": false,
+    "new_persistence_key": false,
+    "authority_changed": false,
+    "files": [
+      "apps/vscode/src/shared/storage/durable-job-lifecycle.ts",
+      "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+      "apps/vscode/src/sdk/background-notify-coordinator.ts",
+      "apps/vscode/src/shared/storage/state-keys.ts"
+    ],
+    "type_only_incumbent_test_edits": [
+      "apps/vscode/src/sdk/__tests__/durable-job-observation01.djo01-correction01.test.ts",
+      "apps/vscode/src/sdk/__tests__/durable-job-observation01.djo01-counterexamples.test.ts"
+    ],
+    "necessity": "R1/R2 witnesses plus the compiled-oracle correspondence show the pre-change state could not reconstruct a durable admission fact; the additive record is the minimum that establishes it while preserving every incumbent decision"
+  },
+  "durable_admission_semantics": {
+    "acknowledged": "acknowledged_recorded — only after StateManager.setGlobalState + flushPendingState() promise resolved for that exact candidate snapshot",
+    "unacknowledged": "pending_unacknowledged — in-flight or failed write; not projected into snapshot; not reconstructible; not a denial",
+    "record_shape": "recordKind='admission', jobId, ownerSessionId, ownerTaskId?, admissionIdentity?, admittedAtMs, reexecutionAllowed=false (minimal metadata only)",
+    "legacy": "artifact without an admission record is UNESTABLISHED, never retroactively accepted; corrupt/foreign entries rejected structurally",
+    "lifetime": "retained with the incumbent store retention policy on the same key; no new cleanup rule introduced"
+  },
+  "reentry_type": "same-process fresh store/service instances over the real persisted global-state backing",
+  "formal": {
+    "model": "tools/formal-verification/verification/dhp0304.admission-settlement.model.dfy",
+    "harness": "tools/formal-verification/verification/dhp0304.correspondence-harness.dfy",
+    "toolchain": "Dafny 4.11.0",
+    "verify_result": "54 verified, 0 errors",
+    "verify_log": "raw/dafny-verify-model.log",
+    "obligations": {
+      "F1": "occurrence/ownership conservation — keyed to exact owner/occurrence; no aliasing; foreign/stale identity cannot establish",
+      "F2": "admission truth and persistence boundary — recorded durable admission implies eligible accepted admission AND acknowledged persistence; recording never grants authority",
+      "F3": "recovery conservation — reconstruct preserves exact identity, idempotent, unestablished stays unestablished, no producer invocation / new acceptance / unqualified success",
+      "F4": "authoritative settlement identity — authorized terminal decision + exact qualifying receipt; ProvenGone required for successful settlement; duplicate idempotent; unrelated/invalid cannot settle",
+      "F5": "uncertainty and execution/containment separation — admission never implies dispatch, success, containment or completion",
+      "F6": "delivery and completion authority conservation — recording/settlement never authorize terminal consumption, delivery or TWL completion",
+      "F7": "composed transitions and nonvacuity — Op/Step/Run composition with decreases |ops|; reachable denied/unestablished/pending/durable/settled/unavailable states; unrelated facts preserved; removal modeled"
+    },
+    "assumptions_outside_model": [
+      "persistence commit acknowledgment — established by the real StateManager writer witness (R2/R5)",
+      "Elm production terminal-consumption decision — established by the real Elm authority seam witness (R6)",
+      "native crash / power-loss / OS restart — NOT claimed",
+      "live model-facing delivery — NOT claimed"
+    ]
+  },
+  "correspondence": {
+    "oracle_translation": "dafny translate js --include-runtime",
+    "oracle_rows_file": "raw/dafny-oracle-rows.txt",
+    "rows": 22,
+    "matched": 22,
+    "missing": 0,
+    "mismatched": 0,
+    "normalization": "9 normalized columns per row compared exactly field-by-field; the test drives the real TypeScript seam and compares its emitted tuple against the compiled Dafny oracle tuple (no adapter reimplementing the contract)",
+    "negative_controls": [
+      "FOREIGN_ACCEPT_REFUSED",
+      "UNRELATED_RECEIPT_REFUSED",
+      "DUPLICATE_SETTLE_IDEMPOTENT",
+      "DELIVERY_UNAUTHORIZED_REFUSED",
+      "SETTLE_REFUSED_UNPROVEN_CONTAINMENT",
+      "RECONSTRUCT_PENDING_NOT_PROMOTED",
+      "RECONSTRUCT_NO_DELIVERY"
+    ]
+  },
+  "witnesses": {
+    "suite": "apps/vscode/src/sdk/__tests__/dhp0304.durable-admission-settlement.witness.test.ts",
+    "count": 7,
+    "result": "7 passed",
+    "log": "raw/dhp0304-witnesses-vitest.log",
+    "oracle_suite": "apps/vscode/src/sdk/__tests__/dhp0304.oracle-correspondence.test.ts (6 passed)",
+    "probe_suite": "apps/vscode/src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts (1 passed)"
+  },
+  "gates": {
+    "repository_hygiene": { "result": "PASS", "log": "raw/gate-repository-hygiene.log" },
+    "extension_typecheck": { "result": "EXIT=0", "command": "cd apps/vscode && bunx tsc --noEmit", "log": "raw/gate-extension-typecheck.log", "limitation": "protos/check-types:compat/check-types:webview steps were not re-run to completion; earlier full attempt surfaced the diagnostics that were then fixed; no generated file left modified" },
+    "incumbent_regressions": "durable-job-observation01.djo01-w2 / djo01-w3 / djo01-production-isolation: 26 passed"
+  },
+  "profile_and_authority": {
+    "effective_profile": "unchanged; no new switch, env var or dogfood registry entry (additive fact on an existing seam)",
+    "authority_delta": "none",
+    "automatic_replay": false,
+    "second_ledger": false
+  },
+  "unobserved_runtime_boundaries": [
+    "production host binding of DurableJobLifecycleStore (unbound per DJO-01) — qualification is at the real seam, not live production activation",
+    "OS restart / crash-mid-write / power-loss durability",
+    "live model-facing delivery and exactly-once semantics"
+  ],
+  "reopen_conditions": [
+    "authorized production-host binding of the store",
+    "separately authorized crash/restart durability qualification",
+    "broader admission classes (inbox/work-plane) requiring their own occurrence class and settlement authority"
+  ],
+  "parent_bytes_conserved": true,
+  "no_network_no_provider_no_dsh_runtime_no_push_release_vsix": true
+}

@@ -3748,6 +3748,34 @@ export class BackgroundNotifyCoordinator {
 			createdAtMs: this.options.now(),
 		}
 		this.notificationMarkers.set(input.jobId, marker)
+		// ACT-CLINEMM-DHP-03-04-DURABLE-ADMISSION-AND-SETTLEMENT-CONSERVATION-01.
+		//
+		// DURABLE ADMISSION RECORDING at the REAL ACCEPTANCE SEAM.
+		//
+		// The marker registration above IS the incumbent authoritative
+		// acceptance of this occurrence. The durable admission fact is
+		// recorded AFTER it, from THAT fact — the recording never decides
+		// admission, never grants authority, never changes the answer
+		// returned here, and never re-executes anything.
+		//
+		// The commit is ASYNCHRONOUS (the incumbent persistence is debounced),
+		// so it cannot change this synchronous authority decision. A failed
+		// commit leaves the occurrence `pending_unacknowledged` — not a
+		// denial and not a recorded durable admission.
+		const durableAdmission = this.options.durableJobLifecycle
+		if (durableAdmission) {
+			void durableAdmission
+				.recordAdmissionAsync({
+					jobId: input.jobId,
+					ownerSessionId: input.sessionId,
+					ownerTaskId: input.taskId,
+					admissionIdentity: input.permitId,
+					admittedAtMs: marker.createdAtMs,
+				})
+				.catch(() => {
+					// A recording failure is never an admission decision.
+				})
+		}
 		return { kind: "registered" }
 	}
 

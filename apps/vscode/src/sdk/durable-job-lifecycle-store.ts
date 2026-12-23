@@ -76,17 +76,42 @@
  */
 
 import type {
+	DurableAdmissionDurability,
 	DurableContainmentVerdict,
+	DurableJobAdmissionPersistedRecord,
 	DurableJobExecutionOutcome,
 	DurableJobLifecyclePersistedRecord,
+	DurableJobPersistedLifecycleEntry,
 } from "@shared/storage/durable-job-lifecycle"
 import type { CommandJobState } from "./command-job-manager"
 
 export type {
+	DurableAdmissionDurability,
 	DurableContainmentVerdict,
+	DurableJobAdmissionPersistedRecord,
 	DurableJobExecutionOutcome,
 	DurableJobLifecyclePersistedRecord,
+	DurableJobPersistedLifecycleEntry,
 } from "@shared/storage/durable-job-lifecycle"
+
+/**
+ * Whether a persisted lifecycle entry is a DURABLE ADMISSION FACT.
+ *
+ * Legacy entries carry no `recordKind` and are DISPOSITION records. The guard
+ * is structural so a corrupted or foreign entry can never be misread as an
+ * admission fact.
+ */
+export function isDurableJobAdmissionRecord(entry: unknown): entry is DurableJobAdmissionPersistedRecord {
+	const candidate = entry as { recordKind?: unknown; jobId?: unknown; ownerSessionId?: unknown } | undefined
+	return (
+		!!candidate &&
+		candidate.recordKind === "admission" &&
+		typeof candidate.jobId === "string" &&
+		candidate.jobId.length > 0 &&
+		typeof candidate.ownerSessionId === "string" &&
+		candidate.ownerSessionId.length > 0
+	)
+}
 
 /**
  * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02 (DJO-C2).
@@ -212,6 +237,18 @@ export interface DurableJobLifecycleStoreOptions {
 	 * recover dispositions recorded before a host restart.
 	 */
 	readonly restore?: () => DurableJobLifecycleSnapshot | undefined
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * OPTIONAL restoration source for DURABLE ADMISSION FACTS.
+	 *
+	 * This is DELIBERATELY SEPARATE from `restore`: `restore` rehydrates
+	 * LIVE observation authority (guards, undelivered evidence), which the
+	 * production host has not qualified and therefore does not opt into.
+	 * An ADMISSION FACT carries NO authority at all, so reading it back
+	 * never claims authority — it only reconstructs a historical fact.
+	 */
+	readonly restoreAdmissions?: () => readonly DurableJobAdmissionPersistedRecord[] | undefined
 }
 
 export interface DurableJobLifecycleSnapshot {
@@ -229,8 +266,13 @@ export interface DurableJobLifecycleSnapshot {
 	 * OPTIONAL on read: a snapshot written by the predecessor carries
 	 * only `dispositions`, and it restores without the guard/evidence
 	 * fields.
+	 *
+	 * ACT-CLINEMM-DHP-03-04: the SAME array also carries the DURABLE
+	 * ADMISSION FACTS (`recordKind: "admission"`). One array, one key,
+	 * one persistence authority — the admission fact rides the incumbent
+	 * lifecycle record shape rather than opening a second source of truth.
 	 */
-	readonly records?: readonly DurableJobLifecyclePersistedRecord[]
+	readonly records?: readonly DurableJobPersistedLifecycleEntry[]
 }
 
 /**
@@ -300,7 +342,7 @@ export function createDurableJobLifecycleStore(dependencies: {
 	 * Read the persisted durable records. Returns `undefined` when
 	 * nothing has been persisted yet.
 	 */
-	readPersisted: () => readonly DurableJobLifecyclePersistedRecord[] | undefined
+	readPersisted: () => readonly DurableJobPersistedLifecycleEntry[] | undefined
 	/**
 	 * Persist the durable records. Returns `true` only when the commit
 	 * SUCCEEDED.
@@ -314,7 +356,7 @@ export function createDurableJobLifecycleStore(dependencies: {
 	 * promise-returning writer is awaited to that boundary: the
 	 * settlement is reported successful only when the promise RESOLVES.
 	 */
-	writePersisted: (records: readonly DurableJobLifecyclePersistedRecord[]) => boolean | Promise<boolean>
+	writePersisted: (records: readonly DurableJobPersistedLifecycleEntry[]) => boolean | Promise<boolean>
 	/**
 	 * The clock.
 	 */
@@ -357,8 +399,21 @@ export function createDurableJobLifecycleStore(dependencies: {
 			// to the incumbent mechanism's ACTUAL successful completion
 			// boundary instead of treating the enqueue of a debounced
 			// write as a durable commit.
-			const records: DurableJobLifecyclePersistedRecord[] = (snapshot.records ?? []).map((record) => ({ ...record }))
+			const records: DurableJobPersistedLifecycleEntry[] = (snapshot.records ?? []).map((record) => ({ ...record }))
 			return dependencies.writePersisted(records)
+		},
+		// ACT-CLINEMM-DHP-03-04: the ADMISSION FACTS are read back through
+		// the SAME incumbent persistence key — always, and independently of
+		// the opt-in live-authority recovery, because an admission fact
+		// carries no authority. Only structural admission records qualify;
+		// everything else stays a disposition.
+		restoreAdmissions: () => {
+			const persisted = dependencies.readPersisted()
+			if (!persisted || persisted.length === 0) {
+				return undefined
+			}
+			const admissions = persisted.filter((record) => isDurableJobAdmissionRecord(record))
+			return admissions.length === 0 ? undefined : admissions
 		},
 		restore:
 			dependencies.recoverOnConstruction === true
@@ -370,9 +425,17 @@ export function createDurableJobLifecycleStore(dependencies: {
 						// Rebuild the snapshot shape from the persisted records so
 						// the store's own restore path rehydrates the dispositions,
 						// the outstanding guards and the undelivered evidence.
+						//
+						// ACT-CLINEMM-DHP-03-04: an ADMISSION record is restored as
+						// an admission fact ONLY. It is filtered out of the
+						// disposition projection so a recorded admission can never
+						// be rehydrated as an execution/terminal outcome.
+						const dispositionRecords = persisted.filter(
+							(record): record is DurableJobLifecyclePersistedRecord => !isDurableJobAdmissionRecord(record),
+						)
 						return {
 							version: 1,
-							dispositions: persisted.map((record) => ({
+							dispositions: dispositionRecords.map((record) => ({
 								jobId: record.jobId,
 								ownerSessionId: record.ownerSessionId,
 								ownerTaskId: record.ownerTaskId,
@@ -411,6 +474,27 @@ export type DurableSettlementResult =
 	 */
 	| { kind: "persistence_failed"; disposition: DurableJobLifecycleDisposition }
 	| { kind: "unknown_job"; jobId: string }
+
+/**
+ * ACT-CLINEMM-DHP-03-04.
+ *
+ * The result of recording an AUTHORITATIVE ADMISSION fact.
+ *
+ *   - `admitted`            — the admission fact was durably recorded (the
+ *                             incumbent persistence ACKNOWLEDGED the commit).
+ *   - `already_admitted`    — the SAME occurrence/owner admission was already
+ *                             durably recorded (idempotent repeat).
+ *   - `persistence_failed`  — the occurrence was accepted in memory but the
+ *                             durable commit was NOT acknowledged; no durable
+ *                             admission fact exists.
+ *   - `identity_conflict`   — a DIFFERENT owner already holds this occurrence
+ *                             id; the incumbent admission identity is conserved.
+ */
+export type DurableAdmissionRecordResult =
+	| { kind: "admitted"; admission: DurableJobAdmissionPersistedRecord; durability: DurableAdmissionDurability }
+	| { kind: "already_admitted"; admission: DurableJobAdmissionPersistedRecord; durability: DurableAdmissionDurability }
+	| { kind: "persistence_failed"; admission: DurableJobAdmissionPersistedRecord; durability: DurableAdmissionDurability }
+	| { kind: "identity_conflict"; admission: DurableJobAdmissionPersistedRecord; durability: DurableAdmissionDurability }
 
 const DEFAULT_MAX_RECORDS = 256
 
@@ -468,12 +552,22 @@ export class DurableJobLifecycleStore {
 	 * the persistence boundary.
 	 */
 	private readonly outstandingGuards = new Set<string>()
-	/**
-	 * The UNDELIVERED terminal evidence per job, retained until the
-	 * fact actually reaches the model through the production delivery
-	 * path.
-	 */
 	private readonly undeliveredEvidence = new Map<string, string>()
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * The DURABLE ADMISSION FACTS: the authoritative acceptance of one
+	 * background-job occurrence, keyed to the EXACT owning occurrence.
+	 * The fact carries NO execution authority.
+	 */
+	private readonly admissions = new Map<string, DurableJobAdmissionPersistedRecord>()
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * Whether the durable commit of that exact admission fact was
+	 * ACKNOWLEDGED by the incumbent persistence mechanism.
+	 */
+	private readonly admissionDurability = new Map<string, DurableAdmissionDurability>()
 	/**
 	 * ACT-CLINEMM-DJO-01 (P0-1): the jobs whose RECEIPT SETTLEMENT is
 	 * currently in flight.
@@ -519,12 +613,49 @@ export class DurableJobLifecycleStore {
 		// OUTSTANDING GUARD and its UNDELIVERED EVIDENCE, so a
 		// recovered pending state still backs its delivery and
 		// containment obligations after a host restart.
+		// ACT-CLINEMM-DHP-03-04: ADMISSION FACTS are reconstructed from the
+		// incumbent persisted evidence INDEPENDENTLY of the opt-in
+		// live-authority restore. An admission fact grants nothing, so
+		// reading it back is safe even when live authority is not rehydrated.
+		const restoredAdmissions = options.restoreAdmissions?.()
+		if (restoredAdmissions) {
+			for (const record of restoredAdmissions) {
+				this.admissions.set(record.jobId, {
+					recordKind: "admission",
+					jobId: record.jobId,
+					ownerSessionId: record.ownerSessionId,
+					ownerTaskId: record.ownerTaskId,
+					admissionIdentity: record.admissionIdentity,
+					admittedAtMs: record.admittedAtMs,
+					reexecutionAllowed: false,
+				})
+				this.admissionDurability.set(record.jobId, "acknowledged_recorded")
+			}
+		}
 		const restored = options.restore?.()
 		if (restored) {
 			for (const disposition of restored.dispositions) {
 				this.records.set(disposition.jobId, { ...disposition })
 			}
 			for (const record of restored.records ?? []) {
+				// ACT-CLINEMM-DHP-03-04: a persisted ADMISSION fact is
+				// restored as an admission fact ONLY — it never becomes a
+				// disposition, never establishes execution and never
+				// re-admits the occurrence. The fact was restored from a
+				// COMMITTED artifact, so its durability is acknowledged.
+				if (isDurableJobAdmissionRecord(record)) {
+					this.admissions.set(record.jobId, {
+						recordKind: "admission",
+						jobId: record.jobId,
+						ownerSessionId: record.ownerSessionId,
+						ownerTaskId: record.ownerTaskId,
+						admissionIdentity: record.admissionIdentity,
+						admittedAtMs: record.admittedAtMs,
+						reexecutionAllowed: false,
+					})
+					this.admissionDurability.set(record.jobId, "acknowledged_recorded")
+					continue
+				}
 				if (record.authorityOutstanding) {
 					this.outstandingGuards.add(record.jobId)
 				}
@@ -568,8 +699,28 @@ export class DurableJobLifecycleStore {
 	 * retained record is never mutated before the commit is proven, so
 	 * no authoritative reader can observe an uncommitted candidate.
 	 */
-	snapshot(candidate?: DurableJobLifecycleDisposition): DurableJobLifecycleSnapshot {
+	snapshot(
+		candidate?: DurableJobLifecycleDisposition,
+		admissionCandidate?: DurableJobAdmissionPersistedRecord,
+	): DurableJobLifecycleSnapshot {
 		const dispositions = this.dispositionsIncluding(candidate)
+		const dispositionRecords: DurableJobPersistedLifecycleEntry[] = dispositions.map((d) => ({
+			jobId: d.jobId,
+			ownerSessionId: d.ownerSessionId,
+			ownerTaskId: d.ownerTaskId,
+			executionOutcome: d.executionOutcome,
+			containment: d.containment,
+			exitCode: d.exitCode,
+			signal: d.signal,
+			receiptSettled: d.receiptSettled,
+			delivered: d.delivered,
+			recordedAtMs: d.recordedAtMs,
+			evidenceUnavailable: d.evidenceUnavailable,
+			evidenceUnavailableReason: d.evidenceUnavailableReason,
+			reexecutionAllowed: false as const,
+			authorityOutstanding: this.outstandingGuards.has(d.jobId),
+			undeliveredEvidence: this.undeliveredEvidence.get(d.jobId) ?? null,
+		}))
 		return {
 			version: 1,
 			dispositions,
@@ -578,24 +729,36 @@ export class DurableJobLifecycleStore {
 			// UNDELIVERED EVIDENCE alongside the disposition, so the
 			// persistence boundary conserves the delivery and containment
 			// obligations — not just the fact.
-			records: dispositions.map((d) => ({
-				jobId: d.jobId,
-				ownerSessionId: d.ownerSessionId,
-				ownerTaskId: d.ownerTaskId,
-				executionOutcome: d.executionOutcome,
-				containment: d.containment,
-				exitCode: d.exitCode,
-				signal: d.signal,
-				receiptSettled: d.receiptSettled,
-				delivered: d.delivered,
-				recordedAtMs: d.recordedAtMs,
-				evidenceUnavailable: d.evidenceUnavailable,
-				evidenceUnavailableReason: d.evidenceUnavailableReason,
-				reexecutionAllowed: false as const,
-				authorityOutstanding: this.outstandingGuards.has(d.jobId),
-				undeliveredEvidence: this.undeliveredEvidence.get(d.jobId) ?? null,
-			})),
+			//
+			// ACT-CLINEMM-DHP-03-04: the SAME array carries the DURABLE
+			// ADMISSION FACTS. Only an ACKNOWLEDGED admission fact is
+			// written; an unacknowledged in-memory acceptance is NOT
+			// promoted to a persisted fact by an unrelated later commit.
+			records: [...dispositionRecords, ...this.admissionRecordsIncluding(admissionCandidate)],
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * The persisted ADMISSION records: every ACKNOWLEDGED admission fact,
+	 * plus the candidate currently being committed (if any). A pending
+	 * (unacknowledged) admission is deliberately NOT projected into the
+	 * persisted shape — it is an in-memory acceptance, not a durable fact.
+	 */
+	private admissionRecordsIncluding(
+		candidate: DurableJobAdmissionPersistedRecord | undefined,
+	): DurableJobAdmissionPersistedRecord[] {
+		const records: DurableJobAdmissionPersistedRecord[] = []
+		for (const [jobId, fact] of this.admissions) {
+			if (this.admissionDurability.get(jobId) === "acknowledged_recorded") {
+				records.push({ ...fact })
+			}
+		}
+		if (candidate && !records.some((r) => r.jobId === candidate.jobId)) {
+			records.push({ ...candidate })
+		}
+		return records
 	}
 
 	/**
@@ -1099,7 +1262,10 @@ export class DurableJobLifecycleStore {
 	 * commit — the authoritative backing is conserved and the obligation
 	 * stays outstanding.
 	 */
-	private async commitDurablyAsync(candidate: DurableJobLifecycleDisposition): Promise<boolean> {
+	private async commitDurablyAsync(
+		candidate: DurableJobLifecycleDisposition | undefined,
+		admissionCandidate?: DurableJobAdmissionPersistedRecord,
+	): Promise<boolean> {
 		const persist = this.persist
 		if (!persist) {
 			// No bound sink: the in-memory boundary. The host chose
@@ -1113,7 +1279,7 @@ export class DurableJobLifecycleStore {
 				// is untouched, so an authoritative reader never observes
 				// an uncommitted candidate and a failed commit has nothing
 				// to roll back.
-				const outcome = persist(this.snapshot(candidate))
+				const outcome = persist(this.snapshot(candidate, admissionCandidate))
 				if (isPromiseLike(outcome)) {
 					const resolved = await outcome
 					if (resolved === true) {
@@ -1205,6 +1371,126 @@ export class DurableJobLifecycleStore {
 			this.persistenceFailureCount += 1
 			this.lastPersistenceFailureReason = error instanceof Error ? error.message : String(error)
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * RECORD THE AUTHORITATIVE ADMISSION of one background-job occurrence.
+	 *
+	 * PRECONDITION (owned by the CALLER — the incumbent acceptance seam): the
+	 * occurrence was ACTUALLY admitted by the incumbent authority
+	 * (`BackgroundNotifyCoordinator` marker registration / observation-capacity
+	 * admission). This method records THAT fact. It NEVER decides admission,
+	 * never grants execution authority, never marks anything delivered and
+	 * never re-executes original work.
+	 *
+	 * TWO-PHASE, like settlement: the candidate admission fact is committed
+	 * through the incumbent persistence boundary, and the fact is only marked
+	 * `acknowledged_recorded` when the commit was VERIFIED. A failed or
+	 * unverifiable commit leaves the occurrence `pending_unacknowledged` — the
+	 * occurrence WAS accepted in memory, but no durable admission fact exists.
+	 *
+	 * IDENTITY: an admission fact for an occurrence that already has one keeps
+	 * the INCUMBENT owner identity (a later/foreign admission attempt with the
+	 * same occurrence id cannot steal or rewrite it), and a repeat of the SAME
+	 * owner is idempotent.
+	 */
+	async recordAdmissionAsync(input: {
+		jobId: string
+		ownerSessionId: string
+		ownerTaskId: string | undefined
+		admissionIdentity?: string | undefined
+		admittedAtMs?: number
+	}): Promise<DurableAdmissionRecordResult> {
+		if (!input.jobId || typeof input.jobId !== "string") {
+			throw new Error("DurableJobLifecycleStore.recordAdmissionAsync: jobId must be a non-empty string")
+		}
+		if (!input.ownerSessionId || typeof input.ownerSessionId !== "string") {
+			throw new Error("DurableJobLifecycleStore.recordAdmissionAsync: ownerSessionId must be a non-empty string")
+		}
+		const existing = this.admissions.get(input.jobId)
+		if (existing) {
+			const sameOwner =
+				existing.ownerSessionId === input.ownerSessionId &&
+				(existing.ownerTaskId ?? undefined) === (input.ownerTaskId ?? undefined)
+			if (!sameOwner) {
+				// A DIFFERENT owner for the same occurrence id: refuse. The
+				// incumbent admission identity is conserved.
+				return {
+					kind: "identity_conflict",
+					admission: { ...existing },
+					durability: this.admissionDurabilityOf(input.jobId),
+				}
+			}
+			const durability = this.admissionDurabilityOf(input.jobId)
+			if (durability === "acknowledged_recorded") {
+				return { kind: "already_admitted", admission: { ...existing }, durability }
+			}
+			// Same occurrence, same owner, durability not yet acknowledged:
+			// retry the commit of the SAME fact (idempotent).
+			const committed = await this.commitDurablyAsync(undefined, existing)
+			if (committed) {
+				this.admissionDurability.set(input.jobId, "acknowledged_recorded")
+				return { kind: "admitted", admission: { ...existing }, durability: "acknowledged_recorded" }
+			}
+			return { kind: "persistence_failed", admission: { ...existing }, durability: "pending_unacknowledged" }
+		}
+		const fact: DurableJobAdmissionPersistedRecord = {
+			recordKind: "admission",
+			jobId: input.jobId,
+			ownerSessionId: input.ownerSessionId,
+			ownerTaskId: input.ownerTaskId,
+			admissionIdentity: input.admissionIdentity,
+			admittedAtMs: input.admittedAtMs ?? this.now(),
+			reexecutionAllowed: false,
+		}
+		// The in-memory acceptance is NOT a durable admission.
+		this.admissions.set(input.jobId, fact)
+		this.admissionDurability.set(input.jobId, "pending_unacknowledged")
+		const committed = await this.commitDurablyAsync(undefined, fact)
+		if (committed) {
+			this.admissionDurability.set(input.jobId, "acknowledged_recorded")
+			return { kind: "admitted", admission: { ...fact }, durability: "acknowledged_recorded" }
+		}
+		return { kind: "persistence_failed", admission: { ...fact }, durability: "pending_unacknowledged" }
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * The recorded admission fact for an occurrence, when one exists — with
+	 * its DURABILITY. A `pending_unacknowledged` answer is NOT a denial and
+	 * NOT a durable admission; the occurrence was accepted in memory and the
+	 * durable commit is unacknowledged.
+	 */
+	admissionFor(
+		jobId: string,
+	): { admission: DurableJobAdmissionPersistedRecord; durability: DurableAdmissionDurability } | undefined {
+		const fact = this.admissions.get(jobId)
+		if (!fact) {
+			return undefined
+		}
+		return { admission: { ...fact }, durability: this.admissionDurabilityOf(jobId) }
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-04.
+	 *
+	 * The recorded admission identities (diagnostics / reconstruction).
+	 */
+	recordedAdmissionJobIds(): string[] {
+		const result: string[] = []
+		for (const [jobId] of this.admissions) {
+			if (this.admissionDurabilityOf(jobId) === "acknowledged_recorded") {
+				result.push(jobId)
+			}
+		}
+		return result
+	}
+
+	private admissionDurabilityOf(jobId: string): DurableAdmissionDurability {
+		return this.admissionDurability.get(jobId) ?? "pending_unacknowledged"
 	}
 
 	/**

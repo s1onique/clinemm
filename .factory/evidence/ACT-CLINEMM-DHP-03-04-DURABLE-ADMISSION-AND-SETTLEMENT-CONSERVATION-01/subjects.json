@@ -1,0 +1,58 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-DURABLE-ADMISSION-AND-SETTLEMENT-CONSERVATION-01",
+  "branch": "main",
+  "entry": {
+    "head": "be2867fe1c2ce8764e5c5556c23ff830d6c85e22",
+    "tree": "1a71dbe8d72111ca51f6e2247325df5ff07e371b",
+    "working_tree_clean": true,
+    "protected_stash_preserved": "stash@{0} SEP01-baseline-vscode",
+    "active_git_operation": "none"
+  },
+  "dhp02_c6_custody": {
+    "evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6",
+    "sha256sums_verified": "16/16 OK",
+    "canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+    "shared_by_blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+    "canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+    "c6_commit": "6e79462870bdab4f4b11336f2426ef39af2e0f80",
+    "c6_tree": "82a546ec1d92c90450548c85b58e0e2e80191659"
+  },
+  "comparison_pins": {
+    "dsh": {
+      "commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+      "tree": "50ec9a28326696d59225d524c65c8470f795f14d"
+    },
+    "clinemm": {
+      "commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+      "tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+    },
+    "advanced": false
+  },
+  "toolchain": {
+    "dafny": "4.11.0",
+    "bun": "1.4.2 (degrees of freedom: repository-declared)",
+    "node": ">=22"
+  },
+  "formal_subjects": {
+    "model": "tools/formal-verification/verification/dhp0304.admission-settlement.model.dfy",
+    "harness": "tools/formal-verification/verification/dhp0304.correspondence-harness.dfy",
+    "oracle_translation": "dafny translate js --include-runtime -> /tmp/dhp0304oracle/dhp0304oracle.js",
+    "oracle_rows": "raw/dafny-oracle-rows.txt"
+  },
+  "production_subjects": [
+    "apps/vscode/src/shared/storage/durable-job-lifecycle.ts",
+    "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "apps/vscode/src/shared/storage/state-keys.ts"
+  ],
+  "incumbent_tests_touched_type_only": [
+    "apps/vscode/src/sdk/__tests__/durable-job-observation01.djo01-correction01.test.ts",
+    "apps/vscode/src/sdk/__tests__/durable-job-observation01.djo01-counterexamples.test.ts"
+  ],
+  "new_tests": [
+    "apps/vscode/src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts",
+    "apps/vscode/src/sdk/__tests__/dhp0304.durable-admission-settlement.witness.test.ts",
+    "apps/vscode/src/sdk/__tests__/dhp0304.oracle-correspondence.test.ts"
+  ],
+  "entry_hash_policy": "no predicted SHA; FINAL_HEAD/TREE recorded after commit in qualification.json and the terminal report"
+}

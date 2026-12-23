@@ -15,7 +15,7 @@ import { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_MCP_DISPLAY_MODE, McpDisplayMode } from "@shared/McpDisplayMode"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { GlobalInstructionsFile } from "@shared/remote-config/schema"
-import type { DurableJobLifecyclePersistedRecord } from "@shared/storage/durable-job-lifecycle"
+import type { DurableJobPersistedLifecycleEntry } from "@shared/storage/durable-job-lifecycle"
 import { Mode } from "@shared/storage/types"
 import { TelemetrySetting } from "@shared/TelemetrySetting"
 import { UserInfo } from "@shared/UserInfo"
@@ -135,7 +135,7 @@ const GLOBAL_STATE_FIELDS = {
 	// capability: recovery is supported exactly as far as this key
 	// carries, and no further.
 	clineDurableJobLifecycles: {
-		default: [] as DurableJobLifecyclePersistedRecord[],
+		default: [] as DurableJobPersistedLifecycleEntry[],
 	},
 } satisfies FieldDefinitions
 

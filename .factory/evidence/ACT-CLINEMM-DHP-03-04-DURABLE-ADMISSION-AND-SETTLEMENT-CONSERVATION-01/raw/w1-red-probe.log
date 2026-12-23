@@ -1,0 +1,19 @@
+# W1 RED — executed PRE-CHANGE (before any production edit of this ACT)
+# suite: apps/vscode/src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts
+# command: cd apps/vscode && bun run test:vitest -- src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts
+# observed (pre-change), verbatim excerpt:
+ FAIL  src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts > DHP-03-04 W1 probe:
+       an accepted background-job occurrence leaves no persisted admission fact
+ AssertionError: expected undefined to be truthy
+  - expected: undefined
+  + at expect(admissionRecord).toBeTruthy()
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+#
+# The same probe passed the IN-LIFETIME positive control in the same run:
+# the incumbent acceptance itself was proven (registerMarker returned
+# "registered" and hasActiveNotify(jobId) was true), so the failure is
+# specifically the ABSENT DURABLE ADMISSION FACT, not a broken setup.
+#
+# Post-change (GREEN) result of the same unmodified probe: 1 passed
+#   (see raw/dhp0304-witnesses-vitest.log).

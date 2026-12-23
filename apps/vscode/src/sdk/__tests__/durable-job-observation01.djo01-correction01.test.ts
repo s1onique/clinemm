@@ -1209,10 +1209,10 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C4 — load-bea
 		const persistedRecord = persisted?.records?.find((r) => r.jobId === jobId)
 		expect(persistedRecord).toBeTruthy()
 		expect(persistedRecord?.ownerSessionId).toBe(first.sessionId)
-		expect(persistedRecord?.containment).toBe("gone")
+		expect((persistedRecord as { containment?: unknown } | undefined)?.containment).toBe("gone")
 		// The COMMITTED state records the delivery — the fact reached
 		// the model before the host restarted.
-		expect(persistedRecord?.delivered).toBe(true)
+		expect((persistedRecord as { delivered?: unknown } | undefined)?.delivered).toBe(true)
 
 		// A HOST RECONSTRUCTION: a fresh store restored from the
 		// persisted state. The command is NOT re-executed — the

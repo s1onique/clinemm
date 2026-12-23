@@ -194,7 +194,13 @@ describe("ACT-CLINEMM-DJO-01 / counterexample 1 — deferred persistence re-sett
 		expect(store.get("cmd_djo01_2")?.delivered).toBe(true)
 		// And the committed snapshot carries the delivered flag.
 		expect(committed.length).toBeGreaterThan(0)
-		expect(committed[committed.length - 1].records?.find((r) => r.jobId === "cmd_djo01_2")?.delivered).toBe(true)
+		expect(
+			(
+				committed[committed.length - 1].records?.find((r) => r.jobId === "cmd_djo01_2") as
+					| { delivered?: unknown }
+					| undefined
+			)?.delivered,
+		).toBe(true)
 	})
 })
 

@@ -1,0 +1,25 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts" "src/sdk/__tests__/dhp0304.durable-admission-settlement.witness.test.ts" "src/sdk/__tests__/dhp0304.oracle-correspondence.test.ts"[0m
+(node:97357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:97403) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:97402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:97401) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/dhp0304.durable-admission.probe.test.ts (1 test) 45ms
+ ✓ src/sdk/__tests__/dhp0304.durable-admission-settlement.witness.test.ts (7 tests) 127ms
+ ✓ src/sdk/__tests__/dhp0304.oracle-correspondence.test.ts (6 tests) 134ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  10:33:55
+   Duration  11.62s (transform 21.47s, setup 16.20s, import 17.65s, tests 305ms, environment 0ms)
+
+EXIT=0

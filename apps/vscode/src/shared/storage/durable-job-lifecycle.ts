@@ -140,3 +140,64 @@ export interface DurableJobLifecyclePersistedRecord {
 	 */
 	readonly undeliveredEvidence: string | null
 }
+
+/**
+ * ACT-CLINEMM-DHP-03-04-DURABLE-ADMISSION-AND-SETTLEMENT-CONSERVATION-01.
+ *
+ * DURABLE ADMISSION FACT — the additive, backward-compatible persisted record
+ * for the AUTHORITATIVE ACCEPTANCE of one background-job occurrence.
+ *
+ * WHY THIS EXISTS. The durable job lifecycle record above is written ONLY at
+ * the job's TERMINALIZATION seam, so an authoritatively ADMITTED but not yet
+ * settled occurrence left no durable fact at all: whether the exact occurrence
+ * was admitted could not be reconstructed. This record conserves exactly that
+ * admission fact — and nothing else.
+ *
+ * WHAT IT IS NOT. It carries NO execution authority, NO permission, NO
+ * success and NO containment claim. Recording an admission never grants
+ * authority, never establishes that an operation executed and never causes
+ * original work to run again.
+ *
+ * BACKWARD COMPATIBILITY. The record is discriminated by `recordKind`, which
+ * predates it only on the DISPOSITION record (legacy records carry no
+ * `recordKind` and are therefore dispositions). It rides the SAME incumbent
+ * persistence boundary — the global-state key `clineDurableJobLifecycles` —
+ * so no second source of truth and no second key is introduced.
+ *
+ * IDENTITY. The fact is keyed to the EXACT owning occurrence: the jobId, the
+ * launch-time owner session/task and the incumbent admission identity
+ * (`permitId` of the observation-capacity reservation) when one was carried.
+ */
+export interface DurableJobAdmissionPersistedRecord {
+	readonly recordKind: "admission"
+	readonly jobId: string
+	readonly ownerSessionId: string
+	readonly ownerTaskId: string | undefined
+	/**
+	 * The incumbent reservation identity that admitted this occurrence
+	 * (`BackgroundNotifyCoordinator` observation-capacity permit), when
+	 * the admission carried one.
+	 */
+	readonly admissionIdentity: string | undefined
+	readonly admittedAtMs: number
+	/** ALWAYS false: a recorded admission never re-executes the original work. */
+	readonly reexecutionAllowed: false
+}
+
+/**
+ * One persisted lifecycle entry. The union is ADDITIVE: every legacy entry is
+ * a disposition record (no `recordKind`), every new admission fact carries
+ * `recordKind: "admission"`.
+ */
+export type DurableJobPersistedLifecycleEntry = DurableJobLifecyclePersistedRecord | DurableJobAdmissionPersistedRecord
+
+/**
+ * The DURABILITY of a recorded admission fact.
+ *
+ *   - `acknowledged_recorded` — the incumbent persistence mechanism
+ *     ACKNOWLEDGED the commit of this exact admission fact.
+ *   - `pending_unacknowledged` — the occurrence WAS authoritatively accepted
+ *     in memory, but the durable commit is not acknowledged (or failed). This
+ *     is NOT a denial and NOT a recorded durable admission.
+ */
+export type DurableAdmissionDurability = "acknowledged_recorded" | "pending_unacknowledged"
