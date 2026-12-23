@@ -1,0 +1,55 @@
+{
+  "act_id": "ACT-CLINEMM-SDT-02-C1-REVISION-CONDITIONAL-EDITOR-MUTATION-AUTHORITY-01",
+  "matched_rows": 98,
+  "observed_rows": 98,
+  "observed_sha256": "569651c33480de2e4ace19fb349e346622088a64fecb70a79d4cfd344fbf087e",
+  "oracle_rows": 98,
+  "oracle_sha256": "ef3f3ad1b52df8f4e7d94dd9d9b97795410b1b16bb5fbfc3c350750dedb48025",
+  "problems": [],
+  "sensitivity": {
+    "admission_mismatch": {
+      "problems": [
+        "VALUE mismatch in row adm:030: admitted oracle=true observed=false, refusal oracle=none observed=stale_revision"
+      ],
+      "rejected": true
+    },
+    "all_rejected": true,
+    "duplicate_row": {
+      "problems": [
+        "duplicate observed row: adm:00"
+      ],
+      "rejected": true
+    },
+    "extra_row": {
+      "problems": [
+        "EXTRA observed row: adm:999"
+      ],
+      "rejected": true
+    },
+    "malformed_row": {
+      "problems": [
+        "field without '=' in row cls:999: novalue"
+      ],
+      "rejected": true
+    },
+    "missing_row": {
+      "problems": [
+        "MISSING observed row: adm:00"
+      ],
+      "rejected": true
+    },
+    "outcome_mismatch": {
+      "problems": [
+        "VALUE mismatch in row cls:028: outcome oracle=committed observed=no_op"
+      ],
+      "rejected": true
+    },
+    "stale_vs_indeterminate_mismatch": {
+      "problems": [
+        "VALUE mismatch in row cls:017: outcome oracle=rejected_stale observed=indeterminate"
+      ],
+      "rejected": true
+    }
+  },
+  "verdict": "CORRESPONDENCE_PASS"
+}
