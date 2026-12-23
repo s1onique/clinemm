@@ -1,0 +1,4 @@
+WROTE .factory/evidence/ACT-CLINEMM-AA-05-25-SDT02-DOGFOOD-NINE-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+rows=78 predecessor_rows=69 appended=9 per_cohort={"I": 7, "J": 7, "K": 25, "L": 5, "M": 5, "N": 6, "O": 5, "P": 4, "Q": 5, "R": 9}
+predecessor_sha256=19b6ede6a6974b8e11f13a316c3ca63ae24bb587ab71a86d79ea0952597dd14d
+successor_sha256=2246afc1ed271ecc3ce7a48bbf6032468849edcb42155ffe6846898ca6389e0f

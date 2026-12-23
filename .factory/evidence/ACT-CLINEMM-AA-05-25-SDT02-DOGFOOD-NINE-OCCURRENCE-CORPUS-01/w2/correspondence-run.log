@@ -1,0 +1,11 @@
+{"verdict": "CORRESPONDENCE_PASS", "oracle_rows": 27, "observed_rows": 27, "matched_rows": 27}
+REJECTED missing_row
+REJECTED extra_row
+REJECTED duplicate_row
+REJECTED malformed_row
+REJECTED mismatched_value
+REJECTED false_completion
+REJECTED authority_loss
+REJECTED false_readiness
+REJECTED false_identity
+SELFTEST_ALL_REJECTED=True

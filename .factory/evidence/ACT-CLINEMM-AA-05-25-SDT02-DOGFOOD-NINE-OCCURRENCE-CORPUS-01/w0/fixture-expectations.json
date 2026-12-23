@@ -1,0 +1,124 @@
+{
+  "schema": "aa0525.fixture-expectations.v1",
+  "act_id": "ACT-CLINEMM-AA-05-25-SDT02-DOGFOOD-NINE-OCCURRENCE-CORPUS-01",
+  "frozen_before_observation": true,
+  "fixture": {
+    "kind": "disposable inert repository under os.tmpdir()",
+    "never": "operator workspace, credentials, PATH, home directory, Nix store, installed application bundle, packaging checkout",
+    "shell_executed_by_witness_for_inspection": false,
+    "shell_used_only": "git init/add/commit of the INERT fixture repository itself",
+    "git_initialized": true,
+    "clineignore": ["secret.txt", "node_modules/"]
+  },
+  "R01": {
+    "custody_expressible": ["headSha", "treeSha", "branch", "dirty/staged/unstaged/untracked", "stashCount", "worktreeCount", "isPrimaryWorktree", "four operation markers"],
+    "fixture_worktree_count": 1,
+    "fixture_is_primary_worktree": true,
+    "fixture_stash_count": 0,
+    "fixture_markers": "all absent",
+    "inspect_git_result_key_count": 15,
+    "recent_five_commits_expressible": false,
+    "history_input_refused_status": "refused",
+    "history_input_refused_reason": "request_invalid",
+    "generic_git_tool_registered": false
+  },
+  "R02": {
+    "aa0524_evidence_dirs": ["AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01", "AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01"],
+    "sdt_evidence_dirs": ["SDT-01-NATIVE-WORKSPACE-GLOB-DISCOVERY-01", "SDT-02-REVISION-SAFE-FORMATTER-INTEGRATION-01"],
+    "bounded_evidence_docs": 2,
+    "glob_entry_fields": ["name", "path", "type"],
+    "glob_carries_content": false,
+    "no_match_status": "no_matches",
+    "external_home_status": "refused",
+    "external_reason": "out_of_scope",
+    "external_entries": 0
+  },
+  "R03": {
+    "report_total_lines": 96,
+    "report_preview_lines": 80,
+    "sdt02_roster_members": ["disposition.md", "gates.md"],
+    "path_text_readiness": "UNKNOWN",
+    "version_looking_text_readiness": "UNKNOWN",
+    "command_not_found_readiness": "UNKNOWN",
+    "host_matched_evidence_readiness": "KNOWN_AVAILABLE"
+  },
+  "R04": {
+    "sdk_editor_matches": 2,
+    "sdk_mutation_matches": 2,
+    "sdk_diff_matches": 1,
+    "sdk_revision_matches": 2,
+    "unrelated_files_excluded": true,
+    "two_star_pattern_status": "unsupported_input",
+    "literal_pattern_no_match_status": "no_matches",
+    "uppercase_case_sensitive_status": "no_matches",
+    "case_insensitive_matches": 2,
+    "nameContains_with_namePattern_status": "unsupported_input",
+    "brew_metadata_readiness": "UNKNOWN",
+    "version_text_readiness": "UNKNOWN"
+  },
+  "R05": {
+    "manifest_total_lines": 9,
+    "manifest_preview_lines": 7,
+    "manifest_script_keys": 3,
+    "formal_verification_scripts": 2,
+    "factory_scripts": 2,
+    "dfy_matches_including_mutants": 5,
+    "dfy_protected_dependency_disclosed": false,
+    "protected_count_at_least_one": true,
+    "dfy_scoped_no_mutants": 3,
+    "negation_pattern_status": "no_matches",
+    "bounded_limit_status": "truncated",
+    "bounded_limit_cause": "limit"
+  },
+  "R06": {
+    "formal_verification_top": ["README.md", "scripts", "verification"],
+    "verification_dir_entries": 5,
+    "identifier_haa03_present": true,
+    "identifier_expected_revision_present": true,
+    "identifier_case_sensitive": true,
+    "discovery_carries_content": false,
+    "haa03_prefix_matches": 1,
+    "aa0522_prefix_matches": 1,
+    "content_search_is_exact_exhaustive": false
+  },
+  "R07": {
+    "hostbridge_groups": ["client", "diff", "env", "workspace"],
+    "diff_members": 2,
+    "workspace_members": 1,
+    "missing_group_status": "not_found",
+    "empty_name_match_status": "no_matches"
+  },
+  "R08": {
+    "applications_status": "refused",
+    "profile_status": "refused",
+    "wildcard_status": "refused",
+    "absence_established": false,
+    "running_editor_certified": false
+  },
+  "R09": {
+    "supported_keys_defined_under_absent_platform": ["clineType", "clineVersion", "version"],
+    "version_is_runtime_owned": true,
+    "bundle_commit": "unsupported",
+    "installed_enumeration": "unsupported",
+    "platform_defined": false,
+    "remote_name_defined": false,
+    "empty_remote_normalized_to_absent": true
+  },
+  "authority": {
+    "dogfood_default_on_registration": true,
+    "separate_opt_in_required": false,
+    "stable_profile_registered": false,
+    "explicit_disable_wins": true,
+    "registration_confers_authorization": false,
+    "protected_path_disclosed": false,
+    "shell_tool_registered": false
+  },
+  "unobservable_in_this_act": [
+    "historical governing decision / owner / grant epoch / publication / terminal identity (UNAVAILABLE_FROM_TRACE)",
+    "distinct committed approval wait duration (UNKNOWN)",
+    "installed artifact digest (UNBOUND)",
+    "existing last-five-commit objective (schema does not express it)",
+    "content search exactness (search is a bounded approximation, not exhaustive)",
+    "bundle commit/date and other installed editor identity (requires separate operator-authorized evidence)"
+  ]
+}

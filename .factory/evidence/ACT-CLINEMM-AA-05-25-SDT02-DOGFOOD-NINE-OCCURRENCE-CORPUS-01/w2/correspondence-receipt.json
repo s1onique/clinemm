@@ -1,0 +1,29 @@
+{
+  "schema": "aa0525.correspondence-receipt.v1",
+  "verdict": "CORRESPONDENCE_PASS",
+  "oracle_rows": 27,
+  "observed_rows": 27,
+  "matched_rows": 27,
+  "problems": [],
+  "controls": {
+    "FALSE_COMPLETION": [],
+    "AUTHORITY_LOSS": [],
+    "FALSE_READINESS": [],
+    "FALSE_IDENTITY": []
+  },
+  "selftest": {
+    "missing_row": true,
+    "extra_row": true,
+    "duplicate_row": true,
+    "malformed_row": true,
+    "mismatched_value": true,
+    "false_completion": true,
+    "authority_loss": true,
+    "false_readiness": true,
+    "false_identity": true
+  },
+  "selftest_all_rejected": true,
+  "oracle_sha256": "2c4ee9237104bde12d388e73ab516f85f2e693c595de624c5030f14d29c90d37",
+  "observed_sha256": "f3e744d3d2ab8c7e22a90fef8f79ad8212223749739bce6918e6ce0cc035cf5d",
+  "note": "The oracle rows are computed by the model's decision relations from the DECLARED inert-fixture facts; the observed rows are emitted by the REAL production seams (tools/host adapter/read authority/readiness seam/hostbridge). MODEL-ONLY facts are not counted as production matches."
+}

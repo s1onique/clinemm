@@ -1,0 +1,23 @@
+ACT-CLINEMM-AA-05-25-SDT02-DOGFOOD-NINE-OCCURRENCE-CORPUS-01 — W0 custody
+
+checkout: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+branch: main
+ENTRY_HEAD: 6b0405a79a8cc5e085a5772f3ace4c490274eeaa
+ENTRY_TREE: 45df358d70407a63289757aa5510247b1e9f64d3
+tracked state at entry: clean (git status --short empty)
+stashes: none
+worktrees: single primary worktree (git worktree list = this checkout only)
+
+predecessor corpus (READ-ONLY FROZEN):
+  path: .factory/evidence/ACT-CLINEMM-AA-05-23-SDT-DOGFOOD-FIVE-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+  sha256: 19b6ede6a6974b8e11f13a316c3ca63ae24bb587ab71a86d79ea0952597dd14d
+  rows: 69  (per cohort I=7 J=7 K=25 L=5 M=5 N=6 O=5 P=4 Q=5)
+
+successor ledger (this ACT):
+  path: .factory/evidence/ACT-CLINEMM-AA-05-25-SDT02-DOGFOOD-NINE-OCCURRENCE-CORPUS-01/w0/workload-ledger.json
+  sha256: see SHA256SUMS
+  rows: 78 (69 preserved byte-for-byte + R01..R09 appended)
+
+not inspected (out of scope for this ACT): sibling checkouts, the packaging
+checkout, the operator home directory, the Nix store, installed application
+bundles and any editor profile directory.
