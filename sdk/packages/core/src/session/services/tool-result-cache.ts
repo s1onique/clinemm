@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { ImageContent } from "@cline/shared";
 import YAML from "yaml";
 
@@ -6,6 +6,66 @@ export const TOOL_RESULT_CACHE_MAX_BYTES = 16 * 1024 * 1024;
 export const TOOL_RESULT_CACHE_IDLE_ITERATIONS = 5;
 export const TOOL_RESULT_CACHE_MISS =
 	"Cache not found. Make a new tool call for the latest result again if needed. DO NOT repeat side-effecting actions to recover output.";
+
+/**
+ * ACT-CLINEMM-DHP-03-02.
+ *
+ * ONE canonical tool-result occurrence retained by the owning session.
+ *
+ * `content` is the canonical persisted tool-result content (the durable
+ * authority written by session persistence) and `recoveryText` is the approved
+ * recovery representation of that same content. A recovery reference is derived
+ * from the occurrence, so a reference issued in an earlier runtime lifetime
+ * resolves from the retained canonical result — no second durable payload copy
+ * and no second source of truth.
+ */
+export interface ToolResultCanonicalOccurrence {
+	/** Canonical tool-use identity of the occurrence inside its owning session. */
+	readonly toolUseId: string;
+	/** Canonical persisted content of the occurrence. */
+	readonly content: unknown;
+	/** Approved recovery representation of `content`. */
+	readonly recoveryText: string;
+}
+
+export interface ToolResultCacheOptions {
+	/**
+	 * Canonical occurrences currently retained by the owning session, in
+	 * transcript order. Evaluated lazily: only when the bounded in-memory copy
+	 * is not resident, and always scoped to the owning session.
+	 */
+	readonly canonicalOccurrences?: () => readonly ToolResultCanonicalOccurrence[];
+}
+
+/**
+ * Occurrence-bound recovery reference identity.
+ *
+ * The reference denotes exactly ONE canonical tool-result occurrence of ONE
+ * owning session: owning session identity, canonical `tool_use_id` and a digest
+ * of the canonical result content. Two occurrences with equal payloads and
+ * different tool-use ids are distinct references; two occurrences that share a
+ * tool-use id AND a payload are ambiguous and resolve as unavailable rather
+ * than selecting a convenient one.
+ */
+export function toolResultReferenceId(
+	sessionId: string,
+	toolUseId: string,
+	content: unknown,
+): string {
+	const hash = createHash("sha256");
+	hash.update(sessionId, "utf8");
+	hash.update("\u0000");
+	hash.update(toolUseId, "utf8");
+	hash.update("\u0000");
+	if (typeof content === "string") {
+		hash.update("string\u0000");
+		hash.update(content, "utf8");
+	} else {
+		hash.update("json\u0000");
+		hash.update(JSON.stringify(content) ?? "undefined", "utf8");
+	}
+	return hash.digest("hex");
+}
 
 interface CachedResult {
 	text: string;
@@ -21,15 +81,32 @@ export class ToolResultCache {
 		string,
 		{ id: string; uri: string }
 	>();
+	private readonly canonicalOccurrences?: () => readonly ToolResultCanonicalOccurrence[];
 	private iteration = 0;
 	private bytes = 0;
 
 	constructor(
 		private readonly sessionId: string,
 		private readonly maxBytes = TOOL_RESULT_CACHE_MAX_BYTES,
-	) {}
+		options?: ToolResultCacheOptions,
+	) {
+		this.canonicalOccurrences = options?.canonicalOccurrences;
+	}
 
-	store(toolCallId: string, text: string): string | undefined {
+	/**
+	 * ACT-CLINEMM-DHP-03-02: `canonicalContent` is the canonical persisted
+	 * content of the occurrence this result will persist as. When supplied, the
+	 * issued reference id is DERIVED from the occurrence (owning session,
+	 * canonical tool-use id, canonical content digest), so the same reference
+	 * is re-derivable after supported re-entry from the retained canonical
+	 * result. When omitted (in-memory only callers), the opaque random identity
+	 * is preserved.
+	 */
+	store(
+		toolCallId: string,
+		text: string,
+		canonicalContent?: unknown,
+	): string | undefined {
 		const bytes = Buffer.byteLength(text);
 		const previous = this.referencesByToolCall.get(toolCallId);
 		if (previous) this.remove(previous.id);
@@ -40,8 +117,20 @@ export class ToolResultCache {
 			if (oldest === undefined) break;
 			this.remove(oldest);
 		}
-		const id = randomUUID();
-		const uri = `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
+		// ACT-CLINEMM-DHP-03-02: a durable occurrence-bound identity is claimed
+		// ONLY when the approved recovery representation reconstructed from the
+		// canonical persisted content is byte-identical to the representation
+		// issued here. Structured outputs persist as serialized JSON text whose
+		// YAML recovery copy is not reconstructible from the canonical text, so
+		// they keep the opaque in-memory identity instead of promising a durable
+		// reference that would resolve to different bytes.
+		const durable =
+			canonicalContent !== undefined &&
+			prepareToolResultRecovery(canonicalContent).text === text;
+		const id = durable
+			? toolResultReferenceId(this.sessionId, toolCallId, canonicalContent)
+			: randomUUID();
+		const uri = this.uriForId(id);
 		this.entries.set(id, {
 			text,
 			bytes,
@@ -56,6 +145,49 @@ export class ToolResultCache {
 		return this.referencesByToolCall.get(toolCallId)?.uri;
 	}
 
+	/**
+	 * ACT-CLINEMM-DHP-03-02: availability of one model-facing tool-result
+	 * occurrence. A resident in-lifetime reference is returned unchanged;
+	 * otherwise the reference is derived from the occurrence's own canonical
+	 * persisted content and is offered only when the owning session retains
+	 * exactly ONE canonical occurrence matching that identity. Zero or ambiguous
+	 * matches return `undefined` (no notice, honest unavailable).
+	 */
+	uriForResult(result: {
+		tool_use_id: string;
+		content?: unknown;
+	}): string | undefined {
+		const resident = this.referencesByToolCall.get(result.tool_use_id);
+		if (resident) return resident.uri;
+		if (result.content === undefined) return undefined;
+		const id = toolResultReferenceId(
+			this.sessionId,
+			result.tool_use_id,
+			result.content,
+		);
+		return this.canonicalMatches(id).length === 1 ? this.uriForId(id) : undefined;
+	}
+
+	private uriForId(id: string): string {
+		return `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
+	}
+
+	/** Canonical occurrences whose derived reference identity equals `id`. */
+	private canonicalMatches(
+		id: string,
+	): readonly ToolResultCanonicalOccurrence[] {
+		const occurrences = this.canonicalOccurrences?.();
+		if (!occurrences || occurrences.length === 0) return [];
+		return occurrences.filter(
+			(occurrence) =>
+				toolResultReferenceId(
+					this.sessionId,
+					occurrence.toolUseId,
+					occurrence.content,
+				) === id,
+		);
+	}
+
 	read(uri: string): string {
 		const match = /^cline:\/\/cache\/([^/]+)\/([a-f0-9-]+)\.result\.txt$/.exec(
 			uri,
@@ -64,12 +196,36 @@ export class ToolResultCache {
 			throw new Error("Invalid tool result cache URI for this session");
 		}
 		const entry = this.entries.get(match[2]);
-		if (!entry) throw new Error(TOOL_RESULT_CACHE_MISS);
-		entry.lastReadIteration = this.iteration;
-		// Explicit reads refresh LRU order. Model projection calls only uriFor.
-		this.entries.delete(match[2]);
-		this.entries.set(match[2], entry);
-		return entry.text;
+		if (entry) {
+			entry.lastReadIteration = this.iteration;
+			// Explicit reads refresh LRU order. Model projection calls only uriFor.
+			this.entries.delete(match[2]);
+			this.entries.set(match[2], entry);
+			return entry.text;
+		}
+		const canonical = this.readCanonical(match[2]);
+		if (canonical !== undefined) return canonical;
+		throw new Error(TOOL_RESULT_CACHE_MISS);
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-02: resolve a reference from the retained canonical
+	 * result of the OWNING session when the bounded in-memory copy is gone.
+	 * Exactly one canonical occurrence must match the reference; zero or an
+	 * ambiguous match is an honest unavailable result.
+	 */
+	private readCanonical(id: string): string | undefined {
+		const occurrences = this.canonicalOccurrences?.();
+		if (!occurrences || occurrences.length === 0) return undefined;
+		const matched = occurrences.filter(
+			(occurrence) =>
+				toolResultReferenceId(
+					this.sessionId,
+					occurrence.toolUseId,
+					occurrence.content,
+				) === id,
+		);
+		return matched.length === 1 ? matched[0].recoveryText : undefined;
 	}
 
 	advanceIteration(): void {

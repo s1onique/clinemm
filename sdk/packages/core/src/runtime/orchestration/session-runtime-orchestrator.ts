@@ -107,6 +107,7 @@ import {
 import {
 	prepareToolResultPreview,
 	prepareToolResultRecovery,
+	type ToolResultCanonicalOccurrence,
 	ToolResultCache,
 } from "../../session/services/tool-result-cache";
 import { ConversationStore } from "../../session/stores/conversation-store";
@@ -884,8 +885,17 @@ export class SessionRuntime {
 			deps.createAgentRuntimeImpl ?? createAgentRuntime;
 
 		this.conversation = new ConversationStore(config.initialMessages);
+		// ACT-CLINEMM-DHP-03-02: the bounded cache remains the resident
+		// optimization; the canonical result retained by THIS session's own
+		// transcript is the durable recovery authority. The provider is lazy
+		// and only consulted when no resident copy exists.
 		this.toolResultCache = new ToolResultCache(
 			config.sessionId ?? this.agentId,
+			undefined,
+			{
+				canonicalOccurrences: () =>
+					this.canonicalRecoveryOccurrences(),
+			},
 		);
 		const messageBuilderOptions = getMessageBuilderOptionsFromEnv();
 		this.maxCachedResultChars =
@@ -906,7 +916,7 @@ export class SessionRuntime {
 			...messageBuilderOptions,
 			getToolResultRecovery: (result) =>
 				this.cacheableToolNames.has(result.name ?? "")
-					? { uri: this.toolResultCache.uriFor(result.tool_use_id) }
+					? { uri: this.toolResultCache.uriForResult(result) }
 					: undefined,
 		});
 		this.contributionRegistry = createContributionRegistry<
@@ -2287,16 +2297,25 @@ export class SessionRuntime {
 					result,
 				);
 				if (ctx.tool.resultPolicy === "cache-oversized") {
-					const { text: previewText } = prepareToolResultPreview(
-						toPersistedToolResultContent(result.output),
+					const canonicalContent = toPersistedToolResultContent(
+						result.output,
 					);
+					const { text: previewText } =
+						prepareToolResultPreview(canonicalContent);
 					if (
 						typeof previewText === "string" &&
 						previewText.length > this.maxCachedResultChars
 					) {
 						const { text } = prepareToolResultRecovery(result.output);
 						if (typeof text === "string")
-							this.toolResultCache.store(ctx.toolCall.toolCallId, text);
+							// ACT-CLINEMM-DHP-03-02: the reference is bound to the
+							// canonical persisted occurrence it denotes, so the SAME
+							// reference is re-derivable after supported re-entry.
+							this.toolResultCache.store(
+								ctx.toolCall.toolCallId,
+								text,
+								canonicalContent,
+							);
 					}
 				}
 				return control;
@@ -2848,6 +2867,51 @@ export class SessionRuntime {
 	 * absent record is `UNBOUND` downstream, which is the fail-closed
 	 * direction.
 	 */
+	/**
+	 * ACT-CLINEMM-DHP-03-02: the canonical tool-result occurrences THIS session
+	 * currently retains, derived from its own conversation transcript.
+	 *
+	 * The transcript is the durable authority — the same bytes canonical
+	 * session persistence writes — so a reference issued in an earlier runtime
+	 * lifetime resolves after supported re-entry with no second payload store.
+	 * Only cacheable, oversized, text-reconstructible occurrences are exposed;
+	 * each entry carries its canonical content and the approved recovery
+	 * representation of that same content.
+	 */
+	private canonicalRecoveryOccurrences(): readonly ToolResultCanonicalOccurrence[] {
+		const occurrences: ToolResultCanonicalOccurrence[] = [];
+		for (const message of this.conversation.getMessages()) {
+			if (!Array.isArray(message.content)) continue;
+			for (const block of message.content) {
+				if (block.type !== "tool_result") continue;
+				if (
+					typeof block.tool_use_id !== "string" ||
+					block.tool_use_id.length === 0
+				) {
+					continue;
+				}
+				const name =
+					typeof block.name === "string" ? block.name.toLowerCase() : "";
+				if (!this.cacheableToolNames.has(name)) continue;
+				const { text: preview } = prepareToolResultPreview(block.content);
+				if (
+					typeof preview !== "string" ||
+					preview.length <= this.maxCachedResultChars
+				) {
+					continue;
+				}
+				const { text } = prepareToolResultRecovery(block.content);
+				if (typeof text !== "string") continue;
+				occurrences.push({
+					toolUseId: block.tool_use_id,
+					content: block.content,
+					recoveryText: text,
+				});
+			}
+		}
+		return occurrences;
+	}
+
 	private async captureToolAcquisition(
 		toolCallId: string,
 		toolName: string,

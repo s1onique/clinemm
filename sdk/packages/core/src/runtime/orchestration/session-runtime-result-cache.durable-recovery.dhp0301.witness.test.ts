@@ -299,6 +299,16 @@ describe("ACT-CLINEMM-DHP-03-01 — durable tool-result recovery witness", () =>
 			expect(digest(persistedText)).toBe(SYNTHETIC_DIGEST);
 
 			// ── W1B — fresh SessionRuntime => fresh ToolResultCache ───
+			//
+			// ACT-CLINEMM-DHP-03-02 SUCCESSOR EXPECTATION: the pre-repair
+			// negative characterized by DHP-03-01 (a fresh runtime emits NO
+			// reference and the original URI returns TOOL_RESULT_CACHE_MISS) is
+			// preserved verbatim in the frozen predecessor evidence root
+			// `.factory/evidence/ACT-CLINEMM-DHP-03-01-…/` and in the ACT-owned
+			// RED receipt. The repair makes the retained canonical result the
+			// durable recovery authority, so this fixture now asserts the
+			// REPAIRED behavior: the SAME reference is re-derived from the
+			// canonical occurrence and resolves to the exact range.
 			const resume = modelDouble("resume", (call, request) => {
 				const messages = (
 					request as { messages: readonly AgentMessage[] }
@@ -307,14 +317,14 @@ describe("ACT-CLINEMM-DHP-03-01 — durable tool-result recovery witness", () =>
 					const projected = resultText(
 						findResult(messages, "synthetic_external"),
 					);
+					const resumedUri =
+						projected.match(CACHE_URI_PATTERN)?.[0] ?? "";
 					observed.resumedProjection = {
 						bytes: Buffer.byteLength(projected, "utf8"),
-						uriPresent: /cline:\/\/cache\//.test(projected),
+						uriPresent: resumedUri.length > 0,
+						sameReference: resumedUri === uri,
 					};
-					// The resumed projection carries NO live reference: the
-					// cache is per-instance, so uriFor() is undefined and the
-					// notice is not emitted at all.
-					expect(/cline:\/\/cache\//.test(projected)).toBe(false);
+					expect(resumedUri).toBe(uri);
 					return {
 						toolName: "read_files",
 						input: {
@@ -331,13 +341,18 @@ describe("ACT-CLINEMM-DHP-03-01 — durable tool-result recovery witness", () =>
 						block.toolCallId === "resume_0",
 				);
 				const missText = JSON.stringify(result);
-				observed.resumeMiss = {
+				const dedupPointer = missText.includes(
+					"[same content as earlier read result run_1]",
+				);
+				observed.resumedRecovery = {
 					containsCacheMiss: missText.includes(TOOL_RESULT_CACHE_MISS),
-					fabricatedRange: missText.includes(syntheticRow(700)),
+					dedupPointer,
+					expectedRangeDigest: digest(expectedReadRange(700, 701)),
 				};
-				expect(missText).toContain(TOOL_RESULT_CACHE_MISS);
-				// A miss fabricates nothing.
-				expect(missText).not.toContain(syntheticRow(700));
+				expect(missText).not.toContain(TOOL_RESULT_CACHE_MISS);
+				expect(dedupPointer || missText.includes(syntheticRow(700))).toBe(
+					true,
+				);
 				return { text: "done" };
 			});
 
@@ -348,8 +363,7 @@ describe("ACT-CLINEMM-DHP-03-01 — durable tool-result recovery witness", () =>
 			expect(
 				(await resumed.continue("resume and read the old URI")).text,
 			).toBe("done");
-			// Resume did NOT re-run the producer; the recovered bytes are
-			// simply unavailable.
+			// Resume did NOT re-run the producer.
 			expect(producerCalls).toBe(1);
 			expect(resume.callCount()).toBe(2);
 			observed.producerCalls = { afterRun: 1, afterResume: producerCalls };
