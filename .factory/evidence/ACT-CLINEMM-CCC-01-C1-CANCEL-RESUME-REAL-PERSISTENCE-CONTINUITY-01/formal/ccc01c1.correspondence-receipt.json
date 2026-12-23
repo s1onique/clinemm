@@ -1,0 +1,138 @@
+{
+  "act": "ACT-CLINEMM-CCC-01-C1-CANCEL-RESUME-REAL-PERSISTENCE-CONTINUITY-01",
+  "runner_sha256": "83ff96511b4528fdab56d197d0abc4a85a375063a58c8c657db2a543bc2f0857",
+  "model_path": "tools/formal-verification/verification/ccc01c1.resume-compaction-continuity.dfy",
+  "model_sha256": "0139bb80e7cbee97aa932c37f05d6527d3866b1e4dddd15bd0fb4053a85844d2",
+  "harness_path": "tools/formal-verification/verification/ccc01c1.execution-harness.dfy",
+  "harness_sha256": "70f26fab816f8ae1cfe293c34919cf8e58affd076de6a286956f0e13ecbdd01c",
+  "toolchain": {
+    "dafny_version": "4.11.0",
+    "bun_version": "1.4.4"
+  },
+  "baseline": {
+    "verified": 42,
+    "errors": 0,
+    "floor": 42
+  },
+  "produced_rows": [
+    "F1_ACK|ok=true|rev=1",
+    "F1_REFUSED|ok=false|rev=0",
+    "F1_CANCELLED|ok=false|rev=0",
+    "F1_CANCEL_PRIOR|ok=false|rev=1|retainsPrior=true",
+    "F2_RESUME|activationIndependent=true",
+    "F2_RESUME|projection=sum|m2,m3,t0,t1",
+    "F2_RESUME|stateConserved=true",
+    "F3_TAIL|jm=m2,m3,t0,t1",
+    "F4_CYCLES|rev=1|history=m0,m1,m2,m3,t0,t1,t2",
+    "F5_MISSING|adopt=NONE",
+    "F5_FOREIGN|adopt=NONE",
+    "F5_TRUNCATED|adopt=NONE",
+    "F5_PREFIX|adopt=NONE",
+    "F6_BELOW|recompacted=false",
+    "F6_AT|recompacted=true",
+    "F6_ABOVE|recompacted=true"
+  ],
+  "frozen_rows": [
+    "F1_ACK|ok=true|rev=1",
+    "F1_REFUSED|ok=false|rev=0",
+    "F1_CANCELLED|ok=false|rev=0",
+    "F1_CANCEL_PRIOR|ok=false|rev=1|retainsPrior=true",
+    "F2_RESUME|activationIndependent=true",
+    "F2_RESUME|projection=sum|m2,m3,t0,t1",
+    "F2_RESUME|stateConserved=true",
+    "F3_TAIL|jm=m2,m3,t0,t1",
+    "F4_CYCLES|rev=1|history=m0,m1,m2,m3,t0,t1,t2",
+    "F5_MISSING|adopt=NONE",
+    "F5_FOREIGN|adopt=NONE",
+    "F5_TRUNCATED|adopt=NONE",
+    "F5_PREFIX|adopt=NONE",
+    "F6_BELOW|recompacted=false",
+    "F6_AT|recompacted=true",
+    "F6_ABOVE|recompacted=true"
+  ],
+  "mutants": [
+    {
+      "id": "M01_INSTALL_ON_REFUSAL",
+      "killed": true,
+      "detail": "verification failed: Error: assertion might not hold"
+    },
+    {
+      "id": "M02_OWNER_IGNORED",
+      "killed": true,
+      "detail": "verification failed: Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M03_TAIL_DROPPED",
+      "killed": true,
+      "detail": "verification failed: Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M04_GATE_ALWAYS_COMPACT",
+      "killed": true,
+      "detail": "verification failed: Error: assertion might not hold"
+    },
+    {
+      "id": "M05_PREFIX_IGNORED",
+      "killed": true,
+      "detail": "verification failed: Error: assertion might not hold"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "baseline",
+      "pass": true,
+      "detail": "verified=42 errors=0 floor=42"
+    },
+    {
+      "id": "audit",
+      "pass": true,
+      "detail": "forbidden_hits=none"
+    },
+    {
+      "id": "harness",
+      "pass": true,
+      "detail": "rows=16 equal=true"
+    },
+    {
+      "id": "comparator_control",
+      "pass": true,
+      "detail": "a wrong expected row is distinguished"
+    },
+    {
+      "id": "correspond_F2_adopt",
+      "pass": true,
+      "detail": "production projection=sum,m2,m3 model tail=m2,m3"
+    },
+    {
+      "id": "correspond_F2_append",
+      "pass": true,
+      "detail": "production projection=sum,m2,m3,t0,t1 == model tail"
+    },
+    {
+      "id": "correspond_F5_truncated",
+      "pass": true,
+      "detail": "production projection=undefined"
+    },
+    {
+      "id": "correspond_F5_changed_prefix",
+      "pass": true,
+      "detail": "production projection=undefined"
+    },
+    {
+      "id": "correspond_F2_sanitizer_conserves_prefix",
+      "pass": true,
+      "detail": "same=true before=sha256:46635509dc56d after=sha256:46635509dc56d"
+    },
+    {
+      "id": "sanitizer_control_defect_still_repaired",
+      "pass": true,
+      "detail": "repaired tool_result ids=call_1,call_2"
+    },
+    {
+      "id": "mutants",
+      "pass": true,
+      "detail": "M01_INSTALL_ON_REFUSAL:killed,M02_OWNER_IGNORED:killed,M03_TAIL_DROPPED:killed,M04_GATE_ALWAYS_COMPACT:killed,M05_PREFIX_IGNORED:killed"
+    }
+  ],
+  "conclusion": "CCC01_C1_FORMAL_CORRESPONDENCE_PASS"
+}

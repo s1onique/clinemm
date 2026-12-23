@@ -1,0 +1,38 @@
+(node:61345) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts (1 test | 1 failed) 211ms
+     × R1b: the real resume route preserves a committed sidecar when the transcript carries split parallel tool results 210ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts > ACT-CLINEMM-CCC-01-C1 R1b — resume sanitizer vs committed sidecar > R1b: the real resume route preserves a committed sidecar when the transcript carries split parallel tool results
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ <anonymous> src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts:312:64
+    312|   ) as unknown as Msg[]
+    313|
+    314|   const operatorInstruction = "NEW OPERATOR INSTRUCTION AFTER CANCEL"
+       |                                       ^
+    315|   await successor.startSession(
+    316|    normalizeStartInput({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:58:20
+   Duration  2.02s (transform 1.17s, setup 1.76s, import 6ms, tests 211ms, environment 0ms)
+

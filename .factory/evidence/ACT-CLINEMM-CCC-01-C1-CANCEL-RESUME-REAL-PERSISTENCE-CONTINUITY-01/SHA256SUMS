@@ -1,0 +1,13 @@
+608680ce33956e0ad2fe18ec3fcc469ec2aa5826bfd8c51803d072191a9b9201  ./ablation/r1b-necessity-ablation-red.log
+bf527776b5322f8ad464cb18eb7ff2af9eba24dcb873ee14989aeee5653938a8  ./ablation/r1b-restore-green.log
+51e5073540b2861a61707ef897158e0c26a7d42c9e3880a993f596d39aa92f94  ./formal/CCC01-C1-ABSTRACTION.md
+d39e0a31d49ebfdb17acbf14f0c7d0dde73b63e9f992810293ff06e4435a9310  ./formal/ccc01c1.correspondence-receipt.json
+aecd28217a78eb62cbd96382a6470ff274c44400355d684e61725fd705e86f18  ./formal/correspondence.log
+ca364243981fda10da06cf8e04a38d97195f043d6faad87d43efac2704619258  ./gates/extension-typecheck.log
+3dead336529e1bf92833cde395982a855a847d2a3575c98f11be1075aa8995b5  ./gates/repository-hygiene.log
+599e0b99cb25ebd9c9405c2b615b6fbca52829abb9a4f008972887edfd8414fe  ./incident-observation-table.md
+2cc3b968c9363d82cf9b83df7863dadb55faa3237fd4aabf1749b36e7c63c5a7  ./ledger/final-head.txt
+bec53f16534743fe7b708d7a71e749e4b1b636b039ffaac040c9cc27d410cebf  ./ledger/settlement.md
+e1796a800b8f0424ecf32fe46c0cf504306ae436211851d6d165f7b5a22a6878  ./terminal-report.md
+53aebbbffd6e90c087062bd86d5ed1e85ff9a8de988986711f0051cd5e2cdeb7  ./w1/core-green.log
+f9969c78268e6d41d68f24e5f9c98cdf5b7399ac062739635eea01fd089d5537  ./w1/r1b-green.log

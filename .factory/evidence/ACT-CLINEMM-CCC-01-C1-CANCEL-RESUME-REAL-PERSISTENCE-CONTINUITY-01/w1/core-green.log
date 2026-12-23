@@ -1,0 +1,16 @@
+(node:56324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ✓ src/session/models/session-compaction.test.ts (12 tests) 6ms
+ ✓ src/extensions/context/compaction.provider-cancellation.cmp07.test.ts (8 tests) 211ms
+ ✓ src/runtime/host/local-runtime-host.compaction-continuity01.c1.persistence.test.ts (1 test) 209ms
+ ✓ src/runtime/host/local-runtime-host.compaction-continuity01.ccc01.test.ts (3 tests) 210ms
+ ✓ src/runtime/host/local-runtime-host.cmp06-durable-commit-authority01.test.ts (6 tests) 313ms
+
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  05:57:13
+   Duration  2.46s (transform 5.67s, setup 0ms, import 8.35s, tests 948ms, environment 1ms)
+

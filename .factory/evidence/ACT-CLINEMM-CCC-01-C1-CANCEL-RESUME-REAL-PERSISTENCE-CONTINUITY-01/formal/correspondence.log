@@ -1,0 +1,12 @@
+PASS baseline — verified=42 errors=0 floor=42
+PASS audit — forbidden_hits=none
+PASS harness — rows=16 equal=true
+PASS comparator_control — a wrong expected row is distinguished
+PASS correspond_F2_adopt — production projection=sum,m2,m3 model tail=m2,m3
+PASS correspond_F2_append — production projection=sum,m2,m3,t0,t1 == model tail
+PASS correspond_F5_truncated — production projection=undefined
+PASS correspond_F5_changed_prefix — production projection=undefined
+PASS correspond_F2_sanitizer_conserves_prefix — same=true before=sha256:46635509dc56d after=sha256:46635509dc56d
+PASS sanitizer_control_defect_still_repaired — repaired tool_result ids=call_1,call_2
+PASS mutants — M01_INSTALL_ON_REFUSAL:killed,M02_OWNER_IGNORED:killed,M03_TAIL_DROPPED:killed,M04_GATE_ALWAYS_COMPACT:killed,M05_PREFIX_IGNORED:killed
+CCC01_C1_FORMAL_CORRESPONDENCE_PASS
