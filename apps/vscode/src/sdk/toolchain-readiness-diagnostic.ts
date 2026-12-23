@@ -244,6 +244,280 @@ export function formatToolchainFailureDiagnosticLine(diagnostic: ToolchainFailur
 	return `[toolchain-diagnostic] outcome=${diagnostic.attemptOutcome} reported=${diagnostic.reportedFailure} readiness=${diagnostic.readiness}${identity} — ${diagnostic.explanation}`
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01
+//
+// CONTEXT-BOUND READINESS STATUS.
+//
+// The AA-05-08 diagnostic above answers "what happened to this attempt". It
+// deliberately cannot answer the recurring operator question "is the tool I
+// need READY in the environment my commands actually run in": the single
+// `readiness` scalar it carries has no tool identity, no execution context, no
+// configuration binding and no freshness. So (a) the production path supplies
+// nothing and reports UNKNOWN forever while a developer repeats exploratory
+// `which` / directory-listing commands, and (b) a bare context-free value is
+// indistinguishable from a stale or foreign one.
+//
+// This facility is the bounded readiness contract:
+//   - per-tool status using the INCUMBENT vocabulary
+//     (KNOWN_AVAILABLE / KNOWN_UNAVAILABLE / UNKNOWN — no parallel vocabulary);
+//   - only a FRESH, CONTEXT-MATCHED, TOOL-MATCHED observation from an
+//     authorized trusted host source establishes readiness;
+//   - a missing observation is UNKNOWN, never "not installed";
+//   - a stale observation, a wrong environment, a wrong package/workdir, a
+//     wrong tool or an obsolete configuration CANNOT support a positive
+//     classification;
+//   - every non-ready status carries ONE actionable operator-owned next step;
+//   - no permission-bearing field, no path, no environment dump.
+//
+// It is a STATUS facility: no probe, no subprocess, no PATH change, no
+// filesystem read, no command admission and no execution authority.
+// ---------------------------------------------------------------------------
+
+/**
+ * Minimal, non-sensitive identity of the context a readiness observation is
+ * bound to. All three members are HOST-owned labels; the formatter sanitizes
+ * them so a path-shaped value can never be disclosed.
+ */
+export interface ToolchainExecutionContext {
+	/** Execution environment identity, e.g. `vscodeTerminal` / `backgroundExec`. */
+	readonly environment: string
+	/** Selected package / working-directory identity (a label, never a path). */
+	readonly packageIdentity: string
+	/** Trusted toolchain configuration revision; a change invalidates evidence. */
+	readonly configurationRevision: string
+}
+
+/** How a trusted host source OBSERVED one tool in one context. */
+export interface TrustedToolchainObservation {
+	readonly tool: string
+	readonly observed: "AVAILABLE" | "UNAVAILABLE"
+	readonly context: ToolchainExecutionContext
+	/** Host observation instant (epoch ms) — used only for FRESHNESS. */
+	readonly observedAt: number
+	/**
+	 * The only accepted origin. Anything else (a command's output, a directory
+	 * entry, a PATH string, a version string, a model claim) is NOT a trusted
+	 * observation and is rejected by `deriveContextBoundToolchainReadiness`.
+	 */
+	readonly source: "TRUSTED_HOST_OBSERVATION"
+}
+
+/** Why a tool got its status. Bounded, non-sensitive tokens. */
+export type ToolchainReadinessReason =
+	| "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE"
+	| "TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE"
+	| "NO_TRUSTED_OBSERVATION"
+	| "UNTRUSTED_OBSERVATION_REJECTED"
+	| "WRONG_TOOL"
+	| "WRONG_ENVIRONMENT"
+	| "WRONG_PACKAGE"
+	| "CONFIGURATION_CHANGED"
+	| "STALE_OBSERVATION"
+	| "MISSING_EXECUTION_CONTEXT"
+
+/** One per-tool readiness entry. Carries no permission-bearing field. */
+export interface ToolchainReadinessEntry {
+	readonly tool: string
+	readonly readiness: ToolchainReadinessEvidence
+	readonly reason: ToolchainReadinessReason
+	/** ONE operator-owned next step. Static text only. */
+	readonly nextStep: string
+}
+
+/** The context-bound readiness status for a set of required tools. */
+export interface ToolchainReadinessStatus {
+	readonly context: ToolchainExecutionContext | undefined
+	readonly entries: readonly ToolchainReadinessEntry[]
+}
+
+/** The host-supplied readiness request. */
+export interface ToolchainReadinessRequest {
+	/** The tools the workload requires (e.g. `bun`, `node`, `bunx`, `npx`). */
+	readonly tools: readonly string[]
+	/** The context the command will actually run in, when the host knows it. */
+	readonly context?: ToolchainExecutionContext | undefined
+	/** Observations the host already holds. Untrusted shapes are rejected. */
+	readonly observations?: readonly unknown[] | undefined
+	/** Current host instant (epoch ms). */
+	readonly now: number
+	/** Maximum accepted observation age. */
+	readonly maxObservationAgeMs: number
+}
+
+/** Default freshness budget: 10 minutes. */
+export const TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS = 600_000
+
+const NEXT_STEP_NO_OBSERVATION =
+	"Configure the toolchain in the host's approved execution environment (or have the host record a trusted observation for this context); no automatic discovery or execution is performed."
+const NEXT_STEP_UNTRUSTED =
+	"This value did not come from a trusted host observation. Configure the toolchain in the host's approved environment; command output and directory listings never establish readiness."
+const NEXT_STEP_ENVIRONMENT =
+	"The recorded observation belongs to a different execution environment. Re-observe the toolchain in the environment this command actually runs in, or run the command where the observation was taken."
+const NEXT_STEP_PACKAGE =
+	"The recorded observation belongs to a different package/working directory. Re-observe the toolchain for this package, or select the package the observation describes."
+const NEXT_STEP_CONFIGURATION =
+	"The trusted toolchain configuration changed after this observation. Re-observe the toolchain under the current configuration revision."
+const NEXT_STEP_STALE = "The recorded observation is too old to act on. Refresh the host observation for this context."
+const NEXT_STEP_NO_CONTEXT =
+	"The host did not supply the execution context for this command, so readiness cannot be bound. Report the context from the host and re-check."
+
+/**
+ * A diagnostic token is DISCLOSED only when it can carry no filesystem path or
+ * personal directory. A path-shaped value is replaced wholesale, never
+ * partially masked.
+ */
+function sanitizeContextToken(value: unknown): string {
+	if (typeof value !== "string") return "UNSPECIFIED"
+	const trimmed = value.trim()
+	if (trimmed.length === 0) return "UNSPECIFIED"
+	if (trimmed.includes("/") || trimmed.includes("\\") || trimmed.startsWith("~")) return "REDACTED"
+	const bounded = trimmed.slice(0, 64)
+	return /^[A-Za-z0-9._:-]+$/.test(bounded) ? bounded : "REDACTED"
+}
+
+function sanitizeContext(context: ToolchainExecutionContext): ToolchainExecutionContext {
+	return {
+		environment: sanitizeContextToken(context.environment),
+		packageIdentity: sanitizeContextToken(context.packageIdentity),
+		configurationRevision: sanitizeContextToken(context.configurationRevision),
+	}
+}
+
+function isTrustedObservation(value: unknown): value is TrustedToolchainObservation {
+	if (typeof value !== "object" || value === null) return false
+	const candidate = value as Record<string, unknown>
+	if (candidate.source !== "TRUSTED_HOST_OBSERVATION") return false
+	if (typeof candidate.tool !== "string" || candidate.tool.length === 0) return false
+	if (candidate.observed !== "AVAILABLE" && candidate.observed !== "UNAVAILABLE") return false
+	if (typeof candidate.observedAt !== "number" || !Number.isFinite(candidate.observedAt)) return false
+	const context = candidate.context
+	if (typeof context !== "object" || context === null) return false
+	const ctx = context as Record<string, unknown>
+	return (
+		typeof ctx.environment === "string" &&
+		typeof ctx.packageIdentity === "string" &&
+		typeof ctx.configurationRevision === "string"
+	)
+}
+
+type ReadinessClassification =
+	| { kind: "UNKNOWN"; reason: ToolchainReadinessReason; nextStep: string }
+	| { kind: "KNOWN_AVAILABLE" | "KNOWN_UNAVAILABLE"; reason: ToolchainReadinessReason }
+
+function classifyToolReadiness(
+	tool: string,
+	context: ToolchainExecutionContext,
+	observations: readonly unknown[],
+	now: number,
+	maxObservationAgeMs: number,
+): ReadinessClassification {
+	if (observations.length === 0) {
+		return { kind: "UNKNOWN", reason: "NO_TRUSTED_OBSERVATION", nextStep: NEXT_STEP_NO_OBSERVATION }
+	}
+	let sawTrustedShape = false
+	let rejection: ReadinessClassification = {
+		kind: "UNKNOWN",
+		reason: "UNTRUSTED_OBSERVATION_REJECTED",
+		nextStep: NEXT_STEP_UNTRUSTED,
+	}
+	for (const candidate of observations) {
+		// NOT a trusted host observation: its shape cannot mint readiness.
+		if (!isTrustedObservation(candidate)) continue
+		sawTrustedShape = true
+		// Wrong tool: an observation of `node` says nothing about `bun`.
+		if (candidate.tool !== tool) {
+			rejection = { kind: "UNKNOWN", reason: "WRONG_TOOL", nextStep: NEXT_STEP_NO_OBSERVATION }
+			continue
+		}
+		// Execution environment must match exactly.
+		if (candidate.context.environment !== context.environment) {
+			rejection = { kind: "UNKNOWN", reason: "WRONG_ENVIRONMENT", nextStep: NEXT_STEP_ENVIRONMENT }
+			continue
+		}
+		// Selected package / working directory must match exactly.
+		if (candidate.context.packageIdentity !== context.packageIdentity) {
+			rejection = { kind: "UNKNOWN", reason: "WRONG_PACKAGE", nextStep: NEXT_STEP_PACKAGE }
+			continue
+		}
+		// Trusted configuration revision must match exactly.
+		if (candidate.context.configurationRevision !== context.configurationRevision) {
+			rejection = { kind: "UNKNOWN", reason: "CONFIGURATION_CHANGED", nextStep: NEXT_STEP_CONFIGURATION }
+			continue
+		}
+		// Freshness: a future observation is not fresh, an old one is stale.
+		const age = now - candidate.observedAt
+		if (!Number.isFinite(age) || age < 0 || age > maxObservationAgeMs) {
+			rejection = { kind: "UNKNOWN", reason: "STALE_OBSERVATION", nextStep: NEXT_STEP_STALE }
+			continue
+		}
+		return candidate.observed === "AVAILABLE"
+			? { kind: "KNOWN_AVAILABLE", reason: "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE" }
+			: { kind: "KNOWN_UNAVAILABLE", reason: "TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE" }
+	}
+	return sawTrustedShape
+		? rejection
+		: { kind: "UNKNOWN", reason: "UNTRUSTED_OBSERVATION_REJECTED", nextStep: NEXT_STEP_UNTRUSTED }
+}
+
+/**
+ * Derive the context-bound readiness status for the requested tools. PURE: no
+ * probe, no subprocess, no I/O, no environment read, no authorization effect.
+ * A tool's status is `UNKNOWN` unless a fresh, context-matched, tool-matched
+ * observation from the trusted host source exists.
+ */
+export function deriveContextBoundToolchainReadiness(request: ToolchainReadinessRequest): ToolchainReadinessStatus {
+	const observations = Array.isArray(request.observations) ? request.observations : []
+	const rawContext = request.context
+	if (rawContext === undefined || rawContext === null) {
+		return {
+			context: undefined,
+			entries: request.tools.map((tool) => ({
+				tool,
+				readiness: "UNKNOWN" as ToolchainReadinessEvidence,
+				reason: "MISSING_EXECUTION_CONTEXT" as ToolchainReadinessReason,
+				nextStep: NEXT_STEP_NO_CONTEXT,
+			})),
+		}
+	}
+	const context = sanitizeContext(rawContext)
+	const entries: ToolchainReadinessEntry[] = request.tools.map((tool) => {
+		const classification = classifyToolReadiness(tool, context, observations, request.now, request.maxObservationAgeMs)
+		if (classification.kind === "UNKNOWN") {
+			return { tool, readiness: "UNKNOWN", reason: classification.reason, nextStep: classification.nextStep }
+		}
+		return {
+			tool,
+			readiness: classification.kind,
+			reason: classification.reason,
+			nextStep:
+				classification.kind === "KNOWN_AVAILABLE"
+					? "None required. A ready tool does not establish that a package runner, test target or dependency is present, nor that a command will succeed."
+					: "Install or configure this tool in the host's approved execution environment, then have the host re-observe it.",
+		}
+	})
+	return { context, entries }
+}
+
+/**
+ * Render the readiness status as bounded, sanitized status lines. Contains only
+ * tool names from the caller's own request, category tokens, sanitized context
+ * labels and static text — never raw output, PATH, environment variables,
+ * credentials or filesystem paths.
+ */
+export function formatToolchainReadinessStatusLines(status: ToolchainReadinessStatus): string {
+	const context = status.context
+	const header =
+		context === undefined
+			? "[toolchain-readiness] context=unspecified"
+			: `[toolchain-readiness] context environment=${context.environment} package=${context.packageIdentity} config=${context.configurationRevision}`
+	const lines = status.entries.map(
+		(entry) =>
+			`[toolchain-readiness] tool=${entry.tool} readiness=${entry.readiness} reason=${entry.reason} next=${entry.nextStep}`,
+	)
+	return [header, ...lines].join("\n")
+}
+
 /**
  * Convenience: derive and render the additive diagnostic line for a terminal
  * result. Returns `undefined` for a clean success so no false failure

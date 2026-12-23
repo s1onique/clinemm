@@ -64,7 +64,13 @@ import {
 import { abbreviateHomePath } from "./filesystem-permission-report"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { isStructuredJoinAdmitted, resolveStructuredJoinDisposition } from "./structured-command-join-policy"
-import { appendToolchainDiagnosticLine } from "./toolchain-readiness-diagnostic"
+import {
+	appendToolchainDiagnosticLine,
+	deriveContextBoundToolchainReadiness,
+	formatToolchainReadinessStatusLines,
+	TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
+	type ToolchainReadinessRequest,
+} from "./toolchain-readiness-diagnostic"
 import { isStandaloneHost } from "./vscode-terminal-execution-mode"
 
 // ---------------------------------------------------------------------------
@@ -242,6 +248,20 @@ export interface VscodeRunCommandsToolOptions {
 	 * `undefined`, and the result then carries no identity line at all.
 	 */
 	getForegroundManagedJobId?: () => string | undefined
+	/**
+	 * ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01.
+	 *
+	 * Host-supplied TRUSTED toolchain observations for THIS host's execution
+	 * context. This is the ONLY accepted source of readiness evidence: a value
+	 * shaped like an observation but not produced by an authorized host source
+	 * is rejected by the readiness contract, and no observation is ever
+	 * manufactured (no probe, no directory scan, no PATH change, no subprocess).
+	 *
+	 * Absent hook => every required tool is truthfully reported UNKNOWN with
+	 * one actionable operator-owned next step. Resolved at COMPLETION TIME and
+	 * never inherited from the IDE parent process or the build shell.
+	 */
+	getToolchainReadinessObservations?: () => readonly unknown[] | undefined
 	/** Wait budget for the background path. Defaults to DEFAULT_WAIT_BUDGET_MS. */
 	backgroundWaitBudgetMs?: number
 	/** Execution deadline for the background path. Defaults to DEFAULT_EXECUTION_DEADLINE_MS. */
@@ -519,6 +539,102 @@ type PreStartControl = "detach" | "abort"
  *   - a hook that THROWS grants nothing (observation never widens by
  *     accident, and a failure never fails the command).
  */
+/**
+ * ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01.
+ *
+ * The toolchain names the frozen dogfood workloads require: Bun, its package
+ * runner, Node and Node's package runner. They are the tools whose readiness
+ * the diagnostic reports separately; reporting a tool is not a grant to run it
+ * and never implies a package, test target or dependency is present.
+ */
+const TOOLCHAIN_READINESS_REQUIRED_TOOLS = ["bun", "bunx", "node", "npx"] as const
+
+/**
+ * A non-sensitive package label for the selected working directory: the
+ * workspace root is `workspace`, a descendant is its dot-joined relative path,
+ * anything else is `external`. No absolute path is ever produced.
+ */
+function toolchainReadinessPackageIdentity(workspaceRoot: string, commandCwd: string): string {
+	if (commandCwd === workspaceRoot) return "workspace"
+	const prefix = workspaceRoot.endsWith("/") ? workspaceRoot : `${workspaceRoot}/`
+	if (!commandCwd.startsWith(prefix)) return "external"
+	const relative = commandCwd.slice(prefix.length).replace(/\/+/g, ".")
+	return relative.length === 0 ? "workspace" : relative.slice(0, 64)
+}
+
+/**
+ * The TRUSTED toolchain configuration revision this host is running under.
+ *
+ * It is a host-owned, non-sensitive label that changes whenever the trusted
+ * toolchain configuration changes, so an observation recorded under an older
+ * revision is INVALIDATED rather than reused. It is deliberately NOT derived
+ * from the command, the repository, the IDE parent process or the build shell.
+ */
+function resolveToolchainConfigurationRevision(): string {
+	// The runtime profile is the only approved host configuration identity that
+	// exists today for toolchain selection; it is host-owned and fail-closed.
+	const profile = process.env.CLINEMM_RUNTIME_PROFILE?.trim()
+	return profile && /^[A-Za-z0-9._:-]{1,32}$/.test(profile) ? `profile:${profile}` : "profile:default"
+}
+
+/**
+ * Build the context-bound readiness request for one foreground execution from
+ * the trusted host context the tool already holds. NO observation is invented:
+ * the host supplies observations only through `getToolchainReadinessObservations`,
+ * and with none supplied every tool is truthfully UNKNOWN with one operator
+ * next step. PURE: no probe, no subprocess, no filesystem read.
+ */
+function buildToolchainReadinessRequest(input: {
+	workspaceRoot: string
+	commandCwd: string
+	environment: string
+	configurationRevision: string
+	getToolchainReadinessObservations?: (() => readonly unknown[] | undefined) | undefined
+}): ToolchainReadinessRequest {
+	let observations: readonly unknown[] | undefined
+	if (typeof input.getToolchainReadinessObservations === "function") {
+		try {
+			observations = input.getToolchainReadinessObservations()
+		} catch {
+			observations = undefined
+		}
+	}
+	return {
+		tools: TOOLCHAIN_READINESS_REQUIRED_TOOLS,
+		context: {
+			environment: input.environment,
+			packageIdentity: toolchainReadinessPackageIdentity(input.workspaceRoot, input.commandCwd),
+			configurationRevision: input.configurationRevision,
+		},
+		observations: observations ?? [],
+		now: Date.now(),
+		maxObservationAgeMs: TOOLCHAIN_READINESS_MAX_OBSERVATION_AGE_MS,
+	}
+}
+
+/**
+ * Resolve the readiness status lines for a completing command. Absent hook,
+ * throwing hook or malformed request yield NO lines (never a false status and
+ * never a failed command); the diagnostic never widens by accident.
+ */
+function resolveToolchainReadinessLines(
+	getToolchainReadiness: (() => ToolchainReadinessRequest | undefined) | undefined,
+): string | undefined {
+	if (typeof getToolchainReadiness !== "function") return undefined
+	let request: ToolchainReadinessRequest | undefined
+	try {
+		request = getToolchainReadiness()
+	} catch {
+		return undefined
+	}
+	if (request === undefined || request === null) return undefined
+	try {
+		return formatToolchainReadinessStatusLines(deriveContextBoundToolchainReadiness(request))
+	} catch {
+		return undefined
+	}
+}
+
 function resolveForegroundManagedJobId(options: {
 	readonly getForegroundManagedJobId?: (() => string | undefined) | undefined
 }): string | undefined {
@@ -579,6 +695,15 @@ export async function executeForeground(
 	 * for a foreground terminal that is not a managed job.
 	 */
 	getForegroundManagedJobId?: () => string | undefined,
+	/**
+	 * ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01.
+	 *
+	 * Resolves the CONTEXT-BOUND toolchain readiness status for this foreground
+	 * execution at COMPLETION TIME. Purely additive: it classifies host-held
+	 * readiness evidence, changes no exit code, error class, output, approval
+	 * or environment, and performs no probe, no discovery and no execution.
+	 */
+	getToolchainReadiness?: () => ToolchainReadinessRequest | undefined,
 ): Promise<string> {
 	const terminalCommand = formatCommandForTerminal(command)
 
@@ -886,10 +1011,18 @@ export async function executeForeground(
 					exitCode,
 					output: bufferedOutput,
 				})
+				// ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01:
+				// the per-tool, CONTEXT-BOUND readiness status for the environment
+				// this command actually ran in. Reported separately from the
+				// attempt outcome above: a ready tool is not an invocation, and
+				// an invocation is not a test result. Purely additive status text.
+				const readinessLines = resolveToolchainReadinessLines(getToolchainReadiness)
+				const additiveLines = [diagnosticLine, readinessLines].filter((line): line is string => Boolean(line))
+				const additive = additiveLines.length > 0 ? `\n${additiveLines.join("\n")}` : ""
 				const result =
 					output.length > 0
-						? `[Command exited with code ${exitCode}]\n${output}${diagnosticLine ? `\n${diagnosticLine}` : ""}`
-						: `[Command exited with code ${exitCode}]${diagnosticLine ? `\n${diagnosticLine}` : ""}`
+						? `[Command exited with code ${exitCode}]\n${output}${additive}`
+						: `[Command exited with code ${exitCode}]${additive}`
 				throw new CommandExitError(exitCode, result)
 			}
 
@@ -2948,6 +3081,23 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// COMPLETION TIME and never invented, so a foreground terminal
 				// that is not a managed job carries no identity line.
 				options.getForegroundManagedJobId,
+				// ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01:
+				// the context-bound readiness status for THIS command's
+				// environment, resolved at completion time. Constructed from the
+				// trusted host context only: no probe, no discovery and no
+				// observation invention.
+				() =>
+					buildToolchainReadinessRequest({
+						workspaceRoot: cwd,
+						commandCwd: commandCwd || cwd,
+						environment: isStandaloneHost()
+							? "standaloneTerminal"
+							: profileId
+								? `vscodeTerminal:${profileId}`
+								: "vscodeTerminal",
+						configurationRevision: resolveToolchainConfigurationRevision(),
+						getToolchainReadinessObservations: options.getToolchainReadinessObservations,
+					}),
 			)
 		} catch (error) {
 			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):

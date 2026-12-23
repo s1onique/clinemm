@@ -1,0 +1,37 @@
+=== mutants/aa0524_m1.duplicate_key_instead_of_nine.dfy
+mutants/aa0524_m1.duplicate_key_instead_of_nine.dfy(64,22): Error: a precondition for this call could not be proved
+Dafny program verifier finished with 40 verified, 1 error
+=== mutants/aa0524_m2.source_gate_removed.dfy
+mutants/aa0524_m2.source_gate_removed.dfy(177,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(273,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(278,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(283,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(288,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(294,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(299,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(304,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m2.source_gate_removed.dfy(484,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 32 verified, 9 errors
+=== mutants/aa0524_m3.configuration_revision_ignored.dfy
+mutants/aa0524_m3.configuration_revision_ignored.dfy(177,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m3.configuration_revision_ignored.dfy(233,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 39 verified, 2 errors
+=== mutants/aa0524_m4.exit_zero_is_evidence.dfy
+mutants/aa0524_m4.exit_zero_is_evidence.dfy(178,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m4.exit_zero_is_evidence.dfy(274,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m4.exit_zero_is_evidence.dfy(300,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 38 verified, 3 errors
+=== mutants/aa0524_m5.diagnostic_grants_authority.dfy
+mutants/aa0524_m5.diagnostic_grants_authority.dfy(332,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m5.diagnostic_grants_authority.dfy(357,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 39 verified, 2 errors
+=== mutants/aa0524_m6.no_tests_is_success.dfy
+mutants/aa0524_m6.no_tests_is_success.dfy(395,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m6.no_tests_is_success.dfy(420,0): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 39 verified, 2 errors
+=== mutants/aa0524_m7.path_label_disclosed.dfy
+mutants/aa0524_m7.path_label_disclosed.dfy(441,0): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m7.path_label_disclosed.dfy(463,2): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m7.path_label_disclosed.dfy(463,39): Error: a postcondition could not be proved on this return path
+mutants/aa0524_m7.path_label_disclosed.dfy(463,39): Error: a postcondition could not be proved on this return path
+Dafny program verifier finished with 39 verified, 4 errors

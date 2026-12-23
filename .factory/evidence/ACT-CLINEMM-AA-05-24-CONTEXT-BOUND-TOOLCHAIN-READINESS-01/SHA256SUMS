@@ -1,0 +1,13 @@
+da69bbeacb64da688d713d857007ce63f38f59fe4fb5848115debaa6803ca252  ./terminal-report.md
+f62c0adb785ddef05b6cd7bf126dce0a4b8256a6b7debea8659b0f8a6c132698  ./w1/observed-rows.txt
+921c200c7b04ed6999cd618889754f710d0a33aa1cbe04134e4e9cdec29f0780  ./w1/scoreboard.md
+bf291044a653151274c79ae4aadabe102561c6dc432812428b2f823eae8fdc91  ./w1/witness.log
+a1a184c319c755e2dbf30d622d4418dd0bd798c8a23b975ec4c753701d6aa5d2  ./w2/compare-rows.py
+07db734a45b30c1a82fa2309b0674681cbaa0402b35c7aec7694f1364477f7d1  ./w2/correspondence-receipt.json
+ecc619df19d8b6e1589fdf2abf225ba6b8e30a4bee288e029560e64621c2eb89  ./w2/dafny-verify.log
+ee3c4007e05e1afee9b0ba2576aa7ff435983304925b8a54d190f200e10c1fcd  ./w2/make-mutants.py
+e1c4b0d4c357681b508c2a0a70d10e57ed25999e6cb51b328228bcdaeec1d045  ./w2/mutants.log
+cd82f8cf06f887405bac494f2b4b8bcbc30a7a4f10742d2eb10375173486f5c4  ./w2/oracle-rows.txt
+e748dd34adf46726b90c53a9f967711736a3d433e8e30cb8125949fc002dca48  ./w3/extension-typecheck.log
+d9d816ca9a2b560aba005f71ef73603faeea27c0a025c06ef4cc157438ccdf12  ./w3/repository-hygiene.log
+e7c49b725f282860baa2d7b7b0bdfe90f1c66817328ad94a612ab6935bef1acd  ./w4/pre-commit-identity.txt

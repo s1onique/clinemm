@@ -1,0 +1,7 @@
+$ dafny verify aa0524.context-bound-toolchain-readiness.dfy
+
+Dafny program verifier finished with 41 verified, 0 errors
+exit=0
+# dafny version: 4.11.0
+9834b0287d3f2f5ac0e784a792d7e35ac17a4fa041f3b1e0220aad422bc0d473  aa0524.context-bound-toolchain-readiness.dfy
+e0c82fc26c764de89a1878477a0e476b998b3ae984299ffdd2015c02526b6ace  aa0524.correspondence-harness.dfy

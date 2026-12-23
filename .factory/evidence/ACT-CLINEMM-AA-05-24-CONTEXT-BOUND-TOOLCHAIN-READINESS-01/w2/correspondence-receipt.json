@@ -1,0 +1,98 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-24-CONTEXT-BOUND-TOOLCHAIN-READINESS-01",
+  "matched_keys": [
+    "p01-positive-control",
+    "p01-observed-unavailable",
+    "p02-wrong-environment",
+    "p02-wrong-package",
+    "p02-wrong-tool",
+    "p02-configuration-changed",
+    "p02-stale-evidence",
+    "p02-missing-evidence",
+    "p02-missing-context",
+    "p03-untrusted-text",
+    "p03-untrusted-source-rejected",
+    "p03-exit127",
+    "p03-exit0",
+    "p03-filesystem-presence",
+    "p04-authority-independent",
+    "p04-no-disclosure",
+    "p05-q03-no-tests",
+    "p05-n03-n05-distinct"
+  ],
+  "matched_rows": 18,
+  "model_only_counted_as_production": false,
+  "model_only_keys": [
+    "m1-r1-nine-keys",
+    "m2-r4-arbitrary-text-rejected",
+    "m3-r3-future-not-fresh",
+    "m4-r4-path-string-rejected",
+    "m5-r5-grants",
+    "m6-r6-no-tests-success",
+    "m7-r7-sanitize"
+  ],
+  "model_only_witness_rows": 7,
+  "observed_rows": 18,
+  "observed_sha256": "f62c0adb785ddef05b6cd7bf126dce0a4b8256a6b7debea8659b0f8a6c132698",
+  "oracle_rows": 18,
+  "oracle_sha256": "cd82f8cf06f887405bac494f2b4b8bcbc30a7a4f10742d2eb10375173486f5c4",
+  "problems": [],
+  "sensitivity": {
+    "all_rejected": true,
+    "authority_loss_mismatch": {
+      "problems": [
+        "VALUE mismatch in row p04-authority-independent: absentHookNoLines oracle=true observed=false"
+      ],
+      "rejected": true
+    },
+    "disclosure_mismatch": {
+      "problems": [
+        "VALUE mismatch in row p04-no-disclosure: pathDisclosed oracle=false observed=true"
+      ],
+      "rejected": true
+    },
+    "duplicate_row": {
+      "problems": [
+        "duplicate observed row: p01-positive-control"
+      ],
+      "rejected": true
+    },
+    "extra_row": {
+      "problems": [
+        "EXTRA observed row: p99-extra"
+      ],
+      "rejected": true
+    },
+    "fabricated_completion": {
+      "problems": [
+        "VALUE mismatch in row p05-q03-no-tests: workloadResult oracle=no_test_files_not_success observed=SUCCESS"
+      ],
+      "rejected": true
+    },
+    "false_readiness": {
+      "problems": [
+        "VALUE mismatch in row p03-filesystem-presence: readiness oracle=UNKNOWN observed=KNOWN_AVAILABLE"
+      ],
+      "rejected": true
+    },
+    "field_set_mismatch": {
+      "problems": [
+        "FIELD-SET mismatch in row p02-wrong-package: oracle=['readiness', 'reason'] observed=['extra', 'readiness', 'reason']"
+      ],
+      "rejected": true
+    },
+    "malformed_row": {
+      "problems": [
+        "field without '=' in row p98-malformed: novalue"
+      ],
+      "rejected": true
+    },
+    "missing_row": {
+      "problems": [
+        "MISSING observed row: p01-positive-control"
+      ],
+      "rejected": true
+    }
+  },
+  "verdict": "CORRESPONDENCE_PASS"
+}

@@ -1,0 +1,20 @@
+
+- false
++ true
+
+ ❯ src/sdk/aa0523.sdt-dogfood-workload.witness.test.ts:494:39
+    492|   const repoRoot = path.resolve(__dirname, "../../../..")
+    493|   const sdt01Witness = path.join(repoRoot, "apps/vscode/src/sdk/sdt01.…
+    494|   expect(fs.existsSync(sdt01Witness)).toBe(false)
+       |                                       ^
+    495|   emitRow("q03-boundary", {
+    496|    testRunnerToolRegistered: "false",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 85 passed (86)
+   Start at  01:19:52
+   Duration  8.96s (transform 24.83s, setup 23.16s, import 17.30s, tests 3.04s, environment 1ms)
+
