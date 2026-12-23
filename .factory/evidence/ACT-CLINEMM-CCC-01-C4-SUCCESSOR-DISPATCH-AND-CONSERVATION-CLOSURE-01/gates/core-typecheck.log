@@ -1,0 +1,148 @@
+src/extensions/context/cfp02.compaction-fact-conservation.witness.test.ts(203,6): error TS2352: Conversion of type 'ContentBlock' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'RedactedThinkingContent' is not comparable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'RedactedThinkingContent'.
+src/extensions/context/cfp02.compaction-fact-conservation.witness.test.ts(204,21): error TS2352: Conversion of type 'ContentBlock' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'RedactedThinkingContent' is not comparable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'RedactedThinkingContent'.
+src/extensions/context/compaction.adjudication-continuity.red01.test.ts(111,2): error TS6133: 'SOURCE_FILE_FACT_CARRY_FORWARD_ENABLED' is declared but its value is never read.
+src/extensions/context/compaction.adjudication-provenance.correction01.test.ts(79,1): error TS6192: All imports in import declaration are unused.
+src/extensions/context/compaction.adjudication-provenance.correction01.test.ts(98,5): error TS6133: 'capturedSummarizerRequest' is declared but its value is never read.
+src/extensions/context/compaction.adjudication-provenance.correction01.test.ts(117,7): error TS6133: 'MODEL' is declared but its value is never read.
+src/extensions/context/compaction.adjudication-provenance.correction01.test.ts(123,7): error TS6133: 'SYSTEM_PROMPT' is declared but its value is never read.
+src/extensions/context/compaction.adjudication-provenance.correction01.test.ts(195,7): error TS6133: 'LATER_SOURCE_PAYLOAD' is declared but its value is never read.
+src/extensions/context/compaction.decision-capture.red01.test.ts(117,10): error TS6133: '_aboveTriggerContext' is declared but its value is never read.
+src/extensions/context/compaction.latency-span-lifecycle.red01.test.ts(273,4): error TS2559: Type 'ProviderConfig' has no properties in common with type 'CoreCompactionConfig'.
+src/extensions/context/compaction.latency-span-lifecycle.red01.test.ts(292,5): error TS2559: Type 'ProviderConfig' has no properties in common with type 'CoreCompactionConfig'.
+src/extensions/context/compaction.latency-span-lifecycle.red01.test.ts(330,5): error TS2559: Type 'ProviderConfig' has no properties in common with type 'CoreCompactionConfig'.
+src/extensions/context/compaction.test.ts(351,43): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'number | undefined'.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(39,1): error TS6133: 'createAgentRuntime' is declared but its value is never read.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(42,2): error TS6196: 'AgentMessage' is declared but never used.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(43,2): error TS6196: 'AgentModel' is declared but never used.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(44,2): error TS6196: 'AgentModelEvent' is declared but never used.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(45,2): error TS6196: 'AgentModelRequest' is declared but never used.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(46,2): error TS6196: 'AgentRuntimeConfig' is declared but never used.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(49,1): error TS6133: 'estimateRequestInputTokens' is declared but its value is never read.
+src/extensions/context/compaction.token-evidence-capture01.test.ts(51,1): error TS6192: All imports in import declaration are unused.
+src/extensions/context/compaction.working-context-ratio.test.ts(126,2): error TS6133: 'context' is declared but its value is never read.
+src/extensions/context/compaction.working-context-ratio.test.ts(164,3): error TS2322: Type '(context: { messages: Message[]; }) => { messages?: Message[] | undefined; systemPrompt?: string | undefined; } | undefined' is not assignable to type 'ContextPipelinePrepareTurn'.
+  Type '{ messages?: Message[] | undefined; systemPrompt?: string | undefined; } | undefined' is not assignable to type 'Promise<ContextPipelinePrepareTurnResult | undefined>'.
+    Type 'undefined' is not assignable to type 'Promise<ContextPipelinePrepareTurnResult | undefined>'.
+src/extensions/context/evidence-continuity.reference-trust01.test.ts(101,7): error TS6133: 'MODEL' is declared but its value is never read.
+src/extensions/context/precompaction-knowledge-checkpoint/pck-generation-eligibility.repair01.test.ts(153,11): error TS6133: 'first' is declared but its value is never read.
+src/extensions/context/precompaction-knowledge-checkpoint/pck-observation-assurance.red01.test.ts(81,2): error TS6133: 'DETERMINISTICALLY_ESTABLISHABLE_ATOMS' is declared but its value is never read.
+src/extensions/context/precompaction-knowledge-checkpoint/pck-observation-assurance.red01.test.ts(84,2): error TS6133: 'RUNTIME_ARGUMENT_EVIDENCE_CLASSIFICATIONS' is declared but its value is never read.
+src/extensions/tools/definitions.test.ts(886,24): error TS2322: Type '{ command: string; args: string[]; }' is not assignable to type 'string'.
+src/extensions/tools/execution-stagnation-recovery-episode-witnesses01.test.ts(319,7): error TS6133: 'ALL_FAILED_BATCH' is declared but its value is never read.
+src/extensions/tools/execution-stagnation-run-allowance-exhaustion01.test.ts(685,5): error TS2353: Object literal may only specify known properties, and '[Symbol.asyncIterator]' does not exist in type 'Iterable<AgentModelEvent>'.
+src/extensions/tools/execution-stagnation-run-allowance-exhaustion01.test.ts(744,27): error TS2341: Property 'execute' is private and only accessible within class 'AgentRuntime'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(77,5): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(202,6): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(206,6): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(223,6): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(250,6): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(254,6): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/execution-stagnation-sep01c01-batching.test.ts(258,6): error TS2353: Object literal may only specify known properties, and 'paths' does not exist in type '{ files: { path: string; start_line?: number | null | undefined; end_line?: number | null | undefined; }[]; }'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(21,32): error TS6133: 'beforeEach' is declared but its value is never read.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(21,44): error TS6133: 'afterEach' is declared but its value is never read.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(23,1): error TS6133: 'os' is declared but its value is never read.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(63,74): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; env?: Record<string, string> | undefined; envSemantics?: "complete" | "overlay" | undefined; }' is not assignable to parameter of type 'SpawnConfig'.
+  Types of property 'env' are incompatible.
+    Type 'Record<string, string> | undefined' is not assignable to type 'Record<string, string>'.
+      Type 'undefined' is not assignable to type 'Record<string, string>'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(123,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(209,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(229,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(248,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(267,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(289,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(307,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts(333,52): error TS2345: Argument of type '{ executable: string; args: string[]; cwd: string; }' is not assignable to parameter of type 'SpawnConfig'.
+  Property 'env' is missing in type '{ executable: string; args: string[]; cwd: string; }' but required in type 'SpawnConfig'.
+src/extensions/tools/executors/bash.supervised.test.ts(274,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/extensions/tools/executors/bash.supervised.test.ts(282,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/extensions/tools/finalized-round-productivity.amendment01.test.ts(243,10): error TS6133: 'trajectory' is declared but its value is never read.
+src/hub/server/hub-trace-cardinality-discriminator.c2-4-fork-upstream-corr01.test.ts(233,20): error TS2493: Tuple type '[]' of length '0' has no element at index '1'.
+src/hub/server/hub-trace-cardinality-discriminator.c2-4-fork-upstream-corr01.test.ts(249,6): error TS2352: Conversion of type 'undefined' to type '{ context?: { type?: string | undefined; } | undefined; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/hub/server/hub-trace-cardinality-discriminator.c2-4-fork-upstream-corr01.test.ts(249,11): error TS2493: Tuple type '[]' of length '0' has no element at index '2'.
+src/hub/server/hub-upgrades.test.ts(22,1): error TS6133: 'HubTransportContext' is declared but its value is never read.
+src/runtime/command-policy/command-execution-plan.test.ts(592,29): error TS2345: Argument of type '{ mode: string; explicitAllowRules: readonly { source: string; pattern: RegExp; }[]; workspaceRoots: never[]; tempAuthorityEvidence: { platform: "darwin"; executablePath: string; executableRealpath: string; darwinUserTempRoot: string; canonicalDarwinUserTempRoot: string; }; }' is not assignable to parameter of type '{ mode: CommandHostMode; mandatorySeatbelt?: boolean | undefined; explicitDenyRules?: readonly { source: string; pattern: RegExp; }[] | undefined; explicitAllowRules?: readonly CommandHostAllowRule[] | undefined; ... 4 more ...; temporaryExternalCanonicalRoots?: readonly string[] | undefined; }'.
+  Types of property 'mode' are incompatible.
+    Type 'string' is not assignable to type 'CommandHostMode'.
+src/runtime/command-policy/command-execution-plan.test.ts(607,29): error TS2345: Argument of type '{ mode: string; explicitAllowRules: readonly { source: string; pattern: RegExp; }[]; workspaceRoots: never[]; tempAuthorityEvidence: { platform: "darwin"; executablePath: string; executableRealpath: string; darwinUserTempRoot: string; canonicalDarwinUserTempRoot: string; }; }' is not assignable to parameter of type '{ mode: CommandHostMode; mandatorySeatbelt?: boolean | undefined; explicitDenyRules?: readonly { source: string; pattern: RegExp; }[] | undefined; explicitAllowRules?: readonly CommandHostAllowRule[] | undefined; ... 4 more ...; temporaryExternalCanonicalRoots?: readonly string[] | undefined; }'.
+  Types of property 'mode' are incompatible.
+    Type 'string' is not assignable to type 'CommandHostMode'.
+src/runtime/command-policy/command-execution-plan.test.ts(628,29): error TS2345: Argument of type '{ mode: string; explicitAllowRules: readonly { source: string; pattern: RegExp; }[]; workspaceRoots: never[]; tempAuthorityEvidence: { platform: "darwin"; executablePath: string; executableRealpath: string; darwinUserTempRoot: string; canonicalDarwinUserTempRoot: string; }; }' is not assignable to parameter of type '{ mode: CommandHostMode; mandatorySeatbelt?: boolean | undefined; explicitDenyRules?: readonly { source: string; pattern: RegExp; }[] | undefined; explicitAllowRules?: readonly CommandHostAllowRule[] | undefined; ... 4 more ...; temporaryExternalCanonicalRoots?: readonly string[] | undefined; }'.
+  Types of property 'mode' are incompatible.
+    Type 'string' is not assignable to type 'CommandHostMode'.
+src/runtime/command-policy/command-parser-fidelity.witness.test.ts(242,42): error TS2339: Property 'cmd' does not exist on type 'StructuredStmt'.
+  Property 'cmd' does not exist on type '{ readonly kind: "and"; readonly left: StructuredStmt; readonly rhs: StructuredStmt; }'.
+src/runtime/command-policy/command-safe-rules.hostile-filename.test.ts(33,38): error TS6133: 'mkdirSync' is declared but its value is never read.
+src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts(181,24): error TS2339: Property 'cmd' does not exist on type 'StructuredStmt'.
+  Property 'cmd' does not exist on type '{ readonly kind: "and"; readonly left: StructuredStmt; readonly rhs: StructuredStmt; }'.
+src/runtime/command-policy/parser-helper/runtime.real-binary.test.ts(198,36): error TS2339: Property 'cmd' does not exist on type 'StructuredStmt'.
+  Property 'cmd' does not exist on type '{ readonly kind: "and"; readonly left: StructuredStmt; readonly rhs: StructuredStmt; }'.
+src/runtime/command-policy/parser-provenance.test.ts(74,3): error TS2578: Unused '@ts-expect-error' directive.
+src/runtime/command-policy/parser-provenance.test.ts(79,4): error TS2353: Object literal may only specify known properties, and 'parserResult' does not exist in type 'EvaluateCommandRiskInput'.
+src/runtime/command-policy/path-authority.temporary-external.test.ts(56,2): error TS2304: Cannot find name 'mkdirSync'.
+src/runtime/command-policy/path-authority.temporary-external.test.ts(57,2): error TS2304: Cannot find name 'mkdirSync'.
+src/runtime/command-policy/structured-command-risk.attack-witness.test.ts(452,22): error TS6133: 'why' is declared but its value is never read.
+src/runtime/command-policy/structured-command-risk.cd-cwd-authority.test.ts(194,5): error TS6133: 'OUTSIDE_DIR' is declared but its value is never read.
+src/runtime/command-policy/structured-command-risk.cd-cwd-authority.test.ts(360,20): error TS2339: Property 'cmd' does not exist on type 'StructuredStmt'.
+  Property 'cmd' does not exist on type '{ readonly kind: "and"; readonly left: StructuredStmt; readonly rhs: StructuredStmt; }'.
+src/runtime/command-policy/structured-command-risk.find-quoted-pattern.test.ts(493,38): error TS2339: Property 'cmd' does not exist on type 'StructuredStmt'.
+  Property 'cmd' does not exist on type '{ readonly kind: "and"; readonly left: StructuredStmt; readonly rhs: StructuredStmt; }'.
+src/runtime/command-policy/structured-command-risk.reader-path-authority.test.ts(114,5): error TS6133: 'CANONICAL_OUTSIDE_DIR' is declared but its value is never read.
+src/runtime/config/provider-reasoning-session-restore.test.ts(22,2): error TS6196: 'AgentModelEvent' is declared but never used.
+src/runtime/config/provider-reasoning-session-restore.test.ts(23,2): error TS6196: 'AgentModelRequest' is declared but never used.
+src/runtime/config/provider-reasoning-session-restore.test.ts(297,22): error TS6133: 'calls' is declared but its value is never read.
+src/runtime/host/act-clinemm-haa-02-06.durable-admission-evidence.test.ts(45,2): error TS6196: 'AgentModelRequest' is declared but never used.
+src/runtime/host/cfp03.exact-fact-correspondence.witness.test.ts(181,16): error TS6133: 'drainMicrotasks' is declared but its value is never read.
+src/runtime/host/cfp03.exact-fact-correspondence.witness.test.ts(306,10): error TS6133: 'readWriteQueuePointer' is declared but its value is never read.
+src/runtime/host/cfp05.bounded-fact-selection.witness.test.ts(278,23): error TS2352: Conversion of type 'ContentBlock[]' to type 'Record<string, unknown>[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ContentBlock' is not comparable to type 'Record<string, unknown>'.
+    Type 'RedactedThinkingContent' is not comparable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'RedactedThinkingContent'.
+src/runtime/host/local-runtime-host.compaction-continuity01.ccc01.test.ts(41,7): error TS6133: 'AgentConfig' is declared but its value is never read.
+src/runtime/host/local-runtime-host.compaction-continuity01.ccc01.test.ts(46,2): error TS6133: 'createSessionCompactionState' is declared but its value is never read.
+src/runtime/host/local-runtime-host.subscribe-runtime-events.e2f-f1-correction01.test.ts(235,10): error TS6133: 'sessionA' is declared but its value is never read.
+src/runtime/host/local-runtime-host.subscribe-runtime-events.e2f-f1-correction01.test.ts(299,10): error TS6133: 'sessionA' is declared but its value is never read.
+src/runtime/host/local-runtime-host.subscribe-runtime-events.e2f-f1-correction01.test.ts(347,10): error TS6133: 'sessionA' is declared but its value is never read.
+src/runtime/host/local-runtime-host.subscribe-runtime-events.e2f-f1-correction01.test.ts(410,10): error TS6133: 'sessionA' is declared but its value is never read.
+src/runtime/host/local-runtime-host.subscribe-runtime-events.e2f-f1.test.ts(21,32): error TS6133: 'vi' is declared but its value is never read.
+src/runtime/host/local-runtime-host.subscribe-runtime-events.e2f-f1.test.ts(22,1): error TS6133: 'LocalRuntimeHost' is declared but its value is never read.
+src/runtime/host/task-resource-additive-grant-seam.aer01.test.ts(176,8): error TS6133: 'consumed' is declared but its value is never read.
+src/runtime/observability/live-preflight-abort-cause-retention.ts(37,17): error TS6133: 'readFile' is declared but its value is never read.
+src/runtime/observability/model-behavior-trace.test.ts(144,28): error TS2339: Property 'contextWindow' does not exist on type '{ modelMaxInputTokens: number; }'.
+src/runtime/observability/model-behavior-trace.test.ts(146,12): error TS2339: Property 'userContextCeiling' does not exist on type '{ modelMaxInputTokens: number; }'.
+src/runtime/orchestration/session-runtime-orchestrator.tool-outcome-hook.tes02.test.ts(29,2): error TS2322: Type '{}' is not assignable to type 'never'.
+src/runtime/orchestration/session-runtime-orchestrator.tool-outcome-hook.tes02.test.ts(29,32): error TS2344: Type 'typeof SessionRuntime' does not satisfy the constraint '(...args: any) => any'.
+  Type 'typeof SessionRuntime' provides no match for the signature '(...args: any): any'.
+src/runtime/orchestration/session-runtime-orchestrator.tool-outcome-hook.tes02.test.ts(37,3): error TS2698: Spread types may only be created from object types.
+src/runtime/orchestration/session-runtime-orchestrator.tool-outcome-hook.tes02.test.ts(38,18): error TS2344: Type 'typeof SessionRuntime' does not satisfy the constraint '(...args: any) => any'.
+  Type 'typeof SessionRuntime' provides no match for the signature '(...args: any): any'.
+src/runtime/orchestration/session-runtime-orchestrator.tool-outcome-hook.tes02.test.ts(73,20): error TS2345: Argument of type '{ hooks: { onToolRuntimeOutcome: (ctx: AgentToolRuntimeOutcomeHookContext) => void; }; }' is not assignable to parameter of type 'undefined'.
+src/runtime/orchestration/session-runtime-orchestrator.tool-outcome-hook.tes02.test.ts(103,20): error TS2345: Argument of type '{ hooks: { onToolRuntimeOutcome: () => never; }; }' is not assignable to parameter of type 'undefined'.
+src/runtime/orchestration/session-runtime.model-behavior-trace.test.ts(212,4): error TS2353: Object literal may only specify known properties, and 'enableTools' does not exist in type 'AgentConfig'.
+src/runtime/orchestration/session-runtime.model-behavior-trace.test.ts(348,5): error TS2353: Object literal may only specify known properties, and 'enableTools' does not exist in type 'AgentConfig'.
+src/runtime/orchestration/session-runtime.model-behavior-trace.test.ts(408,5): error TS2353: Object literal may only specify known properties, and 'enableTools' does not exist in type 'AgentConfig'.
+src/runtime/orchestration/session-runtime.model-behavior-trace.test.ts(463,5): error TS2353: Object literal may only specify known properties, and 'enableTools' does not exist in type 'AgentConfig'.
+src/runtime/sandbox/macos/seatbelt-go-default-cache-authority01.test.ts(83,10): error TS6133: 'existsSync' is declared but its value is never read.
+src/runtime/turn-queue/pending-prompt-service.test.ts(1,10): error TS6133: 'afterEach' is declared but its value is never read.
+src/services/llms/reasoning-default-none-semantics01.test.ts(128,3): error TS2698: Spread types may only be created from object types.
+src/services/llms/recovery-output-override-wire.amendment01.test.ts(100,9): error TS6133: 'logicalIndex' is declared but its value is never read.
+src/services/llms/recovery-output-override-wire.amendment01.test.ts(203,23): error TS2493: Tuple type '[]' of length '0' has no element at index '1'.
+src/services/llms/recovery-output-override-wire.amendment01.test.ts(258,71): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+src/services/llms/recovery-output-override-wire.amendment01.test.ts(267,5): error TS6133: 'value' is declared but its value is never read.
+src/services/llms/recovery-output-override-wire.amendment01.test.ts(320,23): error TS2493: Tuple type '[]' of length '0' has no element at index '1'.
+src/session/services/message-builder-composed-projection.haa0402c1.test.ts(23,1): error TS6133: 'formatMessagesForAiSdk' is declared but its value is never read.
+src/session/services/message-builder-shape-invariant.haa0401.test.ts(15,2): error TS6196: 'AiSdkFormatterMessage' is declared but never used.
+src/session/services/message-builder-shape-invariant.haa0401.test.ts(83,7): error TS6133: 'SINGLE_LARGE' is declared but its value is never read.

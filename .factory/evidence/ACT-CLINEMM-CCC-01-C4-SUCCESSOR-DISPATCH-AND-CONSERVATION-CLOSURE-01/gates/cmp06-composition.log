@@ -1,0 +1,12 @@
+(node:30590) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ✓ src/runtime/host/local-runtime-host.cmp06-durable-commit-authority01.test.ts (6 tests) 355ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  07:15:48
+   Duration  2.99s (transform 1.75s, setup 0ms, import 2.58s, tests 355ms, environment 0ms)
+

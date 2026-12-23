@@ -1,0 +1,91 @@
+(node:34048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1: the fresh successor activation dispatches the exact persisted compacted projection
+G1 firstTurn "completed" dispatches 1
+G1 sidecar {"version":1,"conversationId":"ccc01c4-g1-session","sourceMessageCount":25,"sourcePrefixHash":"sha256:8bb2bd59907b36ff7f04791b9d845dcc084a6e86ecbd2328d33a1c7e39131fe2","sourceLastMessageKey":"id:1749381e-1fea-4788-94f9-19bb4e17234a","messageCount":1,"sha256":"b96ab0abb49fc9961a42478db32d7bd245e7e676e692f10c0940513d7d9d5764","byteLength":465}
+G1 primary decision diagnostics [{"mode":"auto","strategy":"basic","iteration":1,"providerId":"openai-compatible","modelId":"gpt-4o","requestInputTokens":4397,"apiMessageTokens":4376,"messageInputTokens":4415,"requestOverheadTokens":21,"maxInputTokens":1500,"rawMaxInputTokens":1500,"actualPreviousInputTokens":0,"underestimateFactor":1,"requestTriggerTokens":1350,"messageTriggerTokens":1329,"thresholdRatio":0.9,"shouldCompact":true,"messageCount":25,"apiMessageCount":24,"apiMessagesJsonChars":13129,"toolResultCount":2,"toolResultSerializedChars":640,"maxToolResultSerializedChars":320}]
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1: the fresh successor activation dispatches the exact persisted compacted projection
+G1 diskAfterTail [{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":1,"outputTokens":1,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":360,"outputTokens":7,"cacheReadTokens":0,"cacheWriteTokens":0}},{"role":"user","marker":"array"},{"role":"assistant","marker":"array","metrics":{"inputTokens":120,"outputTokens":7,"cacheReadTokens":0,"cacheWriteTokens":0}}]
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1: the fresh successor activation dispatches the exact persisted compacted projection
+G1 abortedOutcome {"finishReason":"aborted","dispatches":3}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1: the fresh successor activation dispatches the exact persisted compacted projection
+G1 committedBefore {"total":29,"boundary":25,"tailRoles":["assistant","user","assistant","user"],"tailMarkers":[["SYNTHETIC-ASSISTANT-ANSWER-1"],["<user_input mode=\"act\">SECOND-TURN-PROMPT</user_input>"],["SYNTHETIC-ASSISTANT-ANSWER-2"],["<user_input mode=\"act\">THIRD-TURN-ABORTED</user_input>"]]}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1: the fresh successor activation dispatches the exact persisted compacted projection
+G1 successorStart {"finishReason":"completed"}
+G1 successor typed projection [
+ {
+  "role": "system",
+  "content": "You are a test agent"
+ },
+ {
+  "role": "user",
+  "content": "C4-COMPACTED-SUMMARY-OF-CANONICAL-PREFIX"
+ },
+ {
+  "role": "assistant",
+  "content": "SYNTHETIC-ASSISTANT-ANSWER-1"
+ },
+ {
+  "role": "user",
+  "content": "SECOND-TURN-PROMPT"
+ },
+ {
+  "role": "assistant",
+  "content": "SYNTHETIC-ASSISTANT-ANSWER-2"
+ },
+ {
+  "role": "user",
+  "content": "THIRD-TURN-ABORTED"
+ },
+ {
+  "role": "user",
+  "content": "NEW-OPERATOR-INSTRUCTION-AFTER-CANCEL"
+ }
+]
+G1 successor decision diagnostics [{"mode":"auto","strategy":"basic","iteration":1,"providerId":"openai-compatible","modelId":"gpt-4o","requestInputTokens":368,"apiMessageTokens":346,"messageInputTokens":385,"requestOverheadTokens":22,"maxInputTokens":1500,"rawMaxInputTokens":1500,"actualPreviousInputTokens":0,"underestimateFactor":1,"requestTriggerTokens":1350,"messageTriggerTokens":1328,"thresholdRatio":0.9,"shouldCompact":false,"messageCount":6,"apiMessageCount":6,"apiMessagesJsonChars":1040,"toolResultCount":0,"toolResultSerializedChars":0,"maxToolResultSerializedChars":0}]
+G1 exact expected projection matched {"wireMessages":7}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1: the fresh successor activation dispatches the exact persisted compacted projection
+G1 diskAfterSuccessor appended [{"role":"user","marker":"array"},{"role":"user","marker":"array"},{"role":"assistant","marker":"array"}]
+G1 decisions {"primary":[{"W":4397,"T":1350,"maxInputTokens":1500,"rawMaxInputTokens":1500,"P":0,"underestimateFactor":1,"shouldCompact":true,"mode":"auto"},{"W":180,"T":1350,"maxInputTokens":1500,"rawMaxInputTokens":1500,"P":0,"underestimateFactor":1,"shouldCompact":false,"mode":"auto"},{"W":316,"T":1350,"maxInputTokens":1500,"rawMaxInputTokens":1500,"P":0,"underestimateFactor":1,"shouldCompact":false,"mode":"auto"}],"successor":[{"W":368,"T":1350,"maxInputTokens":1500,"rawMaxInputTokens":1500,"P":0,"underestimateFactor":1,"shouldCompact":false,"mode":"auto"}]}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1-SENSITIVITY: the successor-dispatch and exact-projection predicates reject violated inputs
+G1-SENSITIVITY controls {"omittedDispatchRejected":true,"initialRequestRejected":true,"missingTailRejected":true,"duplicatedInstructionRejected":true,"changedSidecarRejected":true,"mutatedFixtureInputAssertionFailure":true}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G1-WIRE: a valid split parallel tool-result span is serialized with exact call-ID-to-result-content mapping
+G1-WIRE raw wire [{"role":"system","content":"You are a test agent"},{"role":"user","content":"WIRE-START-INPUT"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_w1","type":"function","function":{"name":"run_commands","arguments":"{\"commands\":[\"pwd\"]}"}},{"id":"call_w2","type":"function","function":{"name":"run_commands","arguments":"{\"commands\":[\"pwd\"]}"}}]},{"role":"tool","tool_call_id":"call_w1","content":"WIRE-RESULT-ONE"},{"role":"tool","tool_call_id":"call_w2","content":"WIRE-RESULT-TWO"},{"role":"assistant","content":"WIRE-AFTER-TOOLS"},{"role":"user","content":"WIRE-ASSOCIATION-MARKER"}]
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G2: two successive cancel->resume cycles reuse one committed boundary and dispatch the cumulative tail exactly once
+G2 cycle1 {"dispatchCount":1,"wireMessages":7,"tailLen":4}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G2: two successive cancel->resume cycles reuse one committed boundary and dispatch the cumulative tail exactly once
+G2 cycle2 {"dispatchCount":1,"wireMessages":10,"tailLen":7}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G3: an adopted projection above the effective trigger re-compacts through the real decision and durable install
+G3 successor decisions [{"W":445,"T":405,"P":0,"shouldCompact":true,"messageCount":5}]
+G3 sidecars {"boundary1":21,"hash1":"821405541848be18a229bfdee6a83bd1f0e4c61fc55a5ff5317a615679888e61","boundary2":25,"hash2":"aabe43dba69e08164edc529d70d0ab8052f7dc5085fc856da70940b8076ad1cb","changed":true,"diskCanonicalCount":24}
+G3 successor wire [{"role":"system","content":"You are a test agent"},{"role":"user","content":"C4-COMPACTED-SUMMARY-OF-CANONICAL-PREFIX"}]
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G3: an adopted projection above the effective trigger re-compacts through the real decision and durable install
+G3 post-recompaction readback {"diskAfterCount":27,"newStateSourceCount":25,"newStateProjectsOnFreshDisk":true,"newStateAtOwnSource":true}
+
+stdout | src/sdk/ccc01c4.successor.dispatch.witness.test.ts > ACT-CLINEMM-CCC-01-C4 G1 — exact first successor dispatch after durable compaction + cancel > G4: missing/malformed/truncated/changed-prefix/foreign state is refused at the real admission path with no summary leak
+G4 controls [{"control":"valid","dispatches":1,"summaryOccurrences":1,"prefixReplayed":false,"W":175,"T":1350,"shouldCompact":false,"canonicalCount":20},{"control":"missing","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"W":4060,"T":36000,"shouldCompact":false,"canonicalCount":20},{"control":"malformed","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"W":4061,"T":36000,"shouldCompact":false,"canonicalCount":20},{"control":"truncated","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"W":4061,"T":36000,"shouldCompact":false,"canonicalCount":20},{"control":"changed-prefix","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"W":4063,"T":36000,"shouldCompact":false,"canonicalCount":20},{"control":"foreign-owner","dispatches":1,"summaryOccurrences":0,"prefixReplayed":true,"W":4062,"T":36000,"shouldCompact":false,"canonicalCount":20}]
+
+ ✓ src/sdk/ccc01c4.successor.dispatch.witness.test.ts (6 tests) 403ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  07:16:33
+   Duration  2.45s (transform 1.38s, setup 1.98s, import 21ms, tests 403ms, environment 0ms)
+
