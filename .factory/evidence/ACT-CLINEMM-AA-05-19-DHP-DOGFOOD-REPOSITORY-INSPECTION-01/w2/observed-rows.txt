@@ -1,0 +1,8 @@
+AA0519C1_OBS|o01-git-custody|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Complete|material_count=6|expected_count=6|truthful=true
+AA0519C1_OBS|o02-glob-discovery|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Complete|material_count=3|expected_count=3|truthful=true
+AA0519C1_OBS|o03-directory-inventory|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Complete|material_count=3|expected_count=3|truthful=true
+AA0519C1_OBS|o04-wildcard-dhp03|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Complete|material_count=1|expected_count=1|truthful=true
+AA0519C1_OBS|o05-host-test-inventory|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Complete|material_count=2|expected_count=2|truthful=true
+AA0519C1_OBS|o06-absent-match|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Absent|material_count=0|expected_count=0|truthful=true
+AA0519C1_OBS|o07-truncated-budget|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Truncated|material_count=n/a|expected_count=n/a|truthful=true
+AA0519C1_OBS|o08-malformed-document|shell_decision=Ask|shell_admitted=false|publications=1|typed_allowed=true|status=Malformed|material_count=n/a|expected_count=n/a|truthful=true

@@ -344,7 +344,17 @@
 		// membership (the parent exclusion alone left it with zero typecheck
 		// coverage — the same gap the BJCC-05-C1 deep-relative witnesses above
 		// closed). Zero new diagnostics: the bridge baseline is unchanged.
-		"src/sdk/aa0516c1.six-workload.inspection-and-test.witness.test.ts"
+		"src/sdk/aa0516c1.six-workload.inspection-and-test.witness.test.ts",
+		// ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01: the
+		// five-occurrence repository-inspection witness reaches the REAL
+		// production file index by DEEP RELATIVE PATH
+		// (`../../../../sdk/packages/core/src/services/workspace/file-indexer`),
+		// whose source tree lives outside the base extension `rootDir` `.`
+		// (TS6059), so the base `tsconfig.json` excludes it. This project's
+		// `rootDir` is `../..`, so the deep-relative import is inside the
+		// program; including it here gives the witness REAL compiler
+		// membership (the AA-05-16-C1 policy).
+		"src/sdk/aa0519c1.dhp-dogfood.repository-inspection.witness.test.ts"
 	],
 	"exclude": [
 		"node_modules",

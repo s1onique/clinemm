@@ -1,0 +1,21 @@
+ENTRY_HEAD=f2197c3bb859e2ade9b4b08ffe6876a8df929ff7
+ENTRY_TREE=59a157bc97eeb46278a07098d0a308fdbb3a9cb0
+QUALIFYING_SUBJECT=working tree on ENTRY_HEAD (the commit that adds this evidence records FINAL_HEAD/TREE)
+FINAL_HEAD=recorded in the successor commit that adds this file and SHA256SUMS
+FINAL_TREE=recorded in the successor commit that adds this file and SHA256SUMS
+FROZEN_PREDECESSOR_LEDGER_SHA256=b13cbb0ddff018a910ff30f22699d9e657b04bdb62ab8e3ea124f7083df39239
+POSITIVE_OCCURRENCE_DENOMINATOR=60 (frozen 55 + cohort O 5: O01..O05)
+DAFNY_TOOLCHAIN=4.11.0
+DAFNY_VERIFY=37 verified 0 errors
+DAFNY_AUDIT=0 findings
+MUTANTS=6/6 rejected (4,1,1,3,1,3 errors)
+CORRESPONDENCE=CORRESPONDENCE_PASS required_keys=8 controls=7/7
+WITNESS=12 passed EXIT 0
+REGRESSION=5 files 43 tests passed EXIT 0
+GATE_REPOSITORY_HYGIENE=EXIT 0
+GATE_EXTENSION_TYPECHECK=EXIT 0
+GATE_TYPE_CHECK_BRIDGE=EXIT 0 (4 diagnostics match frozen baseline)
+GATE_VSCODE_PREPUBLISH=EXIT 0
+GATE_VTK_QUALIFY_ADVERSARIAL=QUALIFICATION_VERDICT=PASS RESULT=PASS
+PRODUCTION_DELTA=NONE (only tsconfig exclusion+bridge membership + new witness + formal model/harness + evidence)
+TERMINAL_DISPOSITION=D2 AA05_19_PARTIAL

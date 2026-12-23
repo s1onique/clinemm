@@ -1,0 +1,111 @@
+{
+  "schema": "aa0519c1.cohort-o.roster.v1",
+  "act_id": "ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01",
+  "source_act": "ACT-CLINEMM-DHP-03-05-SESSION-ARTIFACT-VERSIONING-AND-MIGRATION-CONSERVATION-01",
+  "screenshot_date": "2026-12-23",
+  "trace": {
+    "session_id": "1798022323847_ieng2",
+    "path": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm/cline-data/sessions/1798022323847_ieng2/1798022323847_ieng2.messages.json",
+    "prompt_ts": 1798022324388,
+    "prompt_act_id": "ACT-CLINEMM-DHP-03-05-SESSION-ARTIFACT-VERSIONING-AND-MIGRATION-CONSERVATION-01",
+    "note": "Trace read-only. Only request bytes and their identity are bound; no sibling checkout was inspected."
+  },
+  "keys": ["O01", "O02", "O03", "O04", "O05"],
+  "rows": [
+    {
+      "key": "O01",
+      "elapsed_screenshot": "00:09",
+      "trace_message_index": 7,
+      "trace_ts": 1798022326387,
+      "trace_offset_ms": 1999,
+      "objective_domain": "repository custody snapshot",
+      "objective": "Git HEAD/tree, current branch, status, stash/worktree inventory; check operation markers and lock-file presence",
+      "expected_material_output": "exact HEAD sha and tree sha, branch name, short status set, stash list, worktree list, presence/absence of .git/*.lock and in-progress operation markers",
+      "observed_state": "pending approval card (task-scoped ALL); no governing decision trace; a later execution diagnostic showed a zsh no-match for .git/*.lock (execution diagnostic, NOT a decision)",
+      "request_bytes": "git rev-parse HEAD HEAD^{tree} && git branch --show-current && git status --short && echo '---STASH---' && git stash list && echo '---WORKTREES---' && git worktree list && echo '---MUTATION---' && ls .git/*.lock 2>/dev/null; ls .git/rebase-merge .git/rebase-apply .git/MERGE_HEAD .git/CHERRY_PICK_HEAD 2>/dev/null; echo done",
+      "request_binding": "TRACE_BOUND_EXACT_BYTES",
+      "governing_context": "task-scoped ALL (screenshot-visible); governing decision not present in trace",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "key": "O02",
+      "elapsed_screenshot": "00:17",
+      "trace_message_index": 10,
+      "trace_ts": 1798022336849,
+      "trace_offset_ms": 12461,
+      "objective_domain": "DHP evidence and C6 artifact discovery",
+      "objective": "ls -d .factory/evidence/*DHP* .factory/acts/*DHP* followed by bounded find under .factory and head",
+      "expected_material_output": "the DHP-named evidence/act directory set plus the bounded (<=40 line) C6 artifact path list",
+      "observed_state": "pending approval card (task-scoped ALL)",
+      "request_bytes": "ls -d .factory/evidence/*DHP* .factory/acts/*DHP* 2>/dev/null",
+      "companion_request_bytes": "find .factory -iname '*c6*' -maxdepth 4 2>/dev/null | head -40",
+      "request_binding": "TRACE_BOUND_EXACT_BYTES",
+      "governing_context": "task-scoped ALL (screenshot-visible); governing decision not present in trace",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "key": "O03",
+      "elapsed_screenshot": "00:27",
+      "trace_message_index": 13,
+      "trace_ts": 1798022345873,
+      "trace_offset_ms": 21485,
+      "objective_domain": "DHP-02-C6 evidence directory inspection",
+      "objective": "ls -la and find -maxdepth 2 -type f, each bounded by head -40, over the named evidence directory",
+      "expected_material_output": "bounded long listing of the directory and the bounded (<=40 line) maxdepth-2 regular-file list",
+      "observed_state": "pending approval card (task-scoped ALL)",
+      "request_bytes": "ls -la .factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/ | head -40",
+      "companion_request_bytes": "find .factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01 -maxdepth 2 -type f | head -40",
+      "request_binding": "TRACE_BOUND_EXACT_BYTES",
+      "governing_context": "task-scoped ALL (screenshot-visible); governing decision not present in trace",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "key": "O04",
+      "elapsed_screenshot": "00:45",
+      "trace_message_index": 30,
+      "trace_ts": 1798022363588,
+      "trace_offset_ms": 39200,
+      "objective_domain": "DHP-03 and related ACT directory discovery",
+      "objective": "Two ls -d wildcard listings of .factory/evidence and .factory/acts",
+      "expected_material_output": "the DHP-03-named evidence directories and the DHP-named act/evidence directory sets",
+      "observed_state": "pending approval card (task-scoped ALL)",
+      "request_bytes": "ls -d .factory/evidence/*DHP-03* 2>/dev/null",
+      "companion_request_bytes": "ls -d .factory/acts/*DHP* .factory/evidence/*DHP* 2>/dev/null",
+      "request_binding": "TRACE_BOUND_EXACT_BYTES",
+      "governing_context": "task-scoped ALL (screenshot-visible); governing decision not present in trace",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE"
+    },
+    {
+      "key": "O05",
+      "elapsed_screenshot": "01:23",
+      "trace_message_index": 68,
+      "trace_ts": 1798022402402,
+      "trace_offset_ms": 78014,
+      "objective_domain": "runtime-host test file inventory with working-directory selection",
+      "objective": "Working-directory selection and ls sdk/packages/core/src/runtime/host/*.test.ts",
+      "expected_material_output": "the bounded (<=60 line) list of runtime/host test files after selecting the working directory",
+      "observed_state": "pending approval card (task-scoped ALL)",
+      "request_bytes": "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && ls sdk/packages/core/src/runtime/host/*.test.ts | head -60",
+      "request_binding": "TRACE_BOUND_EXACT_BYTES",
+      "governing_context": "task-scoped ALL (screenshot-visible); governing decision not present in trace",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE"
+    }
+  ],
+  "supporting_observations": [
+    {
+      "id": "SO1",
+      "note": "O01 later showed a zsh no-match diagnostic for .git/*.lock. That is an EXECUTION DIAGNOSTIC, not an approval decision and not an extra occurrence.",
+      "excluded_from_positive_denominator": true
+    },
+    {
+      "id": "SO2",
+      "note": "Completed commands visible in adjacent cards are supporting observations, not additional pending occurrences.",
+      "excluded_from_positive_denominator": true
+    }
+  ],
+  "operator_supplied_trace": {
+    "status": "PRESENT_READ_ONLY",
+    "session_id": "1798022323847_ieng2",
+    "note": "The session trace was recovered read-only and bound by content; request bytes are exact."
+  }
+}

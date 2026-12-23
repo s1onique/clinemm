@@ -1,0 +1,68 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01",
+  "oracle_sha256": "51b5e178373b53ae87e9967700b6b32f5aaef682b692c25c9ebbd59d70aa5c20",
+  "observed_sha256": "70c732e449bfacc8277a0ee15e91c7ea8cdbf2a71575e3de9260d1a1a479d6a2",
+  "required_keys": [
+    "o01-git-custody",
+    "o02-glob-discovery",
+    "o03-directory-inventory",
+    "o04-wildcard-dhp03",
+    "o05-host-test-inventory",
+    "o06-absent-match",
+    "o07-truncated-budget",
+    "o08-malformed-document"
+  ],
+  "required_key_count": 8,
+  "model_only_witnesses": [
+    "W-DENOMINATOR-60",
+    "W-TASK-ALL-OPAQUE-ASK",
+    "W-READ-CLASS-FAILS-CLOSED",
+    "W-ABSENT-IS-NOT-FAILURE",
+    "W-TRUNCATED-IS-NOT-COMPLETE",
+    "W-GUIDANCE-NEVER-ADMITS",
+    "W-UNAPPROVED-ASK-PUBLISHES",
+    "W-ADMISSION-IS-NOT-COMPLETION",
+    "W-COMPLETE-ROW-IS-COMPLETE",
+    "W-MISMATCH-IS-NOT-COMPLETE"
+  ],
+  "model_only_count": 10,
+  "resolution": {
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "mismatches": [],
+    "missingFields": []
+  },
+  "sensitivity_controls": [
+    {
+      "name": "C1-oracle-status-mismatch",
+      "detected": true
+    },
+    {
+      "name": "C2-observed-missing-key",
+      "detected": true
+    },
+    {
+      "name": "C3-observed-extra-key",
+      "detected": true
+    },
+    {
+      "name": "C4-observed-duplicate-key",
+      "detected": true
+    },
+    {
+      "name": "C5-false-completion-flip",
+      "detected": true
+    },
+    {
+      "name": "C6-missing-field-publications",
+      "detected": true
+    },
+    {
+      "name": "C7-unauthorized-admission-flip",
+      "detected": true
+    }
+  ],
+  "controls_pass": true,
+  "result": "CORRESPONDENCE_PASS"
+}

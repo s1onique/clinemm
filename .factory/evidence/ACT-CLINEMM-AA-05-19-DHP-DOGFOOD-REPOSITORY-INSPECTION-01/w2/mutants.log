@@ -1,0 +1,9 @@
+# AA-05-19 W2 semantic mutant verification
+m1-occurrence-collapse: errors=4 final=Dafny program verifier finished with 33 verified, 4 errors
+m2-unauthorized-admission: errors=1 final=Dafny program verifier finished with 36 verified, 1 error
+m3-task-all-becomes-allow: errors=1 final=Dafny program verifier finished with 36 verified, 1 error
+m4-truncated-as-complete: errors=3 final=Dafny program verifier finished with 34 verified, 3 errors
+m5-absent-as-failure: errors=1 final=Dafny program verifier finished with 36 verified, 1 error
+m6-completion-without-material: errors=3 final=Dafny program verifier finished with 34 verified, 3 errors
+# base re-verified:
+Dafny program verifier finished with 37 verified, 0 errors

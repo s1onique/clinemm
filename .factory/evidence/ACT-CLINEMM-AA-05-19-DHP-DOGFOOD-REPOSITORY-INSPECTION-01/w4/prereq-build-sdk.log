@@ -1,0 +1,158 @@
+[0m[2m[35m$[0m [2m[1mbun --production -F './sdk/packages/*' build && bun sdk/packages/core/build-plugin-runtime.mts[0m
+[?2026h[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 3 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [2m[1 lines elided][0m
+[36m│[0m @cline/ui generated theme files are current
+[36m└─[0m [36mRunning...[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [2m[2 lines elided][0m
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mRunning...[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [2m[2 lines elided][0m
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 3.81 s[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 2 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 6.39 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [2m[2 lines elided][0m
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 3.81 s[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36m[2mWaiting for 1 other script(s)[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 6.39 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [2m[2 lines elided][0m
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 3.81 s[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.15 s[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mRunning...[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 6.39 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [2m[2 lines elided][0m
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 3.81 s[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36mDone in 9.83 s[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.15 s[0m
+[?2026l[?2026h[0G[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1A[K[1m@cline/sdk[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.17 s[0m
+[1m@cline/llms[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 6.39 s[0m
+[1m@cline/policy-host[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 1.25 s[0m
+[1m@cline/ui[0m build $ [2mbun run check:theme-generated && bun scripts/validate-theme.ts && bun tsc -p tsconfig.build.json[0m
+[36m│[0m [0m[2m[35m$[0m [2m[1mbun scripts/generate-theme.ts --check[0m
+[36m│[0m @cline/ui generated theme files are current
+[36m│[0m @cline/ui theme contract is valid
+[36m└─[0m [36mDone in 3.81 s[0m
+[1m@cline/shared[0m build $ [2mBUILD_MODE=package bun bun.mts[0m
+[36m└─[0m [36mDone in 2.50 s[0m
+[1m@cline/core[0m build $ [2mbun run ./bun.mts && bun tsc -p tsconfig.build.json && bun run ./scripts/verify-runtime-build-id.ts[0m
+[36m└─[0m [36mDone in 9.83 s[0m
+[1m@cline/agents[0m build $ [2mbun run bun.mts && bun tsc -p tsconfig.build.json[0m
+[36m└─[0m [36mDone in 2.15 s[0m
+[?2026lEXIT=0

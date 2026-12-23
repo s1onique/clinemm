@@ -1,0 +1,31 @@
+(node:49402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/aa0516c1.six-workload.inspection-and-test.witness.test.ts (9 tests) 155ms
+(node:49440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:49437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:49436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:49438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0515c1.delivery-transition.correspondence.test.ts (1 test) 656ms
+     ✓ observes the real coordinator route for every correspondence key  653ms
+ ✓ src/sdk/aa0512.five-occurrence.workload.witness.test.ts (11 tests) 808ms
+     ✓ records publications / raw phase writes / admission for all five keys under override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false  383ms
+     ✓ records publications / raw phase writes / admission for all five keys under override=all,base.readFiles=false  385ms
+ ✓ src/sdk/aa0515.composition-reformulation.witness.test.ts (9 tests) 841ms
+ ✓ src/sdk/toolchain-readiness-diagnostic.test.ts (13 tests) 11ms
+
+ Test Files  5 passed (5)
+      Tests  43 passed (43)
+   Start at  13:52:46
+   Duration  9.11s (transform 20.14s, setup 22.47s, import 10.41s, tests 2.47s, environment 1ms)
+
+EXIT=0
