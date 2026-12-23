@@ -698,6 +698,14 @@
 		// SdkSessionHistoryLoader + LocalRuntimeHost + FileSessionService source
 		// tree, which lives outside the extension rootDir). Same justified
 		// incumbent exclusion; the BASE vitest config resolves and runs it green.
-		"src/sdk/ccc01c2.resume-loader.witness.test.ts"
+		"src/sdk/ccc01c2.resume-loader.witness.test.ts",
+		// ACT-CLINEMM-CCC-01-C3: same deep-relative-witness shape as C1/C2 — the
+		// G1 integrated fixture reaches the REAL store/codec, host, real
+		// SessionRuntime/AgentRuntime and real openai-compatible gateway source
+		// tree (`../../../../sdk/packages/core/src/...`), which lives outside
+		// the extension rootDir → TS6059 in the base compile. Same justified
+		// incumbent deep-relative-witness exclusion; the base vitest config
+		// resolves the imports and runs it green.
+		"src/sdk/ccc01c3.integrated.dispatch.witness.test.ts"
 	]
 }
