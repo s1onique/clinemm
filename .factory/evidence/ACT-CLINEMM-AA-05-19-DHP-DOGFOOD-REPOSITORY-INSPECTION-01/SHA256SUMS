@@ -20,7 +20,7 @@ a32377f6381dc2aa0db204fb8ab56e1abd9f407b23ece78fe153156352055ee5  ./w2/mutants/m
 51b5e178373b53ae87e9967700b6b32f5aaef682b692c25c9ebbd59d70aa5c20  ./w2/oracle-rows.txt
 d888144cdebb66e6022111a62db02c352ee66d01a0366b6983c104c2d04fde95  ./w3/regression-affected-seams.log
 1ea7d64c6558c7a9ce157af89d5425f159e973d008396e2bcd54677bde331feb  ./w3/witness-five-occurrences.log
-080433f32a181b7b6b7188e277c36908f45db273bef5aab55e2c539144240558  ./w4/FINAL_HEAD.txt
+967805f7828f8795a0de7c482725b7196cfeb794241117ef07fedf75cc6f164a  ./w4/FINAL_HEAD.txt
 418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  ./w4/gate-extension-typecheck.log
 c69f7411e960314af68987e8f846a1f62e0266d2ddb8cf353f71e14ead72508d  ./w4/gate-repository-hygiene.log
 d3a637c4d30ddcc7ccf1fc775f9493f6a90d2a0d583cf00bef7ec6db51b2c9b9  ./w4/gate-typecheck-bridge.log
