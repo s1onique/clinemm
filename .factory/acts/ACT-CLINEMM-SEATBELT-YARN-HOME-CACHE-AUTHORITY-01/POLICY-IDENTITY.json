@@ -1,0 +1,43 @@
+{
+  "act": "ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01",
+  "entry_head": "8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85",
+  "entry_tree": "2a7315fc193e79a352f59278b5dab57f92a3d0fe",
+  "policy_surface": "the rendered SBPL profile consumed by /usr/bin/sandbox-exec (generateSeatbeltProfile in sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile.ts)",
+  "resolver": "sdk/packages/core/src/runtime/sandbox/toolchain-cache-roots.ts -> resolveToolchainCacheRoots / resolveWritableToolchainCacheRoots",
+  "single_emitter": "buildToolchainCacheAllowRule() — no second profile emitter was introduced",
+  "new_root": {
+    "toolchain": "yarn",
+    "purpose": "home-storage",
+    "platforms": ["darwin"],
+    "path": "<canonical trusted host HOME>/.yarn",
+    "source": "platform_default",
+    "writable": true,
+    "additive": true
+  },
+  "trust_boundary": "trusted host context only (platform defaults constructed from the trusted home directory + trusted host-level configuration established before the extension host started); repository content, command arguments, task-supplied paths and command-local environment assignments are NOT authorities",
+  "default_on": true,
+  "per_command_approval_required": false,
+  "agent_controllable": false,
+  "blanket_home_access": false,
+  "preserved_validation": [
+    "canonicalization of the deepest existing ancestor (canonicalizeToolchainPath)",
+    "rejection of non-absolute paths and path traversal",
+    "rejection of the home directory or an ancestor of it (rejected-home-or-home-ancestor)",
+    "rejection of the filesystem root",
+    "rejection of protected credential locations (.ssh, .gnupg, .aws, .kube, .docker, Keychains)",
+    "refusal of symlink-redirected roots unless independently authorized (rejected-cache-root-symlink-redirect)",
+    "sticky validated-identity registry (approvedCacheRootIdentities)"
+  ],
+  "conserved": {
+    "yarn_classic_cache_macos": "<HOME>/Library/Caches/Yarn",
+    "yarn_cache_non_macos": "<HOME>/.cache/yarn",
+    "trusted_host_override": "YARN_CACHE_FOLDER",
+    "npm_bun_pnpm_corepack_go_roots": "unchanged",
+    "linux_windows_policy": "unchanged — no home-storage default invented for other platforms",
+    "network_process_signal_socket_approval_shell_parsing": "unchanged",
+    "global_settings_sandbox_activation": "unchanged",
+    "readonly_root_precedence": "preserved — the toolchain allow is emitted BEFORE the readonlyRoots deny (last-match-wins)"
+  },
+  "rule_shape": "(allow file-write* (subpath \"<canonical <HOME>/.yarn>\")) emitted inside the existing toolchain-cache allow block",
+  "filename_note": "The predecessor used POLICY-IDENTITY.json; preserved for convention parity."
+}

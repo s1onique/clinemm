@@ -1,0 +1,36 @@
+{
+  "act": "ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01",
+  "witness": "effective Seatbelt write authority over <HOME>/.yarn, measured at the PROFILE seam via the REAL production resolver + generator",
+  "source_level_only": true,
+  "fixture": {
+    "platform": "darwin",
+    "canonical_fixture_dot_yarn": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tIuJT3/clinemm-yarn-home-probe-LtufJH/.yarn"
+  },
+  "resolver": {
+    "yarn_roots": [
+      {
+        "toolchain": "yarn",
+        "purpose": "cache",
+        "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tIuJT3/clinemm-yarn-home-probe-LtufJH/Library/Caches/Yarn",
+        "writable": true,
+        "source": "platform_default"
+      },
+      {
+        "toolchain": "yarn",
+        "purpose": "home-storage",
+        "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tIuJT3/clinemm-yarn-home-probe-LtufJH/.yarn",
+        "writable": true,
+        "source": "platform_default"
+      }
+    ],
+    "admits_home_storage": true,
+    "yarn_diagnostics": []
+  },
+  "rendered_profile": {
+    "canonical_real_home": "/Volumes/UserData/Users/chistyakov",
+    "contains_dot_yarn_subpath": true,
+    "contains_classic_yarn_cache_subpath": true,
+    "write_granted_dot_yarn_berry_cache": true,
+    "write_granted_classic_yarn_cache": true
+  }
+}

@@ -1,0 +1,3 @@
+# command: cd apps/vscode && bunx --bun tsc --noEmit -p tsconfig.json
+exit=0
+log_lines=0

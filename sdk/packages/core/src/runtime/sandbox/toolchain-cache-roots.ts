@@ -508,7 +508,8 @@ export function resolveToolchainCacheRoots(
 		true,
 	);
 
-	// Yarn — effective package cache.
+	// Yarn — effective package cache (Yarn Classic on macOS:
+	// `<HOME>/Library/Caches/Yarn`).
 	acceptWithOverride(
 		"yarn",
 		"cache",
@@ -518,6 +519,38 @@ export function resolveToolchainCacheRoots(
 			: join(canonicalHome, ".cache", "yarn"),
 		true,
 	);
+
+	// ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01:
+	// Yarn's USER-HOME STORAGE DIRECTORY (`<HOME>/.yarn`) on macOS.
+	//
+	// Modern Yarn (Berry) keeps its GLOBAL STORAGE DIRECTORY — and its
+	// per-user configuration/state — at `<HOME>/.yarn`, a location DISTINCT
+	// from the Yarn Classic package cache above. Ordinary Yarn operations on
+	// macOS therefore attempt file operations under `<HOME>/.yarn` that the
+	// incumbent profile DENIES, because the incumbent resolver never declared
+	// that subtree. This root is ADDITIVE: the Classic cache above and every
+	// trusted host override (`YARN_CACHE_FOLDER`) are preserved unchanged.
+	//
+	// TRUST: this is a DEDICATED STANDARD toolchain-storage location built
+	// from the trusted host home directory by this module — the same positive
+	// authorization class as every other platform default, and NOT a general
+	// home-directory grant. Only this exact validated directory (and its
+	// descendants) is admitted: the ordinary validation below still applies
+	// (canonicalization, home-or-ancestor rejection, filesystem-root
+	// rejection, protected-path exclusion and symlink-redirect refusal), so a
+	// `.yarn` that resolves outside the approved user-home boundary or cannot
+	// be safely admitted FAILS CLOSED with a diagnostic.
+	//
+	// macOS ONLY: no equivalent default is introduced for other platforms.
+	if (isMac) {
+		accept(
+			"yarn",
+			"home-storage",
+			join(canonicalHome, ".yarn"),
+			"platform_default",
+			true,
+		);
+	}
 
 	// Corepack — package-manager distribution cache.
 	acceptWithOverride(

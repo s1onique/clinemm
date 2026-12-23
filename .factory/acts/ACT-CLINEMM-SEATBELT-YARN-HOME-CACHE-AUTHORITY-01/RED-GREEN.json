@@ -1,0 +1,46 @@
+{
+  "act": "ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01",
+  "epic": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "entry_head": "8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85",
+  "entry_tree": "2a7315fc193e79a352f59278b5dab57f92a3d0fe",
+  "witness": "effective Seatbelt write authority over the macOS Yarn user-home storage directory <HOME>/.yarn, measured at the PROFILE seam (the enforcement authority surface) via the REAL production resolver resolveToolchainCacheRoots() and the REAL profile generator generateSeatbeltProfile()",
+  "source_level_only": true,
+  "probe": ".factory/acts/ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01/evidence/yarn-home-probe.ts",
+  "raw_evidence": {
+    "incumbent_red": ".factory/acts/ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01/evidence/w0-incumbent-red.json",
+    "repaired_green": ".factory/acts/ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01/evidence/w1-repaired-green.json"
+  },
+  "red": {
+    "tree": "incumbent production resolver at ENTRY_HEAD (ACT-owned change temporarily reverted; hash restored byte-for-byte)",
+    "resolver_admits_home_storage": false,
+    "yarn_roots": ["yarn:cache (platform_default, <HOME>/Library/Caches/Yarn)"],
+    "rendered_profile_contains_dot_yarn_subpath": false,
+    "write_granted_dot_yarn_berry_cache": false,
+    "write_granted_classic_yarn_cache": true
+  },
+  "green": {
+    "tree": "ACT-owned change applied (additive macOS-only yarn:home-storage root)",
+    "resolver_admits_home_storage": true,
+    "yarn_roots": [
+      "yarn:cache (platform_default, <HOME>/Library/Caches/Yarn)",
+      "yarn:home-storage (platform_default, <HOME>/.yarn)"
+    ],
+    "rendered_profile_contains_dot_yarn_subpath": true,
+    "write_granted_dot_yarn_berry_cache": true,
+    "write_granted_classic_yarn_cache": true
+  },
+  "necessity_ablation": {
+    "method": "Remove ONLY the ACT-owned SBPL line `  (subpath \"<canonical-home>/.yarn\")` from the otherwise repaired rendered profile; re-evaluate write authority.",
+    "assertion": "seatbelt-toolchain-cache-authority01.test.ts :: Y03",
+    "result": "CONFIRMED — the <HOME>/.yarn admission disappears, the Classic Yarn cache grant and all unrelated policy lines survive; the ACT-owned line appears exactly once."
+  },
+  "causal_discriminator": {
+    "claim": "The missing <HOME>/.yarn write authority is caused by the resolver's omission of a macOS Yarn home-storage purpose, not by host permissions or any other input.",
+    "method": "Only the ACT-owned production resolver root contribution changed between the two states; fixture, platform, env and generator were held constant.",
+    "result": "CONFIRMED at the SOURCE/PROFILE seam."
+  },
+  "substrate_limitations": [
+    "This host DENIES nested sandbox_apply: `/usr/bin/sandbox-exec -p '(version 1)(allow default)' /usr/bin/true` exits 71 with `sandbox-exec: sandbox_apply: Operation not permitted`. The native kernel before/after witness (Q9) is therefore NOT_EXECUTED, with this exact reason. A profile string is NOT claimed as a native security witness.",
+    "Four pre-existing sandbox suites fail identically at ENTRY_HEAD without the ACT change (seatbelt-availability, sandbox-backend, seatbelt-ssh-agent-authority, seatbelt-backend: 7 tests) because of the same host restriction plus an `EOPNOTSUPP` lstat on a socket fixture. They are host-environment failures, not ACT regressions."
+  ]
+}

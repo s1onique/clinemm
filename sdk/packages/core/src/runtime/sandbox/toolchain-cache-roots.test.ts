@@ -9,7 +9,13 @@
  * module under test.
  */
 
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	realpathSync,
+	rmSync,
+	symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -343,5 +349,214 @@ describe("toolchain cache roots — trusted resolution", () => {
 		});
 		const serialized = JSON.stringify(diagnostics);
 		expect(serialized).not.toContain("secret-value");
+	});
+});
+
+/**
+ * ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01
+ *
+ * The macOS Yarn USER-HOME STORAGE directory (`<HOME>/.yarn`) — distinct from
+ * the Yarn Classic package cache (`<HOME>/Library/Caches/Yarn`) — must be
+ * admitted as an ADDITIVE dedicated standard toolchain-storage root, with the
+ * incumbent validation and provenance machinery preserved.
+ */
+describe("ACT-CLINEMM-SEATBELT-YARN-HOME-CACHE-AUTHORITY-01 — macOS Yarn home storage", () => {
+	const storageOf = (
+		home: string,
+		env: NodeJS.ProcessEnv = {},
+	): { path: string; source: string; writable: boolean } | undefined => {
+		const { roots } = resolveToolchainCacheRoots({
+			env,
+			home,
+			platform: "darwin",
+		});
+		const found = roots.find(
+			(r) => r.toolchain === "yarn" && r.purpose === "home-storage",
+		);
+		return found
+			? { path: found.path, source: found.source, writable: found.writable }
+			: undefined;
+	};
+
+	it("Y02: admits the EXACT validated <HOME>/.yarn root on macOS", () => {
+		const home = makeHome();
+		mkdirSync(join(home, ".yarn"), { recursive: true });
+		const storage = storageOf(home);
+		expect(storage).toBeDefined();
+		expect(storage!.path).toBe(join(realpathSync(home), ".yarn"));
+		expect(storage!.source).toBe("platform_default");
+		expect(storage!.writable).toBe(true);
+	});
+
+	it("Y02: the home-storage root is ADDITIVE — the Classic cache root is conserved", () => {
+		const home = makeHome();
+		mkdirSync(join(home, ".yarn"), { recursive: true });
+		const { roots } = resolveToolchainCacheRoots({
+			env: {},
+			home,
+			platform: "darwin",
+		});
+		const classic = roots.find(
+			(r) => r.toolchain === "yarn" && r.purpose === "cache",
+		);
+		expect(classic?.path).toBe(
+			join(realpathSync(home), "Library", "Caches", "Yarn"),
+		);
+		expect(
+			roots.some((r) => r.toolchain === "yarn" && r.purpose === "home-storage"),
+		).toBe(true);
+	});
+
+	it("Y04: a trusted YARN_CACHE_FOLDER override is conserved AND does not displace home storage", () => {
+		const home = makeHome();
+		const custom = join(home, "custom-yarn-cache");
+		mkdirSync(custom, { recursive: true });
+		const { roots } = resolveToolchainCacheRoots({
+			env: { YARN_CACHE_FOLDER: custom },
+			home,
+			platform: "darwin",
+		});
+		const classic = roots.find(
+			(r) => r.toolchain === "yarn" && r.purpose === "cache",
+		);
+		expect(classic?.path).toBe(realpathSync(custom));
+		expect(classic?.source).toBe("host_env");
+		expect(storageOf(home, { YARN_CACHE_FOLDER: custom })?.path).toBe(
+			join(realpathSync(home), ".yarn"),
+		);
+	});
+
+	it("Y05: the parent home, a prefix-colliding sibling and unrelated home paths gain NO authority", () => {
+		const home = makeHome();
+		mkdirSync(join(home, ".yarn"), { recursive: true });
+		mkdirSync(join(home, ".yarn-evil"), { recursive: true });
+		mkdirSync(join(home, "unrelated-home-dir"), { recursive: true });
+		const { roots } = resolveToolchainCacheRoots({
+			env: {},
+			home,
+			platform: "darwin",
+		});
+		const homeStorage = join(realpathSync(home), ".yarn");
+		// The grant is the validated directory, never its parent.
+		expect(roots.some((r) => r.path === realpathSync(home))).toBe(false);
+		// A prefix-colliding sibling is NOT a descendant of the grant.
+		expect(join(home, ".yarn-evil").startsWith(`${homeStorage}/`)).toBe(false);
+		expect(roots.some((r) => r.path === join(home, ".yarn-evil"))).toBe(false);
+		// An unrelated home path gets nothing from this ACT.
+		expect(
+			roots.some((r) => r.path === join(home, "unrelated-home-dir")),
+		).toBe(false);
+	});
+
+	it("Y06: a .yarn symlink to an unauthorized destination FAILS CLOSED", () => {
+		const home = makeHome();
+		const elsewhere = join(home, "not-authorized-storage");
+		mkdirSync(elsewhere, { recursive: true });
+		symlinkSync(elsewhere, join(home, ".yarn"));
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: {},
+			home,
+			platform: "darwin",
+		});
+		// The symlink is a mutable object: it must never authorize its target.
+		expect(
+			roots.some(
+				(r) => r.toolchain === "yarn" && r.purpose === "home-storage",
+			),
+		).toBe(false);
+		expect(roots.some((r) => r.path === realpathSync(elsewhere))).toBe(false);
+		expect(
+			diagnostics.some(
+				(d) =>
+					d.toolchain === "yarn" &&
+					d.purpose === "home-storage" &&
+					d.reason === "rejected-cache-root-symlink-redirect",
+			),
+		).toBe(true);
+	});
+
+	it("Y06: a .yarn symlink pointing at home itself is rejected as home authority", () => {
+		const home = makeHome();
+		symlinkSync(home, join(home, ".yarn"));
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: {},
+			home,
+			platform: "darwin",
+		});
+		expect(
+			roots.some(
+				(r) => r.toolchain === "yarn" && r.purpose === "home-storage",
+			),
+		).toBe(false);
+		expect(
+			diagnostics.some(
+				(d) =>
+					d.toolchain === "yarn" &&
+					d.purpose === "home-storage" &&
+					d.reason === "rejected-home-or-home-ancestor",
+			),
+		).toBe(true);
+	});
+
+	it("Y07: no command/task-controlled input can expand the approved Yarn roots", () => {
+		const home = makeHome();
+		mkdirSync(join(home, ".yarn"), { recursive: true });
+		const ssh = join(home, ".ssh");
+		mkdirSync(ssh, { recursive: true });
+		// A hostile host-env override is still validated and refused; it can
+		// never widen the home-storage grant.
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: { YARN_CACHE_FOLDER: ssh },
+			home,
+			platform: "darwin",
+		});
+		expect(roots.some((r) => r.path === realpathSync(ssh))).toBe(false);
+		expect(
+			diagnostics.some(
+				(d) =>
+					d.toolchain === "yarn" &&
+					d.reason === "rejected-protected-credential-location",
+			),
+		).toBe(true);
+		// Repository-controlled config names are not inputs to this resolver.
+		const withRepoEnv = resolveToolchainCacheRoots({
+			env: {
+				YARN_ENABLE_GLOBAL_CACHE: "false",
+				YARN_GLOBAL_FOLDER: join(home, "repo-controlled"),
+			},
+			home,
+			platform: "darwin",
+		});
+		expect(
+			withRepoEnv.roots.some((r) => r.path === join(home, "repo-controlled")),
+		).toBe(false);
+	});
+
+	it("Y08: no home-storage default is introduced for non-macOS platforms", () => {
+		for (const platform of ["linux", "win32"] as const) {
+			const home = makeHome();
+			mkdirSync(join(home, ".yarn"), { recursive: true });
+			const { roots } = resolveToolchainCacheRoots({
+				env: {},
+				home,
+				platform,
+			});
+			expect(
+				roots.some(
+					(r) => r.toolchain === "yarn" && r.purpose === "home-storage",
+				),
+				platform,
+			).toBe(false);
+			// The pre-existing non-macOS Yarn cache default is unchanged.
+			expect(
+				roots.some(
+					(r) =>
+						r.toolchain === "yarn" &&
+						r.purpose === "cache" &&
+						r.path === join(realpathSync(home), ".cache", "yarn"),
+				),
+				platform,
+			).toBe(true);
+		}
 	});
 });

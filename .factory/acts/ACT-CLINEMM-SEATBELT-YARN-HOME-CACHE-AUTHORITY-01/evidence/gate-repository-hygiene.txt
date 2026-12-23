@@ -1,0 +1,5 @@
+# ENTRY_HEAD=8cb4d7ddf6cdf7e020e0a77e7e9b077bccdfac85 ENTRY_TREE=2a7315fc193e79a352f59278b5dab57f92a3d0fe
+# command: bun run verify:repository-hygiene
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 25171 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=25170, tree entries=28820)
+exit=0
