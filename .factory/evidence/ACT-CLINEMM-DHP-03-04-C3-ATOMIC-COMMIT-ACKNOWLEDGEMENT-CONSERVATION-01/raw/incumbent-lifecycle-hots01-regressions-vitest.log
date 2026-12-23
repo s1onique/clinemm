@@ -1,0 +1,129 @@
+(node:75085) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:75107) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-discriminator.test.ts (3 tests | 2 failed) 221ms
+     × D1 (necessity): with C1 (no receipt), the obligation is permanently unrecoverable — no model observation can ever discharge it 61ms
+     × D2 (ablation contrast): without C1 (a receipt exists), the ordinary model observation DOES discharge the obligation and the host REFUSES to settle it 54ms
+     ✓ D3 (the ACTUAL discriminator is the CONTAINMENT POSTCONDITION, not the receipt): the containment verdict — not the presence of a receipt per se — decides whether the terminal fact is recoverable 105ms
+(node:75106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-red.test.ts (3 tests | 1 failed) 113ms
+     × RED-01: a permanently-unobservable terminal fact keeps the completion deferred and requires model-authored command_status to discharge 59ms
+     ✓ RED-02: the host-owned delivery hook cannot settle the obligation either — it has no receipt to deliver 27ms
+     ✓ RED-03: the durable store's outstanding guard is never released — the observation credit is consumed forever 27ms
+stderr | src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts > HOTS-01-C01 FINAL WITNESS — the two C2 settlement branches preserve the deficiency > OUTCOME 5 — the SAFE settlement behaviour is intact: a job WITH a retained terminal receipt is NEVER settled, because the model still has to observe an essential result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts > HOTS-01-C01 FINAL WITNESS — the two C2 settlement branches preserve the deficiency > OUTCOME 5 — the SAFE settlement behaviour is intact: a job WITH a retained terminal receipt is NEVER settled, because the model still has to observe an essential result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts (3 tests | 2 failed) 171ms
+     × BRANCH (A) `capacity_refused` WITHOUT a retained capacity-drop receipt: the observation is released, the per-job verdict is RETAINED, the completion is NOT falsely committed, the run reaches an explicit BLOCKED disposition, and NO model request is made 58ms
+     × BRANCH (B) durable `evidenceUnavailableJobIds` membership WITHOUT an in-memory containment disposition: the deficiency is preserved, the completion is REFUSED, and the run reaches an explicit BLOCKED disposition 29ms
+     ✓ OUTCOME 5 — the SAFE settlement behaviour is intact: a job WITH a retained terminal receipt is NEVER settled, because the model still has to observe an essential result 83ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/host-owned-terminal-settlement01.hots01-red.test.ts > HOTS-01 W1 RED — terminal-observation settlement livelock at the production completion boundary > RED-01: a permanently-unobservable terminal fact keeps the completion deferred and requires model-authored command_status to discharge
+AssertionError: expected 'unknown_job: cmd_mxzz8sg8qwyf48vl' to contain 'observation_unavailable'
+
+Expected: "observation_unavailable"
+Received: "unknown_job: cmd_mxzz8sg8qwyf48vl"
+
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-red.test.ts:311:39
+    309|   )) as Array<Record<string, unknown>>
+    310|   const payload = observed[0] as Record<string, unknown>
+    311|   expect(String(payload.error ?? "")).toContain("observation_unavailab…
+       |                                       ^
+    312|   expect(payload.state).toBeUndefined()
+    313|   expect(payload.exitCode).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/host-owned-terminal-settlement01.hots01-discriminator.test.ts > HOTS-01 W2 — the necessary causal condition, isolated by ablation > D1 (necessity): with C1 (no receipt), the obligation is permanently unrecoverable — no model observation can ever discharge it
+AssertionError: expected 'unknown_job: cmd_mxzz8qd5as6kukdx' to contain 'observation_unavailable'
+
+Expected: "observation_unavailable"
+Received: "unknown_job: cmd_mxzz8qd5as6kukdx"
+
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-discriminator.test.ts:257:40
+    255|    )) as Array<Record<string, unknown>>
+    256|    const payload = observed[0] as Record<string, unknown>
+    257|    expect(String(payload.error ?? "")).toContain("observation_unavaila…
+       |                                        ^
+    258|    // NO FABRICATED SUCCESS.
+    259|    expect(payload.ok).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/host-owned-terminal-settlement01.hots01-discriminator.test.ts > HOTS-01 W2 — the necessary causal condition, isolated by ablation > D2 (ablation contrast): without C1 (a receipt exists), the ordinary model observation DOES discharge the obligation and the host REFUSES to settle it
+AssertionError: expected [ 'cmd_mxzz8qes3jkgnfu6', …(1) ] to not include 'cmd_mxzz8qes3jkgnfu6'
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-discriminator.test.ts:311:90
+    309|   const payload = observed[0] as Record<string, unknown>
+    310|   expect(String(payload.error ?? "")).not.toContain("observation_unava…
+    311|   expect(notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessi…
+       |                                                                                          ^
+    312|
+    313|   // AND THE HOST REFUSES TO SETTLE IT: the essential result is still
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts > HOTS-01-C01 FINAL WITNESS — the two C2 settlement branches preserve the deficiency > BRANCH (A) `capacity_refused` WITHOUT a retained capacity-drop receipt: the observation is released, the per-job verdict is RETAINED, the completion is NOT falsely committed, the run reaches an explicit BLOCKED disposition, and NO model request is made
+AssertionError: expected undefined to be 'capacity_refused' // Object.is equality
+
+- Expected:
+"capacity_refused"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts:397:36
+    395|   // READ from the coordinator's actual state.
+    396|   const refusedDisposition = notifyCoordinator.terminalDispositionFor(…
+    397|   expect(refusedDisposition?.kind).toBe("capacity_refused")
+       |                                    ^
+    398|
+    399|   // ── THE CAPACITY-DROP RECEIPT IS NOT RETAINED ────────────
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts > HOTS-01-C01 FINAL WITNESS — the two C2 settlement branches preserve the deficiency > BRANCH (B) durable `evidenceUnavailableJobIds` membership WITHOUT an in-memory containment disposition: the deficiency is preserved, the completion is REFUSED, and the run reaches an explicit BLOCKED disposition
+AssertionError: expected { kind: 'containment_failed', …(6) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "containmentFailed": "substrate_alive",
+  "jobId": "cmd_mxzz8shtu5jxur7g",
+  "kind": "containment_failed",
+  "pgid": 770006,
+  "recordedAtMs": 1798020940124,
+  "sessionId": "session-hots01-c01-final",
+  "taskId": "task-hots01-c01-final",
+}
+
+ ❯ src/sdk/__tests__/host-owned-terminal-settlement01.hots01-c01-final-witness.test.ts:608:59
+    606|   // the in-memory disposition is GONE while the durable
+    607|   // membership REMAINS. This is exactly branch (B).
+    608|   expect(notifyCoordinator.terminalDispositionFor(jobId)).toBeUndefine…
+       |                                                           ^
+    609|   expect(durable.evidenceUnavailableJobIds()).toContain(jobId)
+    610|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 4 passed (9)
+   Start at  13:15:35
+   Duration  4.86s (transform 7.58s, setup 5.50s, import 5.73s, tests 506ms, environment 0ms)
+

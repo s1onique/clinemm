@@ -1,0 +1,155 @@
+(node:59419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:59450) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts (9 tests | 6 failed) 244ms
+     ✓ C3-POSITIVE-CONTROL: an awaited successful commit establishes exactly its intended fact with exact identity and independent readback 23ms
+     × C3-R1-RED: overlapping admission requests conserve BOTH acknowledged facts in the committed bytes 21ms
+     × C3-R2-SERIALIZED: the queued successor snapshot already carries the predecessor's acknowledged fact (I/O serialization alone is not conservation) 9ms
+     × C3-R2-MULTI: multiple outstanding requests all survive in the committed bytes, one writer in flight 17ms
+     ✓ C3-R3-FAILURE: a rejected commit certifies nothing and conserves prior acknowledged facts; a later valid opportunity commits 34ms
+     × C3-R4-TERMINAL: independent terminal and admission facts survive the same shared persistence boundary; incumbent settlement/delivery semantics retained 22ms
+     × C3-R4-OVERLAP-SETTLEMENT: two overlapping settlements both survive in the committed bytes 23ms
+     ✓ C3-R5-RETENTION: bounded retention evicts only unprotected facts and keeps the committed artifact equal to the retained set 29ms
+     × C3-R6-RECONSTRUCTION: independent committed-byte readback reconstructs exact tuples with incumbent classification and no authority 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts > DHP-03-04-C3 — atomic commit/acknowledgement conservation (W1/W3) > C3-R1-RED: overlapping admission requests conserve BOTH acknowledged facts in the committed bytes
+AssertionError: expected [ 'cmd_c3_ov_b' ] to deeply equal [ 'cmd_c3_ov_a', 'cmd_c3_ov_b' ]
+
+- Expected
++ Received
+
+  [
+-   "cmd_c3_ov_a",
+    "cmd_c3_ov_b",
+  ]
+
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts:229:38
+    227|   // their conserved identities. No later compensating write is awaite…
+    228|   const committed = committedAdmissionRecords()
+    229|   expect(committedAdmissionJobIds()).toEqual(["cmd_c3_ov_a", "cmd_c3_o…
+       |                                      ^
+    230|   const byJob = new Map(committed.map((r) => [r.jobId, r]))
+    231|   expect(identityOf(byJob.get("cmd_c3_ov_a"))).toBe(expectedIdentity("…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts > DHP-03-04-C3 — atomic commit/acknowledgement conservation (W1/W3) > C3-R2-SERIALIZED: the queued successor snapshot already carries the predecessor's acknowledged fact (I/O serialization alone is not conservation)
+AssertionError: expected [ 'cmd_c3_ser_b' ] to deeply equal [ 'cmd_c3_ser_a', 'cmd_c3_ser_b' ]
+
+- Expected
++ Received
+
+  [
+-   "cmd_c3_ser_a",
+    "cmd_c3_ser_b",
+  ]
+
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts:279:31
+    277|    .map((r) => r.jobId)
+    278|    .sort()
+    279|   expect(successorAdmissions).toEqual(["cmd_c3_ser_a", "cmd_c3_ser_b"])
+       |                               ^
+    280|   expect(identityOf(captured[1].find((r) => r.jobId === "cmd_c3_ser_a"…
+    281|    expectedIdentity("cmd_c3_ser_a", 1, "permit-ser-a"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts > DHP-03-04-C3 — atomic commit/acknowledgement conservation (W1/W3) > C3-R2-MULTI: multiple outstanding requests all survive in the committed bytes, one writer in flight
+AssertionError: expected [ 'cmd_c3_m_a', 'cmd_c3_m_b', …(1) ] to deeply equal [ 'cmd_c3_m_a', 'cmd_c3_m_b', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "cmd_c3_m_a",
+    "cmd_c3_m_b",
+-   "cmd_c3_m_c",
+    "cmd_c3_m_d",
+  ]
+
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts:330:38
+    328|   }
+    329|   expect(maxInFlight).toBe(1)
+    330|   expect(committedAdmissionJobIds()).toEqual(["cmd_c3_m_a", "cmd_c3_m_…
+       |                                      ^
+    331|   const byJob = new Map(committedAdmissionRecords().map((r) => [r.jobI…
+    332|   expect(identityOf(byJob.get("cmd_c3_m_a"))).toBe(expectedIdentity("c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts > DHP-03-04-C3 — atomic commit/acknowledgement conservation (W1/W3) > C3-R4-TERMINAL: independent terminal and admission facts survive the same shared persistence boundary; incumbent settlement/delivery semantics retained
+AssertionError: expected [ 'cmd_c3_t_b' ] to deeply equal [ 'cmd_c3_t_a', 'cmd_c3_t_b' ]
+
+- Expected
++ Received
+
+  [
+-   "cmd_c3_t_a",
+    "cmd_c3_t_b",
+  ]
+
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts:409:22
+    407|   const committed = readCommittedArtifact().records
+    408|   const admissions = committed.filter((r) => r?.recordKind === "admiss…
+    409|   expect(admissions).toEqual(["cmd_c3_t_a", "cmd_c3_t_b"])
+       |                      ^
+    410|   const terminalCommitted = committed.find((r) => r?.jobId === "cmd_c3…
+    411|   expect(terminalCommitted).toBeDefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts > DHP-03-04-C3 — atomic commit/acknowledgement conservation (W1/W3) > C3-R4-OVERLAP-SETTLEMENT: two overlapping settlements both survive in the committed bytes
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts:465:50
+    463|   const committed = readCommittedArtifact().records
+    464|   const byJob = new Map(committed.map((r) => [r.jobId, r]))
+    465|   expect(byJob.get("cmd_c3_s1")?.receiptSettled).toBe(true)
+       |                                                  ^
+    466|   expect(byJob.get("cmd_c3_s2")?.receiptSettled).toBe(true)
+    467|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts > DHP-03-04-C3 — atomic commit/acknowledgement conservation (W1/W3) > C3-R6-RECONSTRUCTION: independent committed-byte readback reconstructs exact tuples with incumbent classification and no authority
+AssertionError: expected [ 'cmd_c3_rec_b' ] to deeply equal [ 'cmd_c3_rec_a', 'cmd_c3_rec_b' ]
+
+- Expected
++ Received
+
+  [
+-   "cmd_c3_rec_a",
+    "cmd_c3_rec_b",
+  ]
+
+ ❯ src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts:515:52
+    513|   // of the write-side cache) reconstructs the acknowledged facts.
+    514|   const rebuilt = bindStore()
+    515|   expect(rebuilt.recordedAdmissionJobIds().sort()).toEqual(["cmd_c3_re…
+       |                                                    ^
+    516|   const a = rebuilt.admissionFor("cmd_c3_rec_a")
+    517|   expect(a?.durability).toBe("acknowledged_recorded")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 3 passed (9)
+   Start at  13:13:17
+   Duration  12.47s (transform 8.19s, setup 4.80s, import 7.34s, tests 244ms, environment 0ms)
+

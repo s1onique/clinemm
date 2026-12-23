@@ -1,0 +1,42 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-C3-ATOMIC-COMMIT-ACKNOWLEDGEMENT-CONSERVATION-01",
+  "parent": "ACT-CLINEMM-DHP-03-04-C2-DECODER-AND-PERSISTENCE-CONSERVATION-CLOSURE-01",
+  "entry": {
+    "head": "ffc4b7aa1084297a6cb9053c32cb66a35c24fee6",
+    "tree": "86d038321561c3f8bb20ecd6177ca2bca444df13",
+    "branch": "main",
+    "tracked_tree_clean": true,
+    "protected_stash": "stash@{0} SEP01-baseline-vscode (preserved)",
+    "foreign_worktrees": "4 prunable detached worktrees under /private/tmp (not adopted)"
+  },
+  "custody_references": {
+    "c2_subject_head": "7bdb3aa8d77dcda4040898b6e28074958815aaa7",
+    "c2_subject_tree": "f6e8228ea964c9f89eab4c4db21ada90bff88ffb",
+    "c2_final_head": "794a4e951a739792a99b48d299c9045c4dc4b53f",
+    "c2_final_tree": "4d71e9e1608051c5d14b9c1d6b52f922a593bdf1",
+    "c2_lineage_note": "C2 lineage diverged from current main after merge-base 0c3ea1a5ab9161c1b615085e7806d57b767717ac (parallel HAA-04-04/05 settlement commits on this branch), therefore C2 FINAL_HEAD is NOT an ancestor of ENTRY_HEAD. Load-bearing drift verified ABSENT: `git diff --stat 7bdb3aa8d..ENTRY_HEAD -- apps/vscode/src/sdk/` is EMPTY; the only differences are .factory/acts/ACT-CLINEMM-HAA-04-05 evidence, apps/vscode/src/observability/latency/latency-trace.ts and tools/formal-verification/verification/haa0404.* formal artifacts.",
+    "frozen_dhp02_c6_canonical_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a"
+  },
+  "formal": {
+    "dafny_version": "4.11.0",
+    "c3_model": "tools/formal-verification/verification/dhp0304c3.atomic-commit.model.dfy",
+    "c3_model_sha256": "5cfd3c002809a2ae03c00ca33a4f5cf7b43f569f15b36a316c7283bd10aac363",
+    "c3_model_result": "44 verified, 0 errors (includes the preserved C2 model via `include`)",
+    "c3_harness": "tools/formal-verification/verification/dhp0304c3.atomic-commit-harness.dfy",
+    "c3_harness_sha256": "7f7e31c653306deecc9ffefafdf9bd4f5a70f932a7ce026ebf62ff358f33e29a",
+    "c3_harness_result": "3 verified, 0 errors",
+    "preserved_c2_model_sha256": "5243da004bca3d15c730a4d141789cb5807b718c633ed796b3777a96d8b2b210",
+    "preserved_c2_harness_sha256": "1c2b1286da8e9e5176158d908c630f2fbafb576e3741fb159320b9902fa2ce3f",
+    "compiled_oracle_sha256": "d495c7c5f9534adb3a16f955015b509756ac8030ebe3402cbd9381ba40b2c05f",
+    "compile_route": "dafny translate js --include-runtime (verification enabled); executed under bun 1.4.4"
+  },
+  "production": {
+    "repair_file": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "repair_file_sha256": "97de88a2398ba09643a55e314aaca1c2ad3b5be3babc72a8fc55ea91766b02e2",
+    "witness_test": "apps/vscode/src/sdk/__tests__/dhp0304c3.atomic-commit-conservation.test.ts",
+    "witness_test_sha256": "85377d9cf346eb3d88f640ba1eaf5c94db9ffdc585d7345e11d5896803d8282c",
+    "correspondence_test": "apps/vscode/src/sdk/__tests__/dhp0304c3.oracle-correspondence.test.ts",
+    "correspondence_test_sha256": "3c7672ad0b6f607048d1a721c5d5bc365c5df47df8d0a60c9d111c457a49fbb3",
+    "c2_correspondence_test_reclassified": "apps/vscode/src/sdk/__tests__/dhp0304c2.oracle-correspondence.test.ts (C2_OVERLAP_GAP_A/B retained as HISTORY, no longer required to match the corrected production seam)"
+  }
+}

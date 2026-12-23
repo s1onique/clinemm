@@ -290,11 +290,25 @@ describe("DHP-03-04-C2 — compiled oracle <-> real seam correspondence", () => 
 			prodByTag.set(tag, row)
 		}
 
+		// ACT-CLINEMM-DHP-03-04-C3: the C2 oracle rows `C2_OVERLAP_GAP_A/B` are
+		// the model's HISTORICAL record of the reproduced overlapping-request
+		// defect (C2 evidence, preserved byte-for-byte). The defect is now
+		// corrected at the incumbent serialized commit boundary, so the C2
+		// oracle rows are retained as the HISTORICAL failing invariant and are
+		// NOT required to match the corrected production seam. The corrected
+		// production observation is asserted explicitly below.
+		const HISTORICAL_OVERLAP_TAGS = new Set(["C2_OVERLAP_GAP_A", "C2_OVERLAP_GAP_B"])
+
 		const missing: string[] = []
 		const mismatched: string[] = []
 		const extra: string[] = []
+		const historical: string[] = []
 		for (const [tag, orow] of oracleByTag) {
 			const prow = prodByTag.get(tag)
+			if (HISTORICAL_OVERLAP_TAGS.has(tag)) {
+				if (orow !== undefined && prow !== undefined) historical.push(`${orow} => now ${prow}`)
+				continue
+			}
 			if (prow === undefined) missing.push(tag)
 			else if (prow !== orow) mismatched.push(`${tag}\n  oracle=${orow}\n  prod  =${prow}`)
 		}
@@ -302,10 +316,18 @@ describe("DHP-03-04-C2 — compiled oracle <-> real seam correspondence", () => 
 			if (!oracleByTag.has(tag)) extra.push(tag)
 		}
 
+		// The CORRECTED production observation: both acknowledged facts of the
+		// overlapping pair are present in the independently read committed bytes.
+		expect(prodByTag.get("C2_OVERLAP_GAP_A")).toBe("C2_OVERLAP_GAP_A|a|na|na|na|true|true")
+		expect(prodByTag.get("C2_OVERLAP_GAP_B")).toBe("C2_OVERLAP_GAP_B|b|na|na|na|true|true")
+		expect(historical.length).toBe(HISTORICAL_OVERLAP_TAGS.size)
+
 		// eslint-disable-next-line no-console
 		console.log(
-			`C2-ROSTER oracle=${oracleRaw.length} prod=${prodRows.length} missing=${missing.length} extra=${extra.length} mismatched=${mismatched.length}`,
+			`C2-ROSTER oracle=${oracleRaw.length} prod=${prodRows.length} missing=${missing.length} extra=${extra.length} mismatched=${mismatched.length} historical=${historical.length}`,
 		)
+		// eslint-disable-next-line no-console
+		console.log("C2-HISTORICAL:\n" + historical.join("\n"))
 		if (mismatched.length > 0) {
 			// eslint-disable-next-line no-console
 			console.log("C2-MISMATCH:\n" + mismatched.join("\n"))

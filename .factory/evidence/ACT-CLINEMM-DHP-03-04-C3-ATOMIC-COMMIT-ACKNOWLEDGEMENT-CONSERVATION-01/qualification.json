@@ -1,0 +1,80 @@
+{
+  "act": "ACT-CLINEMM-DHP-03-04-C3-ATOMIC-COMMIT-ACKNOWLEDGEMENT-CONSERVATION-01",
+  "terminal_disposition": "D1",
+  "disposition_code": "DHP03_04_C3_ATOMIC_ACK_CONSERVATION_SOURCE_QUALIFIED",
+  "qualified_scope": "Overlapping admission / settlement requests through the incumbent single serialized writer (runExclusiveCommit + commitDurablyAsync) conserve previously acknowledged retained facts in the authoritative committed representation, given the explicit commit/acknowledgement and independent-reader assumptions recorded below. Source qualification only; NOT host activation, NOT LIVE.",
+  "defect": {
+    "reproduced": true,
+    "seam": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts — runExclusiveCommit (writeInFlight + FIFO writeWaiters) and commitDurablyAsync; the acknowledgement flag (admissionDurability / receiptSettled / delivered / evidenceUnavailable) was recorded by the caller AFTER commitDurablyAsync resolved, i.e. AFTER the exclusive section had been released",
+    "red_receipt": "raw/c3-necessity-prefix-red.log",
+    "red_observation": "overlapping recordAdmissionAsync(jA), recordAdmissionAsync(jB) both returned kind=admitted, durability=acknowledged_recorded, yet the independently read committed globalState.json carried only ['jB'] — an acknowledged fact absent from the committed representation",
+    "c2_counterexample_preserved": "C2 oracle rows C2_OVERLAP_GAP_A/B and the C2 evidence bundle are byte-for-byte preserved and remain the HISTORICAL failing invariant"
+  },
+  "repair": {
+    "file": "apps/vscode/src/sdk/durable-job-lifecycle-store.ts",
+    "change": "commitDurablyAsync takes an onAcknowledged callback executed INSIDE runExclusiveCommit's exclusive section immediately when the incumbent sink resolves true (and on the synchronous-true branch and the no-sink boundary), BEFORE the exclusive section is handed off; all callers publish their acknowledgement / retained-record promotion in that callback instead of after the await",
+    "callers": [
+      "recordAdmissionAsync (new fact)",
+      "recordAdmissionAsync (same-owner retry)",
+      "settleReceiptAsync",
+      "recordEvidenceUnavailableAsync",
+      "markDeliveredAsync"
+    ],
+    "no_new_mechanism": "no new store, ledger, scheduler, retry, transaction service, persistence key, payload copy or runtime activation; no new locking; no change to admission, execution, terminal-consumption, replay, completion or notification semantics"
+  },
+  "necessity": {
+    "witness": "raw/c3-necessity-prefix-red.log (pre-fix source at ENTRY_HEAD, SAME fixture) vs raw/c3-green-witness.log (corrected source, SAME fixture)",
+    "semantic_delta": "single-file restoration of the pre-fix durable-job-lifecycle-store.ts (git show HEAD:<path>); the tests, fixture and reader are unchanged",
+    "pre_fix_result": "9 tests: 6 failed | 3 passed — the conservation assertions fail",
+    "post_fix_result": "9 tests: 9 passed",
+    "model_level": "F4_legacy_ordering_violates_conservation proves the legacy ordering violates Conserved; F6_legacy_state_violates_and_is_repaired_by_a_corrected_commit proves a corrected commit re-establishes it"
+  },
+  "r1_r6": {
+    "R1": "GREEN: raw/c3-green-witness.log — overlapping pair conserves BOTH acknowledged facts with exact identities in independently read committed bytes; no later compensating write awaited",
+    "R2": "GREEN: 4 outstanding requests all conserved; deferred-sink successor snapshot carries the predecessor's already-acknowledged fact with maxInFlight=1 (serialization observed, conservation asserted)",
+    "R3": "GREEN: rejected commit certifies nothing, prior acknowledged fact conserved, a later valid opportunity commits the same fact",
+    "R4": "GREEN: independent terminal + admission facts conserved through the same shared writer; two overlapping settlements both durable; settlement/delivery semantics retained",
+    "R5": "GREEN: bounded retention evicts only the unprotected earliest fact, keeps the protected one, committed artifact equals the retained set",
+    "R6": "GREEN: fresh store bound to the same committed bytes reconstructs exact tuples; incumbent classification preserved; no execution authority"
+  },
+  "formal": {
+    "F1": "F1_success_certifies_exactly_the_candidate / F1_unrelated_ack_does_not_certify / F1_failed_commit_certifies_nothing / F1_identity_and_optionality_conserved",
+    "F2": "F2_successor_snapshot_observes_predecessor_ack / F2_acquisition_is_exclusive / F2_release_hands_off / F2_corrected_overlap_conserves_both",
+    "F3": "F3_success_conserves_acked / F3_success_conserves_terminals / F3_failed_commit_conserves / F3_terminal_settlement_conserves_admissions / F3_terminal_settlement_preserves_unrelated / F3_eviction_is_explicit_and_conserves_the_rest / F3_pending_not_projected_by_snapshot",
+    "F4": "F4_failed_commit_leaves_candidate_pending / F4_failed_commit_is_not_a_rollback_claim / F4_no_acknowledgement_from_a_pending_or_unrelated_operation / F4_legacy_ordering_violates_conservation",
+    "F5": "F5_no_reexecution_authority_ever_published / F5_restore_is_idempotent / F5_restore_conserves / F5_restore_creates_no_authority / F5_admission_commit_does_not_touch_terminal_decisions / F5_terminal_settlement_does_not_touch_admissions",
+    "F6": "F6_wellformed_empty / F6_reachable_pending_request / F6_reachable_queued_successor / F6_reachable_successful_commit / F6_reachable_failed_commit / F6_reachable_retained_removal / F6_reachable_terminal_and_recovery / F6_reachable_recovery / F6_invariant_preserved_by_enqueue|acquire|resolve_ok|resolve_fail|release|evict|settle_terminal / F6_corrected_trace_is_conserved_and_wellformed / F6_legacy_state_violates_and_is_repaired_by_a_corrected_commit",
+    "verifier": "Dafny 4.11.0; model 44 verified / 0 errors; harness 3 verified / 0 errors; receipts raw/dafny-verify-model.log, raw/dafny-verify-harness.log, raw/dafny-version.log",
+    "proof_audit": "no axioms, no unproved assumes, no disabled verification, no circular guarantees, no suppressed cases; WellFormed is structural and Conserved is PROVED (never assumed); explicit scoped assumptions recorded in README"
+  },
+  "oracle_correspondence": {
+    "oracle_artifact_sha256": "d495c7c5f9534adb3a16f955015b509756ac8030ebe3402cbd9381ba40b2c05f",
+    "rows_file": "raw/dafny-oracle-rows.txt",
+    "oracle_rows": 16,
+    "mandatory_rows": 14,
+    "historical_rows": 2,
+    "production_rows": 14,
+    "matched": 14,
+    "missing": 0,
+    "extra": 0,
+    "mismatched": 0,
+    "skipped": 0,
+    "receipt": "raw/c3-oracle-correspondence-vitest.log"
+  },
+  "regressions": {
+    "predecessor_c1_c2_parent": "8 files, 44/44 passed (raw/prior-predecessor-regressions-vitest.log); C2 oracle roster 13 oracle / 13 prod, missing=0 extra=0 mismatched=0 historical=2; corrected production observation asserted: C2_OVERLAP_GAP_A|a|na|na|na|true|true",
+    "incumbent_djo01": "5 files, 47/47 passed (raw/incumbent-lifecycle-djo01-regressions-vitest.log)",
+    "incumbent_hots01": "BASELINE-RELATIVE: 3 files, 5 pre-existing failures identical at ENTRY_HEAD pre-fix source; not ACT-attributable"
+  },
+  "explicit_assumptions": [
+    "The incumbent persistence sink reports commit success honestly at its own completion boundary (StateManager flushPendingState resolves true only when the debounced write completed).",
+    "The committed bytes read independently of the write-side cache are the authoritative committed representation.",
+    "No crash/power-loss/fsync durability, no native OS restart, no external simultaneous writer, no exactly-once delivery claim is made."
+  ],
+  "unobserved_boundaries": [
+    "persistSafely() (record()/retainUndeliveredEvidence() advisory writes) is not routed through runExclusiveCommit; a race between an advisory write and an in-flight commit is NOT qualified by this ACT (separate reopen condition).",
+    "arbitrary external writers, process crashes between flush and acknowledgement, and OS-level durability are out of scope."
+  ],
+  "no_authority_expansion": true,
+  "reopen_condition": "CLOSED for the reproduced atomic commit/acknowledgement boundary. Anything beyond (serializing persistSafely() advisory writes, cross-restart live-authority recovery, host activation) requires a separately authorized ACT."
+}

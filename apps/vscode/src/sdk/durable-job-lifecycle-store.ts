@@ -1019,14 +1019,20 @@ export class DurableJobLifecycleStore {
 		this.inFlightSettlements.add(jobId)
 		try {
 			const candidate: DurableJobLifecycleDisposition = { ...existing, receiptSettled: true }
-			if (!(await this.commitDurablyAsync(candidate))) {
+			if (
+				!(await this.commitDurablyAsync(candidate, undefined, () => {
+					// ACT-CLINEMM-DHP-03-04-C3: the retained-record promotion of
+					// the acknowledged settlement is published INSIDE the same
+					// serialized transition — before the exclusive section hands
+					// off to a queued successor — so a successor snapshot
+					// conserves the acknowledged settlement fact. It still
+					// happens strictly AFTER the acknowledged commit: a failed
+					// commit promotes nothing.
+					existing.receiptSettled = true
+				}))
+			) {
 				return { kind: "persistence_failed", disposition: { ...existing } }
 			}
-			// The commit is proven: NOW promote the flag into the
-			// retained record. This is the only place the retained
-			// record changes, and it happens strictly after the
-			// acknowledged commit.
-			existing.receiptSettled = true
 			return { kind: "settled", disposition: { ...existing } }
 		} finally {
 			this.inFlightSettlements.delete(jobId)
@@ -1074,15 +1080,20 @@ export class DurableJobLifecycleStore {
 			evidenceUnavailableReason: reason,
 			receiptSettled: true,
 		}
-		if (!(await this.commitDurablyAsync(candidate))) {
+		if (
+			!(await this.commitDurablyAsync(candidate, undefined, () => {
+				// ACT-CLINEMM-DHP-03-04-C3: publication inside the serialized
+				// transition (see commitDurablyAsync).
+				existing.evidenceUnavailable = true
+				existing.evidenceUnavailableReason = reason
+				existing.receiptSettled = true
+			}))
+		) {
 			// The commit failed: the retained record is unchanged, so the
 			// authoritative backing is conserved and the obligation stays
 			// outstanding.
 			return undefined
 		}
-		existing.evidenceUnavailable = true
-		existing.evidenceUnavailableReason = reason
-		existing.receiptSettled = true
 		return { ...existing }
 	}
 
@@ -1105,7 +1116,14 @@ export class DurableJobLifecycleStore {
 			return false
 		}
 		const candidate: DurableJobLifecycleDisposition = { ...existing, delivered: true }
-		if (!(await this.commitDurablyAsync(candidate))) {
+		if (
+			!(await this.commitDurablyAsync(candidate, undefined, () => {
+				// ACT-CLINEMM-DHP-03-04-C3: publication inside the serialized
+				// transition (see commitDurablyAsync).
+				existing.delivered = true
+				this.undeliveredEvidence.delete(jobId)
+			}))
+		) {
 			// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-2): the delivery
 			// acknowledgement failure must PROPAGATE to the caller.
 			//
@@ -1310,11 +1328,13 @@ export class DurableJobLifecycleStore {
 	private async commitDurablyAsync(
 		candidate: DurableJobLifecycleDisposition | undefined,
 		admissionCandidate?: DurableJobAdmissionPersistedRecord,
+		onAcknowledged?: () => void,
 	): Promise<boolean> {
 		const persist = this.persist
 		if (!persist) {
 			// No bound sink: the in-memory boundary. The host chose
 			// it explicitly, so the commit is accepted.
+			onAcknowledged?.()
 			return true
 		}
 		return this.runExclusiveCommit(async () => {
@@ -1328,6 +1348,17 @@ export class DurableJobLifecycleStore {
 				if (isPromiseLike(outcome)) {
 					const resolved = await outcome
 					if (resolved === true) {
+						// ACT-CLINEMM-DHP-03-04-C3: the ACKNOWLEDGEMENT of this
+						// exact committed representation is published HERE, as
+						// part of the SAME serialized transition — BEFORE the
+						// exclusive section is handed to a queued successor.
+						// Previously the flag was recorded by the caller AFTER
+						// `commitDurablyAsync` resolved, i.e. AFTER the
+						// exclusive section had already been released, so a
+						// queued successor built its snapshot from a state that
+						// did not yet carry this acknowledged fact and silently
+						// dropped it from the committed representation.
+						onAcknowledged?.()
 						return true
 					}
 					// A resolved-but-unverified commit (the legacy `void`
@@ -1337,6 +1368,11 @@ export class DurableJobLifecycleStore {
 					return false
 				}
 				if (outcome === true) {
+					// ACT-CLINEMM-DHP-03-04-C3: a SYNCHRONOUS sink that reports
+					// success is acknowledged inside the SAME serialized
+					// transition too (the successor must observe the published
+					// acknowledgement).
+					onAcknowledged?.()
 					return true
 				}
 				this.persistenceFailureCount += 1
@@ -1474,10 +1510,11 @@ export class DurableJobLifecycleStore {
 			}
 			// Same occurrence, same owner, durability not yet acknowledged:
 			// retry the commit of the SAME fact (idempotent).
-			const committed = await this.commitDurablyAsync(undefined, existing)
-			if (committed) {
+			const committed = await this.commitDurablyAsync(undefined, existing, () => {
 				this.admissionDurability.set(input.jobId, "acknowledged_recorded")
 				this.enforceAdmissionRetention()
+			})
+			if (committed) {
 				return { kind: "admitted", admission: { ...existing }, durability: "acknowledged_recorded" }
 			}
 			return { kind: "persistence_failed", admission: { ...existing }, durability: "pending_unacknowledged" }
@@ -1494,10 +1531,11 @@ export class DurableJobLifecycleStore {
 		// The in-memory acceptance is NOT a durable admission.
 		this.admissions.set(input.jobId, fact)
 		this.admissionDurability.set(input.jobId, "pending_unacknowledged")
-		const committed = await this.commitDurablyAsync(undefined, fact)
-		if (committed) {
+		const committed = await this.commitDurablyAsync(undefined, fact, () => {
 			this.admissionDurability.set(input.jobId, "acknowledged_recorded")
 			this.enforceAdmissionRetention()
+		})
+		if (committed) {
 			return { kind: "admitted", admission: { ...fact }, durability: "acknowledged_recorded" }
 		}
 		return { kind: "persistence_failed", admission: { ...fact }, durability: "pending_unacknowledged" }

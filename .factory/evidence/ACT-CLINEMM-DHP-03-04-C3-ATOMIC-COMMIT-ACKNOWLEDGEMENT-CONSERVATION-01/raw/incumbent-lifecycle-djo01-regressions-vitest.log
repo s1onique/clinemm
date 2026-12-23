@@ -1,0 +1,23 @@
+(node:71338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:71357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:71355) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/durable-job-observation01.djo01-red.test.ts (3 tests) 163ms
+ ✓ src/sdk/__tests__/durable-job-observation01.djo01-w3.test.ts (5 tests) 217ms
+ ✓ src/sdk/__tests__/durable-job-observation01.djo01-w2.test.ts (18 tests) 767ms
+ ✓ src/sdk/__tests__/durable-job-observation01.djo01-counterexamples.test.ts (4 tests) 320ms
+ ✓ src/sdk/__tests__/durable-job-observation01.djo01-correction01.test.ts (17 tests) 611ms
+
+ Test Files  5 passed (5)
+      Tests  47 passed (47)
+   Start at  13:15:00
+   Duration  5.16s (transform 10.01s, setup 10.07s, import 5.32s, tests 2.08s, environment 0ms)
+

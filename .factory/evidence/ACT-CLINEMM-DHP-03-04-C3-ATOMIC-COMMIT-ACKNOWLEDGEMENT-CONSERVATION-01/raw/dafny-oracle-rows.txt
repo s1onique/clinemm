@@ -1,0 +1,16 @@
+C3_REQ_POSITIVE_COMMIT|jA|jA/sA/tA/permit-a/10/false|true|true|false|na|true
+C3_REQ_UNRELATED_NOT_CERTIFIED|jB|jB/sB/-/permit-b/20/false|false|false|false|na|true
+C3_REQ_PENDING_NOT_COMMITTED|jC|jC/sC/tC/-/30/false|false|false|false|na|true
+C3_REQ_FAILED_NOT_CERTIFIED|jA|jA/sA/tA/permit-a/10/false|false|false|false|na|true
+C3_REQ_OVERLAP_CORRECTED_A|jA|jA/sA/tA/permit-a/10/false|true|true|false|na|true
+C3_REQ_OVERLAP_CORRECTED_B|jB|jB/sB/-/permit-b/20/false|true|true|false|na|true
+C3_REQ_RETENTION_EVICTED|jA|jA/sA/tA/permit-a/10/false|false|false|false|na|true
+C3_REQ_RETENTION_KEPT|jB|jB/sB/-/permit-b/20/false|true|true|false|na|true
+C3_REQ_IDENTITY_NEGATIVE_CONTROL|jA|jA/sOTHER/tA/permit-a/10/false|false|false|false|na|true
+C3_REQ_TERMINAL_INDEPENDENT|jT|jT/sT/exited/gone/0/false/false/false/true|false|false|true|false|true
+C3_REQ_TERMINAL_SETTLED|jT|jT/sT/exited/gone/0/true/false/false/true|false|false|true|true|true
+C3_REQ_TERMINAL_SETTLED_ADMISSION_KEPT|jA|jA/sA/tA/permit-a/10/false|true|true|false|na|true
+C3_REQ_RECOVERY_A|jA|jA/sA/tA/permit-a/10/false|true|true|false|na|true
+C3_REQ_RECOVERY_B|jB|jB/sB/-/permit-b/20/false|true|true|false|na|true
+C3_HIST_LEGACY_GAP_A|jA|jA/sA/tA/permit-a/10/false|true|false|false|na|false
+C3_HIST_LEGACY_GAP_B|jB|jB/sB/-/permit-b/20/false|true|true|false|na|false
