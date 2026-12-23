@@ -1,0 +1,225 @@
+{
+  "act": "ACT-CLINEMM-CCC-01-C2-INTEGRATED-CONTINUITY-QUALIFICATION-CLOSURE-01",
+  "runner_sha256": "bb70caff023330526aa684888b9c2acd336412fdc310bb0b08564f960ada8379",
+  "model_path": "tools/formal-verification/verification/ccc01c2.resume-compaction-continuity.dfy",
+  "model_sha256": "605d66e35adf9dcbc28663e97fe7665821514ac5e23f20b97a465a68376e8e4b",
+  "harness_path": "tools/formal-verification/verification/ccc01c2.execution-harness.dfy",
+  "harness_sha256": "a840d8ed637fcb7b76e25289629be3a2e26a3dc6635abe1563a50cbf2449f401",
+  "toolchain": {
+    "dafny_version": "4.11.0",
+    "bun_version": "1.4.4"
+  },
+  "baseline": {
+    "verified": 68,
+    "errors": 0,
+    "floor": 68
+  },
+  "produced_rows": [
+    "F5A|adopt=SUMMARY|u2,a3,t4",
+    "F5B|adopt=NONE",
+    "F5C_ROLE|adopt=NONE",
+    "F5C_DURABLE|adopt=NONE",
+    "F5D|adopt=SUMMARY|u2,a3,t4",
+    "F5E_TRUNC|adopt=NONE",
+    "F5E_CARDINALITY|adopt=NONE",
+    "F5E_REORDER|adopt=NONE",
+    "F5E_EQUAL_SWAP|adopt=SUMMARY|u2,a3,t4",
+    "F5E_EQUAL_SWAP|identityConserved=true",
+    "F5GAP|transportIdEqual=true|canonicalEqual=false",
+    "F5F_FOREIGN|adopt=NONE",
+    "F5F_PURE|project=SUMMARY|u2,a3,t4",
+    "F5G_APPEND|adopt=SUMMARY|u2,a3,t4,tail-u,tail-a",
+    "F1_ACK|ok=true|rev=1",
+    "F1_REFUSED|ok=false|rev=0",
+    "F1_CANCELLED|ok=false|rev=0",
+    "F1_CANCEL_PRIOR|ok=false|rev=1|retainsPrior=true",
+    "F2_RESUME|activationIndependent=true",
+    "F2_RESUME|projection=SUMMARY|u2,a3,t4,tail-u,tail-a",
+    "F2_RESUME|stateConserved=true",
+    "F3_TAIL|tail=u2,a3,t4,tail-u,tail-a",
+    "F4_CYCLES|rev=1|history=u0,a1,u2,a3,t4,tail-u,tail-a",
+    "F6_BELOW|recompacted=false",
+    "F6_AT|recompacted=true",
+    "F6_ABOVE|recompacted=true",
+    "WIRE|prefixConserved=true"
+  ],
+  "frozen_rows": [
+    "F5A|adopt=SUMMARY|u2,a3,t4",
+    "F5B|adopt=NONE",
+    "F5C_ROLE|adopt=NONE",
+    "F5C_DURABLE|adopt=NONE",
+    "F5D|adopt=SUMMARY|u2,a3,t4",
+    "F5E_TRUNC|adopt=NONE",
+    "F5E_CARDINALITY|adopt=NONE",
+    "F5E_REORDER|adopt=NONE",
+    "F5E_EQUAL_SWAP|adopt=SUMMARY|u2,a3,t4",
+    "F5E_EQUAL_SWAP|identityConserved=true",
+    "F5GAP|transportIdEqual=true|canonicalEqual=false",
+    "F5F_FOREIGN|adopt=NONE",
+    "F5F_PURE|project=SUMMARY|u2,a3,t4",
+    "F5G_APPEND|adopt=SUMMARY|u2,a3,t4,tail-u,tail-a",
+    "F1_ACK|ok=true|rev=1",
+    "F1_REFUSED|ok=false|rev=0",
+    "F1_CANCELLED|ok=false|rev=0",
+    "F1_CANCEL_PRIOR|ok=false|rev=1|retainsPrior=true",
+    "F2_RESUME|activationIndependent=true",
+    "F2_RESUME|projection=SUMMARY|u2,a3,t4,tail-u,tail-a",
+    "F2_RESUME|stateConserved=true",
+    "F3_TAIL|tail=u2,a3,t4,tail-u,tail-a",
+    "F4_CYCLES|rev=1|history=u0,a1,u2,a3,t4,tail-u,tail-a",
+    "F6_BELOW|recompacted=false",
+    "F6_AT|recompacted=true",
+    "F6_ABOVE|recompacted=true",
+    "WIRE|prefixConserved=true"
+  ],
+  "production_outcomes": {
+    "F5A|adopt": "SUMMARY|u2,a3,t4",
+    "F5B|adopt": "NONE",
+    "F5C_ROLE|adopt": "NONE",
+    "F5C_DURABLE|adopt": "NONE",
+    "F5D|adopt": "SUMMARY|u2,a3,t4",
+    "F5E_TRUNC|adopt": "NONE",
+    "F5E_CARDINALITY|adopt": "NONE",
+    "F5E_REORDER|adopt": "NONE",
+    "F5E_EQUAL_SWAP|adopt": "SUMMARY|u2,a3,t4",
+    "F5E_EQUAL_SWAP|identityConserved": "true",
+    "F5G_APPEND|adopt": "SUMMARY|u2,a3,t4,tail-u,tail-a",
+    "F5F_FOREIGN|adopt": "NONE",
+    "F5F_PURE|project": "SUMMARY|u2,a3,t4"
+  },
+  "mutants": [
+    {
+      "id": "M01_INSTALL_ON_REFUSAL",
+      "killed": true,
+      "detail": "verification failed: Error: assertion might not hold"
+    },
+    {
+      "id": "M02_OWNER_IGNORED",
+      "killed": true,
+      "detail": "verification failed: Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M03_TAIL_DROPPED",
+      "killed": true,
+      "detail": "verification failed: Error: a postcondition could not be proved on this return path"
+    },
+    {
+      "id": "M04_GATE_ALWAYS_COMPACT",
+      "killed": true,
+      "detail": "verification failed: Error: assertion might not hold"
+    },
+    {
+      "id": "M05_PREFIX_IGNORED",
+      "killed": true,
+      "detail": "verification failed: Error: assertion might not hold"
+    },
+    {
+      "id": "M06_ID_ONLY_COMPARATOR",
+      "killed": true,
+      "detail": "verification failed: Error: a postcondition could not be proved on this return path"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "baseline",
+      "pass": true,
+      "detail": "verified=68 errors=0 floor=68"
+    },
+    {
+      "id": "audit",
+      "pass": true,
+      "detail": "forbidden_hits=none"
+    },
+    {
+      "id": "harness",
+      "pass": true,
+      "detail": "rows=27 equal=true"
+    },
+    {
+      "id": "comparator_control",
+      "pass": true,
+      "detail": "a wrong expected row is distinguished"
+    },
+    {
+      "id": "correspond_F5GAP",
+      "pass": true,
+      "detail": "model=transportIdEqual=true|canonicalEqual=false production=transportIdEqual=true|canonicalEqual=false"
+    },
+    {
+      "id": "correspond_F5A_adopt",
+      "pass": true,
+      "detail": "model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4"
+    },
+    {
+      "id": "correspond_F5B_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5C_ROLE_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5C_DURABLE_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5D_adopt",
+      "pass": true,
+      "detail": "model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4"
+    },
+    {
+      "id": "correspond_F5E_TRUNC_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5E_CARDINALITY_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5E_REORDER_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5E_EQUAL_SWAP_adopt",
+      "pass": true,
+      "detail": "model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4"
+    },
+    {
+      "id": "correspond_F5E_EQUAL_SWAP_identityConserved",
+      "pass": true,
+      "detail": "model=true production=true"
+    },
+    {
+      "id": "correspond_F5G_APPEND_adopt",
+      "pass": true,
+      "detail": "model=SUMMARY|u2,a3,t4,tail-u,tail-a production=SUMMARY|u2,a3,t4,tail-u,tail-a"
+    },
+    {
+      "id": "correspond_F5F_FOREIGN_adopt",
+      "pass": true,
+      "detail": "model=NONE production=NONE"
+    },
+    {
+      "id": "correspond_F5F_PURE_project",
+      "pass": true,
+      "detail": "model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4"
+    },
+    {
+      "id": "correspondence_all_aligned",
+      "pass": true,
+      "detail": "13 shared semantic cases"
+    },
+    {
+      "id": "mutants",
+      "pass": true,
+      "detail": "M01_INSTALL_ON_REFUSAL:killed,M02_OWNER_IGNORED:killed,M03_TAIL_DROPPED:killed,M04_GATE_ALWAYS_COMPACT:killed,M05_PREFIX_IGNORED:killed,M06_ID_ONLY_COMPARATOR:killed"
+    }
+  ],
+  "conclusion": "CCC01_C2_FORMAL_CORRESPONDENCE_PASS"
+}

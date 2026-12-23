@@ -1,0 +1,22 @@
+PASS baseline — verified=68 errors=0 floor=68
+PASS audit — forbidden_hits=none
+PASS harness — rows=27 equal=true
+PASS comparator_control — a wrong expected row is distinguished
+PASS correspond_F5GAP — model=transportIdEqual=true|canonicalEqual=false production=transportIdEqual=true|canonicalEqual=false
+PASS correspond_F5A_adopt — model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4
+PASS correspond_F5B_adopt — model=NONE production=NONE
+PASS correspond_F5C_ROLE_adopt — model=NONE production=NONE
+PASS correspond_F5C_DURABLE_adopt — model=NONE production=NONE
+PASS correspond_F5D_adopt — model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4
+PASS correspond_F5E_TRUNC_adopt — model=NONE production=NONE
+PASS correspond_F5E_CARDINALITY_adopt — model=NONE production=NONE
+PASS correspond_F5E_REORDER_adopt — model=NONE production=NONE
+PASS correspond_F5E_EQUAL_SWAP_adopt — model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4
+PASS correspond_F5E_EQUAL_SWAP_identityConserved — model=true production=true
+PASS correspond_F5G_APPEND_adopt — model=SUMMARY|u2,a3,t4,tail-u,tail-a production=SUMMARY|u2,a3,t4,tail-u,tail-a
+PASS correspond_F5F_FOREIGN_adopt — model=NONE production=NONE
+PASS correspond_F5F_PURE_project — model=SUMMARY|u2,a3,t4 production=SUMMARY|u2,a3,t4
+PASS correspondence_all_aligned — 13 shared semantic cases
+PASS mutants — M01_INSTALL_ON_REFUSAL:killed,M02_OWNER_IGNORED:killed,M03_TAIL_DROPPED:killed,M04_GATE_ALWAYS_COMPACT:killed,M05_PREFIX_IGNORED:killed,M06_ID_ONLY_COMPARATOR:killed
+CCC01_C2_FORMAL_CORRESPONDENCE_PASS
+correspondence_exit=0

@@ -1,0 +1,9 @@
+7a35fc00ce43605bce95a3f518d504990f74e3e7f1799d93aaa538e7e5589ce4  ./formal/ccc01c2.correspondence-receipt.json
+9182ee52aa1c15c4735497d4df068562bad03b20a2ddd84c0be8a3db07631e6e  ./formal/correspondence.log
+3de425bfe9cb301c7b44d93829612eb3a078797dfd0ce2ba5d1291c6185176e1  ./formal/dafny-verify-harness.log
+8b669ed37caa2e73fd7833bb488046521f8ca89d81391a8fb7bd64a17f7b909a  ./formal/dafny-verify-kernel.log
+19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061  ./gates/extension-typecheck.log
+990d1100f38babbf21828101f8224bb70e1d506cf733ccad77f829bf645e82ce  ./gates/repository-hygiene.log
+72ae55e7526a8b7018190a7674333754ab153254f5565227f5ebff1f4dbf1c06  ./ledger/subject.txt
+8180407c02fae0905a388f0f2d10c5a76b127f1dd5369286318becc8e9e72fdb  ./terminal-report.md
+437513475bb3f441667e7e3298f30b0ac981fe861e4435460e593551e4d76f0f  ./w2/witness.log
