@@ -1,0 +1,390 @@
+{
+ "schema": "aa0514c1.source-decision-campaign.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01",
+ "observation_domain": "PRODUCTION_EVALUATOR_NO_SPAWN (no execution, no approval event, no policy widening)",
+ "governing_seam": {
+  "entry": "apps/vscode/src/sdk/sdk-tool-policies.ts:evaluateCommandToolApproval",
+  "host_authorization": "apps/vscode/src/sdk/sdk-tool-policies.ts:getCommandHostAuthorization",
+  "session_projection": "apps/vscode/src/sdk/session-auto-approval.ts:resolveSessionHostAuthorization",
+  "lattice": "sdk/packages/core/src/runtime/command-policy/command-policy.ts:evaluateCommandPolicy",
+  "r5_v2_layer": "sdk/packages/core/src/runtime/command-policy/command-risk.ts:evaluateCommandRiskWithParser"
+ },
+ "host_observation_time_utc": "2026-12-23T05:58:09.853Z",
+ "persisted_settings_observed": {
+  "enabled": true,
+  "executeSafeCommands": true,
+  "executeAllCommands": true,
+  "note": "POST-incident observation of the operator dogfood globalState; not a proof of the incident-time setting"
+ },
+ "cline_version_observed": "4.1.26-2767b0f37",
+ "parser_helper_present": true,
+ "context_availability": [
+  {
+   "key": "M01",
+   "context": "C1_safe_only",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M01",
+   "context": "C2_manual",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M01",
+   "context": "C3_task_all",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M01",
+   "context": "C4_task_all_parser_evidence",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M02",
+   "context": "C1_safe_only",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M02",
+   "context": "C2_manual",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M02",
+   "context": "C3_task_all",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M02",
+   "context": "C4_task_all_parser_evidence",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M03",
+   "context": "C1_safe_only",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M03",
+   "context": "C2_manual",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M03",
+   "context": "C3_task_all",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M03",
+   "context": "C4_task_all_parser_evidence",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M04",
+   "context": "C1_safe_only",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M04",
+   "context": "C2_manual",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M04",
+   "context": "C3_task_all",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M04",
+   "context": "C4_task_all_parser_evidence",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M05",
+   "context": "C1_safe_only",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M05",
+   "context": "C2_manual",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M05",
+   "context": "C3_task_all",
+   "available": true,
+   "reason": "available"
+  },
+  {
+   "key": "M05",
+   "context": "C4_task_all_parser_evidence",
+   "available": true,
+   "reason": "available"
+  }
+ ],
+ "limitations": [
+  "no command is spawned; this observes the CURRENT production decision, not a historical incident decision",
+  "the task-ALL projection is the ephemeral session override composed over the persisted safe-only base",
+  "parser evidence is context-valid only when MvdanShHelper parsed the exact payload with parseStatus=complete"
+ ],
+ "rows": [
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "context": "C1_safe_only",
+   "context_identity": "mode=safe-only|persisted_executeSafeCommands=true|payload_digest=c0f9a60a459919c2",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "safe-only mode did not match any host safe rule",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "context": "C2_manual",
+   "context_identity": "mode=manual|executeSafeCommands=false|payload_digest=c0f9a60a459919c2",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "manual mode requires approval",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "context": "C3_task_all",
+   "context_identity": "mode=all|override=all|payload_digest=c0f9a60a459919c2",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "context": "C4_task_all_parser_evidence",
+   "context_identity": "mode=all|override=all|parser=complete|payload_digest=c0f9a60a459919c2",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "context": "C1_safe_only",
+   "context_identity": "mode=safe-only|persisted_executeSafeCommands=true|payload_digest=18ba9760e76f0c99",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "safe-only mode did not match any host safe rule",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "context": "C2_manual",
+   "context_identity": "mode=manual|executeSafeCommands=false|payload_digest=18ba9760e76f0c99",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "manual mode requires approval",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "context": "C3_task_all",
+   "context_identity": "mode=all|override=all|payload_digest=18ba9760e76f0c99",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "context": "C4_task_all_parser_evidence",
+   "context_identity": "mode=all|override=all|parser=complete|payload_digest=18ba9760e76f0c99",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "context": "C1_safe_only",
+   "context_identity": "mode=safe-only|persisted_executeSafeCommands=true|payload_digest=6e8f7beb9a58122c",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "safe-only mode did not match any host safe rule",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "context": "C2_manual",
+   "context_identity": "mode=manual|executeSafeCommands=false|payload_digest=6e8f7beb9a58122c",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "manual mode requires approval",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "context": "C3_task_all",
+   "context_identity": "mode=all|override=all|payload_digest=6e8f7beb9a58122c",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "context": "C4_task_all_parser_evidence",
+   "context_identity": "mode=all|override=all|parser=complete|payload_digest=6e8f7beb9a58122c",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "context": "C1_safe_only",
+   "context_identity": "mode=safe-only|persisted_executeSafeCommands=true|payload_digest=725020ca11190b87",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_safe_only_fallthrough, [1] host_mode_safe_only_fallthrough",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "context": "C2_manual",
+   "context_identity": "mode=manual|executeSafeCommands=false|payload_digest=725020ca11190b87",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_manual, [1] host_mode_manual",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "context": "C3_task_all",
+   "context_identity": "mode=all|override=all|payload_digest=725020ca11190b87",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "context": "C4_task_all_parser_evidence",
+   "context_identity": "mode=all|override=all|parser=complete|payload_digest=725020ca11190b87",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "context": "C1_safe_only",
+   "context_identity": "mode=safe-only|persisted_executeSafeCommands=true|payload_digest=97e2ebd3b53e1047",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_safe_only_fallthrough",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_safe_only_fallthrough, [1] host_mode_safe_only_fallthrough",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "context": "C2_manual",
+   "context_identity": "mode=manual|executeSafeCommands=false|payload_digest=97e2ebd3b53e1047",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_manual",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_manual, [1] host_mode_manual",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "context": "C3_task_all",
+   "context_identity": "mode=all|override=all|payload_digest=97e2ebd3b53e1047",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "context": "C4_task_all_parser_evidence",
+   "context_identity": "mode=all|override=all|parser=complete|payload_digest=97e2ebd3b53e1047",
+   "decision_kind": "ask",
+   "decision_source": "host_mode_all_opaque_authority_indeterminate",
+   "decision_reason_redacted": "needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+   "approved": false,
+   "mandatory_seatbelt_execution": false,
+   "evidence_completeness": "OBSERVED"
+  }
+ ]
+}

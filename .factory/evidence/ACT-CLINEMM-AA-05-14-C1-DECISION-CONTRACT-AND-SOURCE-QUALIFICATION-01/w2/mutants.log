@@ -1,0 +1,9 @@
+MUTANT m1-identity-loss: rc=4 finished with 40 verified, 2 errors
+MUTANT m2-omitted-evidence: rc=4 finished with 40 verified, 2 errors
+MUTANT m3-authority-promotion: rc=4 finished with 39 verified, 3 errors
+MUTANT m4-readiness-is-permission: rc=4 finished with 38 verified, 4 errors
+MUTANT m5-decision-conflated-with-admission: rc=4 finished with 39 verified, 3 errors
+MUTANT m6-roster-collapse: rc=4 finished with 38 verified, 5 errors
+MUTANT m7-fabricated-native-receipt: rc=4 finished with 40 verified, 2 errors
+MUTANT m8-fabricated-committed-wait: rc=4 finished with 40 verified, 2 errors
+MUTANT m9-fabricated-improvement: rc=4 finished with 40 verified, 2 errors

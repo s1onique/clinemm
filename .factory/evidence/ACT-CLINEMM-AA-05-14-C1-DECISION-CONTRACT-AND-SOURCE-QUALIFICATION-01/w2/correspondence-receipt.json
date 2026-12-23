@@ -1,0 +1,203 @@
+{
+ "schema": "aa0514c1.correspondence-receipt.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01",
+ "oracle_sha256": "40097ef8b7c832e231118caa8bdb780d1d727e9e3a20e1f91ea81cc9b00956d5",
+ "observed_sha256": "89a9c22e439716b8aaaa84f8202f21f6fc29831bec582fb3e2f79fd816fdce94",
+ "required_pairs": 20,
+ "oracle_row_count": 20,
+ "observed_row_count": 20,
+ "witness_row_count": 6,
+ "witness_rows": [
+  "AA0514C1_WITNESS|W-INCUMBENT-ASK|decision=ask",
+  "AA0514C1_WITNESS|W-LAWFUL-AUTHORIZATION-ALLOWS|decision=allow",
+  "AA0514C1_WITNESS|W-LEGITIMATE-INTENT-NOT-AUTHORITY|decision=ask",
+  "AA0514C1_WITNESS|W-EVIDENCE-ONLY-SOURCE-CLOSURE|claim=APPLICABLE",
+  "AA0514C1_WITNESS|W-BLOCKED-NATIVE-PARENT|native=NOT_ESTABLISHED",
+  "AA0514C1_WITNESS|W-ROSTER-COVERED|covered=true"
+ ],
+ "mismatches": 0,
+ "failures": [],
+ "result": "CORRESPONDENCE_OK",
+ "comparison": [
+  {
+   "key": "M01",
+   "context": "C1_safe_only",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M01",
+   "context": "C2_manual",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M01",
+   "context": "C3_task_all",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M01",
+   "context": "C4_task_all_parser_evidence",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M02",
+   "context": "C1_safe_only",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M02",
+   "context": "C2_manual",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M02",
+   "context": "C3_task_all",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M02",
+   "context": "C4_task_all_parser_evidence",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M03",
+   "context": "C1_safe_only",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M03",
+   "context": "C2_manual",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M03",
+   "context": "C3_task_all",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M03",
+   "context": "C4_task_all_parser_evidence",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M04",
+   "context": "C1_safe_only",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M04",
+   "context": "C2_manual",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M04",
+   "context": "C3_task_all",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M04",
+   "context": "C4_task_all_parser_evidence",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M05",
+   "context": "C1_safe_only",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M05",
+   "context": "C2_manual",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M05",
+   "context": "C3_task_all",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  },
+  {
+   "key": "M05",
+   "context": "C4_task_all_parser_evidence",
+   "oracle_expected_decision": "ask",
+   "observed_decision_kind": "ask",
+   "decision_match": true,
+   "evidence_completeness": "OBSERVED",
+   "evidence_domain": "PRODUCTION_EVALUATOR_NO_SPAWN"
+  }
+ ]
+}

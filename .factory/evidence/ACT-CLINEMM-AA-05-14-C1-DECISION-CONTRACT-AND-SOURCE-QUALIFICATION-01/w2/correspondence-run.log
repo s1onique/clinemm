@@ -1,0 +1,8 @@
+{
+ "result": "CORRESPONDENCE_OK",
+ "required_pairs": 20,
+ "oracle_row_count": 20,
+ "observed_row_count": 20,
+ "mismatches": 0,
+ "failures": []
+}

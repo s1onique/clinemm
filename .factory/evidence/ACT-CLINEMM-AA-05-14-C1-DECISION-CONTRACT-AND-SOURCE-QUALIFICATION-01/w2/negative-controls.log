@@ -1,0 +1,37 @@
+{
+ "all_detected": true,
+ "detected": 6,
+ "total": 6,
+ "results": [
+  {
+   "control": "missing_row",
+   "exit": 1,
+   "detected": true
+  },
+  {
+   "control": "extra_row",
+   "exit": 1,
+   "detected": true
+  },
+  {
+   "control": "duplicate_row",
+   "exit": 1,
+   "detected": true
+  },
+  {
+   "control": "decision_mismatch",
+   "exit": 1,
+   "detected": true
+  },
+  {
+   "control": "fabricated_observation",
+   "exit": 1,
+   "detected": true
+  },
+  {
+   "control": "roster_collapse",
+   "exit": 1,
+   "detected": true
+  }
+ ]
+}

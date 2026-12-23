@@ -1,0 +1,49 @@
+{
+ "schema": "aa0514c1.payload-custody.v1",
+ "act_id": "ACT-CLINEMM-AA-05-14-C1-DECISION-CONTRACT-AND-SOURCE-QUALIFICATION-01",
+ "observation_domain": "READ_ONLY_INCIDENT_TRACE_DIGEST_CUSTODY",
+ "all_payloads_present": true,
+ "all_prefix_match_frozen": true,
+ "rows": [
+  {
+   "key": "M01",
+   "tool_use_id": "chatcmpl-tool-a720c911e7364a61",
+   "observed_sha256": "c0f9a60a459919c2e076cdfae43f845911739d3ff0b14239f01f9fc4c1ffaae1",
+   "frozen_sha256_prefix": "c0f9a60a459919c2",
+   "observed_prefix": "c0f9a60a459919c2",
+   "prefix_match": true
+  },
+  {
+   "key": "M02",
+   "tool_use_id": "chatcmpl-tool-bf8f5bf67a284bf6",
+   "observed_sha256": "18ba9760e76f0c99902837a0ff33c2766056cd709e632b029cc89410a204bdde",
+   "frozen_sha256_prefix": "18ba9760e76f0c99",
+   "observed_prefix": "18ba9760e76f0c99",
+   "prefix_match": true
+  },
+  {
+   "key": "M03",
+   "tool_use_id": "chatcmpl-tool-b330bfad1a6c626f",
+   "observed_sha256": "6e8f7beb9a58122c600000e362f94a4134bc887735bc01d1a7ad5b10fadce9cb",
+   "frozen_sha256_prefix": "6e8f7beb9a58122c",
+   "observed_prefix": "6e8f7beb9a58122c",
+   "prefix_match": true
+  },
+  {
+   "key": "M04",
+   "tool_use_id": "chatcmpl-tool-bb2966184be1418f",
+   "observed_sha256": "725020ca11190b87b590dc98677508c6d36172ebb32b144e9546fadd32e803ed",
+   "frozen_sha256_prefix": "725020ca11190b87",
+   "observed_prefix": "725020ca11190b87",
+   "prefix_match": true
+  },
+  {
+   "key": "M05",
+   "tool_use_id": "chatcmpl-tool-94cd38b17980645f",
+   "observed_sha256": "97e2ebd3b53e1047ce4c270f003a0b0230726511e5a4b0aca6b524e2b142a4a7",
+   "frozen_sha256_prefix": "97e2ebd3b53e1047",
+   "observed_prefix": "97e2ebd3b53e1047",
+   "prefix_match": true
+  }
+ ]
+}

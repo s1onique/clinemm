@@ -1,0 +1,142 @@
+[
+ {
+  "key": "M01",
+  "ctx": "C1_safe_only",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough",
+  "approved": false
+ },
+ {
+  "key": "M01",
+  "ctx": "C2_manual",
+  "kind": "ask",
+  "source": "host_mode_manual",
+  "approved": false
+ },
+ {
+  "key": "M01",
+  "ctx": "C3_task_all",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M01",
+  "ctx": "C4_task_all_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M02",
+  "ctx": "C1_safe_only",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough",
+  "approved": false
+ },
+ {
+  "key": "M02",
+  "ctx": "C2_manual",
+  "kind": "ask",
+  "source": "host_mode_manual",
+  "approved": false
+ },
+ {
+  "key": "M02",
+  "ctx": "C3_task_all",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M02",
+  "ctx": "C4_task_all_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M03",
+  "ctx": "C1_safe_only",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough",
+  "approved": false
+ },
+ {
+  "key": "M03",
+  "ctx": "C2_manual",
+  "kind": "ask",
+  "source": "host_mode_manual",
+  "approved": false
+ },
+ {
+  "key": "M03",
+  "ctx": "C3_task_all",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M03",
+  "ctx": "C4_task_all_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M04",
+  "ctx": "C1_safe_only",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough",
+  "approved": false
+ },
+ {
+  "key": "M04",
+  "ctx": "C2_manual",
+  "kind": "ask",
+  "source": "host_mode_manual",
+  "approved": false
+ },
+ {
+  "key": "M04",
+  "ctx": "C3_task_all",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M04",
+  "ctx": "C4_task_all_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M05",
+  "ctx": "C1_safe_only",
+  "kind": "ask",
+  "source": "host_mode_safe_only_fallthrough",
+  "approved": false
+ },
+ {
+  "key": "M05",
+  "ctx": "C2_manual",
+  "kind": "ask",
+  "source": "host_mode_manual",
+  "approved": false
+ },
+ {
+  "key": "M05",
+  "ctx": "C3_task_all",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ },
+ {
+  "key": "M05",
+  "ctx": "C4_task_all_parser_evidence",
+  "kind": "ask",
+  "source": "host_mode_all_opaque_authority_indeterminate",
+  "approved": false
+ }
+]

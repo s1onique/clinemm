@@ -1,0 +1,64 @@
+(node:67993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/session-auto-approval.test.ts (52 tests) 35ms
+ ✓ src/sdk/sdk-tool-policies.command-policy.test.ts (54 tests) 73ms
+(node:68163) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:68167) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/aa0512.five-occurrence.workload.witness.test.ts (11 tests) 964ms
+     ✓ records publications / raw phase writes / admission for all five keys under override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false  390ms
+     ✓ records publications / raw phase writes / admission for all five keys under override=all,base.readFiles=false  396ms
+ ❯ src/sdk/sdk-interaction-coordinator.session-autonomy.test.ts (23 tests | 1 failed) 20220ms
+       ✓ Read disabled => approval UI opened 80ms
+       ✓ Read disabled + override all => auto-approved without approval UI 4ms
+       × Edit disabled + override all => auto-approved without approval UI 20005ms
+       ✓ Web disabled + override all => auto-approved without approval UI 2ms
+       ✓ ordinary unsafe-but-not-hard-denied command + override all => ALLOW 7ms
+       ✓ safe-only persisted + override all => ALLOW (override wins over safe-only mode) 1ms
+       ✓ override all + host_hard_deny rule => DENY (no approval UI) 1ms
+       ✓ override all + execution_plan_invalid => DENY (real mode:all + allow rules) 1ms
+       ✓ simulated clearTask destroys the override (next override=query returns none) 0ms
+       ✓ task B begins with a different session id: override bound to task A does NOT leak 0ms
+       ✓ override all + requires_approval=true => ALLOW (not ASK) 1ms
+       ✓ getOverride is PURE: it does NOT consume the arm across reads 0ms
+       ✓ consumePendingOverride binds the arm to a session id and clears it 0ms
+       ✓ consumePendingOverride is a no-op when no arm is set 0ms
+       ✓ clearActiveOverride destroys the bound override only (arm survives) 0ms
+       ✓ clearPendingArm destroys the arm only (bind survives) 0ms
+       ✓ clearSessionAutoApproval destroys both (full reset) 0ms
+       ✓ setOverride(undefined, 'none') clears both arm and bind (UI toggle off) 0ms
+       ✓ base explicitDenyRules survive session override=all in the composed auth 2ms
+     ✓ figma-desktop/get_metadata + session ALL + persisted MCP=false => ALLOW, no approval UI 1ms
+     ✓ figma-desktop/get_metadata + override=none + persisted MCP=false => ASK (regression baseline) 52ms
+     ✓ pre-arm ALL → new session consumes ALL → Figma MCP ALLOW on first call 1ms
+     ✓ task ends ⇒ persisted MCP behavior restored ⇒ Figma MCP back to ASK 52ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdk-interaction-coordinator.session-autonomy.test.ts > ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION01: SdkInteractionCoordinator integration > non-command tools: override=all => auto-approved even when persisted category disabled > Edit disabled + override all => auto-approved without approval UI
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ <anonymous> src/sdk/sdk-interaction-coordinator.session-autonomy.test.ts:137:31
+    136|    const promise = coordinator.handleRequestToolApproval({
+    137|     agentId: "agent",
+    138|     conversationId: "c",
+       |         ^
+    139|     iteration: 1,
+    140|     toolCallId: "tc-2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 139 passed (140)
+   Start at  09:02:58
+   Duration  38.13s (transform 40.79s, setup 49.18s, import 11.33s, tests 21.29s, environment 1ms)
+
+EXIT=1
