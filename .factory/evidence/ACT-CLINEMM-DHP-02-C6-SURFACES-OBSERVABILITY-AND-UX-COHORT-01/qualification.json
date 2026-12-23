@@ -1,0 +1,208 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C6",
+	"terminal_disposition": "D1 DHP02_C6_COHORT_F_SOURCE_REVIEW_CLOSED",
+	"receipts": {
+		"validator": {
+			"command": "bun factory/scripts/harness-parity/dsh02-validate.ts --sidecar factory/inventories/harness-parity/dsh/semantic.dsh02c6.json --rendered docs/upstream-parity/dhp-dsh-semantic-c6.csv",
+			"result": "ok=true counts rows 109 reviewed 109 unresolved 0 pending 0 failures 0",
+			"receipt": "raw/dsh02c6-validator-receipt.json"
+		},
+		"render": {
+			"run1": "raw/render-hashes-run1.txt",
+			"run2": "raw/render-hashes-run2.txt",
+			"deterministic": "identical md/csv bytes",
+			"md_sha256": "59d9911194cdee91564ebee47e4a06e6745d582d5596799369675910fb2b753d",
+			"csv_sha256": "938b44d7da52e521d3a74a1907f2288db6bfea7d4e82da6ec090529bae52f362"
+		},
+		"regression": {
+			"command": "bun test factory/scripts/harness-parity/",
+			"result": "115 pass 0 fail across 8 files",
+			"log": "raw/harness-parity-tests.log"
+		},
+		"gates": {
+			"repository_hygiene": "PASS",
+			"extension_typecheck": "tsc --noEmit clean"
+		}
+	},
+	"cohort_f_results_by_id": {
+		"surface.cli": {
+			"comparison": "DIFFERENT_SEMANTICS",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.tui": {
+			"comparison": "CLINEMM_ONLY",
+			"dsh_availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.desktop": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.web": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.sdk": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "sdk-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.api": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.acp": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "acp-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"surface.ide": {
+			"comparison": "CLINEMM_ONLY",
+			"dsh_availability": "ABSENT_WITHIN_DECLARED_SCOPE",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"obs.logs": {
+			"comparison": "DIFFERENT_SEMANTICS",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "headless",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"obs.trace": {
+			"comparison": "UNQUALIFIED",
+			"dsh_availability": "DECLARED_ONLY",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.themes": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.notifications": {
+			"comparison": "DIFFERENT_SEMANTICS",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.dictation": {
+			"comparison": "UNQUALIFIED",
+			"dsh_availability": "DECLARED_ONLY",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.review": {
+			"comparison": "UNQUALIFIED",
+			"dsh_availability": "DECLARED_ONLY",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "LOW"
+		},
+		"ux.terminal": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.inbox": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.workspace.picker": {
+			"comparison": "PARTIAL_OVERLAP",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": "web-app",
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"ux.updates": {
+			"comparison": "DIFFERENT_SEMANTICS",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"cm.capture.incident": {
+			"comparison": "DIFFERENT_SEMANTICS",
+			"dsh_availability": "REACHABLE_GATED",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		},
+		"dsh.im.connector": {
+			"comparison": "UNQUALIFIED",
+			"dsh_availability": "DECLARED_ONLY",
+			"dsh_profile": null,
+			"clinemm_availability": "REACHABLE_GATED",
+			"review_status": "STATIC_REVIEWED",
+			"confidence": "MEDIUM"
+		}
+	},
+	"review_status_full": {
+		"STATIC_REVIEWED": 109
+	},
+	"relation_histogram_full": {
+		"DIFFERENT_SEMANTICS": 59,
+		"CLINEMM_ONLY": 7,
+		"PARTIAL_OVERLAP": 22,
+		"EQUIVALENT": 3,
+		"DSH_STRONGER": 2,
+		"DSH_ONLY": 7,
+		"CLINEMM_STRONGER": 1,
+		"UNQUALIFIED": 8
+	},
+	"conservation": {
+		"carried_identical": 89,
+		"changed": 20,
+		"order_identical": true,
+		"epoch_identical": true
+	}
+}

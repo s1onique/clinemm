@@ -1,0 +1,69 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-02-C6",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "STATIC_SEMANTIC_COMPARISON_COHORT",
+	"mode": "PINNED_SOURCE_ONLY / UPSTREAM_READ_ONLY / COMPARISON_DATA_AND_EVIDENCE_ONLY",
+	"dsh": {
+		"repository": "deepseek-ai/deepseek-harness",
+		"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+		"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+		"pin_kind": "PREVIEW_PINNED",
+		"manifest_version": "0.3.0-rc.4",
+		"profile_scope": "component-level shipped headless composition (base + headless) for most rows; web-app for web client/api/themes/notifications/terminal/inbox/workspace-picker; sdk-app for the SDK; acp-app for ACP; profile-null for launcher/desktop and declared-only experimental or connector rows"
+	},
+	"clinemm": {
+		"repository": "s1onique/clinemm",
+		"ref": "main",
+		"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+		"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-02-C5",
+		"sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c5.json",
+		"sidecar_sha256": "ab3aa682c061fc3f173c8ef88b2d848a7d2a6001ed3c35ecef7f1554f9ffaf91",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C5-EXTENSIBILITY-AND-CONFIGURATION-COHORT-01/",
+		"evidence_manifest_entries": 13,
+		"evidence_custody": "13/13 OK (raw/parent-custody-sha256.txt)"
+	},
+	"successor_sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+	"cohort": "F",
+	"cohort_ids": [
+		"surface.cli",
+		"surface.tui",
+		"surface.desktop",
+		"surface.web",
+		"surface.sdk",
+		"surface.api",
+		"surface.acp",
+		"surface.ide",
+		"obs.logs",
+		"obs.trace",
+		"ux.themes",
+		"ux.notifications",
+		"ux.dictation",
+		"ux.review",
+		"ux.terminal",
+		"ux.inbox",
+		"ux.workspace.picker",
+		"ux.updates",
+		"cm.capture.incident",
+		"dsh.im.connector"
+	],
+	"population": {
+		"rows": 109,
+		"reviewed": 109,
+		"reviewed_unresolved": 0,
+		"pending": 0
+	},
+	"relation_histogram": {
+		"DIFFERENT_SEMANTICS": 59,
+		"CLINEMM_ONLY": 7,
+		"PARTIAL_OVERLAP": 22,
+		"EQUIVALENT": 3,
+		"DSH_STRONGER": 2,
+		"DSH_ONLY": 7,
+		"CLINEMM_STRONGER": 1,
+		"UNQUALIFIED": 8
+	},
+	"no_runtime_execution": "No DSH or ClineMM runtime, CLI, adapter, tool, browser, sandbox, endpoint, credential, plugin, skill, MCP server, gateway or messaging account was executed; only local incumbent validator/renderer/regression and mandatory repository gates ran."
+}

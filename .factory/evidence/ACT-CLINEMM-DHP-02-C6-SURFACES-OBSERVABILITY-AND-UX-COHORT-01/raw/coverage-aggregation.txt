@@ -1,0 +1,65 @@
+# ACT-CLINEMM-DHP-02-C6 — full-population coverage/relation aggregation (computed from semantic.dsh02c6.json)
+
+rows: 109  unique ids: 109
+review status: {"STATIC_REVIEWED":109}
+cohort counts: {"F":20,"C":22,"B":18,"E":16,"D":24,"A":9}
+
+## relation histogram (full population, sum=109)
+  CLINEMM_ONLY: 7
+  CLINEMM_STRONGER: 1
+  DIFFERENT_SEMANTICS: 59
+  DSH_ONLY: 7
+  DSH_STRONGER: 2
+  EQUIVALENT: 3
+  PARTIAL_OVERLAP: 22
+  UNQUALIFIED: 8
+
+## relation histogram by cohort
+cohort	CLINEMM_ONLY	CLINEMM_STRONGER	DIFFERENT_SEMANTICS	DSH_ONLY	DSH_STRONGER	EQUIVALENT	PARTIAL_OVERLAP	UNQUALIFIED	total
+A	2	0	6	0	0	0	1	0	9
+B	0	0	13	0	2	0	3	0	18
+C	2	1	16	0	0	2	1	0	22
+D	0	0	11	5	0	1	4	3	24
+E	1	0	8	2	0	0	4	1	16
+F	2	0	5	0	0	0	9	4	20
+
+## UNQUALIFIED rows (all)
+  tool.browser | cohort D | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: bounded: DSH shipped compositions (base+headless and the other shipped bundles) against the ClineMM vscode extension host at the pin; the DSH slot is declared-only (present in the 
+  obs.trace | cohort F | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: bounded: trace/profiling capture at the DSH pin (experimental inspector bundle, not mounted by a shipped profile) against the ClineMM incident profiler and flight recorder at its p
+  ux.dictation | cohort F | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: composer dictation at the DSH pin (experimental voice-input bundle, not mounted by a shipped profile) against the ClineMM desktop voice-input view and hub voice selector at its pin
+  ux.review | cohort F | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: bounded: review/annotation surface at the DSH pin (experimental forge/timeline annotations only) against the ClineMM diff presentation in the chat webview at its pin; the DSH annot
+  cm.semantic.navigation | cohort D | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: bounded: ClineMM vscode extension host at the pin against the shipped DSH compositions; the DSH slot is declared-only (present in the tree, not mounted) so no relation verdict is a
+  dsh.im.connector | cohort F | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: first-party chat-platform connector surface at the DSH pin (official connector bundles installed on request, none mounted by a shipped profile) against the ClineMM CLI connectors r
+  dsh.remote.exec.host | cohort D | dsh=DECLARED_ONLY | clinemm=ABSENT_WITHIN_DECLARED_SCOPE | scope: bounded: DSH shipped compositions against the ClineMM pinned tree; the DSH slot is declared-only (the SSH host providers are present in the tree but not mounted by any shipped bund
+  dsh.plugin.market | cohort E | dsh=DECLARED_ONLY | clinemm=REACHABLE_GATED | scope: bounded: DSH shipped compositions (base+headless and the other shipped bundles, plus the optional experimental plugin-market bundle) against the ClineMM extension marketplace at th
+
+## availability by profile scope (DSH)
+  acp-app: {"REACHABLE_GATED":1}
+  headless: {"REACHABLE_GATED":58,"ABSENT_WITHIN_DECLARED_SCOPE":1}
+  profile-null: {"REACHABLE_GATED":11,"ABSENT_WITHIN_DECLARED_SCOPE":9,"DECLARED_ONLY":8}
+  sdk-app: {"REACHABLE_GATED":2}
+  web-app: {"REACHABLE_GATED":19}
+## availability (ClineMM)
+  {"REACHABLE_GATED":92,"ABSENT_WITHIN_DECLARED_SCOPE":12,"REACHABLE_DEFAULT":4,"CODE_PRESENT_UNREACHABLE":1}
+
+## cohort F verdicts by id
+  surface.cli | DIFFERENT_SEMANTICS | dsh=REACHABLE_GATED(null) | clinemm=REACHABLE_GATED
+  surface.tui | CLINEMM_ONLY | dsh=ABSENT_WITHIN_DECLARED_SCOPE(null) | clinemm=REACHABLE_GATED
+  surface.desktop | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(null) | clinemm=REACHABLE_GATED
+  surface.web | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  surface.sdk | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(sdk-app) | clinemm=REACHABLE_GATED
+  surface.api | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  surface.acp | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(acp-app) | clinemm=REACHABLE_GATED
+  surface.ide | CLINEMM_ONLY | dsh=ABSENT_WITHIN_DECLARED_SCOPE(null) | clinemm=REACHABLE_GATED
+  obs.logs | DIFFERENT_SEMANTICS | dsh=REACHABLE_GATED(headless) | clinemm=REACHABLE_GATED
+  obs.trace | UNQUALIFIED | dsh=DECLARED_ONLY(null) | clinemm=REACHABLE_GATED
+  ux.themes | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  ux.notifications | DIFFERENT_SEMANTICS | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  ux.dictation | UNQUALIFIED | dsh=DECLARED_ONLY(null) | clinemm=REACHABLE_GATED
+  ux.review | UNQUALIFIED | dsh=DECLARED_ONLY(null) | clinemm=REACHABLE_GATED
+  ux.terminal | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  ux.inbox | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  ux.workspace.picker | PARTIAL_OVERLAP | dsh=REACHABLE_GATED(web-app) | clinemm=REACHABLE_GATED
+  ux.updates | DIFFERENT_SEMANTICS | dsh=REACHABLE_GATED(null) | clinemm=REACHABLE_GATED
+  cm.capture.incident | DIFFERENT_SEMANTICS | dsh=REACHABLE_GATED(null) | clinemm=REACHABLE_GATED
+  dsh.im.connector | UNQUALIFIED | dsh=DECLARED_ONLY(null) | clinemm=REACHABLE_GATED

@@ -1,0 +1,2 @@
+59d9911194cdee91564ebee47e4a06e6745d582d5596799369675910fb2b753d  docs/upstream-parity/dhp-dsh-semantic-c6.md
+938b44d7da52e521d3a74a1907f2288db6bfea7d4e82da6ec090529bae52f362  docs/upstream-parity/dhp-dsh-semantic-c6.csv

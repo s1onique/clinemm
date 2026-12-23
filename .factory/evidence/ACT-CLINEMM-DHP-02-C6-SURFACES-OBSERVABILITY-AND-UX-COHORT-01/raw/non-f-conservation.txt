@@ -1,0 +1,32 @@
+# ACT-CLINEMM-DHP-02-C6 — carried-row conservation (parent C5 vs successor C6)
+parent rows: 109
+successor rows: 109
+ids in original order: true
+unique successor ids: 109
+epoch byte-identical: true
+carried records structurally+value identical: 89
+changed records: 20
+changed ids (must be exactly the 20 pending cohort-F ids):
+  surface.cli
+  surface.tui
+  surface.desktop
+  surface.web
+  surface.sdk
+  surface.api
+  surface.acp
+  surface.ide
+  obs.logs
+  obs.trace
+  ux.themes
+  ux.notifications
+  ux.dictation
+  ux.review
+  ux.terminal
+  ux.inbox
+  ux.workspace.picker
+  ux.updates
+  cm.capture.incident
+  dsh.im.connector
+carried non-F ids changed: 0
+F records changed: 20
+all 89 carried records preserved: true
