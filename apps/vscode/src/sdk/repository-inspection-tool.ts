@@ -40,6 +40,7 @@ import {
 	type GlobWorkspaceFilesLimits,
 	type GlobWorkspaceFilesRequest,
 	type GlobWorkspaceFilesResult,
+	type GlobWorkspaceFilesRuntime,
 	type InspectGitRequest,
 	type InspectGitResult,
 	type ListRepositoryFilesLimits,
@@ -92,6 +93,12 @@ export interface RepositoryInspectionToolOptions {
 	limits?: ListRepositoryFilesLimits
 	/** ACT-CLINEMM-SDT-01: optional host-owned bounds for `glob_workspace_files`. */
 	globLimits?: GlobWorkspaceFilesLimits
+	/**
+	 * ACT-CLINEMM-SDT-01-C1: optional test-injection seam for the monotonic clock
+	 * and directory iterator used by `glob_workspace_files`. Production uses the
+	 * native async directory iterator. This grants NO authority.
+	 */
+	globRuntime?: GlobWorkspaceFilesRuntime
 }
 
 /** Strict input contract for `list_repository_files`. */
@@ -197,7 +204,6 @@ const GLOB_WORKSPACE_FILES_INPUT_JSON_SCHEMA = {
 	required: ["operationId", "glob"],
 	additionalProperties: false,
 } as const
-
 
 export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
 	"Bounded, READ-ONLY directory/file inventory of the task-authorized repository scope. " +
@@ -343,12 +349,13 @@ export function runListRepositoryFilesToolRequest(
 }
 
 /** The `glob_workspace_files` tool entry point. */
-export function runGlobWorkspaceFilesToolRequest(
+export async function runGlobWorkspaceFilesToolRequest(
 	rawInput: unknown,
 	context: AgentToolContext,
 	host: RepositoryInspectionHost,
 	limits: GlobWorkspaceFilesLimits = DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
-): GlobWorkspaceFilesResult {
+	runtime?: GlobWorkspaceFilesRuntime,
+): Promise<GlobWorkspaceFilesResult> {
 	const parsed = GlobWorkspaceFilesToolInputSchema.safeParse(rawInput)
 	if (!parsed.success) {
 		return {
@@ -362,6 +369,7 @@ export function runGlobWorkspaceFilesToolRequest(
 			matchedCount: 0,
 			truncated: false,
 			visitedDirectoryCount: 0,
+			consideredEntryCount: 0,
 			filteredProtectedCount: 0,
 			skippedLinkCount: 0,
 			authorityApplied: false,
@@ -381,6 +389,7 @@ export function runGlobWorkspaceFilesToolRequest(
 			matchedCount: 0,
 			truncated: false,
 			visitedDirectoryCount: 0,
+			consideredEntryCount: 0,
 			filteredProtectedCount: 0,
 			skippedLinkCount: 0,
 			authorityApplied: false,
@@ -399,6 +408,7 @@ export function runGlobWorkspaceFilesToolRequest(
 			matchedCount: 0,
 			truncated: false,
 			visitedDirectoryCount: 0,
+			consideredEntryCount: 0,
 			filteredProtectedCount: 0,
 			skippedLinkCount: 0,
 			authorityApplied: false,
@@ -410,7 +420,7 @@ export function runGlobWorkspaceFilesToolRequest(
 		...(data.directory === undefined ? {} : { directory: data.directory }),
 		...(data.limit === undefined ? {} : { limit: data.limit }),
 	}
-	return runGlobWorkspaceFiles(request, resolved.authority, limits, () => context.signal?.aborted === true)
+	return runGlobWorkspaceFiles(request, resolved.authority, limits, () => context.signal?.aborted === true, runtime)
 }
 
 /** The `inspect_git` tool entry point. */
@@ -465,7 +475,7 @@ export function createGlobWorkspaceFilesTool(options: RepositoryInspectionToolOp
 		maxRetries: 0,
 		timeoutMs: 5_000,
 		execute: async (input: unknown, context: AgentToolContext) =>
-			runGlobWorkspaceFilesToolRequest(input, context, options.host, globLimits),
+			runGlobWorkspaceFilesToolRequest(input, context, options.host, globLimits, options.globRuntime),
 	})
 	tool.validateInput = (input: unknown) => {
 		const parsed = GlobWorkspaceFilesToolInputSchema.safeParse(input)

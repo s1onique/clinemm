@@ -30,6 +30,16 @@ import { execFile } from "node:child_process"
 import * as fs from "node:fs"
 import * as path from "node:path"
 import { promisify } from "node:util"
+import {
+	classifyGlobDiscovery,
+	type GlobDecisionCeilings,
+	type GlobDecisionState,
+	type GlobDiscoveryEvent,
+	type GlobTruncationCause,
+	INITIAL_GLOB_DECISION_STATE,
+	isGlobTerminal,
+	stepGlobDiscovery,
+} from "./glob-discovery-decision"
 
 const execFileAsync = promisify(execFile)
 
@@ -55,6 +65,9 @@ export type RepositoryInspectionReason =
 	| "unsupported_input"
 	| "not_found"
 	| "cancelled"
+	// ACT-CLINEMM-SDT-01-C1: an authorized in-scope directory could not be
+	// enumerated (an I/O or read-boundary failure, distinct from absence).
+	| "enumeration_error"
 
 export interface RepositoryInspectionAuthority {
 	/** Absolute authorized repository root. */
@@ -747,10 +760,26 @@ export const DEFAULT_GLOB_WORKSPACE_FILES_LIMITS = Object.freeze({
 	maxEntries: 200,
 	/** Maximum number of directories read before the scan budget is exhausted. */
 	maxVisitedDirectories: 2000,
-	/** Wall-clock scan budget in milliseconds. */
+	/** Wall-clock scan budget in milliseconds (monotonic clock). */
 	maxElapsedMs: 2000,
-	/** Total characters of returned relative paths before output is truncated. */
+	/**
+	 * Ceiling on the serialized MODEL-VISIBLE response in UTF-8 bytes (the JSON
+	 * of the returned result object, including names, metadata, escaping and
+	 * the terminal envelope/note), not just the summed relative-path lengths.
+	 */
 	maxOutputChars: 65536,
+	/**
+	 * Aggregate per-entry work cap across the whole scan: every attempted entry
+	 * (matching, unmatching, excluded, link, or failed) is charged. Bounds total
+	 * work on wide directories and bounds per-directory buffering. Finite value
+	 * chosen well above `maxEntries` so ordinary discovery is unaffected.
+	 */
+	maxConsideredEntries: 20000,
+	/**
+	 * Pending-frontier cap: the total number of child directories admitted to
+	 * the BFS staging queue. Bounds both wide-tree work and staging memory.
+	 */
+	maxPendingDirectories: 2000,
 })
 
 export interface GlobWorkspaceFilesLimits {
@@ -759,10 +788,15 @@ export interface GlobWorkspaceFilesLimits {
 	readonly maxVisitedDirectories: number
 	readonly maxElapsedMs: number
 	readonly maxOutputChars: number
+	/** ACT-CLINEMM-SDT-01-C1: optional host-owned aggregate entry/work ceiling. */
+	readonly maxConsideredEntries?: number
+	/** ACT-CLINEMM-SDT-01-C1: optional host-owned pending-frontier ceiling. */
+	readonly maxPendingDirectories?: number
 }
 
-/** Why a bounded glob result is not exhaustive. */
-export type GlobTruncationCause = "limit" | "scan_budget" | "time_budget" | "output_budget"
+// Re-exported so existing consumers keep importing `GlobTruncationCause` from
+// this module; the canonical definition lives in the pure decision relation.
+export type { GlobTruncationCause }
 
 export interface GlobWorkspaceFilesRequest {
 	readonly operationId: string
@@ -801,6 +835,8 @@ export interface GlobWorkspaceFilesResult {
 	readonly truncatedBy?: GlobTruncationCause
 	/** Directories read during this call (observable budget seam). */
 	readonly visitedDirectoryCount: number
+	/** Entries ATTEMPTED during this call, charged against the entry budget. */
+	readonly consideredEntryCount: number
 	/** Entries EXCLUDED because the read boundary marked them protected. */
 	readonly filteredProtectedCount: number
 	/** Symbolic-link entries that were NOT followed or disclosed. */
@@ -924,10 +960,80 @@ function emptyGlobResult(
 		matchedCount: 0,
 		truncated: false,
 		visitedDirectoryCount: 0,
+		consideredEntryCount: 0,
 		filteredProtectedCount: 0,
 		skippedLinkCount: 0,
 		authorityApplied: false,
 		...extra,
+	}
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-SDT-01-C1: host-owned runtime seam + bounded-traversal notes.
+//
+// The default runtime uses the native async directory iterator
+// (`fs.promises.opendir`, bounded streaming reads + protected handle cleanup)
+// and the monotonic clock (`performance.now()`). Tests may inject a
+// deterministic runtime (logical clock / controlled directory handle) to
+// qualify cancellation, deadline and handle-cleanup behaviour without a large
+// hostile fixture. This seam grants NO authority: every path is still
+// authorized per-path through `authority.resolvePathAuthority`.
+// ---------------------------------------------------------------------------
+
+const GLOB_TRUNCATION_NOTE =
+	"The result is a BOUNDED PARTIAL match, not an exhaustive listing. Narrow the pattern or directory to see more."
+const GLOB_ENUMERATION_ERROR_NOTE =
+	"The result is INCOMPLETE: an authorized in-scope directory could not be enumerated. This is an I/O or read-boundary failure, not an absence of matches."
+
+export interface GlobDirectoryEntry {
+	readonly name: string
+	isSymbolicLink(): boolean
+	isDirectory(): boolean
+	isFile(): boolean
+}
+
+export interface GlobDirectoryHandle {
+	read(): Promise<GlobDirectoryEntry | null>
+	close(): Promise<void>
+}
+
+export interface GlobWorkspaceFilesRuntime {
+	now(): number
+	openDirectory(absolutePath: string): Promise<GlobDirectoryHandle>
+}
+
+const DEFAULT_GLOB_RUNTIME: GlobWorkspaceFilesRuntime = {
+	now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
+	openDirectory: async (absolutePath: string): Promise<GlobDirectoryHandle> => {
+		const dir = await fs.promises.opendir(absolutePath)
+		return {
+			read: async () => (await dir.read()) ?? null,
+			close: async () => {
+				await dir.close()
+			},
+		}
+	},
+}
+
+interface ResolvedGlobLimits {
+	readonly maxGlobChars: number
+	readonly maxEntries: number
+	readonly maxVisitedDirectories: number
+	readonly maxElapsedMs: number
+	readonly maxOutputChars: number
+	readonly maxConsideredEntries: number
+	readonly maxPendingDirectories: number
+}
+
+function resolveGlobLimits(limits: GlobWorkspaceFilesLimits): ResolvedGlobLimits {
+	return {
+		maxGlobChars: limits.maxGlobChars,
+		maxEntries: limits.maxEntries,
+		maxVisitedDirectories: limits.maxVisitedDirectories,
+		maxElapsedMs: limits.maxElapsedMs,
+		maxOutputChars: limits.maxOutputChars,
+		maxConsideredEntries: limits.maxConsideredEntries ?? DEFAULT_GLOB_WORKSPACE_FILES_LIMITS.maxConsideredEntries,
+		maxPendingDirectories: limits.maxPendingDirectories ?? DEFAULT_GLOB_WORKSPACE_FILES_LIMITS.maxPendingDirectories,
 	}
 }
 
@@ -939,12 +1045,14 @@ function emptyGlobResult(
  * descended into; a path whose authority is `"unavailable"` aborts the whole
  * operation (fail-closed).
  */
-export function runGlobWorkspaceFiles(
+export async function runGlobWorkspaceFiles(
 	request: GlobWorkspaceFilesRequest,
 	authority: RepositoryInspectionAuthority,
-	limits: GlobWorkspaceFilesLimits = DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
+	limitsInput: GlobWorkspaceFilesLimits = DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
 	isCancelled?: () => boolean,
-): GlobWorkspaceFilesResult {
+	runtime: GlobWorkspaceFilesRuntime = DEFAULT_GLOB_RUNTIME,
+): Promise<GlobWorkspaceFilesResult> {
+	const limits = resolveGlobLimits(limitsInput)
 	const dirLabel = request.directory?.trim() || "."
 	const globLabel = typeof request.glob === "string" ? request.glob : ""
 	if (isCancelled?.() === true) {
@@ -987,11 +1095,24 @@ export function runGlobWorkspaceFiles(
 		return emptyGlobResult(request.operationId, "refused", globLabel, rootDirLabel, { reason: "out_of_scope" })
 	}
 
+	// Missing base (ENOENT/ENOTDIR) is distinct from an inaccessible base: only a
+	// genuine absence is reported as `not_found`; any other stat failure is a
+	// truthful incomplete enumeration error, never disguised as absence.
 	let stat: fs.Stats
 	try {
 		stat = fs.statSync(normalized.abs)
-	} catch {
-		return emptyGlobResult(request.operationId, "not_found", globLabel, rootDirLabel, { reason: "not_found" })
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException | undefined)?.code
+		if (code === "ENOENT" || code === "ENOTDIR") {
+			return emptyGlobResult(request.operationId, "not_found", globLabel, rootDirLabel, { reason: "not_found" })
+		}
+		return emptyGlobResult(request.operationId, "truncated", globLabel, rootDirLabel, {
+			reason: "enumeration_error",
+			truncated: true,
+			truncatedBy: "enumeration_error",
+			authorityApplied: true,
+			note: GLOB_ENUMERATION_ERROR_NOTE,
+		})
 	}
 	if (!stat.isDirectory()) {
 		return emptyGlobResult(request.operationId, "unsupported_input", globLabel, rootDirLabel, {
@@ -1009,6 +1130,7 @@ export function runGlobWorkspaceFiles(
 		authority,
 		limits,
 		isCancelled,
+		runtime,
 	)
 }
 
@@ -1019,7 +1141,36 @@ export function runGlobWorkspaceFiles(
  * a fixed filesystem snapshot. A child whose NFA state set becomes empty can
  * neither match nor have a matching descendant, so it is pruned and never read.
  */
-function globDirectoryBounded(
+/**
+ * Reserve for the serialized terminal envelope: a conservative upper bound on
+ * the non-entry bytes of the model-visible result (echoed labels, worst-case
+ * counters, truncation metadata and the longest note). Entries are admitted
+ * against `maxOutputChars - reserve`, and the final serialized result is
+ * verified authoritatively at the tool-result boundary.
+ */
+function computeGlobEnvelopeReserve(operationId: string, glob: string, directory: string): number {
+	const template = {
+		operationId,
+		status: "truncated",
+		reason: "enumeration_error",
+		glob,
+		directory,
+		entries: [] as RepositoryInspectionEntry[],
+		entryCount: 999999999,
+		matchedCount: 999999999,
+		truncated: true,
+		truncatedBy: "enumeration_error",
+		visitedDirectoryCount: 999999999,
+		consideredEntryCount: 999999999,
+		filteredProtectedCount: 999999999,
+		skippedLinkCount: 999999999,
+		authorityApplied: true,
+		note: GLOB_ENUMERATION_ERROR_NOTE,
+	}
+	return Buffer.byteLength(JSON.stringify(template), "utf8")
+}
+
+async function globDirectoryBounded(
 	operationId: string,
 	globLabel: string,
 	patternSegments: readonly string[],
@@ -1027,9 +1178,10 @@ function globDirectoryBounded(
 	authorizedRoot: string,
 	limit: number,
 	authority: RepositoryInspectionAuthority,
-	limits: GlobWorkspaceFilesLimits,
+	limits: ResolvedGlobLimits,
 	isCancelled?: () => boolean,
-): GlobWorkspaceFilesResult {
+	runtime: GlobWorkspaceFilesRuntime = DEFAULT_GLOB_RUNTIME,
+): Promise<GlobWorkspaceFilesResult> {
 	const rootDirLabel = path.relative(authorizedRoot, startAbs).split(path.sep).join("/") || "."
 	const baseRel = rootDirLabel === "." ? [] : rootDirLabel.split("/")
 
@@ -1046,110 +1198,192 @@ function globDirectoryBounded(
 		}
 	}
 
+	const envelopeReserve = computeGlobEnvelopeReserve(operationId, globLabel, rootDirLabel)
+	const ceilings: GlobDecisionCeilings = {
+		entryLimit: limit,
+		maxVisitedDirectories: limits.maxVisitedDirectories,
+		maxConsideredEntries: limits.maxConsideredEntries,
+		maxPendingDirectories: limits.maxPendingDirectories,
+		maxOutputChars: limits.maxOutputChars,
+		envelopeReserve,
+	}
+
+	let state: GlobDecisionState = INITIAL_GLOB_DECISION_STATE
 	const matched: RepositoryInspectionEntry[] = []
 	let filteredProtected = 0
 	let skippedLinks = 0
-	let visitedDirectories = 0
-	let truncatedBy: GlobTruncationCause | undefined
-	let authorityLost = false
-	let outputChars = 0
-	const startedAt = Date.now()
 	const queue: Array<{ abs: string; states: Set<number> }> = [{ abs: startAbs, states: baseStates }]
+	const startedAt = runtime.now()
+	const deadlineExceeded = (): boolean => runtime.now() - startedAt > limits.maxElapsedMs
+	const apply = (event: GlobDiscoveryEvent): ReturnType<typeof stepGlobDiscovery> => {
+		const result = stepGlobDiscovery(state, event, ceilings)
+		state = result.state
+		return result
+	}
 
 	const cancelledResult = (): GlobWorkspaceFilesResult =>
-		emptyGlobResult(operationId, "cancelled", globLabel, rootDirLabel, { reason: "cancelled" })
+		emptyGlobResult(operationId, "cancelled", globLabel, rootDirLabel, { reason: "cancelled", authorityApplied: true })
 
-	while (queue.length > 0 && truncatedBy === undefined && !authorityLost) {
-		if (isCancelled?.() === true) return cancelledResult()
-		if (visitedDirectories >= limits.maxVisitedDirectories) {
-			truncatedBy = "scan_budget"
-			break
-		}
-		if (Date.now() - startedAt > limits.maxElapsedMs) {
-			truncatedBy = "time_budget"
-			break
-		}
-		const current = queue.shift() as { abs: string; states: Set<number> }
-		visitedDirectories += 1
-		let dirents: fs.Dirent[]
-		try {
-			dirents = fs.readdirSync(current.abs, { withFileTypes: true })
-		} catch {
-			continue
-		}
-		// Stable ordering: byte-order over names, independent of FS enumeration.
-		dirents.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
-		for (const dirent of dirents) {
+	try {
+		while (queue.length > 0 && !isGlobTerminal(state)) {
 			if (isCancelled?.() === true) return cancelledResult()
-			const childAbs = path.join(current.abs, dirent.name)
-			// Never follow or disclose symbolic links.
-			if (dirent.isSymbolicLink()) {
-				skippedLinks += 1
-				continue
-			}
-			const isDirectory = dirent.isDirectory()
-			const isFile = dirent.isFile()
-			if (!isDirectory && !isFile) continue
-
-			const childAuthority = authority.resolvePathAuthority(childAbs)
-			if (childAuthority === "unavailable") {
-				authorityLost = true
+			if (deadlineExceeded()) {
+				apply({ kind: "time_budget_cut" })
 				break
 			}
-			if (childAuthority === false) {
-				// Protected: excluded and never disclosed. Never recursed into.
-				filteredProtected += 1
-				continue
+			const dirAdmission = apply({ kind: "directory_attempted" })
+			if (!dirAdmission.admitted) break
+			const current = queue.shift() as { abs: string; states: Set<number> }
+
+			let handle: GlobDirectoryHandle
+			try {
+				handle = await runtime.openDirectory(current.abs)
+			} catch {
+				apply({ kind: "enumeration_error" })
+				break
 			}
 
-			const childStates = globStep(patternSegments, current.states, dirent.name)
-			if (childStates.size === 0) continue
-
-			if (childStates.has(patternSegments.length)) {
-				const relPath = path.relative(authorizedRoot, childAbs).split(path.sep).join("/")
-				if (outputChars + relPath.length > limits.maxOutputChars) {
-					truncatedBy = "output_budget"
-					break
+			// Bounded streaming read into a bounded buffer; charged per entry.
+			const buffer: GlobDirectoryEntry[] = []
+			try {
+				while (true) {
+					if (isCancelled?.() === true) return cancelledResult()
+					if (deadlineExceeded()) {
+						apply({ kind: "time_budget_cut" })
+						break
+					}
+					let entry: GlobDirectoryEntry | null
+					try {
+						entry = await handle.read()
+					} catch {
+						apply({ kind: "enumeration_error" })
+						break
+					}
+					if (entry === null) break
+					const entryAdmission = apply({ kind: "entry_attempted" })
+					if (!entryAdmission.admitted) break
+					buffer.push(entry)
 				}
-				outputChars += relPath.length
-				matched.push({ name: dirent.name, path: relPath, type: isDirectory ? "directory" : "file" })
-				if (matched.length > limit) {
-					truncatedBy = "limit"
-					break
+			} finally {
+				try {
+					await handle.close()
+				} catch {
+					/* ancillary cleanup failure: conserve the terminal outcome */
 				}
 			}
-			if (isDirectory) {
-				queue.push({ abs: childAbs, states: childStates })
+			if (isGlobTerminal(state)) break
+
+			// Deterministic byte-order over the bounded admitted buffer.
+			buffer.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+
+			for (const entry of buffer) {
+				if (isCancelled?.() === true) return cancelledResult()
+				if (deadlineExceeded()) {
+					apply({ kind: "time_budget_cut" })
+					break
+				}
+				const childAbs = path.join(current.abs, entry.name)
+				if (entry.isSymbolicLink()) {
+					skippedLinks += 1
+					continue
+				}
+				const isDirectory = entry.isDirectory()
+				const isFile = entry.isFile()
+				if (!isDirectory && !isFile) continue
+
+				const childAuthority = authority.resolvePathAuthority(childAbs)
+				if (childAuthority === "unavailable") {
+					apply({ kind: "authority_loss" })
+					break
+				}
+				if (childAuthority === false) {
+					filteredProtected += 1
+					continue
+				}
+
+				const childStates = globStep(patternSegments, current.states, entry.name)
+				if (childStates.size === 0) continue
+
+				if (childStates.has(patternSegments.length)) {
+					const relPath = path.relative(authorizedRoot, childAbs).split(path.sep).join("/")
+					const repoEntry: RepositoryInspectionEntry = {
+						name: entry.name,
+						path: relPath,
+						type: isDirectory ? "directory" : "file",
+					}
+					const cost = Buffer.byteLength(JSON.stringify(repoEntry), "utf8") + (matched.length > 0 ? 1 : 0)
+					const matchAdmission = apply({ kind: "match_found", cost })
+					if (matchAdmission.admitted) {
+						matched.push(repoEntry)
+					} else {
+						break
+					}
+				}
+				if (isDirectory) {
+					const queueAdmission = apply({ kind: "queue_attempted" })
+					if (!queueAdmission.admitted) break
+					queue.push({ abs: childAbs, states: childStates })
+				}
 			}
 		}
+	} catch {
+		// Any unexpected enumeration failure is truthful incompleteness, not absence.
+		apply({ kind: "enumeration_error" })
 	}
 
-	if (authorityLost) {
+	// Cancellation observed at the final boundary wins (no partial disclosure).
+	if (isCancelled?.() === true) return cancelledResult()
+	// The frontier was drained without a terminal cut: the modeled work is exhausted.
+	if (!isGlobTerminal(state)) apply({ kind: "exhausted" })
+
+	const classification = classifyGlobDiscovery(state)
+	if (classification.status === "refused") {
 		return emptyGlobResult(operationId, "refused", globLabel, rootDirLabel, { reason: "authority_unavailable" })
 	}
+	if (classification.status === "cancelled") return cancelledResult()
 
-	const entries = matched.slice(0, limit)
-	const truncated = truncatedBy !== undefined || matched.length > limit
-	const status: GlobWorkspaceFilesStatus = truncated ? "truncated" : entries.length === 0 ? "no_matches" : "complete"
-
-	return {
+	const noteFor = (cause: GlobTruncationCause | undefined): string =>
+		cause === "enumeration_error" ? GLOB_ENUMERATION_ERROR_NOTE : GLOB_TRUNCATION_NOTE
+	const truncationCause = classification.truncatedBy
+	const buildResult = (
+		entries: RepositoryInspectionEntry[],
+		isTruncated: boolean,
+		cause: GlobTruncationCause | undefined,
+	): GlobWorkspaceFilesResult => ({
 		operationId,
-		status,
+		status: isTruncated ? "truncated" : classification.status,
+		...(cause === undefined ? {} : { truncatedBy: cause }),
+		...(cause === "enumeration_error" ? { reason: "enumeration_error" as const } : {}),
 		glob: globLabel,
 		directory: rootDirLabel,
 		entries,
 		entryCount: entries.length,
-		matchedCount: matched.length,
-		truncated,
-		...(truncatedBy === undefined ? {} : { truncatedBy }),
-		visitedDirectoryCount: visitedDirectories,
+		matchedCount: state.matchedCount,
+		truncated: isTruncated,
+		visitedDirectoryCount: state.visitedDirectories,
+		consideredEntryCount: state.consideredEntries,
 		filteredProtectedCount: filteredProtected,
 		skippedLinkCount: skippedLinks,
 		authorityApplied: true,
-		...(truncated
-			? {
-					note: "The result is a BOUNDED PARTIAL match, not an exhaustive listing. Narrow the pattern or directory to see more.",
-				}
-			: {}),
+		...(isTruncated ? { note: noteFor(cause) } : {}),
+	})
+
+	let entries = matched.slice()
+	let result = buildResult(entries, truncationCause !== undefined, truncationCause)
+
+	// AUTHORITATIVE output bound at the last model-visible tool-result boundary:
+	// the serialized result (names, metadata, escaping, envelope and note) must
+	// stay within maxOutputChars; whole entries are dropped, never split.
+	if (Buffer.byteLength(JSON.stringify(result), "utf8") > limits.maxOutputChars) {
+		const cause: GlobTruncationCause = truncationCause ?? "output_budget"
+		while (
+			entries.length > 0 &&
+			Buffer.byteLength(JSON.stringify(buildResult(entries, true, cause)), "utf8") > limits.maxOutputChars
+		) {
+			entries = entries.slice(0, entries.length - 1)
+		}
+		result = buildResult(entries, true, cause)
 	}
+
+	return result
 }
