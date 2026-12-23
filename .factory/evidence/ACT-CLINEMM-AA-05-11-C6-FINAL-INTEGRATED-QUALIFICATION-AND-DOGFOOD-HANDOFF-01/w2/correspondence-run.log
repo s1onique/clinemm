@@ -1,0 +1,48 @@
+{
+  "act": "ACT-CLINEMM-AA-05-11-C5-INTEGRATED-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "class": "C4-SPECIFIC EXECUTED FORMAL CORRESPONDENCE (verified C4 model oracle vs real production seams; inert fixtures; not LIVE)",
+  "oracle_sha256": "2dea71678cec65f174d3e909f991ca11fffe02d40b3614f3e57735bd7c1efc36",
+  "observed_sha256": "2e3fe74a55451f8813d37b642c4476396126a3e3e9635ecbfc8d01553c76781c",
+  "oracle_rows": 24,
+  "observed_rows": 19,
+  "required_keys": 19,
+  "checked": 19,
+  "missing": [],
+  "extra": [],
+  "duplicates": [],
+  "mismatch_count": 0,
+  "mismatches": [],
+  "model_only_keys": [
+    {
+      "key": "A-ELIGIBLE-waits-observable",
+      "reason": "distinct committed waits carry no occurrence identity at setTurnPhase"
+    },
+    {
+      "key": "P-INCOMPLETE-NO-GAIN",
+      "reason": "abstract MeasuredImprovement predicate row"
+    },
+    {
+      "key": "P-UNPROTECTED-NO-GAIN",
+      "reason": "abstract MeasuredImprovement predicate row"
+    },
+    {
+      "key": "P-NO-DECREASE",
+      "reason": "abstract MeasuredImprovement predicate row"
+    },
+    {
+      "key": "P-MODEL-WITNESS-IMPROVEMENT",
+      "reason": "abstract model witness accounting (setup 1->1)"
+    }
+  ],
+  "perturbation_controls": {
+    "P1_fabricated_gain": "DETECTED",
+    "P2_phase_commit_confusion": "DETECTED",
+    "P3_decision_flip": "DETECTED",
+    "P4_missing_key": "DETECTED",
+    "P5_duplicate_key": "DETECTED",
+    "P6_extra_key": "DETECTED",
+    "P7_output_status_mismatch": "DETECTED"
+  },
+  "perturbation_detected": "7/7",
+  "verdict": "AA0511C4_CORRESPONDENCE=PASS"
+}

@@ -1,0 +1,52 @@
+(node:1065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/command-policy/command-risk-corpus.baseline.test.ts (7 tests) 9ms
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-ASSIGN-ONLY|status=complete|hasSubst=false|kinds=opaque|names=|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-MULTI-ASSIGN-ONLY|status=complete|hasSubst=false|kinds=opaque|names=|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-STATIC-ASSIGN-PREFIX|status=complete|hasSubst=false|kinds=cmd|names=ls|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=true
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-ASSIGN-CMDSUB-LS|status=complete|hasSubst=true|kinds=cmd|names=ls|decision=ask|disposition=ask|parseConfidence=partial|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-ASSIGN-CMDSUB-READER|status=complete|hasSubst=true|kinds=cmd|names=cat|decision=ask|disposition=ask|parseConfidence=partial|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-BACKTICK-FORM|status=complete|hasSubst=true|kinds=cmd|names=ls|decision=ask|disposition=ask|parseConfidence=partial|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-BARE-CMDSUB|status=complete|hasSubst=true|kinds=cmd|names=ls|decision=ask|disposition=ask|parseConfidence=partial|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-BENIGN-READER|status=complete|hasSubst=false|kinds=cmd|names=cat|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=true
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-AND-CHAIN|status=complete|hasSubst=false|kinds=and|names=|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=true
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-PIPE|status=complete|hasSubst=false|kinds=pipe|names=|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-UNSUPPORTED-EXPORT|status=complete|hasSubst=false|kinds=opaque|names=|decision=ask|disposition=ask|parseConfidence=complete|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-INCOMPLETE|status=failed|hasSubst=false|kinds=|names=|decision=ask|disposition=ask|parseConfidence=failed|promoteToAllow=false
+
+stdout | src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts > ACT-CLINEMM-AA-05-05-C1 — executed model-to-real-parser correspondence observations > observes every frozen fixture key exactly once
+AA0505C1_OBS|PF-COMPOUND-RESTRICTED|status=complete|hasSubst=true|kinds=and|names=|decision=ask|disposition=ask|parseConfidence=partial|promoteToAllow=false
+
+ ✓ src/runtime/command-policy/command-parser-fidelity.correspondence.test.ts (1 test) 53ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  06:28:19
+   Duration  552ms (transform 680ms, setup 0ms, import 903ms, tests 62ms, environment 0ms)
+

@@ -1,0 +1,168 @@
+{
+  "rows": [
+    {
+      "kind": "DECISION",
+      "key": "E-ELIGIBLE-authority",
+      "fields": {
+        "eligible": "true",
+        "readFiles": "true"
+      }
+    },
+    {
+      "kind": "DECISION",
+      "key": "E-INELIGIBLE-no-authority",
+      "fields": {
+        "eligible": "false",
+        "readFiles": "false"
+      }
+    },
+    {
+      "kind": "DECISION",
+      "key": "E-INELIGIBLE-edit-only",
+      "fields": {
+        "eligible": "false",
+        "readFiles": "false"
+      }
+    },
+    {
+      "kind": "DECISION",
+      "key": "E-NONTARGET-edit-class",
+      "fields": {
+        "eligible": "false",
+        "readFiles": "true"
+      }
+    },
+    {
+      "kind": "DECISION",
+      "key": "E-NONTARGET-command-class",
+      "fields": {
+        "eligible": "false",
+        "readFiles": "true"
+      }
+    },
+    {
+      "kind": "DECISION",
+      "key": "E-NONTARGET-browser-class",
+      "fields": {
+        "eligible": "false",
+        "readFiles": "true"
+      }
+    },
+    {
+      "kind": "DECISION",
+      "key": "E-UNCLASSIFIED-refused",
+      "fields": {
+        "eligible": "false",
+        "readFiles": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-SHAPE-COMPLETE",
+      "fields": {
+        "status": "complete",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-COUNT-COMPLETE",
+      "fields": {
+        "status": "complete",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-RECORD-COMPLETE",
+      "fields": {
+        "status": "complete",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-EXCERPT-TRUNCATED",
+      "fields": {
+        "status": "truncated",
+        "truncated": "true",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-MALFORMED-HONEST",
+      "fields": {
+        "status": "malformed",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-MISSING-HONEST",
+      "fields": {
+        "status": "missing",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-AMBIGUOUS-HONEST",
+      "fields": {
+        "status": "ambiguous",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OUTPUT",
+      "key": "O-REFUSED-RESOURCE",
+      "fields": {
+        "status": "refused",
+        "truncated": "false",
+        "bounded": "true"
+      }
+    },
+    {
+      "kind": "OCCURRENCE",
+      "key": "A-ELIGIBLE-no-publication",
+      "fields": {
+        "publicationsDelta": "0",
+        "rawWriteDelta": "0",
+        "waitsObservable": "false"
+      }
+    },
+    {
+      "kind": "OCCURRENCE",
+      "key": "A-INELIGIBLE-card-conserved",
+      "fields": {
+        "publicationsDelta": "1",
+        "rawWriteDelta": "2",
+        "waitsObservable": "false"
+      }
+    },
+    {
+      "kind": "OCCURRENCE",
+      "key": "A-WAIT-UNOBSERVABLE",
+      "fields": {
+        "publicationsDelta": "1",
+        "rawWriteDelta": "2",
+        "waitsObservable": "false"
+      }
+    },
+    {
+      "kind": "PAIRED",
+      "key": "P-W2-COMPLETE",
+      "fields": {
+        "beforeTotal": "2",
+        "afterTotal": "2",
+        "improvement": "false"
+      }
+    }
+  ]
+}
