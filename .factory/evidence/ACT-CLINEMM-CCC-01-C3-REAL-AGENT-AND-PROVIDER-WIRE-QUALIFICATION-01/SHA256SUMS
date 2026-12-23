@@ -1,0 +1,13 @@
+5430824a869aaa29e936fe3f1d04837bc4024caa480b402521830eefc48dbcd1  ./case-matrix.md
+098d90cfddaabe6bc58f184e08ff6157a967f542f5f0768a4226ad5876db5486  ./custody.md
+371c39e7eb8494d9492ffaa2f3bbee8d9b21317ac99b7e19851d7578b5998571  ./gates.md
+fc78e54403cf887f194bf4c6211cb54d638780f581c9f66ca3df0589651d5d6b  ./gates/app-gates.log
+38cad3ad4f57464dc6549e0ed393bd6ce99be26d0416de7757b5d725efbce125  ./gates/core-gates.log
+07d72a3d550dbbc5f50ea33035fda567a3d56cf00c6398e891fe719d35c4d46f  ./gates/core-typecheck.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./gates/extension-typecheck.log
+78133dbe39dddf8bb66f399abb38aae0469ce337d858697cb14dff52d1974680  ./gates/repository-hygiene.log
+3784de86cf65f050a888a61f52f4c3a1f62329560f0581a9334cfe44ac2bf779  ./ledger.md
+82fc5f08fdb7d4fd3dfedec99466beb4f87d67b43333dbe377fde79119958689  ./ledger/subject.txt
+36bfca6f10425b5b24d43833d1ee650703c194b30bd91b30c8ff8f79a25ec29b  ./terminal-report.md
+d7b2be88d1c6ef8ac9a5341f0ede5bfa41e2dd0a8173a0a839b5b63b6494ab24  ./w0-admission.md
+430fb843d3fac061769195e5343f334ecaf5b9e2ad7bc3f8f7a4b99bba7ffd57  ./wire-discriminator.md
