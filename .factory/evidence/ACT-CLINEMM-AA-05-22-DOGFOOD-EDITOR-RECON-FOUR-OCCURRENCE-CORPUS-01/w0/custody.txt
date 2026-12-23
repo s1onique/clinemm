@@ -1,0 +1,36 @@
+ACT-CLINEMM-AA-05-22-DOGFOOD-EDITOR-RECON-FOUR-OCCURRENCE-CORPUS-01
+W0 — CUSTODY (verified by content, not chronology)
+
+ENTRY_HEAD=ce3aa0cf1c4148e294f752de0cb0aa89d0ad4823
+ENTRY_TREE=3797ad3140098f01900bb519f076630672b57262
+WORKTREE_AT_ENTRY=DIRTY: M apps/vscode/src/sdk/aa0521c1.repository-inspection.witness.test.ts |  M apps/vscode/src/sdk/dogfood-feature-profile.ts | ?? .factory/evidence/ACT-CLINEMM-AA-05-22-DOGFOOD-EDITOR-RECON-FOUR-OCCURRENCE-CORPUS-01/ | ?? apps/vscode/src/sdk/aa0522.editor-recon.coverage.witness.test.ts | ?? tools/formal-verification/verification/aa0522.correspondence-harness-py/ | ?? tools/formal-verification/verification/aa0522.correspondence-harness.cs | ?? tools/formal-verification/verification/aa0522.correspondence-harness.csproj | ?? tools/formal-verification/verification/aa0522.correspondence-harness.dfy | ?? tools/formal-verification/verification/aa0522.editor-recon-workload.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m1.newkeys_three_claims_sixty_four.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m2.truncation_as_completion.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m3.case_insensitive_filter.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m4.membership_overrides_scope.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m5.path_string_is_readiness.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m6.domain_cross_support.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m7.explicit_disable_ignored.dfy | ?? tools/formal-verification/verification/mutants/aa0522_m8.source_candidate_admitted.dfy | ?? tools/formal-verification/verification/obj/
+DESIGNATED_DEV_CHECKOUT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+OPERATOR_PACKAGING_CHECKOUT=NOT_INSPECTED
+FETCH/MERGE/SWITCH/RESET/STASH/PUSH=NOT_PERFORMED
+VSIX_BUILD_INSTALL_ACTIVATE=NOT_PERFORMED (operator-owned)
+
+PREDECESSOR CUSTODY (content-bound)
+AA-05-19 frozen ledger: .factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w0/workload-ledger.json
+  rows=60, positive_occurrence_rows=60, per_cohort I=7 J=7 K=25 L=5 M=5 N=6 O=5
+  sha256=d7fc25962742e14fedd17c5f0805cf7a6c11ac66b624d48ab379afb9896b15fd
+AA-05-19 manifest verification (fresh, this ACT): shasum -a 256 -c SHA256SUMS -> 29/29 OK (EXIT 0).
+The predecessor artifact was NOT modified: the successor ledger carries its 60 rows byte-for-byte and appends 4 new rows.
+
+APPEND
+cohort P: P01, P02, P03, P04 (screenshot-derived shapes; UNAVAILABLE_FROM_TRACE for exact bytes/decision/owner/grant/publication/terminal)
+denominator 60 + 4 = 64 (cohort P = 4). P03/P04 remain distinct keys of one readiness family.
+supporting observations (3) are EXCLUDED from the positive denominator.
+
+ARTIFACT / RUNTIME DOMAIN
+artifact identity: UNBOUND (footer marker 4.1.26-ce3aa0cf1 is a version marker, not a digest)
+evidence domain: SCREENSHOT_OBSERVATION for the four rows; SOURCE_WITNESS for the fixture observations;
+  MODEL_ONLY for the Dafny oracle rows (labelled separately, never counted as production);
+  NATIVE/LIVE: NOT_OBSERVED_IN_THIS_ACT.
+
+TOOLCHAIN (pinned, resolved)
+  dafny 4.11.0 (/run/current-system/sw/bin/dafny)
+  bun 1.4.4 (~/.bun/bin/bun; repo packageManager pin 1.4.2 - reported, not changed)
+  python3 (target backend for the compiled oracle: dafny run --target:py)
+  node: NOT on PATH (not required by this ACT's gates)
+  Environment note: the C# backend cannot run here because ~/.dotnet is not writable; the oracle was
+  compiled and executed with the pinned Dafny backend targeting python3. No gate was circumvented.

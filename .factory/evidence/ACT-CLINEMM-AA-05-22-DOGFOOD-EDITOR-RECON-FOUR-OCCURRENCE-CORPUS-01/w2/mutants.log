@@ -1,0 +1,13 @@
+MUTANT_REJECTED aa0522_m1.newkeys_three_claims_sixty_four.dfy | exit=4 | intended=P1_AppendYieldsSixtyFour lines=115-122 errorLines=[117, 118] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m2.truncation_as_completion.dfy | exit=4 | intended=P2_OnlyMaterialCompletionIsCompletion lines=205-213 errorLines=[209, 210] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m3.case_insensitive_filter.dfy | exit=4 | intended=P3_FilterIsCaseSensitive lines=306-315 errorLines=[307, 312] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m4.membership_overrides_scope.dfy | exit=4 | intended=P4_WorkloadMembershipConfersNoAuthority lines=401-406 errorLines=[403, 404, 409, 410, 415, 416, 445, 446, 462, 463, 470, 471, 473, 681, 682, 709, 710] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m5.path_string_is_readiness.dfy | exit=4 | intended=P5_UnprovenEvidenceIsUnknown lines=507-515 errorLines=[508, 512, 524, 525, 566, 569] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m6.domain_cross_support.dfy | exit=4 | intended=P6_DomainsAreDistinct lines=586-599 errorLines=[587, 593, 647, 649] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m7.explicit_disable_ignored.dfy | exit=4 | intended=P7_ExplicitDisableWinsEverywhere lines=685-690 errorLines=[686, 687, 739, 741] | inIntended=true syntaxError=false
+MUTANT_REJECTED aa0522_m8.source_candidate_admitted.dfy | exit=4 | intended=P7_SourceCandidateIsNotAdmitted lines=729-737 errorLines=[730, 732] | inIntended=true syntaxError=false
+
+RESTORED_GREEN exit=0 ok=true
+Dafny program verifier finished with 65 verified, 0 errors
+
+MUTANT_CAMPAIGN rejected=8/8

@@ -1,0 +1,82 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-22-DOGFOOD-EDITOR-RECON-FOUR-OCCURRENCE-CORPUS-01",
+  "matched_keys": [
+    "w1a-dogfood-registered",
+    "w1a-stable-absent",
+    "w1a-explicit-disable",
+    "w1a-missing-host",
+    "w1a-authority-controls",
+    "p01-complete",
+    "p01-case-gap",
+    "p01-truncated",
+    "p01-distinctions",
+    "p02-groups",
+    "p02-missing-group",
+    "p02-limit20",
+    "p03-reported-not-found",
+    "p03p04-unproven-evidence",
+    "p03-guidance-not-completion",
+    "p04-unbound-context",
+    "p04-external-scope"
+  ],
+  "matched_rows": 17,
+  "model_only_counted_as_production": false,
+  "model_only_keys": [
+    "m1-sixty-plus-four",
+    "m2-nonpositive-rows",
+    "m3-cross-domain-pair",
+    "m4-p1-appended-size"
+  ],
+  "model_only_witness_rows": 4,
+  "observed_rows": 17,
+  "observed_sha256": "acae46f4a61f129b0564f7f61ece870d41ce3b76452d3d7a8d0a1475e4a2e344",
+  "oracle_rows": 17,
+  "oracle_sha256": "49b66dc6c0cef4544713a9e02cd017125f697ce053b5be1b947bf0976c6f55d4",
+  "problems": [],
+  "sensitivity": {
+    "all_rejected": true,
+    "authority_loss_mismatch": {
+      "problems": [
+        "VALUE mismatch in row w1a-missing-host: refused oracle=true observed=false"
+      ],
+      "rejected": true
+    },
+    "duplicate_row": {
+      "problems": [
+        "duplicate observed row: w1a-dogfood-registered"
+      ],
+      "rejected": true
+    },
+    "extra_row": {
+      "problems": [
+        "EXTRA observed row: p99-extra"
+      ],
+      "rejected": true
+    },
+    "false_completion": {
+      "problems": [
+        "VALUE mismatch in row p01-truncated: complete oracle=false observed=true"
+      ],
+      "rejected": true
+    },
+    "false_readiness": {
+      "problems": [
+        "VALUE mismatch in row p03-reported-not-found: readiness oracle=UNKNOWN observed=KNOWN_AVAILABLE"
+      ],
+      "rejected": true
+    },
+    "malformed_row": {
+      "problems": [
+        "field without '=' in row p98-malformed: novalue"
+      ],
+      "rejected": true
+    },
+    "missing_row": {
+      "problems": [
+        "MISSING observed row: w1a-dogfood-registered"
+      ],
+      "rejected": true
+    }
+  },
+  "verdict": "CORRESPONDENCE_PASS"
+}

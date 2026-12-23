@@ -1,0 +1,4 @@
+$ dafny verify --cores:2 aa0522.editor-recon-workload.dfy
+
+Dafny program verifier finished with 65 verified, 0 errors
+exit=0

@@ -157,12 +157,21 @@ describe("AA-05-21 W1 — registration through the ordinary production tool proj
 	})
 
 	it("ACTIVATION QUALIFICATION INVARIANT: the dogfood profile ALONE does not enable the unqualified capability; only the separate operator consent does", async () => {
-		// The AA-05-21 defect: DOGFOOD_DEFAULT_ON_QUALIFIED + dogfoodDefault true
-		// made the two tools reachable in dogfood with NO qualification receipt.
-		// AA-05-21-C1 corrects it to EXPLICIT_OPT_IN; the profile label must not
-		// act as a receipt.
+		// AA-05-21-C1 corrected the unqualified default to EXPLICIT_OPT_IN because
+		// the mandatory qualification had not run. ACT-CLINEMM-AA-05-22 (operator
+		// amendment) RE-QUALIFIES the bounded pair as a DOGFOOD_DEFAULT_ON candidate
+		// at the source seam ONLY (integrated admission is an operator-owned
+		// gate). Dogfood alone now makes the two tools REACHABLE; an explicit
+		// disable still wins, the stable profile is unchanged, and reachability is
+		// still never authority (the AA0522 witness binds the authority controls).
 		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood" })
+		expect(resolveRepositoryInspectionEnabled()).toBe(true)
+		const dogfoodTools = await buildTools()
+		expect(dogfoodTools.some((t) => t.name === "list_repository_files")).toBe(true)
+		expect(dogfoodTools.some((t) => t.name === "inspect_git")).toBe(true)
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood", CLINEMM_REPOSITORY_INSPECTION: "0" })
 		expect(resolveRepositoryInspectionEnabled()).toBe(false)
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "stable" })
 		const withoutConsent = await buildTools()
 		expect(withoutConsent.some((t) => t.name === "list_repository_files")).toBe(false)
 		expect(withoutConsent.some((t) => t.name === "inspect_git")).toBe(false)
@@ -537,7 +546,12 @@ describe("AA-05-21-C2 W1 — independent observed correspondence rows", () => {
 
 		// --- AQ: activation qualification (registry truthfulness + reach) -----
 		const registry = getDogfoodFeatureDefinition("repository-inspection")
-		const truthfulRegistry = String(registry?.dogfoodDefault === false)
+		// ACT-CLINEMM-AA-05-22 amended the classification to the qualified dogfood
+		// default at the bounded source seam; the registry truthfulness below is
+		// therefore read against the amended (qualified default) representation.
+		const truthfulRegistry = String(
+			registry?.dogfoodDefault === true && registry?.classification === "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		)
 		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood" })
 		emit("aq-dogfood-alone-inactive", {
 			activated: String(resolveRepositoryInspectionEnabled()),

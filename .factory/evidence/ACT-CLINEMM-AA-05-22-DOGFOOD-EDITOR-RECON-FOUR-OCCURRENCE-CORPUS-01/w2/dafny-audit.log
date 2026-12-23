@@ -1,0 +1,5 @@
+$ dafny audit aa0522.editor-recon-workload.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+exit=0

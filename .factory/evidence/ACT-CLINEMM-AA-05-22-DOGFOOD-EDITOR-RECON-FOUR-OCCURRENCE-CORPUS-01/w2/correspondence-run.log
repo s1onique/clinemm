@@ -1,0 +1,10 @@
+CORRESPONDENCE_PASS
+oracle_rows=17 observed_rows=17 matched=17 problems=0
+SELFTEST_ALL_REJECTED=True
+SELFTEST missing_row rejected=True MISSING observed row: w1a-dogfood-registered
+SELFTEST extra_row rejected=True EXTRA observed row: p99-extra
+SELFTEST duplicate_row rejected=True duplicate observed row: w1a-dogfood-registered
+SELFTEST authority_loss_mismatch rejected=True VALUE mismatch in row w1a-missing-host: refused oracle=true observed=false
+SELFTEST false_readiness rejected=True VALUE mismatch in row p03-reported-not-found: readiness oracle=UNKNOWN observed=KNOWN_AVAILABLE
+SELFTEST false_completion rejected=True VALUE mismatch in row p01-truncated: complete oracle=false observed=true
+SELFTEST malformed_row rejected=True field without '=' in row p98-malformed: novalue
