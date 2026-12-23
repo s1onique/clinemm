@@ -19,6 +19,7 @@
 ./w3/no-bypass-audit.log: OK
 ./w3/oracle-rows.txt: OK
 ./w3/oracle-run.err: OK
+./w4/FINAL_HEAD.txt: OK
 ./w4/frozen-parser-corpus.log: OK
 ./w4/frozen-predecessor-witnesses.log: OK
 ./w4/gate-extension-typecheck.log: OK
