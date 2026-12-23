@@ -1,0 +1,62 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/provider-request-capture-export.prx01.test.ts:
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P1 — a REAL persisted record survives into the REAL archive[0m [0m[2m[[1m45.73ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P2 — another task's records and uncorrelated records are NEVER admitted[0m [0m[2m[[1m26.14ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P3 — the AG-04 provenance semantics are conserved[0m [0m[2m[[1m27.19ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P4 — the privacy discriminator: a REAL full-mode capture leaks NOTHING[0m [0m[2m[[1m26.44ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P5 — retries and repeated observations are NOT collapsed[0m [0m[2m[[1m23.57ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P6 — missing and malformed evidence: the export still succeeds and the accounting is truthful[0m [0m[2m[[1m23.81ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P6b — a DISABLED capture is reported as DISABLED, not as complete[0m [0m[2m[[1m22.96ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P6c — a MISSING capture root is reported as unobservable, not as empty-complete[0m [0m[2m[[1m22.69ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P7 — the export bound is respected and the omitted records are accounted for[0m [0m[2m[[1m141.65ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01: the provider-request evidence reaches the consolidated incident ZIP[2m >[0m[1m P8 — the incumbent mechanisms are conserved[0m [0m[2m[0.67ms[0m[2m][0m
+[0m
+src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts:
+(node:59597) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-MYC-CLINEMM02-C-CORRECTION01 — prime must be model-visible[2m >[0m[1m R1: prime text appears in the FIRST model request when singleton is pre-populated[0m [0m[2m[[1m143.06ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-MYC-CLINEMM02-C-CORRECTION01 — prime must be model-visible[2m >[0m[1m R2: prime text appears exactly once across iterations[0m [0m[2m[[1m123.85ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-MYC-CLINEMM02-C-CORRECTION01 — prime must be model-visible[2m >[0m[1m R3: when prime is unavailable, model request is unchanged[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-MYC-CLINEMM02-C-CORRECTION01 — prime must be model-visible[2m >[0m[1m R4: first model request fires after prime singleton is populated (race closed)[0m [0m[2m[[1m108.94ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-05-02 — recall provenance on the acquisition -> first-request route[2m >[0m[1m R1/R2/R3: a normal recall carries a complete provenance record and the FIRST request consumes it[0m [0m[2m[[1m111.58ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-05-02 — recall provenance on the acquisition -> first-request route[2m >[0m[1m R1: different benign fixture contents yield distinct revision identities[0m [0m[2m[[1m191.93ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-05-02 — recall provenance on the acquisition -> first-request route[2m >[0m[1m R5: an unavailable requested scope is labelled incomplete and never promoted[0m [0m[2m[[1m112.44ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-05-02 — recall provenance on the acquisition -> first-request route[2m >[0m[1m R2: an inconsistent binding is never described as a valid scoped contribution[0m [0m[2m[[1m113.77ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-05-02 — recall provenance on the acquisition -> first-request route[2m >[0m[1m R6: the stable profile and an explicit operator disable conserve the incumbent off path[0m [0m[2m[[1m373.11ms[0m[2m][0m
+[0m
+src/sdk/__tests__/provider-request-capture-export.prx01c1.test.ts:
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-A: the repaired acquisition stays inside the authorized capture root[2m >[0m[1m G1 — a SYMLINKED external record is neither read nor exported, and the rejection is accounted for[0m [0m[2m[0.94ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-A: the repaired acquisition stays inside the authorized capture root[2m >[0m[1m G1b — a legitimate regular record alongside the symlink still survives, and no source file or link is modified[0m [0m[2m[0.86ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-A: the repaired acquisition stays inside the authorized capture root[2m >[0m[1m G1c — the symlinked external record never reaches the REAL archive[0m [0m[2m[[1m27.81ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2 — a non-digest secret sentinel in summary.sha256 is rejected and the valid metadata is unchanged[0m [0m[2m[0.52ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2b — an ABSOLUTE operator path in a provenance sourceId never reaches the projection[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2c — an invalid observationStage is rejected[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2d — an invalid-type correlation task identity CANNOT establish subject membership[0m [0m[2m[1.01ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2f — a HISTORICAL writer record that carries NO taskId is admitted on its session identity alone, with NO fabricated task attribution[0m [0m[2m[0.50ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2g — a CONFLICTING task identity is still a scope exclusion[0m [0m[2m[0.44ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2h — a subject with NO task identity admits a session-bound historical record[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projection[2m >[0m[1m G2e — exact TASK and SESSION isolation is preserved[0m [0m[2m[0.79ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3 — a complete carrier over an EMPTY inventory degrades to unavailable and no identity survives[0m [0m[2m[0.51ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3b — a NONEMPTY inventory whose composition digest does NOT match it degrades to unavailable[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3c — a VALID complete carrier is preserved EXACTLY, including its composition identity[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3f — a DIGEST-BEARING document property is never dropped while the composition identity is retained[0m [0m[2m[0.44ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3f2 — a WHITESPACE-BEARING digest-bearing property is never rewritten while the composition identity is retained[0m [0m[2m[0.46ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3g — a PROJECTED complete carrier RE-VALIDATES as valid under the canonical validator[0m [0m[2m[0.45ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3h — a WHITESPACE-BEARING document property is either conserved EXACTLY or degrades to unavailable[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3i — a whitespace-bearing document property is CONSERVED EXACTLY, and never rewritten[0m [0m[2m[0.43ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3d — a VALID partial carrier is preserved with NO identity[0m [0m[2m[0.41ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projection[2m >[0m[1m G3e — the complete/partial/unavailable semantics survive into the REAL archive[0m [0m[2m[[1m23.90ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4 — a clean zero-match is a CLEAN disposition, and an incomplete observation is not[0m [0m[2m[0.46ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4b — an INACCESSIBLE candidate is accounted separately from an invalid record[0m [0m[2m[0.48ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4c — the ARCHIVE bound omission stays distinct from the ACQUISITION scan bound[0m [0m[2m[0.93ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4e — the bounded scan window is RECENT-PRIORITIZED, not an arbitrary historical prefix[0m [0m[2m[0.56ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4f — the acquisition INCOMPLETENESS survives into the canonical evidence inventory[0m [0m[2m[0.72ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4g — a COMPLETE observation carries NO incompleteness count in the inventory[0m [0m[2m[0.46ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 accounting and acquisition bounds[2m >[0m[1m G4d — the incumbent ARCHIVE bound and the new ACQUISITION scan bound are both exported[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mPRX-01-C1 the export does not mutate the operator's evidence[2m >[0m[1m G5 — the SOURCE capture records are UNCHANGED by the REAL export[0m [0m[2m[[1m23.31ms[0m[2m][0m
+
+[0m[32m 48 pass[0m
+[0m[2m 0 fail[0m
+ 290 expect() calls
+Ran 48 tests across 3 files. [0m[2m[[1m3.00s[0m[2m][0m

@@ -1,0 +1,15 @@
+
+Dafny program verifier finished with 2 verified, 0 errors
+HAA0504_ROW|k01-complete-observed|presence=observed|revision=true|availability=complete|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k02-complete-absent|presence=absent|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k03-complete-changed|presence=changed|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k04-complete-ambiguous|presence=ambiguous|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k05-complete-unknown|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k06-partial-observed|presence=observed|revision=true|availability=partial|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k07-partial-absent|presence=absent|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k08-inconsistent-binding-observed|presence=observed|revision=true|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k09-unavailable-record-observed|presence=observed|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k10-no-metadata|presence=no_observation|revision=false|availability=none|source_class=none|authorization=false
+HAA0504_ROW|k11-operator-instruction-rejected|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k12-authorization-granted-rejected|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ORACLE_COMPLETE|rows=12

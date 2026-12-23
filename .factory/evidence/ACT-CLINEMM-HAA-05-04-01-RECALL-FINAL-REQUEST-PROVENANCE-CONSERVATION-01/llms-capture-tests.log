@@ -1,0 +1,43 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/providers/provider-request-capture.dogfood-summary-default01.test.ts:
+[0m[32m✓[0m [0mDPRC-01: the dogfood SUMMARY default reaches the real provider-request writer[2m >[0m[1m D1+D2+D3+D4: the summary default produces a real capture record with AG-04 provenance, no raw payload, and an unchanged provider payload[0m [0m[2m[2.16ms[0m[2m][0m
+[0m[32m✓[0m [0mDPRC-01: the dogfood SUMMARY default reaches the real provider-request writer[2m >[0m[1m D5: the explicit operator selection "full" remains operator-controlled and IS the only way a raw payload is retained[0m [0m[2m[0.88ms[0m[2m][0m
+[0m[32m✓[0m [0mDPRC-01: the dogfood SUMMARY default reaches the real provider-request writer[2m >[0m[1m D6: the explicit operator selection "off" disables the capture entirely[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mDPRC-01: the dogfood SUMMARY default reaches the real provider-request writer[2m >[0m[1m D7: the retention bound (24h prune) remains effective for summary captures[0m [0m[2m[0.59ms[0m[2m][0m
+[0m[32m✓[0m [0mDPRC-01: the dogfood SUMMARY default reaches the real provider-request writer[2m >[0m[1m the capture writer NEVER touches a file that is not a capture record[0m [0m[2m[0.69ms[0m[2m][0m
+[0m
+src/providers/provider-request-capture.recall-provenance.test.ts:
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR1: a genuinely PRESENT contribution is observed with verified revision and the incumbent preparation identity[0m [0m[2m[1.09ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR2: metadata retained on a request whose representation lacks the contribution is NOT consumed recall[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR3: a CHANGED representation revision is reported honestly and never complete[0m [0m[2m[0.43ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR4: an AMBIGUOUS double contribution is never complete[0m [0m[2m[0.42ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR5: an UNINSPECTABLE wire representation retains unknown and never claims complete[0m [0m[2m[0.38ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR6: a malformed or internally inconsistent record is REJECTED, never promoted[0m [0m[2m[0.84ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR7: the feature-OFF path (no recall metadata) conserves the incumbent capture record[0m [0m[2m[0.35ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR8: a valid wire-stage representation is observed at its own stage with the SAME preparation identity[0m [0m[2m[0.37ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR9: partial stays partial, inconsistent binding never completes, source class and authorization are conserved[0m [0m[2m[0.63ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 final-request recall provenance at the capture boundary[2m >[0m[1m RR10: a request with NO preparation identity still reports the honest observation without inventing one[0m [0m[2m[0.79ms[0m[2m][0m
+[0m
+src/providers/provider-request-capture.instruction-provenance.test.ts:
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m W5: a revision change between two requests is bound to the CORRECT request identity, with no stale metadata[0m [0m[2m[1.56ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m W6: capture disabled produces NO capture record and no new payload content[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m W7: the composition metadata is bound to the OBSERVATION STAGE and preserves the attempt ordinal[0m [0m[2m[1.02ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m AG-04-C1 W9: a PARTIAL observation cannot masquerade as complete and carries NO identity[0m [0m[2m[0.41ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m AG-04-C1 W10: a malformed or inconsistent record is REJECTED, not downgraded to complete[0m [0m[2m[1.54ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m AG-04-C1 W11: unexpected document metadata fields are NOT exported[0m [0m[2m[0.47ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m AG-04-C1 W12: capture ENABLED preserves the provider payload and the incumbent correlation[0m [0m[2m[0.41ms[0m[2m][0m
+[0m[32m✓[0m [0mAG-04 instruction provenance at the provider-request boundary[2m >[0m[1m W8: unavailable provenance is EXPLICITLY represented and never fabricated[0m [0m[2m[0.86ms[0m[2m][0m
+[0m
+src/providers/provider-request-capture.prefix-forensics-wire.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01 — the wire seam[2m >[0m[1m PF-WIRE-01: forensic-only activation reaches the REAL HTTP boundary[0m [0m[2m[1.81ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01 — the wire seam[2m >[0m[1m PF-WIRE-02: the default-OFF path is byte-identical (no wrap, no body read)[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01 — the wire seam[2m >[0m[1m PF-WIRE-03: an INVALID wire body never yields `complete: true`[0m [0m[2m[0.52ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01 — the wire seam[2m >[0m[1m PF-WIRE-04: forensic-only activation does NOT enable the full provider capture[0m [0m[2m[0.53ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01 — the wire seam[2m >[0m[1m PF-WIRE-05: a forensic-only wrap still delegates BY REFERENCE[0m [0m[2m[0.39ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01 — the wire seam[2m >[0m[1m PF-WIRE-06: the wire stage carries the PREPARATION identity, so it groups with the other stages[0m [0m[2m[0.47ms[0m[2m][0m
+
+[0m[32m 29 pass[0m
+[0m[2m 0 fail[0m
+ 186 expect() calls
+Ran 29 tests across 4 files. [0m[2m[[1m56.00ms[0m[2m][0m

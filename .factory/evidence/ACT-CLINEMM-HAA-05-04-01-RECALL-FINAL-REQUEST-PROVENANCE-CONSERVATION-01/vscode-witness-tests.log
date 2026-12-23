@@ -1,0 +1,25 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts:
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route)[2m >[0m[1m C7-ROW1: an ADMITTED preparation that actually invokes the adapter yields ONE eligible lineage observation bound to the exact preparation/attempt and the FINAL representation[0m [0m[2m[[1m97.49ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route)[2m >[0m[1m C7-ROW2: an EVALUATED preparation stopped before dispatch advances NO submitted lineage, and the next real submission does not compare to the stopped projection[0m [0m[2m[[1m10.90ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route)[2m >[0m[1m C7-ROW3: the PHYSICAL attempt ceiling emits NO submission observation for a denied attempt; emitted eligible identities match the actual adapter invocations[0m [0m[2m[[1m3063.03ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route)[2m >[0m[1m C7-ROW4: a LATER beforeModel transform changes the FINAL client representation — the lineage compares the FINAL representation, never the earlier message-builder projection, and a known difference is never a manufactured append/replaced[0m [0m[2m[5.70ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route)[2m >[0m[1m C7-ROW5: exact identity and replay controls — absent/foreign/conflicting identity cannot join, duplicates are idempotent, distinct attempts add no second E2 row, and a known history gap cannot invent a positive relation[0m [0m[2m[1.16ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route)[2m >[0m[1m C7-ROW6: observer OFF and observer FAULT do not change the request, admission, dispatch or terminal outcome[0m [0m[2m[5.08ms[0m[2m][0m
+[0m
+src/sdk/__tests__/myc-prime-recall-final-request-provenance.haa0504.test.ts:
+(node:59167) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mHAA-05-04 — recall provenance at the observed final request[2m >[0m[1m F1: the recall is present in the ACTUALLY observed final request with verified revision and incumbent preparation identity[0m [0m[2m[[1m135.93ms[0m[2m][0m
+[0m[32m✓[0m [0mHAA-05-04 — recall provenance at the observed final request[2m >[0m[1m F3: the feature-OFF path (stable profile and explicit operator disable) conserves the incumbent envelope, requests and capture record[0m [0m[2m[[1m208.62ms[0m[2m][0m
+
+[0m[32m 8 pass[0m
+[0m[2m 0 fail[0m
+ 154 expect() calls
+Ran 8 tests across 2 files. [0m[2m[[1m5.62s[0m[2m][0m
