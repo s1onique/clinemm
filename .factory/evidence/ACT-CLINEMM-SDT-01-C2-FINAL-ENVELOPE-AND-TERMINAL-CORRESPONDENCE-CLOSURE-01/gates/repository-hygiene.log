@@ -1,4 +1,4 @@
 CMD: bun run verify:repository-hygiene
 [0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
-repository-root hygiene gate PASS: 26083 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26082, tree entries=29874)
+repository-root hygiene gate PASS: 26099 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26098, tree entries=29894)
 EXIT=0
