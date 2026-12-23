@@ -1,0 +1,9 @@
+
+=== check-types:compat ===
+exit=0
+
+=== check-types:webview(app) ===
+exit=0
+
+=== check-types:webview(node) ===
+exit=0

@@ -1,0 +1,78 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-07",
+	"full_act_id": "ACT-CLINEMM-DHP-03-07-SESSION-FORK-POINT-AND-HISTORY-CONSERVATION-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "BOUNDED_SESSION_FORK_POINT_AND_HISTORY_CONSERVATION_QUALIFICATION_READ_ONLY_PROJECTION",
+	"mode": "BOUNDED_REAL_SEAM_DISCRIMINATOR / MANDATORY_FORMAL_CORRESPONDENCE / READ_ONLY_PROJECTION / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "834fe6d6725378755f9930d51dda56ad6d7b6455",
+		"tree": "a1efb46fa26c271b69244e8ec780580c585fd4b2",
+		"tracked_worktree": "CLEAN",
+		"active_git_mutation": "none"
+	},
+	"parent_dhp02c6": {
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_git_blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"dsh_comparison_pin": {
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d"
+		},
+		"clinemm_comparison_pin": {
+			"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+			"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+		}
+	},
+	"predecessor_evidence": {
+		"dhp0302c1": ".factory/evidence/ACT-CLINEMM-DHP-03-02-C1-REFERENCE-CONSERVATION-CORRESPONDENCE-CLOSURE-01/",
+		"dhp0304c3": ".factory/evidence/ACT-CLINEMM-DHP-03-04-C3-ATOMIC-COMMIT-ACKNOWLEDGEMENT-CONSERVATION-01/",
+		"dhp0305": ".factory/evidence/ACT-CLINEMM-DHP-03-05-SESSION-ARTIFACT-VERSIONING-AND-MIGRATION-CONSERVATION-01/",
+		"dhp0306_d2": ".factory/evidence/ACT-CLINEMM-DHP-03-06-SUBAGENT-DELEGATION-DEPTH-LINEAGE-CONSERVATION-01/",
+		"note": "Predecessor evidence bytes preserved; the fork-cut seam is disjoint from the durable reference store, the acknowledged-admission/settlement store and the persisted messages version boundary."
+	},
+	"selected_artifact": {
+		"family": "session historical fork cut (core session seam)",
+		"exclusive_cut": "trimMessagesBeforeUserRun (sdk/packages/core/src/session/checkpoint-restore.ts)",
+		"inclusive_cut": "trimMessagesToCheckpoint (sdk/packages/core/src/session/checkpoint-restore.ts)",
+		"span": "getUserRunSpan (sdk/packages/core/src/session/user-run-messages.ts)",
+		"lineage": "createForkSessionMetadata (sdk/packages/core/src/session/fork-metadata.ts)",
+		"projection_class": "READ_ONLY_PROJECTION",
+		"non_actuating_artifact_publication": "NOT_PRESENT (no publication boundary in the incumbent cut seam)",
+		"point_identity": {
+			"kind": "user-run ordinal (1-based occurrence)",
+			"not_used_for_identity": ["display index", "message id"],
+			"refusals": {
+				"folded_compaction_or_nonpositive": "\"folded\"",
+				"out_of_range_missing": "\"not-found\""
+			}
+		}
+	},
+	"adoption_branch": "ALREADY_SUPPORTED",
+	"subject_commit": {
+		"head": "9012087e6b1695c87f14764701b2d2fe6513cfa9",
+		"tree": "f027d03186d650b363401b759dba6a069d367006",
+		"content": "F1-F7 Dafny model + executable correspondence harness; fail-closed runner; R1-R8 real-seam witness test; model-to-production correspondence test"
+	},
+	"witnesses": {
+		"r1_r8": "sdk/packages/core/src/session/dhp0307.history-cut.witness.test.ts",
+		"r1_r8_tests": 19,
+		"evidence_class": "REAL_PRODUCTION_SEAM / SYNTHETIC_REAL / READ_ONLY_PROJECTION / NOT_LIVE"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0307.session-fork-cut.model.dfy",
+		"model_sha256": "ef720f9aa03eaf1a9ec4c011f4ab9a756d59def4aaadf69de8a5bf51d0800cc7",
+		"harness": "tools/formal-verification/verification/dhp0307.correspondence-harness.dfy",
+		"harness_sha256": "7f498164227c32e065cd5e18e58ccd1cd5ed9aca4e7d4273c573826bd2f564ec",
+		"runner": "tools/formal-verification/verification/dhp0307.formal-correspondence.ts",
+		"correspondence_test": "sdk/packages/core/src/session/dhp0307.formal-correspondence.test.ts",
+		"dafny_version": "4.11.0",
+		"verified_count_model_and_harness": 80,
+		"verify_errors": 0,
+		"oracle_rows": 12,
+		"correspondence_tests": 7,
+		"correspondence_skipped": 0,
+		"harness_artifact_sha256": "7ac57b20bb3c82cd71c68e1c9831bfff7a630caca09c898ee8baf8843ea422a4"
+	},
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, dependency installation, network fetch, session activation, push, release or VSIX packaging was performed."
+}

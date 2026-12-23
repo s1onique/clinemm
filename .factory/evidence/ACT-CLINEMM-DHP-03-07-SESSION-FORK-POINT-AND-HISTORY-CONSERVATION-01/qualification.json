@@ -1,0 +1,89 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-07",
+	"terminal_disposition": "D1 DHP03_07_EXISTING_HISTORY_CUT_SOURCE_QUALIFIED",
+	"qualified_scope": "READ_ONLY_PROJECTION",
+	"non_actuating_artifact_readback": false,
+	"adoption_branch": "ALREADY_SUPPORTED",
+	"entry_head": "834fe6d6725378755f9930d51dda56ad6d7b6455",
+	"entry_tree": "a1efb46fa26c271b69244e8ec780580c585fd4b2",
+	"subject_head": "9012087e6b1695c87f14764701b2d2fe6513cfa9",
+	"subject_tree": "f027d03186d650b363401b759dba6a069d367006",
+	"documented_fork_contract_and_data_seams": {
+		"exclusive_cut": "trimMessagesBeforeUserRun(messages, runCount) -> messages.slice(0, index) (strictly before run N)",
+		"inclusive_cut": "trimMessagesToCheckpoint(messages, runCount) -> messages.slice(0, index+1) (through run N)",
+		"span": "getUserRunSpan(message)",
+		"lineage": "createForkSessionMetadata -> fork.forkedFromSessionId/forkedAt/source/beforeRunCount",
+		"point_identity_cut_convention": "1-based user-run ordinal (occurrence); NOT a display index or message id; repeated-content occurrences resolved by occurrence identity",
+		"refusals": {
+			"folded": "compaction span>1 or runCount<=0 -> throws (folded)",
+			"not_found": "out-of-range/missing run -> throws (not-found)"
+		},
+		"source_scope": "ordered LlmsProviders.MessageWithMetadata[] (id, role, content, metadata incl. correlationId)"
+	},
+	"load_bearing_drift": "NONE",
+	"bounded_production_change": "NONE (reuse unchanged)",
+	"gap_red_green_necessity_or_reuse": "REUSE: no defect reproduced; incumbent exact-prefix semantics already hold; no RED/GREEN or ablation needed.",
+	"witnesses_r1_r8": {
+		"R1_exact_point": "PASS — run ordinal (1-based occurrence) resolves; repeated-content occurrences distinguished by identity",
+		"R2_ordered_history": "PASS — projected prefix === source.slice(0,index) field-by-field (ids/roles/content/correlation); no omit/add/reorder/aliasing",
+		"R3_boundary_and_refusal": "PASS — out-of-range refused (not-found), folded/nonpositive refused (folded); first/last/full boundaries supported",
+		"R4_fact_reference_isolation": "PASS — tool-use/result correlation conserved; incomplete correlation truthfully kept (no fabricated result); zero producer/agent invocations",
+		"R5_parent_conservation": "PASS — source bytes unchanged before/after projection and refusal; source identity in lineage",
+		"R6_reconstruction": "PASS (READ_ONLY_PROJECTION) — repeated read/interpretation conserved; publication/reentry OUTSIDE SCOPE",
+		"R7_authority_noninterference": "PASS — cut returns only records (no authority/grant/permission field); lineage carries identity/point only",
+		"R8_compatibility": "PASS — legacy/absent metadata conserved; unsupported checkpoint entries ignored while valid ones kept; getUserRunSpan enumeration conserved"
+	},
+	"inapplicable_cases": {
+		"R6_publication_reentry": "INAPPLICABLE — no incumbent non-actuating artifact publication boundary exists (READ_ONLY_PROJECTION only)",
+		"R5_non_actuating_fork_artifact": "INAPPLICABLE — no such artifact publication in the incumbent cut seam"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0307.session-fork-cut.model.dfy",
+		"harness": "tools/formal-verification/verification/dhp0307.correspondence-harness.dfy",
+		"runner": "tools/formal-verification/verification/dhp0307.formal-correspondence.ts",
+		"correspondence_test": "sdk/packages/core/src/session/dhp0307.formal-correspondence.test.ts",
+		"dafny_version": "4.11.0",
+		"verified_count": 80,
+		"verify_errors": 0,
+		"model_sha256": "ef720f9aa03eaf1a9ec4c011f4ab9a756d59def4aaadf69de8a5bf51d0800cc7",
+		"harness_sha256": "7f498164227c32e065cd5e18e58ccd1cd5ed9aca4e7d4273c573826bd2f564ec",
+		"obligations": "F1-F7",
+		"proof_audit": "no assume/axiom/verify false/extern/expect in model or harness (static scan); 0 errors; exit 0; no load-bearing unproved assumptions",
+		"nonvacuity": "positive, boundary, refusal, conflicting-identity, differing-content, unsupported/incomplete and no-authority states reachable and exercised by the compiled oracle rows"
+	},
+	"compiled_oracle": {
+		"artifact_sha256": "7ac57b20bb3c82cd71c68e1c9831bfff7a630caca09c898ee8baf8843ea422a4",
+		"rows": 12,
+		"correspondence_tests": 7,
+		"matched": 12,
+		"missing": 0,
+		"extra": 0,
+		"duplicates": 0,
+		"mismatched": 0,
+		"skipped": 0,
+		"negative_controls": "wrong point same count; reversed/omitted/extra content + equal-content identity aliasing; latest-history substitution; wrong source/owner; refused-not-promoted — all discriminated"
+	},
+	"parent_identity_bytes_and_lineage": "source bytes/digest conserved before/after projection+refusal+repeated read; createForkSessionMetadata binds exact source identity and point; repeated-content occurrences not conflated",
+	"correlation_reference_retention_and_ownership": "correlationId conserved on supported prefix; incomplete correlation kept truthfully; no cross-session reference claim, no new reference behaviour; DHP-03-02/C1 preserved untouched",
+	"read_publication_and_reconstruction_scope": "READ_ONLY_PROJECTION qualified; independent artifact publication/reentry NOT_APPLICABLE and OUTSIDE SCOPE",
+	"authority_noninterference_and_zero_replay": "projection/refusal confer no execution/replay/permission/admission/settlement/delivery authority; zero producer/agent/tool invocations",
+	"gates": {
+		"repository_hygiene": "PASS (raw/gate-repository-hygiene.log)",
+		"extension_typecheck": "PASS (raw/gate-extension-typecheck.log; main tsc exit 0; compat/app/node exit 0)"
+	},
+	"prior_regressions_conserved": {
+		"incumbent_session_regression_vitest": "33 tests, 31 passed, 2 failed — both pre-existing environmental applyCheckpointToWorktree git-snapshot failures unchanged from baseline (raw/incumbent-regression-vitest.json)",
+		"act_attributable_new_failures": 0
+	},
+	"qualified_lifecycle": "READ_ONLY_PROJECTION of an existing historical fork cut over ordered session messages",
+	"unobserved_boundaries": "physical durability, fsync, power loss, native process restart, cross-process concurrency, compaction-wide semantics, general authority correctness; no active fork functionality claimed",
+	"no_new_orchestration": true,
+	"no_authority_expansion": true,
+	"no_automatic_replay": true,
+	"no_agent_or_tool_execution": true,
+	"no_host_activation": true,
+	"no_dsh_runtime": true,
+	"no_network": true,
+	"no_provider": true,
+	"no_push_release_vsix": true
+}
