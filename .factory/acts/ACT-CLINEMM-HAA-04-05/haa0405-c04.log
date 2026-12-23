@@ -1,0 +1,12 @@
+(node:49791) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ✓ src/extensions/context/compaction.economics-composition.haa0404.test.ts (7 tests) 175ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  11:45:51
+   Duration  1.73s (transform 1.15s, setup 0ms, import 1.51s, tests 175ms, environment 0ms)
+

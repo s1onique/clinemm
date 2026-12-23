@@ -1,0 +1,15 @@
+(node:46946) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+ ✓ src/session/services/message-builder-shape-invariant.haa0401.test.ts (12 tests) 12ms
+ ✓ src/session/services/message-builder-refusal-authority.haa0401c1.test.ts (5 tests) 15ms
+ ✓ src/session/services/message-builder-composed-omission.haa0402c2.test.ts (7 tests) 16ms
+ ✓ src/session/services/message-builder-structured-aggregate.haa0402.test.ts (9 tests) 18ms
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  11:45:13
+   Duration  2.09s (transform 5.76s, setup 0ms, import 8.08s, tests 61ms, environment 0ms)
+

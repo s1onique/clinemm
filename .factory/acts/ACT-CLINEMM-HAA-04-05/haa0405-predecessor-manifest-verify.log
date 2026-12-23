@@ -1,0 +1,30 @@
+# HAA-04-05 predecessor evidence manifest verification (read-only)
+# tool: bun /tmp/haa0405-manifest-verify.ts  (sha256 over every listed file)
+# resolution: ACT-dir-relative first, then repo-root-relative (HAA-04-01-C1 binds
+#             repo-root source subjects in the same manifest as its own evidence)
+# first pass resolved only ACT-dir-relative and reported 6 false MISSING; the
+# resolver was corrected and the authoritative result is below.
+
+  MISMATCH: sdk/packages/core/src/session/services/message-builder.ts expected=55e53382f426525393bb3ca28d977932de7fad0cf0aaf339c72afaac457f9183 actual=340ce5134ad6d847b491a7f5b3041a316293cc03a4b37651a272d6f96a1dedc7
+  MISMATCH: sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts expected=87ca3261f2d6eb92f269afa6332300ac9897d1a856d406410e2bdf77cdbb3776 actual=b2d491805a90e7f8dc94bce0be3fd495f21d3929ace58227cd7f5598df838643
+ACT-CLINEMM-HAA-04-01-C1: entries=22 OK=20 MISMATCH=2
+ACT-CLINEMM-HAA-04-02-C2: entries=25 OK=25 MISMATCH=0
+ACT-CLINEMM-HAA-04-03-C5: entries=32 OK=32 MISMATCH=0
+ACT-CLINEMM-HAA-04-03-C6-C1: entries=42 OK=42 MISMATCH=0
+ACT-CLINEMM-HAA-04-03-C7-C2-C1: entries=24 OK=24 MISMATCH=0
+ACT-CLINEMM-HAA-04-03-C8: entries=13 OK=13 MISMATCH=0
+ACT-CLINEMM-HAA-04-04: entries=23 OK=23 MISMATCH=0
+TOTAL OK=179 FAIL=2
+EXIT=1
+
+EXPECTED SUPERSESSION — NOT A DEFECT, NOT MISSING EVIDENCE
+  * HAA-04-01-C1's own 16 evidence-root files are byte-identical (OK=16/16).
+  * The two differing entries are the repo-root projection/refusal seam that
+    HAA-04-02-C1/C2 subsequently composed; the later 04-02-C2 manifest binds the
+    current bytes (25/25 OK) and the 04-02-C2 model is the composed authority.
+  * HAA-04-04's composition model `include`s the incumbent HAA-04-03 C6-C1 ->
+    C7-C1 -> C7 -> C7-C2 -> C8 chain and re-verifies it inside one
+    `dafny verify --verify-included-files` closure (239 verified / 0 errors),
+    so the superseded 04-01 projection theorem is conserved through the composed
+    models rather than by matching a stale source hash.
+
