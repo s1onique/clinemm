@@ -1,0 +1,17 @@
+terminal-report.md: OK
+w0/entry-head-tree-and-predecessor-custody.log: OK
+w0/installed-artifact-identity.json: OK
+w1/bind-m01-m05-trace.ts: OK
+w1/bind-run.log: OK
+w1/governing-decision-probe.json: OK
+w1/governing-decision-probe.log: OK
+w1/governing-decision-probe.ts: OK
+w1/m01-m05-correlation.json: OK
+w1/m01-m05-occurrence-binding.json: OK
+w2/native-enforcement-availability.log: OK
+w2/positive-witness-matrix.json: OK
+w4/FINAL_HEAD.txt: OK
+w4/gate-extension-typecheck-first-attempt-stale-sdk-dist.log: OK
+w4/gate-extension-typecheck.log: OK
+w4/gate-repository-hygiene.log: OK
+w4/sdk-dist-rebuild.log: OK
