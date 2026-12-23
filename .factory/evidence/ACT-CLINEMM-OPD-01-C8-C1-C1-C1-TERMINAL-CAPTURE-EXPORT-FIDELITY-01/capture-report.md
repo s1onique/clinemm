@@ -126,13 +126,31 @@ settled by the host).
 
 ## 7. Tested source identity
 
-| Path | sha256 (tested bytes) | git blob |
+RED/GREEN were first observed on the pre-format working-tree bytes:
+
+| Path | sha256 (pre-format bytes) | git blob |
 | --- | --- | --- |
 | `apps/vscode/src/sdk/incident-evidence-inventory.ts` | `c8d34a67ec27bf180d6994a4204ffb225b77cd4dc0651f7636bff305e6ed1a00` | `e30c9d965233b66c7c818268c4876f2926c86041` |
 | `apps/vscode/src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts` | `6d3fac701dca447e6b46cfd587bbdc42d53e6d8ecd00221ff8f3fb8176c02094` | `55504fe6cf1979f6b3fb5c0105cfcc26fdb40587` |
 
-Subject: HEAD `db7afcc5596c6a06d3f4fd17b198ef4c21e19e37` /
+Subject at entry: HEAD `db7afcc5596c6a06d3f4fd17b198ef4c21e19e37` /
 tree `e028e713c2f72eebcd589015f98f9105a965f3b4`.
+
+The commit hook (`biome check --write --staged`) REFORMATTED both files at
+commit time, so the committed bytes are re-tested and re-bound:
+
+| Path | sha256 (COMMITTED bytes) | git blob |
+| --- | --- | --- |
+| `apps/vscode/src/sdk/incident-evidence-inventory.ts` | `3456876f30f820c1f5c675cb0f01a0412e8569d347cc0f69629c38c07b91e7fa` | `069ec3d1686831b128c75b6518b7f8b808f21220` |
+| `apps/vscode/src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts` | `1d39978f214beaf6db9fc903a6a4fd245024a00f43734e034ace52f617dad319` | `ba89c3ff2b6142ab844fb118f623ead276729a9b` |
+
+Re-run on the committed bytes (same four-suite command):
+
+```
+Test Files  4 passed (4) — Tests 37 passed (37)   exit 0
+```
+
+Output: `witness-real-archive-green-committed.txt`.
 
 ## 8. Limits
 

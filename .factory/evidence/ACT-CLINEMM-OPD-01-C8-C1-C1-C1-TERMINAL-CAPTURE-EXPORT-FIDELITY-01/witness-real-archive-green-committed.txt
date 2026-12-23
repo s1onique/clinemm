@@ -1,0 +1,29 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts" "src/sdk/__tests__/opd-01-c8-c1-c1-terminal-producer-attribution.capture.test.ts" "src/sdk/__tests__/opd-01-c8-c1-terminal-occurrence-admission.capture.test.ts" "src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts"[0m
+(node:13542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:13630) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13632) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts (9 tests) 54ms
+ ✓ src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts (15 tests) 762ms
+ ✓ src/sdk/__tests__/opd-01-c8-c1-c1-terminal-producer-attribution.capture.test.ts (5 tests) 1745ms
+     ✓ P1-4 export/privacy — finite bound, no raw payload, redacted free-form reason  1288ms
+ ✓ src/sdk/__tests__/opd-01-c8-c1-terminal-occurrence-admission.capture.test.ts (8 tests) 2452ms
+     ✓ C1-04 budget and privacy — finite bound honoured, forbidden raw payload absent  1931ms
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  17:42:16
+   Duration  12.01s (transform 22.57s, setup 29.42s, import 4.97s, tests 5.01s, environment 1ms)
+
