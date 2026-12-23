@@ -923,17 +923,40 @@ export function joinAutomaticIncidentExportSources(
  */
 function joinPreparationDispatchBindings(
 	sessionId: string,
+	taskId: string | undefined,
 	records: readonly { readonly preparationRequestId?: string }[],
 ): Readonly<Record<string, PreparationDispatchBinding>> {
 	const bindings: Record<string, PreparationDispatchBinding> = {}
 	try {
+		// ACT-CLINEMM-HAA-04-03-C7-C2 — EXACT CERTIFIED TASK SCOPE.
+		//
+		// The retained preparation row is the incident's OWN (it was selected by
+		// the incident's session AND task), but the TDP projection this join
+		// reads is the session's AUTHORITATIVE scope — the binding resolver's
+		// CURRENT task, which may be a DIFFERENT task. The C7-C1 runtime guard
+		// refuses a foreign-task certified submission; the archive join must
+		// refuse the same foreign invocation, or the archive contradicts the
+		// qualified runtime decision.
+		//
+		// The match is therefore EXACT on all three identities the certified key
+		// carries: session, task and preparation. An unavailable incident task
+		// establishes nothing and can never contribute a positive association;
+		// a known mismatch dominates even when the session and the preparation
+		// identity agree.
+		const incidentTaskId = typeof taskId === "string" && taskId.length > 0 ? taskId : undefined
+		if (incidentTaskId === undefined) return bindings
 		const projection = dispatchAttributionProjectionForSession(sessionId)
 		const invocations = projection?.invocations ?? []
 		for (const record of records) {
 			const identity = record.preparationRequestId
 			if (typeof identity !== "string" || identity.length === 0) continue
 			if (bindings[identity] !== undefined) continue
-			const matches = invocations.filter((view) => view.record.key.preparationRequestId === identity)
+			const matches = invocations.filter(
+				(view) =>
+					view.record.key.preparationRequestId === identity &&
+					view.record.key.sessionId === sessionId &&
+					view.record.key.taskId === incidentTaskId,
+			)
 			if (matches.length === 0) {
 				bindings[identity] = { status: "unjoined" }
 				continue
@@ -1021,7 +1044,7 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 							records: boundAttribution,
 							retention: attribution.retention,
 							...(sessionId !== undefined
-								? { dispatchBindings: joinPreparationDispatchBindings(sessionId, boundAttribution) }
+								? { dispatchBindings: joinPreparationDispatchBindings(sessionId, taskId, boundAttribution) }
 								: {}),
 						},
 					}
@@ -1100,7 +1123,7 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 						// ACT-CLINEMM-HAA-04-03-C4: the identity-bound dispatch /
 						// physical-attempt / usage-receipt join for THIS incident's
 						// own session, keyed by the exact preparation identity.
-						dispatchBindings: joinPreparationDispatchBindings(sessionId, boundAttribution),
+						dispatchBindings: joinPreparationDispatchBindings(sessionId, taskId, boundAttribution),
 					},
 				}
 			: {}),

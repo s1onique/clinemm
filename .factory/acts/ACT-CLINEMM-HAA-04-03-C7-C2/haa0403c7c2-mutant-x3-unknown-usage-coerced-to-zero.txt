@@ -1,0 +1,22 @@
+haa0403c7c2.archive-scope-qualification.dfy(336,0): Error: a postcondition could not be proved on this return path
+    |
+336 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(334,81): Related location: this is the postcondition that could not be proved
+    |
+334 |       [Attempt("attempt-1", UsageKnown(0)), Attempt("attempt-2", UsageUnknown)]) ==
+    |                                                                                  ^^
+
+haa0403c7c2.archive-scope-qualification.dfy(366,0): Error: a postcondition could not be proved on this return path
+    |
+366 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(361,56): Related location: this is the postcondition that could not be proved
+    |
+361 |   ensures AttemptBindings([Attempt("a", UsageUnknown)]) == [AttemptBinding("a", UsageUnknown)]
+    |                                                         ^^
+
+
+Dafny program verifier finished with 198 verified, 2 errors

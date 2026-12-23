@@ -1,0 +1,87 @@
+haa0403c7c2.archive-scope-qualification.dfy(200,0): Error: a postcondition could not be proved on this return path
+    |
+200 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(199,10): Related location: this is the postcondition that could not be proved
+    |
+199 |   ensures !Eligible(incident, row, c)
+    |           ^
+
+haa0403c7c2.archive-scope-qualification.dfy(211,0): Error: a postcondition could not be proved on this return path
+    |
+211 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(210,10): Related location: this is the postcondition that could not be proved
+    |
+210 |   ensures !Eligible(incident, row, c)
+    |           ^
+
+haa0403c7c2.archive-scope-qualification.dfy(221,0): Error: a postcondition could not be proved on this return path
+    |
+221 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(220,10): Related location: this is the postcondition that could not be proved
+    |
+220 |   ensures !Eligible(incident, row, c)
+    |           ^
+
+haa0403c7c2.archive-scope-qualification.dfy(436,0): Error: a postcondition could not be proved on this return path
+    |
+436 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(435,10): Related location: this is the postcondition that could not be proved
+    |
+435 |   ensures !Eligible(incident, row, c)
+    |           ^
+
+haa0403c7c2.archive-scope-qualification.dfy(444,0): Error: a postcondition could not be proved on this return path
+    |
+444 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(443,22): Related location: this is the postcondition that could not be proved
+    |
+443 |   ensures TaskEligible(ArchiveTaskFacts(row, c))
+    |                       ^
+
+haa0403c7c1.exact-submission-scope.dfy(73,21): Related location: this proposition could not be proved
+   |
+73 |   case TaskAbsent => false
+   |                      ^^^^^
+
+haa0403c7c2.archive-scope-qualification.dfy(444,0): Error: a postcondition could not be proved on this return path
+    |
+444 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(443,22): Related location: this is the postcondition that could not be proved
+    |
+443 |   ensures TaskEligible(ArchiveTaskFacts(row, c))
+    |                       ^
+
+haa0403c7c1.exact-submission-scope.dfy(76,24): Related location: this proposition could not be proved
+   |
+76 |      case TaskAbsent => false
+   |                         ^^^^^
+
+haa0403c7c2.archive-scope-qualification.dfy(444,0): Error: a postcondition could not be proved on this return path
+    |
+444 | {
+    | ^
+
+haa0403c7c2.archive-scope-qualification.dfy(443,22): Related location: this is the postcondition that could not be proved
+    |
+443 |   ensures TaskEligible(ArchiveTaskFacts(row, c))
+    |                       ^
+
+haa0403c7c1.exact-submission-scope.dfy(77,34): Related location: this proposition could not be proved
+   |
+77 |      case TaskEstablished(p) => s == p)
+   |                                   ^^
+
+
+Dafny program verifier finished with 195 verified, 7 errors
