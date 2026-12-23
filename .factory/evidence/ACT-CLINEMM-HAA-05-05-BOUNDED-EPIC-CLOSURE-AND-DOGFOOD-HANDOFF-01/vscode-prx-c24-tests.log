@@ -1,0 +1,23 @@
+(node:77546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:77583) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77581) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77582) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/provider-request-capture-export.prx01c1.red.test.ts (8 tests) 17ms
+ ✓ src/sdk/__tests__/provider-request-capture-export.prx01c1.test.ts (29 tests) 147ms
+ ✓ src/sdk/__tests__/provider-request-capture-export.prx01.test.ts (10 tests) 441ms
+
+ Test Files  3 passed (3)
+      Tests  47 passed (47)
+   Start at  18:37:57
+   Duration  6.28s (transform 11.35s, setup 13.73s, import 2.95s, tests 605ms, environment 0ms)
+

@@ -1,0 +1,44 @@
+## oracle haa0503c1
+
+Dafny program verifier finished with 1 verified, 0 errors
+HAA0503C1_ROW|m01-admitted-transform|route=managed|reason=admitted|effective=extension|stopped=false|appended=false|delivered_transform=true|delivered_stop=false|delivered_appended=false
+HAA0503C1_ROW|m02-grant-absent-transform|route=managed|reason=operator_grant_absent|effective=pre_existing|stopped=false|appended=false|delivered_transform=false|delivered_stop=false|delivered_appended=false
+HAA0503C1_ROW|m03-denied-transform|route=managed|reason=operator_denied|effective=pre_existing|stopped=false|appended=false|delivered_transform=false|delivered_stop=false|delivered_appended=false
+HAA0503C1_ROW|m04-grant-absent-append|route=managed|reason=operator_grant_absent|effective=pre_existing|stopped=false|appended=true|delivered_transform=false|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m05-denied-append|route=managed|reason=operator_denied|effective=pre_existing|stopped=false|appended=true|delivered_transform=false|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m06-admitted-append|route=managed|reason=admitted|effective=pre_existing|stopped=false|appended=true|delivered_transform=false|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m07-grant-absent-stop|route=managed|reason=operator_grant_absent|effective=pre_existing|stopped=true|appended=false|delivered_transform=false|delivered_stop=true|delivered_appended=false
+HAA0503C1_ROW|m08-grant-absent-stop-append|route=managed|reason=operator_grant_absent|effective=pre_existing|stopped=true|appended=true|delivered_transform=false|delivered_stop=true|delivered_appended=true
+HAA0503C1_ROW|m09-admitted-stop-append|route=managed|reason=admitted|effective=pre_existing|stopped=true|appended=true|delivered_transform=false|delivered_stop=true|delivered_appended=true
+HAA0503C1_ROW|m10-grant-absent-mixed|route=managed|reason=operator_grant_absent|effective=pre_existing|stopped=false|appended=true|delivered_transform=false|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m11-denied-mixed|route=managed|reason=operator_denied|effective=pre_existing|stopped=false|appended=true|delivered_transform=false|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m12-admitted-mixed|route=managed|reason=admitted|effective=extension|stopped=false|appended=true|delivered_transform=true|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m13-disabled-mixed|route=managed|reason=lifecycle_disabled|effective=pre_existing|stopped=false|appended=false|delivered_transform=false|delivered_stop=false|delivered_appended=false
+HAA0503C1_ROW|m14-hook-absent-mixed|route=managed|reason=hook_absent|effective=pre_existing|stopped=false|appended=false|delivered_transform=false|delivered_stop=false|delivered_appended=false
+HAA0503C1_ROW|m15-disabled-stop-append|route=managed|reason=lifecycle_disabled|effective=pre_existing|stopped=false|appended=false|delivered_transform=false|delivered_stop=false|delivered_appended=false
+HAA0503C1_ROW|m16-grant-absent-mixed-with-host|route=managed|reason=operator_grant_absent|effective=host_core|stopped=false|appended=true|delivered_transform=false|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m17-admitted-mixed-with-host|route=managed|reason=admitted|effective=extension|stopped=false|appended=true|delivered_transform=true|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m18-host-stop-shortcircuits|route=managed|reason=admitted|effective=host_core|stopped=true|appended=false|delivered_transform=true|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m19-grant-absent-stop-with-host|route=managed|reason=operator_grant_absent|effective=pre_existing|stopped=true|appended=false|delivered_transform=false|delivered_stop=true|delivered_appended=false
+HAA0503C1_ROW|m20-legacy-mixed|route=legacy|reason=operator_grant_absent|effective=extension|stopped=false|appended=true|delivered_transform=true|delivered_stop=false|delivered_appended=true
+HAA0503C1_ROW|m21-legacy-stop-append|route=legacy|reason=lifecycle_disabled|effective=pre_existing|stopped=true|appended=true|delivered_transform=false|delivered_stop=true|delivered_appended=true
+HAA0503C1_ORACLE_COMPLETE|rows=21
+## oracle haa0504
+
+Dafny program verifier finished with 2 verified, 0 errors
+HAA0504_ROW|k01-complete-observed|presence=observed|revision=true|availability=complete|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k02-complete-absent|presence=absent|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k03-complete-changed|presence=changed|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k04-complete-ambiguous|presence=ambiguous|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k05-complete-unknown|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k06-partial-observed|presence=observed|revision=true|availability=partial|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k07-partial-absent|presence=absent|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k08-inconsistent-binding-observed|presence=observed|revision=true|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k09-unavailable-record-observed|presence=observed|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k10-no-metadata|presence=no_observation|revision=false|availability=none|source_class=none|authorization=false
+HAA0504_ROW|k11-operator-instruction-rejected|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k12-authorization-granted-rejected|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k13-complete-incomplete-inspection|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k14-complete-incomplete-absent-inspection|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ROW|k15-complete-unsupported-representation|presence=unknown|revision=false|availability=unavailable|source_class=recalled_background_data|authorization=true
+HAA0504_ORACLE_COMPLETE|rows=15

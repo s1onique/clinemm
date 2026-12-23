@@ -1,0 +1,23 @@
+(node:76171) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:76210) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/myc-prime-recall-final-request-provenance.haa0504.test.ts (2 tests) 601ms
+     ✓ F3: the feature-OFF path (stable profile and explicit operator disable) conserves the incumbent envelope, requests and capture record  346ms
+ ✓ src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts (9 tests) 1919ms
+     ✓ R1: different benign fixture contents yield distinct revision identities  321ms
+     ✓ R6: the stable profile and an explicit operator disable conserve the incumbent off path  527ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  18:37:41
+   Duration  15.09s (transform 17.45s, setup 11.47s, import 14.51s, tests 2.52s, environment 0ms)
+

@@ -1,0 +1,12 @@
+## dafny verify haa0502 model
+
+Dafny program verifier finished with 25 verified, 0 errors
+## dafny verify haa0503c1 + haa0503 composed
+
+Dafny program verifier finished with 33 verified, 0 errors
+## dafny verify haa0504 model
+
+Dafny program verifier finished with 35 verified, 0 errors
+## dafny verify haa0504 harness
+
+Dafny program verifier finished with 2 verified, 0 errors

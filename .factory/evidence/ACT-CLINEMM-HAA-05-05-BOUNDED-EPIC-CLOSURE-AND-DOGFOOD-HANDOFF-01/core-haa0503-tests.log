@@ -1,0 +1,20 @@
+(node:76320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+(node:76356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76354) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76353) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/runtime/orchestration/session-runtime-orchestrator.extension-hook-granularity.haa0503c1.correspondence.test.ts (22 tests | 22 skipped)
+ ✓ src/runtime/orchestration/session-runtime-orchestrator.extension-hook-granularity.haa0503c1.test.ts (7 tests) 9ms
+ ✓ src/runtime/orchestration/session-runtime-orchestrator.extension-hook-admission.haa0503.test.ts (12 tests) 12ms
+
+ Test Files  2 passed | 1 skipped (3)
+      Tests  19 passed | 22 skipped (41)
+   Start at  18:37:43
+   Duration  4.69s (transform 10.58s, setup 0ms, import 13.59s, tests 21ms, environment 0ms)
+

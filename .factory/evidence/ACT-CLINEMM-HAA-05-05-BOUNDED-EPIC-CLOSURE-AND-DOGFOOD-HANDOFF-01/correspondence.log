@@ -1,0 +1,12 @@
+## haa0502 correspondence
+DAFNY_LITERAL_PRESENT | cardinality_repeat | BeforeModel(BeforeModel(InjectionState(false, 0), 1, true), 1, true).appended == 1
+DAFNY_LITERAL_PRESENT | cardinality_later_iteration | BeforeModel(InjectionState(false, 0), 2, true).appended == 0
+CORRESPONDENCE_FAILURES=0
+## haa0503 correspondence
+MATCH | g05-wildcard-deny | admitted=false | reason=operator_denied | route=managed | effective=host_core
+HAA0503_CORRESPONDENCE_ROWS=17
+HAA0503_CORRESPONDENCE_FAILURES=0
+## haa0504 correspondence
+DAFNY_LITERAL_PRESENT | k14 | Observe(Present(completeRec), incompleteAbsentRep).presence != Absent
+DAFNY_LITERAL_PRESENT | k15 | Observe(Present(completeRec), unsupportedRep).presence == Unknown
+CORRESPONDENCE_FAILURES=0
