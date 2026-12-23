@@ -1,0 +1,12 @@
+DHP0307_ROW|ACCEPT_BEFORE_RUN1|decision=accepted|reason=none|prefix=-|lineage=src
+DHP0307_ROW|ACCEPT_BEFORE_RUN2|decision=accepted|reason=none|prefix=m1,m2,m3|lineage=src
+DHP0307_ROW|ACCEPT_BEFORE_RUN3|decision=accepted|reason=none|prefix=m1,m2,m3,m4,m5|lineage=src
+DHP0307_ROW|ACCEPT_FULL_HISTORY|decision=accepted|reason=none|prefix=m1,m2,m3,m4,m5,m6|lineage=src
+DHP0307_ROW|ACCEPT_OTHER_SOURCE_BEFORE_RUN2|decision=accepted|reason=none|prefix=m1,m2,m3|lineage=other
+DHP0307_ROW|REFUSE_OUT_OF_RANGE|decision=refused|reason=not-found|prefix=-|lineage=-
+DHP0307_ROW|REFUSE_NONPOSITIVE|decision=refused|reason=folded|prefix=-|lineage=-
+DHP0307_ROW|REFUSE_FOLDED_COMPACTION|decision=refused|reason=folded|prefix=-|lineage=-
+DHP0307_ROW|TRIMTO_RUN1|decision=accepted|reason=none|prefix=m1|lineage=-
+DHP0307_ROW|TRIMTO_RUN2|decision=accepted|reason=none|prefix=m1,m2,m3,m4|lineage=-
+DHP0307_ROW|TRIMTO_FOLDED_END|decision=accepted|reason=none|prefix=c1|lineage=-
+DHP0307_ROW|TRIMTO_FOLDED_MID|decision=refused|reason=folded|prefix=-|lineage=-

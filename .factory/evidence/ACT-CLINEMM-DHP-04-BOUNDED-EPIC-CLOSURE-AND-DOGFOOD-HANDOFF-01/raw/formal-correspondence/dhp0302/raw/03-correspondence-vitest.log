@@ -1,0 +1,5 @@
+JSON report written to /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-DHP-04-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01/raw/formal-correspondence/dhp0302/raw/03-correspondence-vitest.json
+(node:21585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+VITEST_EXIT=0

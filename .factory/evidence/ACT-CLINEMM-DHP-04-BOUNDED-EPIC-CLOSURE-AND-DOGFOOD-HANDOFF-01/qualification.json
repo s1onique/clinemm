@@ -1,0 +1,178 @@
+{
+ "act_id": "ACT-CLINEMM-DHP-04",
+ "full_act_id": "ACT-CLINEMM-DHP-04-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+ "terminal_disposition_candidate": "D1 DHP04_BOUNDED_EPIC_SOURCE_CLOSED_DOGFOOD_HANDOFF_READY",
+ "production_delta": "NONE",
+ "evidence_class": "SOURCE_QUALIFICATION_ONLY_NOT_LIVE_NOT_ACTIVATED",
+ "qualifying_head": "5208c6b504f5a35591b5ddd28f8011d19ca9f73e",
+ "qualifying_tree": "d99e68faef2b303e974f6557470fdecd1b3e5b7e",
+ "matrix": {
+  "rows": 109,
+  "unique_ids": 109,
+  "reviewed": 109,
+  "unresolved": 0,
+  "pending": 0,
+  "relation": {
+   "DIFFERENT_SEMANTICS": 59,
+   "PARTIAL_OVERLAP": 22,
+   "CLINEMM_ONLY": 7,
+   "DSH_ONLY": 7,
+   "EQUIVALENT": 3,
+   "DSH_STRONGER": 2,
+   "CLINEMM_STRONGER": 1,
+   "UNQUALIFIED": 8
+  },
+  "dsh_led": 12,
+  "inherited_chp": 97
+ },
+ "dafny_verification": {
+  "dhp0302_c1": {
+   "verified": 65,
+   "errors": 0,
+   "command": "dafny verify dhp0302.durable-reference.model.dfy dhp0302.correspondence-harness.dfy"
+  },
+  "dhp0303_c1": {
+   "verified": 49,
+   "errors": 0
+  },
+  "dhp0304c1": {
+   "verified": 106,
+   "errors": 0,
+   "note": "model 104 + harness 2 in one invocation"
+  },
+  "dhp0304c2": {
+   "verified": 39,
+   "errors": 0,
+   "note": "model 38 + harness 1"
+  },
+  "dhp0304c3": {
+   "verified": 47,
+   "errors": 0
+  },
+  "dhp0305": {
+   "verified": 39,
+   "errors": 0
+  },
+  "dhp0307": {
+   "verified": 80,
+   "errors": 0
+  },
+  "dhp0306": {
+   "applicable": false,
+   "note": "NO_MODEL / NO_PROOFS; D2 conserved"
+  },
+  "no_aggregate_total": true
+ },
+ "compiled_oracle_correspondence": {
+  "dhp0302": {
+   "runner": "tools/formal-verification/verification/dhp0302.formal-correspondence.ts",
+   "result": "PASS",
+   "oracle_rows": 20,
+   "vitest_total": 6,
+   "vitest_passed": 6,
+   "vitest_failed": 0,
+   "vitest_skipped": 0,
+   "artifact_sha256": "874f73cbe43cf65b651283c4c77fca1932e52da648ec34bcb54b2db46e329c5a"
+  },
+  "dhp0303": {
+   "runner": "tools/formal-verification/verification/dhp0303.formal-correspondence.ts",
+   "result": "PASS",
+   "oracle_rows": 23,
+   "vitest_total": 24,
+   "vitest_passed": 24,
+   "vitest_failed": 0,
+   "vitest_skipped": 0,
+   "artifact_sha256": "dd7ec2ca926a8aa5dfe35de72f42427e01e86db3024e1f267d4db480be1bdb4a"
+  },
+  "dhp0305": {
+   "runner": "tools/formal-verification/verification/dhp0305.formal-correspondence.ts",
+   "result": "PASS",
+   "oracle_rows": 21,
+   "vitest_total": 6,
+   "vitest_passed": 6,
+   "vitest_failed": 0,
+   "vitest_skipped": 0,
+   "artifact_sha256": "cbbeaf8138fe00cf052e05c160720232a99a7ae2ea42927ce8ca8446b6cd273b"
+  },
+  "dhp0307": {
+   "runner": "tools/formal-verification/verification/dhp0307.formal-correspondence.ts",
+   "result": "PASS",
+   "oracle_rows": 12,
+   "vitest_total": 7,
+   "vitest_passed": 7,
+   "vitest_failed": 0,
+   "vitest_skipped": 0,
+   "artifact_sha256": "7ac57b20bb3c82cd71c68e1c9831bfff7a630caca09c898ee8baf8843ea422a4"
+  },
+  "dhp0304c1": {
+   "oracle_rows": 37,
+   "artifact_sha256": "327cb8f2da830ab40335e1ea98397cf1405eb55ec561e899890e98886e081e88",
+   "artifact_matches_accepted": true,
+   "correspondence_tests": 15,
+   "result": "PASS"
+  },
+  "dhp0304c2": {
+   "oracle_rows": 13,
+   "artifact_sha256": "6e658fcd617c968afa160febdd9ea274a1ee3443c3fa861adeb43421339fc71e",
+   "artifact_matches_accepted": true,
+   "correspondence_tests": 1,
+   "result": "PASS"
+  },
+  "dhp0304c3": {
+   "oracle_rows": 16,
+   "mandatory_rows": 14,
+   "historical_rows": 2,
+   "artifact_sha256": "d495c7c5f9534adb3a16f955015b509756ac8030ebe3402cbd9381ba40b2c05f",
+   "artifact_matches_accepted": true,
+   "correspondence_tests": 1,
+   "result": "PASS"
+  },
+  "dhp0304_parent": {
+   "oracle_rows": 22,
+   "artifact_sha256": "6b42c527e26fde948cc0e495afb9bf095885fdc65a9e223d9ff5c95d661e80b2",
+   "byte_identical_to_archived_parent_oracle": true,
+   "correspondence_tests": 6,
+   "result": "PASS"
+  }
+ },
+ "witnesses": {
+  "core_dhp_witnesses": {
+   "files": 7,
+   "tests": 51,
+   "passed": 51,
+   "failed": 0,
+   "skipped": 0
+  },
+  "vscode_dhp_suite": {
+   "files": 10,
+   "tests": 54,
+   "passed": 54,
+   "failed": 0,
+   "skipped": 0
+  },
+  "incumbent_core_regressions": {
+   "files": 13,
+   "tests": 224,
+   "passed": 222,
+   "failed": 2,
+   "skipped": 0,
+   "failed_are_pre_existing_checkpoint_worktree_baseline": true
+  }
+ },
+ "gates": {
+  "repository_hygiene": "PASS exit 0",
+  "extension_typecheck": "exit 0, 0 diagnostics"
+ },
+ "authority": {
+  "no_new_feature": true,
+  "no_activation": true,
+  "no_authority_expansion": true,
+  "no_automatic_replay": true,
+  "no_live_agent_or_tool_execution": true,
+  "no_dsh_runtime": true,
+  "no_network": true,
+  "no_provider": true,
+  "no_push_release_vsix": true
+ },
+ "ledger_settlement": "pending (root semantic attestation after children host-verification)"
+}

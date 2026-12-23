@@ -1,0 +1,3 @@
+(node:26495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+JSON report written to /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-DHP-04-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01/raw/witness-core-dhp-witnesses.json

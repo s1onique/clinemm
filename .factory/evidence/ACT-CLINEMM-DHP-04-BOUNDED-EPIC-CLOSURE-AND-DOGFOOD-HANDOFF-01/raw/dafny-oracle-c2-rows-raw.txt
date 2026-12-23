@@ -1,0 +1,13 @@
+C2_VALID_ADMISSION|j1|ADMISSION|true|false|na|na
+C2_VALID_LEGACY_DISPOSITION|j2|DISPOSITION|false|true|na|na
+C2_REJECTED_ENTRY|j3|REJECTED|false|false|na|na
+C2_MIXED_VALID_ADMISSION|j1|ADMISSION|true|false|na|na
+C2_MIXED_VALID_DISPOSITION|j2|DISPOSITION|false|true|na|na
+C2_MIXED_REJECTED|j3|REJECTED|false|false|na|na
+C2_ACK_SERIALIZED_COMMIT|a|na|na|na|true|true
+C2_ACK_FAILED_COMMIT|a|na|na|na|false|false
+C2_UNRELATED_ACK_DOES_NOT_CERTIFY_A|a|na|na|na|false|false
+C2_SERIALIZED_CONSERVES_A|a|na|na|na|true|true
+C2_SERIALIZED_CONSERVES_B|b|na|na|na|true|true
+C2_OVERLAP_GAP_A|a|na|na|na|true|false
+C2_OVERLAP_GAP_B|b|na|na|na|true|true

@@ -1,0 +1,2 @@
+CLI: Error: command-line argument 'dhp0307.session-fork-cut.model.dfy dhp0307.correspondence-harness.dfy 0307' is neither a recognized option nor a Dafny input file (.dfy, .doo, or .toml).
+EXIT=1

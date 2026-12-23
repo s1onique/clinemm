@@ -1,0 +1,77 @@
+{
+ "act_id": "ACT-CLINEMM-DHP-04",
+ "full_act_id": "ACT-CLINEMM-DHP-04-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+ "observed_utc": "2026-12-23T20:18:41Z",
+ "mode": "EVIDENCE_ONLY_EPIC_CLOSURE_READ_ONLY_HANDOFF_NO_PRODUCTION_DELTA",
+ "entry": {
+  "branch": "main",
+  "head": "1db2bfd2a07457f64efcfe43a15d36e4e7f02a49",
+  "tree": "e368aec49c4ba7b3b941d8c7382ed327322efd31",
+  "tracked_staged_dirt": "none",
+  "active_git_operation": "none",
+  "protected_stash": "stash@{0}: On main: SEP01-baseline-vscode",
+  "foreign_worktrees": "4 prunable detached under /private/tmp, untouched"
+ },
+ "custody_event": {
+  "kind": "external_fast_forward_pull",
+  "from": "1db2bfd2a07457f64efcfe43a15d36e4e7f02a49",
+  "to": "5208c6b504f5a35591b5ddd28f8011d19ca9f73e",
+  "reflog": "5208c6b50 HEAD@{2026-12-23 23:12:04 +0300}: pull: Fast-forward",
+  "performed_by_this_act": false,
+  "entry_is_ancestor_of_qualifying": true,
+  "load_bearing_dhp_delta": "none",
+  "note": "adds DHP-03-07 formal subject (absent at ENTRY) and unrelated AA/editor work"
+ },
+ "qualifying": {
+  "head": "5208c6b504f5a35591b5ddd28f8011d19ca9f73e",
+  "tree": "d99e68faef2b303e974f6557470fdecd1b3e5b7e",
+  "branch": "main"
+ },
+ "canonical_matrix": {
+  "path": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+  "sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+  "blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+  "population": 109,
+  "rows_unique_ids": 109
+ },
+ "frozen_pins": {
+  "dsh": {
+   "commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+   "tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+   "pinKind": "PREVIEW_PINNED"
+  },
+  "clinemm": {
+   "commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+   "tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+  }
+ },
+ "toolchain": {
+  "dafny": "4.11.0",
+  "dafny_path": "/run/current-system/sw/bin/dafny",
+  "bun": "1.4.4",
+  "vitest": "4.1.10"
+ },
+ "predecessor_conservation": {
+  "DHP-01(11)": "0 non-OK",
+  "DHP-02(10)": "0 non-OK",
+  "DHP-02-C1(12)": "0 non-OK",
+  "C2(13)": "0 non-OK",
+  "C3(12)": "0 non-OK",
+  "C4(13)": "0 non-OK",
+  "C5(13)": "0 non-OK",
+  "C6(16)": "0 non-OK",
+  "HAR-01(15)": "0 non-OK",
+  "DHP-03-01(10)": "0 non-OK",
+  "03-02(21)": "0 non-OK",
+  "03-02-C1(19)": "0 non-OK",
+  "03-03(16)": "0 non-OK",
+  "03-03-C1(25)": "0 non-OK",
+  "03-04(9)": "0 non-OK",
+  "03-04-C1(13)": "0 non-OK",
+  "03-04-C2(15)": "0 non-OK",
+  "03-04-C3(16)": "0 non-OK",
+  "03-05(14)": "0 non-OK",
+  "03-06(6)": "0 non-OK",
+  "03-07(14)": "0 non-OK"
+ }
+}

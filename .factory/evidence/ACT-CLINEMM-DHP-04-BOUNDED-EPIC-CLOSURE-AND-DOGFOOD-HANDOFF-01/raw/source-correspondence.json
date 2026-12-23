@@ -1,0 +1,152 @@
+{
+ "observed_utc": "2026-12-23T20:17:27Z",
+ "subject_head": "5208c6b504f5a35591b5ddd28f8011d19ca9f73e",
+ "subject_tree": "d99e68faef2b303e974f6557470fdecd1b3e5b7e",
+ "files": {
+  "sdk/packages/core/src/session/services/tool-result-cache.ts": {
+   "sha256": "db0b33e70bb4b3efb127f5be7437a9467caf7a626841a70e6412f74b67b123f5",
+   "bytes": 13032,
+   "last_touch": "6717bd855da50d034f167c4e420b674063bdd8d8 2026-12-23 09:19:08 +0300"
+  },
+  "sdk/packages/shared/src/runtime/predictive-context-pressure.ts": {
+   "sha256": "44fc07048cb59f594eaeb5a1653bea11337ef63d70082f5ee230a3621afc247c",
+   "bytes": 15929,
+   "last_touch": "030de647a54ecaf476e174a1f2aef1c3a8b7c8fb 2026-12-23 10:09:11 +0300"
+  },
+  "sdk/packages/core/src/extensions/context/compaction.ts": {
+   "sha256": "840e8cd1fb7169e4c8288bcab1142ab3b2ff8962b626e6c547ab112404552e81",
+   "bytes": 162673,
+   "last_touch": "030de647a54ecaf476e174a1f2aef1c3a8b7c8fb 2026-12-23 10:09:11 +0300"
+  },
+  "apps/vscode/src/sdk/durable-job-lifecycle-store.ts": {
+   "sha256": "97de88a2398ba09643a55e314aaca1c2ad3b5be3babc72a8fc55ea91766b02e2",
+   "bytes": 67203,
+   "last_touch": "227a7d89a744328ec164247ed0fff75a9b987871 2026-12-23 13:29:20 +0300"
+  },
+  "sdk/packages/core/src/services/session-data.ts": {
+   "sha256": "f79295eefdb725ee5dfcbac424791e52166dd6b09c44cd4f9eed1ae0071dfa4a",
+   "bytes": 12513,
+   "last_touch": "636de8b2afce3b2837eba26f6cc68fe6f949555d 2026-09-22 11:43:07 -0700"
+  },
+  "sdk/packages/core/src/session/stores/session-manifest-store.ts": {
+   "sha256": "688f4c7bc8f139636aa3ccfcfb2fb68e590602301f0c580d1af6d0cfa30ab8c6",
+   "bytes": 9954,
+   "last_touch": "167f5ca8d639cc83c21ddf8e0d96369cfc319d0a 2026-11-02 18:50:15 +0300"
+  },
+  "sdk/packages/core/src/session/checkpoint-restore.ts": {
+   "sha256": "a1aa2fa03033b464380c068924056c647325ed6753134bd57a56348a5a9dfe03",
+   "bytes": 14190,
+   "last_touch": "89c2efa970a115d0815942e4eb69f1a74f9d3b5e 2026-08-27 13:47:50 -0700"
+  },
+  "sdk/packages/core/src/session/fork-metadata.ts": {
+   "sha256": "b6f68e123084be624d91547ac29bffc856ad9ba4f819ecc968be27f3262ad94e",
+   "bytes": 741,
+   "last_touch": "e369614d1a62f4e3d2f9de7de1d6699f9385423b 2026-09-25 10:50:06 -0700"
+  },
+  "sdk/packages/core/src/session/user-run-messages.ts": {
+   "sha256": "6b1ec82996dd89a9fa33a868ac526602a180aa017390c2f7a3bc1b3a8b2cd9e8",
+   "bytes": 4635,
+   "last_touch": "b47851791c934606cff3ef081eaf34258163468f 2026-07-30 15:50:33 -0700"
+  },
+  "sdk/packages/core/src/session/services/message-builder.ts": {
+   "sha256": "340ce5134ad6d847b491a7f5b3041a316293cc03a4b37651a272d6f96a1dedc7",
+   "bytes": 95886,
+   "last_touch": "05ee7799188fb6989644733753c3e5495650a396 2026-12-21 14:07:05 +0300"
+  },
+  "sdk/packages/core/src/extensions/tools/executors/file-read.ts": {
+   "sha256": "1fde7b34be68412aacaaabf0eb4463d36def50107b15a8621a3b7998bcef384a",
+   "bytes": 13355,
+   "last_touch": "6bcaa5f448dc3ddf7e5a24f19d7b5b06b9911657 2026-12-20 02:06:45 +0300"
+  },
+  "tools/formal-verification/verification/dhp0302.durable-reference.model.dfy": {
+   "sha256": "39e364b0dc0a9b3ee4ca6eed0f998e34e48a21aff8399b6db806dffdce2f7680",
+   "bytes": 48108,
+   "last_touch": "6717bd855da50d034f167c4e420b674063bdd8d8 2026-12-23 09:19:08 +0300"
+  },
+  "tools/formal-verification/verification/dhp0302.correspondence-harness.dfy": {
+   "sha256": "69b8db1b94d77956d740a91e3fa5e4ee0ab1ce3cd3762ba10a2d7e4860280f5e",
+   "bytes": 7980,
+   "last_touch": "6717bd855da50d034f167c4e420b674063bdd8d8 2026-12-23 09:19:08 +0300"
+  },
+  "tools/formal-verification/verification/dhp0302.formal-correspondence.ts": {
+   "sha256": "b81907d9406224a3868534362a0c8e276fe27fb5fa78ebeda7559653d43b92e8",
+   "bytes": 11012,
+   "last_touch": "6717bd855da50d034f167c4e420b674063bdd8d8 2026-12-23 09:19:08 +0300"
+  },
+  "tools/formal-verification/verification/dhp0303.predictive-pressure.model.dfy": {
+   "sha256": "93ab28cf8be92317bc4ce24ef200029bdfbc44f11b543b58ffc0c901f777bc0a",
+   "bytes": 23260,
+   "last_touch": "030de647a54ecaf476e174a1f2aef1c3a8b7c8fb 2026-12-23 10:09:11 +0300"
+  },
+  "tools/formal-verification/verification/dhp0303.correspondence-harness.dfy": {
+   "sha256": "a1da04261d532cdc411409f3e73400abb94b83c019c02b8c4e68bef177b4b356",
+   "bytes": 8353,
+   "last_touch": "030de647a54ecaf476e174a1f2aef1c3a8b7c8fb 2026-12-23 10:09:11 +0300"
+  },
+  "tools/formal-verification/verification/dhp0303.formal-correspondence.ts": {
+   "sha256": "7ba945fb8ce253429103c21dfd720ead897c583e26e8bdfeb38467b2e8778b9b",
+   "bytes": 10887,
+   "last_touch": "030de647a54ecaf476e174a1f2aef1c3a8b7c8fb 2026-12-23 10:09:11 +0300"
+  },
+  "tools/formal-verification/verification/dhp0304c1.admission-settlement.model.dfy": {
+   "sha256": "e4f13d35d44eaedf4b4435cb1ac220090a0bbf3f8b0cb3e907add4ca425be755",
+   "bytes": 28702,
+   "last_touch": "c6779b47da398c395a11fc85065f968207812d11 2026-12-23 11:20:14 +0300"
+  },
+  "tools/formal-verification/verification/dhp0304c1.correspondence-harness.dfy": {
+   "sha256": "a12b56e47872f1bf08034599187d96f72e20173fe1d9b01cae3612b9233abc7e",
+   "bytes": 9104,
+   "last_touch": "c6779b47da398c395a11fc85065f968207812d11 2026-12-23 11:20:14 +0300"
+  },
+  "tools/formal-verification/verification/dhp0304c2.classification-persistence.model.dfy": {
+   "sha256": "5243da004bca3d15c730a4d141789cb5807b718c633ed796b3777a96d8b2b210",
+   "bytes": 16663,
+   "last_touch": "2ec9d08d4185c4c4e125218e93ebc94c58a53b80 2026-12-23 12:16:40 +0300"
+  },
+  "tools/formal-verification/verification/dhp0304c2.classification-harness.dfy": {
+   "sha256": "1c2b1286da8e9e5176158d908c630f2fbafb576e3741fb159320b9902fa2ce3f",
+   "bytes": 3571,
+   "last_touch": "2ec9d08d4185c4c4e125218e93ebc94c58a53b80 2026-12-23 12:16:40 +0300"
+  },
+  "tools/formal-verification/verification/dhp0304c3.atomic-commit.model.dfy": {
+   "sha256": "5cfd3c002809a2ae03c00ca33a4f5cf7b43f569f15b36a316c7283bd10aac363",
+   "bytes": 29062,
+   "last_touch": "227a7d89a744328ec164247ed0fff75a9b987871 2026-12-23 13:29:20 +0300"
+  },
+  "tools/formal-verification/verification/dhp0304c3.atomic-commit-harness.dfy": {
+   "sha256": "7f7e31c653306deecc9ffefafdf9bd4f5a70f932a7ce026ebf62ff358f33e29a",
+   "bytes": 5951,
+   "last_touch": "227a7d89a744328ec164247ed0fff75a9b987871 2026-12-23 13:29:20 +0300"
+  },
+  "tools/formal-verification/verification/dhp0305.session-artifact-version.model.dfy": {
+   "sha256": "d1d2bb889bdcb18f1c80e3f027f91ae40406f80cd3102794a5774faa8e806756",
+   "bytes": 15215,
+   "last_touch": "af90de9aa65c884ba7153d82241da22bcf5b10a5 2026-12-23 14:01:46 +0300"
+  },
+  "tools/formal-verification/verification/dhp0305.correspondence-harness.dfy": {
+   "sha256": "462db904f33801bd4468a5fdb9ef1134e6a6e70a818b6d25f2b099f56aa7aed4",
+   "bytes": 4980,
+   "last_touch": "af90de9aa65c884ba7153d82241da22bcf5b10a5 2026-12-23 14:01:46 +0300"
+  },
+  "tools/formal-verification/verification/dhp0305.formal-correspondence.ts": {
+   "sha256": "81067cb102cd42790e02eb1aa8ff33c0b9693b30f1e7960ce319d891d95ace1a",
+   "bytes": 10934,
+   "last_touch": "af90de9aa65c884ba7153d82241da22bcf5b10a5 2026-12-23 14:01:46 +0300"
+  },
+  "tools/formal-verification/verification/dhp0307.session-fork-cut.model.dfy": {
+   "sha256": "ef720f9aa03eaf1a9ec4c011f4ab9a756d59def4aaadf69de8a5bf51d0800cc7",
+   "bytes": 27051,
+   "last_touch": "959204d976d3713f40b27acaff3ab525e5493b57 2026-12-23 18:46:46 +0300"
+  },
+  "tools/formal-verification/verification/dhp0307.correspondence-harness.dfy": {
+   "sha256": "7f498164227c32e065cd5e18e58ccd1cd5ed9aca4e7d4273c573826bd2f564ec",
+   "bytes": 3475,
+   "last_touch": "959204d976d3713f40b27acaff3ab525e5493b57 2026-12-23 18:46:46 +0300"
+  },
+  "tools/formal-verification/verification/dhp0307.formal-correspondence.ts": {
+   "sha256": "476201edac43f71463fa36ff1cea7e9caeaadaa68a2b6140d5c3c824f314bafc",
+   "bytes": 11066,
+   "last_touch": "959204d976d3713f40b27acaff3ab525e5493b57 2026-12-23 18:46:46 +0300"
+  }
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+ "sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+ "git_blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+ "rows_total": 109,
+ "rows_unique_ids": 109,
+ "review_status": {
+  "STATIC_REVIEWED": 109
+ },
+ "review_confidence": {
+  "MEDIUM": 105,
+  "LOW": 4
+ },
+ "comparison_relation": {
+  "DIFFERENT_SEMANTICS": 59,
+  "CLINEMM_ONLY": 7,
+  "PARTIAL_OVERLAP": 22,
+  "EQUIVALENT": 3,
+  "DSH_STRONGER": 2,
+  "DSH_ONLY": 7,
+  "CLINEMM_STRONGER": 1,
+  "UNQUALIFIED": 8
+ },
+ "lineage_relation": {
+  "INHERITED_CHP": 97,
+  "DSH_FIRST_CANDIDATE": 12
+ },
+ "dsh_led_count": 12,
+ "cohorts": {
+  "F": 20,
+  "C": 22,
+  "B": 18,
+  "E": 16,
+  "D": 24,
+  "A": 9
+ },
+ "unqualified_rows": [
+  {
+   "id": "tool.browser",
+   "label": "Interactive browser tool",
+   "dsh_led": false,
+   "cohort": "D"
+  },
+  {
+   "id": "obs.trace",
+   "label": "Performance traces and profiling",
+   "dsh_led": false,
+   "cohort": "F"
+  },
+  {
+   "id": "ux.dictation",
+   "label": "Voice dictation",
+   "dsh_led": false,
+   "cohort": "F"
+  },
+  {
+   "id": "ux.review",
+   "label": "Native review and annotations",
+   "dsh_led": false,
+   "cohort": "F"
+  },
+  {
+   "id": "cm.semantic.navigation",
+   "label": "Editor-backed semantic navigation",
+   "dsh_led": false,
+   "cohort": "D"
+  },
+  {
+   "id": "dsh.im.connector",
+   "label": "First-party chat-platform connectors (IM channels)",
+   "dsh_led": true,
+   "cohort": "F"
+  },
+  {
+   "id": "dsh.remote.exec.host",
+   "label": "Remote execution host over SSH with per-host policy",
+   "dsh_led": true,
+   "cohort": "D"
+  },
+  {
+   "id": "dsh.plugin.market",
+   "label": "Plugin market with an index, recommendations and a market generator app",
+   "dsh_led": true,
+   "cohort": "E"
+  }
+ ],
+ "epoch": {
+  "epochId": "dsh02-epoch-1",
+  "dsh": {
+   "repository": "deepseek-ai/deepseek-harness",
+   "commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+   "tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+   "pinKind": "PREVIEW_PINNED",
+   "manifestVersion": "0.3.0-rc.4"
+  },
+  "clinemm": {
+   "repository": "s1onique/clinemm",
+   "ref": "main",
+   "commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+   "tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+  },
+  "opencodeReference": {
+   "repository": "anomalyco/opencode",
+   "ref": "v2.6.6",
+   "commit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+   "tree": "2ecf21f6f88ff20ee383e342f582af77cd90c9a2"
+  },
+  "dshInventory": {
+   "path": "factory/inventories/harness-parity/dsh/capabilities.dsh.json",
+   "actId": "ACT-CLINEMM-DHP-01",
+   "sha256": "cfcd10cb6c84c70c38c078965751c93dbf2bb036dbe24f7f8493c97dac94d894",
+   "rowCount": 109
+  },
+  "chpCatalogue": {
+   "path": "factory/inventories/harness-parity/capabilities.json",
+   "actId": "ACT-CLINEMM-CHP-02-C8",
+   "sha256": "b09a0ee032a691357e16f873ea9ad29fe4e1f438c6da5d411f63758283dafa72",
+   "capabilityCount": 97
+  },
+  "cohorts": [
+   {
+    "id": "A",
+    "title": "Completion, verification and execution accounting"
+   },
+   {
+    "id": "B",
+    "title": "Session lifecycle, durable admission/recovery, orchestration"
+   },
+   {
+    "id": "C",
+    "title": "Context and provider economics"
+   },
+   {
+    "id": "D",
+    "title": "Tools, editing, host authority and workspace"
+   },
+   {
+    "id": "E",
+    "title": "Trusted extensibility and configuration"
+   },
+   {
+    "id": "F",
+    "title": "Interfaces, workflow and observability"
+   }
+  ],
+  "selectableProfiles": [
+   "base",
+   "web-app",
+   "headless",
+   "sdk-app",
+   "sdk-minimal",
+   "sdk-preset",
+   "acp-app"
+  ]
+ },
+ "lineage": {
+  "parent_act_id": "ACT-CLINEMM-DHP-02-C5",
+  "parent_sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c5.json",
+  "parent_sidecar_sha256": "ab3aa682c061fc3f173c8ef88b2d848a7d2a6001ed3c35ecef7f1554f9ffaf91",
+  "grandparent_sidecar": "factory/inventories/harness-parity/dsh/semantic.dsh02c4.json",
+  "grandparent_sidecar_sha256": "35b508efcea537cac64e8ba2ac3a2d7aac9a6358b1d7343071fddd1e85f4d38b",
+  "successor_of": "DHP-02-C5",
+  "epoch_identity": "unchanged (dsh02-epoch-1; same DSH and ClineMM comparison pins as DHP-02/C1/C2/C3/C4/C5)"
+ },
+ "note": "Successor of the accepted DHP-02-C5 comparison epoch, keyed to the exact same DHP-02 comparison pins and epoch identity; it does not modify the frozen base or successor sidecar bytes. It conserves all 109 DHP-01 capability ids in parent order, leaves the 89 STATIC_REVIEWED records (cohorts A, B, C, D, E) byte-faithfully unchanged, and substantively reviews the 20 pending cohort-F capability contracts. Intent stays UNREVIEWED on every row (no adoption). No DSH or ClineMM runtime, CLI, adapter, tool, browser, sandbox, endpoint, credential, plugin, skill, MCP server, gateway or messaging account was exercised; four cohort-F rows carry a reviewed but unsettled comparison verdict (UNQUALIFIED) because the DSH-side slot is declared-only (present in the pinned tree, not mounted by any shipped bundle) and the comparison semantics forbid a relation verdict over a side that is not source-reachable.",
+ "additions_len": 0
+}

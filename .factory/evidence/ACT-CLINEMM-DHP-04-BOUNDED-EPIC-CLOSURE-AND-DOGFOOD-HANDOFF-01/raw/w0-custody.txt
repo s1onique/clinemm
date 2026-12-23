@@ -1,0 +1,28 @@
+=== ACT-CLINEMM-DHP-04 W0 custody ===
+observed_utc=2026-12-23T20:16:40Z
+repo_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+ENTRY_HEAD=1db2bfd2a07457f64efcfe43a15d36e4e7f02a49
+ENTRY_TREE=e368aec49c4ba7b3b941d8c7382ed327322efd31
+QUALIFYING_HEAD=5208c6b504f5a35591b5ddd28f8011d19ca9f73e
+QUALIFYING_TREE=d99e68faef2b303e974f6557470fdecd1b3e5b7e
+branch=main
+--- porcelain (tracked/staged) ---
+(end porcelain tracked)
+--- porcelain full ---
+?? .factory/evidence/ACT-CLINEMM-DHP-04-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01/
+--- stash list ---
+stash@{0}: On main: SEP01-baseline-vscode
+--- worktrees ---
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 5208c6b50 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/ci03-absence                                         580476706 (detached HEAD) prunable
+/private/tmp/ci03-red                                             580476706 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
+--- active git op ---
+none
+--- reflog head entries ---
+5208c6b50 HEAD@{2026-12-23 23:12:04 +0300}: pull: Fast-forward
+1db2bfd2a HEAD@{2026-12-23 18:41:16 +0300}: pull --rebase (finish): returning to refs/heads/main
+1db2bfd2a HEAD@{2026-12-23 18:41:16 +0300}: pull --rebase (pick): ACT-CLINEMM-HAA-05-05: bounded HAA-05 first-tranche epic closure + operator dogfood handoff (formal verify 25/33/35/2, oracles 21/15 rows, correspondence 0 failures, focused suites 38/19/11/47, canonical gates green) bound to QUALIFYING 1abab4b47
+--- ENTRY ancestor of QUALIFYING? ---
+yes
