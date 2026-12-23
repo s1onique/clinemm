@@ -7,7 +7,7 @@ ca364243981fda10da06cf8e04a38d97195f043d6faad87d43efac2704619258  ./gates/extens
 3dead336529e1bf92833cde395982a855a847d2a3575c98f11be1075aa8995b5  ./gates/repository-hygiene.log
 599e0b99cb25ebd9c9405c2b615b6fbca52829abb9a4f008972887edfd8414fe  ./incident-observation-table.md
 2cc3b968c9363d82cf9b83df7863dadb55faa3237fd4aabf1749b36e7c63c5a7  ./ledger/final-head.txt
-bec53f16534743fe7b708d7a71e749e4b1b636b039ffaac040c9cc27d410cebf  ./ledger/settlement.md
-e1796a800b8f0424ecf32fe46c0cf504306ae436211851d6d165f7b5a22a6878  ./terminal-report.md
+bd13c88253be18ad5c0730c2bc4767aa8d45f3d69828d9ab109616773c4add37  ./ledger/settlement.md
+2dcd3652450a831621ed148cf08d1b9d977e55fba14062cb4b893f7e8bf5b16f  ./terminal-report.md
 53aebbbffd6e90c087062bd86d5ed1e85ff9a8de988986711f0051cd5e2cdeb7  ./w1/core-green.log
 f9969c78268e6d41d68f24e5f9c98cdf5b7399ac062739635eea01fd089d5537  ./w1/r1b-green.log
