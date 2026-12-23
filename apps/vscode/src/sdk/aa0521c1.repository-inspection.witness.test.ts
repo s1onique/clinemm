@@ -20,7 +20,12 @@ import * as path from "node:path"
 import type { AgentTool, AgentToolContext } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { createSessionCodeIntelligenceReadAuthority } from "./code-intelligence-session-authority"
-import { applyDogfoodFeatureActivationProfile, resetDogfoodFeatureActivationProfile } from "./dogfood-feature-activation"
+import {
+	applyDogfoodFeatureActivationProfile,
+	resetDogfoodFeatureActivationProfile,
+	resolveRepositoryInspectionEnabled,
+} from "./dogfood-feature-activation"
+
 import type { InspectGitResult, ListRepositoryFilesResult } from "./repository-inspection"
 import { createVscodeRepositoryInspectionHost } from "./repository-inspection-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
@@ -84,7 +89,11 @@ beforeEach(async () => {
 
 	authority = createSessionCodeIntelligenceReadAuthority(workspace)
 	await authority.initialize()
-	applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood" })
+	// ACT-CLINEMM-AA-05-21-C1: the capability is EXPLICIT_OPT_IN (an unqualified
+	// default activation was the AA-05-21 defect). The two tools become
+	// REACHABLE only through the SEPARATE operator consent
+	// `CLINEMM_REPOSITORY_INSPECTION`; the dogfood profile alone confers nothing.
+	applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood", CLINEMM_REPOSITORY_INSPECTION: "1" })
 })
 
 afterEach(async () => {
@@ -144,6 +153,24 @@ describe("AA-05-21 W1 — registration through the ordinary production tool proj
 		const tools = await buildTools()
 		expect(tools.some((t) => t.name === "list_repository_files")).toBe(false)
 		expect(tools.some((t) => t.name === "inspect_git")).toBe(false)
+	})
+
+	it("ACTIVATION QUALIFICATION INVARIANT: the dogfood profile ALONE does not enable the unqualified capability; only the separate operator consent does", async () => {
+		// The AA-05-21 defect: DOGFOOD_DEFAULT_ON_QUALIFIED + dogfoodDefault true
+		// made the two tools reachable in dogfood with NO qualification receipt.
+		// AA-05-21-C1 corrects it to EXPLICIT_OPT_IN; the profile label must not
+		// act as a receipt.
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood" })
+		expect(resolveRepositoryInspectionEnabled()).toBe(false)
+		const withoutConsent = await buildTools()
+		expect(withoutConsent.some((t) => t.name === "list_repository_files")).toBe(false)
+		expect(withoutConsent.some((t) => t.name === "inspect_git")).toBe(false)
+		// The separate operator consent makes them REACHABLE (never authoritative).
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood", CLINEMM_REPOSITORY_INSPECTION: "1" })
+		expect(resolveRepositoryInspectionEnabled()).toBe(true)
+		// An explicit disable wins in dogfood too.
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood", CLINEMM_REPOSITORY_INSPECTION: "0" })
+		expect(resolveRepositoryInspectionEnabled()).toBe(false)
 	})
 })
 

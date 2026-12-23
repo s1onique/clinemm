@@ -1069,24 +1069,44 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		// a fixed read-only Git fact set, real authorization before disclosure
 		// and no mutation.
 		//
-		// WHY `DOGFOOD_DEFAULT_ON_QUALIFIED`: it is a DELIVERED runtime
-		// capability that must be reachable in dogfood with no environment
-		// variable of its own, while its own qualified mode and independent
-		// authorization boundary are preserved exactly: the profile changes
-		// REACHABILITY, never authority.
+		// WHY `EXPLICIT_OPT_IN` (EXCLUDED from the dogfood default) — CORRECTED
+		// BY ACT-CLINEMM-AA-05-21-C1:
+		//
+		// AA-05-21 registered this capability as `DOGFOOD_DEFAULT_ON_QUALIFIED`
+		// with `dogfoodDefault: true`, but the MANDATORY qualification that the
+		// `_QUALIFIED` class promises — the fresh Dafny F1–F8 formal successor
+		// and the source-admission gates on the exact final source — had NOT
+		// executed. The profile LABEL is not a receipt. A capability that
+		// carries `SECURITY_OR_AUTHORITY` may not become a dogfood DEFAULT
+		// before that qualification exists, so it is honestly recorded here as
+		// the excluded class the incumbent governance already provides: an
+		// explicit operator act is required, and the profile default never
+		// enables it.
+		//
+		// WHAT DOES NOT CHANGE: enabling it (by the explicit operator override
+		// `CLINEMM_REPOSITORY_INSPECTION`) is still REACHABILITY only. Every
+		// call requires the incumbent session read authority, active owner
+		// identity, editor trust and the per-path `.clineignore` disclosure
+		// boundary supplied by the host seam; an absent fact fails closed.
+		// Independent consent and resource authority for both tools are
+		// preserved under every activation state.
 		//
 		// STABLE DEFAULT OFF: the public install keeps its incumbent tool set
 		// byte-for-byte. The operator override `CLINEMM_REPOSITORY_INSPECTION`
-		// still wins in either direction.
+		// remains the explicit opt-in (in either direction) and is the ONLY
+		// way to make the two tools reachable until the mandatory qualification
+		// is complete.
 		id: "repository-inspection",
 		label: "Read-only repository inspection tools (list_repository_files, inspect_git)",
-		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		classification: "EXPLICIT_OPT_IN",
 		behaviour: "CHANGES",
 		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_REPOSITORY_INSPECTION",
 		stableDefault: false,
-		dogfoodDefault: true,
+		dogfoodDefault: false,
 		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-AA-05-21-C1: EXCLUDED from the dogfood default because the mandatory qualification (fresh Dafny F1–F8 formal successor and source-admission gates on the exact final source) had not executed when AA-05-21 registered it as DOGFOOD_DEFAULT_ON_QUALIFIED. The capability is authority-bearing (SECURITY_OR_AUTHORITY), so an unqualified default activation is not permitted; it is honestly recorded as EXPLICIT_OPT_IN with dogfoodDefault false. The explicit operator override CLINEMM_REPOSITORY_INSPECTION remains the single, separate consent that makes the two tools reachable, and enabling the flag stays REACHABILITY only — every call still requires incumbent session read authority, active owner identity, editor trust and the per-path disclosure boundary, and an absent fact fails closed. Default activation may be re-qualified only by an ACT that runs the mandatory formal and source-admission gates on the exact final candidate source.",
 	},
 	{
 		// ACT-CLINEMM-HAA-04-03-C3 — the DELIVERED content-free context-economics
