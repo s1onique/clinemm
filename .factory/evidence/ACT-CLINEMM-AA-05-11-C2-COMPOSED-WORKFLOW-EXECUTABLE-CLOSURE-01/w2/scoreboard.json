@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "kind": "ROUTE",
+      "step": "P1-read",
+      "publications": 0,
+      "committedWaits": 0,
+      "approved": true,
+      "reason": null,
+      "decisionKind": null
+    },
+    {
+      "kind": "ROUTE",
+      "step": "P1-inspect",
+      "publications": 1,
+      "committedWaits": 2,
+      "approved": true,
+      "reason": null,
+      "decisionKind": null
+    },
+    {
+      "kind": "ROUTE",
+      "step": "P2",
+      "publications": 1,
+      "committedWaits": 2,
+      "approved": true,
+      "reason": null,
+      "decisionKind": null
+    },
+    {
+      "kind": "PAIRED",
+      "key": "P3-INSPECTION-WORKFLOW",
+      "beforePublications": 1,
+      "beforeCommittedWaits": 2,
+      "beforeSteps": 1,
+      "afterPublications": 1,
+      "afterCommittedWaits": 2,
+      "afterSteps": 2,
+      "strictDecrease": false,
+      "elapsedMs": "UNMEASURED"
+    },
+    {
+      "kind": "ROUTE",
+      "step": "N1",
+      "publications": 1,
+      "committedWaits": 2,
+      "approved": false,
+      "reason": "This tool call was rejected by the user and not executed.",
+      "decisionKind": null
+    },
+    {
+      "kind": "ROUTE",
+      "step": "N2",
+      "publications": 0,
+      "committedWaits": 0,
+      "approved": false,
+      "reason": "The task changed while the approval was being prepared; the operation did not happen.",
+      "decisionKind": null
+    },
+    {
+      "kind": "ROUTE",
+      "step": "N5",
+      "publications": 1,
+      "committedWaits": 2,
+      "approved": false,
+      "reason": "This tool call was rejected by the user and not executed.",
+      "decisionKind": null
+    },
+    {
+      "kind": "ROUTE",
+      "step": "N6",
+      "publications": 1,
+      "committedWaits": 2,
+      "approved": false,
+      "reason": "This tool call was rejected by the user and not executed.",
+      "decisionKind": null
+    }
+  ]
+}

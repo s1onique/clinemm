@@ -1,0 +1,8 @@
+3585c049cbd38b91bca5b0500979ddc0e5e453c675a01a6a36dd46fad49a10fc  ./terminal-report.md
+b13a0be0b60e0a4005c3801705d04fa40fe004cbb33658fd420bd9ca1a72b522  ./w0/custody.md
+ac966eb77a7ed15766adb3876920d609ddb8511e9bbd8c61a123359a39b61987  ./w0/parent-manifest-verification.log
+23c574df6322a12d1eed3db57f554945afe4fff6dfcf36dd1a32a2e4db07c6e5  ./w2/composed-workflow.tests.log
+256bfaea10b8852320fd0903f2db2ebd7cb4878f3fe3f56726c8058b2ac35569  ./w2/scoreboard.json
+e9019a037143cd482310c44dfbeaa6b9156961685ec7ff8fb7cceed9ce602871  ./w2/workflow-comparison.md
+8ba33c3aaa664bd283b4b8fa36d084a6df2ff2b89f023c7e6361443014e8ee48  ./w4/gate-extension-typecheck.log
+a0771d1aaaa665addc8b4a2a32e228a61b0d3c27eccdf6f2072ca7b2890abd52  ./w4/gate-repository-hygiene.log
