@@ -1,0 +1,12 @@
+CORRESPONDENCE_PASS
+oracle_rows=17 observed_rows=17 matched=17 problems=0
+SELFTEST_ALL_REJECTED=True
+SELFTEST missing_row rejected=True MISSING observed row: p01-ci-complete
+SELFTEST extra_row rejected=True EXTRA observed row: p99-extra
+SELFTEST duplicate_row rejected=True duplicate observed row: p01-ci-complete
+SELFTEST value_mismatch rejected=True VALUE mismatch in row p02-vitest-ts: count oracle=2 observed=3
+SELFTEST false_material_completion rejected=True VALUE mismatch in row p01-truncated-ci: complete oracle=false observed=true
+SELFTEST authority_loss rejected=True VALUE mismatch in row controls-authority: revoked oracle=refused observed=allowed
+SELFTEST false_exact_count rejected=True VALUE mismatch in row p01-truncated-ci: matchedLowerBound oracle=3 observed=5
+SELFTEST group_collapse rejected=True VALUE mismatch in row p02-vitest-ts: count oracle=2 observed=3, order oracle=vitest.cloud.config.ts,vitest.config.ts observed=vitest.cloud.config.ts,vitest.config.ts,vitest.e2e.config.mts
+SELFTEST malformed_row rejected=True field without '=' in row p98-malformed: novalue

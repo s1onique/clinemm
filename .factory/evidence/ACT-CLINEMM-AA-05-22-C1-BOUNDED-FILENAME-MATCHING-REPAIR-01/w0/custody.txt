@@ -1,0 +1,45 @@
+ACT-CLINEMM-AA-05-22-C1-BOUNDED-FILENAME-MATCHING-REPAIR-01
+W0 — CUSTODY (content-bound, verified by content, not chronology)
+
+PARENT_CONTENT_BINDING
+  AA-05-22 reported subject : 1fb1c8247b742847d7068e01dfd0f01bf68df376 / tree 2b8a978c6b1e6d4d7dd622e3449ebb609f405aa3
+  AA-05-22 evidence successor: 0889e8bec62dda421f269fc7fe9e44356c79d2ae / tree 4b1ccbe83c1b05ae1fa5b49f23fdb3d9ea249ed4
+  THIS ACT entry HEAD       : 0889e8bec62dda421f269fc7fe9e44356c79d2ae / tree 4b1ccbe83c1b05ae1fa5b49f23fdb3d9ea249ed4
+  (the designated checkout == the parent evidence successor; bound by content)
+  Parent AA-05-22 evidence manifest (fresh, this ACT): shasum -a 256 -c SHA256SUMS -> 21/21 OK (EXIT 0).
+
+FROZEN_DENOMINATOR = 64 (UNCHANGED; no new occurrence, no denominator change)
+  AA-05-19 frozen ledger  : .factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/w0/workload-ledger.json
+    occurrences=60, sha256=d7fc25962742e14fedd17c5f0805cf7a6c11ac66b624d48ab379afb9896b15fd (matches parent custody)
+  AA-05-22 predecessor    : occurrences=64 (60 frozen + cohort P = P01..P04)
+  All predecessor rows and evidence preserved byte-for-byte. P03/P04 are UNCHANGED_UNKNOWN (separate
+  readiness family; NOT reopened here). No predecessor file was modified.
+
+DESIGNATED DEVELOPMENT CHECKOUT : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+OPERATOR PACKAGING CHECKOUT      : NOT_INSPECTED
+PULL/FETCH/MERGE/SWITCH/RESET/STASH/PUSH : NOT_PERFORMED
+VSIX BUILD/INSTALL/LIVE REPLAY/LQA/TART  : NOT_PERFORMED (operator-owned)
+
+SCOPE OF DELTA
+  Source (ACT-owned):
+    apps/vscode/src/sdk/repository-inspection.ts   (bounded ASCII fold + exact whole-basename pattern)
+    apps/vscode/src/sdk/repository-inspection-tool.ts (strict schema: nameCaseInsensitive + namePattern)
+  Tests (ACT-owned):
+    apps/vscode/src/sdk/aa0522c1.bounded-filename-matching.witness.test.ts (real-seam witness + controls)
+  Proof (ACT-owned):
+    tools/formal-verification/verification/aa0522c1.bounded-filename-matching.dfy
+    tools/formal-verification/verification/aa0522c1.correspondence-harness.dfy
+    tools/formal-verification/verification/mutants/aa0522c1_m*.dfy (F1..F7 semantic mutants)
+  No change to: shell policy, editor-write authority, dogfood profiles, permissions, discovery roots,
+  resource authority. Predecessor witnesses untouched (AA-05-21/AA-05-22 witnesses still GREEN).
+
+DOMAIN NOTE (honest)
+  Artifact/runtime identity: UNBOUND. This ACT is SOURCE_WITNESS + MODEL_ONLY + executed correspondence
+  only. NATIVE/LIVE and installed/VSIX behaviour are NOT_OBSERVED. No live-UX or friction claim.
+  Trusted external boundary: real filesystem traversal, .clineignore/protected-path resolution, symlink
+  containment and OS enforcement live OUTSIDE the Dafny model; the oracle proves correspondence of the
+  matching/selection semantics and authority PREDICATE only, not OS enforcement.
+
+TOOLCHAIN (resolved this ACT)
+  dafny 4.11.0 (/run/current-system/sw/bin/dafny); python3 3.12.14 (--target:py backend);
+  bun /Volumes/UserData/Users/chistyakov/.bun/bin/bun; vitest 4.1.10 via `bun x vitest`.

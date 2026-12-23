@@ -1,0 +1,92 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-22-C1-BOUNDED-FILENAME-MATCHING-REPAIR-01",
+  "matched_keys": [
+    "p01-ci-complete",
+    "p01-legacy-cs",
+    "p01-truncated-ci",
+    "p02-vitest-ts",
+    "p02-vitest-mts",
+    "p02-json",
+    "p02-legacy-overmatch",
+    "p02-absent",
+    "p02-limit20",
+    "controls-pattern-syntax",
+    "controls-limits",
+    "controls-distinctions",
+    "controls-protected",
+    "controls-authority",
+    "dogfood-registration",
+    "stable-absent",
+    "explicit-disable"
+  ],
+  "matched_rows": 17,
+  "model_only_counted_as_production": false,
+  "model_only_keys": [
+    "m1-fold",
+    "m2-distinct-groups"
+  ],
+  "model_only_witness_rows": 2,
+  "observed_rows": 17,
+  "observed_sha256": "a5e236bb3dbfaca4f1ba3551c19c7b18d391b2fec56f189c0a8207f059c03fec",
+  "oracle_rows": 17,
+  "oracle_sha256": "16834663b512ae9bee4e9aa1416275c487c14b92fdd36207148ca308368adc26",
+  "problems": [],
+  "sensitivity": {
+    "all_rejected": true,
+    "authority_loss": {
+      "problems": [
+        "VALUE mismatch in row controls-authority: revoked oracle=refused observed=allowed"
+      ],
+      "rejected": true
+    },
+    "duplicate_row": {
+      "problems": [
+        "duplicate observed row: p01-ci-complete"
+      ],
+      "rejected": true
+    },
+    "extra_row": {
+      "problems": [
+        "EXTRA observed row: p99-extra"
+      ],
+      "rejected": true
+    },
+    "false_exact_count": {
+      "problems": [
+        "VALUE mismatch in row p01-truncated-ci: matchedLowerBound oracle=3 observed=5"
+      ],
+      "rejected": true
+    },
+    "false_material_completion": {
+      "problems": [
+        "VALUE mismatch in row p01-truncated-ci: complete oracle=false observed=true"
+      ],
+      "rejected": true
+    },
+    "group_collapse": {
+      "problems": [
+        "VALUE mismatch in row p02-vitest-ts: count oracle=2 observed=3, order oracle=vitest.cloud.config.ts,vitest.config.ts observed=vitest.cloud.config.ts,vitest.config.ts,vitest.e2e.config.mts"
+      ],
+      "rejected": true
+    },
+    "malformed_row": {
+      "problems": [
+        "field without '=' in row p98-malformed: novalue"
+      ],
+      "rejected": true
+    },
+    "missing_row": {
+      "problems": [
+        "MISSING observed row: p01-ci-complete"
+      ],
+      "rejected": true
+    },
+    "value_mismatch": {
+      "problems": [
+        "VALUE mismatch in row p02-vitest-ts: count oracle=2 observed=3"
+      ],
+      "rejected": true
+    }
+  },
+  "verdict": "CORRESPONDENCE_PASS"
+}

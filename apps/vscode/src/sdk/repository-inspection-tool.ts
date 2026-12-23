@@ -86,6 +86,8 @@ export const ListRepositoryFilesToolInputSchema = z
 		operationId: z.string().min(1),
 		directory: z.string().optional(),
 		nameContains: z.string().optional(),
+		nameCaseInsensitive: z.boolean().optional(),
+		namePattern: z.string().min(1).max(DEFAULT_LIST_REPOSITORY_FILES_LIMITS.maxNameFilterChars).optional(),
 		type: z.enum(["file", "directory", "any"]).optional(),
 		depth: z.number().int().min(1).max(DEFAULT_LIST_REPOSITORY_FILES_LIMITS.maxDepth).optional(),
 		limit: z.number().int().min(1).max(DEFAULT_LIST_REPOSITORY_FILES_LIMITS.maxEntries).optional(),
@@ -112,6 +114,16 @@ const LIST_REPOSITORY_FILES_INPUT_JSON_SCHEMA = {
 			type: "string",
 			description: "Case-sensitive plain substring filter over entry NAMES (never a regular expression).",
 		},
+		nameCaseInsensitive: {
+			type: "boolean",
+			description:
+				"Fold ASCII case (A-Z to a-z) for the `nameContains` literal substring filter (default false = legacy case-sensitive substring). Not supported together with `namePattern`.",
+		},
+		namePattern: {
+			type: "string",
+			description:
+				"Exact bounded basename PATTERN: literal prefix, optional single `*` wildcard (zero or more characters WITHIN the basename) and literal suffix, matching the WHOLE basename (never a substring). Mutually exclusive with `nameContains`. Not a shell/POSIX glob or regex; unsupported syntax is refused as `unsupported_input`.",
+		},
 		type: {
 			type: "string",
 			enum: ["file", "directory", "any"],
@@ -136,7 +148,7 @@ const INSPECT_GIT_INPUT_JSON_SCHEMA = {
 export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
 	"Bounded, READ-ONLY directory/file inventory of the task-authorized repository scope. " +
 	"Returns a stable-sorted, finite list of entries (name + root-relative path + file/directory type). " +
-	"Arguments: operationId; optional relative `directory`; a plain substring `nameContains` filter; a closed `type` (file|directory|any); " +
+	"Arguments: operationId; optional relative `directory`; a plain substring `nameContains` filter (optionally ASCII case-insensitive via `nameCaseInsensitive`); an exact whole-basename `namePattern` (literal prefix + optional single `*` wildcard + literal suffix, never a substring, not a shell glob or regex); a closed `type` (file|directory|any); " +
 	"bounded `depth` (1..4) and `limit` (1..500). Authorization (the authorized root and the per-path disclosure boundary) is established by the host, never by the caller. " +
 	"Never runs a shell, never substitutes arbitrary execution, opens no file CONTENT, and never discloses protected paths, symbolic links or other repositories. " +
 	"Report the returned `status` honestly: `complete` is the full bounded set; `truncated` means `limit` was reached; `no_matches` is an empty result distinct from an error; " +
@@ -254,6 +266,8 @@ export function runListRepositoryFilesToolRequest(
 			operationId: data.operationId,
 			...(data.directory === undefined ? {} : { directory: data.directory }),
 			...(data.nameContains === undefined ? {} : { nameContains: data.nameContains }),
+			...(data.nameCaseInsensitive === undefined ? {} : { nameCaseInsensitive: data.nameCaseInsensitive }),
+			...(data.namePattern === undefined ? {} : { namePattern: data.namePattern }),
 			...(data.type === undefined ? {} : { type: data.type }),
 			...(data.depth === undefined ? {} : { depth: data.depth }),
 			...(data.limit === undefined ? {} : { limit: data.limit }),

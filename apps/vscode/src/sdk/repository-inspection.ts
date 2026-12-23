@@ -118,12 +118,114 @@ function resolveContainedDirectory(authorizedRoot: string, directory: string | u
 	return { abs: real, rel: rel === "" ? "." : rel }
 }
 
+// ---------------------------------------------------------------------------
+// Bounded filename matching semantics (ACT-CLINEMM-AA-05-22-C1)
+//
+// Two DECLARATIVE name predicates over entries already inside the authorized
+// directory inventory:
+//
+//   - `nameContains` — the incumbent literal SUBSTRING filter. When
+//     `nameCaseInsensitive` is true, matching folds ASCII A-Z to a-z
+//     deterministically; otherwise the historical case-sensitive substring
+//     behaviour is preserved exactly. Only ASCII letters are folded; non-ASCII
+//     code units are compared verbatim (no Unicode or locale-dependent folding).
+//   - `namePattern` — an EXACT basename pattern: a literal prefix, an optional
+//     single `*` wildcard (zero or more characters WITHIN the basename) and a
+//     literal suffix. The whole basename must match (never a substring). The
+//     pattern has bounded length (`maxNameFilterChars`) and bounded work.
+//     Undefined syntax (more than one `*`, or any of `?` `[` `]` `{` `}` `\` `/`)
+//     is rejected as `unsupported_input`. This is NOT a shell, POSIX glob or
+//     regular-expression emulation.
+//
+// Both predicates are pure DATA tests over the already-authorized inventory:
+// they never add traversal, authority, execution or discovery roots.
+// ---------------------------------------------------------------------------
+
+/** Fold ASCII A-Z to a-z; leave every other code unit untouched (no Unicode folding). */
+function foldAsciiLower(value: string): string {
+	let out = ""
+	for (let i = 0; i < value.length; i += 1) {
+		const code = value.charCodeAt(i)
+		out += code >= 65 && code <= 90 ? String.fromCharCode(code + 32) : value.charAt(i)
+	}
+	return out
+}
+
+/** A compiled, bounded name predicate over an entry basename. */
+interface CompiledNameFilter {
+	readonly matches: (name: string) => boolean
+}
+
+/** Characters outside the supported bounded pattern grammar. */
+const UNSUPPORTED_PATTERN_CHARS = "?[]{}\\/"
+
+interface ParsedNamePattern {
+	readonly prefix: string
+	readonly suffix: string
+	readonly hasWildcard: boolean
+}
+
+/**
+ * Parse the bounded basename-pattern grammar. Returns `undefined` when the
+ * pattern is empty, exceeds the length bound or uses unsupported syntax.
+ */
+function parseNamePattern(pattern: string, maxChars: number): ParsedNamePattern | undefined {
+	if (pattern.length === 0 || pattern.length > maxChars) return undefined
+	for (const ch of pattern) {
+		if (UNSUPPORTED_PATTERN_CHARS.includes(ch)) return undefined
+	}
+	const parts = pattern.split("*")
+	if (parts.length === 1) return { prefix: pattern, suffix: "", hasWildcard: false }
+	if (parts.length === 2) return { prefix: parts[0], suffix: parts[1], hasWildcard: true }
+	return undefined
+}
+
+/** Entire-basename match for a parsed bounded pattern (never a substring). */
+function matchesNamePattern(name: string, parsed: ParsedNamePattern): boolean {
+	if (!parsed.hasWildcard) return name === parsed.prefix
+	if (name.length < parsed.prefix.length + parsed.suffix.length) return false
+	return name.startsWith(parsed.prefix) && name.endsWith(parsed.suffix)
+}
+
+function buildNameFilter(
+	nameContains: string | undefined,
+	nameCaseInsensitive: boolean | undefined,
+	namePattern: string | undefined,
+	maxChars: number,
+): CompiledNameFilter | undefined | "unsupported" {
+	if (nameContains !== undefined && namePattern !== undefined) return "unsupported"
+	if (namePattern !== undefined) {
+		if (nameCaseInsensitive === true) return "unsupported"
+		if (typeof namePattern !== "string") return "unsupported"
+		const parsed = parseNamePattern(namePattern, maxChars)
+		if (parsed === undefined) return "unsupported"
+		return { matches: (name) => matchesNamePattern(name, parsed) }
+	}
+	if (nameContains !== undefined) {
+		if (typeof nameContains !== "string" || nameContains.length > maxChars) return "unsupported"
+		if (nameCaseInsensitive === true) {
+			const foldedNeedle = foldAsciiLower(nameContains)
+			return { matches: (name) => foldAsciiLower(name).includes(foldedNeedle) }
+		}
+		return { matches: (name) => name.includes(nameContains) }
+	}
+	return undefined
+}
+
 export interface ListRepositoryFilesRequest {
 	readonly operationId: string
 	/** Directory relative to the authorized root (default: the root itself). */
 	readonly directory?: string
 	/** Case-sensitive plain substring filter over the entry NAME (never a regex). */
 	readonly nameContains?: string
+	/** Fold ASCII case for `nameContains` (default false = legacy case-sensitive substring). */
+	readonly nameCaseInsensitive?: boolean
+	/**
+	 * Exact bounded basename pattern: literal prefix, optional single `*` wildcard
+	 * and literal suffix, matching the WHOLE basename. Mutually exclusive with
+	 * `nameContains`. Never a shell/POSIX glob or regex.
+	 */
+	readonly namePattern?: string
 	readonly type?: "file" | "directory" | "any"
 	/** 1..maxDepth; default 1 (immediate children). */
 	readonly depth?: number
@@ -206,10 +308,14 @@ export function runListRepositoryFiles(
 	}
 
 	// Supported input domain — unsupported values refuse BEFORE any traversal.
-	if (request.nameContains !== undefined) {
-		if (typeof request.nameContains !== "string" || request.nameContains.length > limits.maxNameFilterChars) {
-			return emptyListResult(request.operationId, "unsupported_input", dirLabel, { reason: "unsupported_input" })
-		}
+	const nameFilter = buildNameFilter(
+		request.nameContains,
+		request.nameCaseInsensitive,
+		request.namePattern,
+		limits.maxNameFilterChars,
+	)
+	if (nameFilter === "unsupported") {
+		return emptyListResult(request.operationId, "unsupported_input", dirLabel, { reason: "unsupported_input" })
 	}
 	if (request.type !== undefined && !["file", "directory", "any"].includes(request.type)) {
 		return emptyListResult(request.operationId, "unsupported_input", dirLabel, { reason: "unsupported_input" })
@@ -258,7 +364,7 @@ export function runListRepositoryFiles(
 		request.operationId,
 		normalized.abs,
 		authorizedRoot,
-		request.nameContains,
+		nameFilter,
 		request.type ?? "any",
 		depth,
 		limit,
@@ -274,7 +380,7 @@ function listDirectoryBounded(
 	operationId: string,
 	startAbs: string,
 	authorizedRoot: string,
-	nameFilter: string | undefined,
+	nameFilter: CompiledNameFilter | undefined,
 	typeFilter: "file" | "directory" | "any",
 	depth: number,
 	limit: number,
@@ -322,7 +428,7 @@ function listDirectoryBounded(
 			const childRel = path.relative(authorizedRoot, childAbs).split(path.sep).join("/")
 			const entryType = isDirectory ? "directory" : "file"
 			const typeMatches = typeFilter === "any" || typeFilter === entryType
-			const nameMatches = nameFilter === undefined || dirent.name.includes(nameFilter)
+			const nameMatches = nameFilter === undefined || nameFilter.matches(dirent.name)
 			if (typeMatches && nameMatches) {
 				matched.push({ name: dirent.name, path: childRel, type: entryType })
 			}

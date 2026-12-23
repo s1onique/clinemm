@@ -1,0 +1,9 @@
+MUTANT_REJECTED aa0522c1_m1.legacy_case_sensitive_broken.dfy | intended=F1_LegacyCaseSensitiveLiteral | exit=4 | intendedLines=(279, 287) | errorLines=[280, 286] | inIntended=True | syntaxError=False
+MUTANT_REJECTED aa0522c1_m2.case_insensitive_made_sensitive.dfy | intended=F2_CIPositiveMixedCase | exit=4 | intendedLines=(322, 328) | errorLines=[71, 183, 324, 327, 334, 335, 340, 341] | inIntended=True | syntaxError=False
+MUTANT_REJECTED aa0522c1_m3.pattern_as_substring.dfy | intended=F3_PatternNotSubstring | exit=4 | intendedLines=(359, 365) | errorLines=[361, 364, 513, 515] | inIntended=True | syntaxError=False
+MUTANT_REJECTED aa0522c1_m5.truncation_as_completion.dfy | intended=F5_IncompleteCannotBeExactCompletion | exit=4 | intendedLines=(485, 490) | errorLines=[461, 465, 487, 489] | inIntended=True | syntaxError=False
+MUTANT_REJECTED aa0522c1_m6.pattern_group_collapsed.dfy | intended=F6_P01P02IndependentEquality | exit=4 | intendedLines=(511, 516) | errorLines=[513, 515, 584, 588] | inIntended=True | syntaxError=False
+MUTANT_REJECTED aa0522c1_m4.authority_revoked_ignored.dfy | intended=F4_AuthorityIndependentOfPredicate | exit=4 | intendedLines=(422, 426) | errorLines=[424, 425, 564, 565] | inIntended=True | syntaxError=False
+MUTANT_REJECTED aa0522c1_m7.explicit_disable_ignored.dfy | intended=F7_ExplicitDisableWins | exit=4 | intendedLines=(550, 554) | errorLines=[552, 553, 587, 588] | inIntended=True | syntaxError=False
+BASE_RESTORED_GREEN exit=0 errors=0
+ALL_MUTANTS_REJECTED=True
