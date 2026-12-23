@@ -1,0 +1,27 @@
+terminal-report.md: OK
+w0/artifact-provenance.json: OK
+w0/entry-head-tree.txt: OK
+w1/readiness-matrix.json: OK
+w2/l01-l05-correlation.json: OK
+w2/per-tool-readiness.json: OK
+w3/correspondence-receipt.json: OK
+w3/correspondence-run.log: OK
+w3/formal-verify.log: OK
+w3/mutants.log: OK
+w3/mutants/m1-presence-grants-readiness.dfy: OK
+w3/mutants/m2-stale-identity-attaches.dfy: OK
+w3/mutants/m3-evidence-grants-authority.dfy: OK
+w3/mutants/m4-report-is-absence.dfy: OK
+w3/mutants/m5-prospective-upgrades-historical.dfy: OK
+w3/mutants/m6-diagnostic-admits-retry.dfy: OK
+w3/mutants/m7-decision-conflated-with-admission.dfy: OK
+w3/mutants/m8-disclosure-raw-text.dfy: OK
+w3/no-bypass-audit.log: OK
+w3/observed-rows.json: OK
+w3/oracle-build.log: OK
+w3/oracle-rows.txt: OK
+w3/oracle-run.err: OK
+w4/FINAL_HEAD.txt: OK
+w4/gate-extension-typecheck.log: OK
+w4/gate-repository-hygiene.log: OK
+VERIFY_RC=0
