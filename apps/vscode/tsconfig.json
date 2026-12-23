@@ -706,6 +706,11 @@
 		// the extension rootDir → TS6059 in the base compile. Same justified
 		// incumbent deep-relative-witness exclusion; the base vitest config
 		// resolves the imports and runs it green.
-		"src/sdk/ccc01c3.integrated.dispatch.witness.test.ts"
+		"src/sdk/ccc01c3.integrated.dispatch.witness.test.ts",
+		// ACT-CLINEMM-CCC-01-C4: same deep-relative-witness shape as C1/C2/C3.
+		// The base compile excludes it for the same TS6059 rootDir reason; the
+		// dedicated `tsconfig.ccc01c4.json` project OWNS its static typecheck and
+		// `tsconfig.test.json`/`vitest.config.ts` own its execution.
+		"src/sdk/ccc01c4.successor.dispatch.witness.test.ts"
 	]
 }

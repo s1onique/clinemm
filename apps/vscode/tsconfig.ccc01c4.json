@@ -1,0 +1,57 @@
+{
+	// ACT-CLINEMM-CCC-01-C4-SUCCESSOR-DISPATCH-AND-CONSERVATION-CLOSURE-01.
+	//
+	// Dedicated static-typecheck project for the ACT-owned C4 witness. The
+	// witness reaches the REAL production source tree by deep relative import
+	// (`../../../../sdk/packages/core/src/...`), which lives outside the base
+	// extension project rootDir `.` (TS6059). The base `tsconfig.json` therefore
+	// excludes the file; THIS project widens rootDir to the repository root so
+	// the witness is actually part of a TypeScript program (not only
+	// Vitest-transpiled). It provides the positive type qualification the C3
+	// exclusion did not.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"rootDir": "../..",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": [
+				"./src/*"
+			],
+			"@api/*": [
+				"./src/core/api/*"
+			],
+			"@core/*": [
+				"./src/core/*"
+			],
+			"@generated/*": [
+				"./src/generated/*"
+			],
+			"@hosts/*": [
+				"./src/hosts/*"
+			],
+			"@integrations/*": [
+				"./src/integrations/*"
+			],
+			"@packages/*": [
+				"./src/packages/*"
+			],
+			"@services/*": [
+				"./src/services/*"
+			],
+			"@shared/*": [
+				"./src/shared/*"
+			],
+			"@utils/*": [
+				"./src/utils/*"
+			]
+		}
+	},
+	"include": [
+		"src/sdk/ccc01c4.successor.dispatch.witness.test.ts"
+	],
+	"exclude": [
+		"node_modules",
+		"webview-ui"
+	]
+}
