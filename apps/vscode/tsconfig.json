@@ -682,6 +682,17 @@
 		// production one, not the base config's `@cline/core` stub. That source
 		// tree lives outside this project's `rootDir` → TS6059 in the base
 		// compile. Same exclusion as the C01/C03/C09-commit witnesses above.
-		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts"
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
+		// ACT-CLINEMM-CCC-01-C1-CANCEL-RESUME-REAL-PERSISTENCE-CONTINUITY-01:
+		// R1b resume-sanitizer continuity witness. It reaches the REAL
+		// `FileSessionService`, `LocalRuntimeHost` and compaction model by
+		// DEEP RELATIVE PATH (`../../../../sdk/packages/core/src/...`) so the
+		// production classes it drives are the production ones, not the base
+		// config's `@cline/core` stub. That source tree lives outside the
+		// extension's rootDir `.` → TS6059 in the base compile. Excluded here
+		// following the incumbent deep-relative-witness policy (BJCC-05-C1
+		// entries above); the BASE vitest config resolves the import without
+		// any alias and runs it green.
+		"src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts"
 	]
 }

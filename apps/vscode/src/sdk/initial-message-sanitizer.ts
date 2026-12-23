@@ -116,7 +116,9 @@ export function sanitizeInitialMessagesForSessionStart(messages: unknown[]): unk
 		// separate user message, so we must scan beyond just `i + 1`.
 		const toolUseIdSet = new Set(toolUseIds)
 		const matchingToolResults = new Map<string, GenericContentBlock>()
+		const matchedToolUseIdsInOrder: string[] = []
 		const otherBlocks: GenericContentBlock[] = []
+		let sawDuplicateToolResult = false
 		let userSpan = 0 // how many consecutive user messages we consumed
 
 		for (let j = i + 1; j < sanitized.length; j++) {
@@ -131,6 +133,7 @@ export function sanitizeInitialMessagesForSessionStart(messages: unknown[]): unk
 				for (const toolUseId of toolUseIds) {
 					if (!matchingToolResults.has(toolUseId) && isToolResultForId(block, toolUseId)) {
 						matchingToolResults.set(toolUseId, withToolResultName(block, toolUseNames.get(toolUseId)))
+						matchedToolUseIdsInOrder.push(toolUseId)
 						matched = true
 						break
 					}
@@ -144,6 +147,7 @@ export function sanitizeInitialMessagesForSessionStart(messages: unknown[]): unk
 						toolUseIdSet.has(block.tool_use_id)
 					) {
 						// Duplicate tool_result for an ID we already matched — skip it
+						sawDuplicateToolResult = true
 					} else {
 						otherBlocks.push(block)
 					}
@@ -162,6 +166,39 @@ export function sanitizeInitialMessagesForSessionStart(messages: unknown[]): unk
 		// response message strictly tool_result-only for maximum provider compatibility.
 		// Move any existing non-tool-result content into a follow-up user message.
 		const hasMigrationPlaceholder = orderedToolResults.some(isMigrationPlaceholderToolResult)
+
+		// ACT-CLINEMM-CCC-01-C1 — CANONICAL BOUNDARY CONSERVATION.
+		//
+		// When the SDK persisted an assistant turn's parallel tool results as
+		// separate consecutive user messages, the span is ALREADY a valid,
+		// complete, in-order pairing: every tool_use id is answered exactly
+		// once, the answers appear in tool-use order, each span message carries
+		// only its tool_result, and nothing has to be synthesized or moved.
+		// Rewriting such a span is a pure REPRESENTATION change, not a repair:
+		// it merges the persisted message boundaries into one message, which
+		// changes the canonical message count/prefix that the committed
+		// compaction sidecar (`source_message_count` / `source_prefix_hash`)
+		// is bound to. On the resume route that mismatch makes
+		// `projectSessionCompactionState` refuse the committed state and the
+		// successor re-summarizes history it had already summarized.
+		//
+		// So a span that needs no repair is left EXACTLY as persisted. Only a
+		// genuine pairing defect (missing result, migration placeholder,
+		// duplicate result, out-of-order answers, or non-tool content that
+		// must be moved out of the tool-result message) triggers the
+		// consolidation below.
+		const spanIsValidInOrderPairing =
+			userSpan > 1 &&
+			missingToolResultIds.length === 0 &&
+			!hasMigrationPlaceholder &&
+			!sawDuplicateToolResult &&
+			otherBlocks.length === 0 &&
+			matchedToolUseIdsInOrder.length === toolUseIds.length &&
+			matchedToolUseIdsInOrder.every((toolUseId, index) => toolUseId === toolUseIds[index])
+		if (spanIsValidInOrderPairing) {
+			continue
+		}
+
 		if (missingToolResultIds.length > 0 || hasMigrationPlaceholder || userSpan > 1) {
 			// Replace the span of user messages with a single consolidated message
 			sanitized.splice(i + 1, userSpan, {
