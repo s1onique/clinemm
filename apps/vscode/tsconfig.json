@@ -693,6 +693,11 @@
 		// following the incumbent deep-relative-witness policy (BJCC-05-C1
 		// entries above); the BASE vitest config resolves the import without
 		// any alias and runs it green.
-		"src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts"
+		"src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts",
+		// ACT-CLINEMM-CCC-01-C2: same deep-relative-witness shape (drives the real
+		// SdkSessionHistoryLoader + LocalRuntimeHost + FileSessionService source
+		// tree, which lives outside the extension rootDir). Same justified
+		// incumbent exclusion; the BASE vitest config resolves and runs it green.
+		"src/sdk/ccc01c2.resume-loader.witness.test.ts"
 	]
 }
