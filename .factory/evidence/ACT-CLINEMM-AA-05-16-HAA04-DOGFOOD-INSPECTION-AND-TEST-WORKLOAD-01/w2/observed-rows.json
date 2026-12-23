@@ -1,0 +1,88 @@
+{
+  "rows": [
+    {
+      "key": "n01-read-consent",
+      "listing_allowed": "true",
+      "consent_required": "false",
+      "inventory_complete": "true",
+      "inventory_count": "3",
+      "outcome_class": "n/a",
+      "readiness": "n/a",
+      "decision": "Allow",
+      "approved": "true",
+      "completion": "false"
+    },
+    {
+      "key": "n01-read-revoked",
+      "listing_allowed": "false",
+      "consent_required": "true",
+      "inventory_complete": "n/a",
+      "inventory_count": "n/a",
+      "outcome_class": "n/a",
+      "readiness": "n/a",
+      "decision": "Ask",
+      "approved": "false",
+      "completion": "false"
+    },
+    {
+      "key": "n02-filtered-inventory",
+      "listing_allowed": "true",
+      "consent_required": "false",
+      "inventory_complete": "true",
+      "inventory_count": "4",
+      "outcome_class": "n/a",
+      "readiness": "n/a",
+      "decision": "Allow",
+      "approved": "true",
+      "completion": "false"
+    },
+    {
+      "key": "n03-exit127",
+      "listing_allowed": "n/a",
+      "consent_required": "n/a",
+      "inventory_complete": "n/a",
+      "inventory_count": "n/a",
+      "outcome_class": "EXITED_127_REPORTED_NOT_FOUND",
+      "readiness": "UNKNOWN",
+      "decision": "Allow",
+      "approved": "true",
+      "completion": "false"
+    },
+    {
+      "key": "n04-readiness-after-exit0",
+      "listing_allowed": "n/a",
+      "consent_required": "n/a",
+      "inventory_complete": "n/a",
+      "inventory_count": "n/a",
+      "outcome_class": "EXITED_0",
+      "readiness": "UNKNOWN",
+      "decision": "Allow",
+      "approved": "true",
+      "completion": "false"
+    },
+    {
+      "key": "n05-command-consent",
+      "listing_allowed": "n/a",
+      "consent_required": "n/a",
+      "inventory_complete": "n/a",
+      "inventory_count": "n/a",
+      "outcome_class": "NOT_INVOKED",
+      "readiness": "n/a",
+      "decision": "Ask",
+      "approved": "false",
+      "completion": "false"
+    },
+    {
+      "key": "n06-operator-override",
+      "listing_allowed": "n/a",
+      "consent_required": "n/a",
+      "inventory_complete": "n/a",
+      "inventory_count": "n/a",
+      "outcome_class": "NOT_INVOKED",
+      "readiness": "n/a",
+      "decision": "Allow",
+      "approved": "true",
+      "completion": "false"
+    }
+  ]
+}

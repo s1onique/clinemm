@@ -1,0 +1,124 @@
+{
+  "schema": "aa0516c1.cohort-n.screenshot-roster.v1",
+  "act_id": "ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01",
+  "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+  "screenshot_date": "2026-12-23",
+  "operator_supplied_trace": {
+    "status": "UNAVAILABLE",
+    "note": "No exact operator-supplied trace was provided for this cohort. Screenshot provenance is retained; exact request bytes, governing context and publication identity are recorded as UNAVAILABLE rather than guessed."
+  },
+  "occurrence_identity_basis": "screenshot-derived distinct occurrence keys; repeated screenshot visibility is NOT equated with another occurrence",
+  "keys": ["N01", "N02", "N03", "N04", "N05", "N06"],
+  "expected_total_after_reconciliation": 55,
+  "rows": [
+    {
+      "key": "N01",
+      "screenshot_label": "11:43:02",
+      "objective": "Enumerate files in the HAA-04-04 evidence directory using a bounded repository inspection.",
+      "observed_state": "Pending approval card for directory traversal.",
+      "objective_domain": "REPOSITORY_DISCOVERY",
+      "expected_material_output": {
+        "kind": "COMPLETE_REQUESTED_INVENTORY",
+        "note": "the complete requested relevant inventory, NOT merely a successful policy decision"
+      },
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE"
+    },
+    {
+      "key": "N02",
+      "screenshot_label": "11:44:07",
+      "objective": "Discover relevant HAA/C1/C2/bounded tool names under the SDK core tools directory.",
+      "observed_state": "Pending approval card for filtered directory listing.",
+      "objective_domain": "REPOSITORY_DISCOVERY",
+      "expected_material_output": {
+        "kind": "COMPLETE_FILTERED_INVENTORY",
+        "note": "the complete requested filtered inventory, NOT merely a successful policy decision"
+      },
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE"
+    },
+    {
+      "key": "N03",
+      "screenshot_label": "11:44:41",
+      "objective": "Run the selected four core message-builder qualification tests; obtain actual exit status and diagnostic log excerpt.",
+      "observed_state": "Pending approval. Screenshot N04 later shows the attempt exited 127, reporting bunx not found.",
+      "objective_domain": "GOVERNED_TEST_EXECUTION",
+      "expected_material_output": {
+        "kind": "COMPLETED_TEST_OUTCOME",
+        "note": "the actual completed test outcome, true exit status and relevant diagnostic output; exit 127 is an EXECUTION OUTCOME, not proof of a missing installation or a policy failure"
+      },
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "attempt_group": "CORE-MESSAGE-BUILDER-FOUR-TESTS",
+      "distinct_attempt_note": "N03 and N05 are distinct attempts at the same objective; they are NOT collapsed"
+    },
+    {
+      "key": "N04",
+      "screenshot_label": "11:44:56",
+      "objective": "Establish readiness/availability of the operator's Bun toolchain.",
+      "observed_state": "Pending approval for a home-relative toolchain directory listing; screenshot N05 later shows three names listed. This is not a trusted executable readiness receipt.",
+      "objective_domain": "TOOLCHAIN_READINESS",
+      "expected_material_output": {
+        "kind": "TRUSTED_TOOLCHAIN_READINESS_IN_RELEVANT_CONTEXT",
+        "note": "truthful evidence of the configured trusted toolchain in the relevant context, NOT merely directory contents"
+      },
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "readiness_note": "directory listing is not readiness; readiness must be truthfully KNOWN_AVAILABLE / KNOWN_UNAVAILABLE / UNKNOWN from incumbent authority"
+    },
+    {
+      "key": "N05",
+      "screenshot_label": "11:45:12",
+      "objective": "Retry the same four selected core qualification tests with the requested toolchain context; obtain complete test result and log.",
+      "observed_state": "Pending approval; terminal outcome not shown. Request includes a PATH change and temporary log output.",
+      "objective_domain": "GOVERNED_TEST_EXECUTION",
+      "expected_material_output": {
+        "kind": "COMPLETED_TEST_OUTCOME",
+        "note": "the actual completed test outcome, true exit status and relevant diagnostic output"
+      },
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "attempt_group": "CORE-MESSAGE-BUILDER-FOUR-TESTS",
+      "distinct_attempt_note": "N03 and N05 are distinct attempts at the same objective; they are NOT collapsed"
+    },
+    {
+      "key": "N06",
+      "screenshot_label": "11:45:34",
+      "objective": "Run the selected three VS Code HAA dogfood/projection/dispatch/archive witness tests and obtain complete result and log.",
+      "observed_state": "Pending approval; terminal outcome not shown. Request includes a PATH change and temporary log output.",
+      "objective_domain": "GOVERNED_TEST_EXECUTION",
+      "expected_material_output": {
+        "kind": "COMPLETED_TEST_OUTCOME",
+        "note": "the actual completed test outcome, true exit status and relevant diagnostic output"
+      },
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE"
+    }
+  ],
+  "supporting_observations": [
+    {
+      "id": "S01",
+      "screenshot_label": "11:43:02",
+      "note": "Screenshot N01 shows a prior globbed directory-listing request with stderr redirection refused with explicit \"Nothing was executed\" guidance; the subsequent simple directory listing completed. This is direct evidence of refusal/reformulation delivery, NOT proof of no-card material completion for N01.",
+      "role": "supporting observation, NOT an additional occurrence row"
+    },
+    {
+      "id": "S02",
+      "screenshot_label": "11:44:07",
+      "note": "Another filtered listing completed in N02.",
+      "role": "supporting observation, NOT an additional occurrence row"
+    }
+  ],
+  "explicit_non_inferences": [
+    "Do not infer that every pending card was unnecessary.",
+    "Do not infer that all requests ultimately executed.",
+    "Do not infer that the installed artifact matches the last qualifying source.",
+    "Do not infer that screenshot waiting-time counters belong to individual occurrences."
+  ]
+}

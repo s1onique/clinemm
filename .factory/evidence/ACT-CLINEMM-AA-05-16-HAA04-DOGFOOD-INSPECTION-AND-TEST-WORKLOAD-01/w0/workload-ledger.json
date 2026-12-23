@@ -1,0 +1,1048 @@
+{
+  "schema": "aa0516c1.workload-occurrence-ledger.v2",
+  "act_id": "ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01",
+  "frozen_predecessor": {
+    "act_id": "ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+    "path": ".factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w0/workload-ledger.json",
+    "sha256": "4f3466b366781a6be94c885dd2d48361deb13859b4320e4e78044ec74b3c49f8",
+    "rows": 49,
+    "semantics": "READ-ONLY FROZEN PREDECESSOR \u2014 rows carried byte-for-byte, not regenerated, not modified, not re-run"
+  },
+  "custody_digests": {
+    "frozen_predecessor_ledger": {
+      "path": ".factory/evidence/ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01/w0/workload-ledger.json",
+      "sha256": "4f3466b366781a6be94c885dd2d48361deb13859b4320e4e78044ec74b3c49f8"
+    },
+    "cohort_n_roster": {
+      "path": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+      "sha256": "ec9f5acbf8a03ff9176039e7df3b4644e097605e4b38b8e91bb946860a6476d6"
+    }
+  },
+  "denominators": {
+    "positive_occurrence_rows": 55,
+    "frozen_predecessor_rows": 49,
+    "new_cohort_rows": 6,
+    "per_cohort": {
+      "I": 7,
+      "J": 7,
+      "K": 25,
+      "L": 5,
+      "M": 5,
+      "N": 6
+    },
+    "cohort_n_keys": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06"
+    ],
+    "screenshot_aliases": {
+      "note": "screenshot labels link without merging distinct occurrences",
+      "cohort_N_keys": 6,
+      "cohort_N_screenshot_labels": [
+        "11:43:02",
+        "11:44:07",
+        "11:44:41",
+        "11:44:56",
+        "11:45:12",
+        "11:45:34"
+      ]
+    },
+    "excluded_from_positive_denominator": {
+      "supporting_observations": 2,
+      "note": "S01/S02 are supporting observations, NOT additional occurrence rows"
+    }
+  },
+  "occurrences": [
+    {
+      "key": "DHP-I01",
+      "cohort": "I",
+      "screenshot_alias": "14.38.23",
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I01",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg45 14:38:17 pinned git show in sibling deepseek-harness (outside workspace root)",
+      "historical_governing_decision": "ask",
+      "historical_source": "host_mode_all_opaque_authority_indeterminate",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "DHP-I02",
+      "cohort": "I",
+      "screenshot_alias": "14.37.54",
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I02",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg29 14:37:49 pinned git ls-tree + packages dirs in sibling deepseek-harness",
+      "historical_governing_decision": "ask",
+      "historical_source": "host_mode_all_opaque_authority_indeterminate",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "DHP-I03",
+      "cohort": "I",
+      "screenshot_alias": "14.37.31",
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I03",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg9 14:37:24 local evidence/manifest/inventory ls+cat in workspace (clinemm-fourth->ROOT)",
+      "historical_governing_decision": "ask",
+      "historical_source": "host_mode_all_opaque_authority_indeterminate",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "DHP-I04-NOTFOUND",
+      "cohort": "I",
+      "screenshot_alias": null,
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I04-NOTFOUND",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg75 14:39:17 bun -e in workspace -> command not found: bun (toolchain availability)",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "UNAVAILABLE_FROM_TRACE",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "DHP-I04-DISCOVER",
+      "cohort": "I",
+      "screenshot_alias": null,
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I04-DISCOVER",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg77 14:39:18 which/ls home + /opt/homebrew + cat package.json (out-of-workspace toolchain paths)",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "UNAVAILABLE_FROM_TRACE",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "DHP-I05-PRIOR",
+      "cohort": "I",
+      "screenshot_alias": null,
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I05-PRIOR",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg93 14:40:26 prior bun test tail -50 (completed request before edit)",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "UNAVAILABLE_FROM_TRACE",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "DHP-I05-RETEST",
+      "cohort": "I",
+      "screenshot_alias": null,
+      "family": "DHP-I",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.incident-fixture-roster.json",
+        "row_id": "DHP-I05-RETEST",
+        "classification": ".factory/evidence/ACT-CLINEMM-AA-05-06-DHP02-INSPECTION-AND-TOOLCHAIN-AUTHORITY-QUALIFICATION-01/w0/aa0506.five-case-classification.json"
+      },
+      "expected_material_objective": "AA-05-06 row note: msg97 14:40:46 bun test tail -30 after edit (occurrence changed + output truncation changed)",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "UNAVAILABLE_FROM_TRACE",
+      "residual": "predecessor RECOMPUTED-CLASS observation, not a live record"
+    },
+    {
+      "key": "J01",
+      "cohort": "J",
+      "family": "existing workspace inspection vs metadata and opaque composition",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J01"
+      },
+      "expected_material_objective": "current repository source identity/status and inventory/evidence listing",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "PARTIAL: authorized read/list supported by incumbents; opaque compound shell request remains a correct ASK",
+      "selected_for_aa0510_subintent": false
+    },
+    {
+      "key": "J02",
+      "cohort": "J",
+      "family": "metadata/integrity; a checksum of projected/truncated data is not file verification",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J02"
+      },
+      "expected_material_objective": "git object identity, catalogue checksums and evidence discovery",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "UNSUPPORTED for exact integrity metadata without a qualified protection authority (AA-05-02-C2 fail-closed preserved)",
+      "selected_for_aa0510_subintent": false
+    },
+    {
+      "key": "J03",
+      "cohort": "J",
+      "family": "metadata/integrity and authorized text reading",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J03"
+      },
+      "expected_material_objective": "catalogue checksums, recent history and predecessor report excerpt",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "PARTIAL: authorized text reading supported; exact checksum metadata UNSUPPORTED",
+      "selected_for_aa0510_subintent": false
+    },
+    {
+      "key": "J04",
+      "cohort": "J",
+      "family": "structured data inspection vs arbitrary interpreter execution",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J04"
+      },
+      "expected_material_objective": "JSON keys/count, file excerpt and bounded inventory/evidence discovery",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "SUPPORTED sub-intent: shape/count/select/excerpt over already-read JSON text via inspect_json",
+      "selected_for_aa0510_subintent": true
+    },
+    {
+      "key": "J05",
+      "cohort": "J",
+      "family": "separate resource authorization; no inferred sibling access",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J05"
+      },
+      "expected_material_objective": "sibling repository identity/status plus local source-chain excerpt",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "NOT ESTABLISHED: sibling resource authorization absent; AA-05-09 review consent confers no access; no reduction claimed",
+      "selected_for_aa0510_subintent": false
+    },
+    {
+      "key": "J06",
+      "cohort": "J",
+      "family": "structured data inspection vs arbitrary interpreter execution",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J06"
+      },
+      "expected_material_objective": "bounded local discovery and qualification JSON excerpt",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "SUPPORTED sub-intent: bounded excerpt of already-read JSON via inspect_json",
+      "selected_for_aa0510_subintent": true
+    },
+    {
+      "key": "J07",
+      "cohort": "J",
+      "family": "structured data inspection vs arbitrary interpreter execution",
+      "command_count": null,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-10-REPOSITORY-INSPECTION-WORKFLOW-QUALIFICATION-01/w0/seven-case-roster.json",
+        "row_id": "J07"
+      },
+      "expected_material_objective": "inventory names/line counts and selected JSON record",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (screenshot LIVE UI + transcript-recovered request bytes)",
+      "residual": "SUPPORTED sub-intent: exact single-record match over an already-read JSON array via inspect_json",
+      "selected_for_aa0510_subintent": true
+    },
+    {
+      "key": "K01#0",
+      "cohort": "K",
+      "screenshot_alias": "K01",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "3a90be0486bddcd299399e091ec4840b8347acce3e5f423e9e6a9194edcfe0f3",
+      "command_length": 168,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K01#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K01#1",
+      "cohort": "K",
+      "screenshot_alias": "K01",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "511ba9ca3353eba72414aca6b887aa1bc4883c0eb3afdd63a3481ce3ae397f04",
+      "command_length": 30,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K01#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K01#2",
+      "cohort": "K",
+      "screenshot_alias": "K01",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "5725c4a75ecc8fbddecf8a8c46374a43a412fdcfb913b37756c7105c4d5b1295",
+      "command_length": 34,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K01#2"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K02#0",
+      "cohort": "K",
+      "screenshot_alias": "K02",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "a8530bf653285983003a31cc474f3d555acba18992214aebf6843202146fd13f",
+      "command_length": 67,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K02#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K02#1",
+      "cohort": "K",
+      "screenshot_alias": "K02",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "602bd8ec8841018ed4632c57edb1d3be9ede2f948ed407e4e520f31ec49b1eae",
+      "command_length": 47,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K02#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K02#2",
+      "cohort": "K",
+      "screenshot_alias": "K02",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "86e6e449951ddbcdb4f893619d6d94f948e0284c1a4538fc69c8b68280597a0c",
+      "command_length": 32,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K02#2"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K02#3",
+      "cohort": "K",
+      "screenshot_alias": "K02",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "e2f29cff0c2c6ca3812b7285a953cb57a879914e16f27efdd38f4c57ee164d0c",
+      "command_length": 126,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K02#3"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K03#0",
+      "cohort": "K",
+      "screenshot_alias": "K03",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "9fb984e7239a4b16689f7a53f585bca464d620fab9565b8ea933ae23434bc325",
+      "command_length": 48,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K03#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K03#1",
+      "cohort": "K",
+      "screenshot_alias": "K03",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "6687cb95d81a4f78bc39888b9c600d1d76a2212417aee68e86a5fc726e2b3c04",
+      "command_length": 31,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K03#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K03#2",
+      "cohort": "K",
+      "screenshot_alias": "K03",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "fe5abbf677d021e1cebe6610aabf20c053dafd4a7d50073e33fcc482b41ed462",
+      "command_length": 106,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K03#2"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K04#0",
+      "cohort": "K",
+      "screenshot_alias": "K04",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "f9fde405298ff2b8a03913404a2e17694265c6894f2a74bbda62e05b8ae43f72",
+      "command_length": 202,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K04#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K04#1",
+      "cohort": "K",
+      "screenshot_alias": "K04",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "0f952b9b169243e96b13837ee9421127d87605d196e5888450687d6f1422b128",
+      "command_length": 217,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K04#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K05#0",
+      "cohort": "K",
+      "screenshot_alias": "K05",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "aeb18e900de039e19e2b2b31d341f043448098a0519caee5e1343e89a380ea54",
+      "command_length": 178,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K05#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K05#1",
+      "cohort": "K",
+      "screenshot_alias": "K05",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "7f7944e547a10fbb0fd3fd32da141fd015e3437b1c8cadf34ad50b71247761cb",
+      "command_length": 283,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K05#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K05#2",
+      "cohort": "K",
+      "screenshot_alias": "K05",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "325d7612f85a5230108eaf0fba933f8729a7931a95e1fa99474409cb70dd3754",
+      "command_length": 21,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K05#2"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "allow",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K06#0",
+      "cohort": "K",
+      "screenshot_alias": "K06",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "e42019c8b9d3093f412e363f5b752cb6f851423eaacdeee55ff355bb9b03bd97",
+      "command_length": 96,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K06#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K06#1",
+      "cohort": "K",
+      "screenshot_alias": "K06",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "0f98f3e6fbbced86cf03829fe518f274f91901282c0a516ad15b45f7c46f092c",
+      "command_length": 114,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K06#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#0",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "8c6e3037114e1d601c98c0ac67c9b32080ec51d7137962b5270baf8d51ae7b38",
+      "command_length": 248,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#0"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#1",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "5c4d12bf43350fd9fb07d7324862a7d999e1dd65345485de94194811cf046e9d",
+      "command_length": 162,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#1"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#2",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "f82004db9f173d7b26ca893a4e319ad0dfb757ca6703def130639a1b4cd70747",
+      "command_length": 189,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#2"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#3",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "d014893daf0530115388d228eb3512f2574c2cb4302841bc5a1b6ed6634e5b58",
+      "command_length": 329,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#3"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#4",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "a8fcbb626f5156367d60f4fd62af11f23374170448c7da9258b7f407ab0e7a58",
+      "command_length": 101,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#4"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#5",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "6c5931a0fd9f1adfdd44832130d39bc5edf7dc82b41187fee6f69cede2a4bf88",
+      "command_length": 322,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#5"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#6",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "e1f6251205f59e10ce5fe9c214a230f35a74bc58eb84d8168c8193033f912676",
+      "command_length": 309,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#6"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "K07#7",
+      "cohort": "K",
+      "screenshot_alias": "K07",
+      "family": "incumbent no-spawn evaluateCommandRisk (V1-only, parserResult stripped)",
+      "command_count": 1,
+      "command_text_sha256": "cb430647a53f36ec0e14d05253621b37eaa73a1e7aad5d97414934c25094ba12",
+      "command_length": 140,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-11-C1-AUTHORIZATION-CONTEXT-CORRESPONDENCE-AND-WORKFLOW-CLOSURE-01/w0/occurrence-roster-25.json",
+        "row_id": "K07#7"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - historical per-occurrence objective not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "COUNTERFACTUAL_SAFE_ONLY",
+      "counterfactual_decision": "ask",
+      "residual": "historical governing context unavailable (CONTEXT_UNAVAILABLE)"
+    },
+    {
+      "key": "L01",
+      "cohort": "L",
+      "screenshot_alias": "Screenshot 2026-12-23 at 07.07.33.webp",
+      "family": "Workspace inspection; previous AA-05-06 I03 / AA-05-10 repository inspection.",
+      "command_count": 4,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w0/five-key-incident-roster.json",
+        "row_id": "L01"
+      },
+      "expected_material_objective": "Inspect workspace tsconfig and Vitest configuration, enumerate configuration files, inspect an existing witness test, and count/read typecheck diagnostic lines.",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "residual": "ADMITTED_AND_EXECUTED"
+    },
+    {
+      "key": "L02",
+      "cohort": "L",
+      "screenshot_alias": "Screenshot 2026-12-23 at 07.07.19.webp",
+      "family": "Repository/evidence integrity and metadata inspection; AA-05-01 checksum gap / AA-05-02-C2 / AA-05-10. Directory transitions interpreted as submitted, not silently corrected.",
+      "command_count": 5,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w0/five-key-incident-roster.json",
+        "row_id": "L02"
+      },
+      "expected_material_objective": "Check predecessor evidence manifests with shasum; list evidence roots, inspect Git log/diff statistics; multiple directory transitions and pipelines.",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "residual": "ADMITTED_AND_EXECUTED"
+    },
+    {
+      "key": "L03",
+      "cohort": "L",
+      "screenshot_alias": "Screenshot 2026-12-23 at 07.07.11.webp",
+      "family": "Toolchain discovery and readiness (AA-05-06 I04 / AA-05-08). External discovery distinct from workspace-local inspection.",
+      "command_count": 3,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w0/five-key-incident-roster.json",
+        "row_id": "L03"
+      },
+      "expected_material_objective": "Inspect Bun/Node availability, user Bun bin and Homebrew locations, plus workspace-local dependency and test-file metadata. Previous completed result shows Bun and Node command not found.",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "residual": "ADMITTED_AND_EXECUTED"
+    },
+    {
+      "key": "L04",
+      "cohort": "L",
+      "screenshot_alias": "Screenshot 2026-12-23 at 07.08.54.webp",
+      "family": "Code execution, test workflow and toolchain readiness (AA-05-06 I05); not a read-only operation.",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w0/five-key-incident-roster.json",
+        "row_id": "L04"
+      },
+      "expected_material_objective": "Run the focused CCC-01-C4 Vitest witness with a time limit and bounded stderr/stdout display, following a source edit; shell environment adjustment is present.",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "residual": "ADMITTED_AND_EXECUTED"
+    },
+    {
+      "key": "L05",
+      "cohort": "L",
+      "screenshot_alias": "Screenshot 2026-12-23 at 07.09.14.webp",
+      "family": "Same test family as L04, different occurrence/revision. Previous execution or approval does not establish current authority.",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01/w0/five-key-incident-roster.json",
+        "row_id": "L05"
+      },
+      "expected_material_objective": "Rerun the same focused test after a second source edit; changed display-tail limit.",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "residual": "ADMITTED_AND_EXECUTED"
+    },
+    {
+      "key": "M01",
+      "cohort": "M",
+      "screenshot_alias": "Screenshot 2026-12-23 at 08.20.58",
+      "family": null,
+      "command_count": 1,
+      "payload_digest_sha256": "c0f9a60a459919c2e076cdfae43f845911739d3ff0b14239f01f9fc4c1ffaae1",
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01/w1/m01-m05-occurrence-binding.json",
+        "row_id": "M01",
+        "session_id": "1798003242047_nuian"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - screenshot-derived intent not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (five-occurrence decision correlation)",
+      "residual": "installed artifact identity bound; native enforcement UNVERIFIED"
+    },
+    {
+      "key": "M02",
+      "cohort": "M",
+      "screenshot_alias": "Screenshot 2026-12-23 at 08.21.04",
+      "family": null,
+      "command_count": 1,
+      "payload_digest_sha256": "18ba9760e76f0c99902837a0ff33c2766056cd709e632b029cc89410a204bdde",
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01/w1/m01-m05-occurrence-binding.json",
+        "row_id": "M02",
+        "session_id": "1798003242047_nuian"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - screenshot-derived intent not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (five-occurrence decision correlation)",
+      "residual": "installed artifact identity bound; native enforcement UNVERIFIED"
+    },
+    {
+      "key": "M03",
+      "cohort": "M",
+      "screenshot_alias": "Screenshot 2026-12-23 at 08.21.11",
+      "family": null,
+      "command_count": 1,
+      "payload_digest_sha256": "6e8f7beb9a58122c600000e362f94a4134bc887735bc01d1a7ad5b10fadce9cb",
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01/w1/m01-m05-occurrence-binding.json",
+        "row_id": "M03",
+        "session_id": "1798003242047_nuian"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - screenshot-derived intent not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (five-occurrence decision correlation)",
+      "residual": "installed artifact identity bound; native enforcement UNVERIFIED"
+    },
+    {
+      "key": "M04",
+      "cohort": "M",
+      "screenshot_alias": "Screenshot 2026-12-23 at 08.21.29",
+      "family": null,
+      "command_count": 1,
+      "payload_digest_sha256": "725020ca11190b87b590dc98677508c6d36172ebb32b144e9546fadd32e803ed",
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01/w1/m01-m05-occurrence-binding.json",
+        "row_id": "M04",
+        "session_id": "1798003242047_nuian"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - screenshot-derived intent not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (five-occurrence decision correlation)",
+      "residual": "installed artifact identity bound; native enforcement UNVERIFIED"
+    },
+    {
+      "key": "M05",
+      "cohort": "M",
+      "screenshot_alias": "Screenshot 2026-12-23 at 08.21.35",
+      "family": null,
+      "command_count": 1,
+      "payload_digest_sha256": "97e2ebd3b53e1047ce4c270f003a0b0230726511e5a4b0aca6b524e2b142a4a7",
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-14-HAA04-DOGFOOD-FIVE-OCCURRENCE-DECISION-CORRELATION-01/w1/m01-m05-occurrence-binding.json",
+        "row_id": "M05",
+        "session_id": "1798003242047_nuian"
+      },
+      "expected_material_objective": "UNRECOVERED_OBJECTIVE - screenshot-derived intent not in custody",
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "RECOMPUTED-CLASS (five-occurrence decision correlation)",
+      "residual": "installed artifact identity bound; native enforcement UNVERIFIED"
+    },
+    {
+      "key": "N01",
+      "cohort": "N",
+      "screenshot_alias": "11:43:02",
+      "family": "REPOSITORY_DISCOVERY",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+        "row_id": "N01",
+        "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+        "screenshot_date": "2026-12-23",
+        "operator_supplied_trace": "UNAVAILABLE"
+      },
+      "expected_material_objective": "Enumerate files in the HAA-04-04 evidence directory using a bounded repository inspection.",
+      "expected_material_output": {
+        "kind": "COMPLETE_REQUESTED_INVENTORY",
+        "note": "the complete requested relevant inventory, NOT merely a successful policy decision"
+      },
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "observed_state": "Pending approval card for directory traversal.",
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "residual": "screenshot provenance only; exact request bytes, governing context and publication identity UNAVAILABLE"
+    },
+    {
+      "key": "N02",
+      "cohort": "N",
+      "screenshot_alias": "11:44:07",
+      "family": "REPOSITORY_DISCOVERY",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+        "row_id": "N02",
+        "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+        "screenshot_date": "2026-12-23",
+        "operator_supplied_trace": "UNAVAILABLE"
+      },
+      "expected_material_objective": "Discover relevant HAA/C1/C2/bounded tool names under the SDK core tools directory.",
+      "expected_material_output": {
+        "kind": "COMPLETE_FILTERED_INVENTORY",
+        "note": "the complete requested filtered inventory, NOT merely a successful policy decision"
+      },
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "observed_state": "Pending approval card for filtered directory listing.",
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "residual": "screenshot provenance only; exact request bytes, governing context and publication identity UNAVAILABLE"
+    },
+    {
+      "key": "N03",
+      "cohort": "N",
+      "screenshot_alias": "11:44:41",
+      "family": "GOVERNED_TEST_EXECUTION",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+        "row_id": "N03",
+        "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+        "screenshot_date": "2026-12-23",
+        "operator_supplied_trace": "UNAVAILABLE"
+      },
+      "expected_material_objective": "Run the selected four core message-builder qualification tests; obtain actual exit status and diagnostic log excerpt.",
+      "expected_material_output": {
+        "kind": "COMPLETED_TEST_OUTCOME",
+        "note": "the actual completed test outcome, true exit status and relevant diagnostic output; exit 127 is an EXECUTION OUTCOME, not proof of a missing installation or a policy failure"
+      },
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "observed_state": "Pending approval. Screenshot N04 later shows the attempt exited 127, reporting bunx not found.",
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "residual": "screenshot provenance only; exact request bytes, governing context and publication identity UNAVAILABLE",
+      "attempt_group": "CORE-MESSAGE-BUILDER-FOUR-TESTS",
+      "distinct_attempt_note": "N03 and N05 are distinct attempts at the same objective; they are NOT collapsed"
+    },
+    {
+      "key": "N04",
+      "cohort": "N",
+      "screenshot_alias": "11:44:56",
+      "family": "TOOLCHAIN_READINESS",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+        "row_id": "N04",
+        "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+        "screenshot_date": "2026-12-23",
+        "operator_supplied_trace": "UNAVAILABLE"
+      },
+      "expected_material_objective": "Establish readiness/availability of the operator's Bun toolchain.",
+      "expected_material_output": {
+        "kind": "TRUSTED_TOOLCHAIN_READINESS_IN_RELEVANT_CONTEXT",
+        "note": "truthful evidence of the configured trusted toolchain in the relevant context, NOT merely directory contents"
+      },
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "observed_state": "Pending approval for a home-relative toolchain directory listing; screenshot N05 later shows three names listed. This is not a trusted executable readiness receipt.",
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "residual": "screenshot provenance only; exact request bytes, governing context and publication identity UNAVAILABLE",
+      "readiness_note": "directory listing is not readiness; readiness must be truthfully KNOWN_AVAILABLE / KNOWN_UNAVAILABLE / UNKNOWN from incumbent authority"
+    },
+    {
+      "key": "N05",
+      "cohort": "N",
+      "screenshot_alias": "11:45:12",
+      "family": "GOVERNED_TEST_EXECUTION",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+        "row_id": "N05",
+        "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+        "screenshot_date": "2026-12-23",
+        "operator_supplied_trace": "UNAVAILABLE"
+      },
+      "expected_material_objective": "Retry the same four selected core qualification tests with the requested toolchain context; obtain complete test result and log.",
+      "expected_material_output": {
+        "kind": "COMPLETED_TEST_OUTCOME",
+        "note": "the actual completed test outcome, true exit status and relevant diagnostic output"
+      },
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "observed_state": "Pending approval; terminal outcome not shown. Request includes a PATH change and temporary log output.",
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "residual": "screenshot provenance only; exact request bytes, governing context and publication identity UNAVAILABLE",
+      "attempt_group": "CORE-MESSAGE-BUILDER-FOUR-TESTS",
+      "distinct_attempt_note": "N03 and N05 are distinct attempts at the same objective; they are NOT collapsed"
+    },
+    {
+      "key": "N06",
+      "cohort": "N",
+      "screenshot_alias": "11:45:34",
+      "family": "GOVERNED_TEST_EXECUTION",
+      "command_count": 1,
+      "evidence_identity": {
+        "roster": ".factory/evidence/ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01/w0/cohort-n.roster.json",
+        "row_id": "N06",
+        "source_act": "ACT-CLINEMM-HAA-04-05-BOUNDED-EPIC-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+        "screenshot_date": "2026-12-23",
+        "operator_supplied_trace": "UNAVAILABLE"
+      },
+      "expected_material_objective": "Run the selected three VS Code HAA dogfood/projection/dispatch/archive witness tests and obtain complete result and log.",
+      "expected_material_output": {
+        "kind": "COMPLETED_TEST_OUTCOME",
+        "note": "the actual completed test outcome, true exit status and relevant diagnostic output"
+      },
+      "historical_governing_decision": "UNAVAILABLE_FROM_TRACE",
+      "historical_source": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "observed_state": "Pending approval; terminal outcome not shown. Request includes a PATH change and temporary log output.",
+      "request_bytes": "UNAVAILABLE",
+      "governing_context": "UNAVAILABLE",
+      "publication_identity": "UNAVAILABLE",
+      "residual": "screenshot provenance only; exact request bytes, governing context and publication identity UNAVAILABLE"
+    }
+  ]
+}

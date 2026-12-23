@@ -1,0 +1,15 @@
+AA0516C1_ROW|n01-read-consent|listing_allowed=true|consent_required=false|inventory_complete=true|inventory_count=3|outcome_class=n/a|readiness=n/a|decision=Allow|approved=true|completion=false
+AA0516C1_ROW|n01-read-revoked|listing_allowed=false|consent_required=true|inventory_complete=n/a|inventory_count=n/a|outcome_class=n/a|readiness=n/a|decision=Ask|approved=false|completion=false
+AA0516C1_ROW|n02-filtered-inventory|listing_allowed=true|consent_required=false|inventory_complete=true|inventory_count=4|outcome_class=n/a|readiness=n/a|decision=Allow|approved=true|completion=false
+AA0516C1_ROW|n03-exit127|listing_allowed=n/a|consent_required=n/a|inventory_complete=n/a|inventory_count=n/a|outcome_class=EXITED_127_REPORTED_NOT_FOUND|readiness=UNKNOWN|decision=Allow|approved=true|completion=false
+AA0516C1_ROW|n04-readiness-after-exit0|listing_allowed=n/a|consent_required=n/a|inventory_complete=n/a|inventory_count=n/a|outcome_class=EXITED_0|readiness=UNKNOWN|decision=Allow|approved=true|completion=false
+AA0516C1_ROW|n05-command-consent|listing_allowed=n/a|consent_required=n/a|inventory_complete=n/a|inventory_count=n/a|outcome_class=NOT_INVOKED|readiness=n/a|decision=Ask|approved=false|completion=false
+AA0516C1_ROW|n06-operator-override|listing_allowed=n/a|consent_required=n/a|inventory_complete=n/a|inventory_count=n/a|outcome_class=NOT_INVOKED|readiness=n/a|decision=Allow|approved=true|completion=false
+AA0516C1_WITNESS|W-N03-N05-SEPARATE-ATTEMPTS|denominator=2
+AA0516C1_WITNESS|W-DENOMINATOR-55|denominator=55
+AA0516C1_WITNESS|W-UNAPPROVED-ASK-NOT-INVOCABLE|invocable=false
+AA0516C1_WITNESS|W-DIRECTORY-LISTING-IS-NOT-READINESS|readiness=true
+AA0516C1_WITNESS|W-EXIT127-IS-NOT-COMPLETION|complete=false
+AA0516C1_WITNESS|W-APPROVAL-IS-NOT-COMPLETION|complete=false
+AA0516C1_WITNESS|W-REQUIRED-CONSENT-PUBLISHES|publications=1
+AA0516C1_WITNESS|W-FABRICATED-IMPROVEMENT|claimed=false

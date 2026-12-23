@@ -694,6 +694,16 @@
 		// entries above); the BASE vitest config resolves the import without
 		// any alias and runs it green.
 		"src/sdk/ccc01c1.resume-sanitizer-continuity.witness.test.ts",
+		// ACT-CLINEMM-AA-05-16-HAA04-DOGFOOD-INSPECTION-AND-TEST-WORKLOAD-01:
+		// the six-workload witness reaches the REAL production file index by
+		// DEEP RELATIVE PATH (`../../../../sdk/packages/core/src/services/
+		// workspace/file-indexer`) so the inventory seam it exercises is the
+		// production one, not the base config's `@cline/core` stub. That
+		// source tree lives outside the extension's rootDir `.` → TS6059 in
+		// the base compile. Same justified incumbent deep-relative-witness
+		// exclusion as the CCC-01 entries above; the BASE vitest config
+		// resolves the import without any alias and runs it green.
+		"src/sdk/aa0516c1.six-workload.inspection-and-test.witness.test.ts",
 		// ACT-CLINEMM-CCC-01-C2: same deep-relative-witness shape (drives the real
 		// SdkSessionHistoryLoader + LocalRuntimeHost + FileSessionService source
 		// tree, which lives outside the extension rootDir). Same justified
