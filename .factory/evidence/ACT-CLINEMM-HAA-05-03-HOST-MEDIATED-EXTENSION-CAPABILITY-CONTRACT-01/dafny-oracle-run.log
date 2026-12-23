@@ -1,0 +1,20 @@
+
+Dafny program verifier finished with 1 verified, 0 errors
+HAA0503_ROW|k01-admitted|admitted=true|reason=admitted|route=managed|applies=true|effective=extension|effective_legacy=extension
+HAA0503_ROW|k02-grant-absent|admitted=false|reason=operator_grant_absent|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|k03-denied|admitted=false|reason=operator_denied|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|k04-decl-absent|admitted=false|reason=declaration_absent|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|k05-hook-absent|admitted=false|reason=hook_absent|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|k06-disabled|admitted=false|reason=lifecycle_disabled|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|k07-invalid-id|admitted=false|reason=invalid_identity|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|k08-invalid-id-precedence|admitted=false|reason=invalid_identity|route=managed|applies=false|effective=none|effective_legacy=extension
+HAA0503_ROW|k09-admitted-no-core|admitted=true|reason=admitted|route=managed|applies=true|effective=extension|effective_legacy=extension
+HAA0503_ROW|k10-declined-no-core|admitted=false|reason=operator_grant_absent|route=managed|applies=false|effective=none|effective_legacy=extension
+HAA0503_ROW|k11-legacy-conserved|admitted=false|reason=operator_grant_absent|route=legacy|applies=true|effective=extension|effective_legacy=extension
+HAA0503_ROW|k12-legacy-with-core|admitted=false|reason=operator_grant_absent|route=legacy|applies=true|effective=extension|effective_legacy=extension
+HAA0503_ROW|g01-named-deny|admitted=false|reason=operator_denied|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|g02-wildcard-allow|admitted=true|reason=admitted|route=managed|applies=true|effective=extension|effective_legacy=extension
+HAA0503_ROW|g03-none|admitted=false|reason=operator_grant_absent|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ROW|g04-named-allow|admitted=true|reason=admitted|route=managed|applies=true|effective=extension|effective_legacy=extension
+HAA0503_ROW|g05-wildcard-deny|admitted=false|reason=operator_denied|route=managed|applies=false|effective=host_core|effective_legacy=extension
+HAA0503_ORACLE_COMPLETE|rows=17

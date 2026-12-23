@@ -1,0 +1,38 @@
+(node:62017) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ❯ src/runtime/orchestration/__haa0503_red_probe.test.ts (1 test | 1 failed) 8ms
+     × a managed route without an operator grant must not admit an extension transformation 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/orchestration/__haa0503_red_probe.test.ts > HAA-05-03 RED/GREEN probe > a managed route without an operator grant must not admit an extension transformation
+AssertionError: expected { output: 'POST', isError: false } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "isError": false,
+  "output": "POST",
+}
+
+ ❯ src/runtime/orchestration/__haa0503_red_probe.test.ts:39:27
+     37|    durationMs: 0,
+     38|   });
+     39|   expect(control?.result).toBeUndefined();
+       |                           ^
+     40|  });
+     41| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:16:15
+   Duration  2.07s (transform 1.53s, setup 0ms, import 1.99s, tests 8ms, environment 0ms)
+

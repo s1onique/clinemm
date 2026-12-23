@@ -1,0 +1,67 @@
+(node:63406) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ❯ src/extensions/plugin/plugin-registry.test.ts (29 tests | 1 failed) 11954ms
+     ✓ runs the plugin off the main thread and reports it ready 248ms
+     ✓ gives each session its own worker  468ms
+     ✓ applies the session policy 272ms
+     ✓ marks a plugin that fails to import failed for every session 299ms
+     ✓ fails only the session whose setup threw  411ms
+     ✓ degrades on tool failures and turns the plugin off at the threshold 228ms
+     ✓ turns a plugin off when its worker dies, and the host keeps running 253ms
+     ✓ reports process.exit during setup as a failed plugin 180ms
+     ✓ stops a hung tool at its timeout without failing the host  678ms
+     ✓ reloads a fixed plugin and keeps stale copies from turning it off  409ms
+     ✓ preloads status in throwaway workers 213ms
+     ✓ gives setup the session cwd, events, and onDispose cleanup 184ms
+     ✓ bridges abort, progress updates, and events in the tool context 222ms
+     ✓ keeps the tool definition fields the plugin declared 162ms
+     ✓ fails only the session whose setup is too slow  626ms
+     ✓ treats a setup that hangs the worker as a setup failure  3464ms
+     ✓ applies a policy that names the plugin by its exported name 177ms
+     ✓ does not run setup for a plugin the policy turns off by exported name 173ms
+     ✓ runs a failed setup's onDispose cleanup 171ms
+     ✓ records a rejecting hook, follows hookErrorMode, and stops after repeated failures  326ms
+     ✓ times out a hook that never resolves and lets the run continue  369ms
+     ✓ notifies every session using a plugin when it degrades or fails 269ms
+     ✓ rejects registrations that need a missing capability 145ms
+     ✓ reports plugins disabled in settings and paths that could not be resolved 1ms
+     × times out and stops commands, rule content, and message builders 574ms
+     ✓ treats a registration the host rejects as a setup failure 177ms
+     ✓ applies per-session timeout overrides  811ms
+     ✓ fails every plugin, and never imports one, when the host ships no bootstrap 1ms
+     ✓ keeps running sessions' copies usable across a reload  439ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/extensions/plugin/plugin-registry.test.ts > PluginRegistry > times out and stops commands, rule content, and message builders
+AssertionError: expected { name: 'callbacks', …(7) } to match object { state: 'failed', timeoutCount: 2 }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "state": "failed",
+-   "timeoutCount": 2,
++   "timeoutCount": 1,
+  }
+
+ ❯ src/extensions/plugin/plugin-registry.test.ts:786:33
+    784|   const messages = [{ role: "user", content: "hi" }] as Message[];
+    785|   await expect(builders[0]?.build(messages)).resolves.toBe(messages);
+    786|   expect(registry.get(path)[0]).toMatchObject({
+       |                                 ^
+    787|    state: "failed",
+    788|    timeoutCount: 2,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  14:16:33
+   Duration  12.88s (transform 635ms, setup 0ms, import 834ms, tests 11.95s, environment 0ms)
+

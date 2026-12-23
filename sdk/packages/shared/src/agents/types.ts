@@ -1120,6 +1120,18 @@ export interface AgentConfig {
 	 */
 	extensions?: AgentExtension[];
 	/**
+	 * ACT-CLINEMM-HAA-05-03-HOST-MEDIATED-EXTENSION-CAPABILITY-CONTRACT-01:
+	 * operator-owned admission policy for the SINGLE managed extension hook
+	 * contribution class (`afterTool` result transformation).
+	 *
+	 * ABSENT (the default) conserves the incumbent composition route
+	 * byte-for-byte and is LEGACY — outside the capability-qualified domain.
+	 * When PRESENT the managed route admits an extension's contribution only
+	 * when this policy explicitly grants it; a manifest declaration alone
+	 * never admits.
+	 */
+	extensionHookAdmission?: import("../extensions/extension-hook-admission").OperatorExtensionHookAdmissionPolicy;
+	/**
 	 * How hook errors should be handled.
 	 * @default "ignore"
 	 */

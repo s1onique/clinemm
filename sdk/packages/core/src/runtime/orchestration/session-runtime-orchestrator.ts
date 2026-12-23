@@ -80,6 +80,11 @@ import {
 	type ToolCallRecord,
 	type ToolResultAcquisition,
 	usesImageGenerationOperation,
+	type ExtensionHookAdmissionDecision,
+	type ExtensionHookAdmissionObservation,
+	type OperatorExtensionHookAdmissionPolicy,
+	isManagedAfterToolRoute,
+	resolveExtensionHookAdmission,
 } from "@cline/shared";
 import {
 	captureAcquisitionEvidence,
@@ -692,6 +697,15 @@ export class SessionRuntime {
 	>;
 	private extensionsInitialized = false;
 	/**
+	 * ACT-CLINEMM-HAA-05-03: the host's bounded admission decisions for the
+	 * managed `afterTool` result-transformation class, in evaluation order.
+	 * Populated only when the operator selected the managed route (an
+	 * operator-owned `extensionHookAdmission` policy is present). Each entry
+	 * carries the extension identity and a privacy-safe reason only.
+	 */
+	private extensionHookAdmissionDecisions: ExtensionHookAdmissionDecision[] =
+		[];
+	/**
 	 * ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION05-INSTRUCTIONS-TRANSPORT:
 	 * Per-run transient field that carries the trusted continuation
 	 * directive extracted from a CORRECTION04-branded host envelope.
@@ -1057,6 +1071,20 @@ export class SessionRuntime {
 	 */
 	getExtensionRegistry(): AgentExtensionRegistry<AgentTool, Message[]> {
 		return this.contributionRegistry.getRegistrySnapshot();
+	}
+
+	/**
+	 * ACT-CLINEMM-HAA-05-03: the host's recorded admission decisions for the
+	 * managed `afterTool` result-transformation contribution class.
+	 *
+	 * Empty when the operator did not select the managed route (LEGACY mode
+	 * is outside this capability-qualified domain). Each entry is the
+	 * bounded identity + privacy-safe reason only.
+	 */
+	getExtensionHookAdmissionDiagnostics(): readonly ExtensionHookAdmissionDecision[] {
+		return this.extensionHookAdmissionDecisions.map((decision) => ({
+			...decision,
+		}));
 	}
 
 	/** Append additional tools to every subsequent turn's runtime config. */
@@ -2247,12 +2275,69 @@ export class SessionRuntime {
 		};
 	}
 
+	/**
+	 * ACT-CLINEMM-HAA-05-03: compose the EXTENSION hook layers for the
+	 * runtime hook bag.
+	 *
+	 * LEGACY (no operator `extensionHookAdmission` policy): returns every
+	 * validated extension's hooks unchanged — the incumbent route, labelled
+	 * outside the capability-qualified domain.
+	 *
+	 * MANAGED (operator policy present): for the SINGLE managed class
+	 * (`afterTool` result transformation), only an ADMITTED extension's
+	 * contribution participates. Every other hook stage of every extension
+	 * is conserved verbatim, and the host's own `config.hooks` layer is
+	 * NEVER passed through this decision. Each decision is recorded with
+	 * bounded identity + privacy-safe reason and is observable through
+	 * `getExtensionHookAdmissionDiagnostics()`.
+	 */
+	private composeExtensionHookLayers(): Array<
+		Partial<AgentRuntimeHooks> | undefined
+	> {
+		const policy: OperatorExtensionHookAdmissionPolicy | undefined =
+			this.config.extensionHookAdmission;
+		const extensions = this.contributionRegistry.getValidatedExtensions();
+		if (!isManagedAfterToolRoute(policy)) {
+			this.extensionHookAdmissionDecisions = [];
+			return extensions.map((extension) => extension.hooks);
+		}
+		const decisions: ExtensionHookAdmissionDecision[] = [];
+		const layers = extensions.map((extension) => {
+			const extensionHooks = extension.hooks;
+			if (!extensionHooks) {
+				return extensionHooks;
+			}
+			const observation: ExtensionHookAdmissionObservation = {
+				extensionName: extension.name,
+				declaredCapabilities: extension.manifest?.capabilities,
+				disabled: extension.disabled === true,
+				hasHook: typeof extensionHooks.afterTool === "function",
+			};
+			const decision = resolveExtensionHookAdmission({ observation, policy });
+			decisions.push(decision);
+			this.logger?.debug?.(
+				"[extension-hook-admission] afterToolResultTransform decision",
+				{
+					extension: decision.extensionName,
+					admitted: decision.admitted,
+					reason: decision.reason,
+				},
+			);
+			if (decision.admitted) {
+				return extensionHooks;
+			}
+			// Decline ONLY the managed class; every other hook stage is
+			// conserved verbatim.
+			return { ...extensionHooks, afterTool: undefined };
+		});
+		this.extensionHookAdmissionDecisions = decisions;
+		return layers;
+	}
+
 	private createRuntimeHooks(): Partial<AgentRuntimeHooks> {
 		const hooks = mergeRuntimeHooks([
 			this.config.hooks,
-			...this.contributionRegistry
-				.getValidatedExtensions()
-				.map((extension) => extension.hooks),
+			...this.composeExtensionHookLayers(),
 		]);
 		// Mistake-limit decisions run on activeTrackerWork, off the agent loop.
 		// Holding each model/tool boundary on it pauses the run while the

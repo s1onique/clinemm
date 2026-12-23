@@ -1,0 +1,13 @@
+(node:62403) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/runtime/orchestration/__haa0503_red_probe.test.ts (1 test) 5ms
+ ✓ src/runtime/orchestration/session-runtime-orchestrator.extension-hook-admission.haa0503.test.ts (12 tests) 9ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  14:16:20
+   Duration  2.22s (transform 3.20s, setup 0ms, import 4.29s, tests 14ms, environment 0ms)
+

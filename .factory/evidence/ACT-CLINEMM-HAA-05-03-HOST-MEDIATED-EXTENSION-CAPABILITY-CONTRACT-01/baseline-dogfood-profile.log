@@ -1,0 +1,79 @@
+(node:64613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ❯ src/sdk/__tests__/dogfood-feature-profile.test.ts (9 tests | 2 failed) 29ms
+     ✓ W1: the stable profile preserves the existing production defaults 3ms
+     ✓ W2: the dogfood profile activates both HEP shadows without individual environment variables 8ms
+     ✓ W3: an explicit operator disabling overrides the dogfood default 1ms
+     ✓ W4: an unknown profile falls back safely 0ms
+     ✓ W5: missing packaged assets produce a truthful unavailability 0ms
+     × W6: protected features cannot become authorized merely by selecting dogfood 6ms
+     ✓ W7: actual production attachment consumes the resolved feature state 4ms
+     ✓ W8: the consolidated export reports the effective configuration 3ms
+     × W9: existing production behaviour is unchanged except for approved activation 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/dogfood-feature-profile.test.ts > ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile witnesses > W6: protected features cannot become authorized merely by selecting dogfood
+AssertionError: expected [ 'hep-compaction-shadow', …(4) ] to deeply equal [ 'hep-compaction-shadow', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "hep-compaction-shadow",
+    "hep-twl-allocation-shadow",
+    "provider-request-capture",
+    "recovery-observer-boundary-capture",
++   "haa0403-context-economics-attribution-capture",
+  ]
+
+ ❯ src/sdk/__tests__/dogfood-feature-profile.test.ts:365:55
+    363|   // classification or a completion outcome. It is therefore the same
+    364|   // unqualified observational class.
+    365|   expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual([
+       |                                                       ^
+    366|    "hep-compaction-shadow",
+    367|    "hep-twl-allocation-shadow",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/dogfood-feature-profile.test.ts > ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile witnesses > W9: existing production behaviour is unchanged except for approved activation
+AssertionError: expected [ …(21) ] to deeply equal [ …(18) ]
+
+- Expected
++ Received
+
+@@ -14,7 +14,10 @@
+    "twl-dogfood-engineering-carrier",
+    "provider-request-capture",
+    "recovery-observer-boundary-capture",
+    "structured-command-join",
+    "code-intelligence",
++   "twl-baseline-relative-admission",
++   "structured-data-inspection",
++   "haa0403-context-economics-attribution-capture",
+    "myc-recall-provenance",
+  ]
+
+ ❯ src/sdk/__tests__/dogfood-feature-profile.test.ts:524:19
+    522|    }
+    523|   }
+    524|   expect(changed).toEqual([
+       |                   ^
+    525|    // ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01):
+    526|    // registered with a STABLE default of OFF and a DOGFOOD default of
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  14:16:49
+   Duration  4.81s (transform 3.31s, setup 3.60s, import 1.05s, tests 29ms, environment 0ms)
+

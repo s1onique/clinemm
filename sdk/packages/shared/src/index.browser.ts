@@ -75,6 +75,17 @@ export {
 	normalizePluginManifest,
 } from "./extensions/contribution-registry";
 export { PLUGIN_FILE_EXTENSIONS } from "./extensions/plugin";
+export type {
+	ExtensionHookAdmissionDecision,
+	ExtensionHookAdmissionObservation,
+	ExtensionHookAdmissionReason,
+	ManagedExtensionHookClass,
+	OperatorExtensionHookAdmissionPolicy,
+} from "./extensions/extension-hook-admission";
+export {
+	isManagedAfterToolRoute,
+	resolveExtensionHookAdmission,
+} from "./extensions/extension-hook-admission";
 export {
 	FEATURE_FLAGS,
 	FeatureFlag,

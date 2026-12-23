@@ -1,0 +1,18 @@
+(node:64611) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:64636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts (9 tests) 1079ms
+     ✓ R6: the stable profile and an explicit operator disable conserve the incumbent off path  302ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  14:16:49
+   Duration  9.34s (transform 5.33s, setup 3.60s, import 4.54s, tests 1.08s, environment 0ms)
+

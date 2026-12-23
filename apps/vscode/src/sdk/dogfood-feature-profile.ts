@@ -1138,6 +1138,39 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodDefault: true,
 		dogfoodOnly: false,
 	},
+	{
+		// ACT-CLINEMM-HAA-05-03-HOST-MEDIATED-EXTENSION-CAPABILITY-CONTRACT-01
+		// — the bounded OPERATOR-ADMITTED extension hook contribution route.
+		//
+		// THE CAPABILITY: when the host is given an operator-owned
+		// `extensionHookAdmission` policy, the session-runtime composition
+		// boundary admits an extension's `afterTool` result-transformation
+		// contribution ONLY on an explicit operator grant (a manifest
+		// declaration alone never admits); every other hook stage and the
+		// host's own `config.hooks` are conserved, and the bounded decision is
+		// observable. With no policy the incumbent composition route is
+		// conserved byte-for-byte (LEGACY, outside the qualified domain).
+		//
+		// WHY `EXPLICIT_OPT_IN` (EXCLUDED from dogfood): the route is
+		// AUTHORITY-BEARING — enabling it decides THAT an extension's
+		// contribution takes effect. A profile default must NEVER manufacture
+		// a capability grant from plugin metadata or from selecting dogfood;
+		// the grant is SEPARATE OPERATOR AUTHORITY supplied as host
+		// configuration. Activation makes the route REACHABLE, never
+		// authoritative: without an explicit operator grant nothing is
+		// admitted.
+		id: "host-mediated-extension-hook-admission",
+		label: "Host-mediated extension hook contribution admission (operator-granted, afterTool result transformation)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: null,
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-HAA-05-03: EXCLUDED from the dogfood profile because the route is authority-bearing and REQUIRES SEPARATE OPERATOR AUTHORITY. Enabling the route only makes it reachable; an extension's contribution is admitted ONLY by an explicit operator-owned `extensionHookAdmission` grant supplied as host configuration. A profile default must not manufacture a capability grant, so no dogfood default is set and no generic permission engine or self-granted privilege is introduced.",
+	},
 ] as const
 
 /**
