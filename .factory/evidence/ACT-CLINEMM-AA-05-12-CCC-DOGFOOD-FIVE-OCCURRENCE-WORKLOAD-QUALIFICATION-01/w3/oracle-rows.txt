@@ -1,0 +1,14 @@
+AA0512_DECISION|L01|ReadConsent|approved=false|publications=1
+AA0512_DECISION|L01|AllOverride|approved=false|publications=1
+AA0512_DECISION|L02|ReadConsent|approved=false|publications=1
+AA0512_DECISION|L02|AllOverride|approved=false|publications=1
+AA0512_DECISION|L03|ReadConsent|approved=false|publications=1
+AA0512_DECISION|L03|AllOverride|approved=false|publications=1
+AA0512_DECISION|L04|ReadConsent|approved=false|publications=1
+AA0512_DECISION|L04|AllOverride|approved=false|publications=1
+AA0512_DECISION|L05|ReadConsent|approved=false|publications=1
+AA0512_DECISION|L05|AllOverride|approved=false|publications=1
+AA0512_READ|read_files|ReadConsent|eligible=true|publications=0
+AA0512_READINESS|L03|reportedOnly=true|grantsAuthority=false|readiness=unknown
+AA0512_EXTERNAL|N1|approved=false
+AA0512_WITNESS|W-ALLOW-ALL|approved=true|publications=0

@@ -1,0 +1,384 @@
+{
+  "session_id": "1797998821240_hvz5w",
+  "session_file": "1797998821240_hvz5w.messages.json",
+  "note": "run_commands tool_use inputs only, exact submitted bytes",
+  "tool_calls": [
+    {
+      "index": 7,
+      "ts": 1797998824796,
+      "id": "chatcmpl-tool-8d18e40d0fd9197c",
+      "commands": [
+        "git rev-parse HEAD && git rev-parse HEAD^{tree} && git rev-parse --abbrev-ref HEAD && git remote -v && git status --porcelain=v1 | head -50 && echo '---STASH---' && git stash list && echo '---WORKTREE---' && git worktree list && echo '---OPSTATE---' && ls -la .git | grep -E 'MERGE|REBASE|CHERRY|BISECT' || true",
+        "ls .factory/evidence/ | tail -30",
+        "ls .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/ 2>/dev/null || ls .factory/evidence/ | grep -i CCC-01-C3",
+        "bun --version; node --version; git log --oneline -12"
+      ]
+    },
+    {
+      "index": 9,
+      "ts": 1797998826585,
+      "id": "chatcmpl-tool-a080fd7136724208",
+      "commands": [
+        "ls ~/.bun/bin 2>/dev/null; which -a bun node 2>/dev/null; ls /opt/homebrew/bin | grep -E '^(bun|node)$' || true; ls apps/vscode/node_modules/.bin 2>/dev/null | head -5",
+        "ls apps/vscode/src/sdk/ | grep -i ccc01",
+        "wc -l apps/vscode/src/sdk/ccc01c3.integrated.dispatch.witness.test.ts"
+      ]
+    },
+    {
+      "index": 12,
+      "ts": 1797998834986,
+      "id": "chatcmpl-tool-a6feb436f6fffbc7",
+      "commands": [
+        "cd .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01 && shasum -a 256 -c SHA256SUMS 2>&1 | tail -5",
+        "ls .factory/evidence | grep -iE 'CCC-01-C[12]'",
+        "cd .factory/evidence/ACT-CLINEMM-CCC-01-C1-* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3; cd ../ACT-CLINEMM-CCC-01-C2* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3",
+        "git log --oneline -3 --stat 6a5493634 | head -40",
+        "git diff --stat f027b639c 6a5493634"
+      ]
+    },
+    {
+      "index": 12,
+      "ts": 1797998834986,
+      "id": "chatcmpl-tool-951d52cd494846f2",
+      "commands": [
+        "ls sdk/packages/core/src/runtime/host/ | head -40",
+        "ls sdk/packages/core/src/session/services/ | head -30",
+        "ls sdk/packages/core/src/runtime/config/ | grep -iE 'compaction|compact' ",
+        "ls apps/vscode/src/sdk/ | head -60"
+      ]
+    },
+    {
+      "index": 15,
+      "ts": 1797998842609,
+      "id": "chatcmpl-tool-bfac2804e91753b4",
+      "commands": [
+        "grep -rl 'createContextCompactionPrepareTurn' sdk/packages/core/src apps/vscode/src | head -20",
+        "ls sdk/packages/core/src/session/models/",
+        "grep -rn 'compaction.json' sdk/packages/core/src --include=*.ts | grep -v test | head -20",
+        "ls sdk/packages/core/src/runtime/ | head -40"
+      ]
+    },
+    {
+      "index": 17,
+      "ts": 1797998844330,
+      "id": "chatcmpl-tool-8e012d141ec1fd07",
+      "commands": [
+        "grep -rn 'compaction.json\\|\\.compaction\\.' sdk/packages/core/src --include='*.ts' | grep -v '\\.test\\.ts' | head -30",
+        "wc -l sdk/packages/core/src/session/models/session-compaction.ts sdk/packages/core/src/runtime/host/local-runtime-host.ts sdk/packages/core/src/extensions/context/compaction.ts apps/vscode/src/sdk/sdk-session-history-loader.ts",
+        "grep -rn 'compaction' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -60"
+      ]
+    },
+    {
+      "index": 22,
+      "ts": 1797998849536,
+      "id": "chatcmpl-tool-b2c1fe604f6277d1",
+      "commands": [
+        "cat apps/vscode/tsconfig.json",
+        "ls apps/vscode/*.json apps/vscode/tsconfig* 2>/dev/null; cat apps/vscode/vitest.config.ts",
+        "cat apps/vscode/src/sdk/ccc01c2.resume-loader.witness.test.ts | head -60",
+        "head -3 .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log; grep -c 'error TS' .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log"
+      ]
+    },
+    {
+      "index": 26,
+      "ts": 1797998857348,
+      "id": "chatcmpl-tool-a772fc21e8f9441c",
+      "commands": [
+        "grep -n '^export ' sdk/packages/core/src/extensions/context/compaction.ts | head -60",
+        "grep -rn 'shouldCompact' sdk/packages/core/src --include='*.ts' | grep -v test | head -20",
+        "grep -n 'estimate\\|estimatedTokens\\|estimateTokens' sdk/packages/core/src/extensions/context/compaction.ts | head -40",
+        "sed -n 1280,1400p sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+      ]
+    },
+    {
+      "index": 31,
+      "ts": 1797998861385,
+      "id": "chatcmpl-tool-9910cdefa2402084",
+      "commands": [
+        "sed -n 3300,3560p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "grep -n 'saveState\\|persistCompactionState\\|compactionStateWriteQueue\\|compactionState' sdk/packages/core/src/runtime/host/local-runtime-host.ts | sed -n 1,80p"
+      ]
+    },
+    {
+      "index": 34,
+      "ts": 1797998865028,
+      "id": "chatcmpl-tool-a9128b67e2ae8eb1",
+      "commands": [
+        "grep -n 'async startSession\\|async runTurn\\|async abort\\|async resume\\|async cancel' sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 1560,1700p sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+      ]
+    },
+    {
+      "index": 34,
+      "ts": 1797998865028,
+      "id": "chatcmpl-tool-a9b8a5e6f7d16741",
+      "commands": [
+        "grep -n 'startSession\\|runTurn\\|abort' apps/vscode/src/sdk/SdkController.ts | head -60",
+        "grep -rn 'startSession' apps/vscode/src/sdk/*.ts | grep -v test | head -30"
+      ]
+    },
+    {
+      "index": 37,
+      "ts": 1797998866311,
+      "id": "chatcmpl-tool-80d7e273a1baecf0",
+      "commands": [
+        "sed -n 2840,2960p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 2502,2620p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 800,1000p sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+      ]
+    },
+    {
+      "index": 39,
+      "ts": 1797998867541,
+      "id": "chatcmpl-tool-a8bdc9b305856337",
+      "commands": [
+        "sed -n 1000,1280p sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+      ]
+    },
+    {
+      "index": 42,
+      "ts": 1797998868916,
+      "id": "chatcmpl-tool-b0275e303af89f2d",
+      "commands": [
+        "grep -n 'startInput.prompt\\|input.prompt' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -40",
+        "grep -n 'sendMessage\\|async send\\|executeTurn' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -30",
+        "grep -n 'readCurrentMessages' apps/vscode/src/sdk/session-host.ts | head; sed -n 1,80p apps/vscode/src/sdk/session-host.ts"
+      ]
+    },
+    {
+      "index": 46,
+      "ts": 1797998873374,
+      "id": "chatcmpl-tool-b2637303c9849e2f",
+      "commands": [
+        "sed -n 2330,2420p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 3791,3900p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 2620,2680p sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+      ]
+    },
+    {
+      "index": 48,
+      "ts": 1797998876642,
+      "id": "chatcmpl-tool-861f10bb5ef50c73",
+      "commands": [
+        "sed -n 1200,1380p sdk/packages/core/src/extensions/context/compaction.ts"
+      ]
+    },
+    {
+      "index": 51,
+      "ts": 1797998878606,
+      "id": "chatcmpl-tool-85c46c4df2720f58",
+      "commands": [
+        "grep -n 'splitCoreSessionConfig' -A 60 sdk/packages/core/src/runtime/host/runtime-host.ts | head -90",
+        "grep -n 'logger' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -20",
+        "grep -n 'modelBehaviorTraceSink\\|previousRequestInputTokens' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -20"
+      ]
+    },
+    {
+      "index": 53,
+      "ts": 1797998884233,
+      "id": "chatcmpl-tool-8f633e2fb0a9d5e5",
+      "commands": [
+        "sed -n 200,260p apps/vscode/src/sdk/session-host.ts",
+        "grep -rn 'tool_call_id' sdk/packages/llms/src --include='*.ts' | grep -v test | head -20",
+        "grep -rn 'role.*tool\\|\"tool\"' sdk/packages/core/src/runtime/config/agent-message-codec.ts | head -20",
+        "ls sdk/packages/llms/src/providers/ | head -40"
+      ]
+    },
+    {
+      "index": 82,
+      "ts": 1797998929379,
+      "id": "chatcmpl-tool-b510db38c23d5567",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -120"
+      ]
+    },
+    {
+      "index": 86,
+      "ts": 1797998942669,
+      "id": "chatcmpl-tool-a34f8ccbe36ff7c3",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -90"
+      ]
+    },
+    {
+      "index": 88,
+      "ts": 1797998964173,
+      "id": "chatcmpl-tool-ac1291264765b8ec",
+      "commands": [
+        "grep -n 'initialMessages' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -40",
+        "grep -n 'displayOnly' sdk/packages/core/src/runtime/host/local-runtime-host.ts | head -20",
+        "grep -rn 'displayOnly' sdk/packages/core/src/session/services/file-session-service.ts | head",
+        "grep -rn 'initialMessages' sdk/packages/core/src/runtime/host/runtime-host-support.ts | head -20"
+      ]
+    },
+    {
+      "index": 90,
+      "ts": 1797998965906,
+      "id": "chatcmpl-tool-95e2864d226dc114",
+      "commands": [
+        "sed -n 2040,2075p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 2225,2320p sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+        "sed -n 2420,2470p sdk/packages/core/src/runtime/host/local-runtime-host.ts"
+      ]
+    },
+    {
+      "index": 96,
+      "ts": 1797998972422,
+      "id": "chatcmpl-tool-9227d8193ad39cb6",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | sed -n '/G1 successor typed projection/,$p' | head -60"
+      ]
+    },
+    {
+      "index": 100,
+      "ts": 1797998982693,
+      "id": "chatcmpl-tool-9d12da0f0719ab48",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | sed -n '/G1 successor decision diagnostics/,$p' | head -40"
+      ]
+    },
+    {
+      "index": 104,
+      "ts": 1797998993226,
+      "id": "chatcmpl-tool-8910d654704a853d",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | grep -E 'G1 primary decision|G1 fresh summarizerCalls' | head -5"
+      ]
+    },
+    {
+      "index": 106,
+      "ts": 1797998999356,
+      "id": "chatcmpl-tool-b3c02d20e656f06d",
+      "commands": [
+        "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && python3 - <<'EOF'\nimport re\np='apps/vscode/src/sdk/ccc01c4.successor.dispatch.witness.test.ts'\ns=open(p).read()\ns=s.replace('maxInputTokens: 400,','maxInputTokens: 1500,')\nopen(p,'w').write(s)\nprint(s.count('maxInputTokens: 1500,'))\nEOF"
+      ]
+    },
+    {
+      "index": 108,
+      "ts": 1797999000915,
+      "id": "chatcmpl-tool-b68a9aa0bd771fe1",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | sed -n '/G1 successor typed projection/,$p' | head -60"
+      ]
+    },
+    {
+      "index": 112,
+      "ts": 1797999032244,
+      "id": "chatcmpl-tool-b4e0a921acaa596c",
+      "commands": [
+        "cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm && sed -n 536,620p apps/vscode/src/sdk/ccc01c4.successor.dispatch.witness.test.ts"
+      ]
+    },
+    {
+      "index": 118,
+      "ts": 1797999039765,
+      "id": "chatcmpl-tool-be2713467be09b52",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -40"
+      ]
+    },
+    {
+      "index": 120,
+      "ts": 1797999046905,
+      "id": "chatcmpl-tool-b2d6dd1463113972",
+      "commands": [
+        "grep -rn 'previousRequestInputTokens' sdk/packages --include='*.ts' | grep -v '\\.test\\.ts' | head -20",
+        "grep -rn 'previousRequestInputTokens' sdk/packages/agents/src --include='*.ts' | head -20"
+      ]
+    },
+    {
+      "index": 122,
+      "ts": 1797999048776,
+      "id": "chatcmpl-tool-8f362ca7e880724a",
+      "commands": [
+        "sed -n 12680,12720p sdk/packages/agents/src/agent-runtime.ts",
+        "grep -n 'lastRequestInputTokens\\|previousRequestInputTokens\\|lastInputTokens' sdk/packages/agents/src/agent-runtime.ts | head -20"
+      ]
+    },
+    {
+      "index": 124,
+      "ts": 1797999050468,
+      "id": "chatcmpl-tool-98dd98efa794d18f",
+      "commands": [
+        "sed -n 9750,9860p sdk/packages/agents/src/agent-runtime.ts"
+      ]
+    },
+    {
+      "index": 128,
+      "ts": 1797999054235,
+      "id": "chatcmpl-tool-82b75e6b81a56a5d",
+      "commands": [
+        "sed -n 6950,6975p sdk/packages/agents/src/agent-runtime.ts"
+      ]
+    },
+    {
+      "index": 131,
+      "ts": 1797999061231,
+      "id": "chatcmpl-tool-877c66a8a711f6db",
+      "commands": [
+        "sed -n 1,60p sdk/packages/core/src/runtime/host/local-runtime-host.cmp06-durable-commit-authority01.test.ts",
+        "grep -n \"^\\s*it(\\|describe(\" sdk/packages/core/src/runtime/host/local-runtime-host.cmp06-durable-commit-authority01.test.ts | head -30",
+        "ls sdk/packages/core/src/runtime/host/ | grep -iE 'cmp0|c4|session' "
+      ]
+    },
+    {
+      "index": 133,
+      "ts": 1797999066499,
+      "id": "chatcmpl-tool-8d4dc358e143992b",
+      "commands": [
+        "grep -rn 'extraTools' sdk/packages/core/src --include='*.test.ts' | head -10",
+        "grep -rn 'extraTools' sdk/packages/core/src/runtime/host/*.ts | grep -v test | head",
+        "grep -rn 'interface ToolDefinition\\|type ToolDefinition' sdk/packages/shared/src | head"
+      ]
+    },
+    {
+      "index": 135,
+      "ts": 1797999069049,
+      "id": "chatcmpl-tool-8b6b930aade0b041",
+      "commands": [
+        "wc -l apps/vscode/src/sdk/initial-message-sanitizer.ts; grep -n 'export function\\|spanIsValidInOrderPairing' apps/vscode/src/sdk/initial-message-sanitizer.ts | head -20",
+        "grep -rln 'spanIsValidInOrderPairing\\|sanitizeInitialMessagesForSessionStart' apps/vscode/src sdk/packages/core/src | head -20"
+      ]
+    },
+    {
+      "index": 141,
+      "ts": 1797999080341,
+      "id": "chatcmpl-tool-b8e4abe15a37c050",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | grep -E 'G1-WIRE raw wire|G1-SENSITIVITY|Tests|\u2713|\u00d7|passed|failed' | head -20"
+      ]
+    },
+    {
+      "index": 145,
+      "ts": 1797999088258,
+      "id": "chatcmpl-tool-b24dbcd49ef1895a",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | sed -n '/Failed Tests/,/Test Files/p' | head -30"
+      ]
+    },
+    {
+      "index": 155,
+      "ts": 1797999111954,
+      "id": "chatcmpl-tool-964e197c3c8580f6",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | grep -E 'G2 cycle|\u2713|\u00d7|Tests|AssertionError|expected ' | head -30"
+      ]
+    },
+    {
+      "index": 157,
+      "ts": 1797999117964,
+      "id": "chatcmpl-tool-8b5a9cc3405d4265",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | sed -n '/Failed Tests/,/Test Files/p' | head -50"
+      ]
+    },
+    {
+      "index": 163,
+      "ts": 1797999134213,
+      "id": "chatcmpl-tool-bdf216dcc6823d39",
+      "commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | grep -E 'G2 cycle|\u2713|\u00d7|Tests' | head -20"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "act": "ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01",
+  "class": "FIVE-OCCURRENCE EXECUTED FORMAL CORRESPONDENCE (additive model oracle vs real incumbent production seams; inert fixtures; not LIVE)",
+  "oracle_sha256": "4a006cc377f2aef19b7f9faf3bb7fceef0fe75032e20d779772e58c39ef6635f",
+  "observed_sha256": "e5bd3bcbea95f9dd49ff53b3894c9b4504e49abe1c842fe9eefc7abb34d3734d",
+  "oracle_rows": 14,
+  "observed_rows": 13,
+  "required_keys": 13,
+  "checked": 13,
+  "missing": [],
+  "extra": [],
+  "duplicates": [],
+  "mismatch_count": 0,
+  "mismatches": [],
+  "model_only_keys": [
+    {
+      "key": "W-ALLOW-ALL",
+      "reason": "abstract model witness (simple, non-opaque command under ALL is approved)"
+    }
+  ],
+  "perturbation_controls": {
+    "K1_missing_key": "DETECTED",
+    "K2_extra_key": "DETECTED",
+    "K3_duplicate_key": "DETECTED",
+    "K4_context_mismatch": "DETECTED",
+    "K5_identity_mismatch": "DETECTED",
+    "K6_result_conflation": "DETECTED",
+    "K7_publication_conflation": "DETECTED",
+    "K8_readiness_promotion": "DETECTED"
+  },
+  "perturbation_detected": "8/8",
+  "verdict": "AA0512_CORRESPONDENCE=PASS"
+}

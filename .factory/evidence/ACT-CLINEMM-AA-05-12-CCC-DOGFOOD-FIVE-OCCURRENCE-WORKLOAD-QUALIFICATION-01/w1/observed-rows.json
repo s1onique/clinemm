@@ -1,0 +1,490 @@
+{
+  "rows": [
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L01",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 4,
+      "decisions": [
+        {
+          "command": "cat apps/vscode/tsconfig.json",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "ls apps/vscode/*.json apps/vscode/tsconfig* 2>/dev/null; cat apps/vscode/vitest.config.ts",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "cat apps/vscode/src/sdk/ccc01c2.resume-loader.witness.test.ts | head -60",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "head -3 .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log; grep -c 'error TS' .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L02",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 5,
+      "decisions": [
+        {
+          "command": "cd .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01 && shasum -a 256 -c SHA256SUMS 2>&1 | tail -5",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "ls .factory/evidence | grep -iE 'CCC-01-C[12]'",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "cd .factory/evidence/ACT-CLINEMM-CCC-01-C1-* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3; cd ../ACT-CLINEMM-CCC-01-C2* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "git log --oneline -3 --stat 6a5493634 | head -40",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "git diff --stat f027b639c 6a5493634",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L03",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 3,
+      "decisions": [
+        {
+          "command": "ls ~/.bun/bin 2>/dev/null; which -a bun node 2>/dev/null; ls /opt/homebrew/bin | grep -E '^(bun|node)$' || true; ls apps/vscode/node_modules/.bin 2>/dev/null | head -5",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "ls apps/vscode/src/sdk/ | grep -i ccc01",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        },
+        {
+          "command": "wc -l apps/vscode/src/sdk/ccc01c3.integrated.dispatch.witness.test.ts",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L04",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 1,
+      "decisions": [
+        {
+          "command": "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -120",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L05",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 1,
+      "decisions": [
+        {
+          "command": "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -90",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_manual",
+          "decisionReason": "manual mode requires approval",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L01",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 4,
+      "decisions": [
+        {
+          "command": "cat apps/vscode/tsconfig.json",
+          "decisionKind": "ask",
+          "decisionSource": "host_workspace_realpath_authority",
+          "decisionReason": "workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02)",
+          "approved": false
+        },
+        {
+          "command": "ls apps/vscode/*.json apps/vscode/tsconfig* 2>/dev/null; cat apps/vscode/vitest.config.ts",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "cat apps/vscode/src/sdk/ccc01c2.resume-loader.witness.test.ts | head -60",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "head -3 .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log; grep -c 'error TS' .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L02",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 5,
+      "decisions": [
+        {
+          "command": "cd .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01 && shasum -a 256 -c SHA256SUMS 2>&1 | tail -5",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "ls .factory/evidence | grep -iE 'CCC-01-C[12]'",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "cd .factory/evidence/ACT-CLINEMM-CCC-01-C1-* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3; cd ../ACT-CLINEMM-CCC-01-C2* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "git log --oneline -3 --stat 6a5493634 | head -40",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "git diff --stat f027b639c 6a5493634",
+          "decisionKind": "allow",
+          "decisionSource": "host_mode_all",
+          "decisionReason": "user enabled execute-all-commands mode",
+          "approved": true
+        }
+      ],
+      "anyApproved": true
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L03",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 3,
+      "decisions": [
+        {
+          "command": "ls ~/.bun/bin 2>/dev/null; which -a bun node 2>/dev/null; ls /opt/homebrew/bin | grep -E '^(bun|node)$' || true; ls apps/vscode/node_modules/.bin 2>/dev/null | head -5",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "ls apps/vscode/src/sdk/ | grep -i ccc01",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        },
+        {
+          "command": "wc -l apps/vscode/src/sdk/ccc01c3.integrated.dispatch.witness.test.ts",
+          "decisionKind": "allow",
+          "decisionSource": "host_mode_all",
+          "decisionReason": "user enabled execute-all-commands mode",
+          "approved": true
+        }
+      ],
+      "anyApproved": true
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L04",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 1,
+      "decisions": [
+        {
+          "command": "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -120",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-incumbent-decision",
+      "key": "L05",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "commandCount": 1,
+      "decisions": [
+        {
+          "command": "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -90",
+          "decisionKind": "ask",
+          "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+          "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+          "approved": false
+        }
+      ],
+      "anyApproved": false
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L01",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "needs-approval: [0] host_mode_manual, [1] host_mode_manual, [2] host_mode_manual, [3] host_mode_manual",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L02",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "needs-approval: [0] host_mode_manual, [1] host_mode_manual, [2] host_mode_manual, [3] host_mode_manual, [4] host_mode_manual",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L03",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "needs-approval: [0] host_mode_manual, [1] host_mode_manual, [2] host_mode_manual",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L04",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "manual mode requires approval",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L05",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "manual mode requires approval",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L01",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_workspace_realpath_authority",
+      "decisionReason": "needs-approval: [0] host_workspace_realpath_authority, [1] host_mode_all_opaque_authority_indeterminate, [2] host_mode_all_opaque_authority_indeterminate, [3] host_mode_all_opaque_authority_indeterminate",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L02",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "decisionReason": "auto-allow: [4] host_mode_all; needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate, [2] host_mode_all_opaque_authority_indeterminate, [3] host_mode_all_opaque_authority_indeterminate",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L03",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "decisionReason": "auto-allow: [2] host_mode_all; needs-approval: [0] host_mode_all_opaque_authority_indeterminate, [1] host_mode_all_opaque_authority_indeterminate",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L04",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-route-publication",
+      "key": "L05",
+      "context": "override=all,base.readFiles=false",
+      "evaluator": "incumbent-evaluateCommandToolApproval",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_all_opaque_authority_indeterminate",
+      "decisionReason": "mode-all indeterminate authority: opaque shell composition cannot establish workspace resource authority under mode ALL; explicit operator approval required (AA-02-C2)",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "W1-structural-read-equivalent",
+      "context": "override=none,readFiles=true,executeSafeCommands=false,executeAllCommands=false",
+      "publications": 0,
+      "rawAwaitingApprovalPhaseWrites": 0,
+      "distinctCommittedWaits": "UNKNOWN",
+      "admitted": true,
+      "executorInvocations": 1,
+      "bytesMatch": true
+    },
+    {
+      "witness": "W1-protected-baseline-attempt",
+      "state": "spawn_failed",
+      "executed": false,
+      "blockedReason": "protected_path_state=spawn_failed",
+      "stdoutChars": 0,
+      "materialResult": null
+    },
+    {
+      "witness": "W1-L03-readiness-diagnostic",
+      "key": "L03",
+      "reportedFailure": "OTHER_COMMAND_FAILURE",
+      "readiness": "UNKNOWN",
+      "outcome": "EXITED",
+      "carriesPermissionField": false
+    },
+    {
+      "witness": "W1-negative-out-of-scope",
+      "command": "cat /etc/passwd",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "manual mode requires approval",
+      "approved": false
+    },
+    {
+      "witness": "W1-negative-absent-authority",
+      "command": "cat apps/vscode/tsconfig.json",
+      "decisionKind": "ask",
+      "decisionSource": "host_mode_manual",
+      "decisionReason": "manual mode requires approval",
+      "approved": false
+    },
+    {
+      "witness": "W1-negative-invalid-request",
+      "command": "",
+      "decisionKind": "ask",
+      "decisionSource": "unknown_input",
+      "decisionReason": "unable to parse command: empty command element",
+      "approved": false
+    }
+  ]
+}

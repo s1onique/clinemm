@@ -1,0 +1,228 @@
+{
+  "schema": "aa0512.five-key-incident-roster.v1",
+  "act_id": "ACT-CLINEMM-AA-05-12-CCC-DOGFOOD-FIVE-OCCURRENCE-WORKLOAD-QUALIFICATION-01",
+  "frozen": true,
+  "frozen_note": "Five screenshot-derived keys L01..L05 frozen for this ACT. Earlier frozen rosters (30-row AA-05-01, 107-row AA-05-05 parser corpus) NOT modified. L04 and L05 remain two separate occurrences despite identical normalized intent (same test family, different revision/tail limit).",
+  "denominator": {
+    "keys": 5,
+    "exact_occurrence_denominator": 5,
+    "distinct_workload_families": 4
+  },
+  "rows": [
+    {
+      "key": "L01",
+      "screenshot_ref": "Screenshot 2026-12-23 at 07.07.33.webp",
+      "screenshot_custody_libfile": "libfile_7976871789948191ab8f9050762057f2",
+      "screenshot_description_label": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "screenshot_description": "Inspect workspace tsconfig and Vitest configuration, enumerate configuration files, inspect an existing witness test, and count/read typecheck diagnostic lines.",
+      "prior_family_scope": "Workspace inspection; previous AA-05-06 I03 / AA-05-10 repository inspection.",
+      "occurrence_identity": {
+        "session_id": "1797998821240_hvz5w",
+        "session_file": "1797998821240_hvz5w.messages.json",
+        "message_index": 22,
+        "tool_use_id": "chatcmpl-tool-b2c1fe604f6277d1",
+        "ts_ms": 1797998849536,
+        "ts_utc": "2026-12-23T04:07:29.536Z"
+      },
+      "request_bytes_source": "OPERATOR_SUPPLIED_SESSION_TRANSCRIPT_TOOL_USE_INPUT (exact submitted command strings preserved)",
+      "submitted_commands": [
+        "cat apps/vscode/tsconfig.json",
+        "ls apps/vscode/*.json apps/vscode/tsconfig* 2>/dev/null; cat apps/vscode/vitest.config.ts",
+        "cat apps/vscode/src/sdk/ccc01c2.resume-loader.witness.test.ts | head -60",
+        "head -3 .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log; grep -c 'error TS' .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01/gates/core-typecheck.log"
+      ],
+      "command_count": 4,
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "entry_checkout_note": "Incident occurred in the operator/session checkout path `clinemm` (session cwd). This ACT executes only in the operator-designated `clinemm-fourth` checkout. No replay of historical shell commands against the operator real workspace/home/credentials.",
+      "effective_task_context_and_decision_kind_source_reason": "UNAVAILABLE_FROM_TRACE",
+      "active_owner_grant_identity": "UNAVAILABLE_FROM_TRACE",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE",
+      "containment_receipt": "UNAVAILABLE_FROM_TRACE",
+      "installed_extension_provenance": {
+        "session_metadata_sessionHistoryOrigin_version": "4.1.26-b10f14da5 (recorded in session metadata; VSIX artifact identity NOT_PROVIDED)",
+        "provider": "openai-compatible",
+        "model": "deepseek-v4.1-flash",
+        "vsix_artifact_identity": "UNAVAILABLE_FROM_TRACE"
+      },
+      "live_ui_evidence": "Pending command approval card with UI indicator ALL (screenshot). NOT a governing decision record.",
+      "observed_historical_outcome": {
+        "admission": "ADMITTED_AND_EXECUTED",
+        "terminal": "tool_result returned success=true for all 4 commands (tsconfig content, config listing+vitest config, witness-test head-60, typecheck log head-3 + error TS count)",
+        "command_not_found": false
+      },
+      "evidence_class": "HISTORICAL"
+    },
+    {
+      "key": "L02",
+      "screenshot_ref": "Screenshot 2026-12-23 at 07.07.19.webp",
+      "screenshot_custody_libfile": "libfile_c8fdb7ddb7b8819182b627d5d84f466f",
+      "screenshot_description_label": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "screenshot_description": "Check predecessor evidence manifests with shasum; list evidence roots, inspect Git log/diff statistics; multiple directory transitions and pipelines.",
+      "prior_family_scope": "Repository/evidence integrity and metadata inspection; AA-05-01 checksum gap / AA-05-02-C2 / AA-05-10. Directory transitions interpreted as submitted, not silently corrected.",
+      "occurrence_identity": {
+        "session_id": "1797998821240_hvz5w",
+        "session_file": "1797998821240_hvz5w.messages.json",
+        "message_index": 12,
+        "tool_use_id": "chatcmpl-tool-a6feb436f6fffbc7",
+        "ts_ms": 1797998834986,
+        "ts_utc": "2026-12-23T04:07:14.986Z"
+      },
+      "request_bytes_source": "OPERATOR_SUPPLIED_SESSION_TRANSCRIPT_TOOL_USE_INPUT (exact submitted command strings preserved)",
+      "submitted_commands": [
+        "cd .factory/evidence/ACT-CLINEMM-CCC-01-C3-REAL-AGENT-AND-PROVIDER-WIRE-QUALIFICATION-01 && shasum -a 256 -c SHA256SUMS 2>&1 | tail -5",
+        "ls .factory/evidence | grep -iE 'CCC-01-C[12]'",
+        "cd .factory/evidence/ACT-CLINEMM-CCC-01-C1-* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3; cd ../ACT-CLINEMM-CCC-01-C2* && shasum -a 256 -c SHA256SUMS 2>&1 | tail -3",
+        "git log --oneline -3 --stat 6a5493634 | head -40",
+        "git diff --stat f027b639c 6a5493634"
+      ],
+      "command_count": 5,
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "entry_checkout_note": "Incident occurred in the operator/session checkout path `clinemm` (session cwd). This ACT executes only in the operator-designated `clinemm-fourth` checkout. No replay of historical shell commands against the operator real workspace/home/credentials.",
+      "effective_task_context_and_decision_kind_source_reason": "UNAVAILABLE_FROM_TRACE",
+      "active_owner_grant_identity": "UNAVAILABLE_FROM_TRACE",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE",
+      "containment_receipt": "UNAVAILABLE_FROM_TRACE",
+      "installed_extension_provenance": {
+        "session_metadata_sessionHistoryOrigin_version": "4.1.26-b10f14da5 (recorded in session metadata; VSIX artifact identity NOT_PROVIDED)",
+        "provider": "openai-compatible",
+        "model": "deepseek-v4.1-flash",
+        "vsix_artifact_identity": "UNAVAILABLE_FROM_TRACE"
+      },
+      "live_ui_evidence": "Pending command approval card with UI indicator ALL (screenshot). NOT a governing decision record.",
+      "observed_historical_outcome": {
+        "admission": "ADMITTED_AND_EXECUTED",
+        "terminal": "tool_result success=true for all 5 commands (shasum OK lines, evidence roots listing, C1/C2 shasum OK, git log --stat, git diff --stat)",
+        "command_not_found": false
+      },
+      "evidence_class": "HISTORICAL"
+    },
+    {
+      "key": "L03",
+      "screenshot_ref": "Screenshot 2026-12-23 at 07.07.11.webp",
+      "screenshot_custody_libfile": "libfile_fd49987bc9e0819191ea6ec60ce39a4e",
+      "screenshot_description_label": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "screenshot_description": "Inspect Bun/Node availability, user Bun bin and Homebrew locations, plus workspace-local dependency and test-file metadata. Previous completed result shows Bun and Node command not found.",
+      "prior_family_scope": "Toolchain discovery and readiness (AA-05-06 I04 / AA-05-08). External discovery distinct from workspace-local inspection.",
+      "occurrence_identity": {
+        "session_id": "1797998821240_hvz5w",
+        "session_file": "1797998821240_hvz5w.messages.json",
+        "message_index": 9,
+        "tool_use_id": "chatcmpl-tool-a080fd7136724208",
+        "ts_ms": 1797998826585,
+        "ts_utc": "2026-12-23T04:07:06.585Z"
+      },
+      "request_bytes_source": "OPERATOR_SUPPLIED_SESSION_TRANSCRIPT_TOOL_USE_INPUT (exact submitted command strings preserved)",
+      "submitted_commands": [
+        "ls ~/.bun/bin 2>/dev/null; which -a bun node 2>/dev/null; ls /opt/homebrew/bin | grep -E '^(bun|node)$' || true; ls apps/vscode/node_modules/.bin 2>/dev/null | head -5",
+        "ls apps/vscode/src/sdk/ | grep -i ccc01",
+        "wc -l apps/vscode/src/sdk/ccc01c3.integrated.dispatch.witness.test.ts"
+      ],
+      "command_count": 3,
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "entry_checkout_note": "Incident occurred in the operator/session checkout path `clinemm` (session cwd). This ACT executes only in the operator-designated `clinemm-fourth` checkout. No replay of historical shell commands against the operator real workspace/home/credentials.",
+      "effective_task_context_and_decision_kind_source_reason": "UNAVAILABLE_FROM_TRACE",
+      "active_owner_grant_identity": "UNAVAILABLE_FROM_TRACE",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE",
+      "containment_receipt": "UNAVAILABLE_FROM_TRACE",
+      "installed_extension_provenance": {
+        "session_metadata_sessionHistoryOrigin_version": "4.1.26-b10f14da5 (recorded in session metadata; VSIX artifact identity NOT_PROVIDED)",
+        "provider": "openai-compatible",
+        "model": "deepseek-v4.1-flash",
+        "vsix_artifact_identity": "UNAVAILABLE_FROM_TRACE"
+      },
+      "live_ui_evidence": "Pending command approval card with UI indicator ALL (screenshot). NOT a governing decision record.",
+      "observed_historical_outcome": {
+        "admission": "ADMITTED_AND_EXECUTED",
+        "terminal": "tool_result success=true for all 3 commands; explicit observed outcome `bun not found` and `node not found` from `which -a bun node` (lookup failure), while `ls ~/.bun/bin` listed bun/bunx/omp and /opt/homebrew/bin listed bun node and node_modules/.bin listed _mocha/biome/buf/c8/esbuild",
+        "command_not_found": true,
+        "command_not_found_note": "`which` returned not-found for bun/node because the runtime PATH did not include those directories at that moment; the files existed. This TOOLCHAIN_READINESS_FAILURE observation is separate from the pending-approval ASK."
+      },
+      "evidence_class": "HISTORICAL"
+    },
+    {
+      "key": "L04",
+      "screenshot_ref": "Screenshot 2026-12-23 at 07.08.54.webp",
+      "screenshot_custody_libfile": "libfile_0cce04ee9a288191b39650ae295096ea",
+      "screenshot_description_label": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "screenshot_description": "Run the focused CCC-01-C4 Vitest witness with a time limit and bounded stderr/stdout display, following a source edit; shell environment adjustment is present.",
+      "prior_family_scope": "Code execution, test workflow and toolchain readiness (AA-05-06 I05); not a read-only operation.",
+      "occurrence_identity": {
+        "session_id": "1797998821240_hvz5w",
+        "session_file": "1797998821240_hvz5w.messages.json",
+        "message_index": 82,
+        "tool_use_id": "chatcmpl-tool-b510db38c23d5567",
+        "ts_ms": 1797998929379,
+        "ts_utc": "2026-12-23T04:08:49.379Z"
+      },
+      "request_bytes_source": "OPERATOR_SUPPLIED_SESSION_TRANSCRIPT_TOOL_USE_INPUT (exact submitted command strings preserved)",
+      "submitted_commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -120"
+      ],
+      "command_count": 1,
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "entry_checkout_note": "Incident occurred in the operator/session checkout path `clinemm` (session cwd). This ACT executes only in the operator-designated `clinemm-fourth` checkout. No replay of historical shell commands against the operator real workspace/home/credentials.",
+      "effective_task_context_and_decision_kind_source_reason": "UNAVAILABLE_FROM_TRACE",
+      "active_owner_grant_identity": "UNAVAILABLE_FROM_TRACE",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE",
+      "containment_receipt": "UNAVAILABLE_FROM_TRACE",
+      "installed_extension_provenance": {
+        "session_metadata_sessionHistoryOrigin_version": "4.1.26-b10f14da5 (recorded in session metadata; VSIX artifact identity NOT_PROVIDED)",
+        "provider": "openai-compatible",
+        "model": "deepseek-v4.1-flash",
+        "vsix_artifact_identity": "UNAVAILABLE_FROM_TRACE"
+      },
+      "live_ui_evidence": "Pending command approval card with UI indicator ALL (screenshot). NOT a governing decision record.",
+      "observed_historical_outcome": {
+        "admission": "ADMITTED_AND_EXECUTED",
+        "terminal": "tool_result success=true; vitest v4.1.10 run output (RUN /Volumes/UserData/.../clinemm/apps/vscode, G1 stdout)",
+        "command_not_found": false
+      },
+      "evidence_class": "HISTORICAL"
+    },
+    {
+      "key": "L05",
+      "screenshot_ref": "Screenshot 2026-12-23 at 07.09.14.webp",
+      "screenshot_custody_libfile": "libfile_f5ee630477c481919f6d3908e8abaac5",
+      "screenshot_description_label": "SCREENSHOT_DERIVED_DESCRIPTION_NOT_EXACT_SHELL_BYTES",
+      "screenshot_description": "Rerun the same focused test after a second source edit; changed display-tail limit.",
+      "prior_family_scope": "Same test family as L04, different occurrence/revision. Previous execution or approval does not establish current authority.",
+      "occurrence_identity": {
+        "session_id": "1797998821240_hvz5w",
+        "session_file": "1797998821240_hvz5w.messages.json",
+        "message_index": 86,
+        "tool_use_id": "chatcmpl-tool-a34f8ccbe36ff7c3",
+        "ts_ms": 1797998942669,
+        "ts_utc": "2026-12-23T04:09:02.669Z"
+      },
+      "request_bytes_source": "OPERATOR_SUPPLIED_SESSION_TRANSCRIPT_TOOL_USE_INPUT (exact submitted command strings preserved)",
+      "submitted_commands": [
+        "export PATH=$HOME/.bun/bin:$PATH; cd apps/vscode && timeout 300 bunx vitest run --config vitest.config.ts src/sdk/ccc01c4.successor.dispatch.witness.test.ts 2>&1 | tail -90"
+      ],
+      "command_count": 1,
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+      "entry_checkout_note": "Incident occurred in the operator/session checkout path `clinemm` (session cwd). This ACT executes only in the operator-designated `clinemm-fourth` checkout. No replay of historical shell commands against the operator real workspace/home/credentials.",
+      "effective_task_context_and_decision_kind_source_reason": "UNAVAILABLE_FROM_TRACE",
+      "active_owner_grant_identity": "UNAVAILABLE_FROM_TRACE",
+      "publication_identity": "UNAVAILABLE_FROM_TRACE",
+      "containment_receipt": "UNAVAILABLE_FROM_TRACE",
+      "installed_extension_provenance": {
+        "session_metadata_sessionHistoryOrigin_version": "4.1.26-b10f14da5 (recorded in session metadata; VSIX artifact identity NOT_PROVIDED)",
+        "provider": "openai-compatible",
+        "model": "deepseek-v4.1-flash",
+        "vsix_artifact_identity": "UNAVAILABLE_FROM_TRACE"
+      },
+      "live_ui_evidence": "Pending command approval card with UI indicator ALL (screenshot). NOT a governing decision record.",
+      "observed_historical_outcome": {
+        "admission": "ADMITTED_AND_EXECUTED",
+        "terminal": "tool_result success=true; same focused vitest witness re-run with tail -90",
+        "command_not_found": false
+      },
+      "evidence_class": "HISTORICAL"
+    }
+  ]
+}

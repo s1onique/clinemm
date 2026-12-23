@@ -1,0 +1,11 @@
+MUTANT m1-readiness-grants-authority: REJECTED (exit=4, errors=1)
+MUTANT m2-prior-approval-authorizes-next: REJECTED (exit=4, errors=1)
+MUTANT m3-out-of-scope-allowed: REJECTED (exit=4, errors=2)
+MUTANT m4-read-consent-auto-allows: REJECTED (exit=4, errors=2)
+MUTANT m5-opaque-allowed-under-all: REJECTED (exit=4, errors=2)
+MUTANT m6-missing-realpath-allowed: REJECTED (exit=4, errors=2)
+MUTANT m7-publication-count-conflated: REJECTED (exit=4, errors=2)
+MUTANT m8-unknown-waits-as-number: REJECTED (exit=4, errors=1)
+BASE_MODEL_RC=0
+Dafny program verifier finished with 16 verified, 0 errors
+CAMPAIGN_RC=0

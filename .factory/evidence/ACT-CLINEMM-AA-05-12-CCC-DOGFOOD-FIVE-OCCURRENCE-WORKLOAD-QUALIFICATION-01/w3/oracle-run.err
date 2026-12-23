@@ -1,0 +1,22 @@
+node:internal/modules/cjs/loader:1478
+  throw err;
+  ^
+
+Error: Cannot find module 'bignumber.js'
+Require stack:
+- /private/tmp/aa0512-oracle/harness.js
+[90m    at Module._resolveFilename (node:internal/modules/cjs/loader:1475:15)[39m
+[90m    at wrapResolveFilename (node:internal/modules/cjs/loader:1048:27)[39m
+[90m    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1072:10)[39m
+[90m    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1093:12)[39m
+[90m    at Module._load (node:internal/modules/cjs/loader:1261:25)[39m
+[90m    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)[39m
+[90m    at Module.require (node:internal/modules/cjs/loader:1575:12)[39m
+[90m    at require (node:internal/modules/helpers:191:16)[39m
+    at Object.<anonymous> (/private/tmp/aa0512-oracle/harness.js:5:19)
+[90m    at Module._compile (node:internal/modules/cjs/loader:1829:14)[39m {
+  code: [32m'MODULE_NOT_FOUND'[39m,
+  requireStack: [ [32m'/private/tmp/aa0512-oracle/harness.js'[39m ]
+}
+
+Node.js v26.0.0
