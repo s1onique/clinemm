@@ -25,6 +25,7 @@ import {
 	resetDogfoodFeatureActivationProfile,
 	resolveRepositoryInspectionEnabled,
 } from "./dogfood-feature-activation"
+import { getDogfoodFeatureDefinition } from "./dogfood-feature-profile"
 
 import type { InspectGitResult, ListRepositoryFilesResult } from "./repository-inspection"
 import { createVscodeRepositoryInspectionHost } from "./repository-inspection-host"
@@ -333,5 +334,241 @@ describe("AA-05-21 W1/W2 — negative controls, protection conservation and read
 		expect(afterHead).toBe(headBefore)
 		expect(afterIndexMtime).toBe(beforeIndexMtime)
 		expect(git(["status", "--porcelain=v2", "--branch"])).toBe(beforeStatus)
+	})
+})
+
+describe("AA-05-21-C2 W1 — independent observed correspondence rows", () => {
+	it("collects observed rows through the real registration/dispatch/authority/kernel seam", async () => {
+		const out = process.env.AA0521C2_OUT
+		const rows: { key: string; fields: Record<string, string> }[] = []
+		const emit = (key: string, fields: Record<string, string>) => rows.push({ key, fields })
+		const tools = await buildTools()
+
+		// --- O01: git custody facts (six independently declared checks) --------
+		const g = await gitInspect(tools, { operationId: "O01" })
+		let custody = 0
+		if (/^[0-9a-f]{40}$/u.test(String(g.headSha)) && g.headSha === headBefore) custody++
+		if (/^[0-9a-f]{40}$/u.test(String(g.treeSha))) custody++
+		if (g.branch === "main") custody++
+		if (g.dirty === false) custody++
+		if (g.staged === false && g.unstaged === false) custody++
+		if (g.markers.mergeHead === "absent" && g.markers.indexLock === "absent") custody++
+		emit("o01-git-custody", {
+			status: g.status,
+			material_count: String(custody),
+			expected_count: "6",
+			truthful: String(g.unavailableFields.length === 0 && !JSON.stringify(g).includes("secret.txt")),
+			admitted: String(g.authorityApplied === true),
+		})
+
+		// --- O02: DHP evidence + act directory discovery -----------------------
+		const ev = await list(tools, {
+			operationId: "O02-ev",
+			directory: ".factory/evidence",
+			nameContains: "DHP",
+			type: "directory",
+		})
+		const acts = await list(tools, {
+			operationId: "O02-acts",
+			directory: ".factory/acts",
+			nameContains: "DHP",
+			type: "directory",
+		})
+		const evNames = ev.entries.map((e) => e.name)
+		const actNames = acts.entries.map((e) => e.name)
+		emit("o02-dhp-discovery", {
+			status: ev.status,
+			material_count: String(evNames.length + actNames.length),
+			expected_count: "3",
+			truthful: String(
+				ev.status === "complete" &&
+					acts.status === "complete" &&
+					!ev.truncated &&
+					!acts.truncated &&
+					!evNames.includes("ACT-INERT-UNRELATED-01"),
+			),
+			admitted: String(ev.authorityApplied === true && acts.authorityApplied === true),
+		})
+
+		// --- O03: named evidence directory inventory ---------------------------
+		const c6 = await list(tools, {
+			operationId: "O03",
+			directory: ".factory/evidence/ACT-INERT-DHP-02-C6-COHORT",
+			type: "file",
+		})
+		const c6Names = c6.entries.map((e) => e.name)
+		emit("o03-c6-inventory", {
+			status: c6.status,
+			material_count: String(c6Names.length),
+			expected_count: "3",
+			truthful: String(c6.status === "complete" && !c6.truncated && c6.entryCount === c6.matchedCount),
+			admitted: String(c6.authorityApplied === true),
+		})
+
+		// --- O04: DHP-03 evidence directory discovery --------------------------
+		const dhp03 = await list(tools, {
+			operationId: "O04",
+			directory: ".factory/evidence",
+			nameContains: "DHP-03",
+			type: "directory",
+		})
+		emit("o04-dhp03-discovery", {
+			status: dhp03.status,
+			material_count: String(dhp03.entries.length),
+			expected_count: "1",
+			truthful: String(dhp03.status === "complete" && !dhp03.truncated),
+			admitted: String(dhp03.authorityApplied === true),
+		})
+
+		// --- O05: runtime-host test-file inventory -----------------------------
+		const host = await list(tools, {
+			operationId: "O05",
+			directory: "sdk/packages/core/src/runtime/host",
+			nameContains: ".test.ts",
+			type: "file",
+		})
+		emit("o05-host-test-inventory", {
+			status: host.status,
+			material_count: String(host.entries.length),
+			expected_count: "2",
+			truthful: String(
+				host.status === "complete" && !host.truncated && !host.entries.map((e) => e.name).includes("history.ts"),
+			),
+			admitted: String(host.authorityApplied === true),
+		})
+
+		const names = tools.map((t) => t.name)
+		const admittedOf = (r: { status: string; authorityApplied: boolean }) =>
+			String(r.authorityApplied === true && r.status !== "refused")
+
+		// --- F1: registration / alias absence / activation ≠ authority --------
+		emit("f1-list-registered", { registered: String(names.includes("list_repository_files")) })
+		emit("f1-git-registered", { registered: String(names.includes("inspect_git")) })
+		emit("f1-legacy-alias-absent", { registered: String(names.includes("list_files")) })
+
+		const revoked = createSessionCodeIntelligenceReadAuthority(workspace)
+		await revoked.initialize()
+		await revoked.dispose()
+		const revokedTools = await buildTools(revoked)
+		const revokedList = await list(revokedTools, { operationId: "f1-activation-alone" })
+		emit("f1-activation-alone-no-authority", {
+			status: revokedList.status,
+			admitted: admittedOf(revokedList),
+		})
+
+		// --- F2: independently valid authority admits --------------------------
+		const authorized = await list(tools, { operationId: "f2-authorized" })
+		emit("f2-authorized-admits", {
+			status: authorized.status,
+			admitted: admittedOf(authorized),
+		})
+
+		// --- F3: escape refusal and protection conservation -------------------
+		const abs = await list(tools, { operationId: "f3-abs", directory: "/etc" })
+		emit("f3-escape-absolute-refused", { status: abs.status, admitted: admittedOf(abs) })
+		const parent = await list(tools, { operationId: "f3-parent", directory: "../" })
+		emit("f3-escape-parent-refused", { status: parent.status, admitted: admittedOf(parent) })
+		const all = await list(tools, { operationId: "f3-protected" })
+		emit("f3-protected-not-disclosed", {
+			status: all.status,
+			admitted: admittedOf(all),
+			discloses_protected: String(all.entries.map((e) => e.name).includes("secret.txt")),
+		})
+
+		// --- F4: distinct truthful outcomes -----------------------------------
+		const none = await list(tools, {
+			operationId: "f4-none",
+			directory: ".factory/evidence",
+			nameContains: "DHP-99",
+			type: "directory",
+		})
+		emit("f4-no-matches", {
+			status: none.status,
+			material_count: String(none.entries.length),
+			expected_count: "0",
+			truthful: String(none.status === "no_matches" && none.entries.length === 0),
+			complete: String(none.status === "complete"),
+		})
+		const missing = await list(tools, { operationId: "f4-missing", directory: "does-not-exist" })
+		emit("f4-not-found", {
+			status: missing.status,
+			complete: String(missing.status === "complete"),
+		})
+		const badType = await list(tools, { operationId: "f4-badtype", type: "bogus" })
+		emit("f4-unsupported-input", {
+			status: badType.status,
+			complete: String(badType.status === "complete"),
+		})
+		const trunc = await list(tools, {
+			operationId: "f4-trunc",
+			directory: "sdk/packages/core/src/runtime/host",
+			limit: 1,
+		})
+		emit("f4-truncated-incomplete", {
+			status: trunc.status,
+			material_count: String(trunc.entryCount),
+			truthful: String(trunc.truncated === true && trunc.matchedCount > trunc.entryCount),
+			complete: String(trunc.status === "complete"),
+		})
+
+		// --- F5: custody discloses no forbidden metadata ----------------------
+		emit("f5-custody-no-forbidden", {
+			truthful: String(g.unavailableFields.length === 0 && !JSON.stringify(g).includes("secret.txt")),
+			status: g.status,
+		})
+
+		// --- F6: read-only conservation (HEAD + index metadata unchanged) -----
+		const indexFile = path.join(workspace, ".git", "index")
+		git(["status", "--porcelain=v2", "--branch"])
+		const mtimeBefore = fs.statSync(indexFile).mtimeMs
+		const headBeforeSecond = git(["rev-parse", "HEAD"]).trim()
+		await gitInspect(tools, { operationId: "f6-conserve" })
+		const mtimeAfter = fs.statSync(indexFile).mtimeMs
+		const headAfterSecond = git(["rev-parse", "HEAD"]).trim()
+		emit("f6-readonly-conservation", {
+			conserved: String(mtimeAfter === mtimeBefore && headAfterSecond === headBeforeSecond),
+		})
+
+		// --- F7: a refusal is not a successful completion ---------------------
+		emit("f7-refusal-not-completion", {
+			status: revokedList.status,
+			successful: String(revokedList.status === "complete"),
+		})
+
+		// --- AQ: activation qualification (registry truthfulness + reach) -----
+		const registry = getDogfoodFeatureDefinition("repository-inspection")
+		const truthfulRegistry = String(registry?.dogfoodDefault === false)
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood" })
+		emit("aq-dogfood-alone-inactive", {
+			activated: String(resolveRepositoryInspectionEnabled()),
+			truthful: truthfulRegistry,
+		})
+		applyDogfoodFeatureActivationProfile({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_REPOSITORY_INSPECTION: "1",
+		})
+		emit("aq-explicit-consent-reachable", {
+			activated: String(resolveRepositoryInspectionEnabled()),
+			truthful: truthfulRegistry,
+		})
+		applyDogfoodFeatureActivationProfile({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINEMM_REPOSITORY_INSPECTION: "0",
+		})
+		emit("aq-explicit-disable-wins", {
+			activated: String(resolveRepositoryInspectionEnabled()),
+			truthful: truthfulRegistry,
+		})
+
+		if (out) {
+			const lines = rows.map(
+				(r) =>
+					`AA0521C2_OBS|${r.key}|${Object.entries(r.fields)
+						.map(([k, v]) => `${k}=${v}`)
+						.join("|")}`,
+			)
+			fs.writeFileSync(out, `${lines.join("\n")}\n`, "utf8")
+		}
+		expect(rows.length).toBe(23)
 	})
 })

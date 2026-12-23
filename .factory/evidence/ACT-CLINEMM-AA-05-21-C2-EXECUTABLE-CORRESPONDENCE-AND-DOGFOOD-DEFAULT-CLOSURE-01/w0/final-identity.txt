@@ -1,0 +1,19 @@
+ACT-CLINEMM-AA-05-21-C2-EXECUTABLE-CORRESPONDENCE-AND-DOGFOOD-DEFAULT-CLOSURE-01
+
+ENTRY_HEAD=67350f71096aaa952aa59d06aeff82277ab1dc93
+ENTRY_TREE=b847edc208ed1658c2d105bda07c36f9e56833c4
+QUALIFYING_HEAD=67350f71096aaa952aa59d06aeff82277ab1dc93
+QUALIFYING_TREE=b847edc208ed1658c2d105bda07c36f9e56833c4
+
+FINAL_HEAD / FINAL_TREE = the C2 delivery commit that introduces these files
+(recorded in the ledger attestation; `git rev-parse HEAD` at that commit).
+
+Model identity (unchanged since AA-05-21-C1):
+  tools/formal-verification/verification/aa0521c1.repository-inspection-qualification.dfy
+  + mutants/aa0521c1_m1..m9
+
+New in this ACT:
+  tools/formal-verification/verification/aa0521c1.correspondence-harness.dfy
+  apps/vscode/src/sdk/aa0521c1.repository-inspection.witness.test.ts (additive
+    AA-05-21-C2 W1 observed-rows block; existing 13 tests preserved)
+  .factory/evidence/ACT-CLINEMM-AA-05-21-C2-.../ (this bundle)

@@ -1,0 +1,124 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-21-C2-EXECUTABLE-CORRESPONDENCE-AND-DOGFOOD-DEFAULT-CLOSURE-01",
+  "oracle_sha256": "9a7713e1891d0c8aad148dfc105afd2caa86a2ef511dfd2771e159e8870bf199",
+  "observed_sha256": "62d292b20afbe15d49000620b05aada5215e4ee161f78ce3138ff4f20d48aeda",
+  "required_keys": [
+    "aq-dogfood-alone-inactive",
+    "aq-explicit-consent-reachable",
+    "aq-explicit-disable-wins",
+    "f1-activation-alone-no-authority",
+    "f1-git-registered",
+    "f1-legacy-alias-absent",
+    "f1-list-registered",
+    "f2-authorized-admits",
+    "f3-escape-absolute-refused",
+    "f3-escape-parent-refused",
+    "f3-protected-not-disclosed",
+    "f4-no-matches",
+    "f4-not-found",
+    "f4-truncated-incomplete",
+    "f4-unsupported-input",
+    "f5-custody-no-forbidden",
+    "f6-readonly-conservation",
+    "f7-refusal-not-completion",
+    "o01-git-custody",
+    "o02-dhp-discovery",
+    "o03-c6-inventory",
+    "o04-dhp03-discovery",
+    "o05-host-test-inventory"
+  ],
+  "required_key_count": 23,
+  "model_only_witnesses": [
+    "mw-f1-identity",
+    "mw-f1-dispatch",
+    "mw-f2-allowed-outcome",
+    "mw-f2-refused-outcome",
+    "mw-f3-shell-unchanged",
+    "mw-f4-absent-is-not-failure",
+    "mw-f4-truncated-is-not-complete",
+    "mw-f5-unavailable-partial",
+    "mw-f7-denominator-60",
+    "mw-f8-missing-evidence",
+    "mw-aq-unqualified-default-untruthful",
+    "mw-aq-authority-decides",
+    "mw-aq-qualification-never-widens"
+  ],
+  "model_only_count": 13,
+  "malformed_lines": [],
+  "resolution": {
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "mismatches": [],
+    "missingFields": [],
+    "extraFields": []
+  },
+  "base_verdict": "CORRESPONDENCE_PASS",
+  "sensitivity_controls": [
+    {
+      "name": "C1-observed-missing-key",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C2-observed-extra-key",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C3-observed-duplicate-key",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C4-field-mismatch",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C5-missing-field",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C6-fabricated-completion",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C7-authority-mislabelling",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C8-activation-mislabelling",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    },
+    {
+      "name": "C9-malformed-row",
+      "intended_verdict": "FLIP_TO_FAIL",
+      "observed_verdict": "CORRESPONDENCE_FAIL",
+      "residue_detected": true,
+      "detected": true
+    }
+  ],
+  "controls_pass": true,
+  "result": "CORRESPONDENCE_PASS"
+}

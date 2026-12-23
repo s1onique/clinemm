@@ -1,0 +1,15 @@
+a575ece2394fef944b9097df650535f85b0ef8eeb8784f929241f63feee024b5  ./terminal-report.md
+7577b7af29a549d4b117e908c062ae251d8f309b8f25a1e373cfca00e6907b34  ./w0/custody.txt
+3b6a673b227b539bff0a49cede66bd9ff83210d41c6b2e3fce42e8bf6e48e6c0  ./w0/final-identity.txt
+8d0902610c2b1569205117d23cdbb85d09a98b7b5c4b348e49bfe0811ac4a753  ./w1/compare-rows.py
+f5ed15dc2838204b5a3ab40b6a9eefb05f57bfdf5f572bacfd476b6e049d4d89  ./w1/correspondence-receipt.json
+f5ed15dc2838204b5a3ab40b6a9eefb05f57bfdf5f572bacfd476b6e049d4d89  ./w1/correspondence-run.log
+62d292b20afbe15d49000620b05aada5215e4ee161f78ce3138ff4f20d48aeda  ./w1/observed-rows.txt
+9a7713e1891d0c8aad148dfc105afd2caa86a2ef511dfd2771e159e8870bf199  ./w1/oracle-rows.txt
+9950de993b1ece50d6f787710a1a023538b8b06fc86b260d474439f4b4c0c459  ./w1/scoreboard.md
+6cb7315ec309a0d893be1c5f64bc0f5ef84bc8b58ec77196addb08ec3d89b05e  ./w1/witness.log
+c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed  ./w2/dafny-audit-fresh.log
+1771e9c5487e875f5224495cb57e1e1014d8d0a5daa106dff635507907dc09db  ./w2/dafny-verify-fresh.log
+e09a36873d9d124dbf561155ed625da6e160b9203bf3b8a5396d0a8a89996fcb  ./w3/check-types.log
+4097ce5b35badd6fe6c9744b71b1c28de9b0bf5a1c89f28c59dc6da5806715c0  ./w3/qualify-adversarial.log
+3ba5d7fa8ba3484e41aec81d5416cc4faec744992d23302a6afe741788da75f1  ./w3/source-gates.log

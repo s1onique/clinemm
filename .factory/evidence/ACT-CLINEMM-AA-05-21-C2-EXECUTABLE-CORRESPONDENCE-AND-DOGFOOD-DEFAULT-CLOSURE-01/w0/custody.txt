@@ -1,0 +1,58 @@
+ACT-CLINEMM-AA-05-21-C2-EXECUTABLE-CORRESPONDENCE-AND-DOGFOOD-DEFAULT-CLOSURE-01
+W0 — CUSTODY (verified by content, not chronology)
+
+ENTRY_HEAD=67350f71096aaa952aa59d06aeff82277ab1dc93
+ENTRY_TREE=b847edc208ed1658c2d105bda07c36f9e56833c4
+WORKTREE_AT_ENTRY=CLEAN (git status --short empty; no protected stash present)
+DESIGNATED_DEV_CHECKOUT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+OPERATOR_PACKAGING_CHECKOUT=NOT_INSPECTED
+FETCH/MERGE/SWITCH/RESET=NOT_PERFORMED
+VSIX_BUILD_INSTALL_ACTIVATE=NOT_PERFORMED (operator-owned)
+
+PREDECESSOR CUSTODY (content-bound)
+AA-05-21-C1 source ca3814cce5b07ff506e67bb8afe1ca9e24b81897 / tree 8f988f0978ada1675ccd4178dbf77e8c3c42aa38
+AA-05-21-C1 evidence commit 67350f71096aaa952aa59d06aeff82277ab1dc93 (= ENTRY HEAD)
+AA-05-19 evidence commit 967c960d6 (AA-05-19 FINAL_HEAD binding)
+
+MANIFEST VERIFICATION (fresh, this ACT)
+factory/evidence/ACT-CLINEMM-AA-05-21-C1-FORMAL-QUALIFICATION-AND-DEFAULT-ACTIVATION-CLOSURE-01/SHA256SUMS
+  shasum -a 256 -c -> 10/10 OK (EXIT 0). All 10 entries unchanged.
+.factory/evidence/ACT-CLINEMM-AA-05-19-DHP-DOGFOOD-REPOSITORY-INSPECTION-01/SHA256SUMS
+  shasum -a 256 -c -> 29/29 OK (EXIT 0). 60-row frozen denominator conserved.
+
+SUBJECT BYTES UNCHANGED SINCE C1 (git diff ca3814cce..ENTRY -- <paths> = EMPTY)
+  apps/vscode/src/sdk/dogfood-feature-profile.ts
+  apps/vscode/src/sdk/dogfood-feature-activation.ts
+  apps/vscode/src/sdk/aa0521c1.repository-inspection.witness.test.ts (pre-this-ACT bytes)
+  apps/vscode/src/sdk/repository-inspection.ts
+  apps/vscode/src/sdk/repository-inspection-host.ts
+  apps/vscode/src/sdk/repository-inspection-tool.ts
+  tools/formal-verification/verification/aa0521c1.repository-inspection-qualification.dfy
+  tools/formal-verification/verification/mutants/aa0521c1_m1..m9 (9 files)
+
+INHERITED (unchanged, byte-bound to C1) vs FRESH (this ACT)
+  Dafny verify  : INHERITED 46 verified/0 errors (C1) + FRESH re-verify 46 verified/0 errors
+  Dafny audit   : INHERITED 0 findings (C1) + FRESH re-audit 0 findings
+  Mutants       : INHERITED 9/9 rejected (C1) — NOT re-run; the model bytes are unchanged
+                  and no load-bearing model property or dependency changed.
+  Correspondence: FRESH (this ACT) — compiled oracle + independent observations + comparator
+  Gates         : FRESH (this ACT)
+
+TOOLCHAIN (pinned, resolved)
+  dafny 4.11.0 (/run/current-system/sw/bin/dafny; nix devshell path:./tools/formal-verification)
+  node 22.22.3 (nixpkgs pinned by flake.lock; /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin)
+  z3 4.16.0 (nix devshell)
+  bun 1.4.4 (~/.bun/bin/bun; repo packageManager pin bun@1.4.2 — reported, not changed)
+  Environment notes: the default PATH has NO node and NO bun; nix needs a writable
+  XDG_CACHE_HOME + TMPDIR (the sandbox's ~/.cache/nix is read-only). These are
+  environment facts, not proof failures; no gate was rewritten or circumvented.
+
+MANDATORY GATE (unmodified tools/formal-verification/qualify.sh --adversarial)
+  Executed through the pinned nix devshell -> QUALIFICATION_VERDICT=FAIL
+  boundary=OPD_A02_SOURCE_ADMISSION: subject 'production:sdk-session-event-coordinator'
+  hash mismatch expected d2802b7c... actual 5ece08497a223c04...
+  Cause established: commit 9cd775b25 (ACT-CLINEMM-OPD-01-C8-C1) modified
+  apps/vscode/src/sdk/sdk-session-event-coordinator.ts (+78 lines) AFTER AA-05-19
+  final 967c960d6 and no OPD successor manifest exists. AA-05-21 commits
+  (f7058291a, ca3814cce, 67350f710) never touched that file. PRE-EXISTING, OUT OF SCOPE.
+  Result: W3 source admission PASS cannot bind on this source; safe default retained.
