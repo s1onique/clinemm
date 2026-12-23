@@ -80,10 +80,12 @@ import {
 	type ToolCallRecord,
 	type ToolResultAcquisition,
 	usesImageGenerationOperation,
+	type AgentAfterToolResult,
 	type ExtensionHookAdmissionDecision,
 	type ExtensionHookAdmissionObservation,
 	type OperatorExtensionHookAdmissionPolicy,
 	isManagedAfterToolRoute,
+	isResultTransformScopeDecline,
 	resolveExtensionHookAdmission,
 } from "@cline/shared";
 import {
@@ -2325,6 +2327,34 @@ export class SessionRuntime {
 			);
 			if (decision.admitted) {
 				return extensionHooks;
+			}
+			// ACT-CLINEMM-HAA-05-03-C1: the managed capability is the RESULT
+			// TRANSFORMATION DIMENSION of this stage, never the whole stage.
+			// For an otherwise ELIGIBLE extension whose operator grant is
+			// absent/denied, the decline is scoped to that one dimension, so
+			// the independent control dimensions of the same typed hook
+			// result (`stop`/`reason` short-circuit control, `appendContext`)
+			// are CONSERVED and only `result` is withheld. A structural or
+			// life-cycle decline grants no invocation authority at all, so
+			// the stage handler stays removed.
+			if (isResultTransformScopeDecline(decision)) {
+				const stageHandler = extensionHooks.afterTool;
+				if (typeof stageHandler !== "function") {
+					return { ...extensionHooks, afterTool: undefined };
+				}
+				return {
+					...extensionHooks,
+					afterTool: async (ctx) => {
+						const contribution = await stageHandler(ctx);
+						if (!contribution) {
+							return contribution;
+						}
+						const { result: _withheld, ...conserved } = contribution;
+						return Object.keys(conserved).length > 0
+							? (conserved as AgentAfterToolResult)
+							: undefined;
+					},
+				};
 			}
 			// Decline ONLY the managed class; every other hook stage is
 			// conserved verbatim.

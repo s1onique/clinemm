@@ -110,6 +110,7 @@ export type {
 } from "./extensions/extension-hook-admission";
 export {
 	isManagedAfterToolRoute,
+	isResultTransformScopeDecline,
 	resolveExtensionHookAdmission,
 } from "./extensions/extension-hook-admission";
 export {

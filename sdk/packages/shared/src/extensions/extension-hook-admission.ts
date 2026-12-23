@@ -146,3 +146,34 @@ export function isManagedAfterToolRoute(
 ): boolean {
 	return policy?.afterToolResultTransform !== undefined;
 }
+
+/**
+ * ACT-CLINEMM-HAA-05-03-C1-CONTRIBUTION-GRANULARITY-AND-CONTROL-CONSERVATION-01
+ *
+ * GRANULARITY OF A DECLINE.
+ *
+ * The managed capability is ONE contribution DIMENSION of the `afterTool`
+ * stage — the RESULT TRANSFORMATION — and never the whole hook stage. A
+ * decline is therefore of two different kinds, and the host treats them
+ * differently:
+ *
+ *   - SCOPE decline (`operator_grant_absent`, `operator_denied`): the
+ *     extension IS otherwise eligible (valid identity, declared `hooks`
+ *     capability, supplies the stage, enabled lifecycle). Only the
+ *     RESULT-TRANSFORMATION dimension is not admitted, so the independent
+ *     control dimensions of the same typed hook result (`stop`/`reason`
+ *     short-circuit control, `appendContext`) are CONSERVED.
+ *
+ *   - ELIGIBILITY decline (`invalid_identity`, `declaration_absent`,
+ *     `hook_absent`, `lifecycle_disabled`): the extension is structurally or
+ *     life-cycle ineligible, so it gains no invocation or control authority
+ *     at all.
+ */
+export function isResultTransformScopeDecline(
+	decision: ExtensionHookAdmissionDecision,
+): boolean {
+	return (
+		decision.reason === "operator_grant_absent" ||
+		decision.reason === "operator_denied"
+	);
+}
