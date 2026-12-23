@@ -1,0 +1,39 @@
+(node:58130) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real route > C6-RED-1: two distinct actual requests in one scope under INCOMPLETE comparability facts are NOT falsely compatible — second classification is unknown
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW1: an ADMITTED preparation that actually invokes the adapter yields ONE eligible lineage observation bound to the exact preparation/attempt and the FINAL representation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW2: an EVALUATED preparation stopped before dispatch advances NO submitted lineage, and the next real submission does not compare to the stopped projection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C6 — E3 comparability roster over the real route > C6-CONTROL-1: a KNOWN model boundary in one scope is still a real scope change (changed wins over absences)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c6-final-surface-lineage.witness.test.ts (2 tests) 99ms
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW3: the PHYSICAL attempt ceiling emits NO submission observation for a denied attempt; emitted eligible identities match the actual adapter invocations
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c7c2-archive-scope-qualification.witness.test.ts (11 tests) 383ms
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW4: a LATER beforeModel transform changes the FINAL client representation — the lineage compares the FINAL representation, never the earlier message-builder projection, and a known difference is never a manufactured append/replaced
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts > ACT-CLINEMM-HAA-04-03-C7 — final-submission lineage authority (real route) > C7-ROW6: observer OFF and observer FAULT do not change the request, admission, dispatch or terminal outcome
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts (6 tests) 3165ms
+     ✓ C7-ROW3: the PHYSICAL attempt ceiling emits NO submission observation for a denied attempt; emitted eligible identities match the actual adapter invocations  3053ms
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  09:21:26
+   Duration  6.74s (transform 6.92s, setup 8.14s, import 2.26s, tests 3.65s, environment 1ms)
+

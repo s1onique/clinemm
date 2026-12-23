@@ -1,0 +1,6 @@
+# HAA0403C8 DAFNY STATIC AUDIT (no bypass)
+haa0403c7c2.archive-scope-qualification.dfy:43:// No assume, axiom, {:verify false}, bodyless obligation, extern or expect.
+haa0403c7c1.exact-submission-scope.dfy:32:// No assume, axiom, {:verify false}, bodyless obligation, extern or expect.
+haa0403c7.submission-lineage-authority.dfy:32:// No assume, axiom, {:verify false}, bodyless obligation, extern or expect.
+haa0403c6c1.scope-comparability.dfy:31:// No assume, axiom, {:verify false}, bodyless obligation, extern or expect.
+haa0403.context-economics-attribution.dfy:14:// No assume, axiom, {:verify false}, bodyless obligation, extern or expect.
