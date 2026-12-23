@@ -1,0 +1,14 @@
+(node:37216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/extensions/context/compaction.dhp0303.w1.probe.test.ts (2 tests) 237ms
+ ✓ src/extensions/context/compaction.dhp0303.witness.test.ts (8 tests) 246ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  09:37:55
+   Duration  2.04s (transform 2.60s, setup 0ms, import 3.48s, tests 483ms, environment 0ms)
+
+WITNESS_EXIT=0

@@ -1,0 +1,16 @@
+(node:37543) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/hep-compaction-shadow.budget-observability.w2.test.ts (4 tests) 49ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:37:59
+   Duration  2.18s (transform 1.45s, setup 1.88s, import 201ms, tests 49ms, environment 0ms)
+
+HEP_EXIT=0

@@ -1,0 +1,56 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-03",
+	"full_act_id": "ACT-CLINEMM-DHP-03-03-PREDICTIVE-CONTEXT-PRESSURE-PROJECTION-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "BOUNDED_ADOPTION_OF_EXISTING_CONTEXT_OBSERVATION_SUBSTRATE_WITH_MANDATORY_FORMAL_QUALIFICATION_AND_EXECUTABLE_PRODUCTION_CORRESPONDENCE",
+	"mode": "SHADOW_ONLY_OBSERVATION / FORMAL_MODEL_AND_COMPILED_ORACLE / NO_ACTUATION / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "d688bbf6bdc1bb42df51056a9e090edc0b5cbd8e",
+		"tree": "0fbcf2f9d21fb35dbeff4d7de65bbac867f3ff9c",
+		"protected_stashes_preserved": [
+			"stash@{0}: On main: SEP01-baseline-vscode"
+		],
+		"foreign_prunable_worktrees_untouched": true
+	},
+	"parent_c6": {
+		"act_id": "ACT-CLINEMM-DHP-02-C6",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"evidence_manifest_entries": 16,
+		"evidence_custody": "16/16 OK",
+		"final_commit": "6e79462870bdab4f4b11336f2426ef39af2e0f80",
+		"final_tree": "82a546ec1d92c90450548c85b58e0e2e80191659",
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_blob_oid": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_conserved_byte_identical": true
+	},
+	"subject_commit": {
+		"head": "36e53b1746d067534e943412f6beaa1586aa8be3",
+		"tree": "d316f8fe1296697535381f28b547946419b75127",
+		"content": "typed shadow-only predictive context-pressure projection module, additive-optional CompactionShadowObservation field, production seam wiring, W1 probe, R1-R8 witness suite, formal model/harness/runner, correspondence test"
+	},
+	"source_chain": {
+		"real_preparation_seam": "sdk/packages/core/src/extensions/context/compaction.ts (createContextCompactionPrepareTurn / publishCompactionShadowObservation)",
+		"incumbent_estimator": "sdk/packages/shared/src/llms/tokens.ts (estimateRequestInputTokens; CHARS_PER_TOKEN=3, per-image flat 1600), wrapped by sdk/packages/shared/src/llms/request-budget.ts",
+		"observation_contract": "sdk/packages/shared/src/runtime/compaction-shadow.ts (CompactionShadowObservation)",
+		"new_pure_projection": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts (projectPredictiveContextPressure)",
+		"shared_barrel_export": "sdk/packages/shared/src/index.ts",
+		"witness_infrastructure": "sdk/packages/core/src/extensions/context/compaction.dhp0303.witness.test.ts + compaction.dhp0303.w1.probe.test.ts + dhp0303.formal-correspondence.test.ts"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0303.predictive-pressure.model.dfy",
+		"model_sha256": "855100d0026cb0adfe0a1ffcf36a1d8982d9a30f9d8dca218d1325a5989738ea",
+		"harness": "tools/formal-verification/verification/dhp0303.correspondence-harness.dfy",
+		"harness_sha256": "dcd7804d049ce66a1626e9dc4b9b5572e57a870c49fa62d4596bfd206f23d38f",
+		"runner": "tools/formal-verification/verification/dhp0303.formal-correspondence.ts",
+		"runner_sha256": "3d65531812cff8fa10ab761e54612a4b2bb16e698f9a3b031968bab392c5a97d",
+		"dafny_version": "4.11.0",
+		"verified_count_model_and_harness": 38,
+		"verify_errors": 0,
+		"oracle_rows": 17,
+		"correspondence_tests": 18,
+		"harness_artifact_sha256": "92bb173b61ebe9c9fb6628851c52e92ac8539455606c11ca6601dfea702aeb86"
+	},
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, network fetch, dependency installation, push, release or VSIX packaging was performed. All fixtures are synthetic benign data on deterministic local doubles."
+}

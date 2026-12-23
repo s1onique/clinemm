@@ -1,0 +1,134 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-03",
+	"full_act_id": "ACT-CLINEMM-DHP-03-03-PREDICTIVE-CONTEXT-PRESSURE-PROJECTION-01",
+	"terminal_disposition": "D1 DHP03_03_PREDICTIVE_CONTEXT_PRESSURE_SOURCE_QUALIFIED",
+	"decision_scope": "bounded source qualification of a shadow-only typed predictive context-pressure projection at the real compaction preparation seam; NOT an exact tokenization guarantee, NOT a cost/optimization guarantee, NOT automatic compaction/admission/renewal actuation",
+	"entry": {
+		"head": "d688bbf6bdc1bb42df51056a9e090edc0b5cbd8e",
+		"tree": "0fbcf2f9d21fb35dbeff4d7de65bbac867f3ff9c"
+	},
+	"subject_commit": {
+		"head": "36e53b1746d067534e943412f6beaa1586aa8be3",
+		"tree": "d316f8fe1296697535381f28b547946419b75127"
+	},
+	"predecessor_custody": {
+		"c6_evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"c6_manifest_verified_ok": 16,
+		"c6_manifest_entries": 16,
+		"c6_final": "6e79462870bdab4f4b11336f2426ef39af2e0f80",
+		"c6_final_tree": "82a546ec1d92c90450548c85b58e0e2e80191659",
+		"canonical_snapshot_blob_oid": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"protected_stash": "stash@{0}: On main: SEP01-baseline-vscode"
+	},
+	"source_and_contract_map": {
+		"real_preparation_seam": "sdk/packages/core/src/extensions/context/compaction.ts",
+		"incumbent_estimator": "sdk/packages/shared/src/llms/tokens.ts (estimateRequestInputTokens; CHARS_PER_TOKEN=3, per-image flat 1600)",
+		"observation_contract": "sdk/packages/shared/src/runtime/compaction-shadow.ts (CompactionShadowObservation)",
+		"new_pure_projection": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts (projectPredictiveContextPressure)",
+		"production_change": "additive-optional predictivePressureProjection on CompactionShadowObservation, built inside publishCompactionShadowObservation from already-computed seam operands (raw previousRequestInputTokens, requestInputTokens, maxInputTokens, requestTriggerTokens, and the request's actual context.model.provider/id)",
+		"shadow_only": true,
+		"no_actuation": "the projection is an observational shadow input; it never changes provider wire, model route, authoritative usage, admission, compaction, tool execution or completion"
+	},
+	"quantities_contract": {
+		"observed_prompt": "provider-reported input occupancy of the prior submitted attempt (basis PROVIDER_REPORTED_PREVIOUS_REQUEST); KNOWN/UNKNOWN/INVALID; absent is UNKNOWN never known zero; no output or cumulative usage folded in",
+		"projected_next_prompt": "incumbent estimate over the prepared model-facing surface (basis CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600; coverage PREPARED_SURFACE_SYSTEM_PROMPT_MESSAGES_TOOLS); never provider usage; never exact tokenizer truth",
+		"session_accounting": "existing accumulated token/cost totals preserved untouched; not used as current-window occupancy; not part of this projection"
+	},
+	"capacity_arithmetic": {
+		"W": "effectiveMaxInputTokens (maxInputTokens = rawMaxInputTokens / underestimateFactor)",
+		"R": "0 at this seam (incumbent input budget carries no independent completion reservation)",
+		"H": "optional distinct configured headroom; absent in production at this seam",
+		"B": "max(0, W - R - H) in the exact safe-integer domain; unknown required operand -> UNKNOWN, never fabricated; no unsigned underflow",
+		"decision": "exact integer P >= T classification (ABOVE_OR_EQUAL_THRESHOLD / BELOW_THRESHOLD / UNKNOWN); non-load-bearing pressureRatioPermille = floor(P*1000/B) unavailable when denominator invalid/unknown",
+		"anchored_delta": "NOT supported in this bounded implementation; only the direct-estimate path is modeled and qualified"
+	},
+	"real_seam_defects_reproduced_and_repaired": [
+		"An ABSENT previous provider observation was coerced to 0 by the incumbent actualPreviousInputTokens floor operand; passing it to the projection would have turned an UNKNOWN observation into a known zero (F1 violation). Fixed by feeding the RAW context.previousRequestInputTokens.",
+		"The route/model scope initially used the static seam config; it now binds to the request's actual selected route/model (context.model.provider / context.model.id) so a route/model switch yields a distinct scope identity (F2)."
+	],
+	"receipts": {
+		"formal": {
+			"command": "DAFNY_BIN=/run/current-system/sw/bin/dafny DHP0303_EVIDENCE_OUT=<fresh dir> bun tools/formal-verification/verification/dhp0303.formal-correspondence.ts",
+			"result": "DHP0303_CORRESPONDENCE=PASS; verify_exit=0; verified_count=38; verify_errors=0; translate_exit=0; harness_run_exit=0; oracle_rows=17; vitest total=18 passed=18 failed=0 skipped=0",
+			"receipt": "raw/formal-correspondence/dhp0303-correspondence-receipt.txt",
+			"rows": "raw/formal-correspondence/model-oracle-rows.txt",
+			"dafny_verify_log": "raw/formal-correspondence/raw/01-dafny-verify.log",
+			"harness_translate_run_log": "raw/formal-correspondence/raw/02-harness-translate-run.log",
+			"vitest_json": "raw/formal-correspondence/raw/03-correspondence-vitest.json"
+		},
+		"r1_r8_witness": {
+			"label": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+			"fixture": "sdk/packages/core/src/extensions/context/compaction.dhp0303.witness.test.ts",
+			"command": "bunx vitest run --config vitest.config.ts src/extensions/context/compaction.dhp0303.witness.test.ts src/extensions/context/compaction.dhp0303.w1.probe.test.ts",
+			"result": "2 files passed, 10 tests passed (R1-R8 8 + W1 probe 2), 0 failed, 0 skipped",
+			"log": "raw/r1-r8-dhp0303-witness-vitest.log"
+		},
+		"incumbent": {
+			"command": "bunx vitest run --config vitest.config.ts src/extensions/context/compaction.test.ts src/extensions/context/compaction.decision-capture.matrix.test.ts",
+			"result": "2 files passed, 130 tests passed, 0 failed",
+			"log": "raw/incumbent-suites-vitest.log"
+		},
+		"hep_shadow_backcompat": {
+			"fixture": "apps/vscode/src/sdk/__tests__/hep-compaction-shadow.budget-observability.w2.test.ts",
+			"result": "1 file passed, 4 tests passed, 0 failed",
+			"log": "raw/hep-shadow-budget-observability-vitest.log"
+		},
+		"gates": {
+			"repository_hygiene": {
+				"command": "bun factory/scripts/check-repository-hygiene.ts",
+				"result": "PASS",
+				"log": "raw/gate-repository-hygiene.log"
+			},
+			"extension_typecheck": {
+				"command": "cd apps/vscode && bun run check-types",
+				"result": "EXIT=0",
+				"log": "raw/gate-extension-typecheck.log"
+			}
+		}
+	},
+	"executed_witness_roster": {
+		"R1": "changed candidate + held prior observation -> independent projected values, both retaining the same observed value; distinct preparationRequestId",
+		"R2": "system prompt / messages / tools surface coverage; projected equals estimateRequestInputTokens over the same surface; tool and system-prompt changes move the estimate",
+		"R3": "known / known-zero / unknown observed; projected independent of observed; absent observed stays UNKNOWN (never 0)",
+		"R4": "capacity/threshold boundary; unknown model limit declines (undefined); classification agrees with incumbent shouldCompact",
+		"R5": "route/model switch -> distinct scope identity bound to context.model; old projection not current",
+		"R6": "denied (below threshold) candidate still reports projection; shouldCompact=false, compactionInitiated=false; prior observed conserved; shadowOnly=true (no phantom attempt)",
+		"R7": "throwing observer and disabled (absent) observer -> faultResult===healthyResult===disabledResult; non-interference",
+		"R8": "additive projection is typed shadow input only; shouldCompact/compactionInitiated unchanged; no prompt/tool text serialized; kind=predictive_context_pressure_projection"
+	},
+	"formal_model": {
+		"obligations": "F1 measurement separation / epistemic integrity; F2 exact scope & supersession; F3 normalized prompt accounting; F4 budget arithmetic safety & monotonicity; F5 estimate classification & compatibility; F6 lifecycle composition & noninterference",
+		"assumptions": "A1 direct-estimate path only (anchored delta explicitly unsupported); A2 R=0 at this seam (no independent completion reservation in the input budget); A3 single shared estimator basis CHARS_PER_TOKEN_3_PLUS_IMAGE_FLAT_1600; A4 provider normalization is an upstream validated boundary (conserved, not re-proved here); A5 all arithmetic in the exact JS safe-integer domain",
+		"subject": "tools/formal-verification/verification/dhp0303.predictive-pressure.model.dfy",
+		"harness": "tools/formal-verification/verification/dhp0303.correspondence-harness.dfy",
+		"toolchain": "Dafny 4.11.0 (/run/current-system/sw/bin/dafny)"
+	},
+	"compiled_oracle_correspondence": {
+		"identity": "dafny translate js --include-runtime -> executable oracle; artifact sha256 92bb173b61ebe9c9fb6628851c52e92ac8539455606c11ca6601dfea702aeb86",
+		"roster_required": 17,
+		"roster_matched": 17,
+		"roster_missing": 0,
+		"roster_mismatched": 0,
+		"cases": [
+			"VALID_KNOWN", "KNOWN_ZERO_OBSERVED", "UNKNOWN_OBSERVED", "UNKNOWN_PROJECTED",
+			"INVALID_OBSERVED", "INVALID_PROJECTED", "UNKNOWN_CAPACITY", "THRESHOLD_EQUAL",
+			"THRESHOLD_BELOW", "THRESHOLD_ABOVE", "HEADROOM_DISTINCT", "HEADROOM_OVER_CAPACITY",
+			"ZERO_CAPACITY", "ROUTE_CHANGED", "SUPERSEDED_PREP", "MISSING_ANCHOR_DIRECT", "OVER_CAPACITY"
+		],
+		"comparison": "exact field-by-field normalized comparison of observed/projected/capacity/threshold/availableInputBudget/pressureRatioPermille/thresholdClass/shadowOnly/scope (NOT a boolean reduction)"
+	},
+	"dogfood_shadow_gate": {
+		"profile": "existing qualified dogfood observation profile reused; no new gate",
+		"public_stable": "unchanged previous behavior; additive-optional field only; existing HEP compaction-shadow readers unaffected"
+	},
+	"limitations": [
+		"Direct-estimate path only; signed-delta anchoring across two exact surfaces is explicitly UNSUPPORTED.",
+		"Incumbent seam has no independent completion reservation R in the input budget (R=0 modeled); no distinct production headroom H is passed at this seam.",
+		"Estimator basis is the incumbent character-ratio (CHARS_PER_TOKEN=3 + per-image flat 1600); NOT exact tokenization truth and NOT an optimization/cost guarantee.",
+		"Provider usage normalization is an upstream validated boundary; this ACT conserves it and does not re-prove raw provider category accounting.",
+		"The projection is preparation-scoped only; an actual provider receipt/attempt lineage beyond the existing HAA-04 identity is exercised through the incumbent fixtures, not re-proved here.",
+		"No live provider call, no empirical calibration against later joined provider receipts (a distinct future authorization)."
+	],
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, network fetch, dependency installation, push, release or VSIX packaging was performed."
+}

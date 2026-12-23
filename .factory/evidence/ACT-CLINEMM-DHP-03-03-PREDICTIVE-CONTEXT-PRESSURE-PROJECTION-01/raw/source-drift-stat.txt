@@ -1,0 +1,11 @@
+ .../context/compaction.dhp0303.w1.probe.test.ts    | 192 ++++++++++
+ .../context/compaction.dhp0303.witness.test.ts     | 282 +++++++++++++++
+ .../core/src/extensions/context/compaction.ts      |  26 ++
+ .../context/dhp0303.formal-correspondence.test.ts  | 159 +++++++++
+ sdk/packages/shared/src/index.ts                   |  14 +
+ .../shared/src/runtime/compaction-shadow.ts        |  18 +
+ .../src/runtime/predictive-context-pressure.ts     | 239 +++++++++++++
+ .../dhp0303.correspondence-harness.dfy             | 132 +++++++
+ .../verification/dhp0303.formal-correspondence.ts  | 256 +++++++++++++
+ .../dhp0303.predictive-pressure.model.dfy          | 395 +++++++++++++++++++++
+ 10 files changed, 1713 insertions(+)
