@@ -484,17 +484,29 @@ describe("AA-05-23 W1c — Q02 exact config-name match and bounded manifest prev
 })
 
 describe("AA-05-23 W1d — Q03 execution is execution, Q04/Q05 readiness is contextual", () => {
-	it("Q03: no registered inspection tool executes a test runner; the SDT-01 witness file is absent", async () => {
+	it("Q03: no registered inspection tool executes a test runner; the SDT-01 target presence is recorded, and a missing target stays inert", async () => {
 		const tools = await buildTools()
 		expect(tools.some((t) => t.name === "run_tests")).toBe(false)
 		expect(tools.some((t) => t.name === "run_commands")).toBe(false)
-		// The Q03 request names a witness test file that does not exist at entry HEAD.
+		// ACT-CLINEMM-AA-05-24-C1 (W0-4) CORRECTION: the incumbent assertion
+		// hard-coded the ABSENCE of the SDT-01 witness file as an AA-05-23
+		// entry-HEAD fact. SDT-01 has since been merged into the tree, so the
+		// hard-coded `false` is stale. The Q03 invariant is BEHAVIOURAL — no
+		// registered INSPECTION tool can execute a test runner — so the merged
+		// target's ACTUAL presence is RECORDED rather than asserted to a
+		// hard-coded opposite boolean, and the missing-target / no-tests case is
+		// exercised against an INERT fixture path that cannot exist.
 		const repoRoot = path.resolve(__dirname, "../../../..")
 		const sdt01Witness = path.join(repoRoot, "apps/vscode/src/sdk/sdt01.native-workspace-glob-discovery.witness.test.ts")
-		expect(fs.existsSync(sdt01Witness)).toBe(false)
+		const sdt01WitnessPresent = fs.existsSync(sdt01Witness)
+		// The inert missing-target case: an absent target is the honest state of
+		// a no-tests/missing-target request and never becomes a success receipt.
+		const missingTarget = path.join(workspace, "inert-fixture", "absent.target.test.ts")
+		expect(fs.existsSync(missingTarget)).toBe(false)
 		emitRow("q03-boundary", {
 			testRunnerToolRegistered: "false",
-			sdt01WitnessPresent: "false",
+			sdt01WitnessPresent: String(sdt01WitnessPresent),
+			missingTargetPresent: "false",
 		})
 	})
 

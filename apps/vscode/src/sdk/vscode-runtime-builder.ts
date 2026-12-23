@@ -22,6 +22,7 @@ import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { createStructuredDataInspectionTool } from "./structured-data-inspection-tool"
 import { createTaskEvidenceViewTool, createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
+import type { HostToolchainReadinessObservationProvider } from "./toolchain-readiness-observation-provider"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
 
 interface McpToolDescriptor {
@@ -281,6 +282,21 @@ export interface VscodeExtraToolsOptions {
 	 * the incumbent production tool set is unchanged.
 	 */
 	repositoryInspectionHost?: RepositoryInspectionHost
+	/**
+	 * ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01.
+	 *
+	 * The HOST-OWNED trusted toolchain observation provider the ordinary
+	 * runtime construction connects to the incumbent AA-05-24 readiness
+	 * consumer (`VscodeRunCommandsToolOptions.getToolchainReadinessObservations`).
+	 *
+	 * Ordinary session construction ALWAYS supplies it (no separate opt-in),
+	 * so a correctly configured toolchain can produce a useful context-bound
+	 * readiness result instead of `UNKNOWN` forever. When the host supplies no
+	 * provider the hook stays absent, which is the incumbent truthful-`UNKNOWN`
+	 * behaviour. The provider is a STATUS source only: it grants no execution
+	 * authority and is consulted at command-completion time.
+	 */
+	toolchainReadinessObservationProvider?: HostToolchainReadinessObservationProvider
 }
 
 export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExtraToolsOptions): Promise<AgentTool[]> {
@@ -352,6 +368,17 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 				// registration above (the C9 -> marker seam at
 				// `vscode-run-commands-tool.ts:768-816`).
 				recordLaunchedBackgroundJob: options.recordLaunchedBackgroundJob,
+				// ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01:
+				// connect the HOST-OWNED trusted toolchain observation provider to
+				// the incumbent AA-05-24 readiness consumer. Resolved at COMMAND
+				// COMPLETION time, so revocation, disposal, context replacement,
+				// configuration change and freshness are applied to the CURRENT
+				// state rather than to a snapshot taken at construction. When the
+				// host supplies no provider the hook is absent and the incumbent
+				// truthful-`UNKNOWN` behaviour is conserved unchanged.
+				getToolchainReadinessObservations: options.toolchainReadinessObservationProvider
+					? () => options.toolchainReadinessObservationProvider?.getObservations()
+					: undefined,
 			}),
 		)
 		// ACT-CLINEMM-BACKGROUND-COMPLETION-CONSUMER-AVAILABILITY01:

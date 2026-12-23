@@ -570,7 +570,7 @@ function toolchainReadinessPackageIdentity(workspaceRoot: string, commandCwd: st
  * revision is INVALIDATED rather than reused. It is deliberately NOT derived
  * from the command, the repository, the IDE parent process or the build shell.
  */
-function resolveToolchainConfigurationRevision(): string {
+export function resolveToolchainConfigurationRevision(): string {
 	// The runtime profile is the only approved host configuration identity that
 	// exists today for toolchain selection; it is host-owned and fail-closed.
 	const profile = process.env.CLINEMM_RUNTIME_PROFILE?.trim()

@@ -135,6 +135,11 @@ import {
 } from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
+import {
+	createHostToolchainReadinessObservationProvider,
+	type HostToolchainReadinessObservationProvider,
+} from "./toolchain-readiness-observation-provider"
+import { resolveToolchainConfigurationRevision } from "./vscode-run-commands-tool"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 import { createVscodeSubmitExecutor } from "./vscode-submit-executor"
 import { getEffectiveTerminalExecutionMode } from "./vscode-terminal-execution-mode"
@@ -432,6 +437,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	private readonly repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number }
 	/**
+	 * ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01: the
+	 * HOST-OWNED trusted toolchain observation provider. Created on session
+	 * initialization and DISPOSED on session replacement / host dispose, so a
+	 * superseded session's observation can never be reused by its successor.
+	 */
+	private readonly toolchainReadinessProvider: { current?: HostToolchainReadinessObservationProvider; token: number }
+	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
 	 * the host-wired background notify coordinator. Held so the incumbent
 	 * ABORT lifecycle can release this session's deferred canonical
@@ -448,6 +460,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 		scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 		repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
+		toolchainReadinessProvider: { current?: HostToolchainReadinessObservationProvider; token: number },
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
@@ -458,6 +471,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		this.codeIntelligenceAuthority = codeIntelligenceAuthority
 		this.scopedIntegrityAuthority = scopedIntegrityAuthority
 		this.repositoryInspectionAuthority = repositoryInspectionAuthority
+		this.toolchainReadinessProvider = toolchainReadinessProvider
 		this.backgroundNotifyCoordinator = options.backgroundNotifyCoordinator
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
@@ -566,6 +580,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// inspection tools' incumbent session read authority (same revocation
 		// lifecycle: replaced + disposed on session replacement / host dispose).
 		const repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number } = { token: 0 }
+		// ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01:
+		// holder for the host-owned trusted toolchain observation provider (same
+		// revocation lifecycle: replaced + disposed on session replacement / host
+		// dispose).
+		const toolchainReadinessProvider: { current?: HostToolchainReadinessObservationProvider; token: number } = { token: 0 }
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -1043,8 +1062,28 @@ export class VscodeSessionHost implements SdkSessionHost {
 					})
 				}
 			}
+			// ACT-CLINEMM-AA-05-24-C1-DOGFOOD-TRUSTED-OBSERVATION-PROVIDER-01:
+			// the HOST-OWNED trusted toolchain observation provider for THIS
+			// session. Ordinary initialization ALWAYS creates it (no separate
+			// opt-in for the qualified diagnostic) and binds it to this session's
+			// owner identity and to the host's trusted configuration revision —
+			// the SAME label the AA-05-24 consumer resolves, so a matching
+			// observation can support a positive status. The previous session's
+			// provider is DISPOSED here, so an observation recorded for a
+			// superseded session can never be consumed by its successor.
+			const toolchainProviderToken = toolchainReadinessProvider.token + 1
+			toolchainReadinessProvider.token = toolchainProviderToken
+			const previousToolchainProvider = toolchainReadinessProvider.current
+			toolchainReadinessProvider.current = undefined
+			previousToolchainProvider?.dispose()
+			const toolchainObservationProvider = createHostToolchainReadinessObservationProvider({
+				ownerId: sessionIdForMcp ?? "vscode-session-host",
+				resolveConfigurationRevision: resolveToolchainConfigurationRevision,
+			})
+			toolchainReadinessProvider.current = toolchainObservationProvider
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
+				toolchainReadinessObservationProvider: toolchainObservationProvider,
 				codeIntelligenceReadAuthority,
 				codeIntelligenceAuthorityRevision,
 				scopedIntegrityHost,
@@ -1377,6 +1416,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			codeIntelligenceAuthority,
 			scopedIntegrityAuthority,
 			repositoryInspectionAuthority,
+			toolchainReadinessProvider,
 		)
 		// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 		// BJLA diagnostic — capture `manager_constructed` AFTER the
@@ -1709,6 +1749,21 @@ export class VscodeSessionHost implements SdkSessionHost {
 			} catch (error) {
 				Logger.warn(
 					`[VscodeSessionHost] the scoped-integrity read authority disposal failed: ${error instanceof Error ? error.message : String(error)}`,
+				)
+			}
+		}
+		// ACT-CLINEMM-AA-05-24-C1: dispose the host-owned trusted toolchain
+		// observation provider (same token discipline) so no observation from
+		// this host can be presented after disposal.
+		const ownedToolchainProvider = this.toolchainReadinessProvider.current
+		this.toolchainReadinessProvider.current = undefined
+		this.toolchainReadinessProvider.token += 1
+		if (ownedToolchainProvider !== undefined) {
+			try {
+				ownedToolchainProvider.dispose()
+			} catch (error) {
+				Logger.warn(
+					`[VscodeSessionHost] the toolchain readiness provider disposal failed: ${error instanceof Error ? error.message : String(error)}`,
 				)
 			}
 		}
