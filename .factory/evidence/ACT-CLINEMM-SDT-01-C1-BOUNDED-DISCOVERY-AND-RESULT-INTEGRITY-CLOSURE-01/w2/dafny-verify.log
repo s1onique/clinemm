@@ -1,0 +1,4 @@
+CMD: dafny verify sdt01c1.bounded-discovery.dfy
+
+Dafny program verifier finished with 44 verified, 0 errors
+EXIT=0

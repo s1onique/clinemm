@@ -1,0 +1,9 @@
+a65b7b4a0bb733417c334404a9c7f9f3e27a759ade90215f26ff8dc75b61850c  ./REPORT.md
+c96e1ee6dec9186c2a23f171f25effa519f0f40658fd28d890bb331bd9dd5be2  ./gates/extension-typecheck.log
+8585665ff63bcfc1116dc8e338f737ec3198171a13c456561978627483c9579e  ./gates/focused-suites.log
+a688ca8416f7dcd6193e1777a51ca8d7086b26f44277d3c438a5acfcccaf3927  ./gates/repository-hygiene.log
+42e75054619fe0e22233f82fe9ff8d52042963202c712b2c76012efdaa44322f  ./w0/red-baseline.log
+452229eb640e9816dc8b988d440c77e27cabcef8fbf4755c6275f05a7fe784b9  ./w2/dafny-audit.log
+923a66326af037a63f9c6fc89f3bda692160fb9ff52cab2d8b1f1a375406f7cc  ./w2/dafny-verify.log
+8adc7d22dc39c994a591b0fdaf7cec2d0ef107793db2a4280d25ea9a288c7df6  ./w2/mutation-mismatch.log
+eb0e6d531a59b211e984a44bdb81589e510e081c60f4213922900124eda9fd88  ./w2/oracle-rows.log

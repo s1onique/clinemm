@@ -1,0 +1,37 @@
+     × an authorized unreadable child before any match is NOT reported as no_matches 10ms
+     × an authorized unreadable child after a valid match is NOT reported as complete 1ms
+     × an inaccessible base is distinct from a missing base 1ms
+     × an injected aggregate considered-entry budget cuts wide-directory work 3ms
+     × a monotonic clock crossing the deadline during a directory is observed 1ms
+     × a mid-flight event-loop AbortSignal is observed during discovery 1ms
+     × the model-visible serialized result stays within maxOutputChars 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P0-A truthful completeness on enumeration failure > an authorized unreadable child before any match is NOT reported as no_matches
+AssertionError: expected 'no_matches' to be 'truncated' // Object.is equality
+Expected: "truncated"
+Received: "no_matches"
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P0-A truthful completeness on enumeration failure > an authorized unreadable child after a valid match is NOT reported as complete
+AssertionError: expected 'complete' to be 'truncated' // Object.is equality
+Expected: "truncated"
+Received: "complete"
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P0-A truthful completeness on enumeration failure > an inaccessible base is distinct from a missing base
+AssertionError: expected 'no_matches' to be 'truncated' // Object.is equality
+Expected: "truncated"
+Received: "no_matches"
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P0-B meaningful work bounds > an injected aggregate considered-entry budget cuts wide-directory work
+AssertionError: expected undefined to be 'entry_budget' // Object.is equality
+- Expected:
++ Received:
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P0-B meaningful work bounds > a monotonic clock crossing the deadline during a directory is observed
+AssertionError: expected undefined to be 'time_budget' // Object.is equality
+- Expected:
++ Received:
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P0-B meaningful work bounds > a mid-flight event-loop AbortSignal is observed during discovery
+AssertionError: expected 'complete' to be 'cancelled' // Object.is equality
+Expected: "cancelled"
+Received: "complete"
+ FAIL  src/sdk/sdt01c1.red-baseline.probe.test.ts > SDT-01-C1 RED — P1-C output accounting over the serialized response > the model-visible serialized result stays within maxOutputChars
+AssertionError: expected 986 to be less than or equal to 985
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+EXIT=1

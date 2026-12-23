@@ -1,0 +1,3 @@
+CMD: bun run src/sdk/sdt01c1.correspondence-mismatch.mutation.ts
+[0m[31mCORRESPONDENCE_MISMATCH_DETECTED oracle=status=truncated|truncatedBy=enumeration_error|emitted=0 mutant=status=no_matches|truncatedBy=none|emitted=0[0m
+EXIT=1

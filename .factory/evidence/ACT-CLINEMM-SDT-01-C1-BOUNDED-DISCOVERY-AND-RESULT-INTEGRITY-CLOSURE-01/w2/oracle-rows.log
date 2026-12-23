@@ -1,0 +1,19 @@
+CMD: dafny run --target:py sdt01c1.bounded-discovery.dfy
+
+Dafny program verifier finished with 44 verified, 0 errors
+SDT01C1_ROW|complete|status=complete|truncatedBy=none|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=10|exhausted=true
+SDT01C1_ROW|no-matches|status=no_matches|truncatedBy=none|emitted=0|considered=1|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=true
+SDT01C1_ROW|excluded-complete|status=complete|truncatedBy=none|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=5|exhausted=true
+SDT01C1_ROW|enum-error-before|status=truncated|truncatedBy=enumeration_error|emitted=0|considered=1|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|enum-error-after|status=truncated|truncatedBy=enumeration_error|emitted=1|considered=1|visited=1|enqueued=0|matched=1|outputBytes=5|exhausted=false
+SDT01C1_ROW|entry-budget|status=truncated|truncatedBy=entry_budget|emitted=0|considered=2|visited=0|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|queue-budget|status=truncated|truncatedBy=queue_budget|emitted=0|considered=0|visited=0|enqueued=1|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|scan-budget|status=truncated|truncatedBy=scan_budget|emitted=0|considered=0|visited=2|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|limit-cut|status=truncated|truncatedBy=limit|emitted=1|considered=0|visited=0|enqueued=0|matched=2|outputBytes=5|exhausted=false
+SDT01C1_ROW|output-budget|status=truncated|truncatedBy=output_budget|emitted=0|considered=0|visited=0|enqueued=0|matched=1|outputBytes=0|exhausted=false
+SDT01C1_ROW|time-budget|status=truncated|truncatedBy=time_budget|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|cancelled|status=cancelled|truncatedBy=none|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|authority-loss|status=refused|truncatedBy=none|emitted=0|considered=0|visited=1|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|late-event-after-terminal|status=refused|truncatedBy=none|emitted=0|considered=0|visited=0|enqueued=0|matched=0|outputBytes=0|exhausted=false
+SDT01C1_ROW|multi-match-complete|status=complete|truncatedBy=none|emitted=2|considered=2|visited=1|enqueued=0|matched=2|outputBytes=20|exhausted=true
+EXIT=0
