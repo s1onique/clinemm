@@ -29,7 +29,7 @@
 
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { buildPathAuthorityEvidence } from "@cline/core"
+import { buildPathAuthorityEvidence, type CommandHostAuthorization } from "@cline/core"
 import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/parser-helper-runtime"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
@@ -118,7 +118,7 @@ async function taskAllEvaluation(commands: string[]) {
 		undefined,
 		{
 			workspaceRoots: evidence.ok ? evidence.evidence.roots : undefined,
-			cwd: evidence.ok ? evidence.evidence.cwd : undefined,
+			cwd: evidence.ok ? (evidence.evidence.cwd ?? undefined) : undefined,
 			pathAuthorityEvidence: evidence.ok ? evidence.evidence : undefined,
 		},
 		commands,
@@ -147,7 +147,7 @@ interface RouteOptions {
 			source: string
 			refusalClasses?: ReadonlyArray<string>
 		}
-		hostAuthorization?: unknown
+		hostAuthorization?: CommandHostAuthorization
 		mandatorySeatbeltExecution?: boolean
 	}
 	settings?: AutoApprovalSettings
@@ -274,7 +274,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 					source: "host_mode_all_opaque_authority_indeterminate",
 					refusalClasses: ["path-authority-unbound"],
 				},
-				hostAuthorization: { mode: "all" },
+				hostAuthorization: { mode: "all" } as never,
 				mandatorySeatbeltExecution: false,
 			}),
 		})
@@ -299,7 +299,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 						source: "host_mode_all_opaque_authority_indeterminate",
 						...(entry.refusalClasses === undefined ? {} : { refusalClasses: entry.refusalClasses }),
 					},
-					hostAuthorization: { mode: "all" },
+					hostAuthorization: { mode: "all" } as never,
 					mandatorySeatbeltExecution: false,
 				}),
 			})
@@ -319,7 +319,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 						source: "host_mode_all_opaque_authority_indeterminate",
 						refusalClasses: ["composition-leaf-refusal"],
 					},
-					hostAuthorization: { mode },
+					hostAuthorization: { mode } as never,
 					mandatorySeatbeltExecution: false,
 				}),
 			})
@@ -339,7 +339,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 						source,
 						refusalClasses: ["composition-leaf-refusal"],
 					},
-					hostAuthorization: { mode: "all" },
+					hostAuthorization: { mode: "all" } as never,
 					mandatorySeatbeltExecution: false,
 				}),
 			})
@@ -358,7 +358,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 				source: "host_mode_all_opaque_authority_indeterminate",
 				refusalClasses: ["composition-leaf-refusal"],
 			},
-			hostAuthorization: { mode: "all" },
+			hostAuthorization: { mode: "all" } as never,
 			mandatorySeatbeltExecution: false,
 		})
 		const coordinator = new SdkInteractionCoordinator({
@@ -413,7 +413,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 			evaluateOverride: () => ({
 				approved: true,
 				decision: { kind: "allow", reason: "host_mode_all", source: "host_mode_all" },
-				hostAuthorization: { mode: "all" },
+				hostAuthorization: { mode: "all" } as never,
 				mandatorySeatbeltExecution: false,
 			}),
 		})
@@ -424,7 +424,7 @@ describe("AA-05-15 W1 — avoidable opaque-composition bounded reformulation del
 			evaluateOverride: () => ({
 				approved: false,
 				decision: { kind: "deny", reason: "hard deny", source: "execution_plan_invalid" },
-				hostAuthorization: { mode: "all" },
+				hostAuthorization: { mode: "all" } as never,
 				mandatorySeatbeltExecution: false,
 			}),
 		})
