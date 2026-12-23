@@ -167,6 +167,20 @@ export const TASK_EVIDENCE_VIEW_FEATURE_ID = "task-evidence-view"
 export const STRUCTURED_DATA_INSPECTION_FEATURE_ID = "structured-data-inspection"
 
 /**
+ * ACT-CLINEMM-AA-05-21-MODEL-CALLABLE-REPOSITORY-INSPECTION-01 — the feature
+ * identity of the DELIVERED read-only, independently-authorized repository
+ * inspection operations (`list_repository_files`, `inspect_git`).
+ *
+ * REACHABILITY only: when this bit is ON the host registers the two tools.
+ * Neither tool carries any authority of its own — every call requires the
+ * incumbent session read authority, active owner identity, editor trust and
+ * the per-path `.clineignore` disclosure boundary supplied by the host seam;
+ * an absent fact fails closed. Enabling the flag makes the capability
+ * reachable, never authoritative.
+ */
+export const REPOSITORY_INSPECTION_FEATURE_ID = "repository-inspection"
+
+/**
  * ACT-CLINEMM-HAA-04-03-C3 — the feature identity of the DELIVERED
  * content-free context-economics preparation-attribution capture
  * (`context-economics-preparation-capture` in `@cline/core`).
@@ -312,6 +326,17 @@ export interface DogfoodFeatureActivationState {
 	 */
 	readonly structuredDataInspection: boolean
 	/**
+	 * ACT-CLINEMM-AA-05-21 — the EFFECTIVE activation bit of the read-only,
+	 * independently-authorized repository inspection tools
+	 * (`list_repository_files`, `inspect_git`).
+	 *
+	 * REACHABILITY only: when true the host registers the two tools. Every
+	 * call still requires the incumbent session read authority, active owner
+	 * identity, editor trust and the per-path disclosure boundary; an absent
+	 * fact fails closed.
+	 */
+	readonly repositoryInspection: boolean
+	/**
 	 * ACT-CLINEMM-HAA-04-03-C3 — the EFFECTIVE activation bit of the
 	 * content-free context-economics preparation-attribution capture.
 	 *
@@ -445,6 +470,12 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// override wins in either direction. It is authority-free: the tool
 		// processes only caller-supplied JSON text.
 		structuredDataInspection: isDogfoodFeatureEnabled(STRUCTURED_DATA_INSPECTION_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-AA-05-21: the read-only repository inspection tools are
+		// resolved through the SAME registry, so the dogfood profile makes them
+		// reachable with no environment variable of its own while the stable
+		// profile leaves them OFF and an explicit operator override wins in
+		// either direction. Every call still requires independent authority.
+		repositoryInspection: isDogfoodFeatureEnabled(REPOSITORY_INSPECTION_FEATURE_ID, env, profile),
 		// ACT-CLINEMM-HAA-04-03-C3 — DOGFOOD_DEFAULT_ON_PUBLIC_STABLE_OFF.
 		//
 		// The registry resolves the feature's frozen precedence (an explicit
@@ -566,6 +597,20 @@ export function resolveTaskEvidenceViewEnabled(): boolean {
  */
 export function resolveStructuredDataInspectionEnabled(): boolean {
 	return activationState?.structuredDataInspection === true
+}
+
+/**
+ * ACT-CLINEMM-AA-05-21 — the EFFECTIVE activation bit of the read-only,
+ * independently-authorized repository inspection tools
+ * (`list_repository_files`, `inspect_git`).
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state and this returns `false` — the same answer the
+ * stable profile gives, so the disabled path leaves the incumbent tool set
+ * byte-identical. An explicit operator override still wins inside the registry.
+ */
+export function resolveRepositoryInspectionEnabled(): boolean {
+	return activationState?.repositoryInspection === true
 }
 
 /**

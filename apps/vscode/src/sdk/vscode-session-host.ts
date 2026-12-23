@@ -89,6 +89,7 @@ import { modelBehaviorTraceSink } from "./model-behavior-trace-runtime"
 // ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01): the
 // production-owned host eligibility predicate (single source of truth).
 import { createAuthorizedBoundedObservationEligibility } from "./observation-eligibility"
+import { createVscodeRepositoryInspectionHost } from "./repository-inspection-host"
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace
 // activation + composition helpers.
 import {
@@ -424,6 +425,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	private readonly scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number }
 	/**
+	 * ACT-CLINEMM-AA-05-21: the host-OBJECT-owned incumbent read authority for
+	 * the bounded read-only repository inspection tools. Bound to the session
+	 * cwd and revoked (disposed) when the session is replaced or this host is
+	 * disposed.
+	 */
+	private readonly repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number }
+	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
 	 * the host-wired background notify coordinator. Held so the incumbent
 	 * ABORT lifecycle can release this session's deferred canonical
@@ -439,6 +447,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		shadowInstallation: { current?: HepCompactionShadowInstallation },
 		codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 		scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
+		repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
@@ -448,6 +457,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		this.shadowInstallation = shadowInstallation
 		this.codeIntelligenceAuthority = codeIntelligenceAuthority
 		this.scopedIntegrityAuthority = scopedIntegrityAuthority
+		this.repositoryInspectionAuthority = repositoryInspectionAuthority
 		this.backgroundNotifyCoordinator = options.backgroundNotifyCoordinator
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
@@ -552,6 +562,10 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// capability's incumbent session read authority (same revocation
 		// lifecycle: replaced + disposed on session replacement / host dispose).
 		const scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number } = { token: 0 }
+		// ACT-CLINEMM-AA-05-21: holder for the bounded read-only repository
+		// inspection tools' incumbent session read authority (same revocation
+		// lifecycle: replaced + disposed on session replacement / host dispose).
+		const repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number } = { token: 0 }
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -1003,11 +1017,38 @@ export class VscodeSessionHost implements SdkSessionHost {
 					})
 				}
 			}
+			// ACT-CLINEMM-AA-05-21: the bounded read-only repository inspection
+			// tools' incumbent session read authority. Same lifecycle discipline
+			// as above: bound to the session cwd, revoked on session replacement
+			// and host dispose, monotonic token preventing a superseded
+			// initialization from re-installing. An absent authority fails closed.
+			const repositoryInspectionToken = repositoryInspectionAuthority.token + 1
+			repositoryInspectionAuthority.token = repositoryInspectionToken
+			const previousRepositoryAuthority = repositoryInspectionAuthority.current
+			repositoryInspectionAuthority.current = undefined
+			if (previousRepositoryAuthority !== undefined) await previousRepositoryAuthority.dispose()
+			let repositoryInspectionHost: import("./repository-inspection-tool").RepositoryInspectionHost | undefined
+			{
+				const authority = createSessionCodeIntelligenceReadAuthority(inputWithRemoteConfig.config.cwd)
+				await authority.initialize()
+				if (repositoryInspectionAuthority.token !== repositoryInspectionToken) {
+					await authority.dispose()
+				} else if (authority.isLive()) {
+					repositoryInspectionAuthority.current = authority
+					repositoryInspectionHost = createVscodeRepositoryInspectionHost({
+						authority,
+						workspaceRoot: inputWithRemoteConfig.config.cwd,
+						resolveActiveOwner: options.resolveActiveOwner,
+						resolveWorkspaceTrust: options.resolveWorkspaceTrust,
+					})
+				}
+			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				codeIntelligenceReadAuthority,
 				codeIntelligenceAuthorityRevision,
 				scopedIntegrityHost,
+				repositoryInspectionHost,
 				getTerminalManager: options.getTerminalManager,
 				vscodeTerminalExecutionMode: effectiveTerminalExecutionMode,
 				backgroundJoinMode,
@@ -1335,6 +1376,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			shadowInstallation,
 			codeIntelligenceAuthority,
 			scopedIntegrityAuthority,
+			repositoryInspectionAuthority,
 		)
 		// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 		// BJLA diagnostic — capture `manager_constructed` AFTER the
@@ -1667,6 +1709,20 @@ export class VscodeSessionHost implements SdkSessionHost {
 			} catch (error) {
 				Logger.warn(
 					`[VscodeSessionHost] the scoped-integrity read authority disposal failed: ${error instanceof Error ? error.message : String(error)}`,
+				)
+			}
+		}
+		// ACT-CLINEMM-AA-05-21: revoke the bounded read-only repository
+		// inspection tools' session read authority (same token discipline).
+		const ownedRepositoryAuthority = this.repositoryInspectionAuthority.current
+		this.repositoryInspectionAuthority.current = undefined
+		this.repositoryInspectionAuthority.token += 1
+		if (ownedRepositoryAuthority !== undefined) {
+			try {
+				await ownedRepositoryAuthority.dispose()
+			} catch (error) {
+				Logger.warn(
+					`[VscodeSessionHost] the repository-inspection read authority disposal failed: ${error instanceof Error ? error.message : String(error)}`,
 				)
 			}
 		}

@@ -9,11 +9,18 @@ import { createVscodeCodeIntelligenceHost, type VscodeCodeIntelligenceModule } f
 import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
-import { resolveCodeIntelligenceEnabled, resolveStructuredDataInspectionEnabled, resolveTaskEvidenceViewEnabled } from "./dogfood-feature-activation"
+import {
+	resolveCodeIntelligenceEnabled,
+	resolveRepositoryInspectionEnabled,
+	resolveStructuredDataInspectionEnabled,
+	resolveTaskEvidenceViewEnabled,
+} from "./dogfood-feature-activation"
+import type { RepositoryInspectionHost } from "./repository-inspection-tool"
+import { createInspectGitTool, createListRepositoryFilesTool } from "./repository-inspection-tool"
 import type { ScopedIntegrityHost } from "./scoped-integrity-tool"
-import { createStructuredDataInspectionTool } from "./structured-data-inspection-tool"
 import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
+import { createStructuredDataInspectionTool } from "./structured-data-inspection-tool"
 import { createTaskEvidenceViewTool, createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
 
@@ -263,6 +270,17 @@ export interface VscodeExtraToolsOptions {
 	 * all, so the incumbent production tool set is unchanged.
 	 */
 	scopedIntegrityHost?: ScopedIntegrityHost
+	/**
+	 * ACT-CLINEMM-AA-05-21: the host seam for the bounded, read-only,
+	 * independently-authorized repository inspection tools
+	 * (`list_repository_files`, `inspect_git`). When supplied AND the resolved
+	 * registry bit is ON, the task-authorized workspace root, active owner/task
+	 * identity, live session read authority + monotonic revision, editor trust
+	 * and the per-path disclosure boundary are resolved from the incumbent
+	 * trusted boundaries; when omitted the tools are not registered at all, so
+	 * the incumbent production tool set is unchanged.
+	 */
+	repositoryInspectionHost?: RepositoryInspectionHost
 }
 
 export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExtraToolsOptions): Promise<AgentTool[]> {
@@ -522,6 +540,23 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 	if (resolveStructuredDataInspectionEnabled()) {
 		tools.push(createStructuredDataInspectionTool())
 		Logger.log("[VscodeRuntimeTools] Added inspect_json tool (bounded pure structured inspection of caller-supplied JSON)")
+	}
+
+	// ACT-CLINEMM-AA-05-21: the two read-only, independently-authorized
+	// repository inspection tools. Registered ONLY when the resolved registry
+	// bit is ON (so the stable profile keeps its incumbent tool set
+	// byte-for-byte) AND the host supplies a complete authority binding. An
+	// absent host binding leaves the production tool set byte-identical; the
+	// tools confer no authority of their own — every call requires the
+	// incumbent session read authority, active owner identity, editor trust
+	// and the per-path disclosure boundary. Not a shell surface, not an
+	// approval-default change, not a shell-to-tool translation layer.
+	if (resolveRepositoryInspectionEnabled() && options?.repositoryInspectionHost) {
+		tools.push(createListRepositoryFilesTool({ host: options.repositoryInspectionHost }))
+		tools.push(createInspectGitTool({ host: options.repositoryInspectionHost }))
+		Logger.log(
+			"[VscodeRuntimeTools] Added list_repository_files and inspect_git tools (bounded read-only repository inspection)",
+		)
 	}
 
 	Logger.log(`[VscodeRuntimeTools] Prepared ${tools.length} VSCode extra tools`)

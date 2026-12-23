@@ -79,6 +79,13 @@ export function buildToolPolicies(
 		// the caller already holds. Read-class because it opens no resource and
 		// mutates nothing: it is a bounded transformation of caller-supplied data.
 		"inspect_json",
+		// ACT-CLINEMM-AA-05-21: the two bounded read-only repository inspection
+		// tools. Read-class ONLY for auto-approval governance — the class label
+		// confers no resource authority: every call requires the host-established
+		// authorized root, live read authority, active owner identity, editor
+		// trust and the per-path disclosure boundary, fail-closed.
+		"list_repository_files",
+		"inspect_git",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command", "cancel_command"])
@@ -123,6 +130,16 @@ export function isReadTool(toolName: string): boolean {
 		// the approval requirement is CONSERVED whenever readFiles authority
 		// is absent, disabled, revoked, stale or overridden.
 		"inspect_json",
+		// ACT-CLINEMM-AA-05-21: the bounded read-only repository inspection
+		// tools are governed by the SAME incumbent readFiles consent gate as
+		// their read-class peers. The class label confers no resource authority:
+		// the host seam requires the independent authorized root, live read
+		// authority, active owner identity, editor trust and per-path
+		// disclosure boundary on EVERY call, and the approval requirement is
+		// CONSERVED whenever readFiles authority is absent, disabled, revoked,
+		// stale or overridden.
+		"list_repository_files",
+		"inspect_git",
 	].includes(toolName)
 }
 

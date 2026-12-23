@@ -1,0 +1,324 @@
+/**
+ * ACT-CLINEMM-AA-05-21-MODEL-CALLABLE-REPOSITORY-INSPECTION-01
+ *
+ * The two PRODUCTION, MODEL-CALLABLE, READ-ONLY repository inspection tools:
+ *
+ *   - `list_repository_files` — bounded directory/file inventory of the
+ *     EXPLICITLY authorized repository scope.
+ *   - `inspect_git` — finite repository-custody facts for the authorized
+ *     repository.
+ *
+ * NAMING: `list_files` is a legacy alias to `run_commands` in the configured
+ * agent tool filter (`sdk/packages/core/src/runtime/orchestration/runtime-
+ * builder.ts`), so that name is PRESERVED and NOT reused here; the inventory
+ * tool is registered as `list_repository_files`.
+ *
+ * WHAT THE MODEL MAY SUPPLY
+ * -------------------------
+ * Only bounded inspection inputs with STRICT schemas (no unknown fields): an
+ * occurrence id, and for the inventory tool an optional relative `directory`,
+ * a plain substring `nameContains` filter, a closed `type` union, and bounded
+ * `depth` / `limit`. There is deliberately NO absolute path, NO root, NO
+ * authority field, NO Git command and NO argument that could widen scope:
+ * `inspect_git` takes NO path and NO Git argument at all — it always inspects
+ * the authorized repository root with FIXED internal Git arguments.
+ *
+ * WHAT THE HOST SUPPLIES
+ * ----------------------
+ * Every authority fact (authorized root, live read authority, task/owner
+ * identity, per-path disclosure boundary) is supplied by the host seam
+ * (`./repository-inspection-host.ts`). When any fact cannot be established the
+ * host answers `undefined` and the operation REFUSES — it never falls back to a
+ * less-protected route.
+ */
+
+import { type AgentTool, type AgentToolContext, createTool } from "@cline/shared"
+import { z } from "zod"
+import {
+	DEFAULT_LIST_REPOSITORY_FILES_LIMITS,
+	type InspectGitRequest,
+	type InspectGitResult,
+	type ListRepositoryFilesLimits,
+	type ListRepositoryFilesResult,
+	type RepositoryInspectionAuthority,
+	runInspectGit,
+	runListRepositoryFiles,
+} from "./repository-inspection"
+
+export const LIST_REPOSITORY_FILES_TOOL_NAME = "list_repository_files"
+export const INSPECT_GIT_TOOL_NAME = "inspect_git"
+
+/**
+ * Authority facts the host resolves from the incumbent trusted production
+ * boundaries at USE time. The tool captures the decision epoch at request
+ * entry; a changed use-time epoch is a stale decision the kernel refuses.
+ */
+export interface RepositoryInspectionAuthoritySnapshot {
+	readonly authorizedRoot: string
+	readonly taskId: string
+	readonly ownerId: string
+	readonly grantEpoch: number
+	readonly decisionEpoch: number
+	readonly valid: boolean
+	readonly resolvePathAuthority: (absolutePath: string) => boolean | "unavailable"
+}
+
+/**
+ * The host seam. Production wires this to the incumbent boundaries; tests
+ * inject a deterministic double. Nothing here grants authority on its own — an
+ * absent/undefined answer fails closed.
+ */
+export interface RepositoryInspectionHost {
+	/** Monotonic authority revision (epoch) observed at request entry. */
+	resolveAuthorityRevision(): number | undefined
+	/** Authority facts at USE time, for the decision epoch captured at entry. */
+	resolveAuthority(decisionEpoch: number): RepositoryInspectionAuthoritySnapshot | undefined
+}
+
+export interface RepositoryInspectionToolOptions {
+	host: RepositoryInspectionHost
+	limits?: ListRepositoryFilesLimits
+}
+
+/** Strict input contract for `list_repository_files`. */
+export const ListRepositoryFilesToolInputSchema = z
+	.object({
+		operationId: z.string().min(1),
+		directory: z.string().optional(),
+		nameContains: z.string().optional(),
+		type: z.enum(["file", "directory", "any"]).optional(),
+		depth: z.number().int().min(1).max(DEFAULT_LIST_REPOSITORY_FILES_LIMITS.maxDepth).optional(),
+		limit: z.number().int().min(1).max(DEFAULT_LIST_REPOSITORY_FILES_LIMITS.maxEntries).optional(),
+	})
+	.strict()
+
+/** Strict input contract for `inspect_git` (operationId only; NO path/command). */
+export const InspectGitToolInputSchema = z
+	.object({
+		operationId: z.string().min(1),
+	})
+	.strict()
+
+const LIST_REPOSITORY_FILES_INPUT_JSON_SCHEMA = {
+	type: "object",
+	properties: {
+		operationId: { type: "string", description: "Caller occurrence identity for this inspection." },
+		directory: {
+			type: "string",
+			description:
+				"Directory RELATIVE to the task-authorized repository root (default: the root). Absolute paths and '..' escapes are refused (out-of-scope).",
+		},
+		nameContains: {
+			type: "string",
+			description: "Case-sensitive plain substring filter over entry NAMES (never a regular expression).",
+		},
+		type: {
+			type: "string",
+			enum: ["file", "directory", "any"],
+			description: "Restrict matches to files, directories, or any (default: any).",
+		},
+		depth: { type: "number", description: "Traversal depth 1..4 (default 1 = immediate children)." },
+		limit: { type: "number", description: "Maximum returned entries 1..500 (default 500)." },
+	},
+	required: ["operationId"],
+	additionalProperties: false,
+} as const
+
+const INSPECT_GIT_INPUT_JSON_SCHEMA = {
+	type: "object",
+	properties: {
+		operationId: { type: "string", description: "Caller occurrence identity for this inspection." },
+	},
+	required: ["operationId"],
+	additionalProperties: false,
+} as const
+
+export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
+	"Bounded, READ-ONLY directory/file inventory of the task-authorized repository scope. " +
+	"Returns a stable-sorted, finite list of entries (name + root-relative path + file/directory type). " +
+	"Arguments: operationId; optional relative `directory`; a plain substring `nameContains` filter; a closed `type` (file|directory|any); " +
+	"bounded `depth` (1..4) and `limit` (1..500). Authorization (the authorized root and the per-path disclosure boundary) is established by the host, never by the caller. " +
+	"Never runs a shell, never substitutes arbitrary execution, opens no file CONTENT, and never discloses protected paths, symbolic links or other repositories. " +
+	"Report the returned `status` honestly: `complete` is the full bounded set; `truncated` means `limit` was reached; `no_matches` is an empty result distinct from an error; " +
+	"`not_found` is a missing directory; `unsupported_input` is an unsupported filter/depth/limit; `refused` covers unavailable authority or an out-of-scope target."
+
+export const INSPECT_GIT_TOOL_DESCRIPTION =
+	"Finite, READ-ONLY repository-custody facts for the task-authorized repository. " +
+	"Returns HEAD and tree identity, current branch, a porcelain status summary (dirty/staged/unstaged/untracked booleans), a stash COUNT and a worktree COUNT, " +
+	"whether the authorized root is the primary worktree, and operation-marker / lock-file PRESENCE. " +
+	"Arguments: operationId only — there is NO path and NO Git command/argument input; the operation always inspects the authorized repository root with fixed internal arguments. " +
+	"Read-only: it never refreshes the index (GIT_OPTIONAL_LOCKS=0), never mutates the repository, and exposes no stash contents, remote URL, credential or unauthorized worktree path. " +
+	"Any fact that cannot be established — or is absent (for example a detached HEAD has no branch) — is reported truthfully; `status` is `partial` with `unavailableFields` when a required fact is unavailable."
+
+/** Error-result helper for `inspect_git` refusals. */
+function refusedInspectGit(
+	operationId: string,
+	reason: "authority_unbound" | "authority_unavailable" | "request_invalid",
+): InspectGitResult {
+	return {
+		operationId,
+		status: "refused",
+		reason,
+		stashCount: "unavailable",
+		worktreeCount: "unavailable",
+		isPrimaryWorktree: "unavailable",
+		markers: {
+			indexLock: "unavailable",
+			mergeHead: "unavailable",
+			cherryPickHead: "unavailable",
+			rebaseInProgress: "unavailable",
+		},
+		unavailableFields: [],
+		authorityApplied: false,
+	}
+}
+
+function resolveAuthorityOrRefuse(
+	host: RepositoryInspectionHost,
+): { ok: true; authority: RepositoryInspectionAuthority } | { ok: false; reason: "authority_unbound" } {
+	const decisionEpoch = host.resolveAuthorityRevision()
+	if (decisionEpoch === undefined) return { ok: false, reason: "authority_unbound" }
+	const snapshot = host.resolveAuthority(decisionEpoch)
+	if (snapshot === undefined) return { ok: false, reason: "authority_unbound" }
+	return {
+		ok: true,
+		authority: {
+			authorizedRoot: snapshot.authorizedRoot,
+			taskId: snapshot.taskId,
+			ownerId: snapshot.ownerId,
+			grantEpoch: snapshot.grantEpoch,
+			decisionEpoch: snapshot.decisionEpoch,
+			valid: snapshot.valid,
+			resolvePathAuthority: snapshot.resolvePathAuthority,
+		},
+	}
+}
+
+/** The `list_repository_files` tool entry point. */
+export function runListRepositoryFilesToolRequest(
+	rawInput: unknown,
+	context: AgentToolContext,
+	host: RepositoryInspectionHost,
+	limits: ListRepositoryFilesLimits = DEFAULT_LIST_REPOSITORY_FILES_LIMITS,
+): ListRepositoryFilesResult {
+	const parsed = ListRepositoryFilesToolInputSchema.safeParse(rawInput)
+	if (!parsed.success) {
+		return {
+			operationId: "",
+			status: "unsupported_input",
+			reason: "request_invalid",
+			directory: ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		}
+	}
+	const data = parsed.data
+	if (context.signal?.aborted) {
+		return {
+			operationId: data.operationId,
+			status: "cancelled",
+			reason: "cancelled",
+			directory: data.directory ?? ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		}
+	}
+	const resolved = resolveAuthorityOrRefuse(host)
+	if (!resolved.ok) {
+		return {
+			operationId: data.operationId,
+			status: "refused",
+			reason: resolved.reason,
+			directory: data.directory ?? ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		}
+	}
+	return runListRepositoryFiles(
+		{
+			operationId: data.operationId,
+			...(data.directory === undefined ? {} : { directory: data.directory }),
+			...(data.nameContains === undefined ? {} : { nameContains: data.nameContains }),
+			...(data.type === undefined ? {} : { type: data.type }),
+			...(data.depth === undefined ? {} : { depth: data.depth }),
+			...(data.limit === undefined ? {} : { limit: data.limit }),
+		},
+		resolved.authority,
+		limits,
+		() => context.signal?.aborted === true,
+	)
+}
+
+/** The `inspect_git` tool entry point. */
+export async function runInspectGitToolRequest(
+	rawInput: unknown,
+	context: AgentToolContext,
+	host: RepositoryInspectionHost,
+): Promise<InspectGitResult> {
+	const parsed = InspectGitToolInputSchema.safeParse(rawInput)
+	if (!parsed.success) {
+		return refusedInspectGit("", "request_invalid")
+	}
+	const request: InspectGitRequest = { operationId: parsed.data.operationId }
+	if (context.signal?.aborted) {
+		return { ...refusedInspectGit(request.operationId, "authority_unbound"), status: "cancelled", reason: "cancelled" }
+	}
+	const resolved = resolveAuthorityOrRefuse(host)
+	if (!resolved.ok) {
+		return refusedInspectGit(request.operationId, resolved.reason)
+	}
+	return runInspectGit(request, resolved.authority, () => context.signal?.aborted === true)
+}
+
+/** Build the model-visible `list_repository_files` tool. */
+export function createListRepositoryFilesTool(options: RepositoryInspectionToolOptions): AgentTool {
+	const limits = options.limits ?? DEFAULT_LIST_REPOSITORY_FILES_LIMITS
+	const tool: AgentTool = createTool({
+		name: LIST_REPOSITORY_FILES_TOOL_NAME,
+		description: LIST_REPOSITORY_FILES_TOOL_DESCRIPTION,
+		inputSchema: LIST_REPOSITORY_FILES_INPUT_JSON_SCHEMA,
+		retryable: false,
+		maxRetries: 0,
+		timeoutMs: 5_000,
+		execute: async (input: unknown, context: AgentToolContext) =>
+			runListRepositoryFilesToolRequest(input, context, options.host, limits),
+	})
+	tool.validateInput = (input: unknown) => {
+		const parsed = ListRepositoryFilesToolInputSchema.safeParse(input)
+		return parsed.success ? undefined : `Invalid input for tool ${LIST_REPOSITORY_FILES_TOOL_NAME}: invalid arguments`
+	}
+	return tool
+}
+
+/** Build the model-visible `inspect_git` tool. */
+export function createInspectGitTool(options: RepositoryInspectionToolOptions): AgentTool {
+	const tool: AgentTool = createTool({
+		name: INSPECT_GIT_TOOL_NAME,
+		description: INSPECT_GIT_TOOL_DESCRIPTION,
+		inputSchema: INSPECT_GIT_INPUT_JSON_SCHEMA,
+		retryable: false,
+		maxRetries: 0,
+		timeoutMs: 5_000,
+		execute: async (input: unknown, context: AgentToolContext) => runInspectGitToolRequest(input, context, options.host),
+	})
+	tool.validateInput = (input: unknown) => {
+		const parsed = InspectGitToolInputSchema.safeParse(input)
+		return parsed.success ? undefined : `Invalid input for tool ${INSPECT_GIT_TOOL_NAME}: invalid arguments`
+	}
+	return tool
+}

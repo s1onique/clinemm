@@ -1056,6 +1056,39 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 	},
 	{
+		// ACT-CLINEMM-AA-05-21-MODEL-CALLABLE-REPOSITORY-INSPECTION-01 — the
+		// DELIVERED read-only, independently-authorized repository inspection
+		// tools (`list_repository_files`, `inspect_git`).
+		//
+		// REACHABILITY ONLY: when this bit is ON the host registers the two
+		// tools. Neither tool carries any authority of its own — every call
+		// requires the incumbent session read authority, active owner identity,
+		// editor trust and the per-path `.clineignore` disclosure boundary
+		// supplied by the host seam; an absent fact fails closed. The capability
+		// preserves its qualified operating mode verbatim: bounded inventories,
+		// a fixed read-only Git fact set, real authorization before disclosure
+		// and no mutation.
+		//
+		// WHY `DOGFOOD_DEFAULT_ON_QUALIFIED`: it is a DELIVERED runtime
+		// capability that must be reachable in dogfood with no environment
+		// variable of its own, while its own qualified mode and independent
+		// authorization boundary are preserved exactly: the profile changes
+		// REACHABILITY, never authority.
+		//
+		// STABLE DEFAULT OFF: the public install keeps its incumbent tool set
+		// byte-for-byte. The operator override `CLINEMM_REPOSITORY_INSPECTION`
+		// still wins in either direction.
+		id: "repository-inspection",
+		label: "Read-only repository inspection tools (list_repository_files, inspect_git)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_REPOSITORY_INSPECTION",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		// ACT-CLINEMM-HAA-04-03-C3 — the DELIVERED content-free context-economics
 		// preparation-attribution capture.
 		//
