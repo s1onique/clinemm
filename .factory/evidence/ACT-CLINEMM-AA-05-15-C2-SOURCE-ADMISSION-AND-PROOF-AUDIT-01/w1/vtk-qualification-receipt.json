@@ -1,0 +1,1973 @@
+[
+  {
+    "scope": "BASE_PROOF_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "d2afdc69899ca59d303e1c311b05d3bfe6bfc41a0ddca2baffeea67540f29aed",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "41dd3a468a74e66e9ca3b6f4491d869585a40326fba0b97237b36c5c08703452",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "z3",
+    "node": "v22.23.2",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+      "tools/formal-verification/gate/kernels.ts": "331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "z3",
+      "z3_version": "4.16.0",
+      "node": "v22.23.2",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "z3",
+        "version": "4.16.0",
+        "observation": "executed-path-lookup",
+        "declared_env_path": null,
+        "declared_env_version_context_only": null
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "kernels": {
+      "vtk02.renewal-budget": {
+        "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+        "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+        "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+        "verified_declarations": 1,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "renewalBudget",
+            "lemma": "renewalBudget_ensures",
+            "verified": 1
+          }
+        ]
+      },
+      "vtk03.renewal-decision-core": {
+        "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+        "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+        "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+        "verified_declarations": 2,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "classifyRenewalProgressCore",
+            "lemma": "classifyRenewalProgressCore_ensures",
+            "verified": 1
+          },
+          {
+            "symbol": "decideRenewalCore",
+            "lemma": "decideRenewalCore_ensures",
+            "verified": 1
+          }
+        ]
+      },
+      "vtk04.editor-auto-approval": {
+        "overlay_sha256": "eeaeb5441a6078cd00f9bdbe7268b8c254aaff81d560028ae0f2d5fde2135490",
+        "formal_model_sha256": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+        "frozen_contract_sha256": "c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b",
+        "verified_declarations": 2,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "evaluateEditAutoApproval",
+            "lemma": "evaluateEditAutoApproval_ensures",
+            "verified": 2
+          }
+        ]
+      },
+      "vtk07.multi-target-authorization": {
+        "overlay_sha256": "f8e2876e7c6e92bcb0678856fcafa4d3ebc74361b584d8b533ce1c525bdf9852",
+        "formal_model_sha256": "37319b861bd678e01ba9edc32f3cc12c64d9d7b9662cbfba3d927c33e2883d66",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
+        "frozen_contract_sha256": "e2d685c5aea8b84c7f8509c28832bb964a1f4d2ca7395d6b93aac0bd08c75377",
+        "verified_declarations": 1,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "aggregateClassifications",
+            "lemma": "aggregateClassifications_ensures",
+            "verified": 1
+          }
+        ]
+      },
+      "vtk06.local-receipt-consumption": {
+        "overlay_sha256": "81ee8446a007e8463a449b68002a80ce72463767341011341ab9f62861e59723",
+        "formal_model_sha256": "0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+        "frozen_contract_sha256": "ff42202a8c41f49ecf5ea375968a428a571f99aeb0aac4c06f9fbf7a623eda2f",
+        "verified_declarations": 4,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "classifyLocalReceiptGate",
+            "lemma": "classifyLocalReceiptGate_ensures",
+            "verified": 2
+          },
+          {
+            "symbol": "classifyObservedLocalSubject",
+            "lemma": "classifyObservedLocalSubject_ensures",
+            "verified": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "scope": "EXECUTABLE_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "d2afdc69899ca59d303e1c311b05d3bfe6bfc41a0ddca2baffeea67540f29aed",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "41dd3a468a74e66e9ca3b6f4491d869585a40326fba0b97237b36c5c08703452",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "z3",
+    "node": "v22.23.2",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+      "tools/formal-verification/gate/kernels.ts": "331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "z3",
+      "z3_version": "4.16.0",
+      "node": "v22.23.2",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "z3",
+        "version": "4.16.0",
+        "observation": "executed-path-lookup",
+        "declared_env_path": null,
+        "declared_env_version_context_only": null
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "executables": {
+      "differential:vtk02.renewal-budget": {
+        "sections": [
+          {
+            "section": null,
+            "cases": 504,
+            "keys": 504,
+            "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+          }
+        ],
+        "identities": {
+          "(flat):expected": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+          "(flat):model": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+          "(flat):production": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18"
+        },
+        "compiledInputSha": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+        "compiledArtifactSha": "e17479dd22e7ec2ce2ebd086993278e39e753fed0765310e3e72e7bed0f770f4"
+      },
+      "differential:vtk03.renewal-decision-core": {
+        "sections": [
+          {
+            "section": "#CLASSIFY",
+            "cases": 32,
+            "keys": 32,
+            "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+          },
+          {
+            "section": "#DECISION",
+            "cases": 40,
+            "keys": 40,
+            "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+          },
+          {
+            "section": "#COMPOSE",
+            "cases": 256,
+            "keys": 256,
+            "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+          }
+        ],
+        "identities": {
+          "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+        },
+        "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+      },
+      "differential:vtk04.editor-auto-approval": {
+        "sections": [
+          {
+            "section": null,
+            "cases": 12,
+            "keys": 12,
+            "sha": "fbfe1c2d8621a1422f370414f93306d564212c9591b96181112560cda44bb50b"
+          }
+        ],
+        "identities": {
+          "(flat):expected": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+          "(flat):model": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+          "(flat):production": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c"
+        },
+        "compiledInputSha": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+        "compiledArtifactSha": "417dc5bb45e28e54d445ba0b7e3b239810afaa4925e09750adf8a0ecb1dcb2af"
+      },
+      "differential:vtk07.multi-target-authorization": {
+        "sections": [
+          {
+            "section": "#PAIRS_TRIPLES",
+            "cases": 36,
+            "keys": 36,
+            "sha": "ab9ebeb1d001b38ec94a8a05d27f039502008c787ab4d205d0d9b1a9fd9d2b9a"
+          },
+          {
+            "section": "#EXHAUSTIVE",
+            "cases": 9841,
+            "keys": 9841,
+            "sha": "a350a06a6c4d7b68edb0297b78569672110b15829703ac96921f13a87f1d09ff"
+          },
+          {
+            "section": "#LONG",
+            "cases": 54,
+            "keys": 54,
+            "sha": "a7d92d50bb51e157d3a6d6a83e8341f2af0b091ba74907960f8da013960cdd54"
+          }
+        ],
+        "identities": {
+          "#PAIRS_TRIPLES:expected": "377fad6f16d148200cead89f1bf94bf86acf16ad67ab2f950b514fae443fc746",
+          "#PAIRS_TRIPLES:model": "377fad6f16d148200cead89f1bf94bf86acf16ad67ab2f950b514fae443fc746",
+          "#PAIRS_TRIPLES:production": "377fad6f16d148200cead89f1bf94bf86acf16ad67ab2f950b514fae443fc746",
+          "#EXHAUSTIVE:expected": "5035f7da463e99e5d68b5b22a619f2911c61cefb37b4ae086880cbbd30274aba",
+          "#EXHAUSTIVE:model": "5035f7da463e99e5d68b5b22a619f2911c61cefb37b4ae086880cbbd30274aba",
+          "#EXHAUSTIVE:production": "5035f7da463e99e5d68b5b22a619f2911c61cefb37b4ae086880cbbd30274aba",
+          "#LONG:expected": "04ea8dbf2d6527436754f4d525c6a040fe6015691e688501384edbf31d5aec28",
+          "#LONG:model": "04ea8dbf2d6527436754f4d525c6a040fe6015691e688501384edbf31d5aec28",
+          "#LONG:production": "04ea8dbf2d6527436754f4d525c6a040fe6015691e688501384edbf31d5aec28"
+        },
+        "compiledInputSha": "37319b861bd678e01ba9edc32f3cc12c64d9d7b9662cbfba3d927c33e2883d66",
+        "compiledArtifactSha": "55a500e2508c3f8d726bd029da8adbbb328a7e6b7b00aea8b6abec26854d7650"
+      },
+      "differential:vtk06.local-receipt-consumption": {
+        "sections": [
+          {
+            "section": "#RECEIPT_GATE",
+            "cases": 16384,
+            "keys": 16384,
+            "sha": "d5e26867db80847094b0f9b4dd98a3dff17650da39b693d7012e1c804ebfc3aa"
+          },
+          {
+            "section": "#OBSERVED_SUBJECT",
+            "cases": 64,
+            "keys": 64,
+            "sha": "592d0fe72ab46507e15059502a98d8263e7552fe41e189bfa5d3ca31980156f0"
+          }
+        ],
+        "identities": {
+          "#RECEIPT_GATE:expected": "95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b",
+          "#RECEIPT_GATE:model": "95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b",
+          "#RECEIPT_GATE:production": "95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b",
+          "#OBSERVED_SUBJECT:expected": "7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13",
+          "#OBSERVED_SUBJECT:model": "7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13",
+          "#OBSERVED_SUBJECT:production": "7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13"
+        },
+        "compiledInputSha": "0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757",
+        "compiledArtifactSha": "70a61041e380c29b976a451c47f105ece87391d113ff034c5eee2a721eb06811"
+      },
+      "domain_rejections": 7,
+      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+      "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+      "correspondence": {
+        "id": "vtk05.containment-authority",
+        "cases": 12,
+        "keys": 12,
+        "outputsSha": "e19d4862127d5949c659ca72f0a798cfaf143f759179168f1261ac07b9188355",
+        "controls": {
+          "ObservationSettlementPreservesContainment": 1,
+          "ObservationSettlementAloneIsNotCompletion": 1,
+          "MatchingRecoveryResolves": 2,
+          "StaleRecoveryIsRejected": 2,
+          "InsufficientEvidenceIsRejected": 2,
+          "DuplicateRecoveryIsNoop": 2,
+          "ResolvedRequiresMatchingIdentity": 2,
+          "CompletionRequiresResolvedContainment": 1
+        },
+        "decisionControls": [
+          {
+            "id": "DM01-SETTLEMENT-ERASES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM02-STALE-EVIDENCE-RESOLVES",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM03-COMPLETION-IGNORES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "0f059ca89bff025329135717391eee272c0726a506b1df5ad1c82d1ace658507",
+        "referenceSha256": "8b95a0c4f641d677827f617cb51ebae029187c332dbc88237b21c334c847db78",
+        "productionSources": {
+          "apps/vscode/src/sdk/background-notify-coordinator.ts": "01bb4e617ec9d6c663f069d48b02958e332b4bd8289ed17c67678b3fa6e0ff1f",
+          "apps/vscode/src/sdk/command-job-manager.ts": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171",
+          "apps/vscode/src/sdk/SdkController.ts": "d1ee6d61c286aa0b81618680c0de9154a9ca5511a043f9219ac7b66287438c7d",
+          "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": "d2802b7c7476914cc40927cf8082be843503319be2e2934c5711e4608c8eb2ba"
+        },
+        "dafny": "4.11.0"
+      },
+      "bwa_correspondence": {
+        "id": "bwa02.structured-join-authority",
+        "cases": 32,
+        "keys": 32,
+        "outputsSha": "6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf",
+        "controls": {
+          "SJ01_ModeAndIdentityConserved": 1,
+          "SJ01_TraceConserved": 1,
+          "SJ02_PendingExcludesContinuation": 1,
+          "SJ03_SoftThresholdNoDetach": 1,
+          "SJ03_NonOkAwaitNoDetach": 1,
+          "SJ04_DetachRequiresGuard": 1,
+          "SJ04_YieldPathConserved": 1,
+          "SJ05_ForeignIdentityInert": 1,
+          "SJ06_PublicationSingular": 1,
+          "SJ06_ContinuationSingular": 1,
+          "SJ06_TerminalAbsorptionRequiresIdentity": 1,
+          "SJ07_DeadlineNonExtension": 1,
+          "SJ07_TruthfulDispositionSplit": 1,
+          "SJ08_UnrelatedAuthorityConserved": 1,
+          "SJ08_CompactionPreservesIdentityAndMode": 1,
+          "SJ09_TerminalEnablesContinuation": 1,
+          "SJ09_InterruptionEnablesContinuation": 1,
+          "StepPreservesInvariant": 1,
+          "TracesPreserveInvariant": 1
+        },
+        "decisionControls": [
+          {
+            "id": "BWA-DM01-IMPLICIT-YIELD",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM02-NONOK-DETACH",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM03-PREMATURE-CONTINUATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM04-WRONG-IDENTITY",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM05-DEADLINE-RENEWAL",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM06-CROSS-INVOCATION-SUPPRESSION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM07-DOUBLE-PUBLICATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304",
+        "referenceSha256": "bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5",
+        "productionSources": {
+          "apps/vscode/src/sdk/structured-command-join-policy.ts": "29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080",
+          "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "4c0be9c3ff97fbcd6b73feb443687b18f72ad334ac76bcb72c164b98fb808549"
+        },
+        "dafny": "4.11.0"
+      },
+      "composition": {
+        "modelSha256": "f1c2bc1b73d31b26564c9ec36acb7e4646d87f077f07767414e800074bf0acc6",
+        "sharedDeclaration": "datatype EditTargetClassification = inside | outside | unavailable",
+        "lemmas": {
+          "T05_join_associative": 1,
+          "T05_join_commutative": 1,
+          "T05_join_idempotent": 1,
+          "T06_concat_nonempty": 1,
+          "T06_concat_empty_left": 1,
+          "T06_concat_empty_right": 1,
+          "T07_multiset_equal": 1,
+          "T08_insert_existing": 2,
+          "T08_repeat_sequence": 1,
+          "T09_append_nonempty": 1,
+          "T09_replace_greater": 2,
+          "T11_empty_or_unavailable_asks": 2,
+          "T12_composed_decision_exact": 2
+        },
+        "theorems": {
+          "T05": [
+            "T05_join_associative",
+            "T05_join_commutative",
+            "T05_join_idempotent"
+          ],
+          "T06": [
+            "T06_concat_nonempty",
+            "T06_concat_empty_left",
+            "T06_concat_empty_right"
+          ],
+          "T07": [
+            "T07_multiset_equal"
+          ],
+          "T08": [
+            "T08_insert_existing",
+            "T08_repeat_sequence"
+          ],
+          "T09": [
+            "T09_append_nonempty",
+            "T09_replace_greater"
+          ],
+          "T11": [
+            "T11_empty_or_unavailable_asks"
+          ],
+          "T12": [
+            "T12_composed_decision_exact"
+          ]
+        },
+        "verified": 26
+      },
+      "composition_campaigns": {
+        "rows": 146,
+        "sections": {
+          "#Q04_CONCAT_NONEMPTY": {
+            "cases": 49,
+            "sha": "daae2ef1a6c4af64f3dc1b9c282bc0f9a0f8009bdfa176416c21e03d435bf6b2"
+          },
+          "#Q04_CONCAT_EMPTY": {
+            "cases": 15,
+            "sha": "a924c652a029c087572c220f3a04c0d688d9a3c6efd11d2e10e4168acd7aaf60"
+          },
+          "#Q04_PERMUTATION": {
+            "cases": 4,
+            "sha": "45e3954353d263add04f74133b96ae87e887d1ed331d25a9be1cc648d1cf46c2"
+          },
+          "#Q04_INSERT_EXISTING": {
+            "cases": 7,
+            "sha": "edd1e387b25a29256a608a9e4f7a11b7ea2a48ed37523b6520850487aa538fae"
+          },
+          "#Q04_REPEAT": {
+            "cases": 7,
+            "sha": "a0446cf66e97fcf524cc2c71be02492892373a940e28add3a34b444cc6b49122"
+          },
+          "#Q04_APPEND_NONEMPTY": {
+            "cases": 21,
+            "sha": "bdb1b8d2720c3606795ecfed81f973ab2c380d2c0feaba16413e87eb9c420c22"
+          },
+          "#Q04_REPLACE_GREATER": {
+            "cases": 6,
+            "sha": "ff7b24aa84f52160283a599ee87a17b8e72e608579e50522ec8b8f8833329f48"
+          },
+          "#Q04_FALSE_LAWS": {
+            "cases": 5,
+            "sha": "2e65634b237e0802fcda77740e3e7f059307d59e3bbee8d339456929f05c4329"
+          },
+          "#Q05_POLICY": {
+            "cases": 32,
+            "sha": "0aa59289254f0612703c62147be4ea151820b2730fe85ef7e79772c83dfef571"
+          }
+        }
+      },
+      "executable_evidence": {
+        "qualified": true,
+        "rows": 20,
+        "suites": {
+          "Q06": {
+            "suite": "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
+            "cases": 12,
+            "sha": "000afb66aef829fab96f2f1582090130cc338a0ac231a7cea8fd18b0f1196425"
+          },
+          "Q07": {
+            "suite": "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
+            "cases": 8,
+            "sha": "e180eb010becd455d8e54ff062a63aaf9f1345e9757c18318320e4e6d92710d7"
+          }
+        },
+        "identities": [
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P01: one inside target, legitimate auto-approval (editor, editFiles=true)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P02: multiple inside targets, legitimate allowance conserved (apply_patch)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P03: inside + outside, BOTH orders, exact policy disposition",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P04: inside + unavailable, BOTH orders, no auto-approval (even with external=true)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P05: inside/outside/unavailable with unavailable FIRST/MIDDLE/LAST",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P06: ALL unavailable",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P07: empty population or actual admission rejection (fail closed)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P08: duplicated/reordered targets, exact applicable outcome conserved",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P09: all-inside with editFiles disabled, NO bypass",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P10: actual classification failure/unavailable producer boundary",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P11: legitimate outside allowance with external permission, without unavailable override",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P12: enumeration/normalization exclusion boundary needed for the admitted domain",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries EMPTY population: editor with no/blank/invalid `path` fails closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries MALFORMED request shape: non-object / primitive inputs are rejected (empty population)",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries EMPTY / MALFORMED apply_patch text: no admitted targets => fail closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries UNKNOWN tool name / legacy edit-tool names are excluded from the admitted surface",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries EXCEPTION boundary: uncanonicalizable workspace root => classifier unavailable => fail closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries UNAVAILABLE producer boundary: real dangling symlink => unavailable => fail closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries SPARSE apply_patch: a single admitted target among malformed markers still classifies it",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries object-shaped apply_patch input: the `input` string field is the admitted carrier"
+        ],
+        "reportSha256": "2b8dfa3010c7976db735ec7a3b41adb219b32a1942c2639ff4f5ca2d8cc9ca79",
+        "reportStartTime": 1798011876801,
+        "command": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "x",
+          "--no-install",
+          "vitest",
+          "run",
+          "--config",
+          "vitest.config.ts",
+          "src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
+          "src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
+          "--reporter=json",
+          "--outputFile=/tmp/aa0515c2/tmp/vtk03-gate-UbUyeF/executable-evidence/qualification-result.json"
+        ],
+        "cwd": "apps/vscode",
+        "toolchain": {
+          "vitest": "4.1.10",
+          "node": "v22.23.2",
+          "bun": "1.4.4"
+        },
+        "suite_source_sha256": {
+          "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts": "ab90b855ae83ca46542da8d85ba0a55e871504b3aa28d36093776d329f6adb8a",
+          "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts": "1f4a64f8e3f566530f6379dbc1ac12ad77c8b538f36dc45ac06d1711fc3d89ea"
+        },
+        "run_started_at_ms": 1798011876633
+      },
+      "rid_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI",
+        "modelSha": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+        "verified": 230,
+        "seamLines": [
+          "RID_SEAM sdk/packages/core/src/runtime/config/agent-message-codec.ts#providerMessagesForModelRequest=5d57c7283f01d87b",
+          "RID_SEAM sdk/packages/core/src/runtime/config/agent-message-codec.ts#runtimeOwnedAttributionMetadata=4198edbf4ffeb149",
+          "RID_SEAM_FILE sdk/packages/core/src/runtime/config/agent-message-codec.ts=009964ea4e2c6fc3dc6d7b518fdb902de39d68cf05e4d3e14b7167878ecfa245",
+          "RID_SEAM sdk/packages/shared/src/llms/request-budget.ts#toProviderVisibleMessages=586a2f0bb1ad9a93",
+          "RID_SEAM_FILE sdk/packages/shared/src/llms/request-budget.ts=ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603"
+        ],
+        "identityLines": [
+          "RID_BIND sdk/packages/agents/src/agent-runtime.stagnation-recovery-accounting.sra01c1.test.ts=44ac06a1b6103882e02a16a07f2ac7a2c54a7cd183da51e7f380b45f232e5500",
+          "RID_BIND sdk/packages/agents/src/agent-runtime.stagnation-recovery-attempt-identity.sra01c1.test.ts=3e56f79f054b335c23ae8b71a50a5c6c467cf44aa9ba5c9717940570d5c43f59",
+          "RID_BIND sdk/packages/agents/src/agent-runtime.ts=c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488",
+          "RID_BIND sdk/packages/core/src/extensions/context/agentic-compaction.ts=a73e256f4cb76431a59b3a6c3636c8d5b4c31cec6628346422a3bfa52e67913d",
+          "RID_BIND sdk/packages/core/src/extensions/context/compaction-shared.ts=bd5016f06b9725a035100acf01cf73041306fe69a32a00d20f362dbc98ec6230",
+          "RID_BIND sdk/packages/core/src/extensions/context/compaction.execution-stagnation-delivery01.test.ts=7cd296876d856113323ac4843956e1d0030dbaadb78403bf45ea9c6be7ed87bf",
+          "RID_BIND sdk/packages/core/src/runtime/config/agent-message-codec.ts=009964ea4e2c6fc3dc6d7b518fdb902de39d68cf05e4d3e14b7167878ecfa245",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.host.test.ts=aa6862f8f68cf791176c37b4a1fa79b24f61786246b2bdd7a11b1a68543f2d79",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.matrix.test.ts=b64620fe66d7efbd23110f259476577a8bf7effdddbedc2ed23a9fe6df44fe30",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.runtime.test.ts=4f1d67083b34df84bfc89167ad2edc2c2dd62cd79b7d34d1973cf03d2ddefe6c",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.test.ts=37c0097ccf1726d3e171b09da8e7fb16c98a3769f3b713d9fbaa271041480f97",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts=d3898465971ba48a5cd46ff684e2a9e1ec3c7a45546fccf83c5a76e9dc0d96d3",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts=b2d491805a90e7f8dc94bce0be3fd495f21d3929ace58227cd7f5598df838643",
+          "RID_BIND sdk/packages/core/src/session/services/message-builder.ts=340ce5134ad6d847b491a7f5b3041a316293cc03a4b37651a272d6f96a1dedc7",
+          "RID_BIND sdk/packages/shared/src/llms/request-budget.ts=ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603",
+          "RID_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "RID_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.correspondence.ts=8025fb2b823b0b6b9215a6d9f279942f3d7b985d8de3946fe97a8598049e9b90",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.evidence-out.ts=b56f9ac7539cc870f29032fd8fe74afc24ed5e3870dfdca2bfc4c728705f2cb8",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.execution-harness.dfy=6c37a3494adcb66d85d89c0e2830b2762514ee0da8944d624fe2f577c34b8554",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.formal-verify.ts=beda0486e99776a10766abac501ba55377be750558a9d44f76706230d5a697be",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.mutants.ts=c0a52a88bed35b4598c2378e77ec922fc9f9ccdc83c4b60e6775e336708eb9ae",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.mutation-classifier.ts=0c2aa8f71c6a3a3ff05f25fe75cb3d3ff8e3137e96cacfa37677fd0a9635bc54",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6"
+        ],
+        "gateLines": [
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY=EXECUTED",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_EXIT=0",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_RECEIPT_SHA256=48fa1b4c1f70b91ca59ee7782b89be2ac48089d662e7d9e686a486389d71d50c",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_OUT=/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI/formal-verify",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_MS=11949",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN=EXECUTED",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_EXIT=0",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_RECEIPT_SHA256=fadcbd1bb546a0cd048939ecefdbc07ece31595dd9a710dde996d12aec72ba6e",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_OUT=/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI/mutation-campaign",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_MS=152425",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=33f93e712b00912753723ca09700361f856869addb7da207b50192606eff347d",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI/correspondence",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_MS=9766"
+        ],
+        "gateIds": [
+          "formal-verify",
+          "mutation-campaign",
+          "correspondence"
+        ],
+        "controlLines": [],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI"
+      },
+      "toca_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi",
+        "modelSha": "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f",
+        "harnessSha": "0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad",
+        "verified": 130,
+        "identityLines": [
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts=fcd217603c55e991cd17cd20a45bdf960cfcbccdbb295b16417225b8f5b11a76",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts=087d31ab060a37a99ce86d1e14e2376888ef7f14e7859037134d76ba5eb3cd61",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts=3576c597018e92ac24856c929971fd1a83ec17e0e4c710dedda4373315bade9c",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts=079de38d9a6c4cfa8c492065559948b4c4c3c60ad4ec657dae53a543fb8d3361",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts=cd68a24605889fd565efc221c9c714904236d491dde54933c21fe67359879707",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts=a8ce0915123b00af04be6dad2a0f55c87315c18c7b09553b84c3759770fadc93",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts=1e31ca133c97c4b5f16be562c025c56b58cd89bbbf63a1a00e775b16118c1f60",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts=b930481c3283e22692227d768b2de55e21f39bff18c4d1f8ccb7d0b8c9fb9b29",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts=e2bdc1e381f8ec8562afe1fcaccff37c715dd5998fe65addb950482f5f23d375",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts=7192e7fbebb0a376b151883d65e01beba9bca944c41730f8ecd4b6ec853f7a47",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts=f1845f99cf4157b4b9925a2cead08ecd0f22c0b3748a15db1d2fa931aefb8fe6",
+          "TOCA_BIND apps/vscode/vitest.config.toca-correspondence.ts=1b8ea7f6873f5fd1b30c83890c524d4d72f83ba5d6e7c683e6f46f1236b0e7a3",
+          "TOCA_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "TOCA_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.comparator.ts=1a8c15a1a38671c862ad1da42e5b788f48490396f6f78a381d74d0f0e5975315",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.correspondence.roster.ts=3bd86a209f34ec66089bdd976f462cc45e23091f71977a19e81b14ab5576f730",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.correspondence.ts=a12076f3ce652ee906dafa9fe79e6e9b7f3661909a1f0d48fce2a1a959cd544e",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.correspondence.vitest.ts=42a54083305b4d2e5aae33fa553c852f8198a2f06abd1ffe0c20bbfc8f50e54a",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.evidence-out.ts=7946c3c38ac5d47ffec9d38e732f618ab33f341b68e8f94bb9705d5186f42fc0",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.execution-harness.dfy=0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.formal-verify.ts=6877824be5772d6e2017fbc477b1a2dae194cdefe90e67eec1f0279d1cab10d1",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.mutants.ts=ca0c5347227d28c1b2836e43fe2c3be1c66bfe17d8653b58847e0059d738b1e6",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.terminal-authority.dfy=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f"
+        ],
+        "gateLines": [
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY=EXECUTED",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_EXIT=0",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_RECEIPT_SHA256=97380e85e07ea2cc41372433abfcf8d9f818f21bba7735946c1e0458b96fb06e",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_OUT=/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi/formal-verify",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_MS=25031",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN=EXECUTED",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_EXIT=0",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_RECEIPT_SHA256=d365f8a462802103ca37a28b3d2213670a164801e7a6d11555bc7247837a0574",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_OUT=/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi/mutation-campaign",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_MS=421355",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=21ee51d1dfef621c2d037960af5b415ce44975b262bd03044eed105cef398887",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi/correspondence",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_MS=17973"
+        ],
+        "gateIds": [
+          "formal-verify",
+          "mutation-campaign",
+          "correspondence"
+        ],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi"
+      },
+      "toca_committed_handoff_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc",
+        "modelSha": "c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d",
+        "verified": 147,
+        "identityLines": [
+          "TOCA_HANDOFF_BIND apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts=b9493284411a14cfbc62e40d9488497ce92bfbbde8bccd2f2fd91f1f579ba04d",
+          "TOCA_HANDOFF_BIND apps/vscode/tsconfig.c5c3c1.json=5b5bf3151310ddaaea7097e50f8560c1510627404b5ddbe397f38a2011b3b221",
+          "TOCA_HANDOFF_BIND apps/vscode/vitest.config.c5c3c1.ts=26840fb8b888054d6432b09d0e9d9e301a45c686a65b8988456ccf2a567ad169",
+          "TOCA_HANDOFF_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "TOCA_HANDOFF_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "TOCA_HANDOFF_BIND tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy=c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d",
+          "TOCA_HANDOFF_BIND tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts=dae76d8570b638ea982067c17e6ea2a18690ae75ea9e679b07020d58ed33536a"
+        ],
+        "gateLines": [
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY=EXECUTED",
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY_EXIT=0",
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY_RECEIPT_SHA256=ae91ae6809c781d8aba9f82f8cb8130de9b67dbc15972e5f6a7b311a47637290",
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY_OUT=/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc/formal-verify",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=4bc13ebc4aa877904637a144659ae135f4481b54b3fe288166562d2ec29d6df6",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc/correspondence",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN=EXECUTED",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN_EXIT=0",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN_RECEIPT_SHA256=72f2584e2a019b628f5f87781adb6d0e31d315e7308b53039d3fe5bd9f2765cd",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN_OUT=/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc/mutation-campaign"
+        ],
+        "gateIds": [
+          "formal-verify",
+          "correspondence",
+          "mutation-campaign"
+        ],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc"
+      },
+      "opd_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-opd-run-42EGN0",
+        "subjectHead": "fa63383632cbbbf88862644018d1ab6bdbd7048d",
+        "subjectTree": "294976b0763c80d86cf54fe9630d03892f5d29f5",
+        "identityLines": [
+          "OPD_BIND apps/vscode/src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts=4d4f3392641268fcef9c42fd7e395fa1ca4df9f8ae810a2b41080c595778c7ba",
+          "OPD_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "OPD_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "OPD_BIND tools/formal-verification/verification/opd01c3c3.oracle.ts=25cbe6ac5300dd6a2ac6c6029de0b4a572ddabd46dd2edd939da73b68142219d",
+          "OPD_BIND tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy=f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+          "OPD_BIND tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy=f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.formal-verify.ts=85cf647a6ba97ccc126d3cc639721b683078b1974f5dadd980d00be2d144b33e",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.identity-sets.ts=aabebb552e5727e9b93f1fe22af52fe06eb9d6c2105e9ef01b4ed2b705ce6f7c",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.source-admission.ts=534dc50bb67f6fdf443ff7fda703a4c24a714a9b04e9a2d4329959801d3f6b26",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.witness.roster.ts=a3ac583bf5e07395ec3362f9418b9718bc9c5b41417956dca24f8bdf07a8410f",
+          "OPD_BIND tools/formal-verification/verification/opd01c5c4.correspondence.manifest.json=0848a1926e55fb5f823225bb662ca47fe78aabee8483eb620872b7766f78a1d7"
+        ],
+        "models": [
+          {
+            "id": "c3c3",
+            "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+            "verified": 70
+          },
+          {
+            "id": "c8",
+            "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+            "verified": 32
+          }
+        ],
+        "mutantsRejected": 13,
+        "a02Checked": 40,
+        "a02ManifestSha256": "0848a1926e55fb5f823225bb662ca47fe78aabee8483eb620872b7766f78a1d7",
+        "afvOutcome": "FRESH_AFTER_REBUILD",
+        "afvSubjectHead": "fa63383632cbbbf88862644018d1ab6bdbd7048d",
+        "afvSubjectTree": "294976b0763c80d86cf54fe9630d03892f5d29f5",
+        "afvConfigDigest": "5f759c54d82dd6485d8ca426a9c20a2ba3b6ba0dc7f3f074918b4bb3be931216",
+        "afvArtifacts": {
+          "@cline/shared": "95031570387fb8eb5e853d32b4dcb4152b4b189efa012b3f46377684eb3f3105",
+          "@cline/llms": "f9b7bfd162595c70b24333c3b9f45c1000f8f2bc2bc33db072af26c52cbfa4d6",
+          "@cline/agents": "3236dd405258a52d487ca05c1c20e58b78bc1e0b073c06ee7e7b8b1a7d68943b",
+          "@cline/core": "efc6d8f083509a7cfac6a25a6efd1a95dd46ddb653871e034d9b36a45e8d61e8"
+        },
+        "gateLines": [
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=6aa10eff30f8a4163b9421d7124380ef7a38a86c196d0d8e5ee029f10bf7792b",
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-opd-run-42EGN0/correspondence"
+        ],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-opd-run-42EGN0"
+      }
+    }
+  },
+  {
+    "scope": "ADVERSARIAL_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "d2afdc69899ca59d303e1c311b05d3bfe6bfc41a0ddca2baffeea67540f29aed",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "41dd3a468a74e66e9ca3b6f4491d869585a40326fba0b97237b36c5c08703452",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "z3",
+    "node": "v22.23.2",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+      "tools/formal-verification/gate/kernels.ts": "331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "z3",
+      "z3_version": "4.16.0",
+      "node": "v22.23.2",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "z3",
+        "version": "4.16.0",
+        "observation": "executed-path-lookup",
+        "declared_env_path": null,
+        "declared_env_version_context_only": null
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "semantic_mutations": [
+      {
+        "id": "B-CTRL-OVERALLOC-V1",
+        "disposition": "EXPECTED_ACCEPTANCE_OBSERVED",
+        "detail": "1 verified, 0 errors",
+        "expectation": "ACCEPT",
+        "protectedProperty": "RB01 control (v1 lower-bound contract)"
+      },
+      {
+        "id": "B01-CLAMP-REMOVED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "4 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RB02 non-negativity clamp"
+      },
+      {
+        "id": "B02-MULTIPLIER-REMOVED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RB01 receipt-credit multiplier"
+      },
+      {
+        "id": "B03-OVERALLOC-V2",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RB01 exact budget"
+      },
+      {
+        "id": "M01-BLOCKER-OVERRIDES-OWNED-WAIT",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RC01/RC02 precedence"
+      },
+      {
+        "id": "M02-CREDITS-OVERRIDE-UNKNOWN",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RC03 unknown coverage"
+      },
+      {
+        "id": "M03-NONFINITE-RECORDED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RC03/RC04 non-finite credits"
+      },
+      {
+        "id": "M04-DISABLED-NOT-FIRST",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD01 disabled precedence"
+      },
+      {
+        "id": "M05-OWNED-WAIT-EXHAUSTED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD02 owned-wait preservation"
+      },
+      {
+        "id": "M06-UNKNOWN-EXHAUSTED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD04 unknown-observation preservation"
+      },
+      {
+        "id": "M07-RECORDED-BYPASSES-EXHAUSTION",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD05/RD06 exhaustion precedence"
+      },
+      {
+        "id": "M08-GRACE-BECOMES-RECOVERY",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD07 grace boundary"
+      },
+      {
+        "id": "M09-WRONG-REASON",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD10 exact reason"
+      },
+      {
+        "id": "M10-WRONG-CLASSIFICATION",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "RD09 classification conservation"
+      },
+      {
+        "id": "E01-UNAVAILABLE-NOT-FAIL-CLOSED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "HP04 unavailable evidence must not authorize (fail closed)"
+      },
+      {
+        "id": "E02-EDIT-TOGGLE-IGNORED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "HP01 disabled-policy precedence (editFiles toggle)"
+      },
+      {
+        "id": "E03-EXTERNAL-AUTHORITY-INVERTED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "HP05 approval authority must not exceed its scope"
+      },
+      {
+        "id": "E04-WRONG-DENIAL-REASON",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "HP08 exact reason payload conservation"
+      },
+      {
+        "id": "M01-IGNORE-SUBJECT-MISMATCH",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'classifyObservedLocalSubject_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "P02 mismatched current subjectDigest must not authorize (stale_source)"
+      },
+      {
+        "id": "M02-IGNORE-DEFINITION-MISMATCH",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "P03 mismatched authorized definition identity must not authorize"
+      },
+      {
+        "id": "M03-FAIL-OPEN-CAPABILITY",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "P03 missing required receipt capability must be denied (fail closed)"
+      },
+      {
+        "id": "M04-REJECT-ALL",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "10 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "P04 qualifying observable evidence must be accepted (non-vacuity)"
+      },
+      {
+        "id": "M05-FIRST-FAILURE-PRECEDENCE",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "6 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "P01 first-failure precedence (capability before identity)"
+      },
+      {
+        "id": "VTK07-M01-UNAVAILABLE-DOWNGRADED",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "T02 unavailable dominance (fail closed)"
+      },
+      {
+        "id": "VTK07-M02-OUTSIDE-DOMINATED-BY-INSIDE",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "T03 outside dominance over inside"
+      },
+      {
+        "id": "VTK07-M03-EARLY-OUTSIDE-HIDES-UNAVAILABLE",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "T02/T07 order-independent dominance (no early exit hides unavailable)"
+      },
+      {
+        "id": "VTK07-M04-UNSAFE-EMPTY-FALLBACK",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "T10 empty population fails closed"
+      },
+      {
+        "id": "VTK07-M05-ALWAYS-UNAVAILABLE",
+        "disposition": "EXPECTED_REJECTION_OBSERVED",
+        "detail": "2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path",
+        "expectation": "REJECT",
+        "protectedProperty": "T04/T12 legitimate allowance (non-vacuity)"
+      }
+    ],
+    "integrity_challenges": [
+      {
+        "id": "ZERO_VERIFICATION",
+        "boundary": "VERIFICATION_COVERAGE",
+        "rejected": true,
+        "detail": "ZERO_VERIFIED_OR_UNRECOGNIZED: exit 0 with 0 verified declarations — a zero-verification response is not evidence"
+      },
+      {
+        "id": "OMITTED_TARGET_DECLARATION",
+        "boundary": "VERIFICATION_COVERAGE",
+        "rejected": true,
+        "detail": "proof declaration 'decideRenewalCore_ensures' absent from the model"
+      },
+      {
+        "id": "SAME_CARDINALITY_WEAKENING",
+        "boundary": "CONTRACT_INTEGRITY",
+        "rejected": true,
+        "detail": "FROZEN CONTRACT WEAKENED OR ALTERED for 'classifyRenewalProgressCore': first diverging clause is //@ ensures facts.ownedWait === facts.ownedWait"
+      },
+      {
+        "id": "UNJUSTIFIED_PRECONDITION",
+        "boundary": "CONTRACT_INTEGRITY",
+        "rejected": true,
+        "detail": "unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s)"
+      },
+      {
+        "id": "CONTRADICTORY_PRECONDITION",
+        "boundary": "CONTRACT_INTEGRITY",
+        "rejected": true,
+        "detail": "unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s)"
+      },
+      {
+        "id": "INJECTED_ASSUMPTION",
+        "boundary": "PROOF_INTEGRITY",
+        "rejected": true,
+        "detail": "dafny audit reported 1 unapproved finding(s): 1 finding(s)"
+      },
+      {
+        "id": "MODIFIED_GENERATED_BODY",
+        "boundary": "GENERATED_CODE_INTEGRITY",
+        "rejected": true,
+        "detail": "GENERATED IMPLEMENTATION ALTERED for 'decideRenewalCore': a decision was replaced by a constant"
+      },
+      {
+        "id": "STALE_MODEL",
+        "boundary": "SOURCE_BINDING",
+        "rejected": true,
+        "detail": "EXECUTABLE SPAN NOT CONSERVED for 'classifyRenewalProgressCore': overlay body differs from the production declaration"
+      },
+      {
+        "id": "PANEL_SOURCE_SUBSTITUTION",
+        "boundary": "SOURCE_BINDING",
+        "rejected": true,
+        "detail": "overlay carries undeclared executable declaration(s): injectedHelper — a parallel implementation is not authorized"
+      },
+      {
+        "id": "MISSING_MANDATORY_MUTANT",
+        "boundary": "CAMPAIGN_COMPLETENESS",
+        "rejected": true,
+        "detail": "MISSING CASE IDENTITIES: B-CTRL-OVERALLOC-V1, B01-CLAMP-REMOVED, B02-MULTIPLIER-REMOVED, B03-OVERALLOC-V2, M01-BLOCKER-OVERRIDES-OWNED-WAIT, M02-CREDITS-OVERRIDE-UNKNOWN, M03-NONFINITE-RECORDED, M04-DISABLED-NOT-FIRST, M05-OWNED-WAIT-EXHAUSTED, M06-UNKNOWN-EXHAUSTED, M07-RECORDED-BYPASSES-EXHAUSTION, M08-GRACE-BECOMES-RECOVERY, M09-WRONG-REASON, M10-WRONG-CLASSIFICATION, E01-UNAVAILABLE-NOT-FAIL-CLOSED, E02-EDIT-TOGGLE-IGNORED, E03-EXTERNAL-AUTHORITY-INVERTED, E04-WRONG-DENIAL-REASON, M01-IGNORE-SUBJECT-MISMATCH, M02-IGNORE-DEFINITION-MISMATCH, M03-FAIL-OPEN-CAPABILITY, M04-REJECT-ALL, M05-FIRST-FAILURE-PRECEDENCE, VTK07-M01-UNAVAILABLE-DOWNGRADED, VTK07-M02-OUTSIDE-DOMINATED-BY-INSIDE, VTK07-M03-EARLY-OUTSIDE-HIDES-UNAVAILABLE, VTK07-M04-UNSAFE-EMPTY-FALLBACK, VTK07-M05-ALWAYS-UNAVAILABLE"
+      },
+      {
+        "id": "INVALID_NUMERIC_DOMAIN_FIXTURE",
+        "boundary": "SEMANTIC_DOMAIN",
+        "rejected": true,
+        "detail": "INVALID_FIXTURE_ACCEPTED: the domain guard rejected 0 fixture(s) but ACCEPTED the intended invalid fixture(s) [1,1,1.5 | 1,1,9007199254740991 | 1,0,Infinity | NaN,1,0 | 1,1,-Infinity | 1.9,1,0 | 9007199254740991,2,1]"
+      },
+      {
+        "id": "MISSING_COMPOSITION_EVIDENCE",
+        "boundary": "COMPOSITION",
+        "rejected": true,
+        "detail": "MISSING MEMBER MODEL 'vtk07.multi-target-authorization': the composition cannot be qualified without it"
+      },
+      {
+        "id": "SHARED_DECLARATION_DRIFT",
+        "boundary": "COMPOSITION",
+        "rejected": true,
+        "detail": "SHARED DECLARATION DRIFT between 'vtk04.editor-auto-approval' and 'vtk07.multi-target-authorization': 'datatype EditTargetClassification = inside | outside | unavailable' vs 'datatype EditTargetClassification = inside | outside | unavailable | unknown'"
+      },
+      {
+        "id": "COMPOSITION_LEMMA_OMITTED",
+        "boundary": "COMPOSITION",
+        "rejected": true,
+        "detail": "REQUIRED THEOREM LEMMA 'T12_composed_decision_exact' (T12) absent from the composed model"
+      },
+      {
+        "id": "COMPOSITION_THEOREM_WEAKENED",
+        "boundary": "COMPOSITION",
+        "rejected": true,
+        "detail": "THEOREM CONTRACT DRIFT for 'T11_empty_or_unavailable_asks' (T11): the frozen requires/ensures strength is not conserved (expected 5 clause line(s))"
+      },
+      {
+        "id": "COMPOSED_DECISION_WIRING_MUTATED",
+        "boundary": "COMPOSITION",
+        "rejected": true,
+        "detail": "COMPOSED DECISION DEFINITION DRIFT: 'ComposedDecision' is not the frozen wiring"
+      },
+      {
+        "id": "MISSING_EXECUTABLE_EVIDENCE",
+        "boundary": "COMPOSITION",
+        "rejected": true,
+        "detail": "WRONG_EXECUTABLE_EVIDENCE_POPULATION: report collected 8 test(s), expected exactly 20"
+      }
+    ],
+    "semantic_expected": 28,
+    "semantic_executed": 28,
+    "integrity_expected": 17,
+    "integrity_executed": 17,
+    "required_mutations_not_executed": 0,
+    "wrong_rejection_boundaries": 0,
+    "rid_adversarial_controls": [
+      "RID_CONTROL_FIXTURE_VALID_formal_verify=ACCEPTED",
+      "RID_CONTROL_FIXTURE_VALID_mutation_campaign=ACCEPTED",
+      "RID_CONTROL_FIXTURE_VALID_correspondence=ACCEPTED",
+      "RID_CONTROL_A01_STALE_RECEIPT_CHANGED_INPUT=REJECTED(RID_EXTERNAL_GATE_EXECUTION)",
+      "RID_CONTROL_A01_FAIL_RECEIPT_EXIT0=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A02_FRESH_PRODUCER_CALL_CENSUS=3/3",
+      "RID_CONTROL_A02_OMITTED_FRESH_PRODUCER=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A03_MISSING_RECEIPT_CLAIMS_SUCCESS=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A04_DUPLICATE_KEY=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A04_PREFIX_SPOOF_PASS_EXTRA=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A04_WRONG_GATE=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A04_WRONG_SUBJECT=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A04_MALFORMED_LINE=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A04_CORRECT_RECEIPT_ACCEPTED=ACCEPTED",
+      "RID_CONTROL_A05_NONZERO_EXIT_WITH_PASS_TEXT=REJECTED(RID_EXTERNAL_GATE_EXECUTION)",
+      "RID_CONTROL_A05_SIGNALLED_CHILD=REJECTED(RID_EXTERNAL_GATE_EXECUTION)",
+      "RID_CONTROL_A05_SPAWN_FAILED=REJECTED(RID_EXTERNAL_GATE_EXECUTION)",
+      "RID_CONTROL_A06_UNKNOWN_TARGET=REJECTED(exit=1)",
+      "RID_CONTROL_A06_MISSING_TARGET_ARGUMENT=REJECTED(exit=1)",
+      "RID_CONTROL_A06_CONFLICTING_SELECTORS=REJECTED(exit=1)",
+      "RID_CONTROL_A07_MODEL_IDENTITY_MISMATCH=REJECTED(RID_TARGET_IDENTITY)",
+      "RID_CONTROL_A07_MODEL_IDENTITY_ORIGINAL=ACCEPTED",
+      "RID_CONTROL_A08_MISSING_CORRESPONDENCE_GROUP=REJECTED(RID_CORRESPONDENCE_ROSTER)",
+      "RID_CONTROL_A08_MUTATION_ARM_COUNT_MISMATCH=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A08_DUPLICATE_CORRESPONDENCE_GROUP=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A09_GROUP_MISMATCH_REPORTED=REJECTED(RID_CORRESPONDENCE_ROSTER)",
+      "RID_CONTROL_A09_COMPARATOR_CONTROL_MISSED=REJECTED(RID_EXTERNAL_GATE_RECEIPT)",
+      "RID_CONTROL_A09_GROUP_ARITHMETIC_DRIFT=REJECTED(RID_CORRESPONDENCE_ROSTER)",
+      "RID_CONTROL_A10_UNSCOPED_SELECTION_INCLUDES_RID=YES",
+      "RID_CONTROL_A11_PREDECESSOR_DESTINATION=REJECTED(RID_EVIDENCE_DESTINATION)",
+      "RID_CONTROL_A11_NONEMPTY_DESTINATION=REJECTED(RID_EVIDENCE_DESTINATION)",
+      "RID_CONTROL_A11_FRESH_DESTINATION=ACCEPTED"
+    ]
+  },
+  {
+    "scope": "FINAL_COMPOSED_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "d2afdc69899ca59d303e1c311b05d3bfe6bfc41a0ddca2baffeea67540f29aed",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "41dd3a468a74e66e9ca3b6f4491d869585a40326fba0b97237b36c5c08703452",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "z3",
+    "node": "v22.23.2",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+      "tools/formal-verification/gate/kernels.ts": "331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "z3",
+      "z3_version": "4.16.0",
+      "node": "v22.23.2",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "z3",
+        "version": "4.16.0",
+        "observation": "executed-path-lookup",
+        "declared_env_path": null,
+        "declared_env_version_context_only": null
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "kernels": {
+      "vtk02.renewal-budget": {
+        "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+        "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+        "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+        "verified_declarations": 1,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "renewalBudget",
+            "lemma": "renewalBudget_ensures",
+            "verified": 1
+          }
+        ]
+      },
+      "vtk03.renewal-decision-core": {
+        "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+        "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+        "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+        "verified_declarations": 2,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "classifyRenewalProgressCore",
+            "lemma": "classifyRenewalProgressCore_ensures",
+            "verified": 1
+          },
+          {
+            "symbol": "decideRenewalCore",
+            "lemma": "decideRenewalCore_ensures",
+            "verified": 1
+          }
+        ]
+      },
+      "vtk04.editor-auto-approval": {
+        "overlay_sha256": "eeaeb5441a6078cd00f9bdbe7268b8c254aaff81d560028ae0f2d5fde2135490",
+        "formal_model_sha256": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+        "frozen_contract_sha256": "c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b",
+        "verified_declarations": 2,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "evaluateEditAutoApproval",
+            "lemma": "evaluateEditAutoApproval_ensures",
+            "verified": 2
+          }
+        ]
+      },
+      "vtk07.multi-target-authorization": {
+        "overlay_sha256": "f8e2876e7c6e92bcb0678856fcafa4d3ebc74361b584d8b533ce1c525bdf9852",
+        "formal_model_sha256": "37319b861bd678e01ba9edc32f3cc12c64d9d7b9662cbfba3d927c33e2883d66",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
+        "frozen_contract_sha256": "e2d685c5aea8b84c7f8509c28832bb964a1f4d2ca7395d6b93aac0bd08c75377",
+        "verified_declarations": 1,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "aggregateClassifications",
+            "lemma": "aggregateClassifications_ensures",
+            "verified": 1
+          }
+        ]
+      },
+      "vtk06.local-receipt-consumption": {
+        "overlay_sha256": "81ee8446a007e8463a449b68002a80ce72463767341011341ab9f62861e59723",
+        "formal_model_sha256": "0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+        "frozen_contract_sha256": "ff42202a8c41f49ecf5ea375968a428a571f99aeb0aac4c06f9fbf7a623eda2f",
+        "verified_declarations": 4,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "classifyLocalReceiptGate",
+            "lemma": "classifyLocalReceiptGate_ensures",
+            "verified": 2
+          },
+          {
+            "symbol": "classifyObservedLocalSubject",
+            "lemma": "classifyObservedLocalSubject_ensures",
+            "verified": 2
+          }
+        ]
+      }
+    },
+    "executables": {
+      "differential:vtk02.renewal-budget": {
+        "sections": [
+          {
+            "section": null,
+            "cases": 504,
+            "keys": 504,
+            "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+          }
+        ],
+        "identities": {
+          "(flat):expected": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+          "(flat):model": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+          "(flat):production": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18"
+        },
+        "compiledInputSha": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+        "compiledArtifactSha": "e17479dd22e7ec2ce2ebd086993278e39e753fed0765310e3e72e7bed0f770f4"
+      },
+      "differential:vtk03.renewal-decision-core": {
+        "sections": [
+          {
+            "section": "#CLASSIFY",
+            "cases": 32,
+            "keys": 32,
+            "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+          },
+          {
+            "section": "#DECISION",
+            "cases": 40,
+            "keys": 40,
+            "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+          },
+          {
+            "section": "#COMPOSE",
+            "cases": 256,
+            "keys": 256,
+            "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+          }
+        ],
+        "identities": {
+          "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+        },
+        "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+      },
+      "differential:vtk04.editor-auto-approval": {
+        "sections": [
+          {
+            "section": null,
+            "cases": 12,
+            "keys": 12,
+            "sha": "fbfe1c2d8621a1422f370414f93306d564212c9591b96181112560cda44bb50b"
+          }
+        ],
+        "identities": {
+          "(flat):expected": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+          "(flat):model": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+          "(flat):production": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c"
+        },
+        "compiledInputSha": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+        "compiledArtifactSha": "417dc5bb45e28e54d445ba0b7e3b239810afaa4925e09750adf8a0ecb1dcb2af"
+      },
+      "differential:vtk07.multi-target-authorization": {
+        "sections": [
+          {
+            "section": "#PAIRS_TRIPLES",
+            "cases": 36,
+            "keys": 36,
+            "sha": "ab9ebeb1d001b38ec94a8a05d27f039502008c787ab4d205d0d9b1a9fd9d2b9a"
+          },
+          {
+            "section": "#EXHAUSTIVE",
+            "cases": 9841,
+            "keys": 9841,
+            "sha": "a350a06a6c4d7b68edb0297b78569672110b15829703ac96921f13a87f1d09ff"
+          },
+          {
+            "section": "#LONG",
+            "cases": 54,
+            "keys": 54,
+            "sha": "a7d92d50bb51e157d3a6d6a83e8341f2af0b091ba74907960f8da013960cdd54"
+          }
+        ],
+        "identities": {
+          "#PAIRS_TRIPLES:expected": "377fad6f16d148200cead89f1bf94bf86acf16ad67ab2f950b514fae443fc746",
+          "#PAIRS_TRIPLES:model": "377fad6f16d148200cead89f1bf94bf86acf16ad67ab2f950b514fae443fc746",
+          "#PAIRS_TRIPLES:production": "377fad6f16d148200cead89f1bf94bf86acf16ad67ab2f950b514fae443fc746",
+          "#EXHAUSTIVE:expected": "5035f7da463e99e5d68b5b22a619f2911c61cefb37b4ae086880cbbd30274aba",
+          "#EXHAUSTIVE:model": "5035f7da463e99e5d68b5b22a619f2911c61cefb37b4ae086880cbbd30274aba",
+          "#EXHAUSTIVE:production": "5035f7da463e99e5d68b5b22a619f2911c61cefb37b4ae086880cbbd30274aba",
+          "#LONG:expected": "04ea8dbf2d6527436754f4d525c6a040fe6015691e688501384edbf31d5aec28",
+          "#LONG:model": "04ea8dbf2d6527436754f4d525c6a040fe6015691e688501384edbf31d5aec28",
+          "#LONG:production": "04ea8dbf2d6527436754f4d525c6a040fe6015691e688501384edbf31d5aec28"
+        },
+        "compiledInputSha": "37319b861bd678e01ba9edc32f3cc12c64d9d7b9662cbfba3d927c33e2883d66",
+        "compiledArtifactSha": "55a500e2508c3f8d726bd029da8adbbb328a7e6b7b00aea8b6abec26854d7650"
+      },
+      "differential:vtk06.local-receipt-consumption": {
+        "sections": [
+          {
+            "section": "#RECEIPT_GATE",
+            "cases": 16384,
+            "keys": 16384,
+            "sha": "d5e26867db80847094b0f9b4dd98a3dff17650da39b693d7012e1c804ebfc3aa"
+          },
+          {
+            "section": "#OBSERVED_SUBJECT",
+            "cases": 64,
+            "keys": 64,
+            "sha": "592d0fe72ab46507e15059502a98d8263e7552fe41e189bfa5d3ca31980156f0"
+          }
+        ],
+        "identities": {
+          "#RECEIPT_GATE:expected": "95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b",
+          "#RECEIPT_GATE:model": "95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b",
+          "#RECEIPT_GATE:production": "95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b",
+          "#OBSERVED_SUBJECT:expected": "7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13",
+          "#OBSERVED_SUBJECT:model": "7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13",
+          "#OBSERVED_SUBJECT:production": "7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13"
+        },
+        "compiledInputSha": "0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757",
+        "compiledArtifactSha": "70a61041e380c29b976a451c47f105ece87391d113ff034c5eee2a721eb06811"
+      },
+      "domain_rejections": 7,
+      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+      "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+      "correspondence": {
+        "id": "vtk05.containment-authority",
+        "cases": 12,
+        "keys": 12,
+        "outputsSha": "e19d4862127d5949c659ca72f0a798cfaf143f759179168f1261ac07b9188355",
+        "controls": {
+          "ObservationSettlementPreservesContainment": 1,
+          "ObservationSettlementAloneIsNotCompletion": 1,
+          "MatchingRecoveryResolves": 2,
+          "StaleRecoveryIsRejected": 2,
+          "InsufficientEvidenceIsRejected": 2,
+          "DuplicateRecoveryIsNoop": 2,
+          "ResolvedRequiresMatchingIdentity": 2,
+          "CompletionRequiresResolvedContainment": 1
+        },
+        "decisionControls": [
+          {
+            "id": "DM01-SETTLEMENT-ERASES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM02-STALE-EVIDENCE-RESOLVES",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM03-COMPLETION-IGNORES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "0f059ca89bff025329135717391eee272c0726a506b1df5ad1c82d1ace658507",
+        "referenceSha256": "8b95a0c4f641d677827f617cb51ebae029187c332dbc88237b21c334c847db78",
+        "productionSources": {
+          "apps/vscode/src/sdk/background-notify-coordinator.ts": "01bb4e617ec9d6c663f069d48b02958e332b4bd8289ed17c67678b3fa6e0ff1f",
+          "apps/vscode/src/sdk/command-job-manager.ts": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171",
+          "apps/vscode/src/sdk/SdkController.ts": "d1ee6d61c286aa0b81618680c0de9154a9ca5511a043f9219ac7b66287438c7d",
+          "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": "d2802b7c7476914cc40927cf8082be843503319be2e2934c5711e4608c8eb2ba"
+        },
+        "dafny": "4.11.0"
+      },
+      "bwa_correspondence": {
+        "id": "bwa02.structured-join-authority",
+        "cases": 32,
+        "keys": 32,
+        "outputsSha": "6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf",
+        "controls": {
+          "SJ01_ModeAndIdentityConserved": 1,
+          "SJ01_TraceConserved": 1,
+          "SJ02_PendingExcludesContinuation": 1,
+          "SJ03_SoftThresholdNoDetach": 1,
+          "SJ03_NonOkAwaitNoDetach": 1,
+          "SJ04_DetachRequiresGuard": 1,
+          "SJ04_YieldPathConserved": 1,
+          "SJ05_ForeignIdentityInert": 1,
+          "SJ06_PublicationSingular": 1,
+          "SJ06_ContinuationSingular": 1,
+          "SJ06_TerminalAbsorptionRequiresIdentity": 1,
+          "SJ07_DeadlineNonExtension": 1,
+          "SJ07_TruthfulDispositionSplit": 1,
+          "SJ08_UnrelatedAuthorityConserved": 1,
+          "SJ08_CompactionPreservesIdentityAndMode": 1,
+          "SJ09_TerminalEnablesContinuation": 1,
+          "SJ09_InterruptionEnablesContinuation": 1,
+          "StepPreservesInvariant": 1,
+          "TracesPreserveInvariant": 1
+        },
+        "decisionControls": [
+          {
+            "id": "BWA-DM01-IMPLICIT-YIELD",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM02-NONOK-DETACH",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM03-PREMATURE-CONTINUATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM04-WRONG-IDENTITY",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM05-DEADLINE-RENEWAL",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM06-CROSS-INVOCATION-SUPPRESSION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM07-DOUBLE-PUBLICATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304",
+        "referenceSha256": "bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5",
+        "productionSources": {
+          "apps/vscode/src/sdk/structured-command-join-policy.ts": "29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080",
+          "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "4c0be9c3ff97fbcd6b73feb443687b18f72ad334ac76bcb72c164b98fb808549"
+        },
+        "dafny": "4.11.0"
+      },
+      "composition": {
+        "modelSha256": "f1c2bc1b73d31b26564c9ec36acb7e4646d87f077f07767414e800074bf0acc6",
+        "sharedDeclaration": "datatype EditTargetClassification = inside | outside | unavailable",
+        "lemmas": {
+          "T05_join_associative": 1,
+          "T05_join_commutative": 1,
+          "T05_join_idempotent": 1,
+          "T06_concat_nonempty": 1,
+          "T06_concat_empty_left": 1,
+          "T06_concat_empty_right": 1,
+          "T07_multiset_equal": 1,
+          "T08_insert_existing": 2,
+          "T08_repeat_sequence": 1,
+          "T09_append_nonempty": 1,
+          "T09_replace_greater": 2,
+          "T11_empty_or_unavailable_asks": 2,
+          "T12_composed_decision_exact": 2
+        },
+        "theorems": {
+          "T05": [
+            "T05_join_associative",
+            "T05_join_commutative",
+            "T05_join_idempotent"
+          ],
+          "T06": [
+            "T06_concat_nonempty",
+            "T06_concat_empty_left",
+            "T06_concat_empty_right"
+          ],
+          "T07": [
+            "T07_multiset_equal"
+          ],
+          "T08": [
+            "T08_insert_existing",
+            "T08_repeat_sequence"
+          ],
+          "T09": [
+            "T09_append_nonempty",
+            "T09_replace_greater"
+          ],
+          "T11": [
+            "T11_empty_or_unavailable_asks"
+          ],
+          "T12": [
+            "T12_composed_decision_exact"
+          ]
+        },
+        "verified": 26
+      },
+      "composition_campaigns": {
+        "rows": 146,
+        "sections": {
+          "#Q04_CONCAT_NONEMPTY": {
+            "cases": 49,
+            "sha": "daae2ef1a6c4af64f3dc1b9c282bc0f9a0f8009bdfa176416c21e03d435bf6b2"
+          },
+          "#Q04_CONCAT_EMPTY": {
+            "cases": 15,
+            "sha": "a924c652a029c087572c220f3a04c0d688d9a3c6efd11d2e10e4168acd7aaf60"
+          },
+          "#Q04_PERMUTATION": {
+            "cases": 4,
+            "sha": "45e3954353d263add04f74133b96ae87e887d1ed331d25a9be1cc648d1cf46c2"
+          },
+          "#Q04_INSERT_EXISTING": {
+            "cases": 7,
+            "sha": "edd1e387b25a29256a608a9e4f7a11b7ea2a48ed37523b6520850487aa538fae"
+          },
+          "#Q04_REPEAT": {
+            "cases": 7,
+            "sha": "a0446cf66e97fcf524cc2c71be02492892373a940e28add3a34b444cc6b49122"
+          },
+          "#Q04_APPEND_NONEMPTY": {
+            "cases": 21,
+            "sha": "bdb1b8d2720c3606795ecfed81f973ab2c380d2c0feaba16413e87eb9c420c22"
+          },
+          "#Q04_REPLACE_GREATER": {
+            "cases": 6,
+            "sha": "ff7b24aa84f52160283a599ee87a17b8e72e608579e50522ec8b8f8833329f48"
+          },
+          "#Q04_FALSE_LAWS": {
+            "cases": 5,
+            "sha": "2e65634b237e0802fcda77740e3e7f059307d59e3bbee8d339456929f05c4329"
+          },
+          "#Q05_POLICY": {
+            "cases": 32,
+            "sha": "0aa59289254f0612703c62147be4ea151820b2730fe85ef7e79772c83dfef571"
+          }
+        }
+      },
+      "executable_evidence": {
+        "qualified": true,
+        "rows": 20,
+        "suites": {
+          "Q06": {
+            "suite": "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
+            "cases": 12,
+            "sha": "000afb66aef829fab96f2f1582090130cc338a0ac231a7cea8fd18b0f1196425"
+          },
+          "Q07": {
+            "suite": "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
+            "cases": 8,
+            "sha": "e180eb010becd455d8e54ff062a63aaf9f1345e9757c18318320e4e6d92710d7"
+          }
+        },
+        "identities": [
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P01: one inside target, legitimate auto-approval (editor, editFiles=true)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P02: multiple inside targets, legitimate allowance conserved (apply_patch)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P03: inside + outside, BOTH orders, exact policy disposition",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P04: inside + unavailable, BOTH orders, no auto-approval (even with external=true)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P05: inside/outside/unavailable with unavailable FIRST/MIDDLE/LAST",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P06: ALL unavailable",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P07: empty population or actual admission rejection (fail closed)",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P08: duplicated/reordered targets, exact applicable outcome conserved",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P09: all-inside with editFiles disabled, NO bypass",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P10: actual classification failure/unavailable producer boundary",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P11: legitimate outside allowance with external permission, without unavailable override",
+          "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses P12: enumeration/normalization exclusion boundary needed for the admitted domain",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries EMPTY population: editor with no/blank/invalid `path` fails closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries MALFORMED request shape: non-object / primitive inputs are rejected (empty population)",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries EMPTY / MALFORMED apply_patch text: no admitted targets => fail closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries UNKNOWN tool name / legacy edit-tool names are excluded from the admitted surface",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries EXCEPTION boundary: uncanonicalizable workspace root => classifier unavailable => fail closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries UNAVAILABLE producer boundary: real dangling symlink => unavailable => fail closed",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries SPARSE apply_patch: a single admitted target among malformed markers still classifies it",
+          "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries object-shaped apply_patch input: the `input` string field is the admitted carrier"
+        ],
+        "reportSha256": "2b8dfa3010c7976db735ec7a3b41adb219b32a1942c2639ff4f5ca2d8cc9ca79",
+        "reportStartTime": 1798011876801,
+        "command": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "x",
+          "--no-install",
+          "vitest",
+          "run",
+          "--config",
+          "vitest.config.ts",
+          "src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
+          "src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
+          "--reporter=json",
+          "--outputFile=/tmp/aa0515c2/tmp/vtk03-gate-UbUyeF/executable-evidence/qualification-result.json"
+        ],
+        "cwd": "apps/vscode",
+        "toolchain": {
+          "vitest": "4.1.10",
+          "node": "v22.23.2",
+          "bun": "1.4.4"
+        },
+        "suite_source_sha256": {
+          "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts": "ab90b855ae83ca46542da8d85ba0a55e871504b3aa28d36093776d329f6adb8a",
+          "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts": "1f4a64f8e3f566530f6379dbc1ac12ad77c8b538f36dc45ac06d1711fc3d89ea"
+        },
+        "run_started_at_ms": 1798011876633
+      },
+      "rid_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI",
+        "modelSha": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+        "verified": 230,
+        "seamLines": [
+          "RID_SEAM sdk/packages/core/src/runtime/config/agent-message-codec.ts#providerMessagesForModelRequest=5d57c7283f01d87b",
+          "RID_SEAM sdk/packages/core/src/runtime/config/agent-message-codec.ts#runtimeOwnedAttributionMetadata=4198edbf4ffeb149",
+          "RID_SEAM_FILE sdk/packages/core/src/runtime/config/agent-message-codec.ts=009964ea4e2c6fc3dc6d7b518fdb902de39d68cf05e4d3e14b7167878ecfa245",
+          "RID_SEAM sdk/packages/shared/src/llms/request-budget.ts#toProviderVisibleMessages=586a2f0bb1ad9a93",
+          "RID_SEAM_FILE sdk/packages/shared/src/llms/request-budget.ts=ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603"
+        ],
+        "identityLines": [
+          "RID_BIND sdk/packages/agents/src/agent-runtime.stagnation-recovery-accounting.sra01c1.test.ts=44ac06a1b6103882e02a16a07f2ac7a2c54a7cd183da51e7f380b45f232e5500",
+          "RID_BIND sdk/packages/agents/src/agent-runtime.stagnation-recovery-attempt-identity.sra01c1.test.ts=3e56f79f054b335c23ae8b71a50a5c6c467cf44aa9ba5c9717940570d5c43f59",
+          "RID_BIND sdk/packages/agents/src/agent-runtime.ts=c503bbd95643a384c6239a7700a270fb6fc0aaf8c3f1d53f05fa365232d3a488",
+          "RID_BIND sdk/packages/core/src/extensions/context/agentic-compaction.ts=a73e256f4cb76431a59b3a6c3636c8d5b4c31cec6628346422a3bfa52e67913d",
+          "RID_BIND sdk/packages/core/src/extensions/context/compaction-shared.ts=bd5016f06b9725a035100acf01cf73041306fe69a32a00d20f362dbc98ec6230",
+          "RID_BIND sdk/packages/core/src/extensions/context/compaction.execution-stagnation-delivery01.test.ts=7cd296876d856113323ac4843956e1d0030dbaadb78403bf45ea9c6be7ed87bf",
+          "RID_BIND sdk/packages/core/src/runtime/config/agent-message-codec.ts=009964ea4e2c6fc3dc6d7b518fdb902de39d68cf05e4d3e14b7167878ecfa245",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.host.test.ts=aa6862f8f68cf791176c37b4a1fa79b24f61786246b2bdd7a11b1a68543f2d79",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.matrix.test.ts=b64620fe66d7efbd23110f259476577a8bf7effdddbedc2ed23a9fe6df44fe30",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.runtime.test.ts=4f1d67083b34df84bfc89167ad2edc2c2dd62cd79b7d34d1973cf03d2ddefe6c",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.test.ts=37c0097ccf1726d3e171b09da8e7fb16c98a3769f3b713d9fbaa271041480f97",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts=d3898465971ba48a5cd46ff684e2a9e1ec3c7a45546fccf83c5a76e9dc0d96d3",
+          "RID_BIND sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts=b2d491805a90e7f8dc94bce0be3fd495f21d3929ace58227cd7f5598df838643",
+          "RID_BIND sdk/packages/core/src/session/services/message-builder.ts=340ce5134ad6d847b491a7f5b3041a316293cc03a4b37651a272d6f96a1dedc7",
+          "RID_BIND sdk/packages/shared/src/llms/request-budget.ts=ed9e87ab82760bd2ed6f5cf355ec865856db425266abb81e17b16cfe7ac8b603",
+          "RID_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "RID_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.correspondence.ts=8025fb2b823b0b6b9215a6d9f279942f3d7b985d8de3946fe97a8598049e9b90",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.evidence-out.ts=b56f9ac7539cc870f29032fd8fe74afc24ed5e3870dfdca2bfc4c728705f2cb8",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.execution-harness.dfy=6c37a3494adcb66d85d89c0e2830b2762514ee0da8944d624fe2f577c34b8554",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.formal-verify.ts=beda0486e99776a10766abac501ba55377be750558a9d44f76706230d5a697be",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.mutants.ts=c0a52a88bed35b4598c2378e77ec922fc9f9ccdc83c4b60e6775e336708eb9ae",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.mutation-classifier.ts=0c2aa8f71c6a3a3ff05f25fe75cb3d3ff8e3137e96cacfa37677fd0a9635bc54",
+          "RID_BIND tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6"
+        ],
+        "gateLines": [
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY=EXECUTED",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_EXIT=0",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_RECEIPT_SHA256=48fa1b4c1f70b91ca59ee7782b89be2ac48089d662e7d9e686a486389d71d50c",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_OUT=/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI/formal-verify",
+          "RID_EXTERNAL_GATE_FORMAL_VERIFY_MS=11949",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN=EXECUTED",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_EXIT=0",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_RECEIPT_SHA256=fadcbd1bb546a0cd048939ecefdbc07ece31595dd9a710dde996d12aec72ba6e",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_OUT=/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI/mutation-campaign",
+          "RID_EXTERNAL_GATE_MUTATION_CAMPAIGN_MS=152425",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=33f93e712b00912753723ca09700361f856869addb7da207b50192606eff347d",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI/correspondence",
+          "RID_EXTERNAL_GATE_CORRESPONDENCE_MS=9766"
+        ],
+        "gateIds": [
+          "formal-verify",
+          "mutation-campaign",
+          "correspondence"
+        ],
+        "controlLines": [],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-rid-run-eGW8ZI"
+      },
+      "toca_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi",
+        "modelSha": "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f",
+        "harnessSha": "0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad",
+        "verified": 130,
+        "identityLines": [
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts=fcd217603c55e991cd17cd20a45bdf960cfcbccdbb295b16417225b8f5b11a76",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts=087d31ab060a37a99ce86d1e14e2376888ef7f14e7859037134d76ba5eb3cd61",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts=3576c597018e92ac24856c929971fd1a83ec17e0e4c710dedda4373315bade9c",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts=079de38d9a6c4cfa8c492065559948b4c4c3c60ad4ec657dae53a543fb8d3361",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts=cd68a24605889fd565efc221c9c714904236d491dde54933c21fe67359879707",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts=a8ce0915123b00af04be6dad2a0f55c87315c18c7b09553b84c3759770fadc93",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts=1e31ca133c97c4b5f16be562c025c56b58cd89bbbf63a1a00e775b16118c1f60",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts=b930481c3283e22692227d768b2de55e21f39bff18c4d1f8ccb7d0b8c9fb9b29",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts=e2bdc1e381f8ec8562afe1fcaccff37c715dd5998fe65addb950482f5f23d375",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts=7192e7fbebb0a376b151883d65e01beba9bca944c41730f8ecd4b6ec853f7a47",
+          "TOCA_BIND apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts=f1845f99cf4157b4b9925a2cead08ecd0f22c0b3748a15db1d2fa931aefb8fe6",
+          "TOCA_BIND apps/vscode/vitest.config.toca-correspondence.ts=1b8ea7f6873f5fd1b30c83890c524d4d72f83ba5d6e7c683e6f46f1236b0e7a3",
+          "TOCA_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "TOCA_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.comparator.ts=1a8c15a1a38671c862ad1da42e5b788f48490396f6f78a381d74d0f0e5975315",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.correspondence.roster.ts=3bd86a209f34ec66089bdd976f462cc45e23091f71977a19e81b14ab5576f730",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.correspondence.ts=a12076f3ce652ee906dafa9fe79e6e9b7f3661909a1f0d48fce2a1a959cd544e",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.correspondence.vitest.ts=42a54083305b4d2e5aae33fa553c852f8198a2f06abd1ffe0c20bbfc8f50e54a",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.evidence-out.ts=7946c3c38ac5d47ffec9d38e732f618ab33f341b68e8f94bb9705d5186f42fc0",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.execution-harness.dfy=0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.formal-verify.ts=6877824be5772d6e2017fbc477b1a2dae194cdefe90e67eec1f0279d1cab10d1",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.mutants.ts=ca0c5347227d28c1b2836e43fe2c3be1c66bfe17d8653b58847e0059d738b1e6",
+          "TOCA_BIND tools/formal-verification/verification/vtk_toca.terminal-authority.dfy=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f"
+        ],
+        "gateLines": [
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY=EXECUTED",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_EXIT=0",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_RECEIPT_SHA256=97380e85e07ea2cc41372433abfcf8d9f818f21bba7735946c1e0458b96fb06e",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_OUT=/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi/formal-verify",
+          "TOCA_EXTERNAL_GATE_FORMAL_VERIFY_MS=25031",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN=EXECUTED",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_EXIT=0",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_RECEIPT_SHA256=d365f8a462802103ca37a28b3d2213670a164801e7a6d11555bc7247837a0574",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_OUT=/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi/mutation-campaign",
+          "TOCA_EXTERNAL_GATE_MUTATION_CAMPAIGN_MS=421355",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=21ee51d1dfef621c2d037960af5b415ce44975b262bd03044eed105cef398887",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi/correspondence",
+          "TOCA_EXTERNAL_GATE_CORRESPONDENCE_MS=17973"
+        ],
+        "gateIds": [
+          "formal-verify",
+          "mutation-campaign",
+          "correspondence"
+        ],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-toca-run-CjMVMi"
+      },
+      "toca_committed_handoff_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc",
+        "modelSha": "c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d",
+        "verified": 147,
+        "identityLines": [
+          "TOCA_HANDOFF_BIND apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts=b9493284411a14cfbc62e40d9488497ce92bfbbde8bccd2f2fd91f1f579ba04d",
+          "TOCA_HANDOFF_BIND apps/vscode/tsconfig.c5c3c1.json=5b5bf3151310ddaaea7097e50f8560c1510627404b5ddbe397f38a2011b3b221",
+          "TOCA_HANDOFF_BIND apps/vscode/vitest.config.c5c3c1.ts=26840fb8b888054d6432b09d0e9d9e301a45c686a65b8988456ccf2a567ad169",
+          "TOCA_HANDOFF_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "TOCA_HANDOFF_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "TOCA_HANDOFF_BIND tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy=c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d",
+          "TOCA_HANDOFF_BIND tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts=dae76d8570b638ea982067c17e6ea2a18690ae75ea9e679b07020d58ed33536a"
+        ],
+        "gateLines": [
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY=EXECUTED",
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY_EXIT=0",
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY_RECEIPT_SHA256=ae91ae6809c781d8aba9f82f8cb8130de9b67dbc15972e5f6a7b311a47637290",
+          "TOCA_HANDOFF_EXTERNAL_GATE_FORMAL_VERIFY_OUT=/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc/formal-verify",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=4bc13ebc4aa877904637a144659ae135f4481b54b3fe288166562d2ec29d6df6",
+          "TOCA_HANDOFF_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc/correspondence",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN=EXECUTED",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN_EXIT=0",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN_RECEIPT_SHA256=72f2584e2a019b628f5f87781adb6d0e31d315e7308b53039d3fe5bd9f2765cd",
+          "TOCA_HANDOFF_EXTERNAL_GATE_MUTATION_CAMPAIGN_OUT=/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc/mutation-campaign"
+        ],
+        "gateIds": [
+          "formal-verify",
+          "correspondence",
+          "mutation-campaign"
+        ],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-toca-handoff-run-IMUvpc"
+      },
+      "opd_target": {
+        "qualified": true,
+        "run_dir": "/tmp/aa0515c2/tmp/vtk-opd-run-42EGN0",
+        "subjectHead": "fa63383632cbbbf88862644018d1ab6bdbd7048d",
+        "subjectTree": "294976b0763c80d86cf54fe9630d03892f5d29f5",
+        "identityLines": [
+          "OPD_BIND apps/vscode/src/sdk/__tests__/opd01c3c9.frozen-subject-correspondence.test.ts=4d4f3392641268fcef9c42fd7e395fa1ca4df9f8ae810a2b41080c595778c7ba",
+          "OPD_BIND tools/formal-verification/gate/kernels.ts=331ebf523d6287995b7d55dbed2362abddd14b4b2eb1cecba3d049757349d642",
+          "OPD_BIND tools/formal-verification/gate/vtk-qualify.ts=465821c7081b1296e21fa59a0a2bcea5f38f8e4020ed14a02c632760787628b6",
+          "OPD_BIND tools/formal-verification/verification/opd01c3c3.oracle.ts=25cbe6ac5300dd6a2ac6c6029de0b4a572ddabd46dd2edd939da73b68142219d",
+          "OPD_BIND tools/formal-verification/verification/opd01c3c3.terminal-application-authority.dfy=f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+          "OPD_BIND tools/formal-verification/verification/opd01c3c8.terminal-admission-atomicity.dfy=f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.formal-verify.ts=85cf647a6ba97ccc126d3cc639721b683078b1974f5dadd980d00be2d144b33e",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.identity-sets.ts=aabebb552e5727e9b93f1fe22af52fe06eb9d6c2105e9ef01b4ed2b705ce6f7c",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.source-admission.ts=534dc50bb67f6fdf443ff7fda703a4c24a714a9b04e9a2d4329959801d3f6b26",
+          "OPD_BIND tools/formal-verification/verification/opd01c5.witness.roster.ts=a3ac583bf5e07395ec3362f9418b9718bc9c5b41417956dca24f8bdf07a8410f",
+          "OPD_BIND tools/formal-verification/verification/opd01c5c4.correspondence.manifest.json=0848a1926e55fb5f823225bb662ca47fe78aabee8483eb620872b7766f78a1d7"
+        ],
+        "models": [
+          {
+            "id": "c3c3",
+            "sha256": "f0cda86b215235009b44e621540452b50eea60f7c4f5626d30a3299e201dddcd",
+            "verified": 70
+          },
+          {
+            "id": "c8",
+            "sha256": "f3eee91e0e6e3257877b444287dc6c32e2a7c3b6b569897c1274bd1e3cbf6905",
+            "verified": 32
+          }
+        ],
+        "mutantsRejected": 13,
+        "a02Checked": 40,
+        "a02ManifestSha256": "0848a1926e55fb5f823225bb662ca47fe78aabee8483eb620872b7766f78a1d7",
+        "afvOutcome": "FRESH_AFTER_REBUILD",
+        "afvSubjectHead": "fa63383632cbbbf88862644018d1ab6bdbd7048d",
+        "afvSubjectTree": "294976b0763c80d86cf54fe9630d03892f5d29f5",
+        "afvConfigDigest": "5f759c54d82dd6485d8ca426a9c20a2ba3b6ba0dc7f3f074918b4bb3be931216",
+        "afvArtifacts": {
+          "@cline/shared": "95031570387fb8eb5e853d32b4dcb4152b4b189efa012b3f46377684eb3f3105",
+          "@cline/llms": "f9b7bfd162595c70b24333c3b9f45c1000f8f2bc2bc33db072af26c52cbfa4d6",
+          "@cline/agents": "3236dd405258a52d487ca05c1c20e58b78bc1e0b073c06ee7e7b8b1a7d68943b",
+          "@cline/core": "efc6d8f083509a7cfac6a25a6efd1a95dd46ddb653871e034d9b36a45e8d61e8"
+        },
+        "gateLines": [
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE=EXECUTED",
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE_EXIT=0",
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE_RECEIPT_SHA256=6aa10eff30f8a4163b9421d7124380ef7a38a86c196d0d8e5ee029f10bf7792b",
+          "OPD_EXTERNAL_GATE_CORRESPONDENCE_OUT=/tmp/aa0515c2/tmp/vtk-opd-run-42EGN0/correspondence"
+        ],
+        "runDir": "/tmp/aa0515c2/tmp/vtk-opd-run-42EGN0"
+      }
+    },
+    "adversarial_settled": true
+  }
+]

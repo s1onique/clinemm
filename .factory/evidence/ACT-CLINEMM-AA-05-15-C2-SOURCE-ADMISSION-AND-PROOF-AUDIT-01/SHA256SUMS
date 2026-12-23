@@ -1,0 +1,11 @@
+645614397d4d7504521fa2ce90129371bcfa4e75bbd7b07bdd67f2f8b3210844  ./terminal-report.md
+1d2e5fd9220ea6b9232758355bca99de650b09b08b8b2e198732c48b387dbb1c  ./w0/entry-custody.txt
+5ecb62a62f653b5daaa797c6f4f10ee7c140c23f43a2bf997a473c4dbe08bc57  ./w1/build-sdk-freshness.log
+82b2e8a87ba1a1a47eefbb01ef868e3a090fe1668d10554430d091c1fab22525  ./w1/gate-extension-typecheck.log
+351c492ee6f9c0d04e25d10f32eea65ed5822bc2192d284db1a5dbb106531dbc  ./w1/gate-source-delivery-prepublish.log
+388a0ff2b514dd1e88c8c239ad7e0a4791d03b0bd71bb6b4ee1ea27e7f5c095c  ./w1/gate-vtk-formal-qualification.log
+2d8841adaa84e792fc539ab7a3a5ee655213e3ac065579a3367b16321990b2a8  ./w1/vtk-qualification-attempt0-env-fail.log
+2f3749497cf3fce9085fbcc405d48762f21b9a1cb6dfb93503ec3907af4c6553  ./w1/vtk-qualification-attempt1-typecheck-fail.log
+048e4a4070b003b1b955c4bbc0a9581e673619491675d5b443cc5adc35cd4879  ./w1/vtk-qualification-receipt.json
+a71b721fbbe3489eea35d054bab6c37fa67e66e4ae693c853fd5c32063ba7a15  ./w2/dafny-audit.log
+212336815990788a84f4fbf156b2f8cda34c2aaf5de52602e1aed8f6cfcd47df  ./w2/dafny-verify.log

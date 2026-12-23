@@ -1,0 +1,17 @@
+ACT-CLINEMM-AA-05-15-C2-SOURCE-ADMISSION-AND-PROOF-AUDIT-01 W0 ENTRY CUSTODY
+ENTRY_HEAD=fa63383632cbbbf88862644018d1ab6bdbd7048d
+ENTRY_TREE=294976b0763c80d86cf54fe9630d03892f5d29f5
+BRANCH=main
+WORKTREE_STATUS:
+?? .factory/evidence/ACT-CLINEMM-AA-05-15-C2-SOURCE-ADMISSION-AND-PROOF-AUDIT-01/
+STASH_LIST_COUNT=0
+C1_CUSTODY_HINTS:
+  83085e6c7ab59619e83bd3d2a9634eab5a6ee2e8 type=commit subject=ACT-CLINEMM-AA-05-15-C1: W0 frozen 49-occurrence ledger, W2 successor Dafny model (F1-F12, 54 verified, 8/8 mutants rejected, correspondence PASS), W1 scoreboard, W3 fresh regressions, evidence bundle
+  d4a71f398eedaa478f9eaa21f6301285f6255f30 type=commit subject=ACT-CLINEMM-AA-05-15-C1: mandatory gate receipts on committed subject (repository-hygiene EXIT 0, extension-typecheck EXIT 0), FINAL_HEAD, verified SHA256SUMS 22/22
+  9f7a23f72e107df88f08e7e1a6368dc040ca5256 type=commit subject=ACT-CLINEMM-AA-05-15: evidence bundle — W0 entry custody, RED/necessity/GREEN witness logs, SDK rebuild, mandatory gate receipts, terminal report D2 partial, SHA256SUMS
+ANCESTRY_83085e6c_IN_HEAD=NO
+AA0515C1_MODEL_SHA256:
+22f2dc332a03fb2455d8de2ebb5f378ae8fe373f2780fe205d2d492c36247375  tools/formal-verification/verification/aa0515c1.corpus-delivery-accounting.dfy
+25a074138d950f3cbbf5a718b43954bcffdc45692a9507eb73b9a42c9959de00  tools/formal-verification/verification/aa0515c1.correspondence-harness.dfy
+f319c11c793cad5bbbd8f492cba0b7ac7d39b49563984c061698e2ae7c83bffb  tools/formal-verification/verification/aa0515c1.correspondence-check.ts
+MODEL_DIFF_VS_83085e6c=0 lines
