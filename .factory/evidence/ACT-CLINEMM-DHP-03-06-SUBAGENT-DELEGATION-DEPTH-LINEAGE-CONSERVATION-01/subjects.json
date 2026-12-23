@@ -1,0 +1,69 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-06",
+	"full_act_id": "ACT-CLINEMM-DHP-03-06-SUBAGENT-DELEGATION-DEPTH-LINEAGE-CONSERVATION-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "BOUNDED_DEFENSIVE_SOURCE_QUALIFICATION_OF_EXISTING_DELEGATION_DEPTH_RESTRICTION_AND_LINEAGE",
+	"mode": "BOUNDED_REAL_SEAM_SOURCE_REVIEW / DEFER_UNESTABLISHED_RESTRICTION / NO_PRODUCTION_CHANGE / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "5ce9e3bb952caee12b673f77bc5d19e222beb541",
+		"tree": "350623d9d744d9ba80fc26deb508460422d1d180",
+		"tracked_worktree": "CLEAN",
+		"stashes_preserved": [
+			"stash@{0}: On main: daf01-wip",
+			"stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+		],
+		"foreign_prunable_worktrees_untouched": true,
+		"active_git_mutation": "none"
+	},
+	"parent_dhp02c6": {
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_git_blob": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"dsh_comparison_pin": {
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+			"present_in_this_repository": false,
+			"note": "external read-only comparison pin; never advanced"
+		},
+		"clinemm_comparison_pin": {
+			"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+			"tree": "106c808d43845e331a75b7d0e705dd6e63db909b",
+			"present_in_this_repository": true,
+			"note": "read-only comparison pin; never advanced"
+		},
+		"cohort_b_row_agent_subagent_depth": {
+			"comparison": "DSH_STRONGER",
+			"clinemm_side": "ABSENT_WITHIN_DECLARED_SCOPE",
+			"clinemm_note": "in the bounded ClineMM search of the subagent/team spawn seams no delegation-depth accounting or depth cap was located"
+		},
+		"related_rows": {
+			"agent.subagent": "PARTIAL_OVERLAP",
+			"agent.parallel.sessions": "PARTIAL_OVERLAP"
+		}
+	},
+	"predecessor_evidence": {
+		"dhp0305": ".factory/evidence/ACT-CLINEMM-DHP-03-05-SESSION-ARTIFACT-VERSIONING-AND-MIGRATION-CONSERVATION-01/",
+		"dhp0304c3": ".factory/evidence/ACT-CLINEMM-DHP-03-04-C3-ATOMIC-COMMIT-ACKNOWLEDGEMENT-CONSERVATION-01/",
+		"dhp0302c1": ".factory/evidence/ACT-CLINEMM-DHP-03-02-C1-REFERENCE-CONSERVATION-CORRESPONDENCE-CLOSURE-01/",
+		"note": "Predecessor evidence bytes preserved byte-for-byte, untouched. Historical SHAs are custody hints only, not new ancestry floors."
+	},
+	"selected_seam": {
+		"lineage_type": "SessionLineage (sdk/packages/shared/src/session/records.ts:26-32)",
+		"lineage_fields": ["parentSessionId", "agentId", "parentAgentId", "conversationId", "isSubagent"],
+		"depth_field_present": false,
+		"depth_cap_present": false,
+		"depth_restriction_owner_present": false,
+		"root_convention": "isRootSessionRecord (sdk/packages/core/src/runtime/host/history.ts:84-90) = isSubagent !== true && !asTrimmedString(parentSessionId)",
+		"spawn_seams": [
+			"sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts:117-204",
+			"sdk/packages/core/src/runtime/host/local/spawn-tool.ts:121-193",
+			"sdk/packages/core/src/extensions/tools/team/delegated-agent.ts:131-166",
+			"sdk/packages/core/src/session/team/team-child-session-manager.ts:74-124"
+		]
+	},
+	"adoption_branch": "DEFER_UNESTABLISHED_RESTRICTION",
+	"subject_commit": null,
+	"no_production_change": true,
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, dependency installation, network fetch, push, release or VSIX packaging was performed."
+}

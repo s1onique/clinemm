@@ -1,0 +1,57 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-06",
+	"terminal_disposition": "D2 DHP03_06_PARTIAL_OR_DEFERRED",
+	"adoption_branch": "DEFER_UNESTABLISHED_RESTRICTION",
+	"entry_head": "5ce9e3bb952caee12b673f77bc5d19e222beb541",
+	"entry_tree": "350623d9d744d9ba80fc26deb508460422d1d180",
+	"subject_head": "5ce9e3bb952caee12b673f77bc5d19e222beb541",
+	"subject_tree": "350623d9d744d9ba80fc26deb508460422d1d180",
+	"bounded_production_change": "NONE (DEFER_UNESTABLISHED_RESTRICTION)",
+	"missing_prerequisite": {
+		"effective_cap": "NOT_ESTABLISHED — no persisted delegation-depth field, no maximum-depth cap in ClineMM production source at the pin",
+		"authority_owner": "NOT_ESTABLISHED — no owner of a depth restriction exists",
+		"numeric_domain": "NOT_ESTABLISHED — no integer depth field exists",
+		"compatible_metadata_contract": "NOT_ESTABLISHED — SessionLineage/SessionRow/SessionManifest carry no depth field",
+		"decision_boundary": "MISSING — no depth enforcement decision exists in the spawn/team/delegated seams"
+	},
+	"reopen_condition": "A separately approved policy must establish, in production source: (1) an authoritative persisted delegation-depth field with a defined owner; (2) an effective maximum-depth cap value and its boundary interpretation (the incumbent's own arithmetic convention); (3) a compatible metadata/persistence contract carrying that depth; (4) a decision boundary where the cap is enforced. Then this ACT can be reopened to qualify R1-R6, F1-F6, the proof audit and the compiled-oracle correspondence.",
+	"incumbent_facts": {
+		"lineage_type": "SessionLineage { parentSessionId?, agentId?, parentAgentId?, conversationId?, isSubagent: boolean } (sdk/packages/shared/src/session/records.ts:26-32) — no depth field",
+		"persistence": "SessionRow (session-row.ts:6-34) and SessionManifestSchema (session-manifest.ts:6-28) persist the same lineage fields — no depth",
+		"root_convention": "isRootSessionRecord = isSubagent !== true && !asTrimmedString(parentSessionId) (sdk/packages/core/src/runtime/host/history.ts:84-90)",
+		"spawn_seams": "spawn-agent-tool.ts:117-204, spawn-tool.ts:121-193, delegated-agent.ts:131-166, team-child-session-manager.ts:74-124 — no depth accounting or cap",
+		"negative_searches": "delegationDepth=0, subagentDepth=0, depth=0 in session/team/host/shared-session seams; maxDepth only in unrelated file-search/telemetry/graph code"
+	},
+	"c6_correspondence": "Matches DHP-02-C6 cohort B agent.subagent.depth row: DSH DSH_STRONGER, ClineMM ABSENT_WITHIN_DECLARED_SCOPE ('no delegation-depth accounting or depth cap was located in the searched subagent/team spawn seams').",
+	"witnesses": {
+		"R1_root_and_lineage_convention": "PARTIAL/INCUMBENT-REUSE — incumbent root convention isRootSessionRecord identified; no depth dimension exists to conserve",
+		"R2_depth_boundary": "NOT_APPLICABLE — no depth field or effective limit exists in production",
+		"R3_inconsistent_ancestry": "NOT_APPLICABLE — no depth certificate/ancestry check exists to refute",
+		"R4_metadata_reconstruction": "PARTIAL/INCUMBENT-REUSE — lineage fields conserved by incumbent decode; no depth to conserve",
+		"R5_composition_no_weaken": "NOT_APPLICABLE — no established depth restriction exists to weaken",
+		"R6_authority_noninterference": "NOT_APPLICABLE — no depth verdict exists to separate from authorization"
+	},
+	"formal": {
+		"obligation": "F1-F6",
+		"status": "NOT_PRODUCED (D2)",
+		"reason": "No established ClineMM depth restriction exists to model. Per the ACT, 'No abstract model of otherwise unimplemented functionality qualifies as a product capability' and 'Do not manufacture a positive contract.' Modeling a non-existent depth cap would manufacture a positive contract.",
+		"dafny_toolchain_present": "4.11.0 (recorded, NOT invoked — no model exists to verify)"
+	},
+	"compiled_oracle": {
+		"status": "NOT_PRODUCED (D2)",
+		"matched_missing_extra_mismatched_skipped": "N/A - no model/harness produced"
+	},
+	"gates": {
+		"repository_hygiene": "PASS (raw/gate-repository-hygiene.log)",
+		"extension_typecheck": "PASS, EXIT=0 (raw/gate-extension-typecheck.log)"
+	},
+	"no_authority_expansion": true,
+	"no_new_delegation_capability": true,
+	"no_agent_execution": true,
+	"no_automatic_replay": true,
+	"no_host_activation": true,
+	"no_dsh_runtime": true,
+	"no_network": true,
+	"no_provider": true,
+	"no_push_release_vsix": true
+}
