@@ -37,6 +37,8 @@ import { z } from "zod"
 import {
 	DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
 	DEFAULT_LIST_REPOSITORY_FILES_LIMITS,
+	finalizeGlobModelResult,
+	GLOB_MIN_MODEL_OUTPUT_BYTES,
 	type GlobWorkspaceFilesLimits,
 	type GlobWorkspaceFilesRequest,
 	type GlobWorkspaceFilesResult,
@@ -356,9 +358,39 @@ export async function runGlobWorkspaceFilesToolRequest(
 	limits: GlobWorkspaceFilesLimits = DEFAULT_GLOB_WORKSPACE_FILES_LIMITS,
 	runtime?: GlobWorkspaceFilesRuntime,
 ): Promise<GlobWorkspaceFilesResult> {
+	// THE SINGLE AUTHORITATIVE FINALIZATION BOUNDARY (ACT-CLINEMM-SDT-01-C2).
+	// Every model-visible outcome — schema refusal, pre-abort cancellation,
+	// authority refusal and every kernel result — passes through exactly one
+	// `finalizeGlobModelResult`, so the host-owned output cap bounds the ACTUAL
+	// serialized bytes for ALL outcomes.
+	const finalize = (result: GlobWorkspaceFilesResult): GlobWorkspaceFilesResult =>
+		finalizeGlobModelResult(result, limits.maxOutputChars)
+
+	// Inadmissible host cap: refuse BEFORE any validation or traversal. No
+	// structured response can fit below the absolute-minimal envelope, and the
+	// cap is never silently raised.
+	if (!Number.isFinite(limits.maxOutputChars) || Math.floor(limits.maxOutputChars) < GLOB_MIN_MODEL_OUTPUT_BYTES) {
+		return finalize({
+			operationId: "",
+			status: "refused",
+			reason: "request_invalid",
+			glob: "",
+			directory: ".",
+			entries: [],
+			entryCount: 0,
+			matchedCount: 0,
+			truncated: false,
+			visitedDirectoryCount: 0,
+			consideredEntryCount: 0,
+			filteredProtectedCount: 0,
+			skippedLinkCount: 0,
+			authorityApplied: false,
+		})
+	}
+
 	const parsed = GlobWorkspaceFilesToolInputSchema.safeParse(rawInput)
 	if (!parsed.success) {
-		return {
+		return finalize({
 			operationId: "",
 			status: "unsupported_input",
 			reason: "request_invalid",
@@ -373,12 +405,12 @@ export async function runGlobWorkspaceFilesToolRequest(
 			filteredProtectedCount: 0,
 			skippedLinkCount: 0,
 			authorityApplied: false,
-		}
+		})
 	}
 	const data = parsed.data
 	const globLabel = data.glob
 	if (context.signal?.aborted) {
-		return {
+		return finalize({
 			operationId: data.operationId,
 			status: "cancelled",
 			reason: "cancelled",
@@ -393,11 +425,11 @@ export async function runGlobWorkspaceFilesToolRequest(
 			filteredProtectedCount: 0,
 			skippedLinkCount: 0,
 			authorityApplied: false,
-		}
+		})
 	}
 	const resolved = resolveAuthorityOrRefuse(host)
 	if (!resolved.ok) {
-		return {
+		return finalize({
 			operationId: data.operationId,
 			status: "refused",
 			reason: resolved.reason,
@@ -412,7 +444,7 @@ export async function runGlobWorkspaceFilesToolRequest(
 			filteredProtectedCount: 0,
 			skippedLinkCount: 0,
 			authorityApplied: false,
-		}
+		})
 	}
 	const request: GlobWorkspaceFilesRequest = {
 		operationId: data.operationId,
@@ -420,7 +452,9 @@ export async function runGlobWorkspaceFilesToolRequest(
 		...(data.directory === undefined ? {} : { directory: data.directory }),
 		...(data.limit === undefined ? {} : { limit: data.limit }),
 	}
-	return runGlobWorkspaceFiles(request, resolved.authority, limits, () => context.signal?.aborted === true, runtime)
+	return finalize(
+		await runGlobWorkspaceFiles(request, resolved.authority, limits, () => context.signal?.aborted === true, runtime),
+	)
 }
 
 /** The `inspect_git` tool entry point. */

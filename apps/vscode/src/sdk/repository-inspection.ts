@@ -969,6 +969,134 @@ function emptyGlobResult(
 }
 
 // ---------------------------------------------------------------------------
+// ACT-CLINEMM-SDT-01-C2 — TOTAL FINAL-OUTPUT ENVELOPE CONTRACT
+//
+// The model-visible result is the JSON serialization of a
+// `GlobWorkspaceFilesResult`. `maxOutputChars` (host-owned, default 65536 UTF-8
+// bytes) bounds THAT serialization — names, escaping, correlation labels,
+// counters, notes and the terminal envelope — not just the summed path lengths.
+//
+// Minimum admissible cap: `GLOB_MIN_MODEL_OUTPUT_BYTES` is the byte size of the
+// ABSOLUTE MINIMAL legal envelope (empty entries, zero counters, empty echoed
+// labels, a status and a reason). No structured response can be smaller, so a
+// configured cap BELOW that floor can contain no nonempty structured response:
+// the operation refuses with that smallest representable envelope and never
+// silently raises the cap. At or above the floor EVERY outcome is guaranteed to
+// be within the cap (`finalizeGlobModelResult`).
+// ---------------------------------------------------------------------------
+
+/** Byte size of the absolute minimal legal model-visible envelope. */
+const GLOB_MINIMAL_ENVELOPE_TEMPLATE = {
+	operationId: "",
+	status: "refused" as const,
+	reason: "request_invalid" as const,
+	glob: "",
+	directory: ".",
+	entries: [] as RepositoryInspectionEntry[],
+	entryCount: 0,
+	matchedCount: 0,
+	truncated: false,
+	visitedDirectoryCount: 0,
+	consideredEntryCount: 0,
+	filteredProtectedCount: 0,
+	skippedLinkCount: 0,
+	authorityApplied: false,
+}
+
+/** Minimum ADMISSIBLE output cap, in UTF-8 bytes of the serialized result. */
+export const GLOB_MIN_MODEL_OUTPUT_BYTES = Buffer.byteLength(JSON.stringify(GLOB_MINIMAL_ENVELOPE_TEMPLATE), "utf8")
+
+/** The smallest legal bounded envelope: a short typed refusal. */
+function minimalGlobRefusal(): GlobWorkspaceFilesResult {
+	return { ...GLOB_MINIMAL_ENVELOPE_TEMPLATE, entries: [] }
+}
+
+const GLOB_INCOMPLETE_NOTE =
+	"The result is INCOMPLETE: the bounded scan did not observe its work frontier to be exhausted. This is not an absence of matches."
+
+/** The bound-specific diagnostic note for a truncation cause. */
+export function globTruncationNote(cause: GlobTruncationCause): string {
+	if (cause === "enumeration_error") return GLOB_ENUMERATION_ERROR_NOTE
+	if (cause === "incomplete") return GLOB_INCOMPLETE_NOTE
+	return GLOB_TRUNCATION_NOTE
+}
+
+function globResultBytes(result: GlobWorkspaceFilesResult): number {
+	return Buffer.byteLength(JSON.stringify(result), "utf8")
+}
+
+/** Whole-entry shortening that preserves status / cause semantics. */
+function shortenGlobResult(
+	result: GlobWorkspaceFilesResult,
+	entries: RepositoryInspectionEntry[],
+	cause: GlobTruncationCause,
+): GlobWorkspaceFilesResult {
+	const demoted = result.status === "complete" || result.status === "no_matches"
+	return {
+		operationId: result.operationId,
+		status: demoted ? "truncated" : result.status,
+		...(result.reason === undefined ? {} : { reason: result.reason }),
+		glob: result.glob,
+		directory: result.directory,
+		entries,
+		entryCount: entries.length,
+		matchedCount: result.matchedCount,
+		truncated: true,
+		truncatedBy: cause,
+		visitedDirectoryCount: result.visitedDirectoryCount,
+		consideredEntryCount: result.consideredEntryCount,
+		filteredProtectedCount: result.filteredProtectedCount,
+		skippedLinkCount: result.skippedLinkCount,
+		authorityApplied: result.authorityApplied,
+		note: globTruncationNote(cause),
+	}
+}
+
+/**
+ * ACT-CLINEMM-SDT-01-C2 — the SINGLE authoritative finalization boundary for
+ * every model-visible `glob_workspace_files` outcome.
+ *
+ * It is total: for any `maxOutputChars >= GLOB_MIN_MODEL_OUTPUT_BYTES` the
+ * returned result serializes to at most `maxOutputChars` UTF-8 bytes, whatever
+ * the outcome (success, empty, truncated, refused, cancelled, invalid request,
+ * missing base, enumeration error). Escalation:
+ *   1. unchanged when it already fits (exact fit included);
+ *   2. drop WHOLE entries, preserving the terminal cause (never promoting a
+ *      refusal/cancellation into success, never splitting an entry);
+ *   3. elide the optional diagnostic note;
+ *   4. a short typed refusal when the echoed identity itself cannot fit — no
+ *      unbounded copy of caller-supplied metadata is ever made.
+ * A cap below the floor is inadmissible: the smallest representable envelope is
+ * returned and no traversal is performed.
+ */
+export function finalizeGlobModelResult(result: GlobWorkspaceFilesResult, maxOutputChars: number): GlobWorkspaceFilesResult {
+	const cap = Number.isFinite(maxOutputChars) ? Math.floor(maxOutputChars) : 0
+	if (cap < GLOB_MIN_MODEL_OUTPUT_BYTES) return minimalGlobRefusal()
+	if (globResultBytes(result) <= cap) return result
+
+	if (result.entries.length > 0) {
+		const cause: GlobTruncationCause = result.truncatedBy ?? "output_budget"
+		let entries = result.entries
+		while (entries.length > 0 && globResultBytes(shortenGlobResult(result, entries, cause)) > cap) {
+			entries = entries.slice(0, entries.length - 1)
+		}
+		const shortened = shortenGlobResult(result, entries, cause)
+		if (globResultBytes(shortened) <= cap) return shortened
+		return shortened.note === undefined ? shortened : omitGlobNote(shortened, cap)
+	}
+
+	const unnoticed = result.note === undefined ? result : omitGlobNote(result, cap)
+	if (globResultBytes(unnoticed) <= cap) return unnoticed
+	return minimalGlobRefusal()
+}
+
+function omitGlobNote(result: GlobWorkspaceFilesResult, cap: number): GlobWorkspaceFilesResult {
+	const { note: _omitted, ...rest } = result
+	const withoutNote = rest as GlobWorkspaceFilesResult
+	return globResultBytes(withoutNote) <= cap ? withoutNote : minimalGlobRefusal()
+}
+
+// ---------------------------------------------------------------------------
 // ACT-CLINEMM-SDT-01-C1: host-owned runtime seam + bounded-traversal notes.
 //
 // The default runtime uses the native async directory iterator
@@ -1191,13 +1319,6 @@ async function globDirectoryBounded(
 	for (const segment of baseRel) {
 		baseStates = globStep(patternSegments, baseStates, segment)
 	}
-	if (baseStates.size === 0) {
-		return {
-			...emptyGlobResult(operationId, "no_matches", globLabel, rootDirLabel),
-			authorityApplied: true,
-		}
-	}
-
 	const envelopeReserve = computeGlobEnvelopeReserve(operationId, globLabel, rootDirLabel)
 	const ceilings: GlobDecisionCeilings = {
 		entryLimit: limit,
@@ -1208,11 +1329,33 @@ async function globDirectoryBounded(
 		envelopeReserve,
 	}
 
+	// The admitted frontier is EMPTY when the pattern cannot match any descendant
+	// of the base directory. That is a genuine successful exhaustion of an empty
+	// frontier (an OBSERVATION, not an inference from the absence of a failure),
+	// so it is recorded through the same relation as a drained traversal.
+	if (baseStates.size === 0) {
+		const emptyFrontier = stepGlobDiscovery(INITIAL_GLOB_DECISION_STATE, { kind: "exhausted" }, ceilings).state
+		const emptyClass = classifyGlobDiscovery(emptyFrontier)
+		return emptyGlobResult(
+			operationId,
+			emptyClass.status === "no_matches" ? "no_matches" : "truncated",
+			globLabel,
+			rootDirLabel,
+			{
+				authorityApplied: true,
+				...(emptyClass.truncatedBy === undefined ? {} : { truncatedBy: emptyClass.truncatedBy }),
+			},
+		)
+	}
+
 	let state: GlobDecisionState = INITIAL_GLOB_DECISION_STATE
 	const matched: RepositoryInspectionEntry[] = []
 	let filteredProtected = 0
 	let skippedLinks = 0
 	const queue: Array<{ abs: string; states: Set<number> }> = [{ abs: startAbs, states: baseStates }]
+	// Observation flags: a directory that reached a successful EOF, and whether
+	// the frontier was observed drained (the ONLY admissible exhaustion evidence).
+	let lastDirectoryEofObserved = false
 	const startedAt = runtime.now()
 	const deadlineExceeded = (): boolean => runtime.now() - startedAt > limits.maxElapsedMs
 	const apply = (event: GlobDiscoveryEvent): ReturnType<typeof stepGlobDiscovery> => {
@@ -1245,6 +1388,7 @@ async function globDirectoryBounded(
 
 			// Bounded streaming read into a bounded buffer; charged per entry.
 			const buffer: GlobDirectoryEntry[] = []
+			lastDirectoryEofObserved = false
 			try {
 				while (true) {
 					if (isCancelled?.() === true) return cancelledResult()
@@ -1259,7 +1403,19 @@ async function globDirectoryBounded(
 						apply({ kind: "enumeration_error" })
 						break
 					}
-					if (entry === null) break
+					// ACT-CLINEMM-SDT-01-C2: OBSERVE clock/cancellation AFTER the await
+					// and BEFORE admitting any further entry — and before treating a
+					// returned EOF as an unconditional complete state. The stop decision
+					// has explicit precedence over the value just returned by the await.
+					if (isCancelled?.() === true) return cancelledResult()
+					if (deadlineExceeded()) {
+						apply({ kind: "time_budget_cut" })
+						break
+					}
+					if (entry === null) {
+						lastDirectoryEofObserved = true
+						break
+					}
 					const entryAdmission = apply({ kind: "entry_attempted" })
 					if (!entryAdmission.admitted) break
 					buffer.push(entry)
@@ -1270,6 +1426,13 @@ async function globDirectoryBounded(
 				} catch {
 					/* ancillary cleanup failure: conserve the terminal outcome */
 				}
+			}
+			// Post-cleanup observation: a stop observed during handle cleanup is
+			// honoured before any further work, match or exhaustion admission.
+			if (isCancelled?.() === true) return cancelledResult()
+			if (deadlineExceeded()) {
+				apply({ kind: "time_budget_cut" })
+				break
 			}
 			if (isGlobTerminal(state)) break
 
@@ -1333,8 +1496,15 @@ async function globDirectoryBounded(
 
 	// Cancellation observed at the final boundary wins (no partial disclosure).
 	if (isCancelled?.() === true) return cancelledResult()
-	// The frontier was drained without a terminal cut: the modeled work is exhausted.
-	if (!isGlobTerminal(state)) apply({ kind: "exhausted" })
+	// ACT-CLINEMM-SDT-01-C2: EXHAUSTION IS AN OBSERVATION, NEVER AN INFERENCE.
+	// The frontier counts as successfully exhausted ONLY when the traversal
+	// actually observed it: the admitted work queue is empty, no terminal cut or
+	// enumeration failure was recorded, the last directory reached a successful
+	// EOF and no buffered entry was left undisclosed. Anything else stays
+	// unfinished, and classification then reports an honest non-success.
+	const frontierObservedExhausted =
+		queue.length === 0 && lastDirectoryEofObserved && !isGlobTerminal(state) && state.truncatedBy === undefined
+	if (frontierObservedExhausted) apply({ kind: "exhausted" })
 
 	const classification = classifyGlobDiscovery(state)
 	if (classification.status === "refused") {
@@ -1368,22 +1538,12 @@ async function globDirectoryBounded(
 		...(isTruncated ? { note: noteFor(cause) } : {}),
 	})
 
-	let entries = matched.slice()
-	let result = buildResult(entries, truncationCause !== undefined, truncationCause)
-
-	// AUTHORITATIVE output bound at the last model-visible tool-result boundary:
-	// the serialized result (names, metadata, escaping, envelope and note) must
-	// stay within maxOutputChars; whole entries are dropped, never split.
-	if (Buffer.byteLength(JSON.stringify(result), "utf8") > limits.maxOutputChars) {
-		const cause: GlobTruncationCause = truncationCause ?? "output_budget"
-		while (
-			entries.length > 0 &&
-			Buffer.byteLength(JSON.stringify(buildResult(entries, true, cause)), "utf8") > limits.maxOutputChars
-		) {
-			entries = entries.slice(0, entries.length - 1)
-		}
-		result = buildResult(entries, true, cause)
-	}
-
-	return result
+	// ACT-CLINEMM-SDT-01-C2: the kernel composes the truthful outcome from the
+	// decision state and does NOT compete with the finalizer. Final output-bound
+	// enforcement happens ONCE, at the single authoritative boundary
+	// (`finalizeGlobModelResult`), which the tool entry point applies to EVERY
+	// model-visible outcome — success, empty, truncated, refused, cancelled,
+	// invalid request, missing base and enumeration error alike
+	// (see repository-inspection-tool.ts).
+	return buildResult(matched.slice(), truncationCause !== undefined, truncationCause)
 }

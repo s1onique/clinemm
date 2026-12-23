@@ -19,6 +19,16 @@
  * modelled work frontier with NO enumeration failure, NO budget/time cut, NO
  * cancellation and NO lost authority. Intentional scope exclusions (protected
  * paths, links, non-matches) are NOT failures and never invalidate completeness.
+ *
+ * ACT-CLINEMM-SDT-01-C2 — TERMINAL-CORRESPONDENCE CLOSURE:
+ *   - successful exhaustion (`exhausted`) is itself an ABSORBING TERMINAL state
+ *     (`isGlobTerminal`), so every terminal state — success included — absorbs
+ *     later events without further admission or disclosure;
+ *   - `complete`/`no_matches` are returned ONLY for an EXPLICITLY EXHAUSTED
+ *     state; an unfinished state that is classified without an observed
+ *     exhaustion is reported as `truncated` with cause `incomplete`, never as a
+ *     success. Exhaustion is an OBSERVATION (the caller set it after observing
+ *     the drained frontier), never an inference from the absence of a failure.
  */
 
 /** Why a bounded glob result is not exhaustive. `undefined` means exhaustive. */
@@ -30,6 +40,11 @@ export type GlobTruncationCause =
 	| "enumeration_error"
 	| "entry_budget"
 	| "queue_budget"
+	/**
+	 * ACT-CLINEMM-SDT-01-C2: the traversal frontier was NOT observed to be
+	 * successfully exhausted. An honest non-success for an unfinished state.
+	 */
+	| "incomplete"
 
 /** The closed terminal status vocabulary produced by classification. */
 export type GlobDiscoveryStatus =
@@ -81,9 +96,15 @@ export const INITIAL_GLOB_DECISION_STATE: GlobDecisionState = Object.freeze({
 	exhausted: false,
 })
 
-/** True once a terminal state has been selected (further events are absorbed). */
+/**
+ * True once a terminal state has been selected (further events are absorbed).
+ *
+ * ACT-CLINEMM-SDT-01-C2: SUCCESSFUL EXHAUSTION is a terminal state too. Once the
+ * frontier was observed to be exhausted, the outcome is decided and no later
+ * event may admit new work, disclose a match or re-classify the outcome.
+ */
 export function isGlobTerminal(state: GlobDecisionState): boolean {
-	return state.authorityLost || state.cancelled || state.truncatedBy !== undefined
+	return state.authorityLost || state.cancelled || state.truncatedBy !== undefined || state.exhausted
 }
 
 /** Abstract discovery events — observations only, never environment claims. */
@@ -180,14 +201,18 @@ export interface GlobClassification {
 }
 
 /**
- * The single pure terminal classification. `complete`/`no_matches` are returned
- * ONLY when no terminal cause was recorded (and, in production, the frontier was
- * exhausted — the caller sets `exhausted` before classifying).
+ * The single pure terminal classification.
+ *
+ * ACT-CLINEMM-SDT-01-C2: `complete`/`no_matches` require an EXPLICITLY OBSERVED
+ * exhaustion (`state.exhausted === true`). A state that was never observed to be
+ * exhausted is reported as `truncated` with the dedicated `incomplete` cause —
+ * an honest non-success, never a manufactured completeness.
  */
 export function classifyGlobDiscovery(state: GlobDecisionState): GlobClassification {
 	if (state.authorityLost) return { status: "refused", reason: "authority_unavailable" }
 	if (state.cancelled) return { status: "cancelled", reason: "cancelled" }
 	if (state.truncatedBy !== undefined) return { status: "truncated", truncatedBy: state.truncatedBy }
+	if (!state.exhausted) return { status: "truncated", truncatedBy: "incomplete" }
 	if (state.emittedEntries === 0) return { status: "no_matches" }
 	return { status: "complete" }
 }
