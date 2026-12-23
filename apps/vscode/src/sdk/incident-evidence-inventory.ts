@@ -1266,6 +1266,14 @@ const CIFR_PREDICATE_DOMAINS: ReadonlyMap<string, CifrScalarDomain> = new Map<st
 	["activeNotifyCount", "count"],
 	// The bounded continuation epoch label (opaque identity, not a count).
 	["continuationSessionEpoch", "identity"],
+	// ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01: the C8
+	// ACCEPTED-OWNER TERMINAL ADMISSION predicates. Each is a boolean the
+	// admission ALREADY evaluated — never a fabricated association.
+	["acceptedOwnerBound", "boolean"],
+	["incomingOccurrencePresent", "boolean"],
+	["occurrenceMatchesAcceptedOwner", "boolean"],
+	["acceptedOwnerPendingStart", "boolean"],
+	["admissionAuthorized", "boolean"],
 ])
 
 /**
@@ -1288,6 +1296,15 @@ const CIFR_DECISION_DETAIL_DOMAINS: ReadonlyMap<string, CifrScalarDomain> = new 
 	["heldJobIdsCount", "count"],
 	["remainingBlockingJobCount", "count"],
 	["continuationSessionEpoch", "identity"],
+	// ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01: the C8
+	// ACCEPTED-OWNER TERMINAL ADMISSION correlation values. The two
+	// occurrence values are OPAQUE IDENTITY tokens (the source-held run
+	// identity, used ONLY for correlation); the generation is a bounded
+	// count. Each key is omitted by the producer when its value is absent,
+	// so a missing identity never renders as a value.
+	["acceptedOwnerGeneration", "count"],
+	["acceptedOwnerOccurrence", "identity"],
+	["incomingTerminalOccurrence", "identity"],
 ])
 
 /**

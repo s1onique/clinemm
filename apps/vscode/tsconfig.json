@@ -674,6 +674,14 @@
 		// project's `rootDir` → TS6059 in the base compile. Same exclusion as
 		// the D08 probe, the C01 witness and the C03 witness above.
 		"src/sdk/__tests__/opd-01-c8-error-terminal-lifecycle.bridge.test.ts",
+		// ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01: same
+		// deep-relative bridge-witness shape as the parent C8 bridge above —
+		// it reaches the REAL `RuntimeEventAdapter` source
+		// (`../../../../../sdk/packages/core/src/runtime/orchestration/...`),
+		// which lives outside the extension rootDir → TS6059 in the base
+		// compile. Same justified incumbent exclusion; the base vitest config
+		// resolves and runs it green.
+		"src/sdk/__tests__/opd-01-c8-c1-terminal-occurrence-admission.capture.test.ts",
 		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
 		// ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A2: the prompt-retirement paired
 		// witness drives the REAL `PendingPromptsController` (the reachable

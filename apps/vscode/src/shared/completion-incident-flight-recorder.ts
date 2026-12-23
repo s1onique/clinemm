@@ -117,6 +117,17 @@ export type CompletionIncidentStage =
 	 * lifecycle's authority.
 	 */
 	| "twl_allocation_shadow"
+	/**
+	 * ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01: the C8
+	 * ACCEPTED-OWNER TERMINAL ADMISSION observation.
+	 *
+	 * It records, AT the admission decision, the independently accepted
+	 * owner occurrence and the incoming terminal occurrence as they
+	 * actually were at that instant (each ABSENT when it was absent) and
+	 * the admission verdict. It is NOT a barrier stage and it never
+	 * participates in any production decision or authority.
+	 */
+	| "terminal_occurrence_admission"
 
 /**
  * The tri-state used for predicate values. `NOT_EVALUATED` means the
@@ -736,9 +747,10 @@ export function isLoadBearingRecord(record: CompletionIncidentRecord): boolean {
  * dropped only when the bounded anomaly tier is itself full, and the
  * loss is counted exactly as before.
  */
-function trimCapsuleConservatively(
-	records: readonly CompletionIncidentRecord[],
-): { records: CompletionIncidentRecord[]; dropped: number } {
+function trimCapsuleConservatively(records: readonly CompletionIncidentRecord[]): {
+	records: CompletionIncidentRecord[]
+	dropped: number
+} {
 	if (records.length <= capsuleRecordCap) {
 		return { records: records.slice(), dropped: 0 }
 	}
@@ -883,19 +895,12 @@ function trimCapsuleConservatively(
 	// The PROTECTED anomalies: the most recent `anomalyReservation`
 	// load-bearing records. These are retained regardless of the
 	// routine pressure.
-	const protectedLoadBearing = loadBearing.slice(
-		Math.max(0, loadBearing.length - protectedCount),
-	)
+	const protectedLoadBearing = loadBearing.slice(Math.max(0, loadBearing.length - protectedCount))
 	// Everything else — the surplus anomalies AND the routine records —
 	// competes for the remaining slots, newest-first.
-	const surplusLoadBearing = loadBearing.slice(
-		0,
-		Math.max(0, loadBearing.length - protectedCount),
-	)
+	const surplusLoadBearing = loadBearing.slice(0, Math.max(0, loadBearing.length - protectedCount))
 	const remainingBudget = Math.max(0, capsuleRecordCap - protectedLoadBearing.length)
-	const contested = [...surplusLoadBearing, ...routine]
-		.sort((a, b) => b.eventSeq - a.eventSeq)
-		.slice(0, remainingBudget)
+	const contested = [...surplusLoadBearing, ...routine].sort((a, b) => b.eventSeq - a.eventSeq).slice(0, remainingBudget)
 	const retainedContestedKeys = new Set(contested)
 	const retainedLoadBearingKeys = new Set(protectedLoadBearing)
 	// Rebuild in the ORIGINAL order so the timeline is not reordered.
@@ -947,9 +952,7 @@ function enforceGlobalRecordCap(): void {
 		for (const key of state.capsuleOrder) {
 			const capsule = state.capsules.get(key)
 			if (!capsule) continue
-			const index = capsule.records.findIndex(
-				(record) => !isLoadBearingRecord(record),
-			)
+			const index = capsule.records.findIndex((record) => !isLoadBearingRecord(record))
 			if (index >= 0) {
 				victimKey = key
 				victimIndex = index

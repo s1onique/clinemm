@@ -2069,6 +2069,69 @@ export class SdkSessionEventCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01 — the C8
+	 * ACCEPTED-OWNER TERMINAL ADMISSION observation.
+	 *
+	 * WHAT IT IS
+	 * ----------
+	 * A compact, read-only observation of the admission DECISION that the
+	 * coordinator has ALREADY made: the independently accepted owner
+	 * occurrence, the incoming terminal occurrence as it actually was (each
+	 * recorded ABSENT when it was absent) and the verdict itself. It is
+	 * emitted through the INCUMBENT completion-incident flight recorder, so
+	 * it inherits that recorder's DEFAULT_OFF gate, its bounded per-task
+	 * capsule ring, its explicit loss accounting and its privacy projection.
+	 *
+	 * WHAT IT IS NOT
+	 * --------------
+	 * It carries no authority. It cannot admit, refuse, bind, rebind or
+	 * mutate any occurrence, generation, phase or lifecycle state, and it
+	 * never supplies a missing identity to anything. The identity values
+	 * recorded here are SOURCE-HELD identifiers used ONLY for correlation.
+	 * An absent occurrence stays absent: it is NEVER backfilled from the
+	 * accepted owner, from current host state, or from a neighbouring event.
+	 *
+	 * NO-OP WHEN DISARMED
+	 * -------------------
+	 * `recordCompletionIncident` returns immediately when the recorder is
+	 * disabled, so an ordinary (diagnostics-off) launch produces no record,
+	 * no persistence and no observable state change.
+	 */
+	private observeTerminalOccurrenceAdmission(
+		sessionId: string,
+		incomingOccurrence: string | undefined,
+		authorized: boolean,
+	): void {
+		const acceptedOwnerBound = this.acceptedOwnerRunId !== undefined
+		const acceptedOwnerOccurrencePresent = this.acceptedOwnerRunId !== undefined
+		const incomingOccurrencePresent = incomingOccurrence !== undefined
+		this.captureIncident({
+			stage: "terminal_occurrence_admission",
+			outcome: authorized ? "admitted" : "rejected",
+			sessionId,
+			taskId: this.options.getTask?.()?.taskId,
+			epoch: this.options.messageTranslatorState.getMinter().epoch,
+			phase: this.options.getTurnPhase?.(),
+			phaseWriter: this.options.getTurnPhaseWriterId?.(),
+			predicates: {
+				acceptedOwnerBound,
+				incomingOccurrencePresent,
+				occurrenceMatchesAcceptedOwner:
+					acceptedOwnerOccurrencePresent && incomingOccurrencePresent && incomingOccurrence === this.acceptedOwnerRunId,
+				acceptedOwnerPendingStart: this.acceptedOwnerPendingStart,
+				admissionAuthorized: authorized,
+			},
+			detail: {
+				acceptedOwnerGeneration: this.acceptedOwnerGeneration,
+				// Conserved-absence: the key is omitted when the occurrence
+				// is absent, so a missing identity never renders as a value.
+				...(this.acceptedOwnerRunId !== undefined ? { acceptedOwnerOccurrence: this.acceptedOwnerRunId } : {}),
+				...(incomingOccurrence !== undefined ? { incomingTerminalOccurrence: incomingOccurrence } : {}),
+			},
+		})
+	}
+
+	/**
 	 * ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 	 * Capture ONE automatic-incident observation at an authoritative
 	 * production boundary.
@@ -5753,7 +5816,21 @@ export class SdkSessionEventCoordinator {
 				if (identityEvent.type === "iteration_start") {
 					this.bindAcceptedOwnerOccurrence((identityEvent as { runId?: unknown }).runId)
 				} else if (identityEvent.type === "done") {
-					if (!this.isTerminalOccurrenceAuthorized(this.terminalEventOccurrence(event))) {
+					// ACT-CLINEMM-OPD-01-C8-C1-TERMINAL-OCCURRENCE-CAPTURE-01:
+					// ONE verdict, ONE call. The admission decision is computed
+					// exactly once and reused for the decision AND for the
+					// bounded observation, so the capture can never disagree
+					// with the authority it observes. Read-only: the
+					// observation never changes the verdict, the owner
+					// binding, the phase or any lifecycle state.
+					const incomingTerminalOccurrence = this.terminalEventOccurrence(event)
+					const terminalAuthorized = this.isTerminalOccurrenceAuthorized(incomingTerminalOccurrence)
+					this.observeTerminalOccurrenceAdmission(
+						event.payload.sessionId,
+						incomingTerminalOccurrence,
+						terminalAuthorized,
+					)
+					if (!terminalAuthorized) {
 						Logger.warn(
 							"[SdkController] stale/unidentified terminal rejected at the admission boundary before translation; preserving current lifecycle (C8 admission atomicity)",
 						)
