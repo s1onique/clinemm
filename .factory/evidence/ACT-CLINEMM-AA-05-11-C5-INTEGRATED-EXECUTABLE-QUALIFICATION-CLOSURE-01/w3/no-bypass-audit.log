@@ -1,0 +1,5 @@
+--- no-bypass scan (assume/axiom/verify false/admit/trustMe outside comments) ---
+aa0511c4.bounded-transform-eligibility.dfy: suspicious=0
+aa0511c1.context-correspondence.dfy: suspicious=0
+aa0510.repository-inspection-workflow.dfy: suspicious=0
+NO_BYPASS_MATCHES

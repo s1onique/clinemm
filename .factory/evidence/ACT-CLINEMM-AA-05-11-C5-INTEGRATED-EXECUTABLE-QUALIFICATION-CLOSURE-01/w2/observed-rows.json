@@ -1,0 +1,68 @@
+{
+  "rows": [
+    {
+      "witness": "M1-no-card",
+      "publications": 0,
+      "rawAwaitingApprovalPhaseWrites": 0,
+      "distinctCommittedWaits": "UNKNOWN",
+      "admitted": true,
+      "denialReason": null
+    },
+    {
+      "witness": "M2-card-refused",
+      "publications": 1,
+      "rawAwaitingApprovalPhaseWrites": 2,
+      "distinctCommittedWaits": "UNKNOWN",
+      "admitted": false,
+      "denialReason": "This tool call was rejected by the user and not executed."
+    },
+    {
+      "witness": "M3-actual-read",
+      "executorInvocations": 1,
+      "contentChars": 525
+    },
+    {
+      "witness": "W2-equivalence",
+      "readExecutorInvocations": 1,
+      "readContentChars": 525,
+      "typedStatus": "complete",
+      "typedKeyCount": 4,
+      "expectedKeyCount": 4,
+      "typedKeys": [
+        "act_id",
+        "epoch",
+        "rows",
+        "schema_version"
+      ],
+      "expectedKeys": [
+        "act_id",
+        "epoch",
+        "rows",
+        "schema_version"
+      ],
+      "equivalent": true
+    },
+    {
+      "witness": "W2-PAIR-NONE",
+      "context": "override=none,readFiles=true",
+      "beforePublications": 1,
+      "afterPublications": 0,
+      "afterMaterialEquivalent": true,
+      "beforeRawWrites": 2,
+      "afterRawWrites": 0,
+      "distinctCommittedWaits": "UNKNOWN",
+      "strictDecrease": true
+    },
+    {
+      "witness": "W2-PAIR-ALL",
+      "context": "override=all,base.readFiles=false",
+      "beforePublications": 1,
+      "afterPublications": 0,
+      "beforeAdmitted": false,
+      "afterAdmitted": true,
+      "distinctCommittedWaits": "UNKNOWN",
+      "typedStatus": "complete",
+      "typedKeyCount": 4
+    }
+  ]
+}

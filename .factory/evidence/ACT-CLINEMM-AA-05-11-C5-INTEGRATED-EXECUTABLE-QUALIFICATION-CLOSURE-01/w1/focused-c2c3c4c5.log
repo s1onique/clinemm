@@ -1,0 +1,6 @@
+ ✓ src/sdk/aa0511c3.classification-consistency.witness.test.ts (4 tests) 7ms
+ ✓ src/sdk/aa0511c4.bounded-data-inspection-eligibility.witness.test.ts (10 tests) 216ms
+ ✓ src/sdk/aa0511c2.composed-workflow.test.ts (14 tests) 372ms
+ ✓ src/sdk/aa0511c5.integrated-executable-closure.witness.test.ts (12 tests) 410ms
+ Test Files  4 passed (4)
+      Tests  40 passed (40)

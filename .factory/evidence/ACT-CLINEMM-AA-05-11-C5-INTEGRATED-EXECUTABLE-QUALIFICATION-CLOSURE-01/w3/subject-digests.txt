@@ -1,0 +1,5 @@
+2d29c2ba5474dc90c420589ae727149fdac0ed5d49a6025032e108ae40938a42  apps/vscode/src/sdk/aa0511c5.integrated-executable-closure.witness.test.ts
+aa00999f294a6c238f2b2226f0eaed86a1b6be78a28f1ca61fb99940dcff64c4  tools/formal-verification/verification/aa0511c4.bounded-transform-eligibility.dfy
+3fc167aa2e55a3b5e1174816a71eb6545009454d4a8c05f1d039215c2ace3438  tools/formal-verification/verification/aa0511c4.correspondence-harness.dfy
+b86afe4479282c24ed096001dd77c503520a5f7e317c05518ce0901229a031b5  tools/formal-verification/verification/aa0511c4.correspondence-check.ts
+9ac2caa1484b74dcddca5ba56d9529fc89d11519dddb664264a353213ab98c98  apps/vscode/src/sdk/sdk-tool-policies.ts

@@ -1,0 +1,13 @@
+MUTANT m1-metadata-as-authority: REJECTED (exit=4, errors=6)
+MUTANT m2-invalid-scope: REJECTED (exit=4, errors=1)
+MUTANT m3-missing-permission: REJECTED (exit=4, errors=3)
+MUTANT m4-identity-replay: REJECTED (exit=4, errors=2)
+MUTANT m5-output-depends-on-eligibility: REJECTED (exit=4, errors=2)
+MUTANT m6-terminal-measurement-conflation: REJECTED (exit=4, errors=1)
+MUTANT m7-fabricated-improvement: REJECTED (exit=4, errors=2)
+MUTANT m8-protection-loss: REJECTED (exit=4, errors=5)
+MUTANT m9-historical-promotion: REJECTED (exit=4, errors=1)
+--- RESTORE ---
+
+Dafny program verifier finished with 36 verified, 0 errors
+CAMPAIGN_RC=0

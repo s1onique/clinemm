@@ -1,0 +1,7 @@
+dafny 4.11.0
+--- verify aa0511c4.bounded-transform-eligibility.dfy ---
+
+Dafny program verifier finished with 36 verified, 0 errors
+--- verify included predecessor chain: aa0511c1.context-correspondence.dfy ---
+
+Dafny program verifier finished with 46 verified, 0 errors
