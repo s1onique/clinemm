@@ -21,6 +21,14 @@ is recorded.
   `88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a` reconciled.
   Parent/C1 bytes conserved byte-for-byte.
 
+- **SUBJECT_HEAD** (tested/qualified source commit)
+  `7bdb3aa8d77dcda4040898b6e28074958815aaa7`,
+  **SUBJECT tree** `f6e8228ea964c9f89eab4c4db21ada90bff88ffb`.
+  Qualification is bound to this subject, not to ENTRY. All C2 probes, oracle
+  correspondence, C1 regressions and both gates were re-run on this committed
+  tree. Any evidence-settlement commit adds only evidence metadata; the tested
+  production source bytes remain those of SUBJECT_HEAD.
+
 ## Real seams
 
 - **Classification (R1):** `createDurableJobLifecycleStore` `restore()` in

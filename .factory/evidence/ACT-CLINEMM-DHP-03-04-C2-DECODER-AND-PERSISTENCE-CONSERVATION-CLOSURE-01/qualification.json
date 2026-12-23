@@ -58,5 +58,10 @@
     "note": "narrow extension-typecheck is not a full build"
   },
   "reopen_condition": "Strengthen the acknowledgement/snapshot ordering so a serialized-but-queued commit's snapshot includes every fact already acknowledged before it (the durability flag must be recorded within the exclusive section / the snapshot must be built from the committed set, not the not-yet-updated ack flag). Re-qualify SERIALIZED_COMMIT_CONSERVATION against overlapping concurrent admission commits; this ACT does NOT authorize that change.",
+  "subject_binding": {
+    "subject_head": "7bdb3aa8d77dcda4040898b6e28074958815aaa7",
+    "subject_tree": "f6e8228ea964c9f89eab4c4db21ada90bff88ffb",
+    "binding_note": "Qualification is bound to SUBJECT_HEAD/TREE, not ENTRY. Evidence-settlement commits (if any) add only evidence metadata; the tested/formal production source bytes remain those of SUBJECT_HEAD."
+  },
   "no_authority_expansion": true
 }

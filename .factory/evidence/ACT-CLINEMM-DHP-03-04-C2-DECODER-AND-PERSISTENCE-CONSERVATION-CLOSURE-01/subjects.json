@@ -10,6 +10,12 @@
     "protected_stash_preserved": "stash@{0} SEP01-baseline-vscode",
     "foreign_worktrees": "4 prunable detached worktrees under /private/tmp (not adopted, not modified)"
   },
+  "subject": {
+    "head": "7bdb3aa8d77dcda4040898b6e28074958815aaa7",
+    "tree": "f6e8228ea964c9f89eab4c4db21ada90bff88ffb",
+    "commit_message": "ACT-CLINEMM-DHP-03-04-C2: bounded classification correction + persistence-conservation scope (D2 partial; R1 P0 closed, F1-F5 verified, oracle 13/13, overlapping admission conservation defect reproduced)",
+    "tested_subject": "All C2 probes, oracle correspondence, C1 regressions and both gates were re-run on this committed tree (post-commit readback: 6/6, 1/1, hygiene PASS, tsc 0 diagnostics)."
+  },
   "parent_custody": {
     "c1_subject_head": "c6779b47da398c395a11fc85065f968207812d11",
     "c1_subject_tree": "50bb3c198077bfd7acaa46b852a24c4f819480be",
