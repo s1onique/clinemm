@@ -16,6 +16,7 @@ import { approvalRequestIdentityMatches, mintApprovalRequestId } from "./approva
 import { resolveEffectiveDiagnosticKnobs } from "./dogfood-diagnostic-profile"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
 import { evaluateEditAutoApprovalForRequest } from "./editor-path-authority"
+import { EDIT_SCOPE_REFUSAL_REASON, evaluateEditMutationScope } from "./editor-mutation-scope"
 import { MessageIdMinter } from "./message-id-minter"
 import { buildToolApprovalAskMessage } from "./message-translator"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
@@ -735,6 +736,16 @@ export class SdkInteractionCoordinator {
 						// ALLOW: short-circuit the rest of the legacy path.
 						return editorResult
 					}
+					if (editorResult.refused) {
+						// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01: a scope
+						// REFUSAL returns immediately with NO approval card. It is
+						// not an ask that Allow all can satisfy.
+						return {
+							approved: false,
+							reason: editorResult.reason,
+							decision: editorResult.decision,
+						}
+					}
 					// ASK: fall through to the manual approval-UI publication
 					// path below. We stash the decision evidence in a member
 					// variable so the publish path can carry it through to
@@ -1010,7 +1021,48 @@ export class SdkInteractionCoordinator {
 		approved: boolean
 		reason?: string
 		decision?: { kind: "allow" | "ask" | "deny"; reason: string; source: string }
+		/**
+		 * ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01: a repository-scope
+		 * REFUSAL. Distinct from an approval ASK: the caller must return the
+		 * refusal WITHOUT publishing an approval card. Auto-approval settings,
+		 * Allow all and the tool policy flag cannot satisfy a scope refusal.
+		 */
+		refused?: boolean
 	}> {
+		// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01.
+		//
+		// Task-repository scope is decided FIRST and independently of
+		// auto-approval, the Allow all override, the legacy
+		// `editFilesExternally` preference and the SDK policy flag. A scope
+		// denial is a REFUSAL: it returns no approval card, so Allow all can
+		// never widen it. The approval lattice below is friction only and runs
+		// after scope admission.
+		const scopeTaskRoot = this.options.getCwd?.()
+		const scope = await evaluateEditMutationScope(request.toolName, request.input, scopeTaskRoot)
+		if (!scope.admitted) {
+			const reason = scope.reason ?? EDIT_SCOPE_REFUSAL_REASON
+			Logger.log(
+				`[SdkController] Scope REFUSAL for editor/apply_patch: tool=${request.toolName} classification=${scope.classification}`,
+			)
+			emitNonCommandDecisionProbe({
+				request,
+				approved: false,
+				decisionKind: "deny",
+				decisionReason: "edit-mutation-scope-refusal",
+				decisionSource: scope.classification,
+			})
+			return {
+				approved: false,
+				refused: true,
+				reason,
+				decision: {
+					kind: "deny",
+					reason,
+					source: "edit-mutation-scope",
+				},
+			}
+		}
+
 		// CORRECTION02 (factory review `HALT_TOOL_POLICY_PRECEDENCE_REGRESSION`):
 		// Outermost priority is `request.policy.autoApprove === true`. When
 		// the host's upstream SDK contract surfaces an explicit per-tool

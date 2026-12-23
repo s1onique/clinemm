@@ -161,8 +161,17 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 
 	// ---------------------------------------------------------------------
 	// GAP 2 — explicit user approval permitting an outside write
+	//
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION (operator
+	// decision 2026-12-23): these three GAP2 rows encoded an AUTHORIZED-external-
+	// edit contract in which an outside target was either auto-approved
+	// (`editFilesExternally=true`) or approved at an ordinary approval card.
+	// The new contract narrows repository scope: an outside target is REFUSED
+	// before any approval prompt, so neither the legacy preference nor an
+	// ordinary Yes/Allow all can authorize it. The GAP1 classifier rows above
+	// are conserved unchanged.
 	// ---------------------------------------------------------------------
-	it("GAP2: external authorization OFF => ASK, and NO outside write occurs", async () => {
+	it("GAP2 (superseded): external authorization OFF => scope REFUSAL, and NO outside write occurs", async () => {
 		const { coordinator, task } = makeCoordinator({
 			sessionId: "s-contract01-ask",
 			editFiles: true,
@@ -170,7 +179,7 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 			workspaceRoot,
 		})
 
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-contract01-ask",
 			conversationId: "c-contract01-ask",
 			iteration: 1,
@@ -184,29 +193,14 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 			policy: { autoApprove: false },
 		})
 
-		// ASK: the approval card is published and the gate BLOCKS.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1), {
-			timeout: 1000,
-		})
-
-		// The executor is NOT invoked while the approval is pending, so
-		// the outside file is untouched.
+		// Scope refusal: no approval card can authorize the outside write.
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 		expect(readFileSync(outsideVictim, "utf8")).toBe("outside-original\n")
-
-		// The user explicitly APPROVES the outside edit.
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"yesButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: true })
 	})
 
-	it("GAP2: external authorization OFF + explicit user approval => the outside write IS performed", async () => {
+	it("GAP2 (superseded): even an explicit user approval cannot authorize an outside write", async () => {
 		const { coordinator, task } = makeCoordinator({
 			sessionId: "s-contract01-approved",
 			editFiles: true,
@@ -214,7 +208,7 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 			workspaceRoot,
 		})
 
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-contract01-approved",
 			conversationId: "c-contract01-approved",
 			iteration: 1,
@@ -228,46 +222,16 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 			policy: { autoApprove: false },
 		})
 
-		// The ASK card must be published before the approval can be resolved.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1), {
-			timeout: 1000,
-		})
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"yesButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: true })
-
-		// APPROVAL != REFUSAL: with the approval granted, the REAL executor
-		// performs the outside write. This is the load-bearing semantic
-		// that makes the SDK-side C/D/E rows an AUTHORIZED-external-edit
-		// contract rather than a workspace-only restriction.
-		const editor = createEditorExecutor()
-		await editor(
-			{
-				path: outsideVictim,
-				old_text: "outside-original",
-				new_text: "outside-approved-and-written",
-			},
-			workspaceRoot,
-			AGENT_CONTEXT,
-		)
-
-		// Actual destination and contents: the OUTSIDE file was written.
-		// (The executor normalizes new-file line endings to the file's own
-		// EOL — the source file uses LF — so the written content carries the
-		// trailing LF.)
-		expect(readFileSync(outsideVictim, "utf8")).toBe("outside-approved-and-written\n")
+		// No approval card exists to resolve; the outside write is refused and
+		// the file is untouched.
+		expect(result.approved).toBe(false)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
+		expect(readFileSync(outsideVictim, "utf8")).toBe("outside-original\n")
 		// The effective destination really is outside the workspace root.
 		expect(realpathSync(outsideVictim).startsWith(workspaceRoot + sep)).toBe(false)
 	})
 
-	it("GAP2: external authorization ON => ALLOW with no approval card, and the outside write IS performed", async () => {
+	it("GAP2 (superseded): external authorization ON => scope REFUSAL, no approval card, NO outside write", async () => {
 		const { coordinator, task } = makeCoordinator({
 			sessionId: "s-contract01-external",
 			editFiles: true,
@@ -275,7 +239,7 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 			workspaceRoot,
 		})
 
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-contract01-external",
 			conversationId: "c-contract01-external",
 			iteration: 1,
@@ -289,22 +253,10 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 			policy: { autoApprove: false },
 		})
 
-		// ALLOW: no approval card is published.
-		await expect(promise).resolves.toMatchObject({ approved: true })
+		// The legacy `editFilesExternally` default is NOT repository authority.
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
 		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
-
-		const editor = createEditorExecutor()
-		await editor(
-			{
-				path: outsideVictim,
-				old_text: "outside-original",
-				new_text: "outside-external-authorized",
-			},
-			workspaceRoot,
-			AGENT_CONTEXT,
-		)
-
-		expect(readFileSync(outsideVictim, "utf8")).toBe("outside-external-authorized\n")
-		expect(realpathSync(outsideVictim).startsWith(workspaceRoot + sep)).toBe(false)
+		expect(readFileSync(outsideVictim, "utf8")).toBe("outside-original\n")
 	})
 })

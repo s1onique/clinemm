@@ -132,10 +132,12 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION01 — m
 	// is the outermost priority (explicit host-level escape hatch) and ALWAYS wins.
 	// To exercise the missing-options ASK path we must use `autoApprove: false`
 	// (the default ClineMM host wiring) so the override does not fire first.
-	it("editor tool WITHOUT getCwd/getAutoApprovalSettings + OUTSIDE target + editFiles=true => ASK (no legacy silent ALLOW)", async () => {
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: without getCwd
+	// the task repository root is unavailable, which is now a SCOPE REFUSAL
+	// (no silent ALLOW, and no approval prompt). Still fail closed.
+	it("editor tool WITHOUT getCwd/getAutoApprovalSettings + OUTSIDE target + editFiles=true => scope REFUSAL (no legacy silent ALLOW)", async () => {
 		const { coordinator, task } = makeCoordinatorWithoutTargetAwareOptions()
-		// Drive a tool approval for editor targeting the OUTSIDE victim.
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-c01-fallback",
 			conversationId: "c-c01-fallback",
 			iteration: 1,
@@ -149,29 +151,11 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION01 — m
 			policy: { autoApprove: false },
 		})
 
-		// CORRECTION02 test-quality improvement: mechanically prove the
-		// ASK card was actually published — not just that the promise
-		// didn't resolve within a timeout. The card lives at the canonical
-		// publication surface (task.messageStateHandler). A timeout-based
-		// assertion could pass for any unrelated reason; this is precise.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		const [message] = task.messageStateHandler.getClineMessages()
-		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
-
-		// Resolve pending so the test does not leak into the next case.
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"noButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: false })
+		expect(result.approved).toBe(false)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
-	it("apply_patch tool WITHOUT getCwd/getAutoApprovalSettings + OUTSIDE target in patch + editFiles=true => ASK", async () => {
+	it("apply_patch tool WITHOUT getCwd/getAutoApprovalSettings + OUTSIDE target in patch + editFiles=true => scope REFUSAL", async () => {
 		const { coordinator, task } = makeCoordinatorWithoutTargetAwareOptions()
 		const patchText = [
 			"*** Begin Patch",
@@ -181,7 +165,7 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION01 — m
 			"+modified",
 			"*** End Patch",
 		].join("\n")
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-c01-fallback-ap",
 			conversationId: "c-c01-fallback-ap",
 			iteration: 1,
@@ -190,20 +174,8 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION01 — m
 			input: patchText,
 			policy: { autoApprove: false },
 		})
-		// Same mechanical proof as the editor test above.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		const [message] = task.messageStateHandler.getClineMessages()
-		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"noButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: false })
+		expect(result.approved).toBe(false)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
 	it("non-edit tool (read_file) WITHOUT getCwd/getAutoApprovalSettings + legacy ALLOW path intact (no false regression)", async () => {

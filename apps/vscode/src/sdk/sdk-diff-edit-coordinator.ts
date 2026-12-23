@@ -14,6 +14,7 @@ import * as path from "path"
 import { HostProvider } from "@/hosts/host-provider"
 import type { EditPreview } from "@/integrations/editor/EditPreview"
 import { Logger } from "@/shared/services/Logger"
+import { evaluateEditMutationScope } from "./editor-mutation-scope"
 
 /**
  * How long an auto-approved edit's preview stays visible after the write, so the
@@ -116,6 +117,15 @@ export class SdkDiffEditCoordinator {
 	 * get a brief preview that lingers shortly after the write so the user sees it land.
 	 */
 	async executeEditorTool(input: EditFileInput, cwd: string, context: AgentToolContext): Promise<string> {
+		// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01: the last host-owned point
+		// before the mutation. Re-check repository scope with the SAME resolved
+		// base and target identity the executor will use. A refusal throws
+		// BEFORE the preview opens or the executor runs, so no mutation and no
+		// preview side effect can occur for an out-of-scope target.
+		const scope = await evaluateEditMutationScope("editor", input, cwd)
+		if (!scope.admitted) {
+			throw new Error(scope.reason ?? "Edit refused: target is outside the task repository.")
+		}
 		const toolCallId = context.toolCallId ?? ""
 		const hadPreApprovalPreview = this.sessions.has(toolCallId)
 		try {
@@ -149,6 +159,12 @@ export class SdkDiffEditCoordinator {
 	 * around execution, matching the `editor` tool behavior.
 	 */
 	async executeApplyPatchTool(input: ApplyPatchInput, cwd: string, context: AgentToolContext): Promise<string> {
+		// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01: whole-call repository
+		// scope admission before any mutation or preview side effect.
+		const scope = await evaluateEditMutationScope("apply_patch", input, cwd)
+		if (!scope.admitted) {
+			throw new Error(scope.reason ?? "Edit refused: target is outside the task repository.")
+		}
 		const toolCallId = context.toolCallId ?? ""
 		const hadPreApprovalPreview = this.sessions.has(toolCallId)
 		// The pre-approval preview is discarded before the patch applies, so remember

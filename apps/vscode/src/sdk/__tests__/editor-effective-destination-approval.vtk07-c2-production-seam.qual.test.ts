@@ -340,6 +340,20 @@ function assertWitness(
 	expect(observed.aggregate).toBe(aggregate)
 	expect(observed.decision).toEqual(decision)
 
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the request-level
+	// approval lattice above is unchanged, but the COORDINATOR now enforces
+	// task-repository scope FIRST. Any non-inside population (outside/unavailable)
+	// is a scope REFUSAL: no approval card is published and the call is refused,
+	// regardless of the approval lattice verdict. Only an all-inside population is
+	// admitted to the approval lattice (allow/ask as before).
+	if (aggregate !== "inside") {
+		expect(observed.consumer.askCardPublished).toBe(false)
+		expect(observed.consumer.approved).toBe(false)
+		expect(observed.consumer.decisionKind).toBe("deny")
+		expect(observed.consumer.decisionSource).toBe("edit-mutation-scope")
+		return
+	}
+
 	if (decision.kind === "allow") {
 		expect(observed.consumer.askCardPublished).toBe(false)
 		expect(observed.consumer.approved).toBe(true)
@@ -496,9 +510,11 @@ describe("ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses", () 
 		expect(a.population).toEqual([])
 		expect(a.aggregate).toBe("unavailable")
 		expect(a.decision).toEqual({ kind: "ask", reason: ASK_UNAVAILABLE })
-		expect(a.consumer.askCardPublished).toBe(true)
+		// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01: an empty/unparsable target
+		// population is an indeterminate scope => scope refusal, no approval card.
+		expect(a.consumer.askCardPublished).toBe(false)
 		expect(a.consumer.approved).toBe(false)
-		expect(a.consumer.decisionReason).toBe(ASK_UNAVAILABLE)
+		expect(a.consumer.decisionKind).toBe("deny")
 
 		// apply_patch with no file markers: textual enumeration admits nothing.
 		const b = await observe("P07-patch-empty", "apply_patch", "*** Begin Patch\n*** End Patch", settings)
@@ -661,8 +677,11 @@ describe("ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses", () 
 		expect(missingRootObserved.population).toEqual([{ path: insideA, classification: "unavailable" }])
 		expect(missingRootObserved.aggregate).toBe("unavailable")
 		expect(missingRootObserved.decision).toEqual({ kind: "ask", reason: ASK_UNAVAILABLE })
-		expect(missingRootObserved.consumer.askCardPublished).toBe(true)
-		expect(missingRootObserved.consumer.decisionReason).toBe(ASK_UNAVAILABLE)
+		// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01: unavailable destination is a
+		// scope refusal (no approval card), fail closed.
+		expect(missingRootObserved.consumer.askCardPublished).toBe(false)
+		expect(missingRootObserved.consumer.approved).toBe(false)
+		expect(missingRootObserved.consumer.decisionKind).toBe("deny")
 	})
 
 	it("P11: legitimate outside allowance with external permission, without unavailable override", async () => {

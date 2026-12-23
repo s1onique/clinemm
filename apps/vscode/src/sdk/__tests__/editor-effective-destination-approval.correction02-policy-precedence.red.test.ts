@@ -188,8 +188,12 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 		expect(result.decision?.source).toBe("sdk-policy-autoApprove")
 	})
 
-	// ---- T2: editor + autoApprove=true + OUTSIDE -> ALLOW (override beats safety envelope) ----
-	it("T2 editor + autoApprove=true + OUTSIDE + editFilesExternally=false => ALLOW (priority 1 explicit override beats safety envelope)", async () => {
+	// ---- T2: editor + autoApprove=true + OUTSIDE -> scope REFUSAL ----
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: auto-approval
+	// (`policy.autoApprove` / Allow all) is NOT repository authority. The
+	// outside target is refused BEFORE the policy flag is consulted; the
+	// predecessor "priority 1 ALLOW" row is superseded.
+	it("T2 editor + autoApprove=true + OUTSIDE => scope REFUSAL (auto-approval does not widen scope)", async () => {
 		const { coordinator } = makeCoordinatorWithTargetAwareOptions({
 			editFiles: true,
 			editFilesExternally: false,
@@ -208,8 +212,9 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 			},
 			policy: { autoApprove: true },
 		})
-		expect(result.approved).toBe(true)
-		expect(result.decision?.source).toBe("sdk-policy-autoApprove")
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(result.decision?.source).toBe("edit-mutation-scope")
 	})
 
 	// ---- T3: apply_patch + autoApprove=true + INSIDE -> ALLOW ----
@@ -266,14 +271,16 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
-	// ---- T5: editor + autoApprove=false + OUTSIDE + editFilesExternally=false -> ASK ----
-	it("T5 editor + autoApprove=false (default) + OUTSIDE + editFilesExternally=false => ASK (priority 2e safety envelope)", async () => {
+	// ---- T5: editor + autoApprove=false + OUTSIDE -> scope REFUSAL ----
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the predecessor
+	// "ASK" row is narrowed to a scope refusal (no approval prompt).
+	it("T5 editor + autoApprove=false (default) + OUTSIDE => scope REFUSAL (no approval prompt)", async () => {
 		const { coordinator, task } = makeCoordinatorWithTargetAwareOptions({
 			editFiles: true,
 			editFilesExternally: false,
 			workspaceRoot,
 		})
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-c02-t5",
 			conversationId: "c-c02-t5",
 			iteration: 1,
@@ -286,23 +293,9 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 			},
 			policy: { autoApprove: false },
 		})
-		// Mechanically prove the ASK card was published - not just that
-		// the promise didn't resolve within a timeout. The card lives at
-		// the canonical publication surface (task.messageStateHandler).
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		const [message] = task.messageStateHandler.getClineMessages()
-		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
-		// Resolve pending so other tests are not polluted.
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"noButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: false })
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
 	// ---- T6: apply_patch + autoApprove=false + INSIDE + editFiles=true -> ALLOW ----
@@ -334,8 +327,10 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
-	// ---- T7: apply_patch + autoApprove=false + OUTSIDE + editFilesExternally=false -> ASK ----
-	it("T7 apply_patch + autoApprove=false (default) + OUTSIDE patch + editFilesExternally=false => ASK (priority 2e)", async () => {
+	// ---- T7: apply_patch + autoApprove=false + OUTSIDE -> scope REFUSAL ----
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the predecessor
+	// "ASK" row is narrowed to a scope refusal (no approval prompt).
+	it("T7 apply_patch + autoApprove=false (default) + OUTSIDE patch => scope REFUSAL", async () => {
 		const { coordinator, task } = makeCoordinatorWithTargetAwareOptions({
 			editFiles: true,
 			editFilesExternally: false,
@@ -349,7 +344,7 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 			"+outside-modified",
 			"*** End Patch",
 		].join("\n")
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-c02-t7",
 			conversationId: "c-c02-t7",
 			iteration: 1,
@@ -358,18 +353,8 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 			input: patchText,
 			policy: { autoApprove: false },
 		})
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		const [message] = task.messageStateHandler.getClineMessages()
-		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"noButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: false })
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 })

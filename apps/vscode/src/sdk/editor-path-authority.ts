@@ -101,52 +101,63 @@ export type {
 } from "./editor-auto-approval-policy"
 export { evaluateEditAutoApproval, extractEditTargets } from "./editor-auto-approval-policy"
 
+/**
+ * ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01.
+ *
+ * Resolve the CANONICAL effective destination of an edit target relative to a
+ * workspace root. This is the SAME canonicalization `classifyEditTarget` uses,
+ * exposed so the repository-scope authority compares the SAME resolved base and
+ * target identity the classifier (and the executor) use — never a second,
+ * divergent path policy.
+ *
+ * Returns `undefined` when either side cannot be canonicalized (missing root,
+ * unresolvable dangling symlink, unexpected error) — the caller must treat that
+ * as indeterminate (fail closed).
+ */
+export function resolveCanonicalEditTarget(
+	requestedPath: string,
+	workspaceRoot: string,
+): { canonicalRoot: string; canonicalTarget: string } | undefined {
+	try {
+		const canonicalRoot = fs.realpathSync(workspaceRoot)
+		// CORRECTION01 (factory review `HALT_MULTI_TARGET_FAIL_CLOSED_BYPASS`):
+		// resolve a relative requested path against the workspace root — never
+		// against `process.cwd()`.
+		const lexicalTarget = path.isAbsolute(requestedPath)
+			? path.normalize(requestedPath)
+			: path.resolve(canonicalRoot, requestedPath)
+		let canonicalTarget: string | undefined
+		try {
+			canonicalTarget = fs.realpathSync(lexicalTarget)
+		} catch {
+			canonicalTarget = resolveNearestExistingAncestor(lexicalTarget)
+		}
+		if (canonicalTarget === undefined) {
+			return undefined
+		}
+		return { canonicalRoot, canonicalTarget }
+	} catch {
+		return undefined
+	}
+}
+
 export async function classifyEditTarget(requestedPath: string, workspaceRoot: string): Promise<EditTargetClassification> {
 	return await new Promise<EditTargetClassification>((resolve) => {
 		try {
-			// 1. Resolve the workspace root.
-			let canonicalRoot: string
-			try {
-				canonicalRoot = fs.realpathSync(workspaceRoot)
-			} catch {
-				// Workspace root doesn't exist or isn't accessible.
+			const resolved = resolveCanonicalEditTarget(requestedPath, workspaceRoot)
+			if (resolved === undefined) {
+				// Workspace root missing, target unresolvable, or unexpected
+				// error — fail closed.
 				resolve("unavailable")
 				return
 			}
 
-			// CORRECTION01 (factory review `HALT_MULTI_TARGET_FAIL_CLOSED_BYPASS`):
-			// Resolve the requested path against `workspaceRoot` BEFORE
-			// canonicalization. Previously `classifyEditTarget` accepted
-			// `absoluteRequestedPath` but never enforced absoluteness, so a
-			// relative input was resolved by Node against `process.cwd()`
-			// instead of the session workspace. The correct lexical target
-			// is the workspace-root-joined path; we operate on that for the
-			// realpath + containment test.
-			const lexicalTarget = path.isAbsolute(requestedPath)
-				? path.normalize(requestedPath)
-				: path.resolve(canonicalRoot, requestedPath)
-
-			// 2. Resolve the requested path. If it doesn't exist (legitimate
-			//    file-creation case), resolve its nearest existing ancestor.
-			let canonicalRequested: string | undefined
-			try {
-				canonicalRequested = fs.realpathSync(lexicalTarget)
-			} catch {
-				canonicalRequested = resolveNearestExistingAncestor(lexicalTarget)
-			}
-			if (canonicalRequested === undefined) {
-				// No existing ancestor at all — absolute target is on a
-				// non-existent mount. Fail closed.
-				resolve("unavailable")
-				return
-			}
-
-			// 3. Containment test on canonical strings.
-			if (canonicalRequested === canonicalRoot) {
+			// Containment test on canonical strings.
+			if (resolved.canonicalTarget === resolved.canonicalRoot) {
 				resolve("inside")
 				return
 			}
-			if (canonicalRequested.startsWith(canonicalRoot + path.sep)) {
+			if (resolved.canonicalTarget.startsWith(resolved.canonicalRoot + path.sep)) {
 				resolve("inside")
 				return
 			}

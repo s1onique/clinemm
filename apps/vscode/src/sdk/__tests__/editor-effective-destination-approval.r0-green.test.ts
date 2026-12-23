@@ -152,15 +152,21 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 	// -----------------------------------------------------------------
 	// R0 — principal regression: OUTSIDE + editFiles=true + external=false
 	//      PHASE 1 (RED): silently auto-approved (no approval card)
-	//      PHASE 2 (GREEN): MUST ASK (approval card published)
+	//      PHASE 2 (GREEN): MUST NOT silently ALLOW
+	//
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the post-repair
+	// contract narrows this to a SCOPE REFUSAL — an outside target is refused
+	// BEFORE any approval prompt (no card, approved=false), so neither Allow all
+	// nor a normal approval can authorize it. The predecessor "MUST ASK" row is
+	// superseded by the operator decision.
 	// -----------------------------------------------------------------
-	it("R0: editor target OUTSIDE workspace + editFiles=true => MUST ASK", async () => {
+	it("R0: editor target OUTSIDE workspace + editFiles=true => scope REFUSAL (no approval card)", async () => {
 		const { coordinator, task } = makeCoordinator({
 			sessionId: "s-r0-outside",
 			editFiles: true,
 			editFilesExternally: false,
 		})
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-r0-outside",
 			conversationId: "c-r0-outside",
 			iteration: 1,
@@ -174,30 +180,10 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 			policy: { autoApprove: false },
 		})
 
-		// The ASK path emits a tool approval ask message into the
-		// task message stream. The ALLOW path returns immediately
-		// without emitting any message.
-		//
-		// PHASE 2 (GREEN): an ask message is published (length grows to 1).
-		// PHASE 1 (RED):   no ask message was published; the promise
-		//                  resolved to { approved: true } and the
-		//                  length stayed at 0. That defect is now fixed.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1), { timeout: 1000 })
-
-		// The card was published; resolve it as the user approving
-		// the outside write so we can also observe the resolved
-		// promise shape (R5 conservation asserts the executor
-		// STILL WRITES after this YES — proven in R3/R4 phases).
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"yesButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: true })
+		// Scope refusal: no approval card is published and the call is refused.
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
 	// -----------------------------------------------------------------
@@ -229,15 +215,17 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 	})
 
 	// -----------------------------------------------------------------
-	// R0c — base-disabled control: OUTSIDE + editFiles=false => ASK
+	// R0c — base-disabled control: OUTSIDE + editFiles=false => scope REFUSAL
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the predecessor
+	// "ASK" row is narrowed to a scope refusal (no approval prompt).
 	// -----------------------------------------------------------------
-	it("R0c: editor target OUTSIDE workspace + editFiles=false => ASK (base-disabled control)", async () => {
+	it("R0c: editor target OUTSIDE workspace + editFiles=false => scope REFUSAL", async () => {
 		const { coordinator, task } = makeCoordinator({
 			sessionId: "s-r0c-base-disabled",
 			editFiles: false,
 			editFilesExternally: false,
 		})
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-r0c",
 			conversationId: "c-r0c",
 			iteration: 1,
@@ -251,30 +239,25 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 			policy: { autoApprove: false },
 		})
 
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1), { timeout: 500 })
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"yesButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: true })
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
 	// -----------------------------------------------------------------
-	// R0d — explicit external authority: OUTSIDE + editFiles=true + external=true => ALLOW
-	//       (the case where the user has explicitly granted outside-edit authority)
+	// R0d — explicit external preference: OUTSIDE + editFiles=true + external=true
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the legacy
+	// `editFilesExternally` preference is NOT repository scope authority. The
+	// outside target is scope-refused with no approval card; the predecessor
+	// "ALLOW" row is superseded by the operator decision.
 	// -----------------------------------------------------------------
-	it("R0d: editor target OUTSIDE workspace + editFiles=true + external=true => ALLOW (explicit external authority)", async () => {
+	it("R0d: editor target OUTSIDE workspace + editFiles=true + external=true => scope REFUSAL", async () => {
 		const { coordinator, task } = makeCoordinator({
 			sessionId: "s-r0d-external",
 			editFiles: true,
 			editFilesExternally: true,
 		})
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-r0d",
 			conversationId: "c-r0d",
 			iteration: 1,
@@ -288,8 +271,8 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 			policy: { autoApprove: false },
 		})
 
-		// External=true lifts the outside barrier. ALLOW: no card.
-		await expect(promise).resolves.toMatchObject({ approved: true })
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
 		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 })

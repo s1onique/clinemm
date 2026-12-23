@@ -118,8 +118,11 @@ function makeCoordinator(input: { editFiles: boolean; editFilesExternally: boole
 }
 
 describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed apply_patch Move to: approval/execution flow", () => {
-	// ---- R3a: inside source + outside move + external=false -> ASK ----
-	it("R3a inside source + outside move + editFilesExternally=false => ASK (composed movePath authority path)", async () => {
+	// ---- R3a: inside source + outside move -> scope REFUSAL ----
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: an outside move
+	// endpoint is scope-refused as a whole call before mutation, with no
+	// approval prompt (the predecessor "ASK" row is narrowed).
+	it("R3a inside source + outside move => scope REFUSAL (composed movePath scope admission)", async () => {
 		const { coordinator, task } = makeCoordinator({
 			editFiles: true,
 			editFilesExternally: false,
@@ -134,7 +137,7 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 			"+moved",
 			"*** End Patch",
 		].join("\n")
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-r3a",
 			conversationId: "c-r3a",
 			iteration: 1,
@@ -143,25 +146,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 			input: patchText,
 			policy: { autoApprove: false },
 		})
-		// Mechanically prove the ASK card was published.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		const [message] = task.messageStateHandler.getClineMessages()
-		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
-		// Clean up so other tests are not polluted.
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"noButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		await expect(promise).resolves.toMatchObject({ approved: false })
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
-	// ---- R3b: resolve approval YES => move permitted (approved=true propagates) ----
-	it("R3b inside source + outside move + editFilesExternally=false + yesButtonClicked => move permitted (approved=true propagates)", async () => {
+	// ---- R3b: outside move cannot be approved into existence ----
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: no approval card
+	// exists to resolve; the outside move stays refused.
+	it("R3b inside source + outside move + external preference OFF => remains refused (no approval can widen scope)", async () => {
 		const { coordinator, task } = makeCoordinator({
 			editFiles: true,
 			editFilesExternally: false,
@@ -176,7 +169,7 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 			"+moved",
 			"*** End Patch",
 		].join("\n")
-		const promise = coordinator.handleRequestToolApproval({
+		const result = await coordinator.handleRequestToolApproval({
 			agentId: "agent-r3b",
 			conversationId: "c-r3b",
 			iteration: 1,
@@ -185,32 +178,14 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 			input: patchText,
 			policy: { autoApprove: false },
 		})
-		// Wait for the gate to actually reach the ASK path (mechanical
-		// proof the authority path paused for approval — not a Promise.race
-		// timeout). The ASK card lives at the canonical message-publication
-		// surface (task.messageStateHandler), established by CORRECTION02.
-		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		// Now resolvePendingToolApproval can find the pending resolve and
-		// propagate approved=true back through the handleRequestToolApproval
-		// promise. Returns true ONLY when the gate reached the ASK path.
-		expect(
-			coordinator.resolvePendingToolApproval(
-				undefined,
-				"yesButtonClicked",
-				undefined,
-				undefined,
-				coordinator.capturePendingApprovalRequestId(),
-			),
-		).toBe(true)
-		const result = await promise
-		// Load-bearing assertion: the user-yes resolve propagated through
-		// to approved=true. This proves the composed movePath gate, when
-		// approved by the user, actually permits the operation.
-		expect(result.approved).toBe(true)
+		expect(result.approved).toBe(false)
+		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 
-	// ---- R3c: same outside move + external=true -> direct ALLOW ----
-	it("R3c inside source + outside move + editFilesExternally=true => direct ALLOW (priority 2d outside+external bypass)", async () => {
+	// ---- R3c: same outside move + external=true -> scope REFUSAL ----
+	// ACT-CLINEMM-EDITOR-WRITE-SCOPE-AUTHORITY-01 SUPERSESSION: the legacy
+	// `editFilesExternally` preference is not repository scope authority.
+	it("R3c inside source + outside move + editFilesExternally=true => scope REFUSAL (external preference does not widen scope)", async () => {
 		const { coordinator, task } = makeCoordinator({
 			editFiles: true,
 			editFilesExternally: true,
@@ -234,9 +209,8 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 			input: patchText,
 			policy: { autoApprove: false },
 		})
-		expect(result.approved).toBe(true)
-		expect(result.decision?.source).toBe("outside")
-		// No UI surface published on direct ALLOW.
+		expect(result.approved).toBe(false)
+		expect(result.reason ?? "").toMatch(/outside the task repository/i)
 		expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 	})
 })
