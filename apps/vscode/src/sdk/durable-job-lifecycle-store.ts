@@ -102,15 +102,51 @@ export type {
  * admission fact.
  */
 export function isDurableJobAdmissionRecord(entry: unknown): entry is DurableJobAdmissionPersistedRecord {
-	const candidate = entry as { recordKind?: unknown; jobId?: unknown; ownerSessionId?: unknown } | undefined
+	const candidate = entry as
+		| {
+				recordKind?: unknown
+				jobId?: unknown
+				ownerSessionId?: unknown
+				ownerTaskId?: unknown
+				admissionIdentity?: unknown
+				admittedAtMs?: unknown
+				reexecutionAllowed?: unknown
+		  }
+		| undefined
 	return (
 		!!candidate &&
 		candidate.recordKind === "admission" &&
 		typeof candidate.jobId === "string" &&
 		candidate.jobId.length > 0 &&
 		typeof candidate.ownerSessionId === "string" &&
-		candidate.ownerSessionId.length > 0
+		candidate.ownerSessionId.length > 0 &&
+		// ACT-CLINEMM-DHP-03-04-C1 (R7): the OPTIONAL identity fields may be
+		// absent, but when present they must be the RIGHT basic shape — an
+		// absent value is conserved as absent and never coerced.
+		(candidate.ownerTaskId === undefined || typeof candidate.ownerTaskId === "string") &&
+		(candidate.admissionIdentity === undefined || typeof candidate.admissionIdentity === "string") &&
+		// The COMPLETE admission schema. A record that is missing its
+		// admission timestamp, or that GRANTS re-execution, is MALFORMED and
+		// is REJECTED rather than read back as a certified admission fact.
+		typeof candidate.admittedAtMs === "number" &&
+		Number.isFinite(candidate.admittedAtMs) &&
+		candidate.reexecutionAllowed === false
 	)
+}
+
+/**
+ * ACT-CLINEMM-DHP-03-04-C1.
+ *
+ * Whether a persisted entry CLAIMS to be an admission record — regardless of
+ * whether that claim is structurally valid.
+ *
+ * This is the discrimination the disposition projection needs: a malformed
+ * admission claim must NEVER be re-interpreted as a terminal disposition, and
+ * it is not a valid admission fact either. It is conservatively DROPPED.
+ */
+function isAdmissionRecordClaim(entry: unknown): boolean {
+	const candidate = entry as { recordKind?: unknown } | undefined
+	return !!candidate && candidate.recordKind === "admission"
 }
 
 /**
@@ -620,16 +656,7 @@ export class DurableJobLifecycleStore {
 		const restoredAdmissions = options.restoreAdmissions?.()
 		if (restoredAdmissions) {
 			for (const record of restoredAdmissions) {
-				this.admissions.set(record.jobId, {
-					recordKind: "admission",
-					jobId: record.jobId,
-					ownerSessionId: record.ownerSessionId,
-					ownerTaskId: record.ownerTaskId,
-					admissionIdentity: record.admissionIdentity,
-					admittedAtMs: record.admittedAtMs,
-					reexecutionAllowed: false,
-				})
-				this.admissionDurability.set(record.jobId, "acknowledged_recorded")
+				this.restoreAdmissionRecord(record)
 			}
 		}
 		const restored = options.restore?.()
@@ -643,17 +670,14 @@ export class DurableJobLifecycleStore {
 				// disposition, never establishes execution and never
 				// re-admits the occurrence. The fact was restored from a
 				// COMMITTED artifact, so its durability is acknowledged.
+				// ACT-CLINEMM-DHP-03-04-C1: a malformed admission CLAIM is
+				// dropped (neither admission fact nor disposition), and a
+				// conflicting duplicate conserves the incumbent identity.
 				if (isDurableJobAdmissionRecord(record)) {
-					this.admissions.set(record.jobId, {
-						recordKind: "admission",
-						jobId: record.jobId,
-						ownerSessionId: record.ownerSessionId,
-						ownerTaskId: record.ownerTaskId,
-						admissionIdentity: record.admissionIdentity,
-						admittedAtMs: record.admittedAtMs,
-						reexecutionAllowed: false,
-					})
-					this.admissionDurability.set(record.jobId, "acknowledged_recorded")
+					this.restoreAdmissionRecord(record)
+					continue
+				}
+				if (isAdmissionRecordClaim(record)) {
 					continue
 				}
 				if (record.authorityOutstanding) {
@@ -664,6 +688,11 @@ export class DurableJobLifecycleStore {
 				}
 			}
 		}
+		// ACT-CLINEMM-DHP-03-04-C1: bound the RESTORED admission set by the
+		// incumbent retention policy. Construction itself never persists (a
+		// read must not mutate the artifact); the next commit writes the
+		// bounded snapshot.
+		this.evictExcessAdmissions()
 	}
 
 	/**
@@ -1432,6 +1461,7 @@ export class DurableJobLifecycleStore {
 			const committed = await this.commitDurablyAsync(undefined, existing)
 			if (committed) {
 				this.admissionDurability.set(input.jobId, "acknowledged_recorded")
+				this.enforceAdmissionRetention()
 				return { kind: "admitted", admission: { ...existing }, durability: "acknowledged_recorded" }
 			}
 			return { kind: "persistence_failed", admission: { ...existing }, durability: "pending_unacknowledged" }
@@ -1451,6 +1481,7 @@ export class DurableJobLifecycleStore {
 		const committed = await this.commitDurablyAsync(undefined, fact)
 		if (committed) {
 			this.admissionDurability.set(input.jobId, "acknowledged_recorded")
+			this.enforceAdmissionRetention()
 			return { kind: "admitted", admission: { ...fact }, durability: "acknowledged_recorded" }
 		}
 		return { kind: "persistence_failed", admission: { ...fact }, durability: "pending_unacknowledged" }
@@ -1491,6 +1522,86 @@ export class DurableJobLifecycleStore {
 
 	private admissionDurabilityOf(jobId: string): DurableAdmissionDurability {
 		return this.admissionDurability.get(jobId) ?? "pending_unacknowledged"
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-04-C1.
+	 *
+	 * Restore ONE committed admission fact, CONSERVING the incumbent identity.
+	 *
+	 * A single persisted artifact can carry MORE THAN ONE admission record for
+	 * the SAME occurrence id (a conflicting/duplicated historical write). A
+	 * later record must NOT silently re-label the occurrence: the FIRST
+	 * committed identity is the incumbent and is conserved, exactly as the
+	 * live `recordAdmissionAsync` path refuses a foreign owner with
+	 * `identity_conflict`. A repeat of the SAME identity is a no-op.
+	 *
+	 * The fact was restored from a COMMITTED artifact, so its durability is
+	 * acknowledged — it NEVER becomes a disposition, never establishes
+	 * execution and never re-admits the occurrence (it carries no authority).
+	 */
+	private restoreAdmissionRecord(record: DurableJobAdmissionPersistedRecord): void {
+		if (this.admissions.has(record.jobId)) {
+			// Conflicting / duplicated evidence for an already-established
+			// occurrence: the incumbent identity is conserved unchanged.
+			return
+		}
+		this.admissions.set(record.jobId, {
+			recordKind: "admission",
+			jobId: record.jobId,
+			ownerSessionId: record.ownerSessionId,
+			ownerTaskId: record.ownerTaskId,
+			admissionIdentity: record.admissionIdentity,
+			admittedAtMs: record.admittedAtMs,
+			reexecutionAllowed: false,
+		})
+		this.admissionDurability.set(record.jobId, "acknowledged_recorded")
+	}
+
+	/**
+	 * ACT-CLINEMM-DHP-03-04-C1.
+	 *
+	 * Enforce bounded admission retention AND persist the trimmed artifact.
+	 *
+	 * Eviction alone would leave the already-committed artifact carrying the
+	 * evicted record; re-persisting the trimmed snapshot keeps the COMMITTED
+	 * artifact equal to the retained state (so an independent readback sees
+	 * the bounded set). No authority, disposition or other fact is touched.
+	 */
+	private enforceAdmissionRetention(): void {
+		const before = this.admissions.size
+		this.evictExcessAdmissions()
+		if (this.admissions.size !== before) {
+			this.persistSafely()
+		}
+	}
+
+	private evictExcessAdmissions(): void {
+		if (this.admissions.size <= this.maxRecords) {
+			return
+		}
+		for (const jobId of Array.from(this.admissions.keys())) {
+			if (this.admissions.size <= this.maxRecords) {
+				break
+			}
+			// An UNACKNOWLEDGED (pending) admission is not a durable fact and
+			// is never the subject of retention eviction.
+			if (this.admissionDurabilityOf(jobId) !== "acknowledged_recorded") {
+				continue
+			}
+			const disposition = this.records.get(jobId)
+			if (disposition && !disposition.receiptSettled) {
+				continue
+			}
+			if (this.outstandingGuards.has(jobId)) {
+				continue
+			}
+			if (this.undeliveredEvidence.has(jobId)) {
+				continue
+			}
+			this.admissions.delete(jobId)
+			this.admissionDurability.delete(jobId)
+		}
 	}
 
 	/**
