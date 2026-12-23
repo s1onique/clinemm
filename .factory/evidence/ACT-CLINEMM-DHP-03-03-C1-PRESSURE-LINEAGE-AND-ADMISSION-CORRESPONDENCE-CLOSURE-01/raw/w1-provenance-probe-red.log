@@ -1,0 +1,88 @@
+(node:6562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ❯ src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts (4 tests | 4 failed) 412ms
+     × P1: a prior scalar with no attributable receipt is labelled UNJOINED; its historical scope is NOT the current preparation's route/model 406ms
+     × P2: a legitimate current route/model change does not re-attribute the unjoined historical observation to the new route 3ms
+     × P3: absent observed -> UNKNOWN provenance; a known zero is conserved 1ms
+     × P4: a certified prior receipt is bound ONLY when supplied; same numeric value without a receipt is UNJOINED 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts > DHP-03-03-C1 W1 — historical observation provenance probe (DESIRED CONTRACT) > P1: a prior scalar with no attributable receipt is labelled UNJOINED; its historical scope is NOT the current preparation's route/model
+AssertionError: expected undefined to be defined
+ ❯ src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts:114:22
+    112|   const provenance = (proj as unknown as { observedProvenance?: Record…
+    113|   // DESIRED: explicit provenance status (currently undefined => RED).
+    114|   expect(provenance).toBeDefined();
+       |                      ^
+    115|   expect(provenance?.status).toBe("UNJOINED_PRIOR_OBSERVATION");
+    116|   // The historical scope is UNKNOWN, never the current preparation's …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts > DHP-03-03-C1 W1 — historical observation provenance probe (DESIRED CONTRACT) > P2: a legitimate current route/model change does not re-attribute the unjoined historical observation to the new route
+AssertionError: expected undefined to be 'UNJOINED_PRIOR_OBSERVATION' // Object.is equality
+
+- Expected:
+"UNJOINED_PRIOR_OBSERVATION"
+
++ Received:
+undefined
+
+ ❯ src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts:139:30
+    137|   expect(proj?.scope.modelId).toBe("gpt-test");
+    138|   const provenance = (proj as unknown as { observedProvenance?: Record…
+    139|   expect(provenance?.status).toBe("UNJOINED_PRIOR_OBSERVATION");
+       |                              ^
+    140|   expect(provenance?.providerId).toBeUndefined();
+    141|   expect(provenance?.modelId).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts > DHP-03-03-C1 W1 — historical observation provenance probe (DESIRED CONTRACT) > P3: absent observed -> UNKNOWN provenance; a known zero is conserved
+AssertionError: expected undefined to be 'UNKNOWN' // Object.is equality
+
+- Expected:
+"UNKNOWN"
+
++ Received:
+undefined
+
+ ❯ src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts:156:30
+    154|
+    155|   const absentProv = (absent as unknown as { observedProvenance?: Reco…
+    156|   expect(absentProv?.status).toBe("UNKNOWN");
+       |                              ^
+    157|   const zeroProv = (zero as unknown as { observedProvenance?: Record<s…
+    158|   expect(zeroProv?.status).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts > DHP-03-03-C1 W1 — historical observation provenance probe (DESIRED CONTRACT) > P4: a certified prior receipt is bound ONLY when supplied; same numeric value without a receipt is UNJOINED
+AssertionError: expected undefined to be 'CERTIFIED_PRIOR_RECEIPT' // Object.is equality
+
+- Expected:
+"CERTIFIED_PRIOR_RECEIPT"
+
++ Received:
+undefined
+
+ ❯ src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts:171:24
+    169|   } as never);
+    170|   const prov = (withReceipt as unknown as { observedProvenance?: Recor…
+    171|   expect(prov?.status).toBe("CERTIFIED_PRIOR_RECEIPT");
+       |                        ^
+    172|   expect(prov?.receiptId).toBe("req-prior-1");
+    173|   expect(prov?.providerId).toBe("anthropic");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  09:52:39
+   Duration  4.33s (transform 2.82s, setup 0ms, import 3.75s, tests 412ms, environment 1ms)
+

@@ -1,0 +1,14 @@
+(node:39907) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/extensions/context/compaction.test.ts (112 tests) 511ms
+     ✓ does not auto-compact an unknown input budget (undefined)  449ms
+ ✓ src/extensions/context/compaction.decision-capture.matrix.test.ts (18 tests) 698ms
+
+ Test Files  2 passed (2)
+      Tests  130 passed (130)
+   Start at  09:59:54
+   Duration  2.93s (transform 2.34s, setup 0ms, import 3.75s, tests 1.21s, environment 0ms)
+

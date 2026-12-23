@@ -1,0 +1,81 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-03-C1",
+	"full_act_id": "ACT-CLINEMM-DHP-03-03-C1-PRESSURE-LINEAGE-AND-ADMISSION-CORRESPONDENCE-CLOSURE-01",
+	"terminal_disposition": "D1 DHP03_03_C1_PRESSURE_LINEAGE_CORRESPONDENCE_CLOSED",
+	"decision_scope": "bounded production-correspondence closure of the two DHP-03-03 lineage evidence gaps; NOT live qualification, NOT tokenization accuracy, NOT cost/optimization, NOT compaction/admission/renewal actuation",
+	"entry": { "head": "25ae2d6d1db2749732e1fd48a6e8956d4489edff", "tree": "845ab5afca19c9f76de455bc716cf68ec0c2dd52" },
+	"subject_commit": { "head": "458930c7560166d866675ba1cca509b0dc2397c8", "tree": "1ca0895826f4034d2f68cbf79b30d336b7f2dc1f" },
+	"parent_custody": {
+		"parent_evidence_manifest_verified_ok": 16,
+		"parent_evidence_manifest_entries": 16,
+		"c6_evidence_manifest_verified_ok": 16,
+		"c6_canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"parent_bytes_conserved": true,
+		"protected_stash": "stash@{0}: On main: SEP01-baseline-vscode"
+	},
+	"gap_1_historical_observation_provenance": {
+		"classification": "REPRODUCED_RED_AND_BOUNDED_REPAIR",
+		"finding": "the observed prior quantity entered as a bare scalar previousRequestInputTokens labelled PROVIDER_REPORTED_PREVIOUS_REQUEST while scope was the CURRENT preparation route/model; no provenance field distinguished an unjoined historical scalar from a certified prior receipt",
+		"red_probe": "sdk/packages/core/src/extensions/context/compaction.dhp0303c1.provenance.probe.test.ts (P1-P4 failed 4/4 before edit; passed 4/4 after)",
+		"red_log": "raw/w1-provenance-probe-red.log",
+		"green_log": "raw/w1-provenance-probe-green.log",
+		"bounded_change": [
+			"predictive-context-pressure.ts: additive PredictiveObservedProvenanceStatus (CERTIFIED_PRIOR_RECEIPT | UNJOINED_PRIOR_OBSERVATION | UNKNOWN), PredictiveObservedProvenance, PredictiveObservedReceipt; optional input observedReceipt; required output observedProvenance kept separate from scope",
+			"shared index.ts: export the new types",
+			"compaction.ts seam: supplies NO observedReceipt (no attributable prior receipt at this seam) => UNJOINED, fail-closed"
+		],
+		"preserved": "direct estimate, arithmetic (B = max(0,W-R-H), R=0), threshold test, dogfood behavior, observation contract and existing observation gate unchanged"
+	},
+	"gap_2_actual_admission_vs_compaction_decline": {
+		"classification": "REUSED_UNCHANGED_WITNESS_AND_CORRECTED_R6_SCOPE",
+		"corrected_r6_scope": "R6's shouldCompact=false is a compaction STRATEGY DECLINE (projection decision), NOT a denied physical provider submission and NOT attempt lineage; the accepted compaction-shadow witness is preserved and relabelled",
+		"reused_real_witness": "apps/vscode/src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts (unchanged; 6/6 passed)",
+		"reused_log": "raw/haa0403c7-real-admission-submission-witness.log",
+		"companion_witness": "sdk/packages/core/src/extensions/context/compaction.dhp0303c1.admission.witness.test.ts (2/2 passed)",
+		"companion_log": "raw/w1-admission-witness.log",
+		"companion_scope": "real compaction seam decline + real HAA-04 observePreparationAttribution => submitted=false; only certified observeSubmittedRequestLineage(attemptId) => submitted=true; foreign task scope cannot bind"
+	},
+	"formal_verification": {
+		"model": "tools/formal-verification/verification/dhp0303.predictive-pressure.model.dfy",
+		"harness": "tools/formal-verification/verification/dhp0303.correspondence-harness.dfy",
+		"toolchain": "Dafny 4.11.0 (/run/current-system/sw/bin/dafny)",
+		"baseline_verified": 38,
+		"verified": 49,
+		"errors": 0,
+		"obligations": "F1-F6 conserved; added F1' provenance and admission distinction (F6_CompactionDeclineIsNotSubmission, F6_OnlyReceiptSuppliesSubmission, F6_ReceiptAdvancesOnceAndAccountsObs; extended F6_DenyNoPhantomAttempt and F6_ClassifyNoAuthorityEffect)",
+		"assumptions": "A1 direct-estimate path only; A2 R=0 at this seam; A3 single shared estimator basis; A4 provider normalization is an upstream validated boundary conserved, not re-proved; A5 exact safe-integer domain; provenance uses explicit ReceiptOptional input (production supplies NoReceipt -> UNJOINED)",
+		"no_assumes_or_axioms": "the correspondence runner statically rejects assume / axiom / verify false / expect / extern in model and harness"
+	},
+	"compiled_oracle_correspondence": {
+		"result": "DHP0303_CORRESPONDENCE=PASS",
+		"receipt": "raw/formal-correspondence/dhp0303-correspondence-receipt.txt",
+		"rows": "raw/formal-correspondence/model-oracle-rows.txt",
+		"oracle_rows": 23,
+		"roster_required": 23,
+		"roster_matched": 23,
+		"roster_missing": 0,
+		"roster_mismatched": 0,
+		"vitest_total": 24,
+		"vitest_passed": 24,
+		"vitest_failed": 0,
+		"vitest_skipped": 0,
+		"parent_rows_conserved": 17,
+		"new_rows": ["PROV_CERTIFIED_SAME_SCOPE", "PROV_CERTIFIED_DIFF_SCOPE", "PROV_EMPTY_RECEIPT_UNJOINED", "PROV_SUPERSEDED_CERTIFIED", "PROV_UNJOINED_NO_RECEIPT", "PROV_CERTIFIED_KNOWN_ZERO"]
+	},
+	"regression_and_gates": {
+		"r1_r8_plus_c1_witnesses": "4 files, 16 tests passed, 0 failed (raw/r1-r8-plus-c1-witness-vitest.log)",
+		"incumbent_compaction_suites": "2 files, 130 tests passed, 0 failed (raw/incumbent-suites-vitest.log)",
+		"hep_shadow_backcompat": "1 file, 4 tests passed, 0 failed (raw/hep-shadow-budget-observability-vitest.log)",
+		"repository_hygiene": "PASS (raw/gate-repository-hygiene.log)",
+		"extension_typecheck": "EXIT=0 (raw/gate-extension-typecheck.log)",
+		"baseline_diagnostics": "extension-typecheck initially failed on UNRELATED AA-05-15 files due to a stale gitignored sdk/packages/core/dist; resolved by rebuilding shared+core dist (SDK rebuild, no source change outside ACT-owned files)"
+	},
+	"reproduced_not_reproduced_unavailable": {
+		"gap_1_provenance_missing_field": "REPRODUCED",
+		"gap_2_admission_claim_mislabelled_as_submission_denial": "REPRODUCED (documentary/classification; accepted compaction-shadow witness preserved)",
+		"live_provider_dispatch_defect": "NOT_EVIDENCED / unavailable (no live provider call authorized)",
+		"exact_tokenization_accuracy": "UNAVAILABLE (incumbent CHARS_PER_TOKEN=3 + image flat 1600 estimator; not exact tokenization)",
+		"production_H_distinct": "UNAVAILABLE (no distinct headroom H at this seam; R=0)"
+	},
+	"no_actuation": "shadow-only; no provider wire, route, usage, completion, admission, compaction or renewal change; no DSH runtime; no network; no paid inference; no push/release/VSIX"
+}

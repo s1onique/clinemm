@@ -1,0 +1,12 @@
+(node:39518) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/extensions/context/compaction.dhp0303c1.admission.witness.test.ts (2 tests) 205ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  09:59:48
+   Duration  2.00s (transform 1.29s, setup 0ms, import 1.75s, tests 205ms, environment 0ms)
+

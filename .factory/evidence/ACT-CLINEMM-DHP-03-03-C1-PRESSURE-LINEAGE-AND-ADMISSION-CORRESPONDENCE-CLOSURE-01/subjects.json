@@ -1,0 +1,56 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-03-C1",
+	"full_act_id": "ACT-CLINEMM-DHP-03-03-C1-PRESSURE-LINEAGE-AND-ADMISSION-CORRESPONDENCE-CLOSURE-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "PRODUCTION_CORRESPONDENCE_CLOSURE_OF_THE_TWO_DHP03_03_PRESSURE_LINEAGE_GAPS",
+	"mode": "SHADOW_ONLY_ADDITIVE_PROVENANCE / REAL_SEAM_ADMISSION_DISTINCTION / FORMAL_MODEL_AND_COMPILED_ORACLE / NO_ACTUATION / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "25ae2d6d1db2749732e1fd48a6e8956d4489edff",
+		"tree": "845ab5afca19c9f76de455bc716cf68ec0c2dd52",
+		"protected_stashes_preserved": ["stash@{0}: On main: SEP01-baseline-vscode"],
+		"foreign_prunable_worktrees_untouched": true
+	},
+	"parent_custody": {
+		"parent_act_id": "ACT-CLINEMM-DHP-03-03",
+		"parent_evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-03-03-PREDICTIVE-CONTEXT-PRESSURE-PROJECTION-01/",
+		"parent_evidence_manifest_entries": 16,
+		"parent_evidence_custody": "16/16 OK",
+		"parent_qualifying_subject": "36e53b1746d067534e943412f6beaa1586aa8be3 / d316f8fe1296697535381f28b547946419b75127",
+		"parent_final": "a7a815cdb992e269c8903887352a41e6c2918aaa / 645dc32daa7676287deb479fc6cd66cbe0840f48",
+		"c6_evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"c6_evidence_manifest_entries": 16,
+		"c6_evidence_custody": "16/16 OK",
+		"c6_canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"parent_bytes_conserved": true
+	},
+	"subject_commit": {
+		"head": "458930c7560166d866675ba1cca509b0dc2397c8",
+		"tree": "1ca0895826f4034d2f68cbf79b30d336b7f2dc1f",
+		"content": "additive observedProvenance field on the predictive context-pressure projection + bounded optional observedReceipt input, seam wiring (no receipt -> UNJOINED), RED provenance probe, admitted/declined admission companion witness, extended Dafny model/harness/runner and correspondence roster"
+	},
+	"source_chain": {
+		"real_preparation_seam": "sdk/packages/core/src/extensions/context/compaction.ts (createContextCompactionPrepareTurn / publishCompactionShadowObservation)",
+		"incumbent_estimator": "sdk/packages/shared/src/llms/tokens.ts (estimateRequestInputTokens; CHARS_PER_TOKEN=3, per-image flat 1600)",
+		"observation_contract": "sdk/packages/shared/src/runtime/compaction-shadow.ts (CompactionShadowObservation)",
+		"projection_decision": "sdk/packages/shared/src/runtime/predictive-context-pressure.ts (projectPredictiveContextPressure; new observedProvenance)",
+		"shared_barrel_export": "sdk/packages/shared/src/index.ts",
+		"haa04_capture_producer": "sdk/packages/core/src/observability/context-economics-preparation-capture.ts (observePreparationAttribution / observeSubmittedRequestLineage)",
+		"prior_scalar_upstream": "sdk/packages/agents/src/agent-runtime.ts:12700 forwards state.lastRequestInputTokens scalar; no receipt identity/scope is available at the seam",
+		"reused_real_admission_witness": "apps/vscode/src/sdk/__tests__/haa0403c7-final-submission-lineage.witness.test.ts (unchanged, 6/6)"
+	},
+	"formal": {
+		"model": "tools/formal-verification/verification/dhp0303.predictive-pressure.model.dfy",
+		"model_sha256": "93ab28cf8be92317bc4ce24ef200029bdfbc44f11b543b58ffc0c901f777bc0a",
+		"harness": "tools/formal-verification/verification/dhp0303.correspondence-harness.dfy",
+		"harness_sha256": "a1da04261d532cdc411409f3e73400abb94b83c019c02b8c4e68bef177b4b356",
+		"runner": "tools/formal-verification/verification/dhp0303.formal-correspondence.ts",
+		"dafny_version": "4.11.0",
+		"verified_count_model_and_harness": 49,
+		"verify_errors": 0,
+		"oracle_rows": 23,
+		"correspondence_tests": 24,
+		"harness_artifact_sha256": "dd7ec2ca926a8aa5dfe35de72f42427e01e86db3024e1f267d4db480be1bdb4a"
+	},
+	"no_runtime_execution": "No DSH runtime, live harness, provider request, external command, network fetch, dependency installation, push, release or VSIX packaging was performed. All runtime witnesses use deterministic benign offline provider doubles and the real production modules; no paid inference, no credentials, no network."
+}

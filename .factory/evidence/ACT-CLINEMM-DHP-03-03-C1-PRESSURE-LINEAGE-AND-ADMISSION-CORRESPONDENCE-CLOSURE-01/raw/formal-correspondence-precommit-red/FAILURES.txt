@@ -1,0 +1,1 @@
+TRACKED_WORKTREE_DIRTY: M sdk/packages/core/src/extensions/context/compaction.ts
