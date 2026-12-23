@@ -1,0 +1,44 @@
+VTK-03 qualification gate  mode=adversarial
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+  PASS  [1.source] executable spans and declaration closure conserved (renewalBudget:58b597b71040da85 ProgressSensitiveRenewalPolicy:fdf1daf5014300c1)
+  PASS  [2.contract] complete frozen contract bound for renewalBudget (reference tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk02.renewal-budget' (sha256 3f1a9271ed8f7a9c)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (renewalBudget)
+  PASS  [5.coverage] target + proof declarations present (renewalBudget/renewalBudget_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 1 verified / 0 errors, 0 timeouts; per-declaration renewalBudget_ensures=1
+  PASS  [1.source] executable spans and declaration closure conserved (classifyRenewalProgressCore:1c6e3b7571b88254 decideRenewalCore:990bbf229ab00ff7 RenewalDecisionFacts:7cd9e3f2e85e7468 RenewalProgressFacts:71bb2e4b84f852ef TWLProgressClassification:50bb67e29fe81024 TWLRenewalDecision:29e546ff78be8e22)
+  PASS  [2.contract] complete frozen contract bound for classifyRenewalProgressCore, decideRenewalCore (reference tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk03.renewal-decision-core' (sha256 dddc5ac0f7b4bd75)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (classifyRenewalProgressCore, decideRenewalCore)
+  PASS  [5.coverage] target + proof declarations present (classifyRenewalProgressCore/classifyRenewalProgressCore_ensures, decideRenewalCore/decideRenewalCore_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 2 verified / 0 errors, 0 timeouts; per-declaration classifyRenewalProgressCore_ensures=1 decideRenewalCore_ensures=1
+  PASS  [1.source] executable spans and declaration closure conserved (evaluateEditAutoApproval:63e2cef6a389091f EditApprovalContext:f84db5ba8ce73495 EditApprovalDecision:648a2f32821766ac EditTargetClassification:b9e904d72051ac8c)
+  PASS  [2.contract] complete frozen contract bound for evaluateEditAutoApproval (reference tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk04.editor-auto-approval' (sha256 f000313fad91103a)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (evaluateEditAutoApproval)
+  PASS  [5.coverage] target + proof declarations present (evaluateEditAutoApproval/evaluateEditAutoApproval_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 2 verified / 0 errors, 0 timeouts; per-declaration evaluateEditAutoApproval_ensures=2
+  PASS  [1.source] executable spans and declaration closure conserved (aggregateClassifications:9a89e5b984ad899b EditTargetClassification:b9e904d72051ac8c)
+  PASS  [2.contract] complete frozen contract bound for aggregateClassifications (reference tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk07.multi-target-authorization' (sha256 37319b861bd678e0)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (aggregateClassifications)
+  PASS  [5.coverage] target + proof declarations present (aggregateClassifications/aggregateClassifications_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 1 verified / 0 errors, 0 timeouts; per-declaration aggregateClassifications_ensures=1
+  PASS  [1.source] executable spans and declaration closure conserved (classifyLocalReceiptGate:32e7d1379e7ce1ca classifyObservedLocalSubject:c3780f46f3f95f49 TWLLocalObservedSubjectDecision:2bd9ddca02b62d26 TWLLocalObservedSubjectFacts:29b3366858b88cb5 TWLLocalReceiptGateDecision:60f9ec48b048a3ff TWLLocalReceiptGateFacts:2678ef8d981635ee)
+  PASS  [2.contract] complete frozen contract bound for classifyLocalReceiptGate, classifyObservedLocalSubject (reference tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk06.local-receipt-consumption' (sha256 0326bdb6cee03a90)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (classifyLocalReceiptGate, classifyObservedLocalSubject)
+  PASS  [5.coverage] target + proof declarations present (classifyLocalReceiptGate/classifyLocalReceiptGate_ensures, classifyObservedLocalSubject/classifyObservedLocalSubject_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 4 verified / 0 errors, 0 timeouts; per-declaration classifyLocalReceiptGate_ensures=2 classifyObservedLocalSubject_ensures=2
+
+  FAIL  DIFFERENTIAL: PRODUCTION case population for '(flat)' is 512, expected 504
+QUALIFICATION_VERDICT=FAIL
+  boundary=DIFFERENTIAL
+--- receipt EXECUTABLE_QUALIFICATION FAIL ---
+RESULT=FAIL
+EXIT=1

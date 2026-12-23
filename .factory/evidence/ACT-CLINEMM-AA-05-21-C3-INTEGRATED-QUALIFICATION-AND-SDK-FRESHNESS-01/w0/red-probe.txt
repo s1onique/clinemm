@@ -1,0 +1,3 @@
+command: cd tools/formal-verification/verification && bun -e import ../../../sdk/packages/llms/src/providers/recall-provenance-observation
+result: IMPORT_FAIL: Export named MYC_RECALL_AUTHORIZATION not found in module .../sdk/packages/shared/dist/index.js
+recorded_before_build: yes (shared/dist/index.js sha256 fc9c47b8a75d06ab90879e03047346b9d498dbd088b49a3993bdaeaec9ca5423, grep MYC_RECALL_AUTHORIZATION count 0)

@@ -1,0 +1,17 @@
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./SHA256SUMS
+d935facaaa3c08a97a108aa487e8dbd8554901793554dd02aef547773bd777cf  ./w0/build-sdk.log
+f3bd03f779ceab314aa02aeb03297a5e7bfb5687edb455634cea0c6737f8ba48  ./w0/differential-ambient-stderr.txt
+74d237e333e8df5c0f48e5527c438041af33ef616a8100f505ad3f593df735f4  ./w0/differential-clean-stdout.txt
+a0f7791c6b061b03765344b611f211448888bf7a5d7a2f10dd84230e1c79d3f6  ./w0/dist-digests.txt
+cb93a03b779b4ad0768ed59836284fe7ca8e74e93bca4163420e3ea7a1e2486f  ./w0/gate-run1-ambient-color-env-red.log
+182210181d1cc69014904c7de328d3ef941c366c24c9e594b5a4a9d4f25a6c5d  ./w0/green-probe.txt
+8046481ea8bb59aac741a5f1c86142490451d8e7974f8ba927b76f620ef515e5  ./w0/red-probe.txt
+62d292b20afbe15d49000620b05aada5215e4ee161f78ce3138ff4f20d48aeda  ./w1/observed-rows.txt
+76f1307571a03a611d7bec43c9b5da80c69c3c242f288234db311bfeab139ad9  ./w1/witness.log
+c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed  ./w2/dafny-audit.log
+a2d87aa6896e098a8254d48c3e0ab02512459d01fbf44eac03a63c939eec0880  ./w2/dafny-verify.log
+4e47a7bd856751b3e8cb3bf488d0087e0505c1335c245dd557e3fae8b86767d4  ./w2/mutants.log
+1dcb99f289f951675bb857aa0f225e24ade7b309518ed87c362fb5a587610028  ./w2/oracle-rows.txt
+a7066115fb19e0fa0cf02e3deb27125ea3e36baa552c11c64ea45727fddabcb4  ./w3/extension-typecheck.log
+6a35819a80ced5d37aaead025121022fc3d618bbe183c7ba35bcf39dce8e7fcf  ./w3/qualify-adversarial-partial.log
+f593f6d33dcf4f493fffacee3616a9c5e9b528db86301fefe1ca143b2f7eea0d  ./w3/repository-hygiene.log

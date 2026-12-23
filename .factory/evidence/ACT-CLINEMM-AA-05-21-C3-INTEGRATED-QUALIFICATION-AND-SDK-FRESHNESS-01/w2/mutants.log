@@ -1,0 +1,13 @@
+MUTANT_REJECTED m1_stale_artifact_classified_ready | exit=4 | intended=Q2_StaleArtifactCannotEstablish lines=92-163 errorLines=[100,93] | inIntended=true syntaxError=false | a STALE artifact binding is treated as bound, so the stale receipt claims readiness
+MUTANT_REJECTED m2_failed_import_ignored | exit=4 | intended=Q2_FailedImportCannotEstablish lines=103-163 errorLines=[87,85,111,104,124,117] | inIntended=true syntaxError=false | a FAILED import observation is ignored by the receipt validator
+MUTANT_REJECTED m3_missing_mandatory_phase_promoted | exit=4 | intended=Q3_TimeoutNotPromoted lines=200-239 errorLines=[172,168,205,201,213,209] | inIntended=true syntaxError=false | a mandatory scope that did NOT pass is promoted (the status check is dropped)
+MUTANT_REJECTED m4_wrong_source_receipt_accepted | exit=4 | intended=Q3_WrongSubjectScopeNotPromoted lines=224-239 errorLines=[172,169,229,225] | inIntended=true syntaxError=false | a scope that passed for a DIFFERENT subject is accepted for this subject
+MUTANT_REJECTED m5_consent_confused_with_reachability | exit=4 | intended=Q5_RegistrationDoesNotAuthorize lines=318-356 errorLines=[321,320] | inIntended=true syntaxError=false | reachability is treated as independent consent: admission drops the authority requirement
+MUTANT_REJECTED m6_partial_result_promoted | exit=4 | intended=Q6_NoIndependentEqualityIsNotMaterial lines=381-410 errorLines=[362,361,383,382] | inIntended=true syntaxError=false | a result without INDEPENDENT equality is promoted to material completion
+MUTANT_REJECTED m7_occurrence_collapsed | exit=4 | intended=Q7_ModelOnlyDoesNotInflateCoverage lines=459-466 errorLines=[462,461,484,483] | inIntended=true syntaxError=false | model-only / control rows inflate the production coverage denominator
+MUTANT_REJECTED m8_source_promoted_to_live | exit=4 | intended=Q8_SourceOnlyDoesNotImplyNative lines=498-523 errorLines=[500,499,504,503,508,507] | inIntended=true syntaxError=false | a SOURCE-ONLY receipt is treated as implying native/live claims
+
+RESTORED_GREEN exit=0 ok=true
+Dafny program verifier finished with 50 verified, 0 errors
+
+MUTANT_CAMPAIGN rejected=8/8
