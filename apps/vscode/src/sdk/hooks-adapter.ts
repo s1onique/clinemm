@@ -32,6 +32,7 @@ import {
 	createBeforeModelCheckpointState,
 	observeBeforeModelCheckpointEvent,
 } from "./before-model-checkpoint"
+import { resolveMycRecallProvenanceEnabled } from "./dogfood-feature-activation"
 import { recordMycEvaluation } from "./myc-evaluation-recorder"
 import { getMycPrimeResult } from "./myc-prime-automation"
 import {
@@ -42,6 +43,12 @@ import {
 	recordMycPrimeLiveInjection,
 	recordMycPrimeLiveLookup,
 } from "./myc-prime-live-diag"
+import {
+	MYC_RECALL_AUTHORIZATION,
+	MYC_RECALL_PROVENANCE_METADATA_KEY,
+	MYC_RECALL_SOURCE_CLASS,
+	resolveMycRecallContributionProvenance,
+} from "./myc-recall-provenance"
 
 // Per-session flag: once we have injected the prime for a given sessionId
 // at iteration 1, subsequent iterations MUST NOT re-inject (the runtime
@@ -398,6 +405,16 @@ export function buildAgentHooks(
 				return undefined
 			}
 			primeInjectedSessionIds.set(sessionId, true)
+			// ACT-CLINEMM-HAA-05-02: the provenance of the recall this
+			// contribution CONSUMES — resolved from the SAME recorded result
+			// whose text is injected below (never from a later lookup). The
+			// binding is verified against the consumed content, so a KNOWN
+			// INCONSISTENT binding is degraded and never presented as a valid
+			// scoped contribution. When the capability is OFF this is
+			// `undefined` and the incumbent packet + options are byte-identical.
+			const recallProvenance = resolveMycRecallProvenanceEnabled()
+				? resolveMycRecallContributionProvenance(recorded, sessionId)
+				: undefined
 			// Build a synthetic user message that carries the
 			// prime packet. The runtime will REPLACE the request
 			// messages with this returned array (per
@@ -406,7 +423,16 @@ export function buildAgentHooks(
 			// We therefore must include the ORIGINAL messages
 			// (the user's prompt) so the model still sees it.
 			const packetText =
-				`<prime_packet source="myc" session="${sessionId}" ts="${recorded.ts}">\n` + recorded.text + `\n</prime_packet>`
+				// ACT-CLINEMM-HAA-05-02 (R3): a provider requires a user-role
+				// envelope for this contribution, so the data-only source class
+				// is made EXPLICIT in the model-facing representation. This is a
+				// classification, not an enforcement claim: the host's own
+				// authorization remains the sole authority.
+				(recallProvenance
+					? `<prime_packet source="myc" session="${sessionId}" ts="${recorded.ts}" source_class="${MYC_RECALL_SOURCE_CLASS}" authorization="${MYC_RECALL_AUTHORIZATION}">\n`
+					: `<prime_packet source="myc" session="${sessionId}" ts="${recorded.ts}">\n`) +
+				recorded.text +
+				`\n</prime_packet>`
 			const primeMessage = {
 				id: `prime-${sessionId}-${recorded.ts}`,
 				role: "user" as const,
@@ -465,6 +491,30 @@ export function buildAgentHooks(
 					captureId,
 					aiSdkPromptObserved: true,
 				})
+			}
+			// ACT-CLINEMM-HAA-05-02 (R2): attach the recall provenance to the
+			// EXISTING request-metadata bag — the same transport-side
+			// correlation channel the AG-04 carrier uses, never a provider
+			// payload field. The record is under its OWN key, DISTINCT from the
+			// AG-04 instruction provenance, and existing metadata (including
+			// the diagnostic stamp above) is PRESERVED by structural merge.
+			if (recallProvenance) {
+				const existingOptions =
+					result.options ??
+					(ctx.request.options && typeof ctx.request.options === "object"
+						? (ctx.request.options as Record<string, unknown>)
+						: {})
+				const existingMetadata =
+					existingOptions.metadata && typeof existingOptions.metadata === "object"
+						? (existingOptions.metadata as Record<string, unknown>)
+						: {}
+				result.options = {
+					...existingOptions,
+					metadata: {
+						...existingMetadata,
+						[MYC_RECALL_PROVENANCE_METADATA_KEY]: recallProvenance,
+					},
+				}
 			}
 			// ACT-CLINEMM-MYC-REAL-WORKFLOW-AUTOCAPTURE01: record the
 			// prime INJECTION (and the SEPARATE model-context

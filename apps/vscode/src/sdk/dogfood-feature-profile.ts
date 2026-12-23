@@ -1099,6 +1099,45 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		justification:
 			"ACT-CLINEMM-HAA-04-03-C3: OPERATOR-AUTHORIZED DOGFOOD DEFAULT (operator decision 2026-12-21: 'approved default ON for dogfood'). The capture is content-free and observational (counts, signed deltas, scoped opaque ids, enums, bounded retention accounting) and carries no execution authority, so it is the unqualified DOGFOOD_DEFAULT_ON class. The stable/public/other profiles remain OFF and this ACT allows no override to enable the new capture outside dogfood; inside dogfood an explicit operator disable wins and is never re-armed by a later default. Activation happens ONCE at the extension activation seam (`applyDogfoodFeatureActivationProfile`) before any SDK session is created.",
 	},
+	{
+		// ACT-CLINEMM-HAA-05-02-MYC-RECALL-PROVENANCE-AND-AUTHORITY-CONSERVATION-01
+		// — the DELIVERED bounded RECALL-PROVENANCE carrier on the
+		// acquisition -> first-request route.
+		//
+		// THE CAPABILITY: the session-start `myc prime` acquisition mints a
+		// typed, privacy-preserving provenance record (host-owned occurrence,
+		// host-requested scope as a digest, source identity, consumed-content
+		// SHA-256 and a derived availability), and the first `beforeModel`
+		// contribution that CONSUMES that recall attaches it to the existing
+		// request-metadata bag under a key DISTINCT from the AG-04 instruction
+		// provenance and states the data-only source class in the model-facing
+		// envelope.
+		//
+		// WHY `DOGFOOD_DEFAULT_ON_QUALIFIED` AND NOT THE UNQUALIFIED CLASS: the
+		// capability is authority-free (recalled data is `authorization: none`
+		// and the host's own authorization remains sole authority), but it
+		// CHANGES the model-facing envelope of the existing prime packet by
+		// making the data-only source class explicit. The registry's rule is
+		// that a behaviour-changing capability is enabled in dogfood only as a
+		// QUALIFIED capability — the profile makes it REACHABLE, it never
+		// widens what it decides. The mechanism keeps its own qualified
+		// operating mode: an incomplete or inconsistently bound observation is
+		// never promoted to a complete scoped record.
+		//
+		// STABLE DEFAULT OFF: the public install keeps its incumbent envelope
+		// and its incumbent (absent) metadata byte-for-byte — the OFF path is
+		// conserved exactly. The operator override `CLINEMM_MYC_RECALL_PROVENANCE`
+		// wins in either direction (including an explicit disable in dogfood).
+		id: "myc-recall-provenance",
+		label: "MYC recall provenance carrier (observational metadata + data-only source class, dogfood default)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_MYC_RECALL_PROVENANCE",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
 ] as const
 
 /**

@@ -583,6 +583,12 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			// additional environment variable is required. S08 remains
 			// NOT_EXECUTED; this entry records the REGISTRY'S ACTUAL CONTENT.
 			"code-intelligence",
+			// ACT-CLINEMM-HAA-05-02: the bounded MYC recall-provenance carrier is
+			// registered with a STABLE default of OFF (the public install keeps
+			// its incumbent prime envelope and its incumbent absent metadata)
+			// and a DOGFOOD default of ON, so the profile changes it too. This
+			// entry is the ACT'S OWN registry delta.
+			"myc-recall-provenance",
 		])
 
 		// The legacy env-var opt-in is PRESERVED verbatim: an explicit

@@ -189,6 +189,20 @@ export const STRUCTURED_DATA_INSPECTION_FEATURE_ID = "structured-data-inspection
 export const HAA_CONTEXT_ATTRIBUTION_CAPTURE_FEATURE_ID = "haa0403-context-economics-attribution-capture"
 
 /**
+ * ACT-CLINEMM-HAA-05-02 — the feature identity of the DELIVERED bounded
+ * MYC recall-provenance carrier.
+ *
+ * The capability is authority-free (recalled data carries
+ * `authorization: "none"` and the host's own authorization remains the sole
+ * authority) but it CHANGES the model-facing envelope of the existing prime
+ * packet by making the data-only source class explicit, so it is registered
+ * as `DOGFOOD_DEFAULT_ON_QUALIFIED`: the profile makes it REACHABLE, and the
+ * mechanism keeps its own qualified mode (an incomplete or inconsistently
+ * bound observation is never promoted to a complete scoped record).
+ */
+export const MYC_RECALL_PROVENANCE_FEATURE_ID = "myc-recall-provenance"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -314,6 +328,21 @@ export interface DogfoodFeatureActivationState {
 	 * override.
 	 */
 	readonly haaContextAttributionCapture: boolean
+	/**
+	 * ACT-CLINEMM-HAA-05-02 — the EFFECTIVE activation bit of the DELIVERED
+	 * bounded MYC recall-provenance carrier.
+	 *
+	 * REACHABILITY only, and authority-free: when true the session-start
+	 * `myc prime` acquisition mints the bounded recall-provenance record and
+	 * the first `beforeModel` contribution attaches it to the existing
+	 * request-metadata bag (a distinct key from the AG-04 instruction
+	 * provenance) and states the data-only source class in the model-facing
+	 * envelope. Recalled data carries `authorization: "none"`: the carrier
+	 * authorizes nothing and the host's own authorization remains the sole
+	 * authority. When false the OFF path is the incumbent envelope and the
+	 * incumbent (absent) metadata, byte-for-byte.
+	 */
+	readonly mycRecallProvenance: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -427,6 +456,14 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// allows no override to enable the new capture outside dogfood.
 		haaContextAttributionCapture:
 			profile === "dogfood" && isDogfoodFeatureEnabled(HAA_CONTEXT_ATTRIBUTION_CAPTURE_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-HAA-05-02 — the delivered bounded MYC recall-provenance
+		// carrier is resolved through the SAME registry, so the dogfood
+		// profile makes it REACHABLE with no environment variable of its own
+		// while the stable profile leaves it OFF and an explicit operator
+		// override wins in either direction (including an explicit disable in
+		// dogfood). This bit is REACHABILITY only: recalled data authorizes
+		// nothing, and an incomplete observation is never promoted.
+		mycRecallProvenance: isDogfoodFeatureEnabled(MYC_RECALL_PROVENANCE_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -543,6 +580,21 @@ export function resolveStructuredDataInspectionEnabled(): boolean {
  */
 export function resolveHaaContextAttributionCaptureEnabled(): boolean {
 	return activationState?.haaContextAttributionCapture === true
+}
+
+/**
+ * ACT-CLINEMM-HAA-05-02 — the EFFECTIVE activation bit of the DELIVERED
+ * bounded MYC recall-provenance carrier, per the resolved registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state, and this returns `false` — the same answer the
+ * stable profile gives, so the OFF path is byte-for-byte the incumbent prime
+ * envelope with the incumbent (absent) metadata. An explicit operator
+ * override still wins inside the registry (in either direction, including an
+ * explicit disable during dogfood).
+ */
+export function resolveMycRecallProvenanceEnabled(): boolean {
+	return activationState?.mycRecallProvenance === true
 }
 
 /**

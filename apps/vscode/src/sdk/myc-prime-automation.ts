@@ -26,8 +26,10 @@
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js"
 import type { McpHub } from "@/services/mcp/McpHub"
 import { Logger } from "@/shared/services/Logger"
+import { resolveMycRecallProvenanceEnabled } from "./dogfood-feature-activation"
 import { recordMycEvaluation } from "./myc-evaluation-recorder"
 import { recordMycPrimeLiveAcquisition, startMycPrimeLiveDiag } from "./myc-prime-live-diag"
+import { buildMycRecallProvenance, type MycRecallProvenance } from "./myc-recall-provenance"
 
 /**
  * ACT-MYC-CLINEMM-AUTOMATIC-PRIME-MCP-TOOL-CALL-REPAIR01: typed-error
@@ -121,6 +123,17 @@ export interface MycPrimeResult {
 	text?: string
 	error?: string
 	ts: number
+	/**
+	 * ACT-CLINEMM-HAA-05-02: the bounded RECALL-PROVENANCE record of the
+	 * acquired recall, minted at THIS acquisition (the content that was
+	 * actually consumed) and NEVER reconstructed from later state.
+	 *
+	 * PRESENT only when the recall-provenance capability is enabled by the
+	 * dogfood feature registry (or an explicit operator override) AND the
+	 * acquisition produced a consumed text. Its ABSENCE is the honest
+	 * "no provenance recorded" state — never a complete observation.
+	 */
+	provenance?: MycRecallProvenance
 }
 
 export interface RunMycPrimeInput {
@@ -422,6 +435,24 @@ export async function runMycPrimeOnSessionStart(input: RunMycPrimeInput): Promis
 			status: "ok",
 			text,
 			ts,
+		}
+		// ACT-CLINEMM-HAA-05-02: bind the RECALL PROVENANCE at the acquisition
+		// that actually consumed the content. The record is minted from
+		// HOST-KNOWN inputs only (the host-owned session occurrence, the
+		// host-requested scope, the source identity and the digest of the
+		// consumed text). Nothing is inferred about the backend. Enabled by
+		// the dogfood feature registry; when the capability is OFF the result
+		// is byte-identical to the incumbent shape (no provenance field).
+		if (resolveMycRecallProvenanceEnabled()) {
+			result.provenance = buildMycRecallProvenance({
+				sessionId,
+				occurrenceTs: ts,
+				serverName,
+				toolName: "myc_prime",
+				consumedText: text,
+				cwd,
+				repo,
+			})
 		}
 		recordMycPrimeResult(result)
 		// ACT-MYC-CLINEMM03-LIVE-DIAG01: observe successful non-empty
