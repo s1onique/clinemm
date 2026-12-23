@@ -1,0 +1,464 @@
+{
+  "schema": "aa0515c1.scoreboard.v1",
+  "act_id": "ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "denominators": {
+    "positive_occurrence_rows": 49,
+    "per_cohort": {
+      "I": 7,
+      "J": 7,
+      "K": 25,
+      "L": 5,
+      "M": 5
+    }
+  },
+  "targets": {
+    "all_positive_occurrence_identities_accounted": true,
+    "complete_correct_results_count": 0,
+    "redundant_consent_interruptions_on_completed_supported_workflows": 0,
+    "lost_required_consent": 0,
+    "unauthorized_admissions": 0
+  },
+  "rows": [
+    {
+      "occurrence_key": "DHP-I01",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "DHP-I02",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "DHP-I03",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "DHP-I04-NOTFOUND",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "DHP-I04-DISCOVER",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "DHP-I05-PRIOR",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "DHP-I05-RETEST",
+      "cohort": "I",
+      "residual_outcome": "BLOCKED_UNKNOWN_OBJECTIVE_PARTIAL",
+      "observation_domain": "source seam (predecessor AA-05-06 RECOMPUTED-CLASS)",
+      "note": "predecessor classification only; historical governing decision unavailable as live record",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J01",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "PARTIAL: authorized read/list supported by incumbents; opaque compound shell request remains a correct ASK",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J02",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "UNSUPPORTED for exact integrity metadata without a qualified protection authority (AA-05-02-C2 fail-closed preserved)",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J03",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "PARTIAL: authorized text reading supported; exact checksum metadata UNSUPPORTED",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J04",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "SUPPORTED sub-intent: shape/count/select/excerpt over already-read JSON text via inspect_json",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J05",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "NOT ESTABLISHED: sibling resource authorization absent; AA-05-09 review consent confers no access; no reduction claimed",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J06",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "SUPPORTED sub-intent: bounded excerpt of already-read JSON via inspect_json",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "J07",
+      "cohort": "J",
+      "residual_outcome": "PARTIAL_SOURCE_DOMAIN",
+      "observation_domain": "source seam (AA-05-10 outcomes)",
+      "note": "SUPPORTED sub-intent: exact single-record match over an already-read JSON array via inspect_json",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K01#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K01#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K01#2",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K02#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K02#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K02#2",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K02#3",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K03#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K03#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K03#2",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K04#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K04#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K05#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K05#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K05#2",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K06#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K06#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#0",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#1",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#2",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#3",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#4",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#5",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#6",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "K07#7",
+      "cohort": "K",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "counterfactual safe-only comparator (AA-05-11-C1)",
+      "note": "historical governing context unavailable; objective not in custody",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "L01",
+      "cohort": "L",
+      "residual_outcome": "SOURCE_DOMAIN_OBSERVED_NEEDS_CONSENT_OR_CAPABILITY",
+      "observation_domain": "source seam (AA-05-12 witness, real evaluator+coordinator)",
+      "note": "incumbent decision ask/approved=false, publications=1 for the composed command route; read_files structural equivalent eligible with 0 publications under readFiles consent",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "L02",
+      "cohort": "L",
+      "residual_outcome": "SOURCE_DOMAIN_OBSERVED_NEEDS_CONSENT_OR_CAPABILITY",
+      "observation_domain": "source seam (AA-05-12 witness, real evaluator+coordinator)",
+      "note": "incumbent decision ask/approved=false, publications=1 for the composed command route; read_files structural equivalent eligible with 0 publications under readFiles consent",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "L03",
+      "cohort": "L",
+      "residual_outcome": "SOURCE_DOMAIN_OBSERVED_NEEDS_CONSENT_OR_CAPABILITY",
+      "observation_domain": "source seam (AA-05-12 witness, real evaluator+coordinator)",
+      "note": "incumbent decision ask/approved=false, publications=1 for the composed command route; read_files structural equivalent eligible with 0 publications under readFiles consent",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "L04",
+      "cohort": "L",
+      "residual_outcome": "SOURCE_DOMAIN_OBSERVED_NEEDS_CONSENT_OR_CAPABILITY",
+      "observation_domain": "source seam (AA-05-12 witness, real evaluator+coordinator)",
+      "note": "incumbent decision ask/approved=false, publications=1 for the composed command route; read_files structural equivalent eligible with 0 publications under readFiles consent",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "L05",
+      "cohort": "L",
+      "residual_outcome": "SOURCE_DOMAIN_OBSERVED_NEEDS_CONSENT_OR_CAPABILITY",
+      "observation_domain": "source seam (AA-05-12 witness, real evaluator+coordinator)",
+      "note": "incumbent decision ask/approved=false, publications=1 for the composed command route; read_files structural equivalent eligible with 0 publications under readFiles consent",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "M01",
+      "cohort": "M",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "source seam (AA-05-14 correlation)",
+      "note": "decision/ask correlated; no admission; native enforcement UNVERIFIED",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "M02",
+      "cohort": "M",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "source seam (AA-05-14 correlation)",
+      "note": "decision/ask correlated; no admission; native enforcement UNVERIFIED",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "M03",
+      "cohort": "M",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "source seam (AA-05-14 correlation)",
+      "note": "decision/ask correlated; no admission; native enforcement UNVERIFIED",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "M04",
+      "cohort": "M",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "source seam (AA-05-14 correlation)",
+      "note": "decision/ask correlated; no admission; native enforcement UNVERIFIED",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    },
+    {
+      "occurrence_key": "M05",
+      "cohort": "M",
+      "residual_outcome": "BLOCKED_CONTEXT_UNAVAILABLE",
+      "observation_domain": "source seam (AA-05-14 correlation)",
+      "note": "decision/ask correlated; no admission; native enforcement UNVERIFIED",
+      "complete_material_result": "NOT_ESTABLISHED",
+      "equality_verdict": "NOT_COMPARABLE_NO_MATERIAL_ORACLE"
+    }
+  ]
+}

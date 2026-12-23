@@ -1,0 +1,121 @@
+{
+  "rows": [
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "avoidable-leaf",
+      "delivery": "GuidanceOnly",
+      "publications": 0,
+      "approved": false,
+      "settledWithoutOperator": true,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "avoidable-cwd",
+      "delivery": "GuidanceOnly",
+      "publications": 0,
+      "approved": false,
+      "settledWithoutOperator": true,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "avoidable-both",
+      "delivery": "GuidanceOnly",
+      "publications": 0,
+      "approved": false,
+      "settledWithoutOperator": true,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "unbound-path",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "indeterminate",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "mixed",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "absent-class",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "mode-manual",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "mode-safe-only",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "source-manual",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "source-safe-only",
+      "delivery": "CardPublished",
+      "publications": 1,
+      "approved": false,
+      "settledWithoutOperator": false,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "allow-all",
+      "delivery": "Allowed",
+      "publications": 0,
+      "approved": true,
+      "settledWithoutOperator": true,
+      "settingsReadFiles": true
+    },
+    {
+      "witness": "AA0515C1-delivery-observation",
+      "key": "deny-hard",
+      "delivery": "Denied",
+      "publications": 0,
+      "approved": false,
+      "settledWithoutOperator": true,
+      "settingsReadFiles": true
+    }
+  ]
+}

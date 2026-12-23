@@ -1,0 +1,65 @@
+{
+  "act_id": "ACT-CLINEMM-AA-05-15-C1-CORPUS-AND-FORMAL-QUALIFICATION-CLOSURE-01",
+  "oracle_sha256": "a9999696ced57141eb1e1124bc8ef20501c98ddb63c17b8dfdac358ec2c89f8c",
+  "observed_sha256": "30801ea43ac562de0dd9c7eea31306a440233ae93f2d05ce5849d634219f2879",
+  "required_keys": [
+    "absent-class",
+    "allow-all",
+    "avoidable-both",
+    "avoidable-cwd",
+    "avoidable-leaf",
+    "deny-hard",
+    "indeterminate",
+    "mixed",
+    "mode-manual",
+    "mode-safe-only",
+    "source-manual",
+    "source-safe-only",
+    "unbound-path"
+  ],
+  "required_key_count": 13,
+  "model_only_witnesses": [
+    "W-GUIDANCE-CONFERS-NO-AUTHORITY",
+    "W-REQUIRED-CONSENT-NOT-INVOCABLE",
+    "W-REFUSED-NOT-COMPLETE",
+    "W-STALE-EVIDENCE-REJECTED",
+    "W-IMPROVEMENT-NEEDS-COMPARISON",
+    "W-SOURCE-NOT-NATIVE"
+  ],
+  "model_only_count": 6,
+  "resolution": {
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "mismatches": [],
+    "missingFields": []
+  },
+  "sensitivity_controls": [
+    {
+      "name": "C1-oracle-delivery-mismatch",
+      "detected": true
+    },
+    {
+      "name": "C2-observed-missing-key",
+      "detected": true
+    },
+    {
+      "name": "C3-observed-extra-key",
+      "detected": true
+    },
+    {
+      "name": "C4-observed-duplicate-key",
+      "detected": true
+    },
+    {
+      "name": "C5-false-completion-approved-flip",
+      "detected": true
+    },
+    {
+      "name": "C6-missing-field-publications",
+      "detected": true
+    }
+  ],
+  "controls_pass": true,
+  "result": "CORRESPONDENCE_PASS"
+}

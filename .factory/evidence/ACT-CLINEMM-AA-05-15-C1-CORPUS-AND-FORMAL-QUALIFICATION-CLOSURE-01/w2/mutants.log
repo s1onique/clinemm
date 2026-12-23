@@ -1,0 +1,10 @@
+m1-unauthorized-admission: exit=4 errors=6 rejected=True
+m2-lost-required-consent: exit=4 errors=1 rejected=True
+m3-stale-evidence: exit=4 errors=3 rejected=True
+m4-partial-as-complete: exit=4 errors=4 rejected=True
+m5-denominator-loss: exit=4 errors=4 rejected=True
+m6-fabricated-improvement: exit=4 errors=7 rejected=True
+m7-objective-partial-as-complete: exit=4 errors=2 rejected=True
+m8-unavailable-as-success: exit=4 errors=3 rejected=True
+CLEAN_BASE: exit=0 verified_ok=True
+ALL_MUTANTS_REJECTED=YES
