@@ -682,6 +682,13 @@
 		// compile. Same justified incumbent exclusion; the base vitest config
 		// resolves and runs it green.
 		"src/sdk/__tests__/opd-01-c8-c1-terminal-occurrence-admission.capture.test.ts",
+		// ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
+		// the paired producer/reason attribution witness, same deep-relative
+		// bridge shape as the C1 capture witness above — it reaches the REAL
+		// `RuntimeEventAdapter` source outside the extension rootDir → TS6059
+		// in the base compile. Same justified incumbent exclusion; the base
+		// vitest config resolves and runs it green.
+		"src/sdk/__tests__/opd-01-c8-c1-c1-terminal-producer-attribution.capture.test.ts",
 		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
 		// ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A2: the prompt-retirement paired
 		// witness drives the REAL `PendingPromptsController` (the reachable

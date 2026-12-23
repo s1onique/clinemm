@@ -147,6 +147,9 @@ import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkTaskHistory } from "./sdk-task-history"
 import type { TaskProxy } from "./task-proxy"
 import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
+// ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
+// pure, failure-isolated, observation-only attribution projection.
+import { readTerminalOccurrenceAttribution } from "./terminal-occurrence-attribution"
 
 function normalizeModelId(modelId: string): string {
 	return modelId.trim().toLowerCase()
@@ -2101,10 +2104,16 @@ export class SdkSessionEventCoordinator {
 		sessionId: string,
 		incomingOccurrence: string | undefined,
 		authorized: boolean,
+		terminalEvent: unknown,
 	): void {
 		const acceptedOwnerBound = this.acceptedOwnerRunId !== undefined
 		const acceptedOwnerOccurrencePresent = this.acceptedOwnerRunId !== undefined
 		const incomingOccurrencePresent = incomingOccurrence !== undefined
+		// ACT-CLINEMM-OPD-01-C8-C1-C1-TERMINAL-PRODUCER-ATTRIBUTION-CAPTURE-01:
+		// the bounded reason/producer projection is a pure READ. It carries no
+		// authority and never supplies a missing identity: a terminal with no
+		// occurrence stays UNBOUND/unattributed.
+		const attribution = readTerminalOccurrenceAttribution(sessionId, incomingOccurrence, terminalEvent)
 		this.captureIncident({
 			stage: "terminal_occurrence_admission",
 			outcome: authorized ? "admitted" : "rejected",
@@ -2127,6 +2136,20 @@ export class SdkSessionEventCoordinator {
 				// is absent, so a missing identity never renders as a value.
 				...(this.acceptedOwnerRunId !== undefined ? { acceptedOwnerOccurrence: this.acceptedOwnerRunId } : {}),
 				...(incomingOccurrence !== undefined ? { incomingTerminalOccurrence: incomingOccurrence } : {}),
+				// Finite attribution classes only — no raw content, no payload.
+				terminalEventKind: attribution.terminalEventKind,
+				terminalReasonClass: attribution.terminalReasonClass,
+				terminalProducerOrigin: attribution.terminalProducerOrigin,
+				terminalProducerIngressLinkage: attribution.terminalProducerIngressLinkage,
+				...(attribution.runtimeTerminalStatusClass !== undefined
+					? { runtimeTerminalStatusClass: attribution.runtimeTerminalStatusClass }
+					: {}),
+				...(attribution.runtimeStopReasonClass !== undefined
+					? { runtimeStopReasonClass: attribution.runtimeStopReasonClass }
+					: {}),
+				...(attribution.runtimeStagnationOutcomeClass !== undefined
+					? { runtimeStagnationOutcomeClass: attribution.runtimeStagnationOutcomeClass }
+					: {}),
 			},
 		})
 	}
@@ -5829,6 +5852,7 @@ export class SdkSessionEventCoordinator {
 						event.payload.sessionId,
 						incomingTerminalOccurrence,
 						terminalAuthorized,
+						identityEvent,
 					)
 					if (!terminalAuthorized) {
 						Logger.warn(
