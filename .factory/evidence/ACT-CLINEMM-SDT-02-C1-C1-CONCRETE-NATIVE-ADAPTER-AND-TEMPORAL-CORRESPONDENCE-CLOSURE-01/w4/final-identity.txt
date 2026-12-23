@@ -1,0 +1,4 @@
+SUBJECT_HEAD=2ddae363f0e1827fae083eb64a6831a2e829ea1f
+SUBJECT_TREE=7b1c046e49cd584360ed78fc3dda20f5a4046f50
+GATE_RECEIPTS_ON_COMMITTED_SUBJECT=w4/repository-hygiene-committed.log (exit 0, PASS), w4/extension-typecheck-committed.log (exit 0)
+FINAL_HEAD/TREE=take from `git rev-parse HEAD HEAD^{tree}` at the evidence-closure commit (a commit cannot embed its own object id)

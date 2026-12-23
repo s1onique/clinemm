@@ -17,7 +17,10 @@ bf6b73884bd0767a337a06303c3c899a1cc822519ed1a56c26b436a5fe36dffb  ./w3/correspon
 69a13adf9c8d3d399193a850c7c097106971c87f797e2e7df4c0e3febd1115f0  ./w3/observed-rows-emitter.ts
 650e7e325f3998ed047896cf3dbc1a02c66063327aa118007322bf36c9e1607a  ./w3/observed-rows.txt
 56d55f2769db6d01a4947895c83ff94ba39cfc4e352ffe876f15a3f3cbfffeaa  ./w3/oracle-rows.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./w4/extension-typecheck-committed.log
 6fa6da23d037827136ef3406d20e185d70183cad5c3acdb69009a31caa87b603  ./w4/extension-typecheck.log
 c5095b364dbb57fc221dc147364e9d6e7ac13103e56f22fdf9b811518ba64ca6  ./w4/final-head.txt
+71d79e840900608cdac1a91938f2eb07959d3762072c8ba23ed2d2ac15c59bce  ./w4/final-identity.txt
+182f101db33b3b8bae911c3892436538e9ca4693f1af61dac84ac6b3efe5a60f  ./w4/repository-hygiene-committed.log
 7a82d48c82c1d4850e1146926ea1582f83958951f92e20113bc545d3c5158b9a  ./w4/repository-hygiene-run.log
 85bbc2c95cd739c89a4aa69a5a9f15dda2c3f0c3a9033ea66fc3d9b70a13fff9  ./w4/repository-hygiene.log

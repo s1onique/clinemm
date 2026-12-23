@@ -17,7 +17,10 @@
 ./w3/observed-rows-emitter.ts: OK
 ./w3/observed-rows.txt: OK
 ./w3/oracle-rows.txt: OK
+./w4/extension-typecheck-committed.log: OK
 ./w4/extension-typecheck.log: OK
 ./w4/final-head.txt: OK
+./w4/final-identity.txt: OK
+./w4/repository-hygiene-committed.log: OK
 ./w4/repository-hygiene-run.log: OK
 ./w4/repository-hygiene.log: OK
