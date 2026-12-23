@@ -1,0 +1,52 @@
+{
+  "act_id": "ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01",
+  "fixture_label": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (deterministic model double; no provider request, no network, never LIVE)",
+  "lifecycle": "RECONSTRUCTED_SERVICE_ONLY",
+  "source": "extracted verbatim from raw/incumbent-and-witness-vitest.log",
+  "observations": [
+    {
+      "label": "DHP0301_W1_OBSERVATIONS",
+      "lifecycle": "RECONSTRUCTED_SERVICE_ONLY",
+      "sessionId": "dhp0301-durable-recovery",
+      "synthetic": {
+        "rows": 900,
+        "bytes": 43199,
+        "digest": "60619d196e5a7634c3ed26a7d5d348ecd60bd684f460c8f745bd0fc0fac3c4c8"
+      },
+      "inLifetimeProjection": {
+        "bytes": 8457,
+        "uriPresent": true,
+        "uri": "cline://cache/dhp0301-durable-recovery/ef6bb467-600d-4027-b2f0-c8fe2d2f5107.result.txt"
+      },
+      "inLifetimeRecovery": {
+        "startLine": 700,
+        "endLine": 701,
+        "rangeDigest": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04",
+        "expectedRangeDigest": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04",
+        "exactBytesMatched": true
+      },
+      "persistedCanonical": {
+        "bytes": 43199,
+        "digest": "60619d196e5a7634c3ed26a7d5d348ecd60bd684f460c8f745bd0fc0fac3c4c8",
+        "completeBytesConserved": true
+      },
+      "resumedProjection": {
+        "bytes": 8194,
+        "uriPresent": false
+      },
+      "resumeMiss": {
+        "containsCacheMiss": true,
+        "fabricatedRange": false
+      },
+      "producerCalls": {
+        "afterRun": 1,
+        "afterResume": 1
+      }
+    },
+    {
+      "label": "DHP0301_W1C_OBSERVATIONS",
+      "unavailableReferenceMiss": true,
+      "fabricatedData": false
+    }
+  ]
+}

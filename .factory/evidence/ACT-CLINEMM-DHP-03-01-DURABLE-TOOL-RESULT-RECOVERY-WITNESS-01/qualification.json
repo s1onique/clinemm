@@ -1,0 +1,102 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-01",
+	"full_act_id": "ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01",
+	"terminal_disposition": "D1 DHP03_01_RECOVERY_DISCRIMINATOR_QUALIFIED",
+	"decision": "MATERIAL_GAP",
+	"decision_scope": "reference emitted before a RECONSTRUCTED_SERVICE_ONLY session re-entry does not resolve after it, and the resumed model-facing projection carries no recovery reference at all, while the complete bytes ARE durably conserved in the persisted canonical transcript",
+	"entry": {
+		"head": "7c3a5ea33c66cb9ce7ef2f61b91ff0e98d2ca06a",
+		"tree": "9e142d48490fc6df10bacb1cb6f41288ef82ae46"
+	},
+	"subject_commit": {
+		"head": "57cbaad0e48a572a69430624af7fbd56543839c5",
+		"tree": "dadf1563b7990cf88a55fc2a2260fc619d2aca3d",
+		"content": "the DHP-03-01 witness fixture only"
+	},
+	"c6_custody": {
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"manifest_entries": 16,
+		"manifest_verified_ok": 16,
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_blob_oid": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"canonical_snapshot_sha256_at_committed_subject": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_sha256_working_tree": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"byte_identical": true,
+		"receipt": "raw/w0-custody.txt"
+	},
+	"source_correspondence": {
+		"frozen_pin_commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+		"frozen_pin_tree": "106c808d43845e331a75b7d0e705dd6e63db909b",
+		"seam_files_identical_to_frozen_pin": true,
+		"seam_file_count": 7,
+		"receipt": "raw/source-correspondence.txt"
+	},
+	"receipts": {
+		"witness": {
+			"command": "bunx vitest run src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts --config vitest.config.ts",
+			"result": "2 tests passed",
+			"log": "raw/incumbent-and-witness-vitest.log",
+			"observations": "raw/w1-witness-observations.json"
+		},
+		"incumbent": {
+			"command": "bunx vitest run src/session/services/tool-result-cache.test.ts src/session/services/message-builder-recovery.test.ts src/runtime/orchestration/session-runtime-result-cache.test.ts <witness> --config vitest.config.ts",
+			"result": "4 files passed, 20 tests passed, 0 failed",
+			"log": "raw/incumbent-and-witness-vitest.log"
+		},
+		"gates": {
+			"repository_hygiene": {
+				"command": "bun factory/scripts/check-repository-hygiene.ts",
+				"result": "PASS (0 ephemeral root fixtures, 0 non-portable tracked paths)",
+				"log": "raw/gate-repository-hygiene.log"
+			},
+			"extension_typecheck": {
+				"command": "bun -F @cline/vscode typecheck",
+				"result": "tsc --noEmit clean",
+				"log": "raw/gate-extension-typecheck.log"
+			}
+		}
+	},
+	"w1_results": {
+		"w1a_in_lifetime_retrieval": {
+			"label": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+			"projection_bytes": 8457,
+			"reference_emitted": true,
+			"reference_scope": "session-scoped cline://cache/<encoded session id>/<uuid>.result.txt",
+			"omitted_interior_absent_from_projection": true,
+			"exact_range_bytes_matched": true,
+			"range": "lines 700-701",
+			"range_sha256": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04",
+			"expected_range_sha256": "1d24a8498621fbd30994b47c106ef3bfc679c9ddbe386af42e9a20bb2c87dd04",
+			"producer_invocations": 1
+		},
+		"w1b_persisted_reentry_and_recovery": {
+			"lifecycle": "RECONSTRUCTED_SERVICE_ONLY",
+			"lifecycle_detail": "real FileSessionService over a real temporary directory, fresh service instance reading the persisted artifact, fresh SessionRuntime (new ToolResultCache) constructed from that on-disk data",
+			"persisted_canonical_bytes": 43199,
+			"persisted_canonical_sha256": "60619d196e5a7634c3ed26a7d5d348ecd60bd684f460c8f745bd0fc0fac3c4c8",
+			"persisted_complete_bytes_conserved": true,
+			"resumed_projection_bytes": 8194,
+			"resumed_reference_present": false,
+			"pre_resume_reference_resolved_after_reentry": false,
+			"resume_read_outcome": "TOOL_RESULT_CACHE_MISS (no fabricated bytes)",
+			"producer_invocations": 1
+		},
+		"w1c_unavailable_reference_and_retention": {
+			"unavailable_reference_reports_miss": true,
+			"fabricated_data_on_miss": false,
+			"intended_retention_boundaries_documented": "TOOL_RESULT_CACHE_IDLE_ITERATIONS=5 idle-iteration eviction, 16MiB byte cap, cleared on restore()/shutdown(); the intended 5-iteration expiry is covered by the incumbent unit test session-runtime-result-cache.test.ts and tool-result-cache.test.ts, and is NOT the loss witnessed here"
+		}
+	},
+	"limits": [
+		"Lifecycle exercised is RECONSTRUCTED_SERVICE_ONLY: a fresh service/runtime in the same process reading real on-disk session artifacts. No OS process restart, no hub/cross-process restart, no VS Code window reload was performed.",
+		"The model is a deterministic double; no provider request, no network, no paid usage, never LIVE.",
+		"The witness covers the sdk core SessionRuntime seam only; the VS Code host resume path (SdkController/vscode-session-host) was read but not executed.",
+		"No DSH runtime or live harness was executed, and no behavioural DSH equivalence is claimed.",
+		"Token counts are NOT recorded: the repository has no incumbent token estimator at this seam, and no timing, monetary saving or cache-hit prediction is manufactured."
+	],
+	"changed_files": [
+		"sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts",
+		".factory/evidence/ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01/"
+	],
+	"no_production_delta": true
+}

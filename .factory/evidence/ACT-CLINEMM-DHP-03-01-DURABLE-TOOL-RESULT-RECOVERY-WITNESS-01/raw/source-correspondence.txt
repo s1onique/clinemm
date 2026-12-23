@@ -1,0 +1,49 @@
+# ACT-CLINEMM-DHP-03-01 - source correspondence: frozen ClineMM pin vs ENTRY
+
+frozen_pin_commit=f53b976a1c92ebdb8b5c46627863230267dfefa2
+frozen_pin_tree=106c808d43845e331a75b7d0e705dd6e63db909b
+entry_head=7c3a5ea33c66cb9ce7ef2f61b91ff0e98d2ca06a
+entry_tree=9e142d48490fc6df10bacb1cb6f41288ef82ae46
+
+## seam files: blob OID at frozen pin, at ENTRY, and byte comparison
+sdk/packages/core/src/session/services/tool-result-cache.ts
+  pin_blob=6850f6faf19fd9184cda9ae4a9bcddd3c2b3c1f2
+  entry_blob=6850f6faf19fd9184cda9ae4a9bcddd3c2b3c1f2
+  correspondence=IDENTICAL
+sdk/packages/core/src/session/services/message-builder.ts
+  pin_blob=0dff9a6e73e6dfa22b25068af12024b3fda58852
+  entry_blob=0dff9a6e73e6dfa22b25068af12024b3fda58852
+  correspondence=IDENTICAL
+sdk/packages/core/src/extensions/tools/executors/file-read.ts
+  pin_blob=1808ae712f924babc740531c54006db6812d7577
+  entry_blob=1808ae712f924babc740531c54006db6812d7577
+  correspondence=IDENTICAL
+sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts
+  pin_blob=e949d53f9e98bc787ccaab7f64d6eba1e3493087
+  entry_blob=e949d53f9e98bc787ccaab7f64d6eba1e3493087
+  correspondence=IDENTICAL
+sdk/packages/core/src/session/services/persistence-service.ts
+  pin_blob=a94f33a45530a2c1737429f894f61966db99e6e2
+  entry_blob=a94f33a45530a2c1737429f894f61966db99e6e2
+  correspondence=IDENTICAL
+sdk/packages/core/src/session/stores/session-manifest-store.ts
+  pin_blob=8b30876781ad132153e388cf3d99ffc8b57f75ac
+  entry_blob=8b30876781ad132153e388cf3d99ffc8b57f75ac
+  correspondence=IDENTICAL
+sdk/packages/core/src/session/persisted-tool-result-content.ts
+  pin_blob=b30c7539c00722f3922a2489ceffc81e46e451f8
+  entry_blob=b30c7539c00722f3922a2489ceffc81e46e451f8
+  correspondence=IDENTICAL
+
+## git diff --stat over the seam between frozen pin and ENTRY
+(empty: no byte change on any seam file)
+
+## accepted C6 spill row anchors resolved at ENTRY
+row_id=dsh.context.spill
+comparison=DIFFERENT_SEMANTICS
+dsh_subject=9e7a0955611d0ce6ad198b8b750cbb90ee1d120b tree 50ec9a28326696d59225d524c65c8470f795f14d
+clinemm_subject=f53b976a1c92ebdb8b5c46627863230267dfefa2 tree 106c808d43845e331a75b7d0e705dd6e63db909b
+  anchor path=sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts kind=ENTRYPOINT pin_blob=e949d53f9e98bc787ccaab7f64d6eba1e3493087 at_entry=present
+  anchor path=sdk/packages/core/src/session/services/tool-result-cache.ts kind=EFFECT pin_blob=6850f6faf19fd9184cda9ae4a9bcddd3c2b3c1f2 at_entry=present
+  anchor path=sdk/packages/core/src/session/services/message-builder.ts kind=CONSUMER pin_blob=0dff9a6e73e6dfa22b25068af12024b3fda58852 at_entry=present
+  anchor path=sdk/packages/core/src/session/persisted-tool-result-content.ts kind=STATE_PERSISTENCE pin_blob=b30c7539c00722f3922a2489ceffc81e46e451f8 at_entry=present

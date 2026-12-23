@@ -1,0 +1,48 @@
+# ACT-CLINEMM-DHP-03-01 - W0 custody receipts (re-verified in this ACT)
+
+## entry identity
+ENTRY_HEAD=7c3a5ea33c66cb9ce7ef2f61b91ff0e98d2ca06a
+ENTRY_TREE=9e142d48490fc6df10bacb1cb6f41288ef82ae46
+BRANCH=main
+ENTRY_INDEX_CLEAN_ON_FIRST_OBSERVATION=yes (observed empty; see raw/entry-git-status.txt)
+PROTECTED_STASH=stash@{0}: On main: SEP01-baseline-vscode
+ACTIVE_GIT_MUTATION=none
+
+## C6 evidence root manifest verification
+README.md: OK
+qualification.json: OK
+raw/canonical-hashes-after.txt: OK
+raw/coverage-aggregation.txt: OK
+raw/dsh02c6-validator-receipt.json: OK
+raw/gate-extension-typecheck.log: OK
+raw/gate-repository-hygiene.log: OK
+raw/harness-parity-tests.log: OK
+raw/non-f-conservation.txt: OK
+raw/parent-custody-sha256.txt: OK
+raw/render-hashes-run1.txt: OK
+raw/render-hashes-run2.txt: OK
+raw/render-run1.json: OK
+raw/render-run2.json: OK
+raw/source-chain-map.md: OK
+subjects.json: OK
+C6_MANIFEST_OK=16
+C6_MANIFEST_EXPECTED=16
+
+## canonical snapshot identity
+path=factory/inventories/harness-parity/dsh/semantic.dsh02c6.json
+committed_blob_oid=2fdb981aacb805f9c90e07da4072096baf6818fb
+accepted_blob_oid=2fdb981aacb805f9c90e07da4072096baf6818fb
+current_blob_oid=2fdb981aacb805f9c90e07da4072096baf6818fb
+sha256_at_historical_commit=88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a
+sha256_working_tree=88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a
+
+## family custody (every predecessor evidence root still verifies)
+.factory/evidence/ACT-CLINEMM-DHP-01  OK=11 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02  OK=10 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02-C1-VERIFIED-EXECUTION-DIFFERENTIATOR-COHORT-01  OK=12 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02-C2-SESSION-LIFECYCLE-AND-ORCHESTRATION-COHORT-01  OK=13 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02-C3-CONTEXT-ECONOMICS-AND-PROVIDER-COHORT-01  OK=12 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02-C4-TOOLS-WORKSPACE-AND-HOST-AUTHORITY-COHORT-01  OK=13 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02-C5-EXTENSIBILITY-AND-CONFIGURATION-COHORT-01  OK=13 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01  OK=16 FAIL=0
+.factory/evidence/ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01  OK=0 FAIL=0

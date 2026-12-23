@@ -1,0 +1,65 @@
+{
+	"act_id": "ACT-CLINEMM-DHP-03-01",
+	"full_act_id": "ACT-CLINEMM-DHP-03-01-DURABLE-TOOL-RESULT-RECOVERY-WITNESS-01",
+	"observed_date": "2026-12-23",
+	"epistemic_purpose": "EXECUTABLE_DISCRIMINATOR_ON_PRODUCTION_SEAM",
+	"mode": "ONE_BOUNDED_EXECUTABLE_WITNESS / NO_PRODUCTION_DELTA / NO_DSH_RUNTIME",
+	"entry": {
+		"branch": "main",
+		"head": "7c3a5ea33c66cb9ce7ef2f61b91ff0e98d2ca06a",
+		"tree": "9e142d48490fc6df10bacb1cb6f41288ef82ae46",
+		"index_clean_on_first_observation": true,
+		"active_git_mutation": "none",
+		"protected_stashes_preserved": [
+			"stash@{0}: On main: SEP01-baseline-vscode"
+		],
+		"foreign_prunable_worktrees_untouched": true
+	},
+	"accepted_comparison_pins_reference_only": {
+		"dsh": {
+			"commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+			"tree": "50ec9a28326696d59225d524c65c8470f795f14d"
+		},
+		"clinemm": {
+			"commit": "f53b976a1c92ebdb8b5c46627863230267dfefa2",
+			"tree": "106c808d43845e331a75b7d0e705dd6e63db909b"
+		},
+		"epoch_advanced": false
+	},
+	"parent": {
+		"act_id": "ACT-CLINEMM-DHP-02-C6",
+		"evidence_root": ".factory/evidence/ACT-CLINEMM-DHP-02-C6-SURFACES-OBSERVABILITY-AND-UX-COHORT-01/",
+		"evidence_manifest_entries": 16,
+		"evidence_custody": "16/16 OK (raw/w0-custody.txt)",
+		"final_commit": "6e79462870bdab4f4b11336f2426ef39af2e0f80",
+		"final_tree": "82a546ec1d92c90450548c85b58e0e2e80191659",
+		"canonical_snapshot": "factory/inventories/harness-parity/dsh/semantic.dsh02c6.json",
+		"canonical_snapshot_blob_oid": "2fdb981aacb805f9c90e07da4072096baf6818fb",
+		"canonical_snapshot_sha256": "88399856484b7443d68310271631dd7d9d57bb257d8f61992be8d47abd15ac0a",
+		"canonical_snapshot_conserved_byte_identical": true,
+		"accepted_row": "dsh.context.spill (DIFFERENT_SEMANTICS, cohort C)"
+	},
+	"source_chain_at_entry": {
+		"result_store": "sdk/packages/core/src/session/services/tool-result-cache.ts",
+		"model_facing_projection": "sdk/packages/core/src/session/services/message-builder.ts",
+		"retrieval": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+		"orchestration_wiring": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+		"persistence": "sdk/packages/core/src/session/services/persistence-service.ts",
+		"manifest_store": "sdk/packages/core/src/session/stores/session-manifest-store.ts",
+		"canonical_tool_result_codec": "sdk/packages/core/src/session/persisted-tool-result-content.ts",
+		"correspondence_to_frozen_pin": "IDENTICAL blob OID for all seven files (raw/source-correspondence.txt)"
+	},
+	"witness": {
+		"fixture": "sdk/packages/core/src/runtime/orchestration/session-runtime-result-cache.durable-recovery.dhp0301.witness.test.ts",
+		"fixture_label": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (deterministic model double; no provider request, no network, never LIVE)",
+		"lifecycle_tested": "RECONSTRUCTED_SERVICE_ONLY",
+		"lifecycle_not_tested": "OS process restart, cross-process/hub restart, real user sessions, compaction interaction beyond the resumed projection, provider transport",
+		"synthetic_payload": {
+			"rows": 900,
+			"bytes": 43199,
+			"sha256": "60619d196e5a7634c3ed26a7d5d348ecd60bd684f460c8f745bd0fc0fac3c4c8",
+			"origin": "generated harmless text, no user data, no credentials, no external command"
+		}
+	},
+	"no_runtime_execution": "No DSH or ClineMM live harness, provider request, MCP service, external command, messaging account, network fetch, dependency installation, push, release or VSIX packaging was performed. Only the local vitest suite, the repository-hygiene gate and the extension typecheck ran."
+}

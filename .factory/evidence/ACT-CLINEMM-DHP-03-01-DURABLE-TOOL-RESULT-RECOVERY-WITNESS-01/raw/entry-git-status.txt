@@ -1,0 +1,13 @@
+# Entry git status on first observation (before any ACT-owned file was created)
+$ git status --short
+(empty)
+
+$ git stash list
+stash@{0}: On main: SEP01-baseline-vscode
+
+$ git worktree list
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 7c3a5ea33 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/ci03-absence                                         580476706 (detached HEAD) prunable
+/private/tmp/ci03-red                                             580476706 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
