@@ -1,0 +1,13 @@
+aa0524c1.dogfood-readiness-provider.dfy(343,19): Error: a postcondition could not be proved on this return path
+    |
+343 |   if |records| > 0 {
+    |                    ^
+
+aa0524c1.dogfood-readiness-provider.dfy(339,10): Related location: this is the postcondition that could not be proved
+    |
+339 |   ensures forall x :: x in C1Keep(records, r) ==>
+    |           ^^^^^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

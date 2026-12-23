@@ -287,6 +287,11 @@
 				"category": "ClineMM"
 			},
 			{
+				"command": "cline.verifyConfiguredToolchain",
+				"title": "ClineMM: Verify Configured Toolchain (fixed benign checks, selected execution context)",
+				"category": "ClineMM"
+			},
+			{
 				"command": "cline.debug.dumpCompletionIncidentBundle",
 				"title": "Cline: Dump Completion Incident Bundle",
 				"category": "Cline"
@@ -513,6 +518,10 @@
 				},
 				{
 					"command": "cline.revokeTaskEvidenceView",
+					"when": "true"
+				},
+				{
+					"command": "cline.verifyConfiguredToolchain",
 					"when": "true"
 				},
 				{

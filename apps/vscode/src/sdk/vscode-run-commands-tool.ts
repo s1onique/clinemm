@@ -578,6 +578,38 @@ export function resolveToolchainConfigurationRevision(): string {
 }
 
 /**
+ * ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01.
+ *
+ * The execution environment label the AA-05-24 consumer resolves for a
+ * foreground command in THIS host. Shared so the verification PRODUCER records
+ * an observation under exactly the label the CONSUMER will request: a matching
+ * observation can then support a positive status and a mismatched one cannot.
+ */
+export function resolveToolchainExecutionEnvironment(profileId: string): string {
+	return isStandaloneHost() ? "standaloneTerminal" : profileId ? `vscodeTerminal:${profileId}` : "vscodeTerminal"
+}
+
+/**
+ * The AA-05-24 execution context for a verification of the explicitly
+ * configured toolchain in the selected execution context.
+ *
+ * It reuses the SAME host labels the consumer uses and performs NO probe, NO
+ * subprocess and NO filesystem read. The selected package identity is the
+ * workspace itself (`workspace`): the operator action verifies the toolchain of
+ * the selected execution context, not of an arbitrary descendant directory.
+ */
+export function resolveToolchainVerificationContext(
+	workspaceRoot: string,
+): import("./toolchain-readiness-diagnostic").ToolchainExecutionContext {
+	const profileId = StateManager.get().getGlobalSettingsKey("defaultTerminalProfile") || "default"
+	return {
+		environment: resolveToolchainExecutionEnvironment(profileId),
+		packageIdentity: toolchainReadinessPackageIdentity(workspaceRoot, workspaceRoot),
+		configurationRevision: resolveToolchainConfigurationRevision(),
+	}
+}
+
+/**
  * Build the context-bound readiness request for one foreground execution from
  * the trusted host context the tool already holds. NO observation is invented:
  * the host supplies observations only through `getToolchainReadinessObservations`,

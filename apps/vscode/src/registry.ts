@@ -137,6 +137,19 @@ const ClineCommands = {
 	// their dialogs.
 	AuthorizeTaskEvidenceView: `${prefix}.authorizeTaskEvidenceView`,
 	RevokeTaskEvidenceView: `${prefix}.revokeTaskEvidenceView`,
+	// ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01:
+	// THE OPERATOR-TRIGGERED TOOLCHAIN VERIFICATION.
+	//
+	// The operator uses this to verify the EXPLICITLY CONFIGURED toolchain of
+	// the SELECTED execution context (the closed catalog of trusted tool
+	// identities: bun, bunx, node, npx) and see the resulting context-bound
+	// readiness status. It is a COMMAND, never a tool: the model cannot invoke
+	// it and cannot supply its authorization. It executes only a fixed, benign
+	// check per identity, never arbitrary shell text, and it is available by
+	// default in qualified dogfood — displaying status is distinct from
+	// authorizing a verification operation. No automatic verification runs on
+	// activation, failure, or read/status lookup.
+	VerifyConfiguredToolchain: `${prefix}.verifyConfiguredToolchain`,
 	DumpCompletionIncidentBundle: `${prefix}.debug.dumpCompletionIncidentBundle`,
 	// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01:
 	// Debug commands for the bounded, model-agnostic model behavior flight

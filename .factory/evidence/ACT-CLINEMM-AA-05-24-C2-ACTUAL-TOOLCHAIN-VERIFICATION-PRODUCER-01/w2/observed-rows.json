@@ -1,0 +1,66 @@
+{
+  "act": "ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01",
+  "subject": "apps/vscode/src/sdk/toolchain-verification-producer.ts + vscode-run-commands-tool.ts",
+  "rows": [
+    {
+      "key": "PROD-ALLOWED-IDENTITY-OBSERVED",
+      "origin": "production_observed",
+      "outcome": "VERIFIED_AVAILABLE",
+      "provenance": "producer->provider->consumer"
+    },
+    {
+      "key": "CONS-TRUSTED-AVAILABLE",
+      "origin": "production_observed",
+      "verdict": "KNOWN_AVAILABLE",
+      "reason": "TRUSTED_OBSERVATION_OBSERVED_AVAILABLE",
+      "provenance": "producer->provider->consumer",
+      "readiness_is_completion": "false"
+    },
+    {
+      "key": "CONS-TRUSTED-UNAVAILABLE",
+      "origin": "production_observed",
+      "verdict": "KNOWN_UNAVAILABLE",
+      "reason": "TRUSTED_OBSERVATION_OBSERVED_UNAVAILABLE",
+      "provenance": "producer->provider->consumer",
+      "readiness_is_completion": "false"
+    },
+    {
+      "key": "PROD-AUTH-MODEL-REQUEST",
+      "origin": "production_observed",
+      "outcome": "VERIFICATION_REFUSED:authorization_missing",
+      "provenance": "producer->provider->consumer"
+    },
+    {
+      "key": "PROD-UNKNOWN-TOOL-IDENTITY",
+      "origin": "production_observed",
+      "outcome": "VERIFICATION_REFUSED:unknown_tool_identity",
+      "provenance": "producer->provider->consumer"
+    },
+    {
+      "key": "PROD-CONTEXT-CHANGED",
+      "origin": "production_observed",
+      "outcome": "VERIFICATION_REFUSED:context_changed",
+      "provenance": "producer->provider->consumer"
+    },
+    {
+      "key": "PROD-EXIT0-WITHOUT-IDENTITY",
+      "origin": "production_observed",
+      "outcome": "VERIFICATION_INCONCLUSIVE:identity_evidence_missing",
+      "provenance": "producer->provider->consumer"
+    },
+    {
+      "key": "PROD-IDENTITY-WITHOUT-EXIT0",
+      "origin": "production_observed",
+      "outcome": "VERIFICATION_FAILED",
+      "provenance": "producer->provider->consumer"
+    },
+    {
+      "key": "CONS-NO-OBSERVATION",
+      "origin": "production_observed",
+      "verdict": "UNKNOWN",
+      "reason": "NO_TRUSTED_OBSERVATION",
+      "provenance": "producer->provider->consumer",
+      "readiness_is_completion": "false"
+    }
+  ]
+}

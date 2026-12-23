@@ -1,0 +1,32 @@
+{
+  "act": "ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01",
+  "dafny_version": "4.11.0",
+  "models": {
+    "c1_sha256": "ac73f1a59ccb456e5890123cb4cdb86e2bafc52b95519a020a8ad774041f3400",
+    "c2_sha256": "9b7f5c2ea6ae6365dd27dcf46a85c16b2bc45cf7c3ac96a90f6583c7935bbfca"
+  },
+  "harness_sha256": "c1e62edf0032feb5a0eed7e970571d5b76e4f408528f9b7b774939890dc751c2",
+  "mutants": 15,
+  "failures": [],
+  "rows": [
+    "MODEL|c1|sha256=ac73f1a59ccb456e5890123cb4cdb86e2bafc52b95519a020a8ad774041f3400|file=aa0524c1.dogfood-readiness-provider.dfy",
+    "MODEL|c2|sha256=9b7f5c2ea6ae6365dd27dcf46a85c16b2bc45cf7c3ac96a90f6583c7935bbfca|file=aa0524c2.actual-verification-producer.dfy",
+    "BASELINE|before|status=0|errors=0",
+    "MUTANT|M01|C1 provenance|C1_ProvenanceUnmintedNeverPresentable|status=4|errors=1|rejected=true",
+    "MUTANT|M02|C2 context/freshness|C2_ObsoleteRevisionNotPresentable|status=4|errors=1|rejected=true",
+    "MUTANT|M03|C3 lifecycle (revocation)|C3_RevokedOwnerPresentsNothing|status=4|errors=1|rejected=true",
+    "MUTANT|M04|C4 ordinary delivery|C4_PresentableAvailableYieldsReady|status=4|errors=1|rejected=true",
+    "MUTANT|M05|C5 authorization independence|C5_OutcomeGrantsNoAuthority|status=4|errors=1|rejected=true",
+    "MUTANT|M06|C6 result and disclosure|C6_ReportedLabelNeverDisclosesPath|status=4|errors=1|rejected=true",
+    "MUTANT|M07|C7 evidence integrity|C1KeepMembers|status=4|errors=1|rejected=true",
+    "MUTANT|M08|V1 authorization|V1_ModelRequestCannotAuthorize|status=4|errors=1|rejected=true",
+    "MUTANT|M09|V2 bounded procedure|V2_NotInvocableWithoutCatalog|status=4|errors=1|rejected=true",
+    "MUTANT|M10|V3 observation soundness|V3_OutputOnlyCannotManufactureReadiness|status=4|errors=1|rejected=true",
+    "MUTANT|M11|V4 effective context|V4_ContextMustMatchForPositive|status=4|errors=1|rejected=true",
+    "MUTANT|M12|V5 lifecycle (disposal)|V5_DisposedProviderRefusesAnObservation|status=4|errors=1|rejected=true",
+    "MUTANT|M13|V6 positive composition|V6_AuthorizedPositiveFlowsEndToEnd|status=4|errors=1|rejected=true",
+    "MUTANT|M14|V7 conservation|V7_OutcomeConfersNoAuthority|status=4|errors=1|rejected=true",
+    "MUTANT|M15|V8 result and provenance|V8_OutcomeClaimsNoTestCompletion|status=4|errors=1|rejected=true",
+    "BASELINE|after|status=0|errors=0"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "act": "ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01",
+  "oracle_sha256": "05941a110b810aa0cbd3e30660f001c753ad8167f7a3c83fdfa1dc2f74c31d5f",
+  "observed_sha256": "809ed3591569fc8b8647c216e94ce61802ec7cdd26afbc35d540b5b5def88ef1",
+  "required_keys": 9,
+  "oracle_rows": 28,
+  "observed_rows": 9,
+  "missing": [],
+  "extra": [],
+  "duplicates": [],
+  "duplicate_oracle_keys": [],
+  "malformed": [],
+  "mismatches": [],
+  "model_only_declared": 19,
+  "model_only_keys": [
+    "PROD-AUTH-CONFIG-ONLY",
+    "PROD-AUTH-READINESS-RESULT",
+    "PROD-NOT-INVOKED",
+    "PROD-INVOCATION-DENIED",
+    "PROD-INVOCATION-FAILED",
+    "PROD-INVOCATION-AMBIGUOUS",
+    "CONS-SOURCE-NOT-TRUSTED",
+    "CONS-WRONG-TOOL",
+    "CONS-WRONG-ENVIRONMENT",
+    "CONS-STALE",
+    "WORKLOAD-N03",
+    "WORKLOAD-N04",
+    "WORKLOAD-N05",
+    "WORKLOAD-N06",
+    "WORKLOAD-P03",
+    "WORKLOAD-P04",
+    "WORKLOAD-Q03",
+    "WORKLOAD-Q04",
+    "WORKLOAD-Q05"
+  ],
+  "negative_controls": [
+    {
+      "name": "missing-row",
+      "detected": true,
+      "detail": "{\"missing\":[\"CONS-TRUSTED-AVAILABLE\"],\"extra\":[],\"duplicates\":[],\"malformed\":[],\"mismatches\":[]}"
+    },
+    {
+      "name": "extra-row",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[\"EXTRA-UNMODELLED-CASE\"],\"duplicates\":[],\"malformed\":[],\"mismatches\":[]}"
+    },
+    {
+      "name": "duplicate-row",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[\"CONS-TRUSTED-AVAILABLE\"],\"malformed\":[],\"mismatches\":[]}"
+    },
+    {
+      "name": "malformed-row",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[],\"malformed\":[{\"key\":\"CONS-TRUSTED-AVAILABLE\",\"details\":[\"origin=\"]}],\"mismatches\":[]}"
+    },
+    {
+      "name": "false-readiness",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[],\"malformed\":[],\"mismatches\":[{\"key\":\"CONS-TRUSTED-UNAVAILABLE\",\"details\":[\"verdict oracle=KNOWN_UNAVAILABLE observed=KNOWN_AVAILABLE\"]}]}"
+    },
+    {
+      "name": "unauthorized-invocation",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[],\"malformed\":[],\"mismatches\":[{\"key\":\"PROD-AUTH-MODEL-REQUEST\",\"details\":[\"unauthorized invocation observed as KNOWN_AVAILABLE\"]}]}"
+    },
+    {
+      "name": "provenance-loss",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[],\"malformed\":[{\"key\":\"PROD-ALLOWED-IDENTITY-OBSERVED\",\"details\":[\"provenance=undefined\"]}],\"mismatches\":[]}"
+    },
+    {
+      "name": "stale-reuse",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[],\"malformed\":[],\"mismatches\":[{\"key\":\"PROD-CONTEXT-CHANGED\",\"details\":[\"outcome oracle=VERIFICATION_REFUSED:context_changed observed=VERIFIED_AVAILABLE\"]}]}"
+    },
+    {
+      "name": "fabricated-completion",
+      "detected": true,
+      "detail": "{\"missing\":[],\"extra\":[],\"duplicates\":[],\"malformed\":[],\"mismatches\":[{\"key\":\"CONS-TRUSTED-AVAILABLE\",\"details\":[\"fabricated completion readiness_is_completion=true\"]}]}"
+    }
+  ],
+  "negative_controls_detected": 9,
+  "negative_controls_total": 9,
+  "verdict": "AA0524C2_CORRESPONDENCE=PASS"
+}

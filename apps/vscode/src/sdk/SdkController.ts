@@ -2176,6 +2176,32 @@ export class Controller {
 	}
 
 	/**
+	 * ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01.
+	 *
+	 * THE OPERATOR-TRIGGERED TOOLCHAIN VERIFICATION, reached from the operator
+	 * control surface only. The active session's host owns the bounded producer
+	 * and the host-owned observation provider; this method is a thin
+	 * pass-through so the registered command can drive it. The model has no
+	 * tool that reaches this and cannot supply the authorization.
+	 *
+	 * Returns `undefined` when there is no active session host carrying a live
+	 * producer, so the caller reports an honest unavailable state rather than
+	 * pretending a verification happened.
+	 */
+	async verifyConfiguredToolchain(options?: {
+		readonly signal?: AbortSignal
+	}): Promise<import("./toolchain-verification-producer").ToolchainVerificationResult | undefined> {
+		const activeSession = this.sessions?.getActiveSession()
+		const host = activeSession?.sdkHost as
+			| { verifyConfiguredToolchain?: (options?: { readonly signal?: AbortSignal }) => Promise<unknown> }
+			| undefined
+		if (!host || typeof host.verifyConfiguredToolchain !== "function") return undefined
+		return (await host.verifyConfiguredToolchain(options)) as
+			| import("./toolchain-verification-producer").ToolchainVerificationResult
+			| undefined
+	}
+
+	/**
 	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 	 * — SUBJECT-IDENTITY AMENDMENT.
 	 *

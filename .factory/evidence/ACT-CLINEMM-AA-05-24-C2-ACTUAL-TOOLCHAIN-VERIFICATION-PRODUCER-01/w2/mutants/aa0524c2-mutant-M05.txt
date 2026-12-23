@@ -1,0 +1,13 @@
+aa0524c1.dogfood-readiness-provider.dfy(265,0): Error: a postcondition could not be proved on this return path
+    |
+265 | {
+    | ^
+
+aa0524c1.dogfood-readiness-provider.dfy(264,32): Related location: this is the postcondition that could not be proved
+    |
+264 |   ensures C1AuthorityGranted(v) == {}
+    |                                 ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

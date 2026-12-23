@@ -1,0 +1,13 @@
+aa0524c2.actual-verification-producer.dfy(298,0): Error: a postcondition could not be proved on this return path
+    |
+298 | {
+    | ^
+
+aa0524c2.actual-verification-producer.dfy(297,10): Related location: this is the postcondition that could not be proved
+    |
+297 |   ensures !C1Presentable(r, s, now)
+    |           ^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

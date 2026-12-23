@@ -1,0 +1,13 @@
+aa0524c1.dogfood-readiness-provider.dfy(236,0): Error: a postcondition could not be proved on this return path
+    |
+236 | {
+    | ^
+
+aa0524c1.dogfood-readiness-provider.dfy(235,60): Related location: this is the postcondition that could not be proved
+    |
+235 |   ensures CbClassify(r.obs, r.obs.tool, c, now, C1MaxAge()) == CbVerifiedReady
+    |                                                             ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

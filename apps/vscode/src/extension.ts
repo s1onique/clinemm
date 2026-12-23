@@ -2078,6 +2078,63 @@ ${ctx.cellJson || "{}"}
 				)
 			}
 		}),
+		// ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01:
+		// THE OPERATOR-TRIGGERED TOOLCHAIN VERIFICATION.
+		//
+		// The operator uses this to verify the EXPLICITLY CONFIGURED toolchain of
+		// the SELECTED execution context and see the resulting context-bound
+		// readiness status. It is a COMMAND, never a tool: the model cannot
+		// invoke it and cannot supply its authorization.
+		//
+		// The action:
+		//   - requires a DELIBERATE modal confirmation naming the closed catalog
+		//     of trusted tool identities (bun, bunx, node, npx); a declined
+		//     dialog authorizes nothing;
+		//   - runs ONLY the fixed, benign check per identity, through the bounded
+		//     producer bound to the active session's host-owned observation
+		//     provider — no arbitrary shell text, no arbitrary arguments, no
+		//     package install and no network request;
+		//   - never runs automatically on activation, on an agent failure or on a
+		//     read/status lookup; and
+		//   - reports the truthful per-tool outcome and shows the resulting
+		//     context-bound readiness status.
+		vscode.commands.registerCommand(commands.VerifyConfiguredToolchain, async () => {
+			try {
+				const { WebviewProvider } = await import("./core/webview")
+				const controller = WebviewProvider.getInstance()?.controller
+				if (!controller || typeof controller.verifyConfiguredToolchain !== "function") {
+					void vscode.window.showInformationMessage(
+						"ClineMM: no active session host is available to verify the configured toolchain in. Start a task in this window and run this command again.",
+					)
+					return
+				}
+				const confirmed = await vscode.window.showWarningMessage(
+					"ClineMM: verify the configured toolchain?",
+					{
+						modal: true,
+						detail: "This runs ONE fixed, benign version check for each trusted tool identity (bun, bunx, node, npx) in the selected execution context and records the observed result as a context-bound readiness status. It installs nothing, makes no network request and grants no execution authority. It is refused when this workspace is not trusted.",
+					},
+					"Verify",
+				)
+				if (confirmed !== "Verify") return
+				const result = await controller.verifyConfiguredToolchain()
+				const { formatToolchainVerificationReportLines } = await import("./sdk/toolchain-verification-producer")
+				if (result === undefined) {
+					void vscode.window.showInformationMessage(
+						"ClineMM: the toolchain verification could not run — this session host has no live verification producer.",
+					)
+					return
+				}
+				const report = formatToolchainVerificationReportLines(result)
+				Logger.log(report)
+				void vscode.window.showInformationMessage(report)
+			} catch (err) {
+				Logger.error("[AA05-24-C2] the operator toolchain verification failed", err)
+				void vscode.window.showErrorMessage(
+					`ClineMM: the toolchain verification could not run: ${err instanceof Error ? err.message : String(err)}`,
+				)
+			}
+		}),
 		vscode.commands.registerCommand(commands.DumpCompletionIncidentBundle, async () => {
 			try {
 				const bundleDir = await dumpCompletionIncidentBundle(context, {

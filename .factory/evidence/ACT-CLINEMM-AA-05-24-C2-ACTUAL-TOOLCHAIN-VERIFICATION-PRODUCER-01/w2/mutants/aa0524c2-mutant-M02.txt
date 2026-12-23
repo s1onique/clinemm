@@ -1,0 +1,13 @@
+aa0524c1.dogfood-readiness-provider.dfy(123,0): Error: a postcondition could not be proved on this return path
+    |
+123 | {
+    | ^
+
+aa0524c1.dogfood-readiness-provider.dfy(122,10): Related location: this is the postcondition that could not be proved
+    |
+122 |   ensures !C1Presentable(r, s, now)
+    |           ^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

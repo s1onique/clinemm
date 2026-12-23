@@ -1,0 +1,13 @@
+aa0524c2.actual-verification-producer.dfy(375,0): Error: a postcondition could not be proved on this return path
+    |
+375 | {
+    | ^
+
+aa0524c2.actual-verification-producer.dfy(374,32): Related location: this is the postcondition that could not be proved
+    |
+374 |   ensures C2GrantedAuthority(o) == {}
+    |                                 ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

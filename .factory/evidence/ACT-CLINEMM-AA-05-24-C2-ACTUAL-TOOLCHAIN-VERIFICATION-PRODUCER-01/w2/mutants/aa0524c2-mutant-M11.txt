@@ -1,0 +1,13 @@
+aa0524c2.actual-verification-producer.dfy(263,0): Error: a postcondition could not be proved on this return path
+    |
+263 | {
+    | ^
+
+aa0524c2.actual-verification-producer.dfy(262,74): Related location: this is the postcondition that could not be proved
+    |
+262 |   ensures C2ClassifyInvocation(C2OperatorMinted, g, tool, c, inv, target) == C2Refused("context_changed")
+    |                                                                           ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

@@ -1,0 +1,13 @@
+aa0524c2.actual-verification-producer.dfy(336,0): Error: a postcondition could not be proved on this return path
+    |
+336 | {
+    | ^
+
+aa0524c2.actual-verification-producer.dfy(332,75): Related location: this is the postcondition that could not be proved
+    |
+332 |       CbContext("vscodeTerminal:default", "workspace", "profile:dogfood")) == C2VerifiedAvailable
+    |                                                                            ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+

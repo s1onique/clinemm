@@ -139,7 +139,14 @@ import {
 	createHostToolchainReadinessObservationProvider,
 	type HostToolchainReadinessObservationProvider,
 } from "./toolchain-readiness-observation-provider"
-import { resolveToolchainConfigurationRevision } from "./vscode-run-commands-tool"
+import {
+	createToolchainVerificationProducer,
+	mintOperatorToolchainVerificationAuthorization,
+	TOOLCHAIN_VERIFICATION_CATALOG,
+	type ToolchainVerificationProducer,
+	type ToolchainVerificationResult,
+} from "./toolchain-verification-producer"
+import { resolveToolchainConfigurationRevision, resolveToolchainVerificationContext } from "./vscode-run-commands-tool"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 import { createVscodeSubmitExecutor } from "./vscode-submit-executor"
 import { getEffectiveTerminalExecutionMode } from "./vscode-terminal-execution-mode"
@@ -444,6 +451,24 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	private readonly toolchainReadinessProvider: { current?: HostToolchainReadinessObservationProvider; token: number }
 	/**
+	 * ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01: the
+	 * OPERATOR-TRIGGERED verification producer for THIS session. Bound to the
+	 * SAME host-owned provider and the SAME execution-context labels the
+	 * AA-05-24 consumer resolves. It runs ONLY from the operator action, never
+	 * on activation, failure or a read/status path.
+	 */
+	private readonly toolchainVerificationProducer: {
+		current?: ToolchainVerificationProducer
+		token: number
+		/**
+		 * The workspace root the CURRENT session was resolved for. The operator
+		 * action mints its authorization context from THIS root, the same one the
+		 * producer resolves its own context from, so a matching context can
+		 * support a positive status and a mismatched one is refused.
+		 */
+		workspaceRoot?: string
+	}
+	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
 	 * the host-wired background notify coordinator. Held so the incumbent
 	 * ABORT lifecycle can release this session's deferred canonical
@@ -461,6 +486,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 		scopedIntegrityAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 		repositoryInspectionAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 		toolchainReadinessProvider: { current?: HostToolchainReadinessObservationProvider; token: number },
+		toolchainVerificationProducer: {
+			current?: ToolchainVerificationProducer
+			token: number
+			workspaceRoot?: string
+		},
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
@@ -472,6 +502,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		this.scopedIntegrityAuthority = scopedIntegrityAuthority
 		this.repositoryInspectionAuthority = repositoryInspectionAuthority
 		this.toolchainReadinessProvider = toolchainReadinessProvider
+		this.toolchainVerificationProducer = toolchainVerificationProducer
 		this.backgroundNotifyCoordinator = options.backgroundNotifyCoordinator
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
@@ -585,6 +616,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// revocation lifecycle: replaced + disposed on session replacement / host
 		// dispose).
 		const toolchainReadinessProvider: { current?: HostToolchainReadinessObservationProvider; token: number } = { token: 0 }
+		// ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01:
+		// holder for the OPERATOR-TRIGGERED verification producer (same
+		// revocation lifecycle: replaced + disposed on session replacement /
+		// host dispose).
+		const toolchainVerificationProducer: {
+			current?: ToolchainVerificationProducer
+			token: number
+			workspaceRoot?: string
+		} = { token: 0 }
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -1081,6 +1121,29 @@ export class VscodeSessionHost implements SdkSessionHost {
 				resolveConfigurationRevision: resolveToolchainConfigurationRevision,
 			})
 			toolchainReadinessProvider.current = toolchainObservationProvider
+			// ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01:
+			// the OPERATOR-TRIGGERED verification producer for THIS session. It
+			// is bound to the SAME host-owned provider and resolves the SAME
+			// execution-context labels the AA-05-24 consumer uses, so a genuine
+			// verified observation lands on the consumer's own request. The
+			// previous session's producer is superseded here (its holder is
+			// re-pointed and its token advanced), so an operation started for a
+			// superseded session can never record into the successor.
+			toolchainVerificationProducer.token += 1
+			toolchainVerificationProducer.workspaceRoot = inputWithRemoteConfig.config.cwd
+			toolchainVerificationProducer.current = createToolchainVerificationProducer({
+				provider: toolchainObservationProvider,
+				// An UNDEFINED trust fact is treated by the producer exactly like an
+				// untrusted workspace (fail closed), so the optional host callback is
+				// forwarded as-is.
+				resolveWorkspaceTrust: () => options.resolveWorkspaceTrust?.(),
+				// A host with no resolved workspace root cannot state its execution
+				// context: the producer fails closed (`context_unavailable`).
+				resolveContext: () =>
+					inputWithRemoteConfig.config.cwd === undefined
+						? undefined
+						: resolveToolchainVerificationContext(inputWithRemoteConfig.config.cwd),
+			})
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				toolchainReadinessObservationProvider: toolchainObservationProvider,
@@ -1417,6 +1480,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			scopedIntegrityAuthority,
 			repositoryInspectionAuthority,
 			toolchainReadinessProvider,
+			toolchainVerificationProducer,
 		)
 		// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 		// BJLA diagnostic — capture `manager_constructed` AFTER the
@@ -1767,6 +1831,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 				)
 			}
 		}
+		// ACT-CLINEMM-AA-05-24-C2: supersede the operator-triggered verification
+		// producer (same token discipline) so an operation authorized for this
+		// host can no longer reach a provider after disposal.
+		this.toolchainVerificationProducer.current = undefined
+		this.toolchainVerificationProducer.token += 1
 		// ACT-CLINEMM-AA-05-21: revoke the bounded read-only repository
 		// inspection tools' session read authority (same token discipline).
 		const ownedRepositoryAuthority = this.repositoryInspectionAuthority.current
@@ -1965,6 +2034,57 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 * consumer MUST report that as RUNTIME UNAVAILABILITY and MUST NEVER
 	 * substitute an older snapshot for the current one.
 	 */
+	/**
+	 * ACT-CLINEMM-AA-05-24-C2-ACTUAL-TOOLCHAIN-VERIFICATION-PRODUCER-01.
+	 *
+	 * THE OPERATOR-TRIGGERED TOOLCHAIN VERIFICATION.
+	 *
+	 * Reached ONLY from the operator control surface (the registered command).
+	 * The model has no tool that calls this and cannot supply the authorization.
+	 *
+	 * The authorization is minted HERE, for the CLOSED catalog of trusted tool
+	 * identities and the CURRENT execution context, and handed straight to the
+	 * bounded producer. It never accepts arbitrary shell text, arbitrary
+	 * arguments, a caller-supplied executable path or an untrusted workspace
+	 * request; it starts no alternate command and performs no automatic retry.
+	 *
+	 * Returns `undefined` when this host has no live producer (disposed or
+	 * never initialized), so the caller reports an honest unavailable state.
+	 */
+	async verifyConfiguredToolchain(options?: {
+		readonly signal?: AbortSignal
+	}): Promise<ToolchainVerificationResult | undefined> {
+		const producer = this.toolchainVerificationProducer.current
+		if (producer === undefined) return undefined
+		const tools = TOOLCHAIN_VERIFICATION_CATALOG.map((entry) => entry.tool)
+		// The context the operator action authorizes is the host's CURRENT
+		// context. When the host cannot state it, the producer refuses on its own
+		// (context_unavailable) rather than the host inventing one.
+		let context: import("./toolchain-readiness-diagnostic").ToolchainExecutionContext
+		try {
+			// The workspace root is the SESSION's own root; the producer resolves
+			// the labels through the SAME helper the AA-05-24 consumer uses, so a
+			// matching context supports a positive status and a mismatch fails
+			// closed inside the producer.
+			const workspaceRoot = this.toolchainVerificationProducer.workspaceRoot ?? process.cwd()
+			context = resolveToolchainVerificationContext(workspaceRoot)
+		} catch {
+			return {
+				executed: false,
+				context: undefined,
+				results: tools.map((tool) => ({
+					tool,
+					outcome: "VERIFICATION_REFUSED" as const,
+					recorded: false,
+					reason: "context_unavailable",
+				})),
+				refusedByWorkspaceTrust: false,
+			}
+		}
+		const authorization = mintOperatorToolchainVerificationAuthorization({ tools, context })
+		return await producer.verify(authorization, options)
+	}
+
 	executionStagnationDecisionSnapshot(sessionId: string | undefined): ExecutionStagnationDecisionSnapshot | undefined {
 		return this.inner.getActiveRuntimeDecisionSnapshot(sessionId)
 	}
