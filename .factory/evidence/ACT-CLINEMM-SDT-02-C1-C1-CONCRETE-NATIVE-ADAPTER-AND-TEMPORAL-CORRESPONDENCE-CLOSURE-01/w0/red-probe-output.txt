@@ -1,0 +1,50 @@
+=== T1.a: successful changing edit advances version during application ===
+outcome=committed committed=true
+EXPECTED_VERSION=1 version_observed_before_dispatch=2
+HOST_ACCEPTED=true buffer_text_now="ALPHA\nbeta"
+VERSION_AFTER_AWAIT=2
+PRE_REPAIR_GUARD_FIELD(versionMovedAtEffect)=true
+MODEL_PREMISE GuardedHost hostAccepted ==> !versionMovedAtEffect is VIOLATED by the adapter field: true ==> !true
+
+=== T1.b: digest-before/after is not causally unique to the operation ===
+REVERT_INTERVENED=true host_returned_false=true (version moved before the receiving-side guard)
+outcome=rejected_stale content_after="alpha"
+Equal readback text is not evidence of a no-op effect; the adapter has no validated plan/snapshot no-op fact.
+
+doc2 outcome=committed text="BETA!" version=2
+Real accepted change: post-await version MOVED. The pre-repair guard field is true on every success.
+
+=== T2.a: same operation submitted twice while the first host call is pending ===
+first.outcome=committed second.outcome=committed
+HOST_DISPATCH_COUNT(editCalls)=2
+EXPECTED <=1 dispatch for operationId op-1; observed 2
+
+=== T2.b: retry after a rejected operation whose baseline did not advance ===
+first.outcome=rejected_unknown (version unchanged at 1)
+second.outcome=committed
+HOST_DISPATCH_COUNT(editCalls)=2
+EXPECTED <=1 dispatch for operationId op-1; observed 2
+
+independent ops control: A=committed B=rejected_stale dispatches=1
+
+=== T4.a: character offset beyond actual UTF-16 line length ===
+line="abc" utf16_length=3 edit endCharacter=99 validation={"ok":true}
+EXPECTED rejection of an out-of-line range; the host would clamp, silently normalising a different edit.
+
+two zero-length insertions at (0,1): validation={"ok":true}
+EXPECTED rejection of ambiguous same-position insertions.
+
+POSITIVE CONTROL valid edit: {"ok":true}
+
+=== T5.a: host applyEdits rejects after dispatch ===
+DISPATCH_OCCURRED=true
+promise_rejected=true message=host channel lost after dispatch result_outcome=none
+EXPECTED a typed indeterminate result with operation identity; observed escaping exception
+
+=== T5.b: the ambiguity witness only exercises the pure classifier ===
+classifier(ambiguous=true) = indeterminate
+The adapter hard-codes acknowledgementAmbiguous:false at its only call site.
+
+=== T3: concrete VS Code host implementation presence ===
+The source comment names `revision-conditional-editor-mutation-vscode-host.ts`; that file is absent.
+CAPABILITY_ABSENCE=structural (no executable RED invented for a nonexistent API).

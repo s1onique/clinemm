@@ -1,16 +1,16 @@
 /**
- * ACT-CLINEMM-SDT-02-C1-REVISION-CONDITIONAL-EDITOR-MUTATION-AUTHORITY-01
+ * ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01
  *
- * W4 executable witnesses for the revision-conditional single-document
- * editor-buffer mutation seam (SYNTHETIC_REAL: the real adapter + pure decision
- * relation driven against a disposable fixture that faithfully models the
- * installed-host guard — MainThreadTextEditor.applyEdits rejects without
+ * Executable witnesses for the corrected revision-conditional single-document
+ * editor-buffer mutation seam.
+ *
+ * Evidence class: SYNTHETIC_REAL — the REAL production adapter, the REAL
+ * production operation-lifecycle registry and the REAL production decision
+ * relation, driven against a disposable fixture that models the installed-host
+ * receiving-side guard (`MainThreadTextEditor.applyEdits` rejects WITHOUT
  * applying when the model version moved from the version captured at dispatch).
- *
- * Evidence class: this qualifies the RELATION COMPOSITION and the adapter. The
- * native receiving-side effect is established separately by the installed-host
- * source proof (VSCodium 1.143.17232 bundle); a native extension-host testbed
- * was NOT executed here.
+ * The native extension-host witness is a SEPARATE qualification (see the ACT
+ * evidence root); this suite does not claim native execution.
  */
 
 import { describe, expect, it } from "vitest"
@@ -18,81 +18,100 @@ import {
 	applyRevisionConditionalEdit,
 	classifyRevisionConditionalOutcome,
 	decideRevisionConditionalAdmission,
+	isPlanNoOp,
+	REVISION_CONDITIONAL_LIMITS,
+	type RevisionConditionalBaseline,
+	type RevisionConditionalDocumentSnapshot,
 	type RevisionConditionalEdit,
 	type RevisionConditionalEditorHost,
+	type RevisionConditionalHostDispatchResult,
+	RevisionConditionalOperationRegistry,
 	type RevisionConditionalProposal,
 	validateRevisionConditionalProposal,
 } from "./revision-conditional-editor-mutation"
 
-/** Faithful model of one open VS Code buffer + the installed-host guard. */
-class FixtureDocument {
-	uri: string
-	incarnation: string
-	version: number
+/** Faithful model of one open buffer + the installed receiving-side guard. */
+class Fixture {
+	uri = "file:///w/a.ts"
+	incarnation = "inc-1"
+	version = 1
 	lines: string[]
-	private concurrentEditBeforeApply: (() => void) | undefined
-	editCalls = 0
-	diskWrites = 0
+	dispatchCount = 0
+	diskSaves = 0
+	/** A concurrent operator edit landing between capture and the guard. */
+	beforeApply: (() => void) | undefined
+	/** An independent later edit landing after the acknowledgement. */
+	afterAck: (() => void) | undefined
+	applyThrows: Error | undefined
+	applyGate: Promise<void> | undefined
+	/** The fixture models the installed guard, so a rejection cause IS known. */
+	exposeGuardCause = true
 
-	constructor(uri: string, incarnation: string, text: string, version = 1) {
-		this.uri = uri
-		this.incarnation = incarnation
-		this.version = version
+	constructor(text: string) {
 		this.lines = text.split("\n")
 	}
 
-	lineCount(): number {
-		return this.lines.length
+	lineLengths(): number[] {
+		return this.lines.map((line) => line.length)
 	}
 
 	text(): string {
 		return this.lines.join("\n")
 	}
 
-	injectConcurrentEdit(fn: () => void): void {
-		this.concurrentEditBeforeApply = fn
-	}
-
-	operatorEdit(lineIndex: number, replacement: string): void {
-		this.lines[lineIndex] = replacement
+	operatorEdit(line: number, replacement: string): void {
+		this.lines[line] = replacement
 		this.version += 1
 	}
 
-	host(): RevisionConditionalEditorHost {
-		const self = this
+	snapshot(): RevisionConditionalDocumentSnapshot {
+		return {
+			documentUri: this.uri,
+			documentIncarnation: this.incarnation,
+			version: this.version,
+			lineLengths: this.lineLengths(),
+			text: this.text(),
+		}
+	}
+
+	host(overrides: Partial<RevisionConditionalEditorHost> = {}): RevisionConditionalEditorHost {
 		return {
 			subjectAvailable: true,
-			documentIncarnation: self.incarnation,
-			documentUri: self.uri,
-			get version() {
-				return self.version
-			},
-			get lineCount() {
-				return self.lineCount()
-			},
-			contentDigest: () => self.text(),
+			snapshot: () => this.snapshot(),
 			isCancelled: () => false,
-			applyEdits: async (edits: readonly RevisionConditionalEdit[]) => {
-				self.editCalls += 1
+			applyEdits: async (
+				baseline: RevisionConditionalBaseline,
+				edits: readonly RevisionConditionalEdit[],
+			): Promise<RevisionConditionalHostDispatchResult> => {
+				this.dispatchCount += 1
 				// Extension host captures document.version synchronously at dispatch.
-				const capturedVersion = self.version
-				// A concurrent operator edit may land before the main-thread guard.
-				if (self.concurrentEditBeforeApply) {
-					const fn = self.concurrentEditBeforeApply
-					self.concurrentEditBeforeApply = undefined
+				const capturedVersion = this.version
+				if (this.applyGate) await this.applyGate
+				if (this.beforeApply) {
+					const fn = this.beforeApply
+					this.beforeApply = undefined
 					fn()
 				}
-				// Receiving-side guard (MainThreadTextEditor.applyEdits):
-				// reject WITHOUT applying when the model version moved.
-				if (self.version !== capturedVersion) {
-					return false
+				if (this.applyThrows) throw this.applyThrows
+				// Receiving-side guard: the model version must still be the captured
+				// one, and the baseline must still be the frozen one.
+				if (this.version !== capturedVersion || this.version !== baseline.version) {
+					return this.exposeGuardCause
+						? { acknowledgement: "rejected", receivingGuardRejected: true }
+						: { acknowledgement: "rejected" }
 				}
 				for (const edit of edits) {
-					applyEditToLines(self.lines, edit)
+					applyEditToLines(this.lines, edit)
 				}
-				self.version += 1
-				return true
+				this.version += 1
+				if (this.afterAck) {
+					const fn = this.afterAck
+					this.afterAck = undefined
+					fn()
+				}
+				return { acknowledgement: "accepted" }
 			},
+			...overrides,
 		}
 	}
 }
@@ -100,19 +119,18 @@ class FixtureDocument {
 function applyEditToLines(lines: string[], edit: RevisionConditionalEdit): void {
 	const startLine = lines[edit.startLine] ?? ""
 	const endLine = lines[edit.endLine] ?? ""
-	const before = startLine.slice(0, edit.startCharacter)
-	const after = endLine.slice(edit.endCharacter)
-	const replaced = before + edit.newText + after
+	const replaced = startLine.slice(0, edit.startCharacter) + edit.newText + endLine.slice(edit.endCharacter)
 	lines.splice(edit.startLine, edit.endLine - edit.startLine + 1, ...replaced.split("\n"))
 }
 
 function proposal(
-	doc: FixtureDocument,
+	doc: Fixture,
 	edits: readonly RevisionConditionalEdit[],
 	expectedVersion = doc.version,
+	operationId = "op-1",
 ): RevisionConditionalProposal {
 	return {
-		operationId: "op-1",
+		operationId,
 		documentUri: doc.uri,
 		documentIncarnation: doc.incarnation,
 		expectedVersion,
@@ -121,82 +139,128 @@ function proposal(
 }
 
 const AUTHORIZED = { admitted: true } as const
+const MUTATE_ALPHA: readonly RevisionConditionalEdit[] = [
+	{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "ALPHA" },
+]
 
-describe("SDT-02-C1 revision-conditional editor mutation", () => {
+function newRegistry(): RevisionConditionalOperationRegistry {
+	return new RevisionConditionalOperationRegistry()
+}
+
+describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgement / readback)", () => {
 	it("current revision, authorized: commits exactly once on the named subject", async () => {
-		const doc = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha\nbeta")
-		const result = await applyRevisionConditionalEdit(
-			doc.host(),
-			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "ALPHA" }]),
-			AUTHORIZED,
-		)
+		const doc = new Fixture("alpha\nbeta")
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
 		expect(result.outcome).toBe("committed")
 		expect(result.committed).toBe(true)
+		expect(result.dispatched).toBe(true)
+		expect(result.acknowledgement).toBe("accepted")
+		expect(result.versionAtDispatch).toBe(1)
 		expect(doc.text()).toBe("ALPHA\nbeta")
-		expect(doc.editCalls).toBe(1)
-		expect(doc.diskWrites).toBe(0)
+		expect(doc.dispatchCount).toBe(1)
+		expect(doc.diskSaves).toBe(0)
 	})
 
-	it("delayed stale proposal: independent newer edit before submission prevents application", async () => {
-		const doc = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha\nbeta")
-		const open = proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "STALE" }])
+	it("successful effect advances the version: post-version is READBACK, never the guard", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(doc.version).toBe(2)
+		expect(result.outcome).toBe("committed")
+		expect(result.laterReadback?.boundary).toBe("later_readback")
+		expect(result.laterReadback?.version).toBe(2)
+		expect(result.laterReadback?.textEqualsBaseline).toBe(false)
+		expect(result.receivingGuardRejected).toBe(false)
+	})
+
+	it("delayed stale proposal: independent newer edit before submission prevents dispatch", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const open = proposal(doc, MUTATE_ALPHA)
 		doc.operatorEdit(1, "beta-newer")
-		const result = await applyRevisionConditionalEdit(doc.host(), open, AUTHORIZED)
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), open, AUTHORIZED)
 		expect(result.outcome).toBe("rejected_stale")
+		expect(result.refusal).toBe("stale_revision")
+		expect(result.dispatched).toBe(false)
 		expect(result.committed).toBe(false)
 		expect(doc.text()).toBe("alpha\nbeta-newer")
-		expect(doc.editCalls).toBe(0)
+		expect(doc.dispatchCount).toBe(0)
 	})
 
 	it("last guarded effect boundary: version moves after capture, host rejects, newer text conserved", async () => {
-		const doc = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha\nbeta")
-		doc.injectConcurrentEdit(() => doc.operatorEdit(1, "beta-newer"))
-		const result = await applyRevisionConditionalEdit(
-			doc.host(),
-			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "STALE" }]),
-			AUTHORIZED,
-		)
+		const doc = new Fixture("alpha\nbeta")
+		doc.beforeApply = () => doc.operatorEdit(1, "beta-newer")
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
 		expect(result.outcome).toBe("rejected_stale")
+		expect(result.receivingGuardRejected).toBe(true)
 		expect(result.committed).toBe(false)
 		expect(doc.text()).toBe("alpha\nbeta-newer")
+		expect(doc.dispatchCount).toBe(1)
 	})
 
-	it("reopened or replaced document: same URI and reused version cannot stand in for the prior incarnation", async () => {
-		const first = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha")
-		const open = proposal(first, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "STALE" }])
-		const reopened = new FixtureDocument("file:///w/a.ts", "doc-2", "alpha", 1)
-		const result = await applyRevisionConditionalEdit(reopened.host(), open, AUTHORIZED)
-		expect(result.outcome).toBe("rejected_refused")
-		expect(result.refusal).toBe("subject_mismatch")
-		expect(reopened.text()).toBe("alpha")
-		expect(reopened.editCalls).toBe(0)
+	it("a bare false acknowledgement is rejected_unknown, never relabelled stale by readback", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		doc.exposeGuardCause = false
+		doc.beforeApply = () => doc.operatorEdit(1, "beta-newer")
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(result.acknowledgement).toBe("rejected")
+		expect(result.receivingGuardRejected).toBe(false)
+		expect(result.outcome).toBe("rejected_unknown")
+		expect(result.laterReadback?.version).toBe(2)
 	})
 
-	it("scope denial and invalid edit do not reach mutation", async () => {
-		const denied = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha")
-		const deniedResult = await applyRevisionConditionalEdit(
-			denied.host(),
-			proposal(denied, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "X" }]),
-			{ admitted: false },
-		)
-		expect(deniedResult.outcome).toBe("rejected_refused")
-		expect(deniedResult.refusal).toBe("authority_refused")
-		expect(denied.editCalls).toBe(0)
-
-		const outOfRange = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha")
-		const bad = await applyRevisionConditionalEdit(
-			outOfRange.host(),
-			proposal(outOfRange, [{ startLine: 5, startCharacter: 0, endLine: 5, endCharacter: 1, newText: "X" }]),
+	it("acknowledgement exception after dispatch is typed indeterminate with operation identity", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		doc.applyThrows = new Error("host channel lost after dispatch")
+		const registry = newRegistry()
+		const result = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			proposal(doc, MUTATE_ALPHA, 1, "op-lost"),
 			AUTHORIZED,
 		)
-		expect(bad.outcome).toBe("rejected_refused")
-		expect(bad.refusal).toBe("proposal_invalid")
-		expect(outOfRange.editCalls).toBe(0)
+		expect(doc.dispatchCount).toBe(1)
+		expect(result.operationId).toBe("op-lost")
+		expect(result.acknowledgement).toBe("ambiguous")
+		expect(result.outcome).toBe("indeterminate")
+		expect(result.committed).toBe(false)
+		expect(registry.stateOf("op-lost")).toBe("terminal")
 	})
 
-	it("no-op valid identity edit does not manufacture a committed receipt", async () => {
-		const doc = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha")
+	it("independent later readback change or reversion cannot relabel a confirmed acceptance", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		doc.afterAck = () => {
+			doc.lines[0] = "alpha"
+			doc.lines[1] = "beta"
+			doc.version += 1
+		}
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(result.outcome).toBe("committed")
+		expect(result.laterReadback?.textEqualsBaseline).toBe(true)
+		expect(result.laterReadback?.version).toBe(3)
+	})
+
+	it("unavailable later readback cannot downgrade a confirmed acceptance", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const host = doc.host()
+		let reads = 0
+		const oneShot: RevisionConditionalEditorHost = {
+			...host,
+			snapshot: () => {
+				reads += 1
+				return reads === 1 ? doc.snapshot() : undefined
+			},
+		}
+		const result = await applyRevisionConditionalEdit(newRegistry(), oneShot, proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(result.outcome).toBe("committed")
+		expect(result.laterReadback).toBeUndefined()
+	})
+
+	it("a valid no-op is grounded in the validated plan/snapshot fact, not readback text", async () => {
+		const doc = new Fixture("alpha")
+		expect(isPlanNoOp("alpha", [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "alpha" }])).toBe(
+			true,
+		)
 		const result = await applyRevisionConditionalEdit(
+			newRegistry(),
 			doc.host(),
 			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "alpha" }]),
 			AUTHORIZED,
@@ -205,56 +269,16 @@ describe("SDT-02-C1 revision-conditional editor mutation", () => {
 		expect(result.committed).toBe(false)
 	})
 
-	it("cancellation before dispatch does not mutate", async () => {
-		const doc = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha")
-		const host = { ...doc.host(), isCancelled: () => true }
-		const result = await applyRevisionConditionalEdit(
-			host,
-			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "X" }]),
-			AUTHORIZED,
-		)
+	it("cancellation before dispatch does not dispatch or mutate", async () => {
+		const doc = new Fixture("alpha")
+		const host = doc.host({ isCancelled: () => true })
+		const result = await applyRevisionConditionalEdit(newRegistry(), host, proposal(doc, MUTATE_ALPHA), AUTHORIZED)
 		expect(result.outcome).toBe("cancelled")
-		expect(doc.editCalls).toBe(0)
+		expect(result.dispatched).toBe(false)
+		expect(doc.dispatchCount).toBe(0)
 	})
 
-	it("ambiguous acknowledgement is indeterminate, not success and not stale", () => {
-		const outcome = classifyRevisionConditionalOutcome({
-			admitted: true,
-			cancelledBeforeEffect: false,
-			effectDispatched: true,
-			hostAccepted: false,
-			contentChanged: false,
-			acknowledgementAmbiguous: true,
-			versionMovedAtEffect: true,
-		})
-		expect(outcome).toBe("indeterminate")
-	})
-
-	it("boolean failure with no version movement is not automatically labelled stale", () => {
-		const outcome = classifyRevisionConditionalOutcome({
-			admitted: true,
-			cancelledBeforeEffect: false,
-			effectDispatched: true,
-			hostAccepted: false,
-			contentChanged: false,
-			acknowledgementAmbiguous: false,
-			versionMovedAtEffect: false,
-		})
-		expect(outcome).toBe("rejected_unknown")
-	})
-
-	it("duplicate submission: no second automatic effect after admission refusal", async () => {
-		const doc = new FixtureDocument("file:///w/a.ts", "doc-1", "alpha")
-		const p = proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "ALPHA" }])
-		const first = await applyRevisionConditionalEdit(doc.host(), p, AUTHORIZED)
-		expect(first.outcome).toBe("committed")
-		const callsAfterFirst = doc.editCalls
-		const second = await applyRevisionConditionalEdit(doc.host(), p, AUTHORIZED)
-		expect(second.outcome).toBe("rejected_stale")
-		expect(doc.editCalls).toBe(callsAfterFirst)
-	})
-
-	it("admission precedence is frozen", () => {
+	it("pure admission precedence is frozen", () => {
 		expect(
 			decideRevisionConditionalAdmission(3, {
 				subjectAvailable: false,
@@ -267,25 +291,303 @@ describe("SDT-02-C1 revision-conditional editor mutation", () => {
 		expect(
 			decideRevisionConditionalAdmission(3, {
 				subjectAvailable: true,
+				subjectMatches: false,
+				authorityAdmitted: true,
+				proposalValid: true,
+				versionAtEffect: 3,
+			}),
+		).toEqual({ admitted: false, refusal: "subject_mismatch" })
+		expect(
+			decideRevisionConditionalAdmission(3, {
+				subjectAvailable: true,
+				subjectMatches: true,
+				authorityAdmitted: false,
+				proposalValid: true,
+				versionAtEffect: 3,
+			}),
+		).toEqual({ admitted: false, refusal: "authority_refused" })
+		expect(
+			decideRevisionConditionalAdmission(3, {
+				subjectAvailable: true,
+				subjectMatches: true,
+				authorityAdmitted: true,
+				proposalValid: false,
+				versionAtEffect: 3,
+			}),
+		).toEqual({ admitted: false, refusal: "proposal_invalid" })
+		expect(
+			decideRevisionConditionalAdmission(3, {
+				subjectAvailable: true,
 				subjectMatches: true,
 				authorityAdmitted: true,
 				proposalValid: true,
 				versionAtEffect: 4,
 			}),
 		).toEqual({ admitted: false, refusal: "stale_revision" })
+		expect(
+			decideRevisionConditionalAdmission(3, {
+				subjectAvailable: true,
+				subjectMatches: true,
+				authorityAdmitted: true,
+				proposalValid: true,
+				versionAtEffect: 3,
+			}),
+		).toEqual({ admitted: true })
 	})
 
-	it("bounding: overlapping and oversized proposals are rejected", () => {
-		const base = new FixtureDocument("file:///w/a.ts", "doc-1", "abc")
+	it("pure classifier keeps acknowledgement, guard and no-op dimensions distinct", () => {
+		expect(
+			classifyRevisionConditionalOutcome({
+				admitted: true,
+				cancelledBeforeEffect: false,
+				dispatched: true,
+				acknowledgement: "accepted",
+				receivingGuardRejected: false,
+				planIsNoOp: false,
+			}),
+		).toBe("committed")
+		expect(
+			classifyRevisionConditionalOutcome({
+				admitted: true,
+				cancelledBeforeEffect: false,
+				dispatched: true,
+				acknowledgement: "accepted",
+				receivingGuardRejected: false,
+				planIsNoOp: true,
+			}),
+		).toBe("no_op")
+		expect(
+			classifyRevisionConditionalOutcome({
+				admitted: true,
+				cancelledBeforeEffect: false,
+				dispatched: true,
+				acknowledgement: "rejected",
+				receivingGuardRejected: true,
+				planIsNoOp: false,
+			}),
+		).toBe("rejected_stale")
+		expect(
+			classifyRevisionConditionalOutcome({
+				admitted: true,
+				cancelledBeforeEffect: false,
+				dispatched: true,
+				acknowledgement: "rejected",
+				receivingGuardRejected: false,
+				planIsNoOp: false,
+			}),
+		).toBe("rejected_unknown")
+		expect(
+			classifyRevisionConditionalOutcome({
+				admitted: true,
+				cancelledBeforeEffect: false,
+				dispatched: true,
+				acknowledgement: "ambiguous",
+				receivingGuardRejected: false,
+				planIsNoOp: false,
+			}),
+		).toBe("indeterminate")
+		expect(
+			classifyRevisionConditionalOutcome({
+				admitted: true,
+				cancelledBeforeEffect: false,
+				dispatched: false,
+				acknowledgement: "none",
+				receivingGuardRejected: false,
+				planIsNoOp: false,
+			}),
+		).toBe("unavailable")
+	})
+})
+
+describe("SDT-02-C1-C1 — W2-B operation lifecycle and dispatch cardinality", () => {
+	it("duplicate submit while the first host call is pending: ONE dispatch", async () => {
+		const doc = new Fixture("alpha")
+		let release: () => void = () => undefined
+		doc.applyGate = new Promise<void>((resolve) => {
+			release = resolve
+		})
+		const registry = newRegistry()
+		const p = proposal(doc, MUTATE_ALPHA)
+		const first = applyRevisionConditionalEdit(registry, doc.host(), p, AUTHORIZED)
+		expect(doc.dispatchCount).toBe(1)
+		const second = applyRevisionConditionalEdit(registry, doc.host(), p, AUTHORIZED)
+		release()
+		const [a, b] = await Promise.all([first, second])
+		expect(doc.dispatchCount).toBe(1)
+		expect(registry.dispatchCountOf("op-1")).toBe(1)
+		expect(a.outcome).toBe("committed")
+		expect(b.outcome).toBe("committed")
+		expect(b.duplicateObservation).toBe(true)
+	})
+
+	it("retry after an unacknowledged rejection with unchanged baseline cannot redispatch", async () => {
+		const doc = new Fixture("alpha")
+		const registry = newRegistry()
+		const p = proposal(doc, MUTATE_ALPHA)
+		const rejecting: RevisionConditionalEditorHost = {
+			...doc.host(),
+			applyEdits: async () => {
+				doc.dispatchCount += 1
+				return { acknowledgement: "rejected" }
+			},
+		}
+		const first = await applyRevisionConditionalEdit(registry, rejecting, p, AUTHORIZED)
+		expect(first.outcome).toBe("rejected_unknown")
+		expect(doc.version).toBe(1)
+		const second = await applyRevisionConditionalEdit(registry, doc.host(), p, AUTHORIZED)
+		expect(doc.dispatchCount).toBe(1)
+		expect(registry.dispatchCountOf("op-1")).toBe(1)
+		expect(second.duplicateObservation).toBe(true)
+		expect(second.outcome).toBe("rejected_unknown")
+		expect(doc.text()).toBe("alpha")
+	})
+
+	it("an obsolete/reused identifier cannot reopen a retired operation", async () => {
+		const doc = new Fixture("alpha")
+		const registry = newRegistry()
+		const first = await applyRevisionConditionalEdit(registry, doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(first.outcome).toBe("committed")
+		// Same operation id, DIFFERENT baseline (version moved).
+		const reused = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			proposal(doc, MUTATE_ALPHA, doc.version, "op-1"),
+			AUTHORIZED,
+		)
+		expect(reused.outcome).toBe("rejected_refused")
+		expect(reused.refusal).toBe("operation_identity_reused")
+		expect(doc.dispatchCount).toBe(1)
+	})
+
+	it("independent operations remain independent", async () => {
+		const doc = new Fixture("alpha")
+		const registry = newRegistry()
+		const a = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "A" }], 1, "op-A"),
+			AUTHORIZED,
+		)
+		const b = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: "B" }], 2, "op-B"),
+			AUTHORIZED,
+		)
+		expect(a.outcome).toBe("committed")
+		expect(b.outcome).toBe("committed")
+		expect(doc.dispatchCount).toBe(2)
+		expect(registry.dispatchCountOf("op-A")).toBe(1)
+		expect(registry.dispatchCountOf("op-B")).toBe(1)
+	})
+
+	it("the registry is bounded and fails closed at capacity", async () => {
+		const registry = new RevisionConditionalOperationRegistry(1)
+		const doc = new Fixture("alpha")
+		const first = await applyRevisionConditionalEdit(registry, doc.host(), proposal(doc, MUTATE_ALPHA, 1, "op-1"), AUTHORIZED)
+		expect(first.outcome).toBe("committed")
+		const second = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "B" }], 2, "op-2"),
+			AUTHORIZED,
+		)
+		expect(second.outcome).toBe("rejected_refused")
+		expect(second.refusal).toBe("operation_limit_reached")
+		expect(doc.dispatchCount).toBe(1)
+		expect(registry.size()).toBe(1)
+	})
+})
+
+describe("SDT-02-C1-C1 — W2-C exact proposal validation against frozen line lengths", () => {
+	const LENGTHS = [5, 4] // "alpha" / "beta"
+
+	it("POSITIVE CONTROL: a plan inside the frozen line lengths is valid", () => {
+		const doc = new Fixture("alpha\nbeta")
 		expect(
 			validateRevisionConditionalProposal(
-				proposal(base, [
-					{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 2, newText: "x" },
-					{ startLine: 0, startCharacter: 1, endLine: 0, endCharacter: 3, newText: "y" },
+				proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "ALPHA" }]),
+				LENGTHS,
+			),
+		).toEqual({ ok: true })
+	})
+
+	it("rejects a character offset beyond the actual UTF-16 line length", () => {
+		const doc = new Fixture("alpha\nbeta")
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 99, newText: "X" }]),
+				LENGTHS,
+			),
+		).toEqual({ ok: false, reason: "range_out_of_bounds" })
+	})
+
+	it("counts UTF-16 units: an astral character occupies two units", () => {
+		const doc = new Fixture("alpha\nbeta")
+		const lineLengths = ["a\u{1F600}b".length, 4] // 4 UTF-16 units
+		expect(lineLengths[0]).toBe(4)
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 4, newText: "z" }]),
+				lineLengths,
+			),
+		).toEqual({ ok: true })
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "z" }]),
+				lineLengths,
+			),
+		).toEqual({ ok: false, reason: "range_out_of_bounds" })
+	})
+
+	it("rejects ambiguous equal-position insertions", () => {
+		const doc = new Fixture("alpha\nbeta")
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [
+					{ startLine: 1, startCharacter: 2, endLine: 1, endCharacter: 2, newText: "P" },
+					{ startLine: 1, startCharacter: 2, endLine: 1, endCharacter: 2, newText: "Q" },
 				]),
-				base.lineCount(),
+				LENGTHS,
+			),
+		).toEqual({ ok: false, reason: "ambiguous_insertion" })
+	})
+
+	it("rejects overlapping ranges", () => {
+		const doc = new Fixture("alpha\nbeta")
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [
+					{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 3, newText: "x" },
+					{ startLine: 0, startCharacter: 2, endLine: 0, endCharacter: 5, newText: "y" },
+				]),
+				LENGTHS,
 			),
 		).toEqual({ ok: false, reason: "overlapping_edits" })
+	})
+
+	it("rejects an EOL-changing CR the host would silently normalize", () => {
+		const doc = new Fixture("alpha\nbeta")
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "a\r\nb" }]),
+				LENGTHS,
+			),
+		).toEqual({ ok: false, reason: "unsupported_eol" })
+	})
+
+	it("rejects a line index beyond the frozen document", () => {
+		const doc = new Fixture("alpha\nbeta")
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [{ startLine: 5, startCharacter: 0, endLine: 5, endCharacter: 0, newText: "X" }]),
+				LENGTHS,
+			),
+		).toEqual({ ok: false, reason: "range_out_of_bounds" })
+	})
+
+	it("enforces the host-owned caps (preserved from C1 plus the document bound)", () => {
+		const doc = new Fixture("alpha")
 		const many: RevisionConditionalEdit[] = Array.from({ length: 300 }, () => ({
 			startLine: 0,
 			startCharacter: 0,
@@ -293,9 +595,34 @@ describe("SDT-02-C1 revision-conditional editor mutation", () => {
 			endCharacter: 0,
 			newText: "z",
 		}))
-		expect(validateRevisionConditionalProposal(proposal(base, many), base.lineCount())).toEqual({
+		expect(validateRevisionConditionalProposal(proposal(doc, many), LENGTHS)).toEqual({
 			ok: false,
 			reason: "too_many_edits",
 		})
+		expect(REVISION_CONDITIONAL_LIMITS.maxEdits).toBe(256)
+		expect(REVISION_CONDITIONAL_LIMITS.maxNewTextCharsPerEdit).toBe(1_000_000)
+		expect(REVISION_CONDITIONAL_LIMITS.maxTotalNewTextChars).toBe(2_000_000)
+		expect(
+			validateRevisionConditionalProposal(
+				proposal(doc, [{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: "x".repeat(1_000_001) }]),
+				LENGTHS,
+			),
+		).toEqual({ ok: false, reason: "edit_text_too_large" })
+	})
+
+	it("multi-edit ordering: two non-overlapping edits apply exactly once each", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const result = await applyRevisionConditionalEdit(
+			newRegistry(),
+			doc.host(),
+			proposal(doc, [
+				{ startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "A" },
+				{ startLine: 1, startCharacter: 0, endLine: 1, endCharacter: 4, newText: "B" },
+			]),
+			AUTHORIZED,
+		)
+		expect(result.outcome).toBe("committed")
+		expect(doc.text()).toBe("A\nB")
+		expect(doc.dispatchCount).toBe(1)
 	})
 })

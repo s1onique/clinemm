@@ -1,0 +1,43 @@
+# Terminal report — ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01
+
+```
+ACT_ID=ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01
+TERMINAL_DISPOSITION=D2 SDT02_C1_C1_CLOSURE_PARTIAL
+ENTRY_HEAD/TREE=0938d1b50185a2c9ed75e9cc4a79644ad7d089b0 / 7e6543f270d667f6f49387699c25bd87d66265f8
+SUBJECT_HEAD/TREE=recorded in w4/final-identity.txt (the committed ACT-owned subject)
+FINAL_HEAD/TREE=recorded in w4/final-identity.txt (from git; a commit cannot embed its own object id)
+CUSTODY_PARENT_MANIFEST_AND_PROTECTED_STASHES=origin git@github.com:s1onique/clinemm.git; branch main; clean tracked/staged entry; 0 protected stashes; 1 worktree (no foreign); no active git operation; predecessor C1 evidence root and C1 .dfy/.mutation files untouched and byte-preserved
+TOOLCHAIN_CONTEXT_AND_ACTUAL_BUN_NODE_DAFNY_IDENTITIES=bun 1.4.4 (/Volumes/UserData/Users/chistyakov/.bun/bin/bun); node v26.0.0 (/opt/homebrew/bin/node); dafny 4.11.0 (/run/current-system/sw/bin/dafny). Cold PATH lacks bun/node = NOT_DETECTED_IN_CONTEXT, resolved by absolute path.
+```
+
+```
+W0_T1_T2_T3_T4_T5_T6_RECON_RED_OR_REUSE_BY_FINDING=T1/T1.b/T2.a/T2.b/T4.a/T4.b/T5.a/T5.b REPRODUCED by w0/red-probe.ts against the actual pre-repair production module (w0/red-probe-output.txt); T3 STRUCTURAL capability absence (vscode-host file absent, no fabricated RED); T6 CONFIRMED (no executed dafny audit receipt in C1 evidence) and closed by a new audit receipt (no old receipt rewritten).
+W1_CAPTURE_GUARD_ACKNOWLEDGEMENT_READBACK_SEPARATION=separate typed phases: atomic RevisionConditionalDocumentSnapshot baseline; reservation+snapshot+admission+host.applyEdits(baseline,...) in ONE synchronous turn; receivingGuardRejected only from a host contract that establishes the cause; Acknowledgement accepted|rejected|ambiguous|none; RevisionConditionalLaterReadback{boundary:"later_readback"} never a guard value or commit receipt.
+W1_SUCCESS_NOOP_REJECTED_UNKNOWN_AMBIGUOUS_RESULT_CONTRACT=accepted+planIsNoOp->no_op; accepted+changing->committed; rejected+receivingGuardRejected->rejected_stale; rejected without qualified cause->rejected_unknown; ambiguous->indeterminate (typed, with operationId); pre-dispatch refusal->rejected_stale|rejected_refused; no dispatch->unavailable; cancelled before dispatch->cancelled. no-op grounded in isPlanNoOp(baselineText, edits), never readback text. Confirmed acceptance survives late cancel, later readback change/reversion and unavailable readback.
+W2_CONCRETE_NATIVE_HOST_ENTRYPOINT_AND_EXACT_HOST_IDENTITY=apps/vscode/src/sdk/revision-conditional-editor-mutation-vscode-host.ts: createVscodeRevisionConditionalEditorHost (WeakMap-per-TextDocument incarnation, ONE bound TextEditor+TextDocument, TextEditor.edit public route, never WorkspaceEdit) and applyRevisionConditionalVscodeEdit production entrypoint; createRevisionConditionalProposalFromLiveDocument derives identity/incarnation/version from actual host state. Installed host = /Applications/VSCodium.app (1.143.17232 build inspected by C1; unchanged, not modified).
+W2_INCUMBENT_AUTHORITY_AND_DOCUMENT_INCARNATION_COMPOSITION=evaluateEditMutationScope("editor", {path: fsPath}, taskRoot) incumbent scope authority + incumbent approval record bound to THIS operationId (approval.operationId===proposal.operationId && approved===true); blanket {admitted:true} not a grant. Incarnation minted per document object; close/reopen or replacement changes it; rename rejected by baseline URI check.
+W2_PRODUCTION_OPERATION_LIFECYCLE_AND_DISPATCH_CARDINALITY=RevisionConditionalOperationRegistry: reserve BEFORE async dispatch; duplicate_terminal/duplicate_pending replay (duplicateObservation:true, no redispatch); identity_conflict->operation_identity_reused; limit_reached at maxTrackedOperations=64 (fail closed, no blind eviction); consumeDispatch single slot; complete->terminal; process-local lifetime declared (no restart-wide exactly-once, no durable delivery).
+W2_RANGE_ENCODING_BOUND_AND_PLAN_VALIDATION=validateRevisionConditionalProposal(proposal, lineLengths) against frozen 0-based UTF-16 lineLengths; rejects character overflow (range_out_of_bounds), ambiguous same-start insertions (ambiguous_insertion), overlaps (overlapping_edits), CR (unsupported_eol), document_too_large; preserves maxEdits 256 / 1_000_000 per-edit / 2_000_000 total CHARACTER caps; adds maxLineCount 2_000_000. isPlanNoOp exact plan/snapshot fact.
+```
+
+```
+W3_SUCCESSOR_DAFNY_MODEL_FILE_SHA256_THEOREMS_AND_ASSUMPTIONS=tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy sha256 a2cb9ba510abac92215fcdf4bca393df98d58f581694c51e6a0d1e5bfecdd20c; C1-F1..C1-F7 lemmas + 14 non-vacuous witnesses; single explicit premise GuardedHostPremise; no assume/axiom/verify-false. C1 model preserved unchanged.
+W3_DAFNY_VERSION_VERIFY_AUDIT_COUNTS_EXITS=dafny 4.11.0; verify 75 verified / 0 errors / exit 0 (w3/dafny-verify.log); audit 0 findings / exit 0 (w3/dafny-audit.log).
+W3_C1_98_ROW_LINEAGE_AND_NEW_PRODUCTION_LIFECYCLE_CORRESPONDENCE=CORRESPONDENCE_PASS 117/117 exit 0 (w3/correspondence.log + correspondence-receipt.json); C1 lineage: 98 historical rows, 34 retained unchanged (32 adm + 2 cls, byte-equal), 64 superseded by successor effect block; 19 lifecycle traces executed through the REAL adapter entrypoint; comparator selftest SELFTEST_ALL_REJECTED=True over 8 variants.
+W3_ISOLATED_NEGATIVE_CONTROL_RESULTS=temporal readback-for-guard control exit 1 TEMPORAL_BOUNDARY_MISMATCH_DETECTED; lifecycle/cardinality control exit 1 LIFECYCLE_CARDINALITY_MISMATCH_DETECTED; both disposable pure copies, excluded from default suite (*.mutation.ts).
+W4_NATIVE_CURRENT_REVISION_AND_LAST_GUARDED_EFFECT_BOUNDARY=NOT_EXECUTED — no admissible native testbed (no .vscode-test cache, no test-workspace, @vscode/test-cli would download; installed VSCodium is a GUI bundle; C1 simulated guard is not native evidence). D2 per the ACT's own admission rule.
+W4_NATIVE_IDENTITY_AUTHORITY_AND_VALIDATION_WITNESSES=NOT_EXECUTED natively; established only as SYNTHETIC_REAL fixture witnesses (24/24 suite) + Dafny + correspondence traces.
+W4_DUPLICATE_ACK_FAILURE_LATE_CANCELLATION_AND_READBACK_WITNESSES=SYNTHETIC_REAL + Dafny + 19 correspondence lifecycle traces (duplicate-in-flight/terminal dispatches=01, retry-after-ambiguous/rejected dispatches=01, late cancel preserves commit, readback mutation/unavailable preserve committed, ack exception->indeterminate). Native execution NOT_EXECUTED.
+W4_BUFFER_DISK_SCOPE_AND_EXISTING_EDIT_CONSERVATION=no save/fs in adapter; Dafny C1F7 proves no disk write; test asserts diskSaves===0; editor.ts fs.writeFile path, HAA-03 preflight, write-scope authority and approval lattice unchanged and not composed; no formatter/new tool/flag registered; adapter internal and default-inactive.
+REGRESSION_TESTS_AND_MANDATORY_HOST_GATES=corrected suite 24/24 passed; dafny verify 75/0; dafny audit 0 findings; correspondence PASS 117/117; extension typecheck (bun x tsc --noEmit) clean; repository-hygiene PASS exit 0; committed-subject gate receipts in w4/.
+EVIDENCE_ROOT_AND_SHA256SUMS=.factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/ + SHA256SUMS (manifest verified in w4/manifest-verify.txt)
+WORKTREE_FINAL_STATE=recorded in w4/final-identity.txt
+PRODUCTION_DELTA=~ apps/vscode/src/sdk/revision-conditional-editor-mutation.ts (rewritten contract); + revision-conditional-editor-mutation-vscode-host.ts; ~ revision-conditional-editor-mutation.test.ts; + sdt02c1c1.temporal-readback-mutation.mutation.ts; + sdt02c1c1.lifecycle-cardinality-mutation.mutation.ts; + tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy; + sdt02c1c1.correspondence-harness.dfy; + evidence root
+SDT02_FORMATTER_ACTIVATION=HOLD
+C2_CONSUMER_ADMISSION=HOLD_WITH_REASON — no native extension-host witness; adapter activation stays HOLD until the exact reopen in 06-w4-disposition.md is satisfied
+LIVE_QUALIFICATION=NOT_EXECUTED
+ECONOMIC_EFFECT=UNMEASURED
+NO_PUSH_NO_RELEASE_NO_VSIX=CONFIRMED
+UNRESOLVED_DIMENSIONS_AND_EXACT_REOPEN=native extension-host testbed absent -> no native current-version commit, native stale-before-dispatch, native receiving-side stale-effect, real same-URI reopen, real authority denial or real UTF-16/multi-edit effect witness. Exact reopen in 06-w4-disposition.md. Also: the receiving-side guard remains a source-qualified premise, not a Dafny theorem.
+NEXT_ACT_ADMISSION=HOLD — provision an admissible native extension-host testbed and re-qualify this adapter through the actual applyRevisionConditionalVscodeEdit entrypoint before SDT-02-C2.
+```

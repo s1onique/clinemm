@@ -1,0 +1,110 @@
+{
+  "act_id": "ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01",
+  "c1_98_row_lineage": {
+    "c1_historical_rows": 98,
+    "retained_keys": [
+      "adm:00",
+      "adm:01",
+      "adm:010",
+      "adm:011",
+      "adm:012",
+      "adm:013",
+      "adm:014",
+      "adm:015",
+      "adm:016",
+      "adm:017",
+      "adm:018",
+      "adm:019",
+      "adm:02",
+      "adm:020",
+      "adm:021",
+      "adm:022",
+      "adm:023",
+      "adm:024",
+      "adm:025",
+      "adm:026",
+      "adm:027",
+      "adm:028",
+      "adm:029",
+      "adm:03",
+      "adm:030",
+      "adm:031",
+      "adm:04",
+      "adm:05",
+      "adm:06",
+      "adm:07",
+      "adm:08",
+      "adm:09",
+      "cls:auth-refusal",
+      "cls:stale-refusal"
+    ],
+    "retained_unchanged_rows": 34,
+    "successor_rows_total": 117,
+    "superseded_by_successor_rows": 64,
+    "superseded_keys_sample": [
+      "cls:00",
+      "cls:01",
+      "cls:010",
+      "cls:011",
+      "cls:012"
+    ]
+  },
+  "matched_rows": 117,
+  "observed_rows": 117,
+  "observed_sha256": "650e7e325f3998ed047896cf3dbc1a02c66063327aa118007322bf36c9e1607a",
+  "oracle_rows": 117,
+  "oracle_sha256": "56d55f2769db6d01a4947895c83ff94ba39cfc4e352ffe876f15a3f3cbfffeaa",
+  "problems": [],
+  "sensitivity": {
+    "admission_mismatch": {
+      "problems": [
+        "VALUE mismatch in adm:030: admitted oracle=true observed=false, refusal oracle=none observed=stale_revision"
+      ],
+      "rejected": true
+    },
+    "all_rejected": true,
+    "dispatch_cardinality_mismatch": {
+      "problems": [
+        "VALUE mismatch in LIFE:duplicate-in-flight: dispatches oracle=01 observed=02"
+      ],
+      "rejected": true
+    },
+    "duplicate_row": {
+      "problems": [
+        "duplicate observed row: adm:00"
+      ],
+      "rejected": true
+    },
+    "extra_row": {
+      "problems": [
+        "EXTRA observed row: LIFE:extra"
+      ],
+      "rejected": true
+    },
+    "guard_cause_mismatch": {
+      "problems": [
+        "VALUE mismatch in LIFE:stale-at-host: outcome oracle=rejected_stale observed=rejected_unknown"
+      ],
+      "rejected": true
+    },
+    "malformed_row": {
+      "problems": [
+        "field without '=' in SDT02C1C1_LIFE|malformed|novalue"
+      ],
+      "rejected": true
+    },
+    "missing_row": {
+      "problems": [
+        "MISSING observed row: adm:00"
+      ],
+      "rejected": true
+    },
+    "reopened_operation_mismatch": {
+      "problems": [
+        "VALUE mismatch in LIFE:duplicate-terminal: dispatches oracle=01 observed=02"
+      ],
+      "rejected": true
+    }
+  },
+  "verdict": "CORRESPONDENCE_PASS"
+}
