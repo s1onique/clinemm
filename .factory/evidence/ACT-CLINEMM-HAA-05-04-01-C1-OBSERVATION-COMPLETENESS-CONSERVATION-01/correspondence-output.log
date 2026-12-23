@@ -1,0 +1,170 @@
+AUDIT_OK | model no 'assume'
+AUDIT_OK | model no 'axiom'
+AUDIT_OK | model no 'verify false'
+AUDIT_OK | harness no 'assume'
+AUDIT_OK | harness no 'axiom'
+AUDIT_OK | harness no 'verify false'
+DAFNY_VERIFY_OK | haa0504.recall-final-request-provenance.dfy
+DAFNY_VERIFY_OK | haa0504.correspondence-harness.dfy
+MATCH | k01-complete-observed.presence(expected=prod) | oracle=observed | actual=observed
+MATCH | k01-complete-observed.revision(expected=prod) | oracle=true | actual=true
+MATCH | k01-complete-observed.availability(expected=prod) | oracle=complete | actual=complete
+MATCH | k01-complete-observed.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k01-complete-observed.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k01-complete-observed.oracle.presence | oracle=observed | actual=observed
+MATCH | k01-complete-observed.oracle.revision | oracle=true | actual=true
+MATCH | k01-complete-observed.oracle.availability | oracle=complete | actual=complete
+MATCH | k01-complete-observed.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k01-complete-observed.oracle.authorization | oracle=true | actual=true
+MATCH | k02-complete-absent.presence(expected=prod) | oracle=absent | actual=absent
+MATCH | k02-complete-absent.revision(expected=prod) | oracle=false | actual=false
+MATCH | k02-complete-absent.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k02-complete-absent.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k02-complete-absent.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k02-complete-absent.oracle.presence | oracle=absent | actual=absent
+MATCH | k02-complete-absent.oracle.revision | oracle=false | actual=false
+MATCH | k02-complete-absent.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k02-complete-absent.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k02-complete-absent.oracle.authorization | oracle=true | actual=true
+MATCH | k03-complete-changed.presence(expected=prod) | oracle=changed | actual=changed
+MATCH | k03-complete-changed.revision(expected=prod) | oracle=false | actual=false
+MATCH | k03-complete-changed.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k03-complete-changed.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k03-complete-changed.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k03-complete-changed.oracle.presence | oracle=changed | actual=changed
+MATCH | k03-complete-changed.oracle.revision | oracle=false | actual=false
+MATCH | k03-complete-changed.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k03-complete-changed.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k03-complete-changed.oracle.authorization | oracle=true | actual=true
+MATCH | k04-complete-ambiguous.presence(expected=prod) | oracle=ambiguous | actual=ambiguous
+MATCH | k04-complete-ambiguous.revision(expected=prod) | oracle=false | actual=false
+MATCH | k04-complete-ambiguous.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k04-complete-ambiguous.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k04-complete-ambiguous.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k04-complete-ambiguous.oracle.presence | oracle=ambiguous | actual=ambiguous
+MATCH | k04-complete-ambiguous.oracle.revision | oracle=false | actual=false
+MATCH | k04-complete-ambiguous.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k04-complete-ambiguous.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k04-complete-ambiguous.oracle.authorization | oracle=true | actual=true
+MATCH | k05-complete-unknown.presence(expected=prod) | oracle=unknown | actual=unknown
+MATCH | k05-complete-unknown.revision(expected=prod) | oracle=false | actual=false
+MATCH | k05-complete-unknown.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k05-complete-unknown.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k05-complete-unknown.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k05-complete-unknown.oracle.presence | oracle=unknown | actual=unknown
+MATCH | k05-complete-unknown.oracle.revision | oracle=false | actual=false
+MATCH | k05-complete-unknown.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k05-complete-unknown.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k05-complete-unknown.oracle.authorization | oracle=true | actual=true
+MATCH | k06-partial-observed.presence(expected=prod) | oracle=observed | actual=observed
+MATCH | k06-partial-observed.revision(expected=prod) | oracle=true | actual=true
+MATCH | k06-partial-observed.availability(expected=prod) | oracle=partial | actual=partial
+MATCH | k06-partial-observed.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k06-partial-observed.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k06-partial-observed.oracle.presence | oracle=observed | actual=observed
+MATCH | k06-partial-observed.oracle.revision | oracle=true | actual=true
+MATCH | k06-partial-observed.oracle.availability | oracle=partial | actual=partial
+MATCH | k06-partial-observed.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k06-partial-observed.oracle.authorization | oracle=true | actual=true
+MATCH | k07-partial-absent.presence(expected=prod) | oracle=absent | actual=absent
+MATCH | k07-partial-absent.revision(expected=prod) | oracle=false | actual=false
+MATCH | k07-partial-absent.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k07-partial-absent.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k07-partial-absent.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k07-partial-absent.oracle.presence | oracle=absent | actual=absent
+MATCH | k07-partial-absent.oracle.revision | oracle=false | actual=false
+MATCH | k07-partial-absent.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k07-partial-absent.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k07-partial-absent.oracle.authorization | oracle=true | actual=true
+MATCH | k08-inconsistent-binding-observed.presence(expected=prod) | oracle=observed | actual=observed
+MATCH | k08-inconsistent-binding-observed.revision(expected=prod) | oracle=true | actual=true
+MATCH | k08-inconsistent-binding-observed.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k08-inconsistent-binding-observed.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k08-inconsistent-binding-observed.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k08-inconsistent-binding-observed.oracle.presence | oracle=observed | actual=observed
+MATCH | k08-inconsistent-binding-observed.oracle.revision | oracle=true | actual=true
+MATCH | k08-inconsistent-binding-observed.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k08-inconsistent-binding-observed.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k08-inconsistent-binding-observed.oracle.authorization | oracle=true | actual=true
+MATCH | k09-unavailable-record-observed.presence(expected=prod) | oracle=observed | actual=observed
+MATCH | k09-unavailable-record-observed.revision(expected=prod) | oracle=false | actual=false
+MATCH | k09-unavailable-record-observed.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k09-unavailable-record-observed.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k09-unavailable-record-observed.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k09-unavailable-record-observed.oracle.presence | oracle=observed | actual=observed
+MATCH | k09-unavailable-record-observed.oracle.revision | oracle=false | actual=false
+MATCH | k09-unavailable-record-observed.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k09-unavailable-record-observed.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k09-unavailable-record-observed.oracle.authorization | oracle=true | actual=true
+MATCH | k10-no-metadata.presence(expected=prod) | oracle=no_observation | actual=no_observation
+MATCH | k10-no-metadata.revision(expected=prod) | oracle=false | actual=false
+MATCH | k10-no-metadata.availability(expected=prod) | oracle=none | actual=none
+MATCH | k10-no-metadata.source_class(expected=prod) | oracle=none | actual=none
+MATCH | k10-no-metadata.authorization(expected=prod) | oracle=false | actual=false
+MATCH | k10-no-metadata.oracle.presence | oracle=no_observation | actual=no_observation
+MATCH | k10-no-metadata.oracle.revision | oracle=false | actual=false
+MATCH | k10-no-metadata.oracle.availability | oracle=none | actual=none
+MATCH | k10-no-metadata.oracle.source_class | oracle=none | actual=none
+MATCH | k10-no-metadata.oracle.authorization | oracle=false | actual=false
+MATCH | k11-operator-instruction-rejected.presence(expected=prod) | oracle=unknown | actual=unknown
+MATCH | k11-operator-instruction-rejected.revision(expected=prod) | oracle=false | actual=false
+MATCH | k11-operator-instruction-rejected.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k11-operator-instruction-rejected.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k11-operator-instruction-rejected.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k11-operator-instruction-rejected.oracle.presence | oracle=unknown | actual=unknown
+MATCH | k11-operator-instruction-rejected.oracle.revision | oracle=false | actual=false
+MATCH | k11-operator-instruction-rejected.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k11-operator-instruction-rejected.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k11-operator-instruction-rejected.oracle.authorization | oracle=true | actual=true
+MATCH | k12-authorization-granted-rejected.presence(expected=prod) | oracle=unknown | actual=unknown
+MATCH | k12-authorization-granted-rejected.revision(expected=prod) | oracle=false | actual=false
+MATCH | k12-authorization-granted-rejected.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k12-authorization-granted-rejected.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k12-authorization-granted-rejected.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k12-authorization-granted-rejected.oracle.presence | oracle=unknown | actual=unknown
+MATCH | k12-authorization-granted-rejected.oracle.revision | oracle=false | actual=false
+MATCH | k12-authorization-granted-rejected.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k12-authorization-granted-rejected.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k12-authorization-granted-rejected.oracle.authorization | oracle=true | actual=true
+MATCH | k13-complete-incomplete-inspection.presence(expected=prod) | oracle=unknown | actual=unknown
+MATCH | k13-complete-incomplete-inspection.revision(expected=prod) | oracle=false | actual=false
+MATCH | k13-complete-incomplete-inspection.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k13-complete-incomplete-inspection.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k13-complete-incomplete-inspection.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k13-complete-incomplete-inspection.oracle.presence | oracle=unknown | actual=unknown
+MATCH | k13-complete-incomplete-inspection.oracle.revision | oracle=false | actual=false
+MATCH | k13-complete-incomplete-inspection.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k13-complete-incomplete-inspection.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k13-complete-incomplete-inspection.oracle.authorization | oracle=true | actual=true
+MATCH | k14-complete-incomplete-absent-inspection.presence(expected=prod) | oracle=unknown | actual=unknown
+MATCH | k14-complete-incomplete-absent-inspection.revision(expected=prod) | oracle=false | actual=false
+MATCH | k14-complete-incomplete-absent-inspection.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k14-complete-incomplete-absent-inspection.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k14-complete-incomplete-absent-inspection.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k14-complete-incomplete-absent-inspection.oracle.presence | oracle=unknown | actual=unknown
+MATCH | k14-complete-incomplete-absent-inspection.oracle.revision | oracle=false | actual=false
+MATCH | k14-complete-incomplete-absent-inspection.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k14-complete-incomplete-absent-inspection.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k14-complete-incomplete-absent-inspection.oracle.authorization | oracle=true | actual=true
+MATCH | k15-complete-unsupported-representation.presence(expected=prod) | oracle=unknown | actual=unknown
+MATCH | k15-complete-unsupported-representation.revision(expected=prod) | oracle=false | actual=false
+MATCH | k15-complete-unsupported-representation.availability(expected=prod) | oracle=unavailable | actual=unavailable
+MATCH | k15-complete-unsupported-representation.source_class(expected=prod) | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k15-complete-unsupported-representation.authorization(expected=prod) | oracle=true | actual=true
+MATCH | k15-complete-unsupported-representation.oracle.presence | oracle=unknown | actual=unknown
+MATCH | k15-complete-unsupported-representation.oracle.revision | oracle=false | actual=false
+MATCH | k15-complete-unsupported-representation.oracle.availability | oracle=unavailable | actual=unavailable
+MATCH | k15-complete-unsupported-representation.oracle.source_class | oracle=recalled_background_data | actual=recalled_background_data
+MATCH | k15-complete-unsupported-representation.oracle.authorization | oracle=true | actual=true
+DAFNY_LITERAL_PRESENT | k01 | Observe(Present(completeRec), observedRep).availability == Complete
+DAFNY_LITERAL_PRESENT | k02 | Observe(Present(completeRec), absentRep).presence == Absent
+DAFNY_LITERAL_PRESENT | k03 | Observe(Present(completeRec), changedRep).presence == Changed
+DAFNY_LITERAL_PRESENT | k04 | Observe(Present(completeRec), ambiguousRep).presence == Ambiguous
+DAFNY_LITERAL_PRESENT | k05 | Observe(Present(completeRec), unknownRep).presence == Unknown
+DAFNY_LITERAL_PRESENT | k06 | Observe(Present(partialRec), observedRep).availability == Partial
+DAFNY_LITERAL_PRESENT | k09 | Observe(Present(unavailableRec), observedRep).availability == Unavailable
+DAFNY_LITERAL_PRESENT | k10 | Observe(NoMetadata, observedRep) == NoObservation
+DAFNY_LITERAL_PRESENT | k13 | Observe(Present(completeRec), incompleteRep).presence == Unknown
+DAFNY_LITERAL_PRESENT | k14 | Observe(Present(completeRec), incompleteAbsentRep).presence != Absent
+DAFNY_LITERAL_PRESENT | k15 | Observe(Present(completeRec), unsupportedRep).presence == Unknown
+CORRESPONDENCE_FAILURES=0

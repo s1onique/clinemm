@@ -1,0 +1,26 @@
+(node:27801) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/llms
+
+(node:27821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/providers/provider-request-capture.dogfood-summary-default01.test.ts (5 tests) 28ms
+ ✓ src/providers/provider-request-capture.instruction-provenance.test.ts (8 tests) 45ms
+ ✓ src/providers/provider-request-capture.recall-provenance.test.ts (12 tests) 58ms
+ ✓ src/providers/provider-request-capture.prefix-forensics-wire.test.ts (6 tests) 82ms
+ ✓ src/providers/provider-request-capture.wire-reasoning-off-fast-path.test.ts (7 tests) 84ms
+
+ Test Files  5 passed (5)
+      Tests  38 passed (38)
+   Start at  18:28:01
+   Duration  1.75s (transform 5.31s, setup 0ms, import 7.23s, tests 296ms, environment 1ms)
+
