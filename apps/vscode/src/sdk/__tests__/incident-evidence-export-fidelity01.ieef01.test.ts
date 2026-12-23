@@ -745,3 +745,306 @@ describe("IEEF-01 — the recorder-to-ZIP evidence fidelity", () => {
 		expect(taskScopedFlight?.identityScope).toBe("TASK_SCOPED")
 	})
 })
+
+/**
+ * ACT-CLINEMM-OPD-01-C8-C1-C1-C1-TERMINAL-CAPTURE-EXPORT-FIDELITY-01
+ *
+ * THE C8 TERMINAL-ATTRIBUTION ARCHIVE-FIDELITY WITNESS.
+ *
+ * The C8/C1/C1 terminal attribution capture stamps SEVEN bounded, finite
+ * classified fields into the `terminal_occurrence_admission` CIFR detail map.
+ * The production archive projection is a CLOSED key-and-value-domain
+ * projection, so a field the projection does not DECLARE never reaches the
+ * incident ZIP at all.
+ *
+ * This witness therefore exercises the ACTUAL archive seam — manual capture,
+ * sealed evidence inventory, bundle builder, ZIP writer, then `unzip` and the
+ * parsed JSONL member — and asserts the seven bounded fields survive it, that
+ * absence stays absent, and that an unsupported value under a new allowed name
+ * is OMITTED from the archive on disk.
+ *
+ * EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM. The stimulus is an
+ * inert, stage-correct CIFR capsule; the recording, selection, projection,
+ * serialization and archive boundaries are the real production ones. This
+ * verifies EXPORT FIDELITY, never runtime emitter attribution.
+ */
+describe("ACT-CLINEMM-OPD-01-C8-C1-C1-C1 — the bounded C8 terminal attribution archive fidelity", () => {
+	const TERMINAL_STAGE = "terminal_occurrence_admission" as const
+	const OCCURRENCE = "run-ieef-c8-owner-1"
+
+	/** Record ONE inert, stage-correct terminal admission capsule. */
+	const recordTerminalAdmission = (detail: Record<string, unknown>, outcome: "admitted" | "rejected" = "admitted") => {
+		recordCompletionIncident({
+			stage: TERMINAL_STAGE,
+			outcome,
+			sessionId: SESSION,
+			taskId: TASK,
+			epoch: EPOCH,
+			barrierId: BARRIER,
+			predicates: {
+				acceptedOwnerBound: true,
+				incomingOccurrencePresent: true,
+				occurrenceMatchesAcceptedOwner: true,
+				acceptedOwnerPendingStart: false,
+				admissionAuthorized: outcome === "admitted",
+			},
+			detail: detail as Parameters<typeof recordCompletionIncident>[0]["detail"],
+		})
+	}
+
+	/** The ARCHIVED terminal-admission records of the subject. */
+	const terminalAdmissionsOf = (records: readonly Record<string, unknown>[]) =>
+		records.filter((r) => r.stage === TERMINAL_STAGE)
+
+	const detailOf = (record: Record<string, unknown> | undefined) => record?.detail as Record<string, unknown> | undefined
+
+	/** Every member's text, read back from the ZIP ON DISK. */
+	const archiveTextOnDisk = (zipPath: string): string => {
+		const out = mkdtempSync(join(tmpdir(), "ieef01-c8-read-"))
+		execFileSync("unzip", ["-q", "-o", zipPath, "-d", out], { stdio: "pipe" })
+		try {
+			const members = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" })
+				.split("\n")
+				.map((line) => line.trim())
+				.filter((line) => line.length > 0)
+			return members
+				.filter((member) => !member.endsWith("/"))
+				.map((member) => {
+					try {
+						return readFileSync(join(out, member), "utf8")
+					} catch {
+						return ""
+					}
+				})
+				.join("\n")
+		} finally {
+			rmSync(out, { recursive: true, force: true })
+		}
+	}
+
+	it("C8-C1-C1-C1 — the SEVEN bounded attribution fields survive the REAL archive", async () => {
+		// The BOUND projection an occurrence-bound runtime terminal produces:
+		// every value is a member of its OWN finite module vocabulary.
+		const BOUND_DETAIL = {
+			acceptedOwnerGeneration: 2,
+			acceptedOwnerOccurrence: OCCURRENCE,
+			incomingTerminalOccurrence: OCCURRENCE,
+			terminalEventKind: "done",
+			terminalReasonClass: "aborted",
+			terminalProducerOrigin: "RUNTIME_TERMINAL_RECORD",
+			terminalProducerIngressLinkage: "BOUND_EXACT_OCCURRENCE",
+			runtimeTerminalStatusClass: "aborted",
+			runtimeStopReasonClass: "execution_stagnation_recovery_exhausted",
+			runtimeStagnationOutcomeClass: "applied",
+		}
+		recordTerminalAdmission(BOUND_DETAIL)
+
+		// EVIDENCE_PRESENT_AT_SOURCE — the incumbent recorder's own read API.
+		const source = terminalAdmissionsOf(getCompletionIncidentRecords() as unknown as Record<string, unknown>[])
+		expect(source).toHaveLength(1)
+		expect(detailOf(source[0])).toMatchObject(BOUND_DETAIL)
+
+		const { records } = await exportAndReopen()
+		const archived = terminalAdmissionsOf(records)
+		expect(archived).toHaveLength(1)
+		const detail = detailOf(archived[0])
+		expect(detail).toBeDefined()
+
+		// Each of the SEVEN survives with its EXACT value and its own type.
+		expect(detail?.terminalEventKind).toBe("done")
+		expect(detail?.terminalReasonClass).toBe("aborted")
+		expect(detail?.terminalProducerOrigin).toBe("RUNTIME_TERMINAL_RECORD")
+		expect(detail?.terminalProducerIngressLinkage).toBe("BOUND_EXACT_OCCURRENCE")
+		expect(detail?.runtimeTerminalStatusClass).toBe("aborted")
+		expect(detail?.runtimeStopReasonClass).toBe("execution_stagnation_recovery_exhausted")
+		expect(detail?.runtimeStagnationOutcomeClass).toBe("applied")
+		for (const key of [
+			"terminalEventKind",
+			"terminalReasonClass",
+			"terminalProducerOrigin",
+			"terminalProducerIngressLinkage",
+			"runtimeTerminalStatusClass",
+			"runtimeStopReasonClass",
+			"runtimeStagnationOutcomeClass",
+		]) {
+			expect(typeof detail?.[key]).toBe("string")
+		}
+
+		// The EXISTING occurrence fields are conserved beside them.
+		expect(detail?.acceptedOwnerGeneration).toBe(2)
+		expect(detail?.acceptedOwnerOccurrence).toBe(OCCURRENCE)
+		expect(detail?.incomingTerminalOccurrence).toBe(OCCURRENCE)
+	})
+
+	it("C8-C1-C1-C1 — UNKNOWN / UNBOUND and ABSENT runtime fields stay faithful", async () => {
+		// The UNBOUND projection: no occurrence-bound runtime record exists.
+		// The optional runtime fields are ABSENT at source and must stay so.
+		recordTerminalAdmission({
+			acceptedOwnerGeneration: 0,
+			terminalEventKind: "UNKNOWN",
+			terminalReasonClass: "UNKNOWN",
+			terminalProducerOrigin: "UNKNOWN",
+			terminalProducerIngressLinkage: "UNBOUND",
+		})
+
+		const { records } = await exportAndReopen()
+		const archived = terminalAdmissionsOf(records)
+		expect(archived).toHaveLength(1)
+		const detail = detailOf(archived[0])
+		expect(detail).toBeDefined()
+
+		expect(detail?.terminalEventKind).toBe("UNKNOWN")
+		expect(detail?.terminalReasonClass).toBe("UNKNOWN")
+		expect(detail?.terminalProducerOrigin).toBe("UNKNOWN")
+		expect(detail?.terminalProducerIngressLinkage).toBe("UNBOUND")
+		expect(detail?.acceptedOwnerGeneration).toBe(0)
+
+		// ABSENT stays ABSENT: no occurrence, producer association or runtime
+		// class is MANUFACTURED by the export.
+		for (const absentKey of [
+			"runtimeTerminalStatusClass",
+			"runtimeStopReasonClass",
+			"runtimeStagnationOutcomeClass",
+			"acceptedOwnerOccurrence",
+			"incomingTerminalOccurrence",
+		]) {
+			expect(Object.hasOwn(detail ?? {}, absentKey)).toBe(false)
+		}
+	})
+
+	it("C8-C1-C1-C1 — a legitimate REASON_REDACTED class is RETAINED exactly", async () => {
+		// The source legitimately stamps the bounded redaction sentinel when the
+		// raw terminal reason was outside the recognised vocabulary. The export
+		// carries THAT class; it never substitutes UNKNOWN or the raw value.
+		recordTerminalAdmission({
+			acceptedOwnerGeneration: 1,
+			terminalEventKind: "UNKNOWN",
+			terminalReasonClass: "REASON_REDACTED",
+			terminalProducerOrigin: "RUNTIME_TERMINAL_RECORD",
+			terminalProducerIngressLinkage: "BOUND_EXACT_OCCURRENCE",
+			runtimeTerminalStatusClass: "failed",
+			runtimeStopReasonClass: "REASON_REDACTED",
+			runtimeStagnationOutcomeClass: "REASON_REDACTED",
+		})
+
+		const { records } = await exportAndReopen()
+		const detail = detailOf(terminalAdmissionsOf(records)[0])
+		expect(detail?.terminalReasonClass).toBe("REASON_REDACTED")
+		expect(detail?.runtimeStopReasonClass).toBe("REASON_REDACTED")
+		expect(detail?.runtimeStagnationOutcomeClass).toBe("REASON_REDACTED")
+		expect(detail?.terminalProducerOrigin).toBe("RUNTIME_TERMINAL_RECORD")
+		expect(detail?.runtimeTerminalStatusClass).toBe("failed")
+	})
+
+	it("C8-C1-C1-C1 — unsupported values under the NEW allowed names are OMITTED from the REAL archive", async () => {
+		// A private/free-form sentinel under each new allowed name. None of these
+		// values belongs to its OWN field's finite vocabulary, so NONE may reach
+		// any member of the archive on disk.
+		const PRIVATE_SENTINEL = "sk-ant-api03-TERMINALSENTINELLE4K"
+		const PROSE_SENTINEL = "please summarise the private statement for me"
+		const PATH_SENTINEL = "/Users/operator/private/terminal.env"
+
+		// (1) Free-form / credential-shaped text under EVERY new name.
+		recordTerminalAdmission({
+			acceptedOwnerGeneration: 1,
+			acceptedOwnerOccurrence: OCCURRENCE,
+			incomingTerminalOccurrence: OCCURRENCE,
+			terminalEventKind: PRIVATE_SENTINEL,
+			terminalReasonClass: PROSE_SENTINEL,
+			terminalProducerOrigin: PATH_SENTINEL,
+			terminalProducerIngressLinkage: PRIVATE_SENTINEL,
+			runtimeTerminalStatusClass: PROSE_SENTINEL,
+			runtimeStopReasonClass: PRIVATE_SENTINEL,
+			runtimeStagnationOutcomeClass: PATH_SENTINEL,
+		})
+
+		// (2) WRONG TYPES under every new name (a structured value, a number, a
+		// boolean, a stringified boolean). None is a finite class string.
+		recordTerminalAdmission({
+			acceptedOwnerGeneration: 1,
+			terminalEventKind: ["done"],
+			terminalReasonClass: 42,
+			terminalProducerOrigin: true,
+			terminalProducerIngressLinkage: "false",
+			runtimeTerminalStatusClass: { class: "aborted" },
+			runtimeStopReasonClass: 0,
+			runtimeStagnationOutcomeClass: null,
+		})
+
+		// (3) OTHER-FIELD values: each value is a REAL member of a DIFFERENT
+		// finite vocabulary, so only the FIELD-SPECIFIC domain can reject it.
+		recordTerminalAdmission({
+			acceptedOwnerGeneration: 1,
+			// `aborted` is a legacy reason class, NOT a terminal event kind.
+			terminalEventKind: "aborted",
+			// A runtime stop reason is NOT a legacy terminal reason class.
+			terminalReasonClass: "execution_stagnation_recovery_exhausted",
+			// A linkage verdict is NOT a producer origin.
+			terminalProducerOrigin: "BOUND_EXACT_OCCURRENCE",
+			// A producer origin is NOT a linkage verdict.
+			terminalProducerIngressLinkage: "RUNTIME_TERMINAL_RECORD",
+			// A legacy reason class is NOT a runtime status class.
+			runtimeTerminalStatusClass: "aborted_done",
+			// A stagnation outcome is NOT a runtime stop reason class.
+			runtimeStopReasonClass: "applied",
+			// A runtime status class is NOT a stagnation outcome.
+			runtimeStagnationOutcomeClass: "aborted",
+		})
+
+		// (4) A valid record beside them, so availability is CONSERVED rather
+		// than traded away for privacy, and an UNKNOWN field name is omitted.
+		recordTerminalAdmission({
+			acceptedOwnerGeneration: 1,
+			terminalEventKind: "done",
+			terminalReasonClass: "completed",
+			terminalProducerOrigin: "UNKNOWN",
+			terminalProducerIngressLinkage: "UNBOUND",
+			// An UNKNOWN detail name is never forwarded, whatever its value.
+			terminalRawReason: PRIVATE_SENTINEL,
+			privateTerminalNote: PROSE_SENTINEL,
+		})
+
+		const { zipPath, records } = await exportAndReopen()
+
+		// THE ARCHIVE ON DISK carries none of the private / free-form content,
+		// under ANY key of ANY member.
+		const combined = archiveTextOnDisk(zipPath)
+		expect(combined).not.toContain(PRIVATE_SENTINEL)
+		expect(combined).not.toContain(PROSE_SENTINEL)
+		expect(combined).not.toContain(PATH_SENTINEL)
+		expect(combined).not.toContain("terminalRawReason")
+		expect(combined).not.toContain("privateTerminalNote")
+
+		const archived = terminalAdmissionsOf(records)
+		expect(archived).toHaveLength(4)
+		const SEVEN_KEYS = [
+			"terminalEventKind",
+			"terminalReasonClass",
+			"terminalProducerOrigin",
+			"terminalProducerIngressLinkage",
+			"runtimeTerminalStatusClass",
+			"runtimeStopReasonClass",
+			"runtimeStagnationOutcomeClass",
+		]
+
+		// Records (1), (2) and (3): EVERY new name is OMITTED — the export
+		// never coerces, truncates or re-types an unsupported value.
+		for (const record of archived.slice(0, 3)) {
+			const detail = detailOf(record)
+			for (const key of SEVEN_KEYS) {
+				expect(Object.hasOwn(detail ?? {}, key)).toBe(false)
+			}
+		}
+
+		// Record (4): the legitimate finite values SURVIVE...
+		const legitimate = detailOf(archived[3])
+		expect(legitimate?.terminalEventKind).toBe("done")
+		expect(legitimate?.terminalReasonClass).toBe("completed")
+		expect(legitimate?.terminalProducerOrigin).toBe("UNKNOWN")
+		expect(legitimate?.terminalProducerIngressLinkage).toBe("UNBOUND")
+		// ...and the ABSENT optional runtime fields stay absent.
+		expect(Object.hasOwn(legitimate ?? {}, "runtimeTerminalStatusClass")).toBe(false)
+		expect(Object.hasOwn(legitimate ?? {}, "runtimeStopReasonClass")).toBe(false)
+		expect(Object.hasOwn(legitimate ?? {}, "runtimeStagnationOutcomeClass")).toBe(false)
+	})
+})

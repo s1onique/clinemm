@@ -1,0 +1,63 @@
+ACT-CLINEMM-OPD-01-C8-C1-C1-C1-TERMINAL-CAPTURE-EXPORT-FIDELITY-01 — W0 RED
+================================================================================
+
+SOURCE STATE AT RED (admitted source; the projection was NOT yet edited):
+
+  repo root  : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+  HEAD       : db7afcc5596c6a06d3f4fd17b198ef4c21e19e37
+  tree       : e028e713c2f72eebcd589015f98f9105a965f3b4
+  branch     : main (clean tree; one protected stash preserved)
+  witness    : apps/vscode/src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts
+               sha256 6d3fac701dca447e6b46cfd587bbdc42d53e6d8ecd00221ff8f3fb8176c02094
+  projection : apps/vscode/src/sdk/incident-evidence-inventory.ts at HEAD
+               (CIFR_DECISION_DETAIL_DOMAINS declared NONE of the seven keys)
+
+COMMAND (cwd apps/vscode):
+  bun run test:vitest -- src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts
+EXIT CODE: 1
+RESULT   : Test Files 1 failed (1) — Tests 4 failed | 11 passed (15)
+JOB      : cmd_my08o7ig8muaginv
+
+OBSERVED FAILURES (the incumbent 11 IEEF-01 witnesses PASSED; the four new
+C8 archive-fidelity witnesses failed with the MISSING-FIELD failure):
+
+  [1/4] C8-C1-C1-C1 — the SEVEN bounded attribution fields survive the REAL archive
+        IN THE REOPENED ARCHIVE MEMBER the seven bounded values are `undefined`
+        (source detail carries them; the archived detail does not):
+          line 857  expect(detail?.terminalEventKind).toBe("done")            -> undefined
+          line 858  expect(detail?.terminalReasonClass).toBe("aborted")        -> undefined
+          line 859  expect(detail?.terminalProducerOrigin).toBe("RUNTIME_TERMINAL_RECORD")
+
+  [2/4] C8-C1-C1-C1 — UNKNOWN / UNBOUND and ABSENT runtime fields stay faithful
+        AssertionError: expected undefined to be 'UNKNOWN' // Object.is equality
+          - Expected: "UNKNOWN"
+          + Received: undefined
+          at src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts:899:37
+
+  [3/4] C8-C1-C1-C1 — a legitimate REASON_REDACTED class is RETAINED exactly
+        AssertionError: expected undefined to be 'REASON_REDACTED' // Object.is equality
+          - Expected: "REASON_REDACTED"
+          + Received: undefined
+          at src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts:935:39
+
+  [4/4] C8-C1-C1-C1 — unsupported values under the NEW allowed names are OMITTED
+        from the REAL archive — the LEGITIMATE record beside the adversarial ones
+        also loses its bounded values (over-omission, not only over-export):
+        AssertionError: expected undefined to be 'done' // Object.is equality
+          - Expected: "done"
+          + Received: undefined
+          at src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts:1044:41
+
+CAUSE (concrete source evidence, read before the edit):
+  apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2140-2152 stamps the
+  seven fields into the `terminal_occurrence_admission` CIFR `detail` map;
+  apps/vscode/src/sdk/incident-evidence-inventory.ts:2334 projects that map
+  through `pickCifrBoundedScalars(r.detail, CIFR_DECISION_DETAIL_DOMAINS)`.
+  That CLOSED map declared none of the seven keys, so the projection omitted
+  every one of them and the parent C8 capture contract never reached the
+  operator's incident bundle.
+
+EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM. Recording, selection,
+projection, serialization and ZIP write/reopen are the real production
+boundaries; the stimulus is an inert, stage-correct CIFR capsule. This is an
+export-fidelity witness, not a runtime emitter-attribution result.

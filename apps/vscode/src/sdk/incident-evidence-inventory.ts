@@ -411,6 +411,19 @@ import { acquireProviderRequestCaptureEvidence } from "./provider-request-captur
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
 import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
 import type { TwlAllocationCaptureResult } from "./task-work-ledger/allocation-evidence"
+// ACT-CLINEMM-OPD-01-C8-C1-C1-C1-TERMINAL-CAPTURE-EXPORT-FIDELITY-01: the
+// FINITE C8 terminal-attribution vocabularies are DEFINED ONCE, in the
+// attribution module itself, and IMPORTED here — the export projection
+// declares the same classes its producer stamps and re-declares nothing.
+import {
+	LEGACY_TERMINAL_REASON_CLASSES,
+	RUNTIME_STAGNATION_OUTCOME_CLASSES,
+	RUNTIME_STOP_REASON_CLASSES,
+	RUNTIME_TERMINAL_STATUS_CLASSES,
+	TERMINAL_EVENT_KIND_CLASSES,
+	TERMINAL_PRODUCER_INGRESS_LINKAGES,
+	TERMINAL_PRODUCER_ORIGIN_CLASSES,
+} from "./terminal-occurrence-attribution"
 
 /**
  * ACT-CLINEMM-TEL-03 — the canonical source id of the TWL allocation
@@ -1157,6 +1170,58 @@ const CIFR_COMPLETION_PRESERVED_PREVIOUS_REASON_VOCABULARY: ReadonlySet<string> 
 ])
 
 /**
+ * ACT-CLINEMM-OPD-01-C8-C1-C1-C1-TERMINAL-CAPTURE-EXPORT-FIDELITY-01 — the
+ * FINITE C8 terminal-attribution vocabularies.
+ *
+ * WHY THEY ARE IMPORTED, NOT RESTATED
+ * -----------------------------------
+ * The producer (`terminal-occurrence-attribution.ts`) classifies each field
+ * against its OWN closed vocabulary and stamps the resulting CLASS, never the
+ * raw value. The export projection must accept EXACTLY the classes that
+ * producer can stamp: a value that is not one of them is not a terminal fact,
+ * so it is OMITTED. Restating the lists here would let the two drift apart, so
+ * the constants are imported from the producer module and nothing is
+ * re-declared.
+ *
+ * The two bounded SENTINELS are part of the class union each producer function
+ * can ACTUALLY return — `UNKNOWN` for an absent / unclassifiable value and
+ * `REASON_REDACTED` for a value outside the recognised vocabulary — so they
+ * are accepted for exactly the fields that can produce them, and for no other
+ * field.
+ */
+const CIFR_TERMINAL_UNKNOWN_SENTINEL = "UNKNOWN" as const
+const CIFR_TERMINAL_REASON_REDACTED_SENTINEL = "REASON_REDACTED" as const
+
+const CIFR_TERMINAL_EVENT_KIND_VOCABULARY: ReadonlySet<string> = new Set<string>(TERMINAL_EVENT_KIND_CLASSES)
+
+const CIFR_TERMINAL_REASON_CLASS_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	...LEGACY_TERMINAL_REASON_CLASSES,
+	CIFR_TERMINAL_UNKNOWN_SENTINEL,
+	CIFR_TERMINAL_REASON_REDACTED_SENTINEL,
+])
+
+const CIFR_TERMINAL_PRODUCER_ORIGIN_VOCABULARY: ReadonlySet<string> = new Set<string>(TERMINAL_PRODUCER_ORIGIN_CLASSES)
+
+const CIFR_TERMINAL_PRODUCER_INGRESS_LINKAGE_VOCABULARY: ReadonlySet<string> = new Set<string>(TERMINAL_PRODUCER_INGRESS_LINKAGES)
+
+const CIFR_RUNTIME_TERMINAL_STATUS_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	...RUNTIME_TERMINAL_STATUS_CLASSES,
+	CIFR_TERMINAL_UNKNOWN_SENTINEL,
+])
+
+const CIFR_RUNTIME_STOP_REASON_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	...RUNTIME_STOP_REASON_CLASSES,
+	CIFR_TERMINAL_UNKNOWN_SENTINEL,
+	CIFR_TERMINAL_REASON_REDACTED_SENTINEL,
+])
+
+const CIFR_RUNTIME_STAGNATION_OUTCOME_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	...RUNTIME_STAGNATION_OUTCOME_CLASSES,
+	CIFR_TERMINAL_UNKNOWN_SENTINEL,
+	CIFR_TERMINAL_REASON_REDACTED_SENTINEL,
+])
+
+/**
  * The vocabulary each reason field is projected against.
  *
  * A field with no entry is NEVER projected: a reason slot is not a free-text
@@ -1167,6 +1232,17 @@ const CIFR_REASON_VOCABULARIES: ReadonlyMap<string, ReadonlySet<string>> = new M
 	["holdReason", CIFR_COMPLETION_HOLD_REASON_VOCABULARY],
 	["preservedPreviousReason", CIFR_COMPLETION_PRESERVED_PREVIOUS_REASON_VOCABULARY],
 	["commitOrigin", CIFR_COMPLETION_COMMIT_ORIGIN_VOCABULARY],
+	// ACT-CLINEMM-OPD-01-C8-C1-C1-C1-TERMINAL-CAPTURE-EXPORT-FIDELITY-01: the
+	// SEVEN bounded C8 terminal-attribution classes. Each is projected against
+	// its OWN finite vocabulary — the one its producer classifies against — so
+	// a value that belongs to a DIFFERENT field's vocabulary is still omitted.
+	["terminalEventKind", CIFR_TERMINAL_EVENT_KIND_VOCABULARY],
+	["terminalReasonClass", CIFR_TERMINAL_REASON_CLASS_VOCABULARY],
+	["terminalProducerOrigin", CIFR_TERMINAL_PRODUCER_ORIGIN_VOCABULARY],
+	["terminalProducerIngressLinkage", CIFR_TERMINAL_PRODUCER_INGRESS_LINKAGE_VOCABULARY],
+	["runtimeTerminalStatusClass", CIFR_RUNTIME_TERMINAL_STATUS_VOCABULARY],
+	["runtimeStopReasonClass", CIFR_RUNTIME_STOP_REASON_VOCABULARY],
+	["runtimeStagnationOutcomeClass", CIFR_RUNTIME_STAGNATION_OUTCOME_VOCABULARY],
 ])
 
 /**
@@ -1305,6 +1381,24 @@ const CIFR_DECISION_DETAIL_DOMAINS: ReadonlyMap<string, CifrScalarDomain> = new 
 	["acceptedOwnerGeneration", "count"],
 	["acceptedOwnerOccurrence", "identity"],
 	["incomingTerminalOccurrence", "identity"],
+	// ACT-CLINEMM-OPD-01-C8-C1-C1-C1-TERMINAL-CAPTURE-EXPORT-FIDELITY-01: the
+	// SEVEN bounded C8 terminal-attribution classes the coordinator stamps on a
+	// `terminal_occurrence_admission` record.
+	//
+	// They are projected through the CLOSED reason-vocabulary dispatch, each
+	// against its OWN finite class vocabulary, so ONLY the classified strings
+	// the producer can actually stamp leave the host. A value that belongs to
+	// another field's vocabulary is still omitted, and ABSENCE stays absent:
+	// the export never manufactures a bound association, a runtime status class
+	// or a controlled-stop reason. `RUNTIME_TERMINAL_RECORD` keeps its meaning —
+	// an occurrence-bound retained runtime observation, not proof of an emitter.
+	["terminalEventKind", "reason"],
+	["terminalReasonClass", "reason"],
+	["terminalProducerOrigin", "reason"],
+	["terminalProducerIngressLinkage", "reason"],
+	["runtimeTerminalStatusClass", "reason"],
+	["runtimeStopReasonClass", "reason"],
+	["runtimeStagnationOutcomeClass", "reason"],
 ])
 
 /**
