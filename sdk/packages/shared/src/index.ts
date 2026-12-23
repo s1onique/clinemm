@@ -736,6 +736,20 @@ export type {
 	CompactionShadowSink,
 } from "./runtime/compaction-shadow";
 export type {
+	PredictiveContextPressureInputs,
+	PredictiveContextPressureProjection,
+	PredictivePressureScope,
+	PredictiveQuantity,
+	PredictiveQuantityStatus,
+	PredictiveThresholdClass,
+} from "./runtime/predictive-context-pressure";
+export {
+	PREDICTIVE_PRESSURE_COVERAGE,
+	PREDICTIVE_PRESSURE_ESTIMATOR_BASIS,
+	PREDICTIVE_PRESSURE_OBSERVED_BASIS,
+	projectPredictiveContextPressure,
+} from "./runtime/predictive-context-pressure";
+export type {
 	ModelBehaviorWireReasoningObservation,
 	ModelBehaviorWireReasoningObserver,
 } from "./runtime/model-wire-reasoning";

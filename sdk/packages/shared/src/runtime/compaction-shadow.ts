@@ -54,6 +54,24 @@ export interface CompactionShadowObservation {
 	readonly shouldCompact: boolean;
 	/** Whether real compaction work began. */
 	readonly compactionInitiated: boolean;
+	/**
+	 * ACT-CLINEMM-DHP-03-03-PREDICTIVE-CONTEXT-PRESSURE-PROJECTION-01.
+	 *
+	 * The TYPED, SEPARATELY-SCOPED predictive context-pressure projection.
+	 *
+	 * It is ADDITIVE-OPTIONAL so every existing producer and reader of this
+	 * observation is unchanged. When present it distinguishes:
+	 *
+	 *   - `observed`  the PROVIDER-REPORTED input occupancy of the previous
+	 *                 submitted attempt (a MEASUREMENT), from
+	 *   - `projected` the INCUMBENT ESTIMATE of the NEXT prepared candidate
+	 *                 (a PROJECTION, never provider usage).
+	 *
+	 * It is SHADOW-ONLY (`shadowOnly: true`): it authorises no submission,
+	 * admission, compaction, renewal or usage overwrite. It carries numeric,
+	 * status and identity metadata only.
+	 */
+	readonly predictivePressureProjection?: import("./predictive-context-pressure").PredictiveContextPressureProjection;
 }
 
 /**

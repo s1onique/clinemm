@@ -73,6 +73,7 @@ import {
 	type CompactionShadowSink,
 	type MessageWithMetadata,
 	omitUnauthorizedReasoningBlocks,
+	projectPredictiveContextPressure,
 	requiresSignedReasoningCapability,
 } from "@cline/shared";
 import {
@@ -1596,6 +1597,31 @@ export function createContextCompactionPrepareTurn(
 			underestimateFactor,
 			shouldCompact,
 			compactionInitiated: effectiveMode !== "auto" || shouldCompact,
+			// ACT-CLINEMM-DHP-03-03-PREDICTIVE-CONTEXT-PRESSURE-PROJECTION-01.
+			//
+			// The TYPED, SEPARATELY-SCOPED predictive pressure projection,
+			// built from the values THIS seam already computed — the incumbent
+			// estimate (`requestInputTokens`) and the provider-reported prior
+			// input (`actualPreviousInputTokens`). It is OBSERVATIONAL: it
+			// decides nothing and changes no production decision. It is built
+			// only when a sink exists (absent-safe: with no sink this block does
+			// no work).
+			predictivePressureProjection: projectPredictiveContextPressure({
+				// The RAW provider-reported prior input: an ABSENT value stays
+				// UNKNOWN (never the incumbent's 0-coerced floor operand, which
+				// would turn an unavailable observation into a known zero).
+				observedPromptInputTokens: context.previousRequestInputTokens,
+				projectedNextPromptTokens: requestInputTokens,
+				effectiveMaxInputTokens: maxInputTokens,
+				thresholdTokens: requestTriggerTokens,
+				scope: {
+					preparationRequestId: context.preparationRequestId,
+					sessionId: config.sessionId,
+					// The ACTUAL selected route/model of the prepared request.
+					providerId: context.model.provider,
+					modelId: context.model.id,
+				},
+			}),
 		});
 		if (effectiveMode === "auto" && !shouldCompact) {
 			return undefined;
