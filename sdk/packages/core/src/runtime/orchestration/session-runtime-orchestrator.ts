@@ -2344,7 +2344,9 @@ export class SessionRuntime {
 				}
 				return {
 					...extensionHooks,
-					afterTool: async (ctx) => {
+					afterTool: async (
+						ctx: Parameters<NonNullable<AgentRuntimeHooks["afterTool"]>>[0],
+					) => {
 						const contribution = await stageHandler(ctx);
 						if (!contribution) {
 							return contribution;
