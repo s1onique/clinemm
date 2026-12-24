@@ -1,0 +1,3 @@
+7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f  tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy
+85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497  tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy
+fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd  tools/formal-verification/verification/espc02c1.terminal-absorption.dfy

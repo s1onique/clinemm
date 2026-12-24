@@ -1,0 +1,47 @@
+{
+  "CG-RED-01": {
+    "ok": true,
+    "gaps": [],
+    "unrouted": [],
+    "unenrolled": []
+  },
+  "CG-RED-02": {
+    "ok": true,
+    "population": {
+      "trackedDfy": 1,
+      "byRole": {
+        "ACTIVE_MODEL": 1,
+        "NEGATIVE_CONTROL": 0,
+        "FROZEN_HISTORICAL": 0,
+        "UNCLASSIFIED": 0
+      }
+    },
+    "unclassified": [],
+    "gaps": []
+  },
+  "CG-RED-03": {
+    "ok": true,
+    "role": "FROZEN_HISTORICAL",
+    "reason": "sealed historical evidence copy (conserved, never active positive coverage)",
+    "inConsumingScope": false
+  },
+  "CG-RED-04": {
+    "ok": true,
+    "duplicateFamilyIds": [
+      "shared"
+    ],
+    "families": [
+      {
+        "path": "tools/formal-verification/verification/shared.model.dfy",
+        "familyId": "shared",
+        "role": "ACTIVE_MODEL"
+      },
+      {
+        "path": "tools/formal-verification/verification/shared.support.dfy",
+        "familyId": "shared",
+        "role": "ACTIVE_MODEL"
+      }
+    ],
+    "gaps": []
+  }
+}
