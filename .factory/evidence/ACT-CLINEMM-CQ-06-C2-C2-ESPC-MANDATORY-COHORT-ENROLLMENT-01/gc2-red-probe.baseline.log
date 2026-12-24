@@ -1,0 +1,51 @@
+{
+  "G-C2-05": {
+    "ok": true,
+    "gaps": [],
+    "fullCensusOk": false,
+    "fullCensusGaps": [
+      "CONSUMING_SCOPE_AMBIGUOUS",
+      "PROOF_INPUT_UNCLASSIFIED",
+      "ROUTE_INPUT_ABSENT",
+      "ROUTE_UNSUPPORTED"
+    ]
+  },
+  "G-C2-06": {
+    "ok": true,
+    "gaps": [],
+    "members": [
+      {
+        "subjectId": "vtk-kernel.renewal-budget",
+        "declaredScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "supported": true,
+        "requiredPhases": [
+          "BASE_PROOF_QUALIFICATION",
+          "EXECUTABLE_QUALIFICATION",
+          "FINAL_COMPOSED_QUALIFICATION"
+        ],
+        "requiredInputs": [
+          "tools/formal-verification/verification/harness_sweep.dfy"
+        ],
+        "missingInputs": []
+      }
+    ]
+  },
+  "G-C2-07": {
+    "ok": true,
+    "gaps": []
+  },
+  "G-C2-08": {
+    "derivedSupportedCount": 14,
+    "selectiveRosterCount": 8,
+    "derivedOnly": [
+      "vtk-target.toca.committed-handoff-settlement",
+      "vtk-target.vtk-08-completion-admission",
+      "vtk-target.vtk-09-publication-fencing",
+      "vtk-target.vtk-aa-01-auto-approval-authority",
+      "vtk-target.vtk-rid-recovery-attribution",
+      "vtk-target.vtk-toca-terminal-authority"
+    ],
+    "selectiveOnly": [],
+    "mismatch": true
+  }
+}
