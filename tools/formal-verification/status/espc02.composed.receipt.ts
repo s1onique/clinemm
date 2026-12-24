@@ -1,0 +1,678 @@
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2 — typed ESPC-02 composed proof receipt binding.
+ *
+ * A small, narrow typed parser/validator for the existing ESPC-02 composed
+ * campaign receipt (schema `ESPC02_COMPOSED_PROOF_RECEIPT`, v1.0.0). It does NOT
+ * compute CURRENT and does NOT keep a second acceptance index: it establishes the
+ * full fresh-execution baseline from a genuinely executed receipt, and the
+ * incumbent status authority decides CURRENT from the committed accepted index
+ * entry. All identity constants are IMPORTED from the campaign runner — no
+ * duplicated roster.
+ *
+ * DEVELOPMENT-ONLY, READ-ONLY. No mutation, no scheduler, no runtime dependency.
+ */
+import { createHash } from "node:crypto";
+import {
+	ESPC02_COMPOSED_ACT_ID,
+	ESPC02_COMPOSED_PHASE_ROSTER,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	ESPC02_COMPOSED_SCOPE,
+	ESPC02_COMPOSED_SOURCE_INPUTS,
+	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_EXECUTION_OWNER_ACT_ID,
+	ESPC02_FINAL_PHASE_ID,
+	aggregateComposedQualification,
+	type ComposedPhaseId,
+	type ComposedPhaseResult,
+} from "../verification/espc02.composed.campaign.ts";
+
+export const ESPC02_COMPOSED_BINDING_KIND = "espc-composed-proof-receipt" as const;
+
+export interface EspcReceiptReason {
+	readonly code: string;
+	readonly detail?: string;
+}
+
+/**
+ * Candidate/committed evidence view: reads receipt-declared artifact bytes from
+ * the publication evidence snapshot, confined to the invocation root by the
+ * caller. `sha256` is the whole-file digest of the artifact at `relPath`.
+ */
+export interface EspcComposedEvidenceView {
+	readText(relPath: string): string | null;
+	sha256(relPath: string): string | null;
+}
+
+/** Independent Git-object provenance for the execution subject. */
+export interface EspcComposedProvenance {
+	/** Resolve `<commit>^{tree}` (and confirm `<commit>^{commit}`) -> tree sha, else null. */
+	resolveTree(commit: string): string | null;
+	/** Blob sha256 of `path` at `commit`, else null when absent/unresolvable. */
+	readBlobSha256(commit: string, path: string): string | null;
+	/** Blob text of `path` at `commit`, else null when absent/unresolvable. */
+	readBlobText(commit: string, path: string): string | null;
+}
+
+const SHA256_RE = /^[0-9a-f]{64}$/;
+const COMMIT_RE = /^[0-9a-f]{40}$/;
+
+type Json = Record<string, unknown>;
+function asObj(v: unknown): Json | null {
+	return v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Json) : null;
+}
+function str(v: unknown): string | null {
+	return typeof v === "string" && v.length > 0 ? v : null;
+}
+function num(v: unknown): number | null {
+	return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+function isSha(v: unknown): v is string {
+	return typeof v === "string" && SHA256_RE.test(v);
+}
+
+/**
+ * Expected artifact file names per required phase (relative to the invocation
+ * root). This is the exact historical 19-artifact population; a change is only
+ * permitted for a documented load-bearing reason (never silent omission).
+ */
+export const ESPC02_PHASE_ARTIFACT_FILES: Readonly<Record<ComposedPhaseId, readonly string[]>> = {
+	PARENT_MODEL: ["PARENT_MODEL.log"],
+	F02_MODEL: ["F02_MODEL.log"],
+	F08_MODEL: ["F08_MODEL.log"],
+	PARENT_CORRESPONDENCE: ["parent-correspondence.json", "parent-correspondence.log"],
+	F02_CORRESPONDENCE: ["f02-correspondence.json", "f02-correspondence.log"],
+	SHARED_WITNESSES: ["shared-witnesses-report.json", "shared-witnesses.log"],
+	F08_CORRESPONDENCE: [
+		"esr01-report.json",
+		"esr01-vitest.log",
+		"host-report.json",
+		"host-vitest.log",
+		"t-correspondence.json",
+		"t-correspondence.log",
+	],
+	PARENT_ADVERSE: ["parent-mutants.json", "parent-mutants.log"],
+	CHILD_ADVERSE: ["child-mutants.json", "child-mutants.log"],
+};
+
+/** Canonical roster path set (single authority imported from the campaign). */
+export const ESPC02_ROSTER_PATHS: readonly string[] = ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => s.path);
+
+export interface EspcComposedParseResult {
+	readonly parseError: string | null;
+	readonly acceptanceValid: boolean;
+	readonly acceptanceReasons: readonly EspcReceiptReason[];
+	// incumbent-compatible ParsedBaseline fields
+	readonly recordedInputs: Readonly<Record<string, string>>;
+	readonly recordedTools: Readonly<Record<string, string>>;
+	readonly recordedPinnedEnv: Readonly<Record<string, string>>;
+	readonly recordedSchemaVersion: string | null;
+	readonly recordedToolPath: string | null;
+	readonly scopeExclusions: readonly string[];
+	// typed ESPC fields
+	readonly executionCommit: string | null;
+	readonly executionTree: string | null;
+	readonly invocationRoot: string | null;
+	readonly artifactCount: number;
+	readonly executionOwnerAct: string | null;
+}
+
+function failedParse(code: string, detail?: string): EspcComposedParseResult {
+	return {
+		parseError: code,
+		acceptanceValid: false,
+		acceptanceReasons: [{ code, detail }],
+		recordedInputs: {},
+		recordedTools: {},
+		recordedPinnedEnv: {},
+		recordedSchemaVersion: null,
+		recordedToolPath: null,
+		scopeExclusions: [],
+		executionCommit: null,
+		executionTree: null,
+		invocationRoot: null,
+		artifactCount: 0,
+		executionOwnerAct: null,
+	};
+}
+
+/** True when `child` is a repository-relative path strictly inside `root`. */
+export function isConfinedRepoPath(root: string, child: string): boolean {
+	const r = root.replace(/\/+$/, "");
+	if (child === r) return false;
+	return child.startsWith(`${r}/`) && !child.split("/").includes("..");
+}
+
+export interface EspcReceiptValidationOptions {
+	readonly evidence: EspcComposedEvidenceView;
+	readonly provenance: EspcComposedProvenance;
+	/** Expected execution-owner act for a NEW invocation; defaults to this ACT. */
+	readonly expectedExecutionOwnerAct?: string;
+	/** Independently resolved execution subject (commit/tree) when known. */
+	readonly expectedExecutionSubject?: { readonly commit: string; readonly tree: string } | null;
+}
+
+// ============================================================================
+// LOGICAL EXPECTED POPULATIONS (independent of the receipt's own claims)
+// ============================================================================
+
+const EXPECTED_MODEL_VERIFIED: Readonly<Record<string, number>> = {
+	PARENT_MODEL: 43,
+	F02_MODEL: 55,
+	F08_MODEL: 42,
+};
+const PARENT_Q_ROWS = [
+	"Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13",
+] as const;
+const F02_H_ROWS = ["H1", "H2", "H3", "H4", "H5"] as const;
+const F08_T_ROWS = ["T1", "T2", "T3", "T4"] as const;
+const PARENT_MUTANT_IDS = [
+	"M1-admit-unsupported-evidence",
+	"M2-duplicate-buys-credit",
+	"M3-unlimited-grace",
+	"M4-terminal-below-threshold-or-with-authority",
+	"M5-erase-admitted-evidence",
+	"M6-empty-history-guard-restored",
+] as const;
+const CHILD_MUTANT_IDS = [
+	"F02-M1-omit-eviction",
+	"F08-M-T1-bypass-continuation-guards",
+	"F08-M-T2-dispatch-after-applied-terminal",
+] as const;
+const DAFNY_VERIFICATION_ERROR_EXIT = 4;
+const PINNED_FLAKE_LOCK_SHA256 = "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8";
+
+function parseFlakeLockNixpkgsRev(text: string): string | null {
+	try {
+		const json = JSON.parse(text) as Json;
+		const nodes = asObj(json.nodes);
+		const nixpkgs = nodes !== null ? asObj(nodes.nixpkgs) : null;
+		const locked = nixpkgs !== null ? asObj(nixpkgs.locked) : null;
+		return locked !== null ? str(locked.rev) : null;
+	} catch {
+		return null;
+	}
+}
+
+function sameStringArray(a: readonly unknown[], b: readonly string[]): boolean {
+	if (a.length !== b.length) return false;
+	for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false;
+	return true;
+}
+
+/**
+ * Validate the JSON artifact populations against logical expectations. Never
+ * trusts the receipt's own summary: reads the ACTUAL emitted artifact JSON
+ * populations (rows / mutants / witness totals).
+ */
+function validateArtifactSemantics(
+	phaseId: ComposedPhaseId,
+	artifactJson: Readonly<Record<string, Json>>,
+	reasons: EspcReceiptReason[],
+): void {
+	const push = (code: string, detail?: string) => reasons.push({ code, detail });
+	const j = (name: string) => artifactJson[name];
+	switch (phaseId) {
+		case "F02_CORRESPONDENCE": {
+			const doc = j("f02-correspondence.json");
+			if (doc === undefined) { push("ESPC_ARTIFACT_MISSING", "f02-correspondence.json"); return; }
+			if (doc.allMatch !== true) push("ESPC_F02_ALLMATCH_NOT_TRUE");
+			if (doc.evidenceLabel !== "SYNTHETIC_REAL") push("ESPC_F02_LABEL");
+			const rows = Array.isArray(doc.rows) ? (doc.rows as Json[]) : [];
+			if (!sameStringArray(rows.map((r) => r.row), F02_H_ROWS)) push("ESPC_F02_ROW_POPULATION");
+			for (const r of rows) {
+				if (r.match !== true) push("ESPC_F02_ROW_NOT_MATCH", String(r.row));
+				const steps = Array.isArray(r.steps) ? (r.steps as Json[]) : [];
+				if (steps.length === 0) push("ESPC_F02_ROW_NO_STEPS", String(r.row));
+				for (const s of steps) {
+					if (s.match !== true) push("ESPC_F02_STEP_NOT_MATCH", String(r.row));
+					const assertions = Array.isArray(s.assertions) ? (s.assertions as Json[]) : [];
+					if (assertions.length === 0) push("ESPC_F02_STEP_NO_ASSERTIONS", String(r.row));
+					for (const a of assertions) if (a.pass !== true) push("ESPC_F02_ASSERTION_FAILED", String(r.row));
+				}
+			}
+			return;
+		}
+		case "PARENT_CORRESPONDENCE": {
+			const doc = j("parent-correspondence.json");
+			if (doc === undefined) { push("ESPC_ARTIFACT_MISSING", "parent-correspondence.json"); return; }
+			if (doc.ok !== true) push("ESPC_PARENT_OK_NOT_TRUE");
+			const rows = Array.isArray(doc.rows) ? (doc.rows as Json[]) : [];
+			if (!sameStringArray(rows.map((r) => r.row), PARENT_Q_ROWS)) push("ESPC_PARENT_ROW_POPULATION");
+			for (const r of rows) if (r.result !== "MATCH") push("ESPC_PARENT_ROW_NOT_MATCH", String(r.row));
+			return;
+		}
+		case "F08_CORRESPONDENCE": {
+			const t = j("t-correspondence.json");
+			if (t === undefined) { push("ESPC_ARTIFACT_MISSING", "t-correspondence.json"); return; }
+			if (t.allMatch !== true) push("ESPC_F08_T_ALLMATCH_NOT_TRUE");
+			if (t.evidenceLabel !== "SYNTHETIC_REAL") push("ESPC_F08_T_LABEL");
+			const rows = Array.isArray(t.rows) ? (t.rows as Json[]) : [];
+			if (!sameStringArray(rows.map((r) => r.row), F08_T_ROWS)) push("ESPC_F08_T_ROW_POPULATION");
+			for (const r of rows) if (r.status !== "MATCH") push("ESPC_F08_T_ROW_NOT_MATCH", String(r.row));
+			const esr = j("esr01-report.json");
+			const host = j("host-report.json");
+			for (const r of [esr, host]) {
+				if (r === undefined) continue;
+				if (r.success !== true) push("ESPC_WITNESS_REPORT_NOT_SUCCESS");
+				if (num(r.numFailedTests) !== 0) push("ESPC_WITNESS_REPORT_FAILED");
+				if (num(r.numPendingTests) !== 0) push("ESPC_WITNESS_REPORT_PENDING");
+				if (num(r.numTodoTests) !== 0) push("ESPC_WITNESS_REPORT_TODO");
+			}
+			if (esr !== undefined && num(esr.numPassedTests) !== 12) push("ESPC_ESR_PASSED_COUNT");
+			if (host !== undefined && num(host.numPassedTests) !== 11) push("ESPC_HOST_PASSED_COUNT");
+			return;
+		}
+		case "SHARED_WITNESSES": {
+			const doc = j("shared-witnesses-report.json");
+			if (doc === undefined) { push("ESPC_ARTIFACT_MISSING", "shared-witnesses-report.json"); return; }
+			if (doc.success !== true) push("ESPC_SHARED_NOT_SUCCESS");
+			if (num(doc.numPassedTests) !== 16) push("ESPC_SHARED_PASSED_COUNT");
+			if (num(doc.numFailedTests) !== 0) push("ESPC_SHARED_FAILED");
+			if (num(doc.numPendingTests) !== 0) push("ESPC_SHARED_PENDING");
+			return;
+		}
+		case "PARENT_ADVERSE": {
+			const doc = j("parent-mutants.json");
+			if (doc === undefined) { push("ESPC_ARTIFACT_MISSING", "parent-mutants.json"); return; }
+			if (doc.allFailedAsIntended !== true) push("ESPC_PARENT_MUTANTS_ALLFAILED");
+			const mutants = Array.isArray(doc.mutants) ? (doc.mutants as Json[]) : [];
+			if (!sameStringArray(mutants.map((m) => m.id), PARENT_MUTANT_IDS)) push("ESPC_PARENT_MUTANT_POPULATION");
+			for (const m of mutants) {
+				if (m.failedAsIntended !== true) push("ESPC_PARENT_MUTANT_NOT_REJECTED", String(m.id));
+				if (m.dafnyExit !== DAFNY_VERIFICATION_ERROR_EXIT) push("ESPC_PARENT_MUTANT_NONSEMANTIC_EXIT", String(m.id));
+				const sf = Array.isArray(m.semanticFailures) ? (m.semanticFailures as unknown[]) : [];
+				if (sf.length === 0) push("ESPC_PARENT_MUTANT_NO_SEMANTIC_FAILURE", String(m.id));
+			}
+			return;
+		}
+		case "CHILD_ADVERSE": {
+			const doc = j("child-mutants.json");
+			if (doc === undefined) { push("ESPC_ARTIFACT_MISSING", "child-mutants.json"); return; }
+			if (doc.allFailedAsIntended !== true) push("ESPC_CHILD_MUTANTS_ALLFAILED");
+			if (doc.version !== "4.11.0") push("ESPC_CHILD_DAFNY_VERSION");
+			const mutants = Array.isArray(doc.mutants) ? (doc.mutants as Json[]) : [];
+			if (!sameStringArray(mutants.map((m) => m.id), CHILD_MUTANT_IDS)) push("ESPC_CHILD_MUTANT_POPULATION");
+			for (const m of mutants) {
+				if (m.failedAsIntended !== true) push("ESPC_CHILD_MUTANT_NOT_REJECTED", String(m.id));
+				if (m.dafnyExit !== DAFNY_VERIFICATION_ERROR_EXIT) push("ESPC_CHILD_MUTANT_NONSEMANTIC_EXIT", String(m.id));
+				const tail = typeof m.outputTail === "string" ? m.outputTail : "";
+				if (/parse errors/i.test(tail) || /resolution\/type errors/i.test(tail)) {
+					push("ESPC_CHILD_MUTANT_NONSEMANTIC_DIAGNOSTIC", String(m.id));
+				}
+				if (!/Dafny program verifier finished with \d+ verified, [1-9]\d* errors?/.test(tail)) {
+					push("ESPC_CHILD_MUTANT_NO_VERIFICATION_SUMMARY", String(m.id));
+				}
+			}
+			return;
+		}
+		default:
+			return;
+	}
+}
+
+/** Whole parser: returns an incumbent-compatible ParsedBaseline + typed fields. */
+export function parseEspcComposedReceipt(
+	text: string,
+	options: EspcReceiptValidationOptions,
+): EspcComposedParseResult {
+	let root: Json | null = null;
+	try {
+		root = asObj(JSON.parse(text));
+	} catch {
+		return failedParse("ESPC_RECEIPT_PARSE_ERROR");
+	}
+	if (root === null) return failedParse("ESPC_RECEIPT_NOT_OBJECT");
+
+	const reasons: EspcReceiptReason[] = [];
+	const push = (code: string, detail?: string) => reasons.push({ code, detail });
+	const recordedInputs: Record<string, string> = {};
+	const recordedTools: Record<string, string> = {};
+	const recordedPinnedEnv: Record<string, string> = {};
+	let artifactCount = 0;
+
+	// ---- 1. Identity / schema / subject / scope -----------------------------
+	if (root.schema !== ESPC02_COMPOSED_RECEIPT_SCHEMA) push("ESPC_SCHEMA_UNSUPPORTED", String(root.schema));
+	if (root.schemaVersion !== ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION) {
+		push("ESPC_SCHEMA_VERSION_UNSUPPORTED", String(root.schemaVersion));
+	}
+	if (root.act !== ESPC02_COMPOSED_ACT_ID) push("ESPC_DEFINITION_ACT_MISMATCH", String(root.act));
+	if (root.campaignDefinitionAct !== undefined && root.campaignDefinitionAct !== ESPC02_COMPOSED_ACT_ID) {
+		push("ESPC_CAMPAIGN_DEFINITION_ACT_MISMATCH", String(root.campaignDefinitionAct));
+	}
+	const expectedOwner = options.expectedExecutionOwnerAct ?? ESPC02_EXECUTION_OWNER_ACT_ID;
+	const executionOwnerAct = str(root.executionOwnerAct);
+	if (executionOwnerAct === null) push("ESPC_EXECUTION_OWNER_ACT_MISSING");
+	else if (executionOwnerAct !== expectedOwner) {
+		push("ESPC_EXECUTION_OWNER_ACT_MISMATCH", executionOwnerAct);
+	}
+	const subject = asObj(root.subject);
+	if (subject === null || subject.id !== ESPC02_COMPOSED_SUBJECT_ID) {
+		push("ESPC_SUBJECT_ID_MISMATCH", String(subject?.id));
+	}
+	if (subject === null || subject.scope !== ESPC02_COMPOSED_SCOPE) {
+		push("ESPC_SUBJECT_SCOPE_MISMATCH", String(subject?.scope));
+	}
+	if (root.acceptedCurrentClaimed !== false) push("ESPC_ACCEPTED_CURRENT_CLAIMED_NOT_FALSE");
+	if (root.evidenceLabel !== "SYNTHETIC_REAL") push("ESPC_EVIDENCE_LABEL_UNEXPECTED", String(root.evidenceLabel));
+	if (root.productionRuntimeDelta !== "NONE") push("ESPC_PRODUCTION_RUNTIME_DELTA", String(root.productionRuntimeDelta));
+
+	// ---- 2. Invocation / bounded argv / confined invocation root ------------
+	const invocation = asObj(root.invocation);
+	const argv = invocation !== null && Array.isArray(invocation.argv) ? (invocation.argv as unknown[]) : null;
+	let invocationRoot: string | null = null;
+	if (invocation === null) push("ESPC_INVOCATION_MISSING");
+	else {
+		if (invocation.runner !== "tools/formal-verification/verification/espc02.composed.campaign.ts") {
+			push("ESPC_RUNNER_IDENTITY_UNEXPECTED", String(invocation.runner));
+		}
+		if (
+			argv === null ||
+			argv.length !== 4 ||
+			argv[0] !== "--ref" ||
+			typeof argv[1] !== "string" ||
+			!COMMIT_RE.test(argv[1]) ||
+			argv[2] !== "--out-dir" ||
+			typeof argv[3] !== "string"
+		) {
+			push("ESPC_INVOCATION_ARGV_UNBOUNDED");
+		} else {
+			const rawOut = argv[3] as string;
+			if (rawOut.split("/").includes("..") || !isConfinedRepoPath(".factory/evidence", rawOut)) {
+				push("ESPC_INVOCATION_ROOT_UNCONFINED", rawOut);
+			} else {
+				invocationRoot = rawOut;
+			}
+		}
+	}
+
+	// ---- 3. Execution subject + independent Git provenance -------------------
+	const qs = asObj(root.qualifyingSubject);
+	const requestedRef = qs !== null ? str(qs.requestedRef) : null;
+	const head = qs !== null ? str(qs.head) : null;
+	const tree = qs !== null ? str(qs.tree) : null;
+	const headAfter = qs !== null ? str(qs.headAfter) : null;
+	const treeAfter = qs !== null ? str(qs.treeAfter) : null;
+	if (
+		requestedRef === null ||
+		head === null ||
+		tree === null ||
+		!COMMIT_RE.test(requestedRef) ||
+		!COMMIT_RE.test(head) ||
+		!COMMIT_RE.test(tree) ||
+		requestedRef !== head ||
+		headAfter !== head ||
+		treeAfter !== tree
+	) {
+		push("ESPC_EXECUTION_SUBJECT_INVALID");
+	}
+	if (qs === null || qs.worktreeCleanBefore !== true || qs.worktreeCleanAfter !== true) {
+		push("ESPC_WORKTREE_NOT_CLEAN");
+	}
+	if (qs !== null && Array.isArray(qs.unexpectedEntries) && qs.unexpectedEntries.length > 0) {
+		push("ESPC_UNEXPECTED_WORKTREE_ENTRIES");
+	}
+	let executionCommit: string | null = head;
+	let executionTree: string | null = tree;
+	let resolvedTree: string | null = null;
+	if (head !== null && COMMIT_RE.test(head)) {
+		resolvedTree = options.provenance.resolveTree(head);
+		if (resolvedTree === null) {
+			push("ESPC_EXECUTION_SUBJECT_UNRESOLVABLE", head);
+			executionCommit = null;
+			executionTree = null;
+		} else if (tree !== null && resolvedTree !== tree) {
+			push("ESPC_EXECUTION_TREE_MISMATCH", `${tree}!=${resolvedTree}`);
+		}
+	}
+	if (options.expectedExecutionSubject != null) {
+		if (
+			head !== options.expectedExecutionSubject.commit ||
+			tree !== options.expectedExecutionSubject.tree
+		) {
+			push("ESPC_EXECUTION_SUBJECT_MISMATCH", `${String(head)}/${String(tree)}`);
+		}
+	}
+
+	// ---- 4. Toolchain / pinned environment identity --------------------------
+	const tc = asObj(root.toolchain);
+	const dafny = tc !== null ? asObj(tc.dafny) : null;
+	const z3 = tc !== null ? asObj(tc.z3) : null;
+	const node = tc !== null ? asObj(tc.node) : null;
+	const bun = tc !== null ? asObj(tc.bun) : null;
+	const dafnyVersion = dafny !== null ? str(dafny.version) : null;
+	const z3Version = z3 !== null ? str(z3.version) : null;
+	const nodeVersion = node !== null ? str(node.version) : null;
+	const bunVersion = bun !== null ? str(bun.version) : null;
+	const bunRuntimeVersion = tc !== null ? str(tc.bunRuntimeVersion) : null;
+	const flakeLockSha = tc !== null ? tc.flakeLockSha256 : null;
+	if (dafnyVersion !== "4.11.0") push("ESPC_TOOLCHAIN_DAFNY", String(dafnyVersion));
+	if (z3Version === null || !/4\.16\.0/.test(z3Version)) push("ESPC_TOOLCHAIN_SOLVER", String(z3Version));
+	if (nodeVersion !== "v22.22.3") push("ESPC_TOOLCHAIN_NODE", String(nodeVersion));
+	if (bunVersion !== "1.4.4") push("ESPC_TOOLCHAIN_BUN", String(bunVersion));
+	if (bunRuntimeVersion !== "1.4.4") push("ESPC_TOOLCHAIN_BUN_RUNTIME", String(bunRuntimeVersion));
+	if (!isSha(flakeLockSha)) push("ESPC_TOOLCHAIN_FLAKE_LOCK_MISSING");
+	else if (flakeLockSha !== PINNED_FLAKE_LOCK_SHA256) push("ESPC_TOOLCHAIN_FLAKE_LOCK_MISMATCH", flakeLockSha);
+	if (dafnyVersion !== null) recordedTools.dafny = dafnyVersion;
+	if (z3Version !== null) {
+		const v = /(\d+\.\d+\.\d+)/.exec(z3Version);
+		if (v !== null) recordedTools.solver_version = v[1]!;
+		recordedTools.solver_kind = "z3";
+		if (typeof z3?.path === "string") recordedTools.z3_path = z3.path;
+	}
+	if (nodeVersion !== null) recordedTools.node = nodeVersion;
+	recordedPinnedEnv.flake_lock_sha256 = typeof flakeLockSha === "string" ? flakeLockSha : "";
+	// Derive nixpkgs rev from the EXECUTION subject's flake.lock (independent git
+	// object) and require its digest to equal the receipt-recorded lock digest.
+	if (executionCommit !== null) {
+		const lockText = options.provenance.readBlobText(executionCommit, "tools/formal-verification/flake.lock");
+		if (lockText === null) {
+			push("ESPC_EXECUTION_FLAKE_LOCK_UNRESOLVABLE");
+		} else {
+			const lockSha = createHash("sha256").update(lockText).digest("hex");
+			if (lockSha !== flakeLockSha) push("ESPC_EXECUTION_FLAKE_LOCK_DIGEST_MISMATCH", lockSha);
+			const rev = parseFlakeLockNixpkgsRev(lockText);
+			if (rev === null) push("ESPC_EXECUTION_NIXPKGS_REV_ABSENT");
+			else recordedPinnedEnv.nixpkgs_rev = rev;
+		}
+	}
+
+	// ---- 5. Source-input closure before/after -------------------------------
+	const src = asObj(root.sourceInputs);
+	const srcBefore = src !== null && Array.isArray(src.before) ? (src.before as Json[]) : null;
+	const srcAfter = src !== null && Array.isArray(src.after) ? (src.after as Json[]) : null;
+	const srcDrift = src !== null && Array.isArray(src.drift) ? (src.drift as unknown[]) : null;
+	const srcFailures = src !== null && Array.isArray(src.failures) ? (src.failures as unknown[]) : null;
+	if (srcBefore === null || srcAfter === null) push("ESPC_SOURCE_INPUTS_ABSENT");
+	if (srcDrift === null || srcDrift.length > 0) push("ESPC_SOURCE_DRIFT_NONEMPTY");
+	if (srcFailures === null || srcFailures.length > 0) push("ESPC_SOURCE_FAILURES_NONEMPTY");
+	if (srcBefore !== null && srcAfter !== null) {
+		const beforeMap = new Map<string, string>();
+		for (const raw of srcBefore) {
+			const e = asObj(raw);
+			const p = e !== null ? str(e.path) : null;
+			if (e === null || p === null || !isSha(e.sha256)) {
+				push("ESPC_SOURCE_INPUT_MALFORMED");
+				continue;
+			}
+			if (beforeMap.has(p)) push("ESPC_SOURCE_INPUT_DUPLICATE", p);
+			beforeMap.set(p, e.sha256 as string);
+			recordedInputs[p] = e.sha256 as string;
+		}
+		const afterMap = new Map<string, string>();
+		for (const raw of srcAfter) {
+			const e = asObj(raw);
+			const p = e !== null ? str(e.path) : null;
+			if (e === null || p === null || !isSha(e.sha256)) {
+				push("ESPC_SOURCE_INPUT_MALFORMED_AFTER");
+				continue;
+			}
+			if (afterMap.has(p)) push("ESPC_SOURCE_INPUT_DUPLICATE_AFTER", p);
+			afterMap.set(p, e.sha256 as string);
+		}
+		for (const [p, sha] of beforeMap) {
+			if (afterMap.get(p) !== sha) push("ESPC_SOURCE_BEFORE_AFTER_DIVERGENCE", p);
+		}
+		for (const p of afterMap.keys()) if (!beforeMap.has(p)) push("ESPC_SOURCE_AFTER_EXTRA", p);
+		const rosterSet = new Set(ESPC02_ROSTER_PATHS);
+		for (const p of rosterSet) if (!beforeMap.has(p)) push("ESPC_SOURCE_ROSTER_ENTRY_MISSING", p);
+		for (const p of beforeMap.keys()) if (!rosterSet.has(p)) push("ESPC_SOURCE_UNRECORDED_EXTRA", p);
+	}
+
+	// ---- 6. Required phases + independently DERIVED final verdict -----------
+	const phasesRaw = Array.isArray(root.phases) ? (root.phases as Json[]) : null;
+	if (phasesRaw === null) push("ESPC_PHASES_ABSENT");
+	else {
+		let aggregationStatus: "PASS" | "FAIL" = "FAIL";
+		try {
+			const aggregation = aggregateComposedQualification(phasesRaw as unknown as ComposedPhaseResult[]);
+			aggregationStatus = aggregation.status;
+			for (const r of aggregation.reasons) push("ESPC_AGGREGATION", r);
+		} catch {
+			push("ESPC_PHASES_MALFORMED");
+		}
+		if (aggregationStatus !== "PASS") push("ESPC_DERIVED_AGGREGATION_NOT_PASS");
+		const expectedCounts: Readonly<Record<string, number>> = { F08_CORRESPONDENCE: 3 };
+		for (const phaseId of ESPC02_COMPOSED_PHASE_ROSTER) {
+			const matches = phasesRaw.filter((p) => asObj(p)?.phaseId === phaseId);
+			if (matches.length !== 1) continue;
+			const phase = asObj(matches[0]!)!;
+			const expectedCount = expectedCounts[phaseId] ?? 1;
+			if (phase.executionCount !== expectedCount) push("ESPC_PHASE_EXECUTION_COUNT", `${phaseId}:${String(phase.executionCount)}`);
+			const actual = asObj(phase.actual) ?? {};
+			if (phaseId === "PARENT_MODEL" || phaseId === "F02_MODEL" || phaseId === "F08_MODEL") {
+				const want = EXPECTED_MODEL_VERIFIED[phaseId];
+				if (actual.verified !== want) push("ESPC_MODEL_VERIFIED_COUNT", `${phaseId}:${String(actual.verified)}`);
+				if (actual.errors !== 0) push("ESPC_MODEL_ERRORS", `${phaseId}:${String(actual.errors)}`);
+				if (actual.timeouts !== 0) push("ESPC_MODEL_TIMEOUTS", `${phaseId}:${String(actual.timeouts)}`);
+			} else if (phaseId === "F02_CORRESPONDENCE") {
+				if (actual.allMatch !== true) push("ESPC_F02_ACTUAL_ALLMATCH");
+				const rows = asObj(actual.rows) ?? {};
+				for (const q of F02_H_ROWS) if (rows[q] !== "MATCH") push("ESPC_F02_ACTUAL_ROW", q);
+			} else if (phaseId === "PARENT_CORRESPONDENCE") {
+				if (actual.ok !== true) push("ESPC_PARENT_ACTUAL_OK");
+				const rows = asObj(actual.rows) ?? {};
+				for (const q of PARENT_Q_ROWS) if (rows[q] !== "MATCH") push("ESPC_PARENT_ACTUAL_ROW", q);
+			} else if (phaseId === "SHARED_WITNESSES") {
+				if (actual.passedTests !== 16) push("ESPC_SHARED_ACTUAL_PASSED", String(actual.passedTests));
+			} else if (phaseId === "F08_CORRESPONDENCE") {
+				const esr = asObj(actual.esr) ?? {};
+				const host = asObj(actual.host) ?? {};
+				const corr = asObj(actual.correspondence) ?? {};
+				if (esr.passedTests !== 12) push("ESPC_ESR_ACTUAL_PASSED", String(esr.passedTests));
+				if (host.passedTests !== 11) push("ESPC_HOST_ACTUAL_PASSED", String(host.passedTests));
+				if (corr.allMatch !== true) push("ESPC_F08_T_ACTUAL_ALLMATCH");
+				const rows = asObj(corr.rows) ?? {};
+				for (const t of F08_T_ROWS) if (rows[t] !== "MATCH") push("ESPC_F08_T_ACTUAL_ROW", t);
+			} else if (phaseId === "PARENT_ADVERSE" || phaseId === "CHILD_ADVERSE") {
+				if (actual.allFailedAsIntended !== true) push("ESPC_ADVERSE_ACTUAL_ALLFAILED", phaseId);
+				const mutants = Array.isArray(actual.mutants) ? (actual.mutants as Json[]) : [];
+				const want = phaseId === "PARENT_ADVERSE" ? 6 : 3;
+				if (mutants.length !== want) push("ESPC_ADVERSE_ACTUAL_POPULATION", phaseId);
+				for (const m of mutants) {
+					if (m.failedAsIntended !== true) push("ESPC_ADVERSE_ACTUAL_NOT_REJECTED", `${phaseId}:${String(m.id)}`);
+					if (m.dafnyExit !== DAFNY_VERIFICATION_ERROR_EXIT) push("ESPC_ADVERSE_ACTUAL_NONSEMANTIC_EXIT", `${phaseId}:${String(m.id)}`);
+				}
+			}
+		}
+	}
+	const finalQ = asObj(root.finalComposedQualification);
+	if (finalQ === null) push("ESPC_FINAL_VERDICT_ABSENT");
+	else {
+		if (finalQ.phaseId !== ESPC02_FINAL_PHASE_ID) push("ESPC_FINAL_PHASE_ID");
+		if (finalQ.status !== "PASS") push("ESPC_FINAL_STATUS_NOT_PASS");
+		if (finalQ.suppliedByUser !== false) push("ESPC_FINAL_SUPPLIED_BY_USER");
+		const derived = Array.isArray(finalQ.derivedFrom) ? (finalQ.derivedFrom as unknown[]) : [];
+		if (!sameStringArray(derived, ESPC02_COMPOSED_PHASE_ROSTER)) push("ESPC_FINAL_DERIVED_FROM");
+		const req = Array.isArray(finalQ.requiredPhases) ? (finalQ.requiredPhases as unknown[]) : [];
+		if (!sameStringArray(req, ESPC02_COMPOSED_PHASE_ROSTER)) push("ESPC_FINAL_REQUIRED_PHASES");
+		const included = Array.isArray(finalQ.includedPhases) ? (finalQ.includedPhases as unknown[]) : [];
+		const incSet = new Set(included.map(String));
+		for (const id of ESPC02_COMPOSED_PHASE_ROSTER) if (!incSet.has(id)) push("ESPC_FINAL_INCLUDED_PHASE_MISSING", id);
+		const fr = Array.isArray(finalQ.reasons) ? (finalQ.reasons as unknown[]) : [];
+		if (fr.length > 0) push("ESPC_FINAL_REASONS_NONEMPTY");
+	}
+	if (root.verdict !== "COMPOSED_PASS") push("ESPC_VERDICT_NOT_COMPOSED_PASS", String(root.verdict));
+	const pf = Array.isArray(root.preflightFailures) ? (root.preflightFailures as unknown[]) : null;
+	if (pf === null || pf.length > 0) push("ESPC_PREFLIGHT_FAILURES_NONEMPTY");
+
+	// ---- 7. Required artifact population, bytes, confinement & semantics -----
+	if (phasesRaw !== null && invocationRoot !== null) {
+		const globalPaths = new Set<string>();
+		for (const phaseId of ESPC02_COMPOSED_PHASE_ROSTER) {
+			const matches = phasesRaw.filter((p) => asObj(p)?.phaseId === phaseId);
+			if (matches.length !== 1) continue;
+			const phase = asObj(matches[0]!)!;
+			const artifacts = Array.isArray(phase.artifacts) ? (phase.artifacts as Json[]) : [];
+			const expectedFiles = ESPC02_PHASE_ARTIFACT_FILES[phaseId];
+			const expectedPaths = new Set(
+				expectedFiles.map((f) => `${invocationRoot}/phases/${phaseId}/${f}`),
+			);
+			const seenPaths = new Set<string>();
+			const artifactJson: Record<string, Json> = {};
+			for (const raw of artifacts) {
+				const a = asObj(raw);
+				const p = a !== null ? str(a.path) : null;
+				const sha = a !== null ? a.sha256 : null;
+				if (a === null || p === null || !isSha(sha)) {
+					push("ESPC_ARTIFACT_MALFORMED", `${phaseId}`);
+					continue;
+				}
+				if (!isConfinedRepoPath(invocationRoot, p) || p.split("/").includes("..")) {
+					push("ESPC_ARTIFACT_UNCONFINED", p);
+					continue;
+				}
+				if (!expectedPaths.has(p)) push("ESPC_ARTIFACT_UNEXPECTED", p);
+				if (seenPaths.has(p) || globalPaths.has(p)) push("ESPC_ARTIFACT_DUPLICATE_PATH", p);
+				seenPaths.add(p);
+				globalPaths.add(p);
+				const observedSha = options.evidence.sha256(p);
+				if (observedSha === null) {
+					push("ESPC_ARTIFACT_UNREADABLE", p);
+				} else if (observedSha !== sha) {
+					push("ESPC_ARTIFACT_DIGEST_MISMATCH", p);
+				}
+				artifactCount += 1;
+				const fileName = p.slice(`${invocationRoot}/phases/${phaseId}/`.length);
+				if (p.endsWith(".json")) {
+					const textVal = options.evidence.readText(p);
+					if (textVal === null) {
+						push("ESPC_ARTIFACT_JSON_UNREADABLE", p);
+					} else {
+						try {
+							const parsed = asObj(JSON.parse(textVal));
+							if (parsed === null) push("ESPC_ARTIFACT_JSON_NOT_OBJECT", p);
+							else artifactJson[fileName] = parsed;
+						} catch {
+							push("ESPC_ARTIFACT_JSON_MALFORMED", p);
+						}
+					}
+				}
+			}
+			for (const want of expectedPaths) {
+				if (!seenPaths.has(want)) push("ESPC_ARTIFACT_MISSING", want);
+			}
+			validateArtifactSemantics(phaseId, artifactJson, reasons);
+		}
+	} else if (phasesRaw !== null && invocationRoot === null) {
+		push("ESPC_ARTIFACT_ROOT_UNCONFINED");
+	}
+
+	return {
+		parseError: null,
+		acceptanceValid: reasons.length === 0,
+		acceptanceReasons: reasons,
+		recordedInputs,
+		recordedTools,
+		recordedPinnedEnv,
+		recordedSchemaVersion: str(root.schemaVersion),
+		recordedToolPath: recordedTools.z3_path ?? null,
+		scopeExclusions: [],
+		executionCommit,
+		executionTree,
+		invocationRoot,
+		artifactCount,
+		executionOwnerAct,
+	};
+}
+
