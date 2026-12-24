@@ -76,9 +76,9 @@ export const SDT05_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
  * historical receipt.
  */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
+	"ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
 /** Env channel the incumbent selective transport uses to hand the fresh identity. */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT05_EXECUTION_OWNER_ACT" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT05_EVIDENCE_ROOT" as const;
@@ -99,7 +99,19 @@ export interface Sdt05AuthorizedHistoricalReadContext {
 	readonly evidenceRoot: string;
 	readonly qualifiedSubjectCommit: string;
 	readonly qualifiedSubjectTree: string;
+	/**
+	 * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — SOURCE-OWNED historical closure roster
+	 * identity this acceptance was EXECUTED and ACCEPTED over. It is a typed
+	 * tag declared here (never receipt-supplied, never caller argv/env) that the
+	 * historical read path resolves to the conserved canonical path set at call
+	 * time. Because it is a plain tag, the historical tuple declarations stay
+	 * free of any initialization-order dependency on the roster literals below.
+	 */
+	readonly historicalClosureRosterId: Sdt05HistoricalClosureRosterId;
 }
+
+/** The closed set of conserved historical source-closure roster identities. */
+export type Sdt05HistoricalClosureRosterId = "SDT05_HISTORICAL_SOURCE_INPUTS_154";
 
 export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05AuthorizedHistoricalReadContext[] = [
 	{
@@ -110,6 +122,7 @@ export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05Authorized
 			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
 		qualifiedSubjectCommit: "4dbbded18877b9bec7736694914fa7491f24d2ae",
 		qualifiedSubjectTree: "7bfcfd181b509d7a868d6d36076a430d640ccdbc",
+		historicalClosureRosterId: "SDT05_HISTORICAL_SOURCE_INPUTS_154",
 	},
 	{
 		// ACT-CLINEMM-CQ-06-C3-C2-C2 — the incumbent C3-C2-C1 accepted baseline is
@@ -123,6 +136,23 @@ export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05Authorized
 			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
 		qualifiedSubjectCommit: "9fd173b2510f746b57b3b80ca026e02c24dc6556",
 		qualifiedSubjectTree: "b3d12f3cfed8f82e88e6ace22a2b9bd3f0d9b581",
+		historicalClosureRosterId: "SDT05_HISTORICAL_SOURCE_INPUTS_154",
+	},
+	{
+		// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the incumbent C3-C2-C2 accepted baseline
+		// is now a historical READ context under its OWN exact tuple. Its original
+		// qualification was executed over the conserved 154-path historical
+		// roster, so its accepted fingerprint stays calculable and its result
+		// stays a valid STALE baseline instead of degrading into an incomplete
+		// roster refusal. It never authorizes a fresh write.
+		acceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-7ef732059c02",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+		qualifiedSubjectCommit: "5adf4dfc2244b909fc00798a0f32396bbbfe8e95",
+		qualifiedSubjectTree: "c18912e05d05b60ff57c4b6980870065584ea83c",
+		historicalClosureRosterId: "SDT05_HISTORICAL_SOURCE_INPUTS_154",
 	},
 ];
 
@@ -136,6 +166,7 @@ export const SDT05_SEALED_EXECUTION_ROOTS = [
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01",
 ] as const;
 
 export interface Sdt05CampaignExecutionIdentity {
@@ -584,7 +615,7 @@ export interface Sdt05SourceInputSpec {
  * the pinned toolchain/lock files. Digest drift on any entry refuses a stale
  * receipt.
  */
-export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
+export const SDT05_HISTORICAL_SOURCE_INPUTS_154: readonly Sdt05SourceInputSpec[] = [
 	// Positive proof models + executable correspondence harnesses (Dafny).
 	{ path: "tools/formal-verification/verification/sdt05.exact-content-search.dfy", role: "dafny-model:parent" },
 	{
@@ -800,6 +831,50 @@ export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
 	{ path: "bun.lock", role: "workspace-dependency-lock" },
 	{ path: "package.json", role: "workspace-manifest" },
 ];
+
+/**
+ * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the FRESH CURRENT source-input roster.
+ *
+ * It is DERIVED from the conserved historical canonical roster above plus the
+ * ACTUAL closure paths the current source now requires, so there is exactly ONE
+ * source-owned roster authority and no copied parallel list. It is the ONLY
+ * roster a fresh candidate preparation, a fresh post-acceptance validation or
+ * the current applicability axis may use.
+ *
+ * Denominator: 154 conserved historical paths + 2 genuinely new closure paths =
+ * 156 unique required inputs. The two additions are real value-import closure
+ * members discovered by the incumbent closure probe (132 discovered paths), not
+ * a frozen-obsolete-required-closure reversal of sibling work.
+ */
+export const SDT05_COMPOSED_SOURCE_INPUTS: readonly Sdt05SourceInputSpec[] = [
+	...SDT05_HISTORICAL_SOURCE_INPUTS_154,
+	{
+		path: "apps/vscode/src/sdk/workspace-read-composition-decision.ts",
+		role: "value-import:extension-sdk",
+	},
+	{ path: "apps/vscode/src/sdk/workspace-read-composition.ts", role: "value-import:extension-sdk" },
+];
+
+/**
+ * Source-owned HISTORICAL required-input path resolution.
+ *
+ * Resolved at call time from the conserved canonical historical roster — never
+ * from a receipt field, caller argv/env or a merely-matching evidence root. An
+ * unknown roster identity returns null so the caller refuses closed.
+ */
+export function resolveSdt05HistoricalRequiredInputPaths(
+	rosterId: string,
+): readonly string[] | null {
+	if (rosterId !== "SDT05_HISTORICAL_SOURCE_INPUTS_154") return null;
+	return SDT05_HISTORICAL_SOURCE_INPUTS_154.map((spec) => spec.path);
+}
+
+/** Resolve the conserved historical roster for an authorized read context. */
+export function resolveSdt05HistoricalRosterPaths(
+	context: Sdt05AuthorizedHistoricalReadContext,
+): readonly string[] | null {
+	return resolveSdt05HistoricalRequiredInputPaths(context.historicalClosureRosterId);
+}
 
 /**
  * Completeness discriminator: every roster path must resolve to an existing

@@ -143,15 +143,16 @@ export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01";
 
 /**
- * ACT-CLINEMM-CQ-06-C3-C2-C1 — the SDT-05 composed-proof ACT-owned evidence root.
- * Admitted as the exact confined destination for THIS act's genuine selective
- * composed campaign + accepted-index publication. The sealed historical SDT-05
- * roots (the C3-C1-C1 source closure and the C3-C2 transport acceptance) are
- * READ-ONLY custody: this act writes ONLY inside its own root, never inside an
- * older one and never through a wildcard.
+ * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the SDT-05 composed-proof ACT-owned evidence
+ * root. Admitted as the exact confined destination for THIS act's genuine
+ * selective composed campaign + accepted-index publication. Every sealed
+ * historical SDT-05 root (the C3-C1-C1 source closure, the C3-C2 transport
+ * acceptance, the C3-C2-C1 post-integration renewal and the C3-C2-C2
+ * post-SDT06 renewal) is READ-ONLY custody: this act writes ONLY inside its own
+ * root, never inside an older one and never through a wildcard.
  */
 export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01";
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01";
 
 /**
  * ACT-CLINEMM-CQ-06-C3-C3-C2 — the SDT-02 composed-proof ACT-owned evidence root.

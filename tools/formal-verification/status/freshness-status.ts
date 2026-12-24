@@ -2040,6 +2040,15 @@ function sameScopeSet(a: readonly string[], b: readonly string[]): boolean {
 interface BindingParseResult {
 	readonly parsed: ParsedBaseline;
 	readonly receiptIdentity: string | null;
+	/**
+	 * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the EXACT trusted historical required-input
+	 * path set resolved from an authorized, committed accepted-index selection's
+	 * read context for an already-accepted composed baseline. It is returned so
+	 * F5 evaluates BOTH the fingerprint and the subject-binding over exactly the
+	 * same trusted path set the historical parser used. Absent for every current
+	 * (fresh) evaluation, which uses the registration's full required inputs.
+	 */
+	readonly trustedHistoricalRequiredInputPaths?: readonly string[];
 }
 
 function emptyBaseline(reason: TypedReason): ParsedBaseline {
@@ -2462,7 +2471,11 @@ function parseBindingReceipt(
 		// accepted baseline is read under its EXACT previously authorized
 		// (owner, root) tuple selected from the trusted committed selection and the
 		// family's own metadata — never from the receipt's asserted owner/root.
-		let readContext: { executionOwnerAct: string; confinedEvidenceRoot: string } = {
+		let readContext: {
+			executionOwnerAct: string;
+			confinedEvidenceRoot: string;
+			historicalRequiredInputPaths?: readonly string[];
+		} = {
 			executionOwnerAct: composed.executionOwnerAct,
 			confinedEvidenceRoot: composed.confinedEvidenceRoot ?? ".factory/evidence",
 		};
@@ -2487,8 +2500,13 @@ function parseBindingReceipt(
 			expectedExecutionOwnerAct: readContext.executionOwnerAct,
 			expectedExecutionSubject,
 			confinedEvidenceRoot: readContext.confinedEvidenceRoot,
+			historicalRequiredInputPaths: readContext.historicalRequiredInputPaths,
 		});
-		return { parsed, receiptIdentity };
+		return {
+			parsed,
+			receiptIdentity,
+			trustedHistoricalRequiredInputPaths: readContext.historicalRequiredInputPaths,
+		};
 	}
 	if (effective.kind === "gate-canonical-receipt-json" || effective.kind === "gate-target-receipt-text") {
 		const entry = snapshot.read(effective.receiptPath);
@@ -3042,7 +3060,11 @@ function evaluateOwn(
 	index: AcceptedReceiptIndex,
 ): OwnResult {
 	const initialSelection = selectAcceptedReceipt(snapshot, reg, index);
-	const { parsed, receiptIdentity } = parseBindingReceipt(snapshot, reg, initialSelection);
+	const { parsed, receiptIdentity, trustedHistoricalRequiredInputPaths } = parseBindingReceipt(
+		snapshot,
+		reg,
+		initialSelection,
+	);
 	// F5: the selected acceptance must bind the EXACT input closure it qualified.
 	let selection = initialSelection;
 	const isCanonicalBinding = reg.binding?.kind === "canonical-compiled-artifact";
@@ -3051,7 +3073,16 @@ function evaluateOwn(
 		selection.source === "ACCEPTED_INDEX_ENTRY" &&
 		(reg.binding?.kind === "gate-canonical-receipt-json" || isCanonicalBinding || isComposedBinding)
 	) {
-		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
+		// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — for an authorized historical committed
+		// READ of an already-accepted baseline, F5 evaluates the ORIGINAL index
+		// fingerprint and the recorded-blob subject binding over EXACTLY the
+		// trusted historical path set the family's parser resolved (never the
+		// grown current roster, never a receipt-supplied list). Current
+		// applicability still compares the registration's FULL required inputs —
+		// a newly required path the old receipt never recorded keeps the result
+		// STALE, never CURRENT.
+		const requiredPaths =
+			trustedHistoricalRequiredInputPaths ?? reg.binding.requiredInputs.map((r) => r.path);
 		const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
 		const refuseSelection = (reason: TypedReason): void => {
 			selection = {

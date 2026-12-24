@@ -57,6 +57,7 @@ import {
 	SDT05_FINAL_PHASE_ID,
 	SDT05_TRANSPORT_EVIDENCE_ROOT,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	resolveSdt05HistoricalRosterPaths,
 } from "../verification/sdt05.composed.campaign.ts";
 
 /** Evidence view shared by both composed families (identical shape). */
@@ -85,6 +86,15 @@ export interface ComposedProofParseOptions {
 	readonly expectedExecutionSubject: { readonly commit: string; readonly tree: string } | null;
 	/** Exact ACT-owned evidence root the recorded invocation root is confined to. */
 	readonly confinedEvidenceRoot: string;
+	/**
+	 * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the EXACT historical source-input roster an
+	 * already-accepted baseline was originally qualified over. Supplied ONLY from
+	 * a resolved, authorized historical committed read context (never from the
+	 * receipt, argv/env or a matching root). Absent on every fresh candidate
+	 * preparation and every fresh post-acceptance validation, which use the full
+	 * CURRENT roster.
+	 */
+	readonly historicalRequiredInputPaths?: readonly string[];
 }
 
 /**
@@ -276,9 +286,27 @@ const SDT05_ADAPTER: ComposedProofFamilyAdapter = {
 				};
 			}
 			const ctx = exact[0]!;
+			// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — resolve the conserved SOURCE-OWNED
+			// historical closure roster the acceptance was executed over. An unknown
+			// roster identity refuses closed: a historical read is never admitted
+			// with an unverified or arbitrary roster.
+			const historicalPaths = resolveSdt05HistoricalRosterPaths(ctx);
+			if (historicalPaths === null) {
+				return {
+					ok: false,
+					reason: {
+						code: "SDT05_ACCEPTED_READ_CONTEXT_ROSTER_UNRESOLVED",
+						detail: `${acceptanceId}:${ctx.historicalClosureRosterId}`,
+					},
+				};
+			}
 			return {
 				ok: true,
-				context: { executionOwnerAct: ctx.executionOwnerAct, confinedEvidenceRoot: ctx.evidenceRoot },
+				context: {
+					executionOwnerAct: ctx.executionOwnerAct,
+					confinedEvidenceRoot: ctx.evidenceRoot,
+					historicalRequiredInputPaths: historicalPaths,
+				},
 			};
 		}
 		// Fresh acceptance: the receipt must live strictly inside THIS act's own
@@ -304,6 +332,7 @@ const SDT05_ADAPTER: ComposedProofFamilyAdapter = {
 			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
 			expectedExecutionSubject: options.expectedExecutionSubject,
 			confinedEvidenceRoot: options.confinedEvidenceRoot,
+			historicalRequiredInputPaths: options.historicalRequiredInputPaths,
 		});
 		return {
 			parseError: parsed.parseError,

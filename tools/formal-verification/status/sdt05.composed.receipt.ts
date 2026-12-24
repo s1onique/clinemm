@@ -167,6 +167,20 @@ export interface Sdt05ReceiptValidationOptions {
 	 * and the new root is never substituted into the historical receipt.
 	 */
 	readonly confinedEvidenceRoot?: string;
+	/**
+	 * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the EXACT historical source-input roster
+	 * this baseline was originally qualified over, resolved from the ACTUAL
+	 * committed accepted-index selection's authorized historical read context.
+	 *
+	 * Present ONLY on an authorized historical committed READ of an already
+	 * accepted baseline: the prior receipt then stays a valid historical
+	 * qualification under its own exact prior closure instead of degrading into
+	 * an incomplete-roster refusal when the current roster grows. It is NEVER
+	 * receipt-supplied, NEVER derived from argv/env or a merely matching evidence
+	 * root, and NEVER used for a fresh candidate preparation or a fresh
+	 * post-acceptance validation — those always use the full CURRENT roster.
+	 */
+	readonly historicalRequiredInputPaths?: readonly string[];
 }
 
 function closureFingerprintOf(entries: readonly Json[]): string | null {
@@ -409,7 +423,13 @@ export function parseSdt05ComposedReceipt(
 		}
 		for (const [p, sha] of beforeMap) if (afterMap.get(p) !== sha) push("SDT05_SOURCE_BEFORE_AFTER_DIVERGENCE", p);
 		for (const p of afterMap.keys()) if (!beforeMap.has(p)) push("SDT05_SOURCE_AFTER_EXTRA", p);
-		const rosterSet = new Set(SDT05_ROSTER_PATHS);
+		// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — the roster this baseline is validated
+		// against is the FULL CURRENT canonical roster, EXCEPT on an authorized
+		// historical committed read where the exact prior roster is supplied by
+		// the trusted accepted read context. Both facts stay separate: the prior
+		// qualification must be complete over ITS OWN closure, while current
+		// applicability is decided elsewhere over the full current roster.
+		const rosterSet = new Set(options.historicalRequiredInputPaths ?? SDT05_ROSTER_PATHS);
 		for (const p of rosterSet) if (!beforeMap.has(p)) push("SDT05_SOURCE_ROSTER_ENTRY_MISSING", p);
 		for (const p of beforeMap.keys()) if (!rosterSet.has(p)) push("SDT05_SOURCE_UNRECORDED_EXTRA", p);
 		if (executionCommit !== null) {
