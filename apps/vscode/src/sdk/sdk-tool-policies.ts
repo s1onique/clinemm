@@ -104,6 +104,13 @@ export function buildToolPolicies(
 		// authorized root, live read authority, active owner identity, editor
 		// trust and the per-path disclosure boundary, fail-closed.
 		"inspect_git_history",
+		// ACT-CLINEMM-SDT-03: the ONE bounded, typed, read-only COMPOSITION of
+		// already available structured developer operations. Read-class ONLY for
+		// auto-approval governance — the class label confers no resource authority:
+		// every stage still requires the host-established authorized root, live
+		// read authority, active owner identity, editor trust and the per-path
+		// disclosure boundary, fail-closed.
+		"read_workspace_matches",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	// ACT-CLINEMM-SDT-02-C2: the native single-document formatter is a
@@ -177,6 +184,10 @@ export function isReadTool(toolName: string): boolean {
 		// governed by the SAME incumbent readFiles consent gate as its
 		// read-class peers. The class label confers no resource authority.
 		"inspect_git_history",
+		// ACT-CLINEMM-SDT-03: the ONE bounded, typed, read-only COMPOSITION is
+		// governed by the SAME incumbent readFiles consent gate as its read-class
+		// peers. The class label confers no resource authority.
+		"read_workspace_matches",
 	].includes(toolName)
 }
 

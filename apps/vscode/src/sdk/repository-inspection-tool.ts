@@ -82,6 +82,17 @@ import {
 	runInspectGit,
 	runListRepositoryFiles,
 } from "./repository-inspection"
+import {
+	type CompositionStatus,
+	DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS,
+	finalizeWorkspaceReadCompositionResult,
+	runWorkspaceReadComposition,
+	WORKSPACE_READ_COMPOSITION_MIN_MODEL_OUTPUT_BYTES,
+	type WorkspaceReadCompositionLimits,
+	type WorkspaceReadCompositionRequest,
+	type WorkspaceReadCompositionResult,
+	type WorkspaceReadCompositionRuntime,
+} from "./workspace-read-composition"
 
 export const LIST_REPOSITORY_FILES_TOOL_NAME = "list_repository_files"
 export const INSPECT_GIT_TOOL_NAME = "inspect_git"
@@ -99,6 +110,14 @@ export const GLOB_WORKSPACE_FILES_TOOL_NAME = "glob_workspace_files"
  * `glob_workspace_files`).
  */
 export const SEARCH_WORKSPACE_TEXT_TOOL_NAME = "search_workspace_text"
+/**
+ * ACT-CLINEMM-SDT-03 — the ONE narrowly registered bounded, read-only
+ * COMPOSITION operation (discovery -> exact search restricted to the admitted
+ * candidates -> bounded selected range read). A distinct name: no collision
+ * with `glob_workspace_files`, `search_workspace_text`, `list_repository_files`,
+ * `inspect_git`, `inspect_git_history` or the legacy aliases.
+ */
+export const READ_WORKSPACE_MATCHES_TOOL_NAME = "read_workspace_matches"
 /**
  * ACT-CLINEMM-SDT-06 — the bounded, model-facing, read-only Git-HISTORY
  * inspection tool. A distinct name: it does NOT collide with the incumbent
@@ -253,6 +272,13 @@ export interface RepositoryInspectionToolOptions {
 	 * native async directory iterator. This grants NO authority.
 	 */
 	globRuntime?: GlobWorkspaceFilesRuntime
+	/**
+	 * ACT-CLINEMM-SDT-03: optional host-owned bounds for the ONE bounded
+	 * composition operation `read_workspace_matches`.
+	 */
+	compositionLimits?: WorkspaceReadCompositionLimits
+	/** ACT-CLINEMM-SDT-03: optional transport/clock injection seam (never authority). */
+	compositionRuntime?: WorkspaceReadCompositionRuntime
 }
 
 /** Strict input contract for `list_repository_files`. */
@@ -387,6 +413,66 @@ const SEARCH_WORKSPACE_TEXT_INPUT_JSON_SCHEMA = {
 	additionalProperties: false,
 } as const
 
+/**
+ * ACT-CLINEMM-SDT-03 — strict JSON schema for the ONE bounded composition
+ * operation. There is deliberately NO arbitrary operation list, NO nested
+ * composition, NO expression/code field, NO absolute path, NO root selector and
+ * NO limit-raiser: every stage input is an explicit typed field and every bound
+ * is host-owned.
+ */
+const READ_WORKSPACE_MATCHES_INPUT_JSON_SCHEMA = {
+	type: "object",
+	properties: {
+		operationId: {
+			type: "string",
+			description: "Caller occurrence identity for this bounded workflow (bounded, never authority).",
+		},
+		glob: {
+			type: "string",
+			description:
+				"Stage 1 discovery pattern: workspace-relative path PATTERN (`**` whole-segment recursive; `*`/`?` within a segment; `[]{}`/backslash, absolute paths, `~`, `.`/`..`, empty segments and a trailing `/` are refused as `unsupported_input`).",
+		},
+		literal: {
+			type: "string",
+			description:
+				"Stage 2 exact literal (nonempty single-line, case-sensitive substring; never a regex/glob; NUL/LF/CR refused). Searched ONLY inside the stage-1 admitted candidate files.",
+		},
+		directory: {
+			type: "string",
+			description:
+				"Optional directory RELATIVE to the task-authorized repository root restricting BOTH discovery and search. Absolute paths and '..' escapes are refused (out-of-scope).",
+		},
+		candidateLimit: {
+			type: "number",
+			description: "Optional NARROWING of the admitted discovery candidate cap (1..50). The host ceiling is never raised.",
+		},
+		matchLimit: {
+			type: "number",
+			description: "Optional NARROWING of the admitted match-row cap (1..20). The host ceiling is never raised.",
+		},
+		selections: {
+			type: "array",
+			description:
+				"Stage 3 bounded range selections, STRICTLY ASCENDING by matchOrdinal. Each entry names an ADMITTED match row by its typed 0-based ordinal and an inclusive span around the matched line: never a caller-supplied path.",
+			items: {
+				type: "object",
+				properties: {
+					matchOrdinal: {
+						type: "number",
+						description: "0-based ordinal into the ADMITTED match rows of this same operation.",
+					},
+					spanBefore: { type: "number", description: "Lines before the matched line, inclusive (0..11)." },
+					spanAfter: { type: "number", description: "Lines after the matched line, inclusive (0..11)." },
+				},
+				required: ["matchOrdinal"],
+				additionalProperties: false,
+			},
+		},
+	},
+	required: ["operationId", "glob", "literal", "selections"],
+	additionalProperties: false,
+} as const
+
 export const LIST_REPOSITORY_FILES_TOOL_DESCRIPTION =
 	"Bounded, READ-ONLY directory/file inventory of the task-authorized repository scope. " +
 	"Returns a stable-sorted, finite list of entries (name + root-relative path + file/directory type). " +
@@ -416,6 +502,13 @@ export const SEARCH_WORKSPACE_TEXT_TOOL_DESCRIPTION =
 	"Authorization (the authorized root, live read authority, owner, trust and per-path disclosure boundary) is established by the host, never by the caller; it never follows or discloses symbolic links and never mutates anything. " +
 	"REPORT `status` HONESTLY: `complete` means every admitted eligible text file was fully searched and a match was found; `no_matches` means the SAME full exhaustion with ZERO matching lines — a scoped negative over the examined text corpus only, NEVER proof of absence from Git history, other roots, ignored files, unsaved buffers, generated or unsupported content; " +
 	"`truncated` (with `truncatedBy`) means an eligible file/directory was NOT fully processed, so an empty `matches` list is NOT an absence; `not_found` is a missing directory; `unsupported_input` is a malformed literal/glob or an out-of-range limit; `refused` covers unavailable authority or an out-of-scope target; `cancelled` means the caller cancelled."
+
+export const READ_WORKSPACE_MATCHES_TOOL_DESCRIPTION =
+	"Bounded, READ-ONLY, deterministic three-stage repository read: discover files by path pattern -> exact literal text search RESTRICTED to the discovered candidates -> read bounded inclusive line ranges of SELECTED matches. " +
+	"Use this when the workflow needs the matched TEXT, not just matched line previews. " +
+	"One logical request: stage 1 `glob` (incumbent workspace-relative pattern); stage 2 `literal` (case-sensitive single-line literal, never a regex); stage 3 `selections` (bounded list of { matchOrdinal, spanBefore?, spanAfter? } where `matchOrdinal` is a typed 0-based index into the ADMITTED match rows and strictly ascending — never a path substitution). " +
+	"Returns the admitted candidate paths, the admitted match rows and the ordered range rows (ROOT-relative POSIX path, inclusive one-based startLine/endLine, text lines), all bounded by host ceilings the caller cannot raise. " +
+	"REPORT `status` HONESTLY: `complete` means every requested selection was read; `no_matches` means discovery+search completed with zero matching rows; `partial` (with `truncatedBy`) means a host ceiling (candidate/match/selection/span/dispatch/time/output budget or a read error) or bounded partial prerequisite coverage cut the result and it is NOT exhaustive; `refused` covers unavailable authority or an out-of-scope target; `cancelled` means the caller cancelled; `unsupported_input` is a malformed request."
 
 export const INSPECT_GIT_TOOL_DESCRIPTION =
 	"Finite, READ-ONLY repository-custody facts for the task-authorized repository. " +
@@ -812,6 +905,176 @@ export const SearchWorkspaceTextToolInputSchema = z
 	})
 	.strict()
 
+/**
+ * ACT-CLINEMM-SDT-03 — strict input contract for the ONE bounded composition
+ * operation `read_workspace_matches`.
+ *
+ * Explicit typed stage fields only (incumbent glob, exact literal, bounded
+ * range-selection parameters). There is deliberately NO arbitrary operation
+ * list, NO nested composition, NO expression/code field, NO absolute path, NO
+ * root selector, NO authority field and NO limit-raiser.
+ */
+export const ReadWorkspaceMatchesToolInputSchema = z
+	.object({
+		operationId: z.string().min(1).max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxOperationIdChars),
+		glob: z.string().min(1).max(DEFAULT_GLOB_WORKSPACE_FILES_LIMITS.maxGlobChars),
+		literal: z
+			.string()
+			.min(1)
+			.max(DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxLiteralChars)
+			.refine((value) => isValidExactSearchLiteral(value, DEFAULT_EXACT_CONTENT_SEARCH_LIMITS.maxLiteralChars), {
+				message: "literal must be single-line (no NUL/LF/CR)",
+			}),
+		directory: z.string().optional(),
+		candidateLimit: z.number().int().min(1).max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxCandidates).optional(),
+		matchLimit: z.number().int().min(1).max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxMatches).optional(),
+		selections: z
+			.array(
+				z
+					.object({
+						matchOrdinal: z
+							.number()
+							.int()
+							.min(0)
+							.max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxMatches - 1),
+						spanBefore: z
+							.number()
+							.int()
+							.min(0)
+							.max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxSpanLinesPerRange - 1)
+							.optional(),
+						spanAfter: z
+							.number()
+							.int()
+							.min(0)
+							.max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxSpanLinesPerRange - 1)
+							.optional(),
+					})
+					.strict(),
+			)
+			.max(DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS.maxSelections),
+	})
+	.strict()
+
+/** An empty typed refusal envelope for `read_workspace_matches`. */
+function refusedReadWorkspaceMatches(
+	operationId: string,
+	status: CompositionStatus,
+	reason: "request_invalid" | "authority_unbound" | "authority_unavailable",
+	glob: string,
+	literal: string,
+	directory: string,
+	authorityApplied = false,
+): WorkspaceReadCompositionResult {
+	return {
+		operationId,
+		status,
+		reason,
+		glob,
+		literal,
+		directory,
+		candidates: [],
+		candidateCount: 0,
+		matches: [],
+		matchCount: 0,
+		ranges: [],
+		rangeCount: 0,
+		spanLineCount: 0,
+		dispatches: 0,
+		truncated: false,
+		stageNotes: [],
+		authorityApplied,
+	}
+}
+
+/** The `read_workspace_matches` tool entry point (ACT-CLINEMM-SDT-03). */
+export async function runReadWorkspaceMatchesToolRequest(
+	rawInput: unknown,
+	context: AgentToolContext,
+	host: RepositoryInspectionHost,
+	limits: WorkspaceReadCompositionLimits = DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS,
+	runtime?: WorkspaceReadCompositionRuntime,
+): Promise<WorkspaceReadCompositionResult> {
+	// THE SINGLE AUTHORITATIVE FINALIZATION BOUNDARY (ACT-CLINEMM-SDT-03): every
+	// model-visible outcome — schema refusal, pre-abort cancellation, authority
+	// refusal and every kernel result — is bounded by the host-owned output cap
+	// on the ACTUAL serialized UTF-8 bytes.
+	const finalize = (result: WorkspaceReadCompositionResult): WorkspaceReadCompositionResult =>
+		finalizeWorkspaceReadCompositionResult(result, limits.maxOutputChars)
+
+	if (
+		!Number.isFinite(limits.maxOutputChars) ||
+		Math.floor(limits.maxOutputChars) < WORKSPACE_READ_COMPOSITION_MIN_MODEL_OUTPUT_BYTES
+	) {
+		return finalize(refusedReadWorkspaceMatches("", "unsupported_input", "request_invalid", "", "", "."))
+	}
+	const parsed = ReadWorkspaceMatchesToolInputSchema.safeParse(rawInput)
+	if (!parsed.success) {
+		return finalize(refusedReadWorkspaceMatches("", "unsupported_input", "request_invalid", "", "", "."))
+	}
+	const data = parsed.data
+	const globLabel = data.glob
+	const literalLabel = data.literal
+	const dirLabel = data.directory?.trim() || "."
+	if (context.signal?.aborted) {
+		return finalize(
+			refusedReadWorkspaceMatches(data.operationId, "cancelled", "request_invalid", globLabel, literalLabel, dirLabel),
+		)
+	}
+	const resolved = resolveAuthorityOrRefuse(host)
+	if (!resolved.ok) {
+		return finalize({
+			...refusedReadWorkspaceMatches(data.operationId, "refused", resolved.reason, globLabel, literalLabel, dirLabel),
+		})
+	}
+	// Retain the SAME bound authority (never re-resolved) across the awaited
+	// stages so the final publication boundary re-asks about the ORIGINAL
+	// task/owner/root/grant/decision binding, not a newer grant.
+	const boundAuthority = bindSearchAuthority(host, resolved.authority)
+	const request: WorkspaceReadCompositionRequest = {
+		operationId: data.operationId,
+		glob: data.glob,
+		literal: data.literal,
+		...(data.directory === undefined ? {} : { directory: data.directory }),
+		...(data.candidateLimit === undefined ? {} : { candidateLimit: data.candidateLimit }),
+		...(data.matchLimit === undefined ? {} : { matchLimit: data.matchLimit }),
+		selections: data.selections.map((selection) => ({
+			matchOrdinal: selection.matchOrdinal,
+			...(selection.spanBefore === undefined ? {} : { spanBefore: selection.spanBefore }),
+			...(selection.spanAfter === undefined ? {} : { spanAfter: selection.spanAfter }),
+		})),
+	}
+	const candidate = await runWorkspaceReadComposition(
+		request,
+		boundAuthority,
+		limits,
+		() => context.signal?.aborted === true,
+		runtime,
+	)
+	// FINAL SYNCHRONOUS PUBLICATION AUTHORITY DECISION: revalidate the SAME
+	// binding AFTER the awaited kernel result and BEFORE finalization/return.
+	let bindingCurrent = false
+	try {
+		bindingCurrent = boundAuthority.revalidateAuthority() === true
+	} catch {
+		bindingCurrent = false
+	}
+	if (!bindingCurrent && candidate.status !== "refused" && candidate.status !== "cancelled") {
+		return finalize(
+			refusedReadWorkspaceMatches(
+				data.operationId,
+				"refused",
+				"authority_unavailable",
+				globLabel,
+				literalLabel,
+				dirLabel,
+				true,
+			),
+		)
+	}
+	return finalize(candidate)
+}
+
 /** Error result helper for `search_workspace_text` refusals. */
 function refusedSearchWorkspaceText(
 	operationId: string,
@@ -943,6 +1206,31 @@ export function createSearchWorkspaceTextTool(options: RepositoryInspectionToolO
 	tool.validateInput = (input: unknown) => {
 		const parsed = SearchWorkspaceTextToolInputSchema.safeParse(input)
 		return parsed.success ? undefined : `Invalid input for tool ${SEARCH_WORKSPACE_TEXT_TOOL_NAME}: invalid arguments`
+	}
+	return tool
+}
+
+/** Build the model-visible `read_workspace_matches` tool (ACT-CLINEMM-SDT-03). */
+export function createReadWorkspaceMatchesTool(options: RepositoryInspectionToolOptions): AgentTool {
+	// A partial host override LOWERS the ceiling; absent fields keep the frozen
+	// host default, so no caller can leave a bound unset.
+	const compositionLimits: WorkspaceReadCompositionLimits = {
+		...DEFAULT_WORKSPACE_READ_COMPOSITION_LIMITS,
+		...(options.compositionLimits ?? {}),
+	}
+	const tool: AgentTool = createTool({
+		name: READ_WORKSPACE_MATCHES_TOOL_NAME,
+		description: READ_WORKSPACE_MATCHES_TOOL_DESCRIPTION,
+		inputSchema: READ_WORKSPACE_MATCHES_INPUT_JSON_SCHEMA,
+		retryable: false,
+		maxRetries: 0,
+		timeoutMs: 10_000,
+		execute: async (input: unknown, context: AgentToolContext) =>
+			runReadWorkspaceMatchesToolRequest(input, context, options.host, compositionLimits, options.compositionRuntime),
+	})
+	tool.validateInput = (input: unknown) => {
+		const parsed = ReadWorkspaceMatchesToolInputSchema.safeParse(input)
+		return parsed.success ? undefined : `Invalid input for tool ${READ_WORKSPACE_MATCHES_TOOL_NAME}: invalid arguments`
 	}
 	return tool
 }

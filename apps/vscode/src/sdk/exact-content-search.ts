@@ -118,6 +118,15 @@ export interface ExactContentSearchRequest {
 	readonly glob?: string
 	/** Optional returned-row cap (1..maxMatches); the host ceiling is never raised. */
 	readonly limit?: number
+	/**
+	 * ACT-CLINEMM-SDT-03 — optional ADMITTED CANDIDATE SET from a prior bounded
+	 * discovery, as root-relative POSIX paths. When present the traversal is
+	 * constrained to EXACTLY those files: a regular file outside the set is
+	 * never opened and never charged (a PRE-OPEN admission restriction, never a
+	 * post-read filter). Absent = the incumbent unconstrained behaviour, so
+	 * every existing caller is byte-for-byte conserved.
+	 */
+	readonly candidatePaths?: readonly string[]
 }
 
 /** One matching physical line. */
@@ -423,7 +432,11 @@ export interface ExactContentSearchRuntime {
 	readFileBounded(absolutePath: string, maxBytes: number, guard?: () => boolean): Promise<ExactSearchFileRead>
 }
 
-const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
+/**
+ * ACT-CLINEMM-SDT-03: the incumbent bounded receiving read seam is REUSED by the
+ * bounded composition's range-read stage (narrow export — no behaviour change).
+ */
+export const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 	now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
 	openDirectory: async (absolutePath: string): Promise<GlobDirectoryHandle> => {
 		const dir = await fs.promises.opendir(absolutePath)
@@ -660,6 +673,36 @@ export async function runExactContentSearch(
 		})
 	}
 
+	// ACT-CLINEMM-SDT-03 — an ADMITTED CANDIDATE SET (when supplied) is a typed
+	// input contract: every entry must be a root-relative POSIX path with no
+	// traversal and no absolute form. A malformed set refuses BEFORE traversal.
+	let candidateSet: Set<string> | undefined
+	if (request.candidatePaths !== undefined) {
+		if (!Array.isArray(request.candidatePaths)) {
+			return emptySearchResult(request.operationId, "unsupported_input", literalLabel, dirLabel, {
+				reason: "unsupported_input",
+				...(globLabel === undefined ? {} : { glob: globLabel }),
+			})
+		}
+		const set = new Set<string>()
+		for (const entry of request.candidatePaths) {
+			if (typeof entry !== "string" || entry.length === 0) {
+				return emptySearchResult(request.operationId, "unsupported_input", literalLabel, dirLabel, {
+					reason: "unsupported_input",
+					...(globLabel === undefined ? {} : { glob: globLabel }),
+				})
+			}
+			if (entry.startsWith("/") || entry.includes("\\") || entry.split("/").some((seg) => seg === ".." || seg === ".")) {
+				return emptySearchResult(request.operationId, "unsupported_input", literalLabel, dirLabel, {
+					reason: "unsupported_input",
+					...(globLabel === undefined ? {} : { glob: globLabel }),
+				})
+			}
+			set.add(entry)
+		}
+		candidateSet = set
+	}
+
 	let authorizedRoot: string
 	try {
 		authorizedRoot = fs.realpathSync(authority.authorizedRoot)
@@ -731,6 +774,7 @@ export async function runExactContentSearch(
 		limits,
 		isCancelled,
 		runtime,
+		candidateSet,
 	)
 }
 
@@ -831,6 +875,8 @@ async function searchDirectoryBounded(
 	limits: ExactContentSearchLimits,
 	isCancelled?: () => boolean,
 	runtime: ExactContentSearchRuntime = DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME,
+	/** ACT-CLINEMM-SDT-03: the admitted candidate set (undefined = unconstrained). */
+	candidateSet?: ReadonlySet<string>,
 ): Promise<ExactContentSearchResult> {
 	const rootDirLabel = path.relative(authorizedRoot, startAbs).split(path.sep).join("/") || "."
 	const globField = globLabel === undefined ? {} : { glob: globLabel }
@@ -1069,6 +1115,15 @@ async function searchDirectoryBounded(
 				// A regular file: the glob (when supplied) restricts which files are
 				// in the declared search scope. A non-matching file is outside it.
 				if (!isGlobMatch) continue
+				// ACT-CLINEMM-SDT-03 — the ADMITTED CANDIDATE SET (when supplied)
+				// restricts which files may be OPENED at all. The check is made
+				// BEFORE searchOneFile, so a file outside the admitted set is never
+				// opened, never charged and never read: it is out of the declared
+				// scope, exactly like a glob non-match.
+				if (candidateSet !== undefined) {
+					const relCandidate = path.relative(authorizedRoot, childAbs).split(path.sep).join("/")
+					if (!candidateSet.has(relCandidate)) continue
+				}
 				if (isSearchTerminal(state)) break
 
 				const fileOutcome = await searchOneFile(

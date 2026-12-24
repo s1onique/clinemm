@@ -24,6 +24,7 @@ import {
 	createInspectGitHistoryTool,
 	createInspectGitTool,
 	createListRepositoryFilesTool,
+	createReadWorkspaceMatchesTool,
 	createSearchWorkspaceTextTool,
 } from "./repository-inspection-tool"
 import { RevisionConditionalOperationRegistry } from "./revision-conditional-editor-mutation"
@@ -660,8 +661,16 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 		// the inspection/glob/search tools above. It adds NO new feature bit and
 		// NO new env var; enabling the flag stays REACHABILITY only.
 		tools.push(createInspectGitHistoryTool({ host: options.repositoryInspectionHost }))
+		// ACT-CLINEMM-SDT-03: the ONE bounded, typed, read-only COMPOSITION of
+		// already available structured developer operations (discovery -> exact
+		// search restricted to the admitted candidates -> bounded selected range
+		// read). Registered through the SAME gate, the SAME host authority seam
+		// and the SAME repository-inspection profile as the tools above: it adds
+		// NO new feature bit, NO new env var and NO approval-default change;
+		// enabling the flag stays REACHABILITY only.
+		tools.push(createReadWorkspaceMatchesTool({ host: options.repositoryInspectionHost }))
 		Logger.log(
-			"[VscodeRuntimeTools] Added list_repository_files, inspect_git, glob_workspace_files, search_workspace_text and inspect_git_history tools (bounded read-only repository inspection)",
+			"[VscodeRuntimeTools] Added list_repository_files, inspect_git, glob_workspace_files, search_workspace_text, inspect_git_history and read_workspace_matches tools (bounded read-only repository inspection)",
 		)
 	}
 
