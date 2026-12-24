@@ -44,6 +44,7 @@ import { deriveRouteAuthority } from "./proof-coverage.ts";
 import {
 	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
 	buildSelectivePlan,
+	composedTransportEnvFor,
 	supportedRouteRoster,
 	unsupportedClassReason,
 	type EnvironmentPreflight,
@@ -315,4 +316,21 @@ test("SDT02-W1-08 the fresh transport identity refuses missing/foreign/mixed/sea
 			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT + "/sub",
 		}).ok,
 	).toBe(false);
+});
+
+test("SDT02-W1-09 the spawn transport env passes exactly the SDT-02 fresh owner/root pair; unknown kinds get none", () => {
+	// This guards the composed spawn branch: a binding kind that is a registered
+	// composed family must yield its ONE authorized owner/root pair (regression:
+	// a missing family constant import used to throw on the spawn path).
+	const sdt02 = composedTransportEnvFor(SDT02_COMPOSED_BINDING_KIND);
+	expect(sdt02).toEqual({
+		[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+		[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
+	});
+	const sdt05 = composedTransportEnvFor(SDT05_COMPOSED_BINDING_KIND);
+	expect(Object.keys(sdt05).length).toBe(2);
+	const espc = composedTransportEnvFor(ESPC02_COMPOSED_BINDING_KIND);
+	expect(espc).toEqual({});
+	expect(composedTransportEnvFor(undefined)).toEqual({});
+	expect(composedTransportEnvFor("gate-canonical-receipt-json")).toEqual({});
 });

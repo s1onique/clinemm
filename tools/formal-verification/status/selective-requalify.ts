@@ -41,6 +41,7 @@ import {
 	type TypedReason,
 } from "./freshness-status.ts";
 import {
+	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_TRANSPORT_EVIDENCE_ROOT,
 	SDT02_TRANSPORT_EVIDENCE_ROOT_ENV,
 	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
@@ -2141,6 +2142,33 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 }
 
 /**
+ * The exact fresh TRANSPORT env pair a composed-proof family's campaign needs
+ * to authorize its write identity, keyed by the registered binding discriminator.
+ *
+ * Hand the fresh execution identity to the family campaign so the receipt records
+ * THIS act as execution owner and confines its output root to THIS act's own
+ * evidence root. The pair is the ONE authorized complete pair (owner + root)
+ * bound to the already-confined argv out-dir; a missing, foreign, mixed, sealed
+ * or historical pair is refused by the runner itself. An unknown / non-composed
+ * kind yields no env (never a wildcard).
+ */
+export function composedTransportEnvFor(bindingKind: string | undefined): Record<string, string> {
+	if (bindingKind === SDT05_COMPOSED_BINDING_KIND) {
+		return {
+			[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
+		};
+	}
+	if (bindingKind === SDT02_COMPOSED_BINDING_KIND) {
+		return {
+			[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+			[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
+		};
+	}
+	return {};
+}
+
+/**
  * The real qualification runner: spawns the pinned devShell and the incumbent
  * gate entrypoint for ONE allowlisted kernel selection, capturing the receipt
  * to an isolated temp file. No retry, no shell string interpolation.
@@ -2154,30 +2182,7 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 		);
 		const composed = composedFamily !== undefined;
 		const receiptPath = join(tmpdir(), `cq03-qualify-${process.pid}-${Date.now()}.receipt.json`);
-		const composedEnv: Record<string, string> =
-			composedFamily?.bindingKind === SDT05_COMPOSED_BINDING_KIND
-				? {
-						// Hand the fresh execution identity to the SDT-05 campaign so the
-						// receipt records THIS act as execution owner and confines its
-						// output root to THIS act's own evidence root. The pair is the
-						// ONE authorized complete pair (owner + root) bound to the
-						// already-confined argv out-dir; a mismatched, mixed, foreign or
-						// sealed-root pair is refused by the runner itself.
-						[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
-						[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
-					}
-				: composedFamily?.bindingKind === SDT02_COMPOSED_BINDING_KIND
-					? {
-							// ACT-CLINEMM-CQ-06-C3-C3-C2 — the exact analogue for the SDT-02
-							// campaign: the ONE authorized complete pair (fresh execution
-							// owner + fresh confined evidence root) bound to the
-							// already-confined argv out-dir. A missing, foreign, mixed,
-							// sealed-root or historical (source-definition) pair is refused
-							// by the runner itself.
-							[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
-							[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
-						}
-					: {};
+		const composedEnv: Record<string, string> = composedTransportEnvFor(composedFamily?.bindingKind);
 		const childEnv = composed
 			? { ...process.env, ...composedEnv, ...(options.env ?? {}) }
 			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
