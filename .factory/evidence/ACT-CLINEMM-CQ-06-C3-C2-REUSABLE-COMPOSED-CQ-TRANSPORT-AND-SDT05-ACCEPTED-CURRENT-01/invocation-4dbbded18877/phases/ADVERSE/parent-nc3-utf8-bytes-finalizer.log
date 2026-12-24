@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC3 oracle=bytesLeCap=true|rows=2 mutant=bytesLeCap=false|rows=3 cap=1487 byteLen=1788 codeUnitLen=1187 productionBytes=1464 mutantBytes=1788
+
