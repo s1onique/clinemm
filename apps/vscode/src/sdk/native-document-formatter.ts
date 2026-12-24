@@ -51,6 +51,11 @@ export const NATIVE_FORMATTER_LIMITS = {
 	maxLineCount: REVISION_CONDITIONAL_LIMITS.maxLineCount,
 	/** Cooperative provider-wait budget (ms). Not a hard interruption claim. */
 	providerWaitMs: 5_000,
+	/**
+	 * Finite process-local invocation-lifetime bound (fail-closed, no eviction).
+	 * The SAME incumbent bound as the mutation registry — never wider.
+	 */
+	maxTrackedInvocations: REVISION_CONDITIONAL_LIMITS.maxTrackedOperations,
 } as const
 
 /** The model-facing request. The model supplies ONLY a workspace-relative path. */
@@ -93,6 +98,32 @@ export type NativeFormatterRefusal =
 	| "provider_unavailable"
 	| "no_edits_offered"
 	| "proposal_invalid"
+	/**
+	 * ACT-CLINEMM-SDT-02-C2-C1 (F2/F4): the bounded provider-wait budget elapsed
+	 * while the provider was unresolved. This is a TYPED timeout refusal — it is
+	 * NOT an absence-of-provider claim and NOT a "formatted" effect. The
+	 * unresolved provider work is discarded; no edit is admitted afterwards.
+	 */
+	| "provider_timeout"
+	/**
+	 * A same-id duplicate arrived while the original invocation is still
+	 * pending. The duplicate shares the ORIGINAL typed pending status and never
+	 * dispatches a second provider or mutation.
+	 */
+	| "duplicate_pending"
+	/**
+	 * A trusted operation id was reused with a DIFFERENT binding (target,
+	 * baseline revision, captured options or authority identity). It is a
+	 * conflict and can never dispatch another plan or inherit a receipt.
+	 */
+	| "operation_conflict"
+	/** The bounded process-local invocation lifecycle is at capacity (fail closed). */
+	| "capacity_reached"
+	/**
+	 * No incumbent approval is bound to THIS trusted operation identity. The
+	 * route refuses BEFORE any provider dispatch.
+	 */
+	| "authority_unavailable"
 
 export type NativeFormatterAdmission =
 	| { readonly admitted: true; readonly edits: readonly RevisionConditionalEdit[] }
@@ -205,6 +236,11 @@ export type NativeFormatterOutcome =
 	| "activation_disabled"
 	| "workspace_untrusted"
 	| "subject_unavailable"
+	| "provider_timeout"
+	| "duplicate_pending"
+	| "operation_conflict"
+	| "capacity_reached"
+	| "authority_unavailable"
 
 /** One typed, bounded model-facing result. It carries NO raw document text. */
 export interface NativeFormatterResult {
@@ -237,6 +273,16 @@ export function composeNativeFormatterRefusalOutcome(refusal: NativeFormatterRef
 			return "no_edits_offered"
 		case "proposal_invalid":
 			return "proposal_invalid"
+		case "provider_timeout":
+			return "provider_timeout"
+		case "duplicate_pending":
+			return "duplicate_pending"
+		case "operation_conflict":
+			return "operation_conflict"
+		case "capacity_reached":
+			return "capacity_reached"
+		case "authority_unavailable":
+			return "authority_unavailable"
 	}
 }
 
@@ -282,12 +328,189 @@ export interface NativeFormatterHostDeps {
 		baseline: RevisionConditionalDocumentSnapshot,
 		edits: readonly RevisionConditionalEdit[],
 	) => Promise<RevisionConditionalResult>
+	/**
+	 * ACT-CLINEMM-SDT-02-C2-C1 (F2/F4/F6) — optional real post-await subject
+	 * re-observation: is the FROZEN baseline's document still the current,
+	 * ordinary, authorized subject? When absent the module re-derives the
+	 * observation from `resolveTarget` and the frozen baseline URI identity;
+	 * it never assumes the subject is still valid from a pre-await literal.
+	 */
+	readonly isSubjectCurrent?: () => boolean
+	/**
+	 * Optional monotonic clock (ms) for the bounded provider-wait budget. When
+	 * absent `Date.now` is used. Never used to extend the frozen budget.
+	 */
+	readonly now?: () => number
+	/**
+	 * Optional narrowing of the provider-wait budget (ms). A value wider than
+	 * `NATIVE_FORMATTER_LIMITS.providerWaitMs` is clamped to the frozen limit —
+	 * the budget can be tightened for a host/test, never widened.
+	 */
+	readonly providerWaitMs?: number
+	/**
+	 * Optional identity of the immutable invocation inputs (captured effective
+	 * formatting options + incumbent authority identity). Bound into the
+	 * trusted replay identity: a same-id reuse with a DIFFERENT identity is an
+	 * `identity_conflict` and never dispatches another plan.
+	 */
+	readonly bindingIdentity?: () => string
+	/**
+	 * Optional bounded process-local invocation lifecycle. Reserved BEFORE the
+	 * provider is dispatched so a duplicate cannot re-dispatch the provider.
+	 * The production host always supplies one; the pure harness may omit it.
+	 */
+	readonly invocationRegistry?: NativeFormatterInvocationRegistry
+	/**
+	 * ACT-CLINEMM-SDT-02-C2-C1 (F1) — the incumbent approval observation for
+	 * THIS exact trusted operation identity. When supplied, a false result
+	 * refuses BEFORE the provider is dispatched (never invoke opaque
+	 * third-party provider work for an unadmitted request). Absent means the
+	 * harness does not model approval here; the guarded adapter still refuses
+	 * an unbound approval at the effect boundary.
+	 */
+	readonly approvalBound?: () => boolean
 }
 
 /** How the operation id is minted by the host (never by the model). */
 export interface NativeFormatterInvocation {
 	readonly operationId: string
 	readonly request: NativeFormatterRequest
+}
+
+/**
+ * ACT-CLINEMM-SDT-02-C2-C1 (F2) — the bounded, process-local invocation
+ * lifecycle that closes the pre-proposal reservation gap.
+ *
+ * Why a narrow companion state is needed: the incumbent mutation registry
+ * (`RevisionConditionalOperationRegistry`) reserves on the `(baseline, plan)`
+ * pair, and the validated PLAN identity only exists AFTER the provider returns.
+ * A duplicate that arrives while the provider is still pending therefore cannot
+ * hit that registry, so two provider invocations could occur for ONE operation
+ * id. This companion reserves BEFORE the provider is dispatched, binds the
+ * trusted operation identity to the exact immutable invocation inputs, is
+ * bounded by the SAME incumbent limit and fails closed at capacity. Lifetime is
+ * the process/session that owns the host (no durable/exactly-once claim across
+ * restart). It never owns mutation authority — the guarded adapter still does.
+ */
+export type NativeFormatterInvocationState = "reserved" | "terminal"
+
+interface InvocationRecord {
+	readonly bindingKey: string
+	state: NativeFormatterInvocationState
+	inflight?: Promise<NativeFormatterResult>
+	result?: NativeFormatterResult
+}
+
+export type NativeFormatterReservation =
+	| { readonly kind: "new" }
+	| { readonly kind: "duplicate_pending"; readonly inflight: Promise<NativeFormatterResult> }
+	| { readonly kind: "duplicate_terminal"; readonly result: NativeFormatterResult }
+	| { readonly kind: "identity_conflict" }
+	| { readonly kind: "limit_reached" }
+
+export class NativeFormatterInvocationRegistry {
+	private readonly records = new Map<string, InvocationRecord>()
+	private readonly maxInvocations: number
+
+	constructor(maxInvocations: number = NATIVE_FORMATTER_LIMITS.maxTrackedInvocations) {
+		this.maxInvocations = maxInvocations
+	}
+
+	size(): number {
+		return this.records.size
+	}
+
+	/**
+	 * Reserve the single logical operation BEFORE the provider is dispatched.
+	 * Synchronous by construction: no await may occur between reservation and
+	 * the provider call.
+	 */
+	reserve(operationId: string, bindingKey: string): NativeFormatterReservation {
+		const existing = this.records.get(operationId)
+		if (existing !== undefined) {
+			if (existing.bindingKey !== bindingKey) {
+				return { kind: "identity_conflict" }
+			}
+			if (existing.result !== undefined) {
+				return { kind: "duplicate_terminal", result: existing.result }
+			}
+			if (existing.inflight !== undefined) {
+				return { kind: "duplicate_pending", inflight: existing.inflight }
+			}
+			return { kind: "identity_conflict" }
+		}
+		if (this.records.size >= this.maxInvocations) {
+			return { kind: "limit_reached" }
+		}
+		this.records.set(operationId, { bindingKey, state: "reserved" })
+		return { kind: "new" }
+	}
+
+	trackInflight(operationId: string, inflight: Promise<NativeFormatterResult>): void {
+		const record = this.records.get(operationId)
+		if (record !== undefined && record.result === undefined) {
+			record.inflight = inflight
+		}
+	}
+
+	complete(operationId: string, result: NativeFormatterResult): void {
+		const record = this.records.get(operationId)
+		if (record === undefined) return
+		record.state = "terminal"
+		record.result = result
+		record.inflight = undefined
+	}
+}
+
+/** A typed, closed result of awaiting the provider within the bounded budget. */
+type ProviderAwait =
+	| { readonly kind: "settled"; readonly observation: NativeFormatterProviderObservation }
+	| { readonly kind: "rejected" }
+	| { readonly kind: "timeout" }
+
+/**
+ * Await the provider proposal within the monotonic wait budget. On expiry the
+ * late value/rejection is DISCARDED (handlers attached so it can never become
+ * an unhandled rejection) and a typed timeout is returned — no false success
+ * and no provider-absence claim. No hard interruption is claimed: the opaque
+ * provider may keep running independently.
+ */
+function awaitProviderWithinBudget(
+	proposal: Promise<NativeFormatterProviderObservation>,
+	budgetMs: number,
+): Promise<ProviderAwait> {
+	if (budgetMs <= 0) {
+		// Attach handlers so a late settle/reject is absorbed, then time out.
+		proposal.then(
+			() => undefined,
+			() => undefined,
+		)
+		return Promise.resolve({ kind: "timeout" })
+	}
+	return new Promise<ProviderAwait>((resolve) => {
+		let settled = false
+		const timer = setTimeout(() => {
+			if (settled) return
+			settled = true
+			resolve({ kind: "timeout" })
+		}, budgetMs)
+		const maybeUnref = timer as unknown as { unref?: () => void }
+		maybeUnref.unref?.()
+		proposal.then(
+			(observation) => {
+				if (settled) return
+				settled = true
+				clearTimeout(timer)
+				resolve({ kind: "settled", observation })
+			},
+			() => {
+				if (settled) return
+				settled = true
+				clearTimeout(timer)
+				resolve({ kind: "rejected" })
+			},
+		)
+	})
 }
 
 /**
@@ -298,14 +521,18 @@ export interface NativeFormatterInvocation {
  *   1. activation + trust gates (before ANY provider call);
  *   2. resolve the ALREADY OPEN target (never opens a new document);
  *   3. capture the IMMUTABLE baseline BEFORE the provider call;
- *   4. request the provider proposal (awaited);
- *   5. decide admission against the FROZEN baseline (never a re-read);
- *   6. if admitted, compose the original baseline + validated plan into the
+ *   4. RESERVE the trusted operation identity BEFORE the provider call;
+ *   5. request the provider proposal within the bounded wait budget (awaited);
+ *   6. RE-OBSERVE activation/trust/subject/cancellation and the deadline;
+ *   7. decide admission against the FROZEN baseline (never a re-read);
+ *   8. if admitted, compose the original baseline + validated plan into the
  *      incumbent guarded adapter (which owns the revision-conditional effect);
- *   7. compose a typed outcome.
+ *   9. compose a typed outcome.
  *
  * A disabled/untrusted/subject-absent route returns BEFORE the provider is
- * called. A provider result is never treated as an authorization.
+ * called. A provider result is never treated as an authorization. The
+ * post-await revalidation uses the HOST's live observations, never a literal
+ * captured before the await.
  */
 export async function executeNativeFormatter(
 	deps: NativeFormatterHostDeps,
@@ -316,12 +543,22 @@ export async function executeNativeFormatter(
 		outcome: composeNativeFormatterRefusalOutcome(refusal),
 		expectedVersion,
 	})
+	const registry = deps.invocationRegistry
+	const now = deps.now ?? (() => Date.now())
+	const budgetMs = Math.min(
+		deps.providerWaitMs ?? NATIVE_FORMATTER_LIMITS.providerWaitMs,
+		NATIVE_FORMATTER_LIMITS.providerWaitMs,
+	)
 
 	if (!deps.activationEnabled()) {
 		return refuse("activation_disabled", -1)
 	}
 	if (!deps.workspaceTrusted()) {
 		return refuse("workspace_untrusted", -1)
+	}
+	// F1: an unapproved request must never dispatch the opaque provider.
+	if (deps.approvalBound !== undefined && !deps.approvalBound()) {
+		return refuse("authority_unavailable", -1)
 	}
 	const target = deps.resolveTarget(invocation.request)
 	if (target === undefined) {
@@ -333,26 +570,74 @@ export async function executeNativeFormatter(
 		return refuse("subject_unavailable", -1)
 	}
 
-	const observation = await deps.requestProposal(target, baseline)
-	const admission = decideNativeFormatterAdmission({
-		activationEnabled: true,
-		workspaceTrusted: true,
-		subjectAvailable: true,
-		cancelledBeforeEffect: deps.isCancelled(),
-		observation,
-		baseline,
-	})
-	if (!admission.admitted) {
-		return refuse(admission.refusal, baseline.version)
+	// Reserve the trusted operation identity BEFORE the provider is dispatched.
+	const bindingKey = [
+		invocation.request.path,
+		baseline.documentUri,
+		baseline.documentIncarnation,
+		String(baseline.version),
+		deps.bindingIdentity?.() ?? "",
+	].join("\u0000")
+	if (registry !== undefined) {
+		const reservation = registry.reserve(invocation.operationId, bindingKey)
+		if (reservation.kind === "duplicate_terminal") return reservation.result
+		if (reservation.kind === "duplicate_pending") return refuse("duplicate_pending", baseline.version)
+		if (reservation.kind === "identity_conflict") return refuse("operation_conflict", baseline.version)
+		if (reservation.kind === "limit_reached") return refuse("capacity_reached", baseline.version)
 	}
 
-	const adapterResult = await deps.applyPlan(invocation.operationId, baseline, admission.edits)
-	return {
-		operationId: invocation.operationId,
-		outcome: composeNativeFormatterAdapterOutcome(adapterResult),
-		expectedVersion: baseline.version,
-		adapterResult,
+	const run = async (): Promise<NativeFormatterResult> => {
+		const startedAt = now()
+		if (deps.isCancelled()) {
+			return refuse("cancelled", baseline.version)
+		}
+		const awaited = await awaitProviderWithinBudget(deps.requestProposal(target, baseline), budgetMs)
+
+		// Re-observe real authority/subject/cancellation/deadline AFTER the await.
+		if (deps.isCancelled()) {
+			return refuse("cancelled", baseline.version)
+		}
+		if (awaited.kind === "timeout") {
+			return refuse("provider_timeout", baseline.version)
+		}
+		if (now() - startedAt > budgetMs) {
+			return refuse("provider_timeout", baseline.version)
+		}
+		if (awaited.kind === "rejected") {
+			return refuse("provider_unavailable", baseline.version)
+		}
+		const subjectCurrent = deps.isSubjectCurrent
+			? deps.isSubjectCurrent()
+			: deps.resolveTarget(invocation.request)?.documentUri === baseline.documentUri
+		const admission = decideNativeFormatterAdmission({
+			activationEnabled: deps.activationEnabled(),
+			workspaceTrusted: deps.workspaceTrusted(),
+			subjectAvailable: subjectCurrent,
+			cancelledBeforeEffect: deps.isCancelled(),
+			observation: awaited.observation,
+			baseline,
+		})
+		if (!admission.admitted) {
+			return refuse(admission.refusal, baseline.version)
+		}
+
+		const adapterResult = await deps.applyPlan(invocation.operationId, baseline, admission.edits)
+		return {
+			operationId: invocation.operationId,
+			outcome: composeNativeFormatterAdapterOutcome(adapterResult),
+			expectedVersion: baseline.version,
+			adapterResult,
+		}
 	}
+
+	if (registry === undefined) {
+		return await run()
+	}
+	const inflight = run()
+	registry.trackInflight(invocation.operationId, inflight)
+	const result = await inflight
+	registry.complete(invocation.operationId, result)
+	return result
 }
 
 /** The raw, host-shaped text edit the provider returned (untrusted). */

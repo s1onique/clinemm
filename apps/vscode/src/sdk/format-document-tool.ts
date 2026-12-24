@@ -33,8 +33,21 @@ export const FormatDocumentInputSchema = z
 
 export type FormatDocumentInput = z.infer<typeof FormatDocumentInputSchema>
 
+/**
+ * ACT-CLINEMM-SDT-02-C2-C1 (F1) — the per-invocation binding handed to the
+ * host runner. `isCancelled` binds the REAL invocation cancellation (the
+ * runtime `AgentToolContext.signal`), never a model-supplied value.
+ */
+export interface FormatDocumentInvocation {
+	readonly isCancelled?: () => boolean
+}
+
 /** The host-side runner the tool delegates to (binds the VS Code host adapter). */
-export type FormatDocumentRunner = (request: NativeFormatterRequest, operationId: string) => Promise<NativeFormatterResult>
+export type FormatDocumentRunner = (
+	request: NativeFormatterRequest,
+	operationId: string,
+	invocation?: FormatDocumentInvocation,
+) => Promise<NativeFormatterResult>
 
 export interface FormatDocumentToolOptions {
 	/** The production host runner (createVscodeNativeFormatterHost(...) in the VS Code host). */
@@ -64,7 +77,7 @@ export function createFormatDocumentTool(options: FormatDocumentToolOptions): Ag
 		},
 		retryable: false,
 		maxRetries: 0,
-		execute: async (input: unknown, _context: AgentToolContext) => {
+		execute: async (input: unknown, context: AgentToolContext) => {
 			const parsed = FormatDocumentInputSchema.safeParse(input)
 			if (!parsed.success) {
 				return {
@@ -75,8 +88,18 @@ export function createFormatDocumentTool(options: FormatDocumentToolOptions): Ag
 				}
 			}
 			const request: NativeFormatterRequest = { path: parsed.data.path }
-			const operationId = mintOperationId()
-			return await options.run(request, operationId)
+			// ACT-CLINEMM-SDT-02-C2-C1 (F1): the trusted runtime call identity is
+			// the runtime-minted `context.toolCallId` — never a model field and
+			// never a bare minted counter when the runtime supplies one. The real
+			// invocation cancellation is the runtime `context.signal`.
+			const trustedCallId =
+				typeof context?.toolCallId === "string" && context.toolCallId.length > 0 ? context.toolCallId : undefined
+			const operationId = trustedCallId ?? mintOperationId()
+			const signal = context?.signal
+			const invocation: FormatDocumentInvocation = {
+				isCancelled: () => signal?.aborted === true,
+			}
+			return await options.run(request, operationId, invocation)
 		},
 	})
 	tool.validateInput = (input: unknown) => {

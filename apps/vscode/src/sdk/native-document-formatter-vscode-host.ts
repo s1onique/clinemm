@@ -28,11 +28,12 @@ import {
 	dispatchFormatDocumentProvider,
 	findVisibleEditorForPath,
 	type VscodeFormatModule,
-	type VscodeFormatTextEdit,
 } from "@/hosts/vscode/document-format-host"
 import {
 	executeNativeFormatter,
+	NATIVE_FORMATTER_LIMITS,
 	type NativeFormatterHostDeps,
+	NativeFormatterInvocationRegistry,
 	type NativeFormatterProviderObservation,
 	type NativeFormatterRequest,
 	type NativeFormatterResult,
@@ -62,8 +63,21 @@ export interface VscodeFormatterDocument {
 	getText(): string
 }
 
+/**
+ * The host-owned effective editor formatting options. VS Code's
+ * `TextEditor.options` reports `tabSize: number | string` and
+ * `insertSpaces: boolean | string` — `"auto"` (or a numeric string) is NOT a
+ * resolved value and is NEVER reinterpreted here; an unresolved/ambiguous
+ * value fails closed (see `resolveEffectiveFormattingOptions`).
+ */
+export interface VscodeFormatterEditorOptions {
+	readonly tabSize?: unknown
+	readonly insertSpaces?: unknown
+}
+
 export interface VscodeFormatterEditor {
 	readonly document: VscodeFormatterDocument
+	readonly options?: VscodeFormatterEditorOptions
 }
 
 export interface VscodeFormatterModule extends VscodeFormatModule {
@@ -81,14 +95,31 @@ export interface VscodeNativeFormatterHostOptions {
 	resolveActivationEnabled?: () => boolean
 	/** Cancellation observed before any effect (never after). */
 	isCancelled?: () => boolean
+	/**
+	 * ACT-CLINEMM-SDT-02-C2-C1 (F1) — the trusted runtime call identity
+	 * (`AgentToolContext.toolCallId`) for THIS invocation. When supplied it is
+	 * bound into the approval lookup and the trusted replay identity; the model
+	 * cannot supply or spoof it. Absent leaves approval unbound (fail closed).
+	 */
+	trustedOperationIdentity?: () => string | undefined
 	/** The shared process-local operation registry (incumbent owner). */
 	registry: RevisionConditionalOperationRegistry
+	/**
+	 * ACT-CLINEMM-SDT-02-C2-C1 (F2) — the bounded process-local invocation
+	 * lifecycle (reserved BEFORE the provider is dispatched). When absent the
+	 * host keeps one bounded lifecycle for this host instance.
+	 */
+	invocationRegistry?: NativeFormatterInvocationRegistry
 	/**
 	 * Incumbent approval observation for a specific operation id. Supplied by the
 	 * host's approval path; an absent/refusing predicate leaves the guarded
 	 * adapter's per-operation approval unbound, so mutation is refused.
 	 */
 	isOperationApproved?: (operationId: string) => boolean
+	/** Optional monotonic clock (ms) for the bounded provider-wait budget. */
+	now?: () => number
+	/** Optional narrowing of the provider-wait budget (never widened). */
+	providerWaitMs?: number
 	/** Test seam: substitute the `vscode` module. */
 	loadVscodeModule?: () => VscodeFormatterModule
 }
@@ -115,39 +146,113 @@ function snapshotOf(document: VscodeFormatterDocument): RevisionConditionalDocum
 }
 
 /**
- * Flatten the raw VS Code TextEdit shape (`{ range:{start:{line,character},
- * end:{...}}, newText }`) into the bounded flat shape the pure normalizer
- * consumes. A malformed entry is passed through so the normalizer classifies
- * the whole proposal as `failed`.
+ * ACT-CLINEMM-SDT-02-C2-C1 (F5) — the STRICT native TextEdit ingress.
+ *
+ * It accepts ONLY the real nested VS Code TextEdit shape
+ * (`{ range:{start:{line,character}, end:{line,character}}, newText }`). There
+ * is NO `Number(...)` coercion, NO flat test-shape passthrough and NO partial
+ * acceptance: a single malformed entry refuses the WHOLE proposal. Every
+ * coordinate must be an actual finite non-negative safe integer; a numeric
+ * string, `null`, boolean, `NaN`, non-integer/unsafe value or negative value is
+ * malformed. The edit-count cap is checked BEFORE any entry is traversed or
+ * copied, so an oversized array can never be materialized. Out-of-range
+ * coordinates (beyond the frozen UTF-16 line lengths) are left for
+ * `validateRevisionConditionalProposal` against the frozen baseline.
  */
-function flattenProviderEdits(raw: unknown): unknown[] | unknown {
-	if (raw === undefined || raw === null) return raw
-	if (!Array.isArray(raw)) return raw
-	const flattened: unknown[] = []
-	for (const entry of raw as readonly VscodeFormatTextEdit[]) {
-		if (entry === null || typeof entry !== "object") {
-			flattened.push(entry)
-			continue
-		}
-		const candidate = entry as unknown as Record<string, unknown>
-		const range = candidate.range as
-			| { start?: { line?: unknown; character?: unknown }; end?: { line?: unknown; character?: unknown } }
-			| undefined
-		if (range === undefined) {
-			// Already a flat edit (test fixture) — pass through unchanged.
-			flattened.push(entry)
-			continue
-		}
-		const flat: RawFormatterTextEdit = {
-			startLine: Number(range.start?.line),
-			startCharacter: Number(range.start?.character),
-			endLine: Number(range.end?.line),
-			endCharacter: Number(range.end?.character),
-			newText: typeof candidate.newText === "string" ? candidate.newText : (undefined as unknown as string),
-		}
-		flattened.push(flat)
+const MALFORMED_PROVIDER_EDIT = "malformed_provider_edit"
+
+function strictCoordinate(value: unknown): number | undefined {
+	if (typeof value !== "number") return undefined
+	if (!Number.isFinite(value)) return undefined
+	if (!Number.isSafeInteger(value)) return undefined
+	if (value < 0) return undefined
+	return value
+}
+
+export type StrictIngress =
+	| { readonly kind: "ok"; readonly value: unknown }
+	| { readonly kind: "failed"; readonly reason: string }
+
+export function strictTextFieldEdits(raw: unknown): StrictIngress {
+	if (raw === undefined || raw === null) return { kind: "ok", value: raw }
+	if (!Array.isArray(raw)) return { kind: "failed", reason: "unexpected_provider_shape" }
+	// Cap BEFORE traversal/copy: an oversized array is never materialized.
+	if (raw.length > NATIVE_FORMATTER_LIMITS.maxProposalEdits) {
+		return { kind: "failed", reason: "too_many_provider_edits" }
 	}
-	return flattened
+	if (raw.length === 0) return { kind: "ok", value: raw }
+	const flattened: RawFormatterTextEdit[] = []
+	let totalChars = 0
+	for (const entry of raw) {
+		if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+			return { kind: "failed", reason: MALFORMED_PROVIDER_EDIT }
+		}
+		const record = entry as Record<string, unknown>
+		const range = record.range
+		if (range === null || typeof range !== "object" || Array.isArray(range)) {
+			return { kind: "failed", reason: MALFORMED_PROVIDER_EDIT }
+		}
+		const rangeRecord = range as Record<string, unknown>
+		const start = rangeRecord.start
+		const end = rangeRecord.end
+		if (
+			start === null ||
+			typeof start !== "object" ||
+			Array.isArray(start) ||
+			end === null ||
+			typeof end !== "object" ||
+			Array.isArray(end)
+		) {
+			return { kind: "failed", reason: MALFORMED_PROVIDER_EDIT }
+		}
+		const startRecord = start as Record<string, unknown>
+		const endRecord = end as Record<string, unknown>
+		const startLine = strictCoordinate(startRecord.line)
+		const startCharacter = strictCoordinate(startRecord.character)
+		const endLine = strictCoordinate(endRecord.line)
+		const endCharacter = strictCoordinate(endRecord.character)
+		if (startLine === undefined || startCharacter === undefined || endLine === undefined || endCharacter === undefined) {
+			return { kind: "failed", reason: MALFORMED_PROVIDER_EDIT }
+		}
+		const newText = record.newText
+		if (typeof newText !== "string") {
+			return { kind: "failed", reason: MALFORMED_PROVIDER_EDIT }
+		}
+		if (newText.length > NATIVE_FORMATTER_LIMITS.maxNewTextCharsPerEdit) {
+			return { kind: "failed", reason: "edit_text_too_large" }
+		}
+		totalChars += newText.length
+		if (totalChars > NATIVE_FORMATTER_LIMITS.maxTotalNewTextChars) {
+			return { kind: "failed", reason: "total_text_too_large" }
+		}
+		flattened.push({ startLine, startCharacter, endLine, endCharacter, newText })
+	}
+	return { kind: "ok", value: flattened }
+}
+
+/** Bounded effective tab-size range. Never widened for convenience. */
+export const NATIVE_FORMATTER_EFFECTIVE_OPTIONS_LIMITS = {
+	maxTabSize: 64,
+} as const
+
+/**
+ * ACT-CLINEMM-SDT-02-C2-C1 (F6) — validate the host-observed effective editor
+ * options. `tabSize` must be a finite positive integer within the bounded range
+ * and `insertSpaces` a real boolean; `"auto"` / numeric strings are NOT
+ * reinterpreted and an unresolved value returns `undefined` (fail closed — no
+ * silent hardcoded substitute).
+ */
+export function resolveEffectiveFormattingOptions(
+	options: VscodeFormatterEditorOptions | undefined,
+): { readonly tabSize: number; readonly insertSpaces: boolean } | undefined {
+	if (options === undefined || options === null || typeof options !== "object") return undefined
+	const tabSize = options.tabSize
+	const insertSpaces = options.insertSpaces
+	if (typeof tabSize !== "number") return undefined
+	if (!Number.isInteger(tabSize) || tabSize <= 0) return undefined
+	if (tabSize > NATIVE_FORMATTER_EFFECTIVE_OPTIONS_LIMITS.maxTabSize) return undefined
+	if (typeof insertSpaces !== "boolean") return undefined
+	return { tabSize, insertSpaces }
 }
 
 function resolveAuthorizedWorkspaceRoot(candidate: string | undefined): string | undefined {
@@ -202,14 +307,34 @@ export function createVscodeNativeFormatterHost(
 		return absolute
 	}
 
-	const depsFor = (absolutePath: string): NativeFormatterHostDeps => {
+	const depsFor = (
+		absolutePath: string,
+		invocationIsCancelled?: () => boolean,
+		trustedCallId?: string,
+		operationId?: string,
+	): NativeFormatterHostDeps => {
 		const editorFor = (): VscodeFormatterEditor | undefined =>
 			findVisibleEditorForPath(loadModule(), absolutePath) as VscodeFormatterEditor | undefined
+
+		// F6: the effective options are captured ONCE from the ACTUAL resolved
+		// editor BEFORE the provider is awaited, then bound into the invocation
+		// identity and forwarded verbatim. Unresolved options fail closed.
+		let capturedOptions: { readonly tabSize: number; readonly insertSpaces: boolean } | undefined
+		const approvalKey = trustedCallId ?? operationId ?? ""
 
 		return {
 			activationEnabled: () => options.resolveActivationEnabled?.() === true,
 			workspaceTrusted: () => options.resolveWorkspaceTrust?.() === true,
-			isCancelled: () => options.isCancelled?.() === true,
+			// F1: the incumbent approval observation for THIS exact trusted
+			// operation identity. Absent predicate or false => refuse BEFORE the
+			// provider (an unadmitted request never invokes the opaque provider).
+			approvalBound: () => approvalKey.length > 0 && options.isOperationApproved?.(approvalKey) === true,
+			// F1: cancellation is the REAL invocation cancellation composed with
+			// any host-supplied predicate — never a model value.
+			isCancelled: () => options.isCancelled?.() === true || invocationIsCancelled?.() === true,
+			now: options.now,
+			...(options.providerWaitMs !== undefined ? { providerWaitMs: options.providerWaitMs } : {}),
+			...(options.invocationRegistry !== undefined ? { invocationRegistry: options.invocationRegistry } : {}),
 			resolveTarget: (): NativeFormatterTarget | undefined => {
 				const editor = editorFor()
 				if (editor === undefined) return undefined
@@ -219,21 +344,45 @@ export function createVscodeNativeFormatterHost(
 			captureBaseline: (target: NativeFormatterTarget): RevisionConditionalDocumentSnapshot | undefined => {
 				const editor = editorFor()
 				if (editor === undefined) return undefined
+				// F5/W3: refuse a document beyond the finite line bound BEFORE the
+				// unbounded snapshot walk/allocation.
+				if (editor.document.lineCount > NATIVE_FORMATTER_LIMITS.maxLineCount) return undefined
 				const snapshot = snapshotOf(editor.document)
 				if (snapshot.documentUri !== target.documentUri) return undefined
+				capturedOptions = resolveEffectiveFormattingOptions(editor.options)
 				return snapshot
+			},
+			isSubjectCurrent: (): boolean => {
+				const editor = editorFor()
+				if (editor === undefined) return false
+				if (!isOrdinaryOpenWorkspaceDocument(editor.document as never)) return false
+				return true
+			},
+			bindingIdentity: (): string => {
+				const optionsIdentity =
+					capturedOptions === undefined
+						? "options:unresolved"
+						: `options:${capturedOptions.tabSize}:${String(capturedOptions.insertSpaces)}`
+				const trustedIdentity = options.trustedOperationIdentity?.() ?? trustedCallId ?? ""
+				return `${optionsIdentity}\u0000${trustedIdentity}`
 			},
 			requestProposal: async (
 				_target: NativeFormatterTarget,
 				_baseline: RevisionConditionalDocumentSnapshot,
 			): Promise<NativeFormatterProviderObservation> => {
+				// F6: forward the EXACT captured effective options; an unresolved
+				// value is refused honestly BEFORE any provider dispatch.
+				if (capturedOptions === undefined) {
+					return { kind: "failed", reason: "formatting_options_unresolved" }
+				}
 				try {
 					const module = loadModule()
-					const raw = await dispatchFormatDocumentProvider(module, absolutePath, {
-						tabSize: 2,
-						insertSpaces: true,
-					})
-					return normalizeProviderResult(flattenProviderEdits(raw))
+					const raw = await dispatchFormatDocumentProvider(module, absolutePath, capturedOptions)
+					const ingress = strictTextFieldEdits(raw)
+					if (ingress.kind === "failed") {
+						return { kind: "failed", reason: ingress.reason }
+					}
+					return normalizeProviderResult(ingress.value)
 				} catch {
 					return { kind: "failed", reason: "provider_threw" }
 				}
@@ -265,7 +414,17 @@ export function createVscodeNativeFormatterHost(
 		}
 	}
 
-	return async (request: NativeFormatterRequest, operationId: string): Promise<NativeFormatterResult> => {
+	const defaultInvocationRegistry = options.invocationRegistry ?? new NativeFormatterInvocationRegistry()
+	const effectiveOptions: VscodeNativeFormatterHostOptions = {
+		...options,
+		invocationRegistry: defaultInvocationRegistry,
+	}
+
+	return async (
+		request: NativeFormatterRequest,
+		operationId: string,
+		invocation?: { readonly isCancelled?: () => boolean },
+	): Promise<NativeFormatterResult> => {
 		const absolutePath = resolveAbsolutePath(request.path)
 		if (absolutePath === undefined) {
 			// An unresolvable/out-of-root path is a bounded refusal BEFORE any
@@ -276,6 +435,10 @@ export function createVscodeNativeFormatterHost(
 				expectedVersion: -1,
 			}
 		}
-		return await executeNativeFormatter(depsFor(absolutePath), { operationId, request })
+		const trustedCallId = effectiveOptions.trustedOperationIdentity?.()
+		return await executeNativeFormatter(depsFor(absolutePath, invocation?.isCancelled, trustedCallId, operationId), {
+			operationId,
+			request,
+		})
 	}
 }
