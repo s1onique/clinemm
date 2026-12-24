@@ -340,10 +340,11 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 }, 120_000);
 
 
-test("SDT02-W1-07 mandatory membership is the explicit frozen policy (six subjects); no auto-enrollment; duplicate/unknown/unaccepted members fail", () => {
+test("SDT02-W1-07 mandatory membership is the explicit frozen policy (nine subjects); no auto-enrollment; duplicate/unknown/unaccepted members fail", () => {
 	// 1. The explicit, frozen authorized member set (an independent membership
-	// contract, never a list compared only with itself).
-	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(6);
+	// contract, never a list compared only with itself). CQ-06 C4-C2 appended the
+	// three VTK-04/VTK-06 members; the prior six are conserved in place.
+	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(9);
 	expect(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
@@ -351,6 +352,9 @@ test("SDT02-W1-07 mandatory membership is the explicit frozen policy (six subjec
 		SDT02_SUBJECT_ID,
 		VTK03_CLASSIFICATION_SUBJECT_ID,
 		VTK03_DECISION_SUBJECT_ID,
+		"vtk-kernel.editor-auto-approval",
+		"vtk-kernel.local-receipt-gate",
+		"vtk-kernel.local-observed-subject",
 	]);
 	// Exact prior scopes retained; SDT-02 uses the imported registry identity.
 	expect(
@@ -389,12 +393,18 @@ test("SDT02-W1-07 mandatory membership is the explicit frozen policy (six subjec
 		CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId),
 	);
 	expect(resolution.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
-	// The conservation control is a supported subject in the roster yet is NOT a
-	// mandatory member — proof that resolution does not enroll discovered subjects.
+	// CQ-06 C4-C2 — the historical conservation-control id IS now the mandatory
+	// VTK-04 member, so it can no longer serve as the "supported but NOT enrolled"
+	// exemplar. Use the VTK-10 canonical subject instead: it is a supported,
+	// accepted CURRENT subject in the FULL incumbent roster yet is NOT a mandatory
+	// member — proof that resolution never auto-enrolls discovered subjects.
 	expect(regs.some((r) => r.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID)).toBe(true);
 	expect(resolution.members.some((m) => m.subjectId === CI_CONSERVATION_CONTROL_SUBJECT_ID)).toBe(
-		false,
+		true,
 	);
+	const vtk10Subject = "vtk10.elm-obligation-eligibility";
+	expect(regs.some((r) => r.subjectId === vtk10Subject)).toBe(true);
+	expect(resolution.members.some((m) => m.subjectId === vtk10Subject)).toBe(false);
 
 	// 3. Duplicate / unknown / unaccepted members fail closed.
 	const sdt02Reg = regs.find((r) => r.subjectId === SDT02_SUBJECT_ID) as Registration;
