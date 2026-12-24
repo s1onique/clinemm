@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC4 oracle=lines=1 mutant=lines=1,2
+

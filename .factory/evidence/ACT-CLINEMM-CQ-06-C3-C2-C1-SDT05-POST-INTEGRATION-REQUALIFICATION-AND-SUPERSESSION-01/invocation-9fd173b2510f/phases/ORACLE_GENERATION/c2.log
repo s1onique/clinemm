@@ -1,0 +1,12 @@
+
+Dafny program verifier finished with 8 verified, 0 errors
+SDT05C2_FA|fa-valid-control|stop=none|opens=1|reads=1|returned=7|charged=7|closed=1
+SDT05C2_FA|fa-a1-loss-after-lstat|stop=authority|opens=0|reads=0|returned=0|charged=0|closed=0
+SDT05C2_FA|fa-a2-loss-after-descriptor-stat|stop=authority|opens=1|reads=0|returned=0|charged=0|closed=1
+SDT05C2_FA|fa-a3-cancel-after-descriptor-stat|stop=cancel|opens=1|reads=0|returned=0|charged=0|closed=1
+SDT05C2_FA|fa-a4-short-chunk-then-loss|stop=authority|opens=1|reads=1|returned=3|charged=3|closed=1
+SDT05C2_FB|fb-valid-control|status=complete|cause=none|disclosed=1|readBytes=7|column=1|previewUnits=6
+SDT05C2_FB|fb-revoked-post-kernel|status=refused|cause=none|disclosed=0|readBytes=0|column=0|previewUnits=0
+SDT05C2_FB|fb-changed-binding|status=refused|cause=none|disclosed=0|readBytes=0|column=0|previewUnits=0
+SDT05C2_FB|fb-path-denied-same-epoch|status=refused|cause=none|disclosed=0|readBytes=0|column=0|previewUnits=0
+SDT05C2_FB|fb-partial-candidate-revoked|status=refused|cause=none|disclosed=0|readBytes=0|column=0|previewUnits=0

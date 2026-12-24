@@ -1,0 +1,106 @@
+{
+  "phaseId": "ADVERSE",
+  "controls": [
+    {
+      "id": "parent-nc1-exhausted-fabrication",
+      "script": "apps/vscode/src/sdk/sdt05.nc1.exhausted-fabrication.mutation.ts",
+      "scriptSha256": "3684ecd198d6c10470409c3d911f5050866f2a59d36e1e651386ab0f13e7f771",
+      "tag": "NC1",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "parent-nc2-authority-loss",
+      "script": "apps/vscode/src/sdk/sdt05.nc2.authority-loss.mutation.ts",
+      "scriptSha256": "45ed5408b0e67a02362af93936a9c3e0458bc999ad507de1d72428ca3dbb0dde",
+      "tag": "NC2",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "parent-nc3-utf8-bytes-finalizer",
+      "script": "apps/vscode/src/sdk/sdt05.nc3.utf8-bytes-finalizer.mutation.ts",
+      "scriptSha256": "f8c9b86f8427bb4b4a02bdf4d40f85411911df120f23462dda0ff987a119fa93",
+      "tag": "NC3",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "parent-nc4-literal-vs-regex",
+      "script": "apps/vscode/src/sdk/sdt05.nc4.literal-vs-regex.mutation.ts",
+      "scriptSha256": "8c320f2cd0371f46f9945a4a750ce5fb022dae63722780e1cd008f5958c5d9a6",
+      "tag": "NC4",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "c1-nc1-publication-authority",
+      "script": "apps/vscode/src/sdk/sdt05c1.nc1.publication-authority.mutation.ts",
+      "scriptSha256": "6923abeb5bd0ddcd2773df56de7fad525fc39e72634b496998e37fc2f84ba025",
+      "tag": "NC-A",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "c1-nc2-read-budget-admission",
+      "script": "apps/vscode/src/sdk/sdt05c1.nc2.read-budget-admission.mutation.ts",
+      "scriptSha256": "0546d65f162fae5732d1e0b95fda89b0de925c4cf7d4b2f9701577bebf975570",
+      "tag": "NC-B",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "c1-nc3-single-bom",
+      "script": "apps/vscode/src/sdk/sdt05c1.nc3.single-bom.mutation.ts",
+      "scriptSha256": "e2d31803cafca621ec569de65a65d8ce0e2516507edba0b9a2e910724f2ab37f",
+      "tag": "NC-C",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "c2-ncA-read-admission",
+      "script": "apps/vscode/src/sdk/sdt05c2.ncA.read-admission.mutation.ts",
+      "scriptSha256": "9088092d6c2bf147e6ba357784ee47f759d77e5a84785ece80584ba252eaa73e",
+      "tag": "NC-A",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    },
+    {
+      "id": "c2-ncB-publication-gate",
+      "script": "apps/vscode/src/sdk/sdt05c2.ncB.publication-gate.mutation.ts",
+      "scriptSha256": "f57758007120d54f7bc612796ee8e7606bb3700451d090871d063215fbf21843",
+      "tag": "NC-B",
+      "exit": 1,
+      "mismatchMarker": true,
+      "oracleMarker": true,
+      "mutantMarker": true,
+      "timedOut": false
+    }
+  ],
+  "failures": [],
+  "status": "PASS"
+}
