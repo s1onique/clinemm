@@ -99,6 +99,26 @@ function confinedView(rootRel: string): Sdt05ComposedEvidenceView {
 	};
 }
 
+/** Evidence view over the COMMITTED blobs of an exact evidence commit. */
+function committedView(commit: string, rootRel: string): Sdt05ComposedEvidenceView {
+	const blob = (relPath: string): Buffer | null => {
+		if (!COMMIT_RE.test(commit)) return null;
+		if (relPath.split("/").includes("..")) return null;
+		if (!relPath.startsWith(`${rootRel}/`)) return null;
+		return gitBytes(["cat-file", "-p", `${commit}:${relPath}`]);
+	};
+	return {
+		readText: (relPath) => {
+			const out = blob(relPath);
+			return out === null ? null : out.toString("utf8");
+		},
+		sha256: (relPath) => {
+			const out = blob(relPath);
+			return out === null ? null : sha256Bytes(out);
+		},
+	};
+}
+
 interface TamperOutcome {
 	readonly control: string;
 	readonly acceptanceValid: boolean;
@@ -185,7 +205,19 @@ function main(): number {
 	const receipt = JSON.parse(receiptText) as Record<string, unknown>;
 
 	const view = confinedView(INVOCATION_ROOT);
-	const result = parseSdt05ComposedReceipt(receiptText, {
+	// Re-validation of the COMMITTED evidence: --committed <evidence-commit>
+	// reads the receipt and every artifact from actual committed Git blobs.
+	const committedIndex = process.argv.indexOf("--committed");
+	const evidenceCommit = committedIndex >= 0 ? process.argv[committedIndex + 1] : undefined;
+	const committedEvidence =
+		evidenceCommit !== undefined ? committedView(evidenceCommit, INVOCATION_ROOT) : null;
+	const receiptForValidation =
+		committedEvidence !== null ? committedEvidence.readText(RECEIPT_REL) : receiptText;
+	if (receiptForValidation === null) {
+		console.error(`SDT05_VALIDATION_COMMITTED_RECEIPT_UNREADABLE:${String(evidenceCommit)}`);
+		return 2;
+	}
+	const result = parseSdt05ComposedReceipt(receiptForValidation, {
 		evidence: view,
 		provenance,
 		expectedExecutionOwnerAct: ACT_ID,

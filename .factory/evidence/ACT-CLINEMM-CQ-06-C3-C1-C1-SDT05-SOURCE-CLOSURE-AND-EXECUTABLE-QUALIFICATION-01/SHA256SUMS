@@ -32,5 +32,6 @@ b61770fc563282c8182a5c2b1687dffffc33bda1f8cc8a4aa87676ec4d147f6e  ./campaign/pha
 2f89b94cd0c47cae9b14d297ba8bf97a3fa13f507b546034d43ef983d268e17c  ./campaign/phases/ORACLE_GENERATION/parent.rows.txt
 1a94602e8ddd89216b797416666c73f866bd79a02ab1e9a6b06f81b742bc0d8a  ./campaign/phases/ORACLE_GENERATION/summary.json
 1891c55bf182e11fedfbc277fbd4f6a8da83eeeac617f2cfebccf361148af141  ./run/attempt-1.campaign.log
-62c4018c624beef8572cd4f23cb532e5bf056949507a058b7ca6b0eca291134f  ./validation/validate-receipt.ts
+5077bbea603a6de9d0c18f8f0b93b8c3dcabc389e57dcc14900106820e0b74fb  ./validation/validate-receipt.ts
+406eb55ccda54d1d754415476278d98abb61a78d6b446b5deb884a237ee5ba57  ./validation/validation-result-committed.json
 406eb55ccda54d1d754415476278d98abb61a78d6b446b5deb884a237ee5ba57  ./validation/validation-result.json
