@@ -628,10 +628,44 @@ export interface GitStoragePerimeter {
 	readonly commonDir: string
 	readonly objects: string
 	readonly components: readonly GitStorageComponent[]
+	/** Finite-observation accounting for the discovery pass that admitted this layout. */
+	readonly observation: GitStorageObservationAccounting
 }
 
-/** Bound on entries examined in ONE admitted storage directory. */
+/**
+ * Bound on entries examined in ONE admitted storage directory (ACT-CLINEMM-SDT-06-C2
+ * F2). This is a GENUINE observation bound (ACT-CLINEMM-SDT-06-C2-C1 R4): the listing
+ * stops at the cap instead of materializing a listing and trimming it afterwards. It
+ * is never widened.
+ */
 const GIT_STORAGE_ENTRY_CAP = 1024
+
+/**
+ * Bound on entries EXAMINED across ONE discovery pass over every admitted storage
+ * directory together. Host-owned and internal — never caller-configurable. A layout
+ * that needs more observation than this is refused (`out_of_scope`) rather than
+ * silently accepted.
+ */
+const GIT_STORAGE_AGGREGATE_ENTRY_BUDGET = 20000
+
+/** Internal finite-observation accounting for ONE discovery pass (never model-visible). */
+export interface GitStorageObservationAccounting {
+	readonly examinedEntries: number
+	readonly entryCap: number
+	readonly aggregateBudget: number
+}
+
+/** Shared finite observation budget for ONE discovery pass. */
+interface StorageObservationBudget {
+	remaining: number
+	examined: number
+}
+
+/** Outcome of ONE bounded, non-materializing directory observation. */
+type StorageDirectoryList =
+	| { readonly kind: "ok"; readonly names: readonly string[] }
+	| { readonly kind: "overflow" }
+	| { readonly kind: "unreadable" }
 
 type EntryProbe =
 	| { readonly kind: "present"; readonly identity: GitStorageComponentIdentity }
@@ -659,13 +693,45 @@ function probeStorageEntry(abs: string): EntryProbe {
 	}
 }
 
-/** Bounded directory listing: an over-cap or unreadable directory is a denial. */
-function readStorageDirectory(abs: string): string[] | undefined {
+/**
+ * Bounded directory observation (ACT-CLINEMM-SDT-06-C2-C1 R4).
+ *
+ * The directory is observed through ONE open handle and the observation STOPS at the
+ * cap: at most `cap` names are retained, and at most ONE bounded lookahead read
+ * distinguishes an EXACT FIT (`cap` entries then end-of-directory) from an OVERFLOW
+ * (`cap` entries followed by another entry). Nothing is materialized first and no
+ * listing is produced only to be rejected afterwards. Every examined entry — the
+ * lookahead included — is charged to the pass-wide observation budget, and budget
+ * exhaustion refuses the layout. The handle is closed deterministically on every
+ * path (clean stop, exhaustion, unreadable entry or error). A directory that is
+ * unreadable, over-cap or over-budget is a DENIAL, never a partial admission.
+ */
+function readStorageDirectory(abs: string, budget: StorageObservationBudget): StorageDirectoryList {
+	let handle: fs.Dir | undefined
 	try {
-		const names = fs.readdirSync(abs)
-		return names.length > GIT_STORAGE_ENTRY_CAP ? undefined : names
+		handle = fs.opendirSync(abs)
+		const names: string[] = []
+		for (;;) {
+			if (budget.remaining <= 0) return { kind: "overflow" }
+			const entry = handle.readSync()
+			if (entry === null) return { kind: "ok", names }
+			budget.remaining -= 1
+			budget.examined += 1
+			// One bounded lookahead: `names.length >= cap` means this entry already
+			// overflows the cap, so the layout is refused without retaining it.
+			if (names.length >= GIT_STORAGE_ENTRY_CAP) return { kind: "overflow" }
+			names.push(entry.name)
+		}
 	} catch {
-		return undefined
+		return { kind: "unreadable" }
+	} finally {
+		if (handle !== undefined) {
+			try {
+				handle.closeSync()
+			} catch {
+				/* deterministic cleanup: a failed close never admits storage */
+			}
+		}
 	}
 }
 
@@ -799,8 +865,13 @@ export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number
 	if (objects === undefined || !withinRoot(objects)) return undefined
 	if (!bind(objects, objectsIdentity)) return undefined
 
-	const objectsNames = readStorageDirectory(objects)
-	if (objectsNames === undefined) return undefined
+	const budget: StorageObservationBudget = {
+		remaining: GIT_STORAGE_AGGREGATE_ENTRY_BUDGET,
+		examined: 0,
+	}
+	const objectsList = readStorageDirectory(objects, budget)
+	if (objectsList.kind !== "ok") return undefined
+	const objectsNames = objectsList.names
 	for (const name of objectsNames) {
 		const child = path.join(objects, name)
 		const childProbe = probeStorageEntry(child)
@@ -808,8 +879,9 @@ export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number
 		if (name === "pack") {
 			if (childProbe.identity.kind !== "dir") return undefined
 			if (!bind(child, childProbe.identity)) return undefined
-			const packNames = readStorageDirectory(child)
-			if (packNames === undefined) return undefined
+			const packList = readStorageDirectory(child, budget)
+			if (packList.kind !== "ok") return undefined
+			const packNames = packList.names
 			for (const packName of packNames) {
 				const packEntry = path.join(child, packName)
 				const packEntryProbe = probeStorageEntry(packEntry)
@@ -823,8 +895,9 @@ export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number
 		if (name === "info") {
 			if (childProbe.identity.kind !== "dir") return undefined
 			if (!bind(child, childProbe.identity)) return undefined
-			const infoNames = readStorageDirectory(child)
-			if (infoNames === undefined) return undefined
+			const infoList = readStorageDirectory(child, budget)
+			if (infoList.kind !== "ok") return undefined
+			const infoNames = infoList.names
 			for (const infoName of infoNames) {
 				const infoEntry = path.join(child, infoName)
 				const infoEntryProbe = probeStorageEntry(infoEntry)
@@ -834,16 +907,41 @@ export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number
 			continue
 		}
 		if (/^[0-9a-f]{2}$/.test(name)) {
-			// A loose-object fan-out directory is admitted storage too.
+			// A loose-object fan-out directory is admitted storage too, AND so is
+			// EVERY loose object inside it (ACT-CLINEMM-SDT-06-C2-C1 R1). Git reads
+			// individual loose objects from this directory, so admitting only the
+			// enclosing directory would NOT be complete coverage of the loose-object
+			// storage class. Each required loose-object component is observed
+			// non-following and bound to its ORIGINAL filesystem identity; a
+			// non-regular, unavailable, over-cap or over-budget component refuses the
+			// layout instead of being silently skipped.
 			if (childProbe.identity.kind !== "dir") return undefined
 			if (!bind(child, childProbe.identity)) return undefined
+			const looseList = readStorageDirectory(child, budget)
+			if (looseList.kind !== "ok") return undefined
+			for (const looseName of looseList.names) {
+				const looseEntry = path.join(child, looseName)
+				const looseProbe = probeStorageEntry(looseEntry)
+				if (looseProbe.kind !== "present" || looseProbe.identity.kind !== "file") return undefined
+				if (!bind(looseEntry, looseProbe.identity)) return undefined
+			}
 		}
 		// Any other entry is not read by Git as object storage; a symlink among
 		// them was already reported `unavailable` above and refused.
 	}
 
 	components.sort((left, right) => (left.relPath < right.relPath ? -1 : left.relPath > right.relPath ? 1 : 0))
-	return { gitDir, commonDir, objects, components }
+	return {
+		gitDir,
+		commonDir,
+		objects,
+		components,
+		observation: {
+			examinedEntries: budget.examined,
+			entryCap: GIT_STORAGE_ENTRY_CAP,
+			aggregateBudget: GIT_STORAGE_AGGREGATE_ENTRY_BUDGET,
+		},
+	}
 }
 
 /**
