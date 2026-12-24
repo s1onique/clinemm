@@ -56,6 +56,32 @@
       "qualifiedSubjectCommit": "7dde9a08a55813b111a83b2ffe1125ca8ff6bbfc",
       "qualifiedSubjectTree": "df357185c8c98459a1c93c4b283e39f5823c74aa",
       "supersedesAcceptanceId": "ACC-CQ03-RENEWAL-BUDGET-4c934ed61388"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b",
+      "subjectId": "espc02.epistemic-progress-authority",
+      "qualificationScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "requestedScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01/invocation-fc57a85f61df/campaign-receipt.json",
+      "receiptSha256": "43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3",
+      "requiredScopes": [
+        "PARENT_MODEL",
+        "F02_MODEL",
+        "F08_MODEL",
+        "PARENT_CORRESPONDENCE",
+        "F02_CORRESPONDENCE",
+        "SHARED_WITNESSES",
+        "F08_CORRESPONDENCE",
+        "PARENT_ADVERSE",
+        "CHILD_ADVERSE",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "5a637fddd67e34bb2e0b6389393062af54552bb806f72f49f7d2fc595522d49c",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "fc57a85f61df3d42b9bda6775b36f0f6a1ba1427",
+      "qualifiedSubjectTree": "d267d628acf69829dd6f21862d95fbbe4bbeb91f",
+      "supersedesAcceptanceId": null
     }
   ]
 }

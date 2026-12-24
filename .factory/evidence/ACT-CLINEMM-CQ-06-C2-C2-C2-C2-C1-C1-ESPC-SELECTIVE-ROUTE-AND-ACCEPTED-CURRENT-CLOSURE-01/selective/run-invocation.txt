@@ -1,0 +1,6 @@
+QUALIFYING_HEAD=fc57a85f61df3d42b9bda6775b36f0f6a1ba1427
+QUALIFYING_TREE=d267d628acf69829dd6f21862d95fbbe4bbeb91f
+SELECTIVE_ARGV=bun tools/formal-verification/status/selective-requalify.ts --ref fc57a85f61df3d42b9bda6775b36f0f6a1ba1427 --execute --select espc02.epistemic-progress-authority --limit 1 --receipt-dir .factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01/espc
+SELECTIVE_EXIT=0
+SELECTIVE_STAGE=CANDIDATE_PREPARED
+INVOCATION_COUNT=1
