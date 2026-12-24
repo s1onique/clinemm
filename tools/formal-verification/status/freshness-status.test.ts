@@ -46,6 +46,7 @@ import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	buildRegistrations,
+	ESPC02_SUBJECT_ID,
 	OPD_TARGET_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_KERNEL_RECEIPT,
@@ -662,12 +663,39 @@ test("C03 a bound toolchain input change is surfaced despite unavailable executa
 	expect(s.applicability.status).toBe("STALE");
 });
 
-test("C03L live accepted successor without subject provenance: changed input never yields STALE/CURRENT", () => {
-	// Causal discriminator for C03: on the LIVE index the baseline is invalid, so
-	// the changed bound input is surfaced on the freshness axis while
-	// applicability declines to STALE — both typed reasons are preserved.
-	const report = runOver({ [GATE_LOCKFILE_PATH]: { replaceText: "changed-lockfile\n" } });
-	const s = subject(report, KERNEL);
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 fixture correction (documented, causal).
+ *
+ * C03L pins the baseline-unavailable discrimination for a changed bound input.
+ * The prior fixture ran against the LIVE renewal acceptance, whose recorded
+ * execution commit happened to resolve in this checkout, so its baseline was
+ * VALID and the correct verdict was STALE — not the UNKNOWN the fixture assumed.
+ * The premise (unavailable qualifying-subject provenance) must therefore be
+ * CONTROLLED, not inferred from checkout object availability.
+ *
+ * Both cases are exercised over the SAME synthetic accepted-kernel subject
+ * (`synthAcceptedKernel`) with a changed required bound input:
+ *  - provenance UNAVAILABLE (no synthetic subject map) ⇒ CHANGED, UNKNOWN,
+ *    baseline invalid, typed unavailable + input-mismatch reasons conserved,
+ *    never STALE/CURRENT (the prior C03 discrimination);
+ *  - provenance ESTABLISHED ⇒ CHANGED, STALE, never CURRENT.
+ * The change to the subject's bound input is identical in both, so the ONLY
+ * difference is qualifying-subject provenance availability. Assertion strength
+ * is unchanged and independent of any Git object presence in the checkout.
+ */
+const CHANGED_LOCKFILE = "changed-lockfile\n";
+
+test("C03L unavailable qualifying-subject provenance: changed input never yields STALE/CURRENT", () => {
+	const a = synthAcceptedKernel();
+	// Evaluated snapshot: same files, bound lockfile input changed. Provenance
+	// seam intentionally empty ⇒ qualifying-subject provenance is UNAVAILABLE.
+	const evaluatedFiles = { ...a.files, [GATE_LOCKFILE_PATH]: CHANGED_LOCKFILE };
+	const unavailable = new MemSnapshot(evaluatedFiles);
+	const report = evaluateStatus(unavailable, {
+		observer: SUPPRESSED_OBSERVER,
+		registrations: [a.registration],
+	});
+	const s = subject(report, a.registration.subjectId);
 	expect(s.sourceFreshness.status).toBe("CHANGED");
 	expect(s.sourceFreshness.changed).toContain(GATE_LOCKFILE_PATH);
 	expect(s.baseline.valid).toBe(false);
@@ -676,6 +704,26 @@ test("C03L live accepted successor without subject provenance: changed input nev
 	expect(reasonCodes(s)).toContain("INPUT_CHANGED");
 	expect(s.applicability.status).toBe("UNKNOWN");
 	expect(s.applicability.status).not.toBe("STALE");
+	expect(s.applicability.status).not.toBe("CURRENT");
+});
+
+test("C03L established qualifying-subject provenance: same change yields STALE, never CURRENT", () => {
+	const a = synthAcceptedKernel();
+	// Identical evaluated-snapshot change; provenance seam ESTABLISHED (the
+	// synthetic accepted subject resolves), so the baseline stays valid.
+	const evaluatedFiles = { ...a.files, [GATE_LOCKFILE_PATH]: CHANGED_LOCKFILE };
+	const established = new MemSnapshot(evaluatedFiles, a.subjects);
+	const report = evaluateStatus(established, {
+		observer: SUPPRESSED_OBSERVER,
+		registrations: [a.registration],
+	});
+	const s = subject(report, a.registration.subjectId);
+	expect(s.sourceFreshness.status).toBe("CHANGED");
+	expect(s.sourceFreshness.changed).toContain(GATE_LOCKFILE_PATH);
+	expect(s.baseline.valid).toBe(true);
+	expect(reasonCodes(s)).toContain("INPUT_CHANGED");
+	expect(reasonCodes(s)).not.toContain("ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE");
+	expect(s.applicability.status).toBe("STALE");
 	expect(s.applicability.status).not.toBe("CURRENT");
 });
 
@@ -904,15 +952,29 @@ test("IT3 legacy manifest registration: real VTK-10-02 manifest + accepted quali
  * the single expected `added` reconciliation entry, and counts move 21→22 with
  * NOT_QUALIFIED 1→2. Assertion strength is unchanged (the census itself still
  * reconciles with exactly one added subject and no removals).
+ *
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 fixture adjustment (documented).
+ *
+ * The incumbent registration now enrolls the genuinely executed ESPC-02 composed
+ * subject (`espc02.epistemic-progress-authority`) with its typed binding; its
+ * historical disposition is PARTIAL (the predecessor execution exists but is NOT
+ * accepted CURRENT and its receipt is deliberately refused by the typed parser).
+ * The 21-subject CQ-01 census stays frozen; the second `added` reconciliation
+ * entry is the ESPC subject, and counts move 22→23 with PARTIAL 2→3. The added
+ * list is asserted as an exact set (no order sensitivity). Assertion strength is
+ * unchanged: the census still reconciles with exactly the two expected added
+ * subjects and no removals.
  */
 const OPD_ADDED = OPD_TARGET_SUBJECT_ID;
+const ESPC02_ADDED = ESPC02_SUBJECT_ID;
+const EXPECTED_ADDED: readonly string[] = [OPD_ADDED, ESPC02_ADDED].sort();
 
-test("IT4 live inventory reconciles the 21-subject CQ-01 census (+1 OPD discovery subject)", () => {
-	expect(baseReport.summary.subjectCount).toBe(22);
-	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 2, NOT_QUALIFIED: 2, UNKNOWN: 4 });
+test("IT4 live inventory reconciles the 21-subject CQ-01 census (+OPD +ESPC discovery subjects)", () => {
+	expect(baseReport.summary.subjectCount).toBe(23);
+	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 3, NOT_QUALIFIED: 2, UNKNOWN: 4 });
 	expect(baseReport.baselineReconciliation).not.toBeNull();
 	expect(baseReport.baselineReconciliation?.censusSubjectCount).toBe(21);
-	expect(baseReport.baselineReconciliation?.added).toEqual([OPD_ADDED]);
+	expect([...(baseReport.baselineReconciliation?.added ?? [])].sort()).toEqual([...EXPECTED_ADDED]);
 	expect(baseReport.baselineReconciliation?.removed).toEqual([]);
 });
 

@@ -20,6 +20,18 @@ import {
 	VTK_RID_TARGET,
 	VTK_TOCA_TARGET,
 } from "../gate/kernels.ts";
+import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
+import {
+	ESPC02_COMPOSED_PHASE_ROSTER,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	ESPC02_COMPOSED_SCOPE,
+	ESPC02_COMPOSED_SOURCE_INPUTS,
+	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_EXECUTION_OWNER_ACT_ID,
+	ESPC02_FINAL_PHASE_ID,
+	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
+} from "../verification/espc02.composed.campaign.ts";
 
 export type HistoricalDisposition = "QUALIFIED" | "PARTIAL" | "NOT_QUALIFIED" | "UNKNOWN";
 
@@ -127,6 +139,39 @@ export interface CanonicalCompiledArtifactBinding {
 	readonly descriptorSchema: string;
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — typed ESPC-02 composed proof receipt binding.
+ *
+ * A DISCRIMINATED binding for the genuinely executed ESPC-02 composed campaign
+ * receipt (`ESPC02_COMPOSED_PROOF_RECEIPT`, v1.0.0). It keeps the exact subject,
+ * exact declared scope, the nine-phase required scope roster and the complete
+ * source-input closure, all IMPORTED from the runner — no second hand-written
+ * roster. The schema identity is a schema, never a scope.
+ */
+export interface EspcComposedProofReceiptBinding {
+	readonly kind: typeof ESPC02_COMPOSED_BINDING_KIND;
+	/** Committed receipt path (historically the refused predecessor; overridden by
+	 * the accepted-index entry for a genuinely executed successor). */
+	readonly receiptPath: string;
+	/** Exact declared qualification scope the binding qualifies. */
+	readonly qualificationScope: string;
+	/** Exact required phase-scope set the accepted index entry must conserve. */
+	readonly requiredScopes: readonly string[];
+	/** Complete committed whole-file source-input closure. */
+	readonly requiredInputs: readonly RequiredInput[];
+	/** Exact receipt subject identity. */
+	readonly subjectId: string;
+	/** Receipt schema identity the authority understands. */
+	readonly schema: string;
+	readonly schemaVersion: string;
+	/** Nine fixed required phase ids. */
+	readonly requiredPhases: readonly string[];
+	/** Derived final phase id (never supplied by a receipt). */
+	readonly finalPhaseId: string;
+	/** Exact execution-owner ACT the fresh invocation must record. */
+	readonly executionOwnerAct: string;
+}
+
 export interface NoneBinding {
 	readonly kind: "none";
 }
@@ -136,6 +181,7 @@ export type Binding =
 	| GateTargetBinding
 	| ManifestBinding
 	| CanonicalCompiledArtifactBinding
+	| EspcComposedProofReceiptBinding
 	| NoneBinding;
 
 export interface HistoricalAssuranceRegistration {
@@ -767,6 +813,73 @@ function buildActLocalRegistrations(): Registration[] {
 }
 
 
+/**
+ * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — ONE canonical ESPC-02 composed-proof subject.
+ *
+ * The identity constants, nine-phase required roster, final phase id and the
+ * complete source-input closure are IMPORTED from the runner — there is no
+ * second hand-written roster. The scope is the campaign's declared scope; the
+ * schema (`ESPC02_COMPOSED_PROOF_RECEIPT`, v1.0.0) is a SCHEMA, not a scope.
+ */
+export const ESPC02_SUBJECT_ID = ESPC02_COMPOSED_SUBJECT_ID;
+export const ESPC02_CANONICAL_SCOPE = ESPC02_COMPOSED_SCOPE;
+/** Historical refused predecessor receipt (never accepted CURRENT on its own). */
+export const ESPC02_PREDECESSOR_RECEIPT_PATH = `${ESPC02_PREDECESSOR_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the nine fixed stage ids + the derived final. */
+export const ESPC02_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...ESPC02_COMPOSED_PHASE_ROSTER,
+	ESPC02_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from runner). */
+export const ESPC02_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = ESPC02_COMPOSED_SOURCE_INPUTS.map(
+	(s) => ({ path: s.path, role: s.role }),
+);
+export const ESPC02_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/espc02.composed.campaign.ts";
+
+function buildEspcRegistrations(): Registration[] {
+	return [
+		{
+			subjectId: ESPC02_SUBJECT_ID,
+			family: "ESPC-02",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: ESPC02_CANONICAL_SCOPE,
+			historical: {
+				// Genuine predecessor execution exists, but it is NOT accepted CURRENT and
+				// its receipt is deliberately refused by the typed parser (diagnostic only).
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: ESPC02_CANONICAL_SCOPE,
+				evidenceRoot: ESPC02_PREDECESSOR_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: ESPC02_COMPOSED_BINDING_KIND,
+				receiptPath: ESPC02_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: ESPC02_CANONICAL_SCOPE,
+				requiredScopes: ESPC02_REQUIRED_PHASE_SCOPES,
+				requiredInputs: ESPC02_COMPOSED_REQUIRED_INPUTS,
+				subjectId: ESPC02_COMPOSED_SUBJECT_ID,
+				schema: ESPC02_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...ESPC02_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: ESPC02_FINAL_PHASE_ID,
+				executionOwnerAct: ESPC02_EXECUTION_OWNER_ACT_ID,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${ESPC02_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				ESPC02_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 interface NonGateMeta {
 	readonly kind: SubjectKind;
 	readonly family: string;
@@ -860,6 +973,7 @@ export function buildRegistrations(): Registration[] {
 		...buildGateKernelRegistrations(),
 		...buildGateTargetRegistrations(),
 		...buildActLocalRegistrations(),
+		...buildEspcRegistrations(),
 		...buildNonGateRegistrations(),
 	];
 }

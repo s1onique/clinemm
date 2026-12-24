@@ -72,6 +72,12 @@ import {
 	externalDependencySetFingerprint,
 	verifyResolverCorrespondence,
 } from "./external-dependency-commitment.ts";
+import {
+	ESPC02_COMPOSED_BINDING_KIND,
+	parseEspcComposedReceipt,
+	type EspcComposedEvidenceView,
+	type EspcComposedProvenance,
+} from "./espc02.composed.receipt.ts";
 
 import {
 	buildCanonicalObservation,
@@ -2050,7 +2056,10 @@ function emptyBaseline(reason: TypedReason): ParsedBaseline {
 const HISTORICAL_SELECTION = (reg: Registration): ReceiptSelection => {
 	const b = reg.binding;
 	const scopes =
-		b !== null && (b.kind === "gate-canonical-receipt-json" || b.kind === "canonical-compiled-artifact")
+		b !== null &&
+		(b.kind === "gate-canonical-receipt-json" ||
+			b.kind === "canonical-compiled-artifact" ||
+			b.kind === ESPC02_COMPOSED_BINDING_KIND)
 			? b.requiredScopes
 			: null;
 	return {
@@ -2109,7 +2118,9 @@ function selectAcceptedReceipt(
 	const binding = reg.binding;
 	if (
 		binding === null ||
-		(binding.kind !== "gate-canonical-receipt-json" && binding.kind !== "canonical-compiled-artifact")
+		(binding.kind !== "gate-canonical-receipt-json" &&
+			binding.kind !== "canonical-compiled-artifact" &&
+			binding.kind !== ESPC02_COMPOSED_BINDING_KIND)
 	) {
 		return refuse([{ code: "ACCEPTED_RECEIPT_SUBJECT_NOT_BINDABLE", detail: reg.subjectId }]);
 	}
@@ -2237,6 +2248,45 @@ function canonicalExecutionObservationView(snapshot: Snapshot, selection: Receip
 	return snapshot;
 }
 
+/**
+ * ESPC-02 typed evidence view: reads the committed artifact bytes from the
+ * PUBLICATION/evaluated snapshot (never the local mutable filesystem).
+ */
+function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
+	return {
+		readText: (relPath: string) => snapshot.readText(relPath),
+		sha256: (relPath: string) => {
+			const e = snapshot.read(relPath);
+			return e.objectType === "blob" ? e.sha256 : null;
+		},
+	};
+}
+
+/**
+ * ESPC-02 independent execution-subject provenance from actual resolved local
+ * Git objects. Never falls back to the evaluated HEAD: an unresolvable commit
+ * or missing blob yields null so the typed parser refuses the receipt.
+ */
+function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
+	return {
+		resolveTree: (commit: string) => {
+			const p = snapshot.subjectProvenance ? snapshot.subjectProvenance(commit) : null;
+			if (p === null || p.resolvedCommit !== commit) return null;
+			return p.resolvedTree;
+		},
+		readBlobSha256: (commit: string, path: string) => {
+			const p = snapshot.subjectProvenance ? snapshot.subjectProvenance(commit) : null;
+			if (p === null || p.resolvedCommit !== commit) return null;
+			return p.readBlobSha256(path);
+		},
+		readBlobText: (commit: string, path: string) => {
+			const sub = snapshot.subSnapshot ? snapshot.subSnapshot(commit) : null;
+			if (sub === null) return null;
+			return sub.readText(path);
+		},
+	};
+}
+
 function parseBindingReceipt(
 	snapshot: Snapshot,
 	reg: Registration,
@@ -2258,6 +2308,8 @@ function parseBindingReceipt(
 			requiredScopes: selection.requiredScopes ?? binding.requiredScopes,
 		};
 	} else if (selected && binding.kind === "canonical-compiled-artifact") {
+		effective = { ...binding, receiptPath: selection.receiptPath as string };
+	} else if (selected && binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
 		effective = { ...binding, receiptPath: selection.receiptPath as string };
 	}
 	if (effective.kind === "canonical-compiled-artifact") {
@@ -2293,6 +2345,32 @@ function parseBindingReceipt(
 			parsed: parseCanonicalArtifactReceipt(cText, effective, reg.subjectId, observation),
 			receiptIdentity: cReceiptIdentity,
 		};
+	}
+	if (effective.kind === ESPC02_COMPOSED_BINDING_KIND) {
+		const entry = snapshot.read(effective.receiptPath);
+		const receiptIdentity = entry.objectType === "blob" ? entry.sha256 : null;
+		const text = snapshot.readText(effective.receiptPath);
+		if (text === null) {
+			return { parsed: failedBaseline("RECEIPT_MISSING", effective.receiptPath), receiptIdentity };
+		}
+		// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — EXECUTION vs PUBLICATION snapshot.
+		// The invocation's recorded execution subject/toolchain/source-input
+		// provenance is validated against the actual resolved EXECUTION Git object
+		// (subjectProvenance + subSnapshot). The evaluated/publication snapshot
+		// supplies ONLY the committed artifact bytes (evidence view) and the
+		// freshness/material-drift comparison (evaluateInputs). An accepted index
+		// entry additionally binds the exact recorded execution subject.
+		const expectedExecutionSubject =
+			selected && selection.qualifiedSubjectCommit !== null && selection.qualifiedSubjectTree !== null
+				? { commit: selection.qualifiedSubjectCommit, tree: selection.qualifiedSubjectTree }
+				: null;
+		const parsed = parseEspcComposedReceipt(text, {
+			evidence: espcEvidenceView(snapshot),
+			provenance: espcProvenance(snapshot),
+			expectedExecutionOwnerAct: effective.executionOwnerAct,
+			expectedExecutionSubject,
+		});
+		return { parsed, receiptIdentity };
 	}
 	if (effective.kind === "gate-canonical-receipt-json" || effective.kind === "gate-target-receipt-text") {
 		const entry = snapshot.read(effective.receiptPath);
@@ -2850,9 +2928,10 @@ function evaluateOwn(
 	// F5: the selected acceptance must bind the EXACT input closure it qualified.
 	let selection = initialSelection;
 	const isCanonicalBinding = reg.binding?.kind === "canonical-compiled-artifact";
+	const isEspcBinding = reg.binding?.kind === ESPC02_COMPOSED_BINDING_KIND;
 	if (
 		selection.source === "ACCEPTED_INDEX_ENTRY" &&
-		(reg.binding?.kind === "gate-canonical-receipt-json" || isCanonicalBinding)
+		(reg.binding?.kind === "gate-canonical-receipt-json" || isCanonicalBinding || isEspcBinding)
 	) {
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
 		const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
@@ -2920,6 +2999,22 @@ function evaluateOwn(
 			qualifiedSubjectTree: selection.qualifiedSubjectTree,
 			inputFingerprint: selection.inputFingerprint,
 			reasons: [{ code: "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId }],
+		};
+	}
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — a genuinely executed ESPC-02 composed
+	// receipt becomes CURRENT ONLY through the incumbent ACCEPTED INDEX entry.
+	// Bootstrap (no accepted entry) is exactly unqualified/UNKNOWN; a present or
+	// historical receipt can never by itself establish CURRENT.
+	if (isEspcBinding && selection.source !== "ACCEPTED_INDEX_ENTRY") {
+		selection = {
+			source: "REFUSED",
+			acceptanceId: selection.acceptanceId,
+			receiptPath: selection.receiptPath,
+			requiredScopes: selection.requiredScopes,
+			qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
+			qualifiedSubjectTree: selection.qualifiedSubjectTree,
+			inputFingerprint: selection.inputFingerprint,
+			reasons: [{ code: "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId }],
 		};
 	}
 	const inputs = evaluateInputs(snapshot, reg, parsed, options);
