@@ -307,9 +307,16 @@ export type GitHistoryExecOutcome =
 	| {
 			readonly kind: "exit"
 			readonly exitCode: number
-			/** Retained stdout bytes (== byte length of `stdout`). */
+			/** Retained stdout bytes (== `stdout.byteLength`). */
 			readonly stdoutBytes: number
-			readonly stdout: string
+			/**
+			 * ACT-CLINEMM-SDT-06-C1 (F1/F3): the transport carries the EXACT
+			 * retained bytes. Decoding is the parser's strict job — never the
+			 * transport's — so an invalid-UTF-8 pathname can never be silently
+			 * rewritten into a different (substituted) filename before the
+			 * authority check.
+			 */
+			readonly stdout: Buffer
 	  }
 	/** The child produced more than the admitted per-child byte allowance. */
 	| { readonly kind: "overflow"; readonly retainedBytes: number }
@@ -429,7 +436,7 @@ export const DEFAULT_GIT_HISTORY_RUNTIME: GitHistoryRuntime = {
 					kind: "exit",
 					exitCode: code,
 					stdoutBytes: retained,
-					stdout: Buffer.concat(chunks).toString("utf8"),
+					stdout: Buffer.concat(chunks),
 				})
 			})
 		}),
@@ -441,29 +448,66 @@ export const DEFAULT_GIT_HISTORY_RUNTIME: GitHistoryRuntime = {
 
 const GIT_HEX_RE = /^[0-9a-f]+$/
 
+/**
+ * STRICT UTF-8 decoding (ACT-CLINEMM-SDT-06-C1 F1/F3).
+ *
+ * `fatal: true` rejects every malformed / truncated / overlong sequence instead
+ * of substituting U+FFFD; `ignoreBOM: true` keeps a leading U+FEFF as a real
+ * character so a filename is never rewritten by the decoder. A *valid* U+FFFD
+ * encoded as UTF-8 therefore remains a distinct, legal name.
+ */
+const STRICT_UTF8_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
+
+function decodeStrictUtf8(bytes: Uint8Array): string | undefined {
+	try {
+		return STRICT_UTF8_DECODER.decode(bytes)
+	} catch {
+		return undefined
+	}
+}
+
 /** The admitted commit headers: immutable tree id and the actual parent list. */
 export interface GitCommitHeaders {
 	readonly tree: string
 	readonly parents: readonly string[]
 }
 
+const TREE_PREFIX = Buffer.from("tree ", "ascii")
+const PARENT_PREFIX = Buffer.from("parent ", "ascii")
+
+function startsWithBytes(line: Buffer, prefix: Buffer): boolean {
+	if (line.length < prefix.length) return false
+	for (let i = 0; i < prefix.length; i += 1) {
+		if (line[i] !== prefix[i]) return false
+	}
+	return true
+}
+
 /**
  * Parse only the `tree` / `parent` header lines of a `cat-file commit` payload.
  * Author, committer and message are NEVER parsed or disclosed. Malformed or
  * unsupported header data yields `undefined` (a typed refusal), never data.
+ *
+ * ACT-CLINEMM-SDT-06-C1: byte-oriented so an unrelated non-UTF-8 author name in
+ * the same header block can never reject or rewrite the admitted identity.
  */
-export function parseGitCommitHeaders(text: string, oidLength: number): GitCommitHeaders | undefined {
+export function parseGitCommitHeaders(payload: Buffer, oidLength: number): GitCommitHeaders | undefined {
 	let tree: string | undefined
 	const parents: string[] = []
-	for (const line of text.split("\n")) {
-		if (line === "") break
-		if (line.startsWith("tree ")) {
-			const value = line.slice(5).trim()
+	let start = 0
+	while (start <= payload.length) {
+		let end = payload.indexOf(0x0a, start)
+		if (end === -1) end = payload.length
+		const line = payload.subarray(start, end)
+		start = end + 1
+		if (line.length === 0) break
+		if (startsWithBytes(line, TREE_PREFIX)) {
+			const value = line.subarray(TREE_PREFIX.length).toString("latin1").trim()
 			if (value.length !== oidLength || !GIT_HEX_RE.test(value)) return undefined
 			if (tree !== undefined) return undefined
 			tree = value
-		} else if (line.startsWith("parent ")) {
-			const value = line.slice(7).trim()
+		} else if (startsWithBytes(line, PARENT_PREFIX)) {
+			const value = line.subarray(PARENT_PREFIX.length).toString("latin1").trim()
 			if (value.length !== oidLength || !GIT_HEX_RE.test(value)) return undefined
 			parents.push(value)
 		}
@@ -478,33 +522,60 @@ export interface GitNameStatusRecord {
 	readonly path: string
 }
 
+const ADMITTED_NAME_STATUS = new Set([0x41, 0x4d, 0x44, 0x54]) // A M D T
+
 /**
- * Parse the NUL-delimited `--name-status -z` record stream. Byte-preserving:
- * paths keep spaces, tabs and newlines. An odd token count, an empty path or a
- * status outside the narrow admitted set is a MALFORMED frame (`undefined`).
+ * Parse the NUL-delimited `--name-status -z` record stream over its EXACT bytes.
+ *
+ * Framing contract (ACT-CLINEMM-SDT-06-C1 F3): an empty stream is zero records
+ * ONLY because the caller admits it after a successful native exit; every other
+ * stream must be a complete sequence of `status NUL path NUL` frames INCLUDING
+ * the terminal NUL. A stream missing its final NUL, an empty path, a status
+ * outside A/M/D/T or any trailing token is MALFORMED (`undefined`) — never a
+ * shortened-but-successful row list.
+ *
+ * Path identity contract (F1): each path is decoded with STRICT UTF-8. An
+ * invalid sequence yields `undefined` (the whole record stream is refused)
+ * rather than a substituted U+FFFD spelling; no replacement, no normalization,
+ * no BOM stripping and no separator rewriting ever changes a name.
  */
-export function parseGitNameStatusRecords(stdout: string): GitNameStatusRecord[] | undefined {
-	const tokens = stdout.split("\u0000")
-	if (tokens.length > 0 && tokens[tokens.length - 1] === "") tokens.pop()
-	if (tokens.length % 2 !== 0) return undefined
+export function parseGitNameStatusRecords(stdout: Uint8Array): GitNameStatusRecord[] | undefined {
+	const bytes = Buffer.isBuffer(stdout) ? stdout : Buffer.from(stdout)
+	if (bytes.length === 0) return []
+	// Every admitted frame stream ends with a terminal NUL.
+	if (bytes[bytes.length - 1] !== 0) return undefined
+	const frames: Buffer[] = []
+	let start = 0
+	for (let i = 0; i < bytes.length; i += 1) {
+		if (bytes[i] === 0) {
+			frames.push(bytes.subarray(start, i))
+			start = i + 1
+		}
+	}
+	if (start !== bytes.length) return undefined
+	if (frames.length % 2 !== 0) return undefined
 	const records: GitNameStatusRecord[] = []
-	for (let i = 0; i < tokens.length; i += 2) {
-		const status = tokens[i]
-		const recordPath = tokens[i + 1]
-		if (status !== "A" && status !== "M" && status !== "D" && status !== "T") return undefined
-		if (recordPath === undefined || recordPath.length === 0) return undefined
-		records.push({ status, path: recordPath })
+	for (let i = 0; i < frames.length; i += 2) {
+		const statusFrame = frames[i]
+		const pathFrame = frames[i + 1]
+		if (statusFrame.length !== 1 || !ADMITTED_NAME_STATUS.has(statusFrame[0])) return undefined
+		if (pathFrame === undefined || pathFrame.length === 0) return undefined
+		const decodedPath = decodeStrictUtf8(pathFrame)
+		if (decodedPath === undefined) return undefined
+		records.push({ status: String.fromCharCode(statusFrame[0]), path: decodedPath })
 	}
 	return records
 }
 
 /** Parse the bounded `log --format` chain stream into ordered OID/tree/parent triples. */
 export function parseGitHistoryChain(
-	stdout: string,
+	stdout: Buffer,
 	oidLength: number,
 ): (GitCommitHeaders & { readonly commit: string })[] | undefined {
+	const text = decodeStrictUtf8(stdout)
+	if (text === undefined) return undefined
 	const chain: (GitCommitHeaders & { readonly commit: string })[] = []
-	for (const rawLine of stdout.split("\n")) {
+	for (const rawLine of text.split("\n")) {
 		const line = rawLine.trim()
 		if (line.length === 0) continue
 		const tokens = line.split(/\s+/)
@@ -521,6 +592,103 @@ export function parseGitHistoryChain(
 		chain.push({ commit, tree, parents })
 	}
 	return chain
+}
+
+// ---------------------------------------------------------------------------
+// F2 — bounded metadata perimeter discovery (never an authority oracle)
+// ---------------------------------------------------------------------------
+
+/** The admitted repository storage perimeter: canonical and inside the root. */
+export interface GitStoragePerimeter {
+	readonly gitDir: string
+	readonly commonDir: string
+	readonly objects: string
+}
+
+/**
+ * Bounded metadata discovery from the AUTHORIZED root only (ACT-CLINEMM-SDT-06-C1
+ * F2). It dispatches NO Git command: `<root>/.git`, `gitdir:`, `commondir` and
+ * `objects` are plain filesystem observations of paths inside the authorized
+ * root. Any layout that redirects metadata outside the authorized root, or that
+ * cannot be proved canonical (symlink, escaping gitfile, object redirect), is
+ * refused BEFORE any object read — `rev-parse` is never used to obtain
+ * permission after the fact.
+ */
+export function discoverGitStoragePerimeter(rootAbs: string, maxDirChars: number): GitStoragePerimeter | undefined {
+	const withinRoot = (candidate: string): boolean => {
+		if (candidate === rootAbs) return true
+		const prefix = rootAbs.endsWith(path.sep) ? rootAbs : rootAbs + path.sep
+		return candidate.startsWith(prefix)
+	}
+	const canonical = (raw: string): string | undefined => {
+		try {
+			return fs.realpathSync(raw)
+		} catch {
+			return undefined
+		}
+	}
+	const readMarker = (file: string): string | undefined => {
+		let stat: fs.Stats
+		try {
+			stat = fs.lstatSync(file)
+		} catch {
+			return undefined
+		}
+		if (!stat.isFile()) return undefined
+		let text: string
+		try {
+			text = fs.readFileSync(file, "utf8")
+		} catch {
+			return undefined
+		}
+		return (text.split("\n")[0] ?? "").trim()
+	}
+	const dotGit = path.join(rootAbs, ".git")
+	let dotGitStat: fs.Stats
+	try {
+		dotGitStat = fs.lstatSync(dotGit)
+	} catch {
+		return undefined
+	}
+	if (dotGitStat.isSymbolicLink()) return undefined
+	let gitDirRaw = dotGit
+	if (dotGitStat.isFile()) {
+		const marker = readMarker(dotGit)
+		if (marker === undefined || !marker.startsWith("gitdir:")) return undefined
+		const target = marker.slice("gitdir:".length).trim()
+		if (target.length === 0 || target.length > maxDirChars) return undefined
+		gitDirRaw = path.isAbsolute(target) ? target : path.resolve(rootAbs, target)
+	} else if (!dotGitStat.isDirectory()) {
+		return undefined
+	}
+	const gitDir = canonical(gitDirRaw)
+	if (gitDir === undefined || !withinRoot(gitDir)) return undefined
+	let commonDirRaw = gitDir
+	let commonMarkerStat: fs.Stats | undefined
+	try {
+		commonMarkerStat = fs.lstatSync(path.join(gitDir, "commondir"))
+	} catch {
+		commonMarkerStat = undefined
+	}
+	if (commonMarkerStat !== undefined) {
+		if (!commonMarkerStat.isFile()) return undefined
+		const rel = readMarker(path.join(gitDir, "commondir"))
+		if (rel === undefined || rel.length === 0 || rel.length > maxDirChars) return undefined
+		commonDirRaw = path.isAbsolute(rel) ? rel : path.resolve(gitDir, rel)
+	}
+	const commonDir = canonical(commonDirRaw)
+	if (commonDir === undefined || !withinRoot(commonDir)) return undefined
+	const objectsRaw = path.join(commonDir, "objects")
+	let objectsStat: fs.Stats
+	try {
+		objectsStat = fs.lstatSync(objectsRaw)
+	} catch {
+		return undefined
+	}
+	if (objectsStat.isSymbolicLink() || !objectsStat.isDirectory()) return undefined
+	const objects = canonical(objectsRaw)
+	if (objects === undefined || !withinRoot(objects)) return undefined
+	return { gitDir, commonDir, objects }
 }
 
 // ---------------------------------------------------------------------------
@@ -564,9 +732,9 @@ function emptyHistoryResult(
 // The kernel
 // ---------------------------------------------------------------------------
 
-/** Internal: one native invocation observation. */
+/** Internal: one native invocation observation (raw bytes, never decoded). */
 type InvokeOutcome =
-	| { readonly kind: "stdout"; readonly exitCode: number; readonly stdout: string }
+	| { readonly kind: "stdout"; readonly exitCode: number; readonly stdout: Buffer }
 	| { readonly kind: "stopped" }
 
 /**
@@ -642,6 +810,13 @@ export async function runGitHistoryInspection(
 			step({ kind: "authority_loss" })
 			return true
 		}
+		// F2 (post-await re-consumption): the admitted metadata perimeter must
+		// still be the SAME canonical storage. Observed retargeting of the
+		// worktree gitfile / commondir / object store is an authority loss.
+		if (!perimeterIntact()) {
+			step({ kind: "authority_loss" })
+			return true
+		}
 		if (isCancelled()) {
 			step({ kind: "cancelled" })
 			return true
@@ -687,24 +862,29 @@ export async function runGitHistoryInspection(
 	const buildResult = (extra: Partial<GitHistoryResult>): GitHistoryResult => {
 		const cls = classifyGitHistory(state, mode)
 		const truncatedBy = state.truncatedBy ?? cls.truncatedBy
+		// F5: an authority loss (including observed storage retargeting)
+		// SUPPRESSES every retained identity, row and counter — never a
+		// silently shortened complete/no_changes and never a late disclosure.
+		const suppressed = state.authorityLost
+		const safeExtra: Partial<GitHistoryResult> = suppressed ? { rows: [], rowCount: 0, scopeComplete: false } : extra
 		return {
 			operationId: request.operationId,
 			mode,
 			status: cls.status,
 			...(cls.reason === undefined ? {} : { reason: cls.reason }),
 			...(truncatedBy === undefined ? {} : { truncatedBy }),
-			...(capturedHead === undefined ? {} : { capturedHead }),
-			...(capturedTree === undefined ? {} : { capturedTree }),
+			...(suppressed || capturedHead === undefined ? {} : { capturedHead }),
+			...(suppressed || capturedTree === undefined ? {} : { capturedTree }),
 			rows: [],
 			rowCount: 0,
-			examinedRecordCount: state.examinedRecords,
-			invocationCount: state.invocations,
-			readByteCount: state.readBytes,
-			filteredProtectedCount: state.filteredProtected,
-			scopeComplete: state.exhausted,
+			examinedRecordCount: suppressed ? 0 : state.examinedRecords,
+			invocationCount: suppressed ? 0 : state.invocations,
+			readByteCount: suppressed ? 0 : state.readBytes,
+			filteredProtectedCount: suppressed ? 0 : state.filteredProtected,
+			scopeComplete: suppressed ? false : state.exhausted,
 			authorityApplied: true,
 			...(truncatedBy === undefined ? {} : { note: gitHistoryTruncationNote(truncatedBy) }),
-			...extra,
+			...safeExtra,
 		}
 	}
 
@@ -746,6 +926,33 @@ export async function runGitHistoryInspection(
 	}
 
 	// -----------------------------------------------------------------------
+	// F2 — metadata storage perimeter, discovered from the AUTHORIZED root only
+	//
+	// The preflight is plain filesystem observation INSIDE the authorized root
+	// and dispatches NOTHING. A layout whose metadata cannot be proved canonical
+	// and in-root (separate git dir, external commondir, object redirect,
+	// symlink) is refused BEFORE any object read: `rev-parse` is never used to
+	// discover — and thereby obtain — permission for an unadmitted store.
+	// -----------------------------------------------------------------------
+	const admittedPerimeter = discoverGitStoragePerimeter(rootAbs, limits.maxDirectoryChars)
+	if (admittedPerimeter === undefined) {
+		return emptyHistoryResult(request.operationId, mode, "refused", {
+			reason: "out_of_scope",
+			authorityApplied: true,
+		})
+	}
+	/** Re-consume the SAME admitted storage perimeter (never adopts a new one). */
+	const perimeterIntact = (): boolean => {
+		const current = discoverGitStoragePerimeter(rootAbs, limits.maxDirectoryChars)
+		if (current === undefined) return false
+		return (
+			current.gitDir === admittedPerimeter.gitDir &&
+			current.commonDir === admittedPerimeter.commonDir &&
+			current.objects === admittedPerimeter.objects
+		)
+	}
+
+	// -----------------------------------------------------------------------
 	// Repository admission (host-fixed argv; canonical worktree-root equality)
 	// -----------------------------------------------------------------------
 	const admission = await invoke([
@@ -761,7 +968,15 @@ export async function runGitHistoryInspection(
 	if (admission.exitCode !== 0) {
 		return emptyHistoryResult(request.operationId, mode, "not_found", { reason: "not_found" })
 	}
-	const admissionLines = admission.stdout.split("\n").map((l) => l.trim())
+	const admissionText = decodeStrictUtf8(admission.stdout)
+	if (admissionText === undefined) {
+		return emptyHistoryResult(request.operationId, mode, "truncated", {
+			reason: "enumeration_error",
+			truncatedBy: "malformed_frame",
+			authorityApplied: true,
+		})
+	}
+	const admissionLines = admissionText.split("\n").map((l) => l.trim())
 	if (admissionLines.length < 6) {
 		return emptyHistoryResult(request.operationId, mode, "truncated", { reason: "enumeration_error", authorityApplied: true })
 	}
@@ -813,6 +1028,14 @@ export async function runGitHistoryInspection(
 			authorityApplied: true,
 		})
 	}
+	// F2: the OBSERVED metadata identity must be exactly the admitted perimeter
+	// (worktree-root equality alone is not authority over the object store).
+	if (gitDirAbs !== admittedPerimeter.gitDir || commonDirAbs !== admittedPerimeter.commonDir) {
+		return emptyHistoryResult(request.operationId, mode, "refused", {
+			reason: "out_of_scope",
+			authorityApplied: true,
+		})
+	}
 	for (const candidate of [
 		path.join(commonDirAbs, "objects", "info", "alternates"),
 		path.join(commonDirAbs, "objects", "info", "http-alternates"),
@@ -853,7 +1076,15 @@ export async function runGitHistoryInspection(
 		// Unborn/missing HEAD is typed unavailable, NEVER an empty history.
 		return emptyHistoryResult(request.operationId, mode, "not_found", { reason: "not_found", authorityApplied: true })
 	}
-	const headOid = headResolution.stdout.trim()
+	const headOidText = decodeStrictUtf8(headResolution.stdout)
+	if (headOidText === undefined) {
+		return emptyHistoryResult(request.operationId, mode, "truncated", {
+			reason: "enumeration_error",
+			truncatedBy: "malformed_frame",
+			authorityApplied: true,
+		})
+	}
+	const headOid = headOidText.trim()
 	if (headOid.length !== oidLength || !GIT_HEX_RE.test(headOid)) {
 		return emptyHistoryResult(request.operationId, mode, "truncated", {
 			reason: "enumeration_error",
@@ -907,7 +1138,8 @@ export async function runGitHistoryInspection(
 		if (typeProbe.kind === "stopped") {
 			return { ok: false, result: stoppedRefusal() }
 		}
-		if (typeProbe.exitCode !== 0 || typeProbe.stdout.trim() !== "commit") {
+		const typeProbeText = decodeStrictUtf8(typeProbe.stdout)
+		if (typeProbe.exitCode !== 0 || typeProbeText === undefined || typeProbeText.trim() !== "commit") {
 			return {
 				ok: false,
 				result: emptyHistoryResult(request.operationId, mode, "refused", {
@@ -1006,12 +1238,19 @@ export async function runGitHistoryInspection(
 		}
 		for (const entry of chain) {
 			const { list, complete } = boundedParents(entry.parents)
+			// ACT-CLINEMM-SDT-06-C1 (F4): `%P` is a DISPLAY-rewritten parent list.
+			// In a shallow / incomplete traversal it can omit a parent that the
+			// admitted commit object still carries, so a real root can be
+			// asserted ONLY on exact evidence. When the observed graph is not
+			// complete the parent observation of every row is reported
+			// incomplete (never a manufactured `parentsComplete: true` root).
+			const parentsComplete = complete && graphComplete
 			const admitted = emitRow({
 				kind: "commit",
 				commit: entry.commit,
 				tree: entry.tree,
 				parents: list,
-				parentsComplete: complete,
+				parentsComplete,
 			})
 			if (!admitted) break
 			if (!complete) {

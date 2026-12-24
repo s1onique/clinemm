@@ -1,0 +1,172 @@
+(node:46464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:46525) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts (13 tests | 9 failed) 1521ms
+     × F1: an authentic invalid-UTF-8 Git pathname is NEVER disclosed as a substituted spelling and never becomes complete 164ms
+     ✓ F1 POSITIVE CONTROL: valid UTF-8 names (spaces, non-ASCII, real U+FFFD, leading BOM char, tabs, newlines) round-trip exactly 148ms
+     ✓ F1 POSITIVE CONTROL: an ordinary valid UTF-8 workspace repository still answers `complete` (no over-refusal) 167ms
+     × F3: a record stream missing its terminal NUL is MALFORMED (never one accepted record) 1ms
+     × F3: malformed / bad-status / empty-path / trailing-token / invalid-UTF-8 streams are all rejected 0ms
+     × F3: valid one/multi-row frames and real U+FFFD / leading BOM characters are preserved exactly 0ms
+     × F3: an incomplete frame delivered by the transport never becomes complete/no_changes 168ms
+     × F2: a separate git dir OUTSIDE the authorized root is refused BEFORE any object read 102ms
+     ✓ F2: an ordinary in-root repository is NOT over-refused (positive control) 116ms
+     × F2: a commondir redirect outside the authorized root is refused 32ms
+     × F2: retargeting the worktree git dir to another store AFTER admission is an authority loss that suppresses everything 146ms
+     × F4: in a depth-1 shallow clone the display-rewritten %P never asserts a real root 293ms
+     ✓ F4 POSITIVE CONTROL: a full graph reports the real root with parentsComplete true and status complete 182ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F1 — lossless path identity before authority and disclosure > F1: an authentic invalid-UTF-8 Git pathname is NEVER disclosed as a substituted spelling and never becomes complete
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:145:91
+    143|   )
+    144|   // The substituted spelling (`invalid-<U+FFFD>.txt`) must never be p…
+    145|   expect(result.rows.some((row) => row.kind === "change" && row.path.i…
+       |                                                                                           ^
+    146|   expect(checked.some((abs) => abs.includes("\ufffd"))).toBe(false)
+    147|   // An unrepresentable record stream is a typed malformed frame, neve…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F3 — complete NUL framing and honest exhaustion > F3: a record stream missing its terminal NUL is MALFORMED (never one accepted record)
+TypeError: stdout.split is not a function
+ ❯ parseGitNameStatusRecords src/sdk/git-history-inspection.ts:487:24
+    485|  */
+    486| export function parseGitNameStatusRecords(stdout: string): GitNameStat…
+    487|  const tokens = stdout.split("\u0000")
+       |                        ^
+    488|  if (tokens.length > 0 && tokens[tokens.length - 1] === "") tokens.pop…
+    489|  if (tokens.length % 2 !== 0) return undefined
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:215:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F3 — complete NUL framing and honest exhaustion > F3: malformed / bad-status / empty-path / trailing-token / invalid-UTF-8 streams are all rejected
+TypeError: stdout.split is not a function
+ ❯ parseGitNameStatusRecords src/sdk/git-history-inspection.ts:487:24
+    485|  */
+    486| export function parseGitNameStatusRecords(stdout: string): GitNameStat…
+    487|  const tokens = stdout.split("\u0000")
+       |                        ^
+    488|  if (tokens.length > 0 && tokens[tokens.length - 1] === "") tokens.pop…
+    489|  if (tokens.length % 2 !== 0) return undefined
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:219:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F3 — complete NUL framing and honest exhaustion > F3: valid one/multi-row frames and real U+FFFD / leading BOM characters are preserved exactly
+TypeError: stdout.split is not a function
+ ❯ parseGitNameStatusRecords src/sdk/git-history-inspection.ts:487:24
+    485|  */
+    486| export function parseGitNameStatusRecords(stdout: string): GitNameStat…
+    487|  const tokens = stdout.split("\u0000")
+       |                        ^
+    488|  if (tokens.length > 0 && tokens[tokens.length - 1] === "") tokens.pop…
+    489|  if (tokens.length % 2 !== 0) return undefined
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:232:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F3 — complete NUL framing and honest exhaustion > F3: an incomplete frame delivered by the transport never becomes complete/no_changes
+TypeError: stdout.split is not a function
+ ❯ parseGitNameStatusRecords src/sdk/git-history-inspection.ts:487:24
+    485|  */
+    486| export function parseGitNameStatusRecords(stdout: string): GitNameStat…
+    487|  const tokens = stdout.split("\u0000")
+       |                        ^
+    488|  if (tokens.length > 0 && tokens[tokens.length - 1] === "") tokens.pop…
+    489|  if (tokens.length % 2 !== 0) return undefined
+ ❯ runGitHistoryInspection src/sdk/git-history-inspection.ts:1100:18
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:270:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F2 — metadata storage authority > F2: a separate git dir OUTSIDE the authorized root is refused BEFORE any object read
+AssertionError: expected 'complete' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "complete"
+
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:304:25
+    302|
+    303|   const result = await runGitHistoryInspection({ operationId: "F2-EXT"…
+    304|   expect(result.status).toBe("refused")
+       |                         ^
+    305|   expect(result.rows).toHaveLength(0)
+    306|   expect(result.scopeComplete).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F2 — metadata storage authority > F2: a commondir redirect outside the authorized root is refused
+AssertionError: expected 'not_found' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "not_found"
+
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:337:25
+    335|   const { authority } = recordingAuthority(work)
+    336|   const result = await runGitHistoryInspection({ operationId: "F2-COM"…
+    337|   expect(result.status).toBe("refused")
+       |                         ^
+    338|   expect(result.rows).toHaveLength(0)
+    339|   expect(result.invocationCount).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F2 — metadata storage authority > F2: retargeting the worktree git dir to another store AFTER admission is an authority loss that suppresses everything
+AssertionError: expected 'not_found' to be 'refused' // Object.is equality
+
+Expected: "refused"
+Received: "not_found"
+
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:371:25
+    369|    runtime,
+    370|   )
+    371|   expect(result.status).toBe("refused")
+       |                         ^
+    372|   expect(result.reason).toBe("authority_unavailable")
+    373|   expect(result.rows).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts > SDT-06-C1 F4 — shallow parent truth and real-root control > F4: in a depth-1 shallow clone the display-rewritten %P never asserts a real root
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/sdt06c1.git-boundary-integrity.witness.test.ts:424:66
+    422|   for (const row of result.rows) {
+    423|    expect(row.kind).toBe("commit")
+    424|    expect((row as { parentsComplete: boolean }).parentsComplete).toBe(…
+       |                                                                  ^
+    425|   }
+    426|   // `commit` mode uses the admitted raw commit header, so it CAN repo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 4 passed (13)
+   Start at  15:10:52
+   Duration  5.05s (transform 2.41s, setup 3.36s, import 26ms, tests 1.52s, environment 0ms)
+
