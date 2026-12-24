@@ -1,0 +1,18 @@
+=== toolchain / solver / lock identity (actual, this continuation) ===
+dafny: /run/current-system/sw/bin/dafny version 4.11.0
+git: git version 2.54.0
+bun: 1.4.4
+node: v26.0.0
+z3 on PATH: NOT_ON_PATH
+dafny solver option in effect: (none passed; dafny 4.11.0 bundled default solver)
+
+pinned lock files:
+28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8  tools/formal-verification/flake.lock
+2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e  tools/formal-verification/package-lock.json
+
+declared toolchain (.tool-versions / .nvmrc) — recorded, NOT changed:
+
+bun 1.4.2
+node 2222
+python for --target:py:
+Python 3.12.14

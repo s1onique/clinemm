@@ -1,0 +1,20 @@
+(node:6297) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt06c2c1.continuation-temporal.witness.test.ts > SDT-06-C2-C1 continuation Q2a — pin conservation DURING the outstanding operation > Q2a: a benign ref move mid-operation does NOT recapture the pin and the disposition stays truthful 248ms
+ ✓ src/sdk/sdt06c2c1.continuation-temporal.witness.test.ts > SDT-06-C2-C1 continuation Q2b — same-operation loss absorption > Q2b: a latched loss is NOT revived by a healthy later observation inside the SAME operation 91ms
+ ✓ src/sdk/sdt06c2c1.continuation-temporal.witness.test.ts > SDT-06-C2-C1 continuation Q2b — explicit composition premise > Q2b COMPOSITION: the incumbent transition absorbs every later event after an authority loss 0ms
+ ✓ src/sdk/sdt06c2c1.continuation-temporal.witness.test.ts > SDT-06-C2-C1 continuation Q3 — GIT_STORAGE_AGGREGATE_ENTRY_BUDGET is PER DISCOVERY PASS > Q3: one pass reports 20000 as a fresh aggregate budget shared across its directories; independent passes re-arm it 92ms
+ ✓ src/sdk/sdt06c2c1.continuation-temporal.witness.test.ts > SDT-06-C2-C1 continuation Q3 — GIT_STORAGE_AGGREGATE_ENTRY_BUDGET is PER DISCOVERY PASS > Q3: an actual operation completes over that storage — repeated re-observations are each independently bounded 112ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:53:34
+   Duration  3.55s (transform 2.02s, setup 2.85s, import 74ms, tests 545ms, environment 0ms)
+
+TEMPORAL_WITNESS_EXIT=0

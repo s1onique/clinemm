@@ -1,0 +1,23 @@
+(node:5099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — corrected executable correspondence > separates ACTUAL dispatch from the REPORTED counter and matches the frozen oracle field-for-field 2693ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > accepts an exact roster 0ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > detects a CHANGED ACTUAL dispatch observation while the suppressed public counter is UNCHANGED 0ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > detects a changed REPORTED counter independently of an unchanged actual count 0ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > refuses an OMITTED row 0ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > refuses an EXTRA row 0ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > refuses a DUPLICATE case id 0ms
+ ✓ src/sdk/sdt06c2c1.correspondence.test.ts > SDT-06-C2-C1 W2 (R2) — comparator controls detect actual-vs-reported changes > refuses a MALFORMED row 0ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:53:22
+   Duration  4.66s (transform 1.36s, setup 1.86s, import 65ms, tests 2.70s, environment 0ms)
+
+CORRESPONDENCE_EXIT=0

@@ -1,0 +1,76 @@
+=== Q3 source binding (actual committed source of apps/vscode/src/sdk/git-history-inspection.ts, blob $(git rev-parse HEAD:apps/vscode/src/sdk/git-history-inspection.ts)) ===
+const GIT_STORAGE_ENTRY_CAP = 1024
+
+/**
+ * Bound on entries EXAMINED across ONE discovery pass over every admitted storage
+ * directory together. Host-owned and internal — never caller-configurable. A layout
+ * that needs more observation than this is refused (`out_of_scope`) rather than
+ * silently accepted.
+ */
+const GIT_STORAGE_AGGREGATE_ENTRY_BUDGET = 20000
+
+/** Internal finite-observation accounting for ONE discovery pass (never model-visible). */
+export interface GitStorageObservationAccounting {
+	readonly examinedEntries: number
+	readonly entryCap: number
+	readonly aggregateBudget: number
+}
+
+/** Shared finite observation budget for ONE discovery pass. */
+interface StorageObservationBudget {
+	remaining: number
+	examined: number
+}
+--- budget initialization (line 868-871) ---
+	if (!bind(objects, objectsIdentity)) return undefined
+
+	const budget: StorageObservationBudget = {
+		remaining: GIT_STORAGE_AGGREGATE_ENTRY_BUDGET,
+		examined: 0,
+	}
+	const objectsList = readStorageDirectory(objects, budget)
+	if (objectsList.kind !== "ok") return undefined
+	const objectsNames = objectsList.names
+--- charging + exhaustion + cleanup (lines 709-736) ---
+function readStorageDirectory(abs: string, budget: StorageObservationBudget): StorageDirectoryList {
+	let handle: fs.Dir | undefined
+	try {
+		handle = fs.opendirSync(abs)
+		const names: string[] = []
+		for (;;) {
+			if (budget.remaining <= 0) return { kind: "overflow" }
+			const entry = handle.readSync()
+			if (entry === null) return { kind: "ok", names }
+			budget.remaining -= 1
+			budget.examined += 1
+			// One bounded lookahead: `names.length >= cap` means this entry already
+			// overflows the cap, so the layout is refused without retaining it.
+			if (names.length >= GIT_STORAGE_ENTRY_CAP) return { kind: "overflow" }
+			names.push(entry.name)
+		}
+	} catch {
+		return { kind: "unreadable" }
+	} finally {
+		if (handle !== undefined) {
+			try {
+				handle.closeSync()
+			} catch {
+				/* deterministic cleanup: a failed close never admits storage */
+			}
+		}
+	}
+}
+--- reported accounting (lines 933-944) ---
+	components.sort((left, right) => (left.relPath < right.relPath ? -1 : left.relPath > right.relPath ? 1 : 0))
+	return {
+		gitDir,
+		commonDir,
+		objects,
+		components,
+		observation: {
+			examinedEntries: budget.examined,
+			entryCap: GIT_STORAGE_ENTRY_CAP,
+			aggregateBudget: GIT_STORAGE_AGGREGATE_ENTRY_BUDGET,
+		},
+	}
+}
