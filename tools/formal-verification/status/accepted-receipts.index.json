@@ -103,6 +103,27 @@
       "qualifiedSubjectCommit": "5adf4dfc2244b909fc00798a0f32396bbbfe8e95",
       "qualifiedSubjectTree": "c18912e05d05b60ff57c4b6980870065584ea83c",
       "supersedesAcceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-ef133c87c4c1"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e",
+      "subjectId": "sdt02.revision-safe-formatter",
+      "qualificationScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "requestedScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01/invocation-b8db5d3668de/campaign-receipt.json",
+      "receiptSha256": "c048040099ccd483e67fbf4c0dbf21a87631a5a805159fe624a683a2a177291e",
+      "requiredScopes": [
+        "MODEL_VERIFY_AUDIT",
+        "ORACLE_GENERATION",
+        "CORRESPONDENCE_WITNESS",
+        "ADVERSE",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "bf8d9e03e548ee0ca0c1f62f92a1b25e40fbb403e94c03e61416af762e0ab882",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "b8db5d3668ded65e1179a8f5d66d306dc5946cd5",
+      "qualifiedSubjectTree": "f085cf23e0efe5a1fdb1d0ddc8d9df7bc5318427",
+      "supersedesAcceptanceId": null
     }
   ]
 }
