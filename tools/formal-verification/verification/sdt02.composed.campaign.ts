@@ -79,6 +79,69 @@ export const SDT02_EXECUTION_OWNER_ACT_ID =
 export const SDT02_COMPOSED_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C1-C1-SDT02-EXECUTABLE-CAMPAIGN-RUNNER-AND-VALIDATOR-01" as const;
 export const SDT02_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
+
+/**
+ * ACT-CLINEMM-CQ-06-C3-C3-C2 — FRESH TRANSPORT EXECUTION IDENTITY.
+ *
+ * The DEFINITION act (`SDT02_COMPOSED_ACT_ID`) and the historical execution
+ * identity above stay conserved verbatim so the original standalone
+ * campaign receipt keeps verifying under its historical qualifying source
+ * semantics. A fresh selective invocation is executed and owned by THIS act:
+ * it records THIS act as its execution owner and confines its output to THIS
+ * act's own evidence root. The new owner/root is never retroactively substituted
+ * into the historical receipt.
+ */
+export const SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01" as const;
+export const SDT02_TRANSPORT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01" as const;
+/** Env channel the incumbent selective transport uses to hand the fresh identity. */
+export const SDT02_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT02_EXECUTION_OWNER_ACT" as const;
+export const SDT02_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT02_EVIDENCE_ROOT" as const;
+
+/**
+ * SEALED SDT-02 execution roots: immutable historical custody. A fresh SDT-02
+ * campaign write is refused inside them (the original standalone definition
+ * root), on top of the frozen predecessor custody roots below.
+ */
+export const SDT02_SEALED_EXECUTION_ROOTS = [
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C1-C1-SDT02-EXECUTABLE-CAMPAIGN-RUNNER-AND-VALIDATOR-01",
+] as const;
+
+export type Sdt02CampaignIdentityResolution =
+	| { readonly ok: true; readonly executionOwnerAct: string; readonly evidenceRoot: string }
+	| { readonly ok: false; readonly reasons: readonly string[] };
+
+/**
+ * Resolve the effective execution identity of ONE campaign invocation.
+ *
+ * Fresh execution is authorized ONLY by the COMPLETE, EXACT authorized pair
+ * (this act's execution owner + this act's confined evidence root) supplied on
+ * the incumbent env channel. A missing, foreign, mixed, sealed-root or
+ * historical (source-definition) pair cannot authorize a new write; the
+ * historical read keeps using its immutable committed bytes.
+ */
+export function resolveSdt02CampaignIdentity(
+	env: Readonly<Record<string, string | undefined>> = process.env,
+): Sdt02CampaignIdentityResolution {
+	const owner = env[SDT02_TRANSPORT_EXECUTION_OWNER_ENV];
+	const root = env[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV];
+	const reasons: string[] = [];
+	if (typeof owner !== "string" || owner.length === 0) reasons.push("SDT02_WRITE_IDENTITY_OWNER_ABSENT");
+	if (typeof root !== "string" || root.length === 0) reasons.push("SDT02_WRITE_IDENTITY_ROOT_ABSENT");
+	if (reasons.length > 0) return { ok: false, reasons };
+	if (owner !== SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID) {
+		reasons.push(`SDT02_WRITE_IDENTITY_OWNER_NOT_AUTHORIZED:${owner}`);
+	}
+	if (root !== SDT02_TRANSPORT_EVIDENCE_ROOT) {
+		reasons.push(`SDT02_WRITE_IDENTITY_ROOT_NOT_AUTHORIZED:${root}`);
+	}
+	if ((SDT02_SEALED_EXECUTION_ROOTS as readonly string[]).includes(root)) {
+		reasons.push(`SDT02_WRITE_IDENTITY_ROOT_SEALED:${root}`);
+	}
+	if (reasons.length > 0) return { ok: false, reasons };
+	return { ok: true, executionOwnerAct: owner, evidenceRoot: root };
+}
 /** Prospective binding kind. DEFINED ONLY in this ACT — never enrolled here. */
 export const SDT02_COMPOSED_BINDING_KIND = "sdt02-composed-proof-receipt" as const;
 
@@ -1764,7 +1827,17 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 			stderr: `SDT02 composed campaign: invalid invocation\n${parsed.errors.map((e) => `  ${e}`).join("\n")}\n`,
 		};
 	}
-	const confined = resolveConfinedOutputDir(repoRoot, parsed.outDir, SDT02_COMPOSED_EVIDENCE_ROOT);
+	const identity = resolveSdt02CampaignIdentity();
+	if (!identity.ok) {
+		return {
+			exitCode: 2,
+			receiptPath: null,
+			receipt: null,
+			stdout: "",
+			stderr: `SDT02 composed campaign: execution identity refused\n${identity.reasons.map((r) => `  ${r}`).join("\n")}\n`,
+		};
+	}
+	const confined = resolveConfinedOutputDir(repoRoot, parsed.outDir, identity.evidenceRoot);
 	if (!confined.ok) {
 		return {
 			exitCode: 2,
@@ -1863,7 +1936,7 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 		schemaVersion: SDT02_COMPOSED_RECEIPT_SCHEMA_VERSION,
 		act: SDT02_COMPOSED_ACT_ID,
 		campaignDefinitionAct: SDT02_COMPOSED_ACT_ID,
-		executionOwnerAct: SDT02_EXECUTION_OWNER_ACT_ID,
+		executionOwnerAct: identity.executionOwnerAct,
 		bindingKind: SDT02_COMPOSED_BINDING_KIND,
 		subject: { id: SDT02_COMPOSED_SUBJECT_ID, scope: SDT02_COMPOSED_SCOPE },
 		invocation: {

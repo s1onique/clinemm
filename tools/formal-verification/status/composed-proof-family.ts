@@ -19,6 +19,7 @@
  * DEVELOPMENT-ONLY, READ-ONLY. No mutation, no scheduler, no runtime dependency.
  */
 import { ESPC02_COMPOSED_BINDING_KIND, parseEspcComposedReceipt } from "./espc02.composed.receipt.ts";
+import { parseSdt02ComposedReceipt } from "./sdt02.composed.receipt.ts";
 import { SDT05_COMPOSED_BINDING_KIND, parseSdt05ComposedReceipt } from "./sdt05.composed.receipt.ts";
 import {
 	ESPC02_COMPOSED_PHASE_ROSTER,
@@ -31,6 +32,19 @@ import {
 	ESPC02_EXECUTION_OWNER_ACT_ID,
 	ESPC02_FINAL_PHASE_ID,
 } from "../verification/espc02.composed.campaign.ts";
+import {
+	SDT02_COMPOSED_BINDING_KIND,
+	SDT02_COMPOSED_PHASE_ROSTER,
+	SDT02_COMPOSED_RECEIPT_FILENAME,
+	SDT02_COMPOSED_RECEIPT_SCHEMA,
+	SDT02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	SDT02_COMPOSED_SCOPE,
+	SDT02_COMPOSED_SOURCE_INPUTS,
+	SDT02_COMPOSED_SUBJECT_ID,
+	SDT02_FINAL_PHASE_ID,
+	SDT02_TRANSPORT_EVIDENCE_ROOT,
+	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+} from "../verification/sdt02.composed.campaign.ts";
 import {
 	SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	SDT05_COMPOSED_PHASE_ROSTER,
@@ -306,10 +320,83 @@ const SDT05_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (two, never more). */
+const SDT02_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: SDT02_COMPOSED_BINDING_KIND,
+	subjectId: SDT02_COMPOSED_SUBJECT_ID,
+	scope: SDT02_COMPOSED_SCOPE,
+	schema: SDT02_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: SDT02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: SDT02_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: SDT02_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...SDT02_COMPOSED_PHASE_ROSTER, SDT02_FINAL_PHASE_ID],
+	requiredInputs: SDT02_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role })),
+	entrypoint: "tools/formal-verification/verification/sdt02.composed.campaign.ts",
+	receiptFilename: SDT02_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "SDT02_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "SDT02",
+	executionOwnerAct: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: SDT02_TRANSPORT_EVIDENCE_ROOT,
+	resolveAcceptedReadContext: (selection) => {
+		// ACT-CLINEMM-CQ-06-C3-C3-C2 — FIRST enrollment. There is NO previously
+		// authorized historical read tuple for SDT-02: the standalone source
+		// receipt is diagnostic-only and never accepted CURRENT. A fresh accepted
+		// entry must live strictly inside THIS act's own admitted root and is read
+		// under the fresh identity; anything outside refuses rather than falling
+		// back.
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: { code: "SDT02_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId ?? "unknown" },
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root &&
+			receiptPath.startsWith(`${root}/`) &&
+			!receiptPath.split("/").includes("..");
+		if (!confinedTo(SDT02_TRANSPORT_EVIDENCE_ROOT)) {
+			return {
+				ok: false,
+				reason: { code: "SDT02_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId },
+			};
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: SDT02_TRANSPORT_EVIDENCE_ROOT,
+			},
+		};
+	},
+	parseReceipt: (text, options) => {
+		const parsed = parseSdt02ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: null,
+			recordedToolPath: parsed.recordedTools.z3_path ?? null,
+			scopeExclusions: [],
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (three, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] = [
 	ESPC02_ADAPTER,
 	SDT05_ADAPTER,
+	SDT02_ADAPTER,
 ];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */

@@ -179,6 +179,8 @@ export const SDT02_COMPOSED_SOURCE_INPUTS: readonly Sdt02SourceInputSpec[] = [
 	{ path: "apps/vscode/src/sdk/vscode-run-commands-tool.ts", role: "value-import:extension-sdk" },
 	{ path: "apps/vscode/src/sdk/vscode-runtime-builder.ts", role: "value-import:extension-sdk" },
 	{ path: "apps/vscode/src/sdk/vscode-terminal-execution-mode.ts", role: "value-import:extension-sdk" },
+	{ path: "apps/vscode/src/sdk/workspace-read-composition-decision.ts", role: "value-import:extension-sdk" },
+	{ path: "apps/vscode/src/sdk/workspace-read-composition.ts", role: "value-import:extension-sdk" },
 	{ path: "apps/vscode/src/shared/completion-incident-flight-recorder.ts", role: "value-import:extension-shared" },
 	{ path: "sdk/packages/agents/src/agent-runtime.ts", role: "value-import:agents-sdk" },
 	{ path: "sdk/packages/agents/src/index.ts", role: "value-import:agents-sdk" },

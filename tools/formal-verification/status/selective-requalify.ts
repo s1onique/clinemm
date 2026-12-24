@@ -41,6 +41,12 @@ import {
 	type TypedReason,
 } from "./freshness-status.ts";
 import {
+	SDT02_TRANSPORT_EVIDENCE_ROOT,
+	SDT02_TRANSPORT_EVIDENCE_ROOT_ENV,
+	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	SDT02_TRANSPORT_EXECUTION_OWNER_ENV,
+} from "../verification/sdt02.composed.campaign.ts";
+import {
 	SDT05_TRANSPORT_EVIDENCE_ROOT,
 	SDT05_TRANSPORT_EVIDENCE_ROOT_ENV,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
@@ -78,6 +84,9 @@ import {
 	SDT05_CANONICAL_SCOPE,
 	SDT05_COMPOSED_ENTRYPOINT,
 	SDT05_SUBJECT_ID,
+	SDT02_CANONICAL_SCOPE,
+	SDT02_COMPOSED_ENTRYPOINT,
+	SDT02_SUBJECT_ID,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
 	buildRegistrations,
@@ -143,6 +152,17 @@ export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
 export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C3-C2 — the SDT-02 composed-proof ACT-owned evidence root.
+ * Admitted as the exact confined destination for THIS act's genuine selective
+ * composed campaign + accepted-index publication. The sealed historical SDT-02
+ * root (the C3-C3-C1-C1 standalone source closure) is READ-ONLY custody: this
+ * act writes ONLY inside its own root, never inside an older one and never
+ * through a wildcard.
+ */
+export const SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -150,6 +170,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT,
 	SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
 	SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT,
+	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -571,6 +592,55 @@ const SDT05_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
 ]);
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C3-C2 — SCOPE-LOCAL first-candidate admission for the
+ * SDT-02 composed-proof subject, the exact analogue of the ESPC/SDT-05
+ * admissions above.
+ *
+ * The SDT-02 baseline is deliberately UNKNOWN: the historical source-qualified
+ * standalone receipt is DIAGNOSTIC ONLY (it records the HISTORICAL definition
+ * execution owner, a historical standalone invocation root and the historical
+ * 770-file roster, so it is refused under THIS act's fresh execution identity,
+ * fresh confined root and the now-complete 772-file canonical roster) and the
+ * accepted index has ZERO SDT-02 entries. For THIS EXACT typed subject AND
+ * declared scope ONLY, that absent baseline is understood: the registered
+ * composed-proof route is about to acquire a FRESH accepted receipt for the
+ * ACTUAL committed subject.
+ *
+ * It is admitted ONLY while no accepted index entry exists for the subject: the
+ * baseline selection must be the bare not-indexed refusal and nothing else. A
+ * conflicting, malformed, ambiguous or already-accepted index entry NEVER reaches
+ * this admission (its refusal reasons are not in the allowed set), and no other
+ * subject, scope, registration class or binding kind ever receives it. A corrupt
+ * baseline is NOT "unindexed"; only the exact observed narrow diagnostics from
+ * the sealed source receipt are tolerated alongside the genuine not-indexed
+ * selection.
+ */
+const SDT02_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: SDT02_SUBJECT_ID,
+	scope: SDT02_CANONICAL_SCOPE,
+} as const;
+
+const SDT02_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"SDT02_BINDING_ACCEPTANCE_NOT_INDEXED",
+	// The sealed historical standalone receipt records the HISTORICAL definition
+	// execution owner and a historical standalone invocation root; under THIS
+	// act's fresh execution identity it is refused for exactly those reasons
+	// (diagnostic, never accepted).
+	"RECEIPT_EXECUTION_OWNER_ACT_MISMATCH",
+	"RECEIPT_INVOCATION_ROOT_NOT_CONFINED",
+	"RECEIPT_INVOCATION_ROOT_UNRESOLVED",
+	// The historical 770-file roster predates the two newly-bound value-import
+	// close members; the fresh candidate is validated against the full current
+	// canonical roster (772).
+	"RECEIPT_ROSTER_MISMATCH",
+	"RECEIPT_SOURCE_INPUT_POPULATION",
+	"RECEIPT_SOURCE_INPUT_MISSING",
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
+	"INPUT_CHANGED",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+]);
+
 function admitsFirstComposedCandidate(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -607,6 +677,9 @@ function diagnosisUnderstood(observation: SubjectObservation, reg: Registration 
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		if (observation.subjectId === SDT05_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
 			for (const c of SDT05_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		}
+		if (observation.subjectId === SDT02_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
+			for (const c of SDT02_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 	}
 	return reasons.every((r) => allowed.has(r.code));
@@ -2093,7 +2166,18 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 						[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 						[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
 					}
-				: {};
+				: composedFamily?.bindingKind === SDT02_COMPOSED_BINDING_KIND
+					? {
+							// ACT-CLINEMM-CQ-06-C3-C3-C2 — the exact analogue for the SDT-02
+							// campaign: the ONE authorized complete pair (fresh execution
+							// owner + fresh confined evidence root) bound to the
+							// already-confined argv out-dir. A missing, foreign, mixed,
+							// sealed-root or historical (source-definition) pair is refused
+							// by the runner itself.
+							[SDT02_TRANSPORT_EXECUTION_OWNER_ENV]: SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+							[SDT02_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT02_TRANSPORT_EVIDENCE_ROOT,
+						}
+					: {};
 		const childEnv = composed
 			? { ...process.env, ...composedEnv, ...(options.env ?? {}) }
 			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };

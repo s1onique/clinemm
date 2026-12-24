@@ -34,6 +34,19 @@ import {
 } from "../verification/espc02.composed.campaign.ts";
 import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
 import {
+	SDT02_COMPOSED_BINDING_KIND,
+	SDT02_COMPOSED_EVIDENCE_ROOT,
+	SDT02_COMPOSED_PHASE_ROSTER,
+	SDT02_COMPOSED_RECEIPT_SCHEMA,
+	SDT02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	SDT02_COMPOSED_SCOPE,
+	SDT02_COMPOSED_SOURCE_INPUTS,
+	SDT02_COMPOSED_SUBJECT_ID,
+	SDT02_FINAL_PHASE_ID,
+	SDT02_TRANSPORT_EVIDENCE_ROOT,
+	SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+} from "../verification/sdt02.composed.campaign.ts";
+import {
 	SDT05_COMPOSED_EVIDENCE_ROOT,
 	SDT05_COMPOSED_PHASE_ROSTER,
 	SDT05_COMPOSED_RECEIPT_SCHEMA,
@@ -1012,6 +1025,85 @@ function buildSdt05Registrations(): Registration[] {
 	];
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C3-C2 — register the already source-qualified SDT-02
+ * revision-safe formatter composed family.
+ *
+ * The identity constants, four-phase required roster, final phase id and the
+ * complete source-input closure are IMPORTED from the working SDT-02 family
+ * module — there is no second hand-written roster. The scope is the campaign's
+ * declared scope; the schema (`SDT02_COMPOSED_PROOF_RECEIPT`, v1.0.0) is a
+ * SCHEMA, not a scope. The historical DEFINITION act and the standalone source
+ * receipt are conserved; the FRESH execution owner and confined evidence root
+ * are rebound to THIS act.
+ */
+export const SDT02_SUBJECT_ID = SDT02_COMPOSED_SUBJECT_ID;
+export const SDT02_CANONICAL_SCOPE = SDT02_COMPOSED_SCOPE;
+/**
+ * Historical source-qualified standalone receipt path — DIAGNOSTIC ONLY. It is
+ * never accepted CURRENT on its own: the accepted index must select a valid
+ * fresh successor whose invocation root is confined to THIS act's own root.
+ */
+export const SDT02_PREDECESSOR_RECEIPT_PATH = `${SDT02_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the four fixed stage ids + the derived final. */
+export const SDT02_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...SDT02_COMPOSED_PHASE_ROSTER,
+	SDT02_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const SDT02_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = SDT02_COMPOSED_SOURCE_INPUTS.map(
+	(s) => ({ path: s.path, role: s.role }),
+);
+export const SDT02_COMPOSED_ENTRYPOINT = "tools/formal-verification/verification/sdt02.composed.campaign.ts";
+/** The fresh execution owner act and confined evidence root for THIS act. */
+export const SDT02_COMPOSED_EXECUTION_OWNER_ACT = SDT02_TRANSPORT_EXECUTION_OWNER_ACT_ID;
+export const SDT02_COMPOSED_CONFINED_ROOT = SDT02_TRANSPORT_EVIDENCE_ROOT;
+
+function buildSdt02Registrations(): Registration[] {
+	return [
+		{
+			subjectId: SDT02_SUBJECT_ID,
+			family: "SDT-02",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: SDT02_CANONICAL_SCOPE,
+			historical: {
+				// Real source-qualified standalone execution exists, but it is NOT
+				// accepted CURRENT: only an accepted index entry for a fresh successor
+				// can award CURRENT.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: SDT02_CANONICAL_SCOPE,
+				evidenceRoot: SDT02_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: SDT02_COMPOSED_BINDING_KIND,
+				receiptPath: SDT02_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: SDT02_CANONICAL_SCOPE,
+				requiredScopes: SDT02_REQUIRED_PHASE_SCOPES,
+				requiredInputs: SDT02_COMPOSED_REQUIRED_INPUTS,
+				subjectId: SDT02_COMPOSED_SUBJECT_ID,
+				schema: SDT02_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: SDT02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...SDT02_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: SDT02_FINAL_PHASE_ID,
+				executionOwnerAct: SDT02_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: SDT02_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${SDT02_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				SDT02_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 interface NonGateMeta {
 	readonly kind: SubjectKind;
 	readonly family: string;
@@ -1107,6 +1199,7 @@ export function buildRegistrations(): Registration[] {
 		...buildActLocalRegistrations(),
 		...buildEspcRegistrations(),
 		...buildSdt05Registrations(),
+		...buildSdt02Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }

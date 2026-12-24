@@ -571,6 +571,15 @@ function finishSdt02Receipt(
 			if (tc.flakeLockSha256 !== lockSha) refuse("RECEIPT_FLAKE_LOCK_RECORDED_VS_SUBJECT");
 			recordedPinnedEnv.nixpkgsRev = rev ?? "";
 			recordedPinnedEnv.flakeLockSha256 = lockSha ?? "";
+			// ACT-CLINEMM-CQ-06-C3-C3-C2 — record the pinned-environment identity
+			// in the shape the incumbent status authority reads, derived from THIS
+			// validated toolchain + immutable subject lock bytes (never a fake
+			// value). The camelCase fields above are conserved verbatim.
+			recordedPinnedEnv.nixpkgs_rev = rev ?? "";
+			// Only a real whole-file SHA-256 (already validated above) is exposed.
+			if (typeof lockSha === "string" && /^[0-9a-f]{64}$/.test(lockSha)) {
+				recordedPinnedEnv.flake_lock_sha256 = lockSha;
+			}
 		} else {
 			refuse("RECEIPT_FLAKE_LOCK_UNVERIFIABLE");
 		}
@@ -583,6 +592,20 @@ function finishSdt02Receipt(
 		] as const) {
 			const v = tool === null ? null : str(tool.version);
 			if (v !== null) recordedTools[name] = v;
+		}
+		// ACT-CLINEMM-CQ-06-C3-C3-C2 — the effective SOLVER IDENTITY in the shape
+		// the incumbent status authority reads (normalized version + kind, the
+		// validated pinned-environment real path is informational only). The raw
+		// recorded value is conserved under `z3`. No check is weakened: the
+		// receipt's z3 identity was already validated above; this only stops the
+		// identity hiding from the toolchain completeness observation.
+		const z3Version = z3 === null ? null : str(z3.version);
+		if (z3Version !== null) {
+			const v = /(\d+\.\d+\.\d+)/.exec(z3Version);
+			if (v !== null) recordedTools.solver_version = v[1]!;
+			recordedTools.solver_kind = "z3";
+			const z3Real = str(z3.realPath);
+			if (z3Real !== null) recordedTools.z3_path = z3Real;
 		}
 	}
 	return finishSdt02ReceiptSource(root, reasons, head, tree, invocationRoot, owner, recordedInputs, recordedTools, recordedPinnedEnv, options);
