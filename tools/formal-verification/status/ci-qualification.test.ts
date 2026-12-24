@@ -19,6 +19,8 @@ import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	ESPC02_SUBJECT_ID,
+	SDT02_CANONICAL_SCOPE,
+	SDT02_SUBJECT_ID,
 	SDT05_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_LOCKFILE_PATH,
@@ -33,6 +35,7 @@ import {
 	CI_CANDIDATE_STAGING_ROOT,
 	CI_CONSERVATION_CONTROL_SUBJECT_ID,
 	CI_MANDATORY_COHORT_POLICY,
+	CI_MANDATORY_COHORT_POLICY_VERSION,
 	CI_MANDATORY_QUALIFICATION_SCOPE,
 	CI_MANDATORY_SUBJECT_ID,
 	CI_OUTCOME_SCHEMA,
@@ -416,16 +419,19 @@ test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no fals
 		expect(o.stage).toBe("BLOCKED");
 		expect(o.exit).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(o.committedAcceptance).toBe(false);
-		// CQ-06 C3-C2: the cohort aggregate is explicit: denominator 3 (renewal,
-		// ESPC, SDT-05), renewal CURRENT, ESPC+SDT-05 registration missing.
-		expect(o.cohort?.denominator).toBe(3);
-		expect(o.cohort?.members.length).toBe(3);
+		// CQ-06 C3-C3-C2-C1: the cohort aggregate is explicit: denominator 4
+		// (renewal, ESPC, SDT-05, SDT-02), renewal CURRENT, the rest registration
+		// missing. A single-subject registration never stands in for all four.
+		expect(o.cohort?.denominator).toBe(4);
+		expect(o.cohort?.members.length).toBe(4);
 		expect(o.cohort?.members[0]?.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
 		expect(o.cohort?.members[0]?.status).toBe("CURRENT");
 		expect(o.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
 		expect(o.cohort?.members[1]?.status).toBeNull();
 		expect(o.cohort?.members[2]?.subjectId).toBe(SDT05_SUBJECT_ID);
 		expect(o.cohort?.members[2]?.status).toBeNull();
+		expect(o.cohort?.members[3]?.subjectId).toBe(SDT02_SUBJECT_ID);
+		expect(o.cohort?.members[3]?.status).toBeNull();
 		expect(o.reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
 		expect(h.calls.length).toBe(0);
 		// no artifact / receipt / index bytes were produced
@@ -1047,12 +1053,13 @@ test("COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exi
 	expect(o.exit).toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("PASS");
 	expect(o.cohort?.kind).toBe("REQUIRED_MANDATORY_COHORT");
-	expect(o.cohort?.denominator).toBe(3);
+	expect(o.cohort?.denominator).toBe(4);
 	expect(o.cohort?.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
+		SDT02_SUBJECT_ID,
 	]);
 	expect(o.cohort?.members.every((m) => m.status === "CURRENT" && m.resolved)).toBe(true);
 	expect(o.cohort?.members.every((m) => (m.acceptanceId ?? "").startsWith("ACC-CQ03-"))).toBe(true);
@@ -1157,7 +1164,7 @@ test("COHORT-04 policy refusals: missing/duplicate member registration, wrong sc
 // Synthetic in-memory controls layered on the REAL committed snapshot.
 // ===========================================================================
 
-test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory 3-member cohort", () => {
+test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory cohort", () => {
 	// Remove ONLY the SDT-05 accepted-index entry: renewal + ESPC stay CURRENT.
 	const snap = new FixtureSnapshot(cohortBase, {
 		[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([SDT05_SUBJECT_ID]),
@@ -1167,13 +1174,14 @@ test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory 3-memb
 	const o = h.outcome();
 	expect(code).not.toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("FAIL");
-	expect(o.cohort?.denominator).toBe(3);
+	expect(o.cohort?.denominator).toBe(4);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
+		SDT02_SUBJECT_ID,
 	]);
-	expect(o.cohort?.members.map((m) => m.status)).toEqual(["CURRENT", "CURRENT", "UNKNOWN"]);
+	expect(o.cohort?.members.map((m) => m.status)).toEqual(["CURRENT", "CURRENT", "UNKNOWN", "CURRENT"]);
 	expect(o.cohort?.members[2]?.reasons.map((r) => r.code)).toContain("CI_COHORT_NOT_CURRENT");
 	expect(h.calls.length).toBe(0);
 }, 120_000);
@@ -1354,3 +1362,120 @@ test("WORKFLOW-01 the required qualification-freshness job runs the no-selector 
 	expect(raw).not.toMatch(/continue-on-error:\s*true/);
 });
 
+
+// ============================================================================
+// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 — FOUR-FAMILY MANDATORY COHORT POLICY.
+// The fourth member (SDT-02) was appended ONLY after its committed accepted
+// CURRENT existed; every prior member and scope is conserved and nothing is
+// auto-enrolled. A selected subset never stands in for all four.
+// ============================================================================
+
+test("COHORT-12 the policy is exactly four members with the conserved prior three and the imported SDT-02 identity", () => {
+	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(4);
+	expect(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId)).toEqual([
+		CI_MANDATORY_SUBJECT_ID,
+		ESPC02_SUBJECT_ID,
+		SDT05_SUBJECT_ID,
+		SDT02_SUBJECT_ID,
+	]);
+	// The fourth scope is the incumbent registry identity, never a literal copy.
+	expect(CI_MANDATORY_COHORT_POLICY[3]?.scope).toBe(SDT02_CANONICAL_SCOPE);
+	// No duplicate / malformed member.
+	const ids = CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId);
+	expect(new Set(ids).size).toBe(ids.length);
+	expect(CI_MANDATORY_COHORT_POLICY.every((m) => typeof m.scope === "string" && m.scope.length > 0)).toBe(true);
+	// The resolved cohort reports the same denominator and the policy version.
+	const h = cohortCli(cohortBase);
+	runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	expect(o.cohort?.denominator).toBe(4);
+	expect(o.cohort?.members.length).toBe(4);
+	expect(o.cohort?.resolved).toBe(true);
+	expect(o.cohort?.policyVersion).toBe(CI_MANDATORY_COHORT_POLICY_VERSION);
+}, 120_000);
+
+test("COHORT-13 the FOURTH member is load-bearing: missing / unsupported / STALE / non-CURRENT / unreadable refuses the cohort", () => {
+	// 1. accepted-index entry removed -> the fourth member is UNKNOWN.
+	const missing = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([SDT02_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], missing.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oMissing = missing.outcome();
+	expect(oMissing.freshness.verdict).toBe("FAIL");
+	expect(oMissing.cohort?.members[3]?.subjectId).toBe(SDT02_SUBJECT_ID);
+	expect(oMissing.cohort?.members[3]?.status).toBe("UNKNOWN");
+	expect(missing.calls.length).toBe(0);
+
+	// 2. registration removed -> policy cannot resolve the fourth member.
+	const sdt02Reg = cohortRegs.find((r) => r.subjectId === SDT02_SUBJECT_ID) as Registration;
+	expect(sdt02Reg).toBeDefined();
+	const noReg = cohortCli(cohortBase, cohortRegs.filter((r) => r.subjectId !== SDT02_SUBJECT_ID));
+	expect(runCiCli(["--mode", "check"], noReg.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(noReg.outcome().reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
+
+	// 3. duplicated / ambiguous fourth registration -> BLOCKED.
+	const dup = cohortCli(cohortBase, [...cohortRegs, sdt02Reg]);
+	expect(runCiCli(["--mode", "check"], dup.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(dup.outcome().reasonCodes).toContain("CI_COHORT_REGISTRATION_AMBIGUOUS");
+
+	// 4. wrong declared scope for the fourth member -> BLOCKED.
+	const wrongScope = cohortCli(
+		cohortBase,
+		cohortRegs.map((r) => (r.subjectId === SDT02_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r)),
+	);
+	expect(runCiCli(["--mode", "check"], wrongScope.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(wrongScope.outcome().reasonCodes).toContain("CI_COHORT_SCOPE_CHANGED");
+
+	// 5. unsupported route for the fourth member -> BLOCKED.
+	const unsupported = cohortCli(
+		cohortBase,
+		cohortRegs.map((r) => (r.subjectId === SDT02_SUBJECT_ID ? { ...r, binding: null } : r)),
+	);
+	expect(runCiCli(["--mode", "check"], unsupported.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(unsupported.outcome().reasonCodes).toContain("CI_COHORT_ROUTE_UNSUPPORTED");
+
+	// 6. genuine source drift on a recorded SDT-02 input -> fourth member STALE.
+	const drifted = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			"apps/vscode/src/sdk/revision-safe-formatter.ts": {
+				transformText: (t) => `${t}\n// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 synthetic drift control\n`,
+			},
+		}),
+	);
+	const codeDrift = runCiCli(["--mode", "check"], drifted.io);
+	const oDrift = drifted.outcome();
+	expect(codeDrift).not.toBe(SELECTIVE_EXIT_OK);
+	expect(oDrift.cohort?.members[3]?.subjectId).toBe(SDT02_SUBJECT_ID);
+	expect(oDrift.cohort?.members[3]?.status).toBe("STALE");
+	expect(drifted.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-14 a PRIOR member non-CURRENT still fails, and a selected subset never stands in for all four", () => {
+	// Prior member still load-bearing: remove ONLY the ESPC entry.
+	const prior = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([ESPC02_SUBJECT_ID]),
+		}),
+	);
+	const codePrior = runCiCli(["--mode", "check"], prior.io);
+	const oPrior = prior.outcome();
+	expect(codePrior).not.toBe(SELECTIVE_EXIT_OK);
+	expect(oPrior.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
+	expect(oPrior.cohort?.members[1]?.status).toBe("UNKNOWN");
+
+	// A --subject subset selection can never produce the aggregate cohort green:
+	// the required check is the whole four-member cohort.
+	const subset = cohortCli(cohortBase);
+	const codeSubset = runCiCli(["--mode", "check", "--subject", SDT02_SUBJECT_ID], subset.io);
+	const oSubset = subset.outcome();
+	// Either the selector is rejected or the outcome carries no four-member PASS.
+	if (codeSubset === SELECTIVE_EXIT_OK) {
+		expect(oSubset.cohort?.denominator).toBe(4);
+		expect(oSubset.cohort?.members.length).toBe(4);
+	} else {
+		expect(oSubset.freshness.verdict).not.toBe("PASS");
+	}
+	expect(subset.calls.length).toBe(0);
+}, 120_000);

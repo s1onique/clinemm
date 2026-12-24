@@ -39,6 +39,8 @@ import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ESPC02_CANONICAL_SCOPE,
 	ESPC02_SUBJECT_ID,
+	SDT02_CANONICAL_SCOPE,
+	SDT02_SUBJECT_ID,
 	SDT05_CANONICAL_SCOPE,
 	SDT05_SUBJECT_ID,
 	buildRegistrations,
@@ -116,19 +118,27 @@ export const CI_MANDATORY_QUALIFICATION_SCOPE = "RENEWAL_BUDGET_PROOF_RECEIPT";
  * ACT-CLINEMM-CQ-06-C3-C2 appended exactly ONE member — SDT-05
  * (`sdt05.exact-content-search`) — ONLY after its committed accepted CURRENT
  * (ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-436e17d5ebc5) existed; the renewal and
- * ESPC-02 memberships are conserved unchanged and the denominator is now 3.
+ * ESPC-02 memberships are conserved unchanged and the denominator became 3.
+ *
+ * ACT-CLINEMM-CQ-06-C3-C3-C2-C1 appended exactly ONE more member — SDT-02
+ * (`sdt02.revision-safe-formatter`, its incumbent registry subject id and
+ * declared canonical scope) — ONLY after its committed accepted CURRENT
+ * (ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e) existed. The three
+ * prior memberships are conserved unchanged, nothing is auto-enrolled, and the
+ * denominator is now 4.
  */
 export interface CiMandatoryCohortMember {
 	readonly subjectId: string;
 	readonly scope: string;
 }
 
-export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-three-family-mandatory-cohort-v1";
+export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-four-family-mandatory-cohort-v1";
 
 export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	{ subjectId: CI_MANDATORY_SUBJECT_ID, scope: CI_MANDATORY_QUALIFICATION_SCOPE },
 	{ subjectId: ESPC02_SUBJECT_ID, scope: ESPC02_CANONICAL_SCOPE },
 	{ subjectId: SDT05_SUBJECT_ID, scope: SDT05_CANONICAL_SCOPE },
+	{ subjectId: SDT02_SUBJECT_ID, scope: SDT02_CANONICAL_SCOPE },
 ];
 
 /** Conservation / read-only reuse control reported alongside (does not gate). */
