@@ -1,0 +1,5 @@
+STDOUT:
+
+STDERR:
+CORRESPONDENCE_MISMATCH_DETECTED NC1 oracle=status=truncated|truncatedBy=read_error|emittedRows=0|exhausted=false mutant=status=no_matches|truncatedBy=none|emittedRows=0|exhausted=false production=status=truncated|truncatedBy=read_error|emittedRows=0|exhausted=false
+

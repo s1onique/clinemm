@@ -84,27 +84,6 @@
       "supersedesAcceptanceId": null
     },
     {
-      "acceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-7ef732059c02",
-      "subjectId": "sdt05.exact-content-search",
-      "qualificationScope": "SDT-05 exact content search — composed formal-proof qualification campaign",
-      "requestedScope": "SDT-05 exact content search — composed formal-proof qualification campaign",
-      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C2-SDT05-POST-SDT06-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01/invocation-5adf4dfc2244/campaign-receipt.json",
-      "receiptSha256": "dbaafeb8cede0e5c8f4afad3bc0416cdb6a9f684cea2e7a0a1ceedce772b9040",
-      "requiredScopes": [
-        "MODEL_VERIFY_AUDIT",
-        "ORACLE_GENERATION",
-        "CORRESPONDENCE_WITNESS",
-        "ADVERSE",
-        "FINAL_COMPOSED_QUALIFICATION"
-      ],
-      "inputFingerprint": "99dd61d2387eb8978f695893e3024e6188507aef8ac0f2f5343ca395ee02a63e",
-      "acceptanceState": "ACCEPTED",
-      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
-      "qualifiedSubjectCommit": "5adf4dfc2244b909fc00798a0f32396bbbfe8e95",
-      "qualifiedSubjectTree": "c18912e05d05b60ff57c4b6980870065584ea83c",
-      "supersedesAcceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-ef133c87c4c1"
-    },
-    {
       "acceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e",
       "subjectId": "sdt02.revision-safe-formatter",
       "qualificationScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
@@ -124,6 +103,27 @@
       "qualifiedSubjectCommit": "b8db5d3668ded65e1179a8f5d66d306dc5946cd5",
       "qualifiedSubjectTree": "f085cf23e0efe5a1fdb1d0ddc8d9df7bc5318427",
       "supersedesAcceptanceId": null
+    },
+    {
+      "acceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-b8e6920eda8e",
+      "subjectId": "sdt05.exact-content-search",
+      "qualificationScope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "requestedScope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C3-SDT05-POST-SDT03-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01/invocation-29e92e0981f6/campaign-receipt.json",
+      "receiptSha256": "33936111ffd130dfc0e4f85dea633ea0ea2a7b005b9760fd6c12bd5a429f2a64",
+      "requiredScopes": [
+        "MODEL_VERIFY_AUDIT",
+        "ORACLE_GENERATION",
+        "CORRESPONDENCE_WITNESS",
+        "ADVERSE",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "783e11c070ad00b535e90f1867a57d452ddcfdbc22ac87f1399a2260f07360ef",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "29e92e0981f6fc8454f87f2ab1226da217f2da50",
+      "qualifiedSubjectTree": "13cb233de8665836b9686dc8302ebb1be248bc0e",
+      "supersedesAcceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-7ef732059c02"
     }
   ]
 }
