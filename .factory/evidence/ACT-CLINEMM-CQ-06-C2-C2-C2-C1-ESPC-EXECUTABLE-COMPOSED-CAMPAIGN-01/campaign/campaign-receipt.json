@@ -1,0 +1,1114 @@
+{
+  "schema": "ESPC02_COMPOSED_PROOF_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "act": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "subject": {
+    "id": "espc02.epistemic-progress-authority",
+    "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign"
+  },
+  "invocation": {
+    "id": "espc02-composed-1798095473269-af950f4cf144",
+    "runner": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+    "argv": [
+      "--ref",
+      "ee5ac7aca41ab78950984ea839418d739c410f1e",
+      "--out-dir",
+      ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign"
+    ],
+    "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "startedAt": "2026-12-24T06:57:53.269Z",
+    "finishedAt": "2026-12-24T06:58:36.262Z",
+    "durationMs": 42993,
+    "executionCount": 11
+  },
+  "qualifyingSubject": {
+    "requestedRef": "ee5ac7aca41ab78950984ea839418d739c410f1e",
+    "head": "ee5ac7aca41ab78950984ea839418d739c410f1e",
+    "tree": "61dbb70aa3f7565ff9c96227c7f61ce06ef8b5a7",
+    "branch": "main",
+    "worktreeCleanBefore": true,
+    "worktreeCleanAfter": true,
+    "headAfter": "ee5ac7aca41ab78950984ea839418d739c410f1e",
+    "treeAfter": "61dbb70aa3f7565ff9c96227c7f61ce06ef8b5a7",
+    "unexpectedEntries": []
+  },
+  "toolchain": {
+    "dafny": {
+      "name": "dafny",
+      "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "version": "4.11.0"
+    },
+    "z3": {
+      "name": "z3",
+      "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "version": "Z3 version 4.16.0 - 64 bit"
+    },
+    "node": {
+      "name": "node",
+      "path": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+      "version": "v22.22.3"
+    },
+    "bun": {
+      "name": "bun",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "version": "1.4.4"
+    },
+    "bunRuntimeVersion": "1.4.4",
+    "pinnedExpectations": {
+      "dafny": "4.11.0",
+      "z3": "4.16.0",
+      "node": "v22.22.3",
+      "bun": "1.4.4"
+    },
+    "flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "frozenCustody": [
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01",
+      "entries": 18,
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01",
+      "entries": 17,
+      "failures": []
+    },
+    {
+      "root": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C1-ESPC-ENROLLMENT-AND-GUARD-CLOSURE-01",
+      "entries": 6,
+      "failures": []
+    }
+  ],
+  "sourceInputs": {
+    "before": [
+      {
+        "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+        "role": "dafny-model:parent",
+        "sha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+        "role": "dafny-model:f02",
+        "sha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+        "role": "dafny-model:f08",
+        "sha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.f02-correspondence.ts",
+        "role": "correspondence-harness:f02",
+        "sha256": "0ed1ed375504bcd98475ba967253fa406175581334106e341653c50e30019b26"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+        "role": "correspondence-harness:parent-extracted",
+        "sha256": "3ab6d3ebb967239d44fae3cec8ca6c40a0e91bd4693c8c406024025efe60fe8b"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+        "role": "correspondence-harness:f08-fresh",
+        "sha256": "f3bccb9030845b32a424e693e7cece46b086c59bd03b492641c3e34cf45ca593"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-mutants.ts",
+        "role": "adverse-runner:parent-extracted",
+        "sha256": "b98c76beeae76d39cbfff08107441e1242c97607cb140c6efc2e4c11a2c36efc"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.mutants.ts",
+        "role": "adverse-runner:child",
+        "sha256": "d76b790fb8371e158721297c6606802e794ecd354082129093c6386826473392"
+      },
+      {
+        "path": "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts",
+        "role": "verifier-diagnostic-classifier",
+        "sha256": "0c2aa8f71c6a3a3ff05f25fe75cb3d3ff8e3137e96cacfa37677fd0a9635bc54"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "04c0f4dfc3fc423e714d72bf538d25d1bdd467a1212ae67cdcf42fc313a7b562"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+        "role": "frozen-parent-correspondence-harness",
+        "sha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+        "role": "frozen-parent-mutant-runner",
+        "sha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+        "role": "production-seam:execution-stagnation",
+        "sha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+        "role": "witness-test:shared-novelty-bound",
+        "sha256": "35989b7c937eac3ab96a8b1d7de78ce2f82d160a4ddc0db27355a5b7b4aaf8c6"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+        "role": "witness-test:shared-history-bound",
+        "sha256": "a2b5e996ae3c7778e07f9139eefd88028e7d3f54a49afeda9f617ae9105bef63"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+        "role": "witness-test:esr01-agent-runtime",
+        "sha256": "027b2a18b3f4f24548710069a85c175f8dffb8abbaf816ac3facd001889e0790"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+        "role": "witness-test:host-stop-resume",
+        "sha256": "49469c5acebc70f176b386401f0d96a3bee9f483f2defe570433838444a85ed2"
+      },
+      {
+        "path": "sdk/packages/shared/vitest.config.ts",
+        "role": "runner-config:shared",
+        "sha256": "b11f08ddb9e00b650e971d9ef91029b9c9c180b9037a2b188b62711f515fb43e"
+      },
+      {
+        "path": "sdk/packages/agents/vitest.config.ts",
+        "role": "runner-config:agents",
+        "sha256": "436314be2c434bc0717e85c0544c867212c96fefd926e9e5107af1b8eb2463cc"
+      },
+      {
+        "path": "sdk/packages/core/vitest.config.ts",
+        "role": "runner-config:core",
+        "sha256": "21180f3bff57033f68a622f7f207bb340459ef4ca425d62ef55ae2db591765cb"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "toolchain-lock",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "toolchain-pin",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "toolchain-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "tools/formal-verification/package-lock.json",
+        "role": "toolchain-dependency-lock",
+        "sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+      },
+      {
+        "path": "bun.lock",
+        "role": "workspace-dependency-lock",
+        "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+      },
+      {
+        "path": "package.json",
+        "role": "workspace-manifest",
+        "sha256": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+      },
+      {
+        "path": "sdk/packages/shared/package.json",
+        "role": "package-manifest:shared",
+        "sha256": "7fc8793bed9a803cf7593812254088c179b9b379f2aa036bb8a45f0a71a185c8"
+      },
+      {
+        "path": "sdk/packages/agents/package.json",
+        "role": "package-manifest:agents",
+        "sha256": "cf1df1afcab5f9a1a69049ee813cacca6e0d992283ebf04403b54275474145cb"
+      },
+      {
+        "path": "sdk/packages/core/package.json",
+        "role": "package-manifest:core",
+        "sha256": "908b4872cbec05e85d78761f7a0f3df8489c842ed8ac740de99c3e775004bbea"
+      }
+    ],
+    "after": [
+      {
+        "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+        "role": "dafny-model:parent",
+        "sha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+        "role": "dafny-model:f02",
+        "sha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+        "role": "dafny-model:f08",
+        "sha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.f02-correspondence.ts",
+        "role": "correspondence-harness:f02",
+        "sha256": "0ed1ed375504bcd98475ba967253fa406175581334106e341653c50e30019b26"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+        "role": "correspondence-harness:parent-extracted",
+        "sha256": "3ab6d3ebb967239d44fae3cec8ca6c40a0e91bd4693c8c406024025efe60fe8b"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+        "role": "correspondence-harness:f08-fresh",
+        "sha256": "f3bccb9030845b32a424e693e7cece46b086c59bd03b492641c3e34cf45ca593"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.parent-mutants.ts",
+        "role": "adverse-runner:parent-extracted",
+        "sha256": "b98c76beeae76d39cbfff08107441e1242c97607cb140c6efc2e4c11a2c36efc"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02c1.mutants.ts",
+        "role": "adverse-runner:child",
+        "sha256": "d76b790fb8371e158721297c6606802e794ecd354082129093c6386826473392"
+      },
+      {
+        "path": "tools/formal-verification/verification/vtk_rid.mutation-classifier.ts",
+        "role": "verifier-diagnostic-classifier",
+        "sha256": "0c2aa8f71c6a3a3ff05f25fe75cb3d3ff8e3137e96cacfa37677fd0a9635bc54"
+      },
+      {
+        "path": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "role": "campaign-runner",
+        "sha256": "04c0f4dfc3fc423e714d72bf538d25d1bdd467a1212ae67cdcf42fc313a7b562"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+        "role": "frozen-parent-correspondence-harness",
+        "sha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+      },
+      {
+        "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+        "role": "frozen-parent-mutant-runner",
+        "sha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+        "role": "production-seam:execution-stagnation",
+        "sha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+        "role": "witness-test:shared-novelty-bound",
+        "sha256": "35989b7c937eac3ab96a8b1d7de78ce2f82d160a4ddc0db27355a5b7b4aaf8c6"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+        "role": "witness-test:shared-history-bound",
+        "sha256": "a2b5e996ae3c7778e07f9139eefd88028e7d3f54a49afeda9f617ae9105bef63"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+        "role": "witness-test:esr01-agent-runtime",
+        "sha256": "027b2a18b3f4f24548710069a85c175f8dffb8abbaf816ac3facd001889e0790"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+        "role": "witness-test:host-stop-resume",
+        "sha256": "49469c5acebc70f176b386401f0d96a3bee9f483f2defe570433838444a85ed2"
+      },
+      {
+        "path": "sdk/packages/shared/vitest.config.ts",
+        "role": "runner-config:shared",
+        "sha256": "b11f08ddb9e00b650e971d9ef91029b9c9c180b9037a2b188b62711f515fb43e"
+      },
+      {
+        "path": "sdk/packages/agents/vitest.config.ts",
+        "role": "runner-config:agents",
+        "sha256": "436314be2c434bc0717e85c0544c867212c96fefd926e9e5107af1b8eb2463cc"
+      },
+      {
+        "path": "sdk/packages/core/vitest.config.ts",
+        "role": "runner-config:core",
+        "sha256": "21180f3bff57033f68a622f7f207bb340459ef4ca425d62ef55ae2db591765cb"
+      },
+      {
+        "path": "tools/formal-verification/flake.lock",
+        "role": "toolchain-lock",
+        "sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      },
+      {
+        "path": "tools/formal-verification/flake.nix",
+        "role": "toolchain-pin",
+        "sha256": "45dc9b93ea5c1a9abcadb8c9fe4a9ed8d1c6812c495e5329906d61955c65505b"
+      },
+      {
+        "path": "tools/formal-verification/package.json",
+        "role": "toolchain-manifest",
+        "sha256": "bc4941ed93b4556f8a255c25e9116ca00c9290b6888ce1a29fab1063c5776df6"
+      },
+      {
+        "path": "tools/formal-verification/package-lock.json",
+        "role": "toolchain-dependency-lock",
+        "sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+      },
+      {
+        "path": "bun.lock",
+        "role": "workspace-dependency-lock",
+        "sha256": "15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86"
+      },
+      {
+        "path": "package.json",
+        "role": "workspace-manifest",
+        "sha256": "aa1497e501ca351a5d82f55a1ca44daf7a05bedd727e6c617a4b63f4e669ba06"
+      },
+      {
+        "path": "sdk/packages/shared/package.json",
+        "role": "package-manifest:shared",
+        "sha256": "7fc8793bed9a803cf7593812254088c179b9b379f2aa036bb8a45f0a71a185c8"
+      },
+      {
+        "path": "sdk/packages/agents/package.json",
+        "role": "package-manifest:agents",
+        "sha256": "cf1df1afcab5f9a1a69049ee813cacca6e0d992283ebf04403b54275474145cb"
+      },
+      {
+        "path": "sdk/packages/core/package.json",
+        "role": "package-manifest:core",
+        "sha256": "908b4872cbec05e85d78761f7a0f3df8489c842ed8ac740de99c3e775004bbea"
+      }
+    ],
+    "drift": [],
+    "failures": []
+  },
+  "phases": [
+    {
+      "phaseId": "PARENT_MODEL",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+          "verify",
+          "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelPath": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+        "modelSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+        "verified": 43,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "actual": {
+        "verified": 43,
+        "errors": 0,
+        "timeouts": 0,
+        "exit": 0,
+        "timedOut": false,
+        "modelSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_MODEL/PARENT_MODEL.log",
+          "sha256": "d3eb5d14401ed596061837cd29e0808c04d2a10bc5864d1cfa39f52970280f74"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F02_MODEL",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+          "verify",
+          "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelPath": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+        "modelSha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497",
+        "verified": 55,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "actual": {
+        "verified": 55,
+        "errors": 0,
+        "timeouts": 0,
+        "exit": 0,
+        "timedOut": false,
+        "modelSha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F02_MODEL/F02_MODEL.log",
+          "sha256": "f7bd5ad594200c0c940735dfa71b50747b7ea847834f8aacdad0699b4f21190e"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F08_MODEL",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+          "verify",
+          "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelPath": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+        "modelSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd",
+        "verified": 42,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "actual": {
+        "verified": 42,
+        "errors": 0,
+        "timeouts": 0,
+        "exit": 0,
+        "timedOut": false,
+        "modelSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd"
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_MODEL/F08_MODEL.log",
+          "sha256": "05c8ecc3c95694d314debc38d9e62d82485a49b4fae0fe984c935c4c649c0811"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "PARENT_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_CORRESPONDENCE/parent-correspondence.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "rows": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q09",
+          "Q10",
+          "Q11",
+          "Q12",
+          "Q13"
+        ],
+        "allMatch": true,
+        "modelSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+        "productionSha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b",
+        "harnessSha256": "3ab6d3ebb967239d44fae3cec8ca6c40a0e91bd4693c8c406024025efe60fe8b",
+        "originalHarnessSha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+      },
+      "actual": {
+        "rows": {
+          "Q01": "MATCH",
+          "Q02": "MATCH",
+          "Q03": "MATCH",
+          "Q04": "MATCH",
+          "Q05": "MATCH",
+          "Q06": "MATCH",
+          "Q07": "MATCH",
+          "Q08": "MATCH",
+          "Q09": "MATCH",
+          "Q10": "MATCH",
+          "Q11": "MATCH",
+          "Q12": "MATCH",
+          "Q13": "MATCH"
+        },
+        "ok": true,
+        "denominator": {
+          "total": 13,
+          "executed": 13,
+          "matched": 13,
+          "mismatched": 0,
+          "rowIds": [
+            "Q01",
+            "Q02",
+            "Q03",
+            "Q04",
+            "Q05",
+            "Q06",
+            "Q07",
+            "Q08",
+            "Q09",
+            "Q10",
+            "Q11",
+            "Q12",
+            "Q13"
+          ]
+        },
+        "modelSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+        "productionSha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b",
+        "harnessSha256": "3ab6d3ebb967239d44fae3cec8ca6c40a0e91bd4693c8c406024025efe60fe8b",
+        "originalHarnessSha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5",
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_CORRESPONDENCE/parent-correspondence.json",
+          "sha256": "ee38ea2da05e5f88051e9002fbd2e4e045058d3b2711768786421f6e54829626"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_CORRESPONDENCE/parent-correspondence.log",
+          "sha256": "7d20a00861264ffb5fafb7b742fd4ce560e7eeca45c53f4f58698b80cb7fb9b2"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F02_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02c1.f02-correspondence.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F02_CORRESPONDENCE/f02-correspondence.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "rows": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5"
+        ],
+        "allMatch": true,
+        "evidenceLabel": "SYNTHETIC_REAL",
+        "productionSha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b",
+        "modelSha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497",
+        "harnessSha256": "0ed1ed375504bcd98475ba967253fa406175581334106e341653c50e30019b26"
+      },
+      "actual": {
+        "rows": {
+          "H1": "MATCH",
+          "H2": "MATCH",
+          "H3": "MATCH",
+          "H4": "MATCH",
+          "H5": "MATCH"
+        },
+        "allMatch": true,
+        "evidenceLabel": "SYNTHETIC_REAL",
+        "productionSha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b",
+        "modelSha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497",
+        "harnessSha256": "0ed1ed375504bcd98475ba967253fa406175581334106e341653c50e30019b26",
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F02_CORRESPONDENCE/f02-correspondence.json",
+          "sha256": "fcad512bf1093b7974bb755d732817a13c233185bbfea38d9b9a06279b92f385"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F02_CORRESPONDENCE/f02-correspondence.log",
+          "sha256": "62bc7834fbbf4bdc3e97288724dfcceb7b28a39a7453041f4ee62aff6f0f5a2b"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "SHARED_WITNESSES",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/vitest/vitest.mjs",
+          "run",
+          "--config",
+          "vitest.config.ts",
+          "--reporter=json",
+          "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/SHARED_WITNESSES/shared-witnesses-report.json",
+          "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+          "src/agents/execution-stagnation.sep01c01-history-bound.test.ts"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/shared",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "totalTests": 16,
+        "allPassed": true,
+        "freshReport": true,
+        "files": [
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+            "namedTests": 6
+          },
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+            "namedTests": 10
+          }
+        ]
+      },
+      "actual": {
+        "files": [
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-history-bound.test.ts",
+            "status": "passed",
+            "assertions": 10,
+            "passedTitles": 10,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          },
+          {
+            "file": "src/agents/execution-stagnation.sep01c01-novelty-bound.test.ts",
+            "status": "passed",
+            "assertions": 6,
+            "passedTitles": 6,
+            "missingTitles": [],
+            "unexpectedTitles": []
+          }
+        ],
+        "totalTests": 16,
+        "passedTests": 16,
+        "failedTests": 0,
+        "pendingTests": 0,
+        "startTime": 1798095479721,
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/SHARED_WITNESSES/shared-witnesses-report.json",
+          "sha256": "f19247c3b35ffe54e981f671b71ab2e9f47eef466623edc68cc07566a32959f2"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/SHARED_WITNESSES/shared-witnesses.log",
+          "sha256": "1ddab416b821881116c73088cb13770234a27b4e1a85fb2d9401aa89ea1562ec"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "F08_CORRESPONDENCE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+          "--esr-report",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/esr01-report.json",
+          "--host-report",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/host-report.json",
+          "--out",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/t-correspondence.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "commands": [
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/esr01-report.json",
+            "src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/agents",
+          "exit": 0,
+          "signal": null
+        },
+        {
+          "argv": [
+            "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/host-report.json",
+            "src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core",
+          "exit": 0,
+          "signal": null
+        },
+        {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/espc02c1.t-correspondence.current.ts",
+            "--esr-report",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/esr01-report.json",
+            "--host-report",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/host-report.json",
+            "--out",
+            "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/t-correspondence.json"
+          ],
+          "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+          "exit": 0,
+          "signal": null
+        }
+      ],
+      "executionCount": 3,
+      "expected": {
+        "rows": [
+          "T1",
+          "T2",
+          "T3",
+          "T4"
+        ],
+        "allMatch": true,
+        "evidenceLabel": "SYNTHETIC_REAL",
+        "esrTests": 12,
+        "hostTests": 11
+      },
+      "actual": {
+        "esr": {
+          "files": [
+            {
+              "file": "src/agent-runtime.execution-stagnation-progress-authority.esr01.test.ts",
+              "status": "passed",
+              "assertions": 12,
+              "passedTitles": 12,
+              "missingTitles": [],
+              "unexpectedTitles": []
+            }
+          ],
+          "totalTests": 12,
+          "passedTests": 12,
+          "failedTests": 0,
+          "pendingTests": 0,
+          "startTime": 1798095480131,
+          "exit": 0,
+          "timedOut": false
+        },
+        "host": {
+          "files": [
+            {
+              "file": "src/runtime/orchestration/session-runtime-orchestrator.stop-resume-state-lifetime.esr01.test.ts",
+              "status": "passed",
+              "assertions": 11,
+              "passedTitles": 11,
+              "missingTitles": [],
+              "unexpectedTitles": []
+            }
+          ],
+          "totalTests": 11,
+          "passedTests": 11,
+          "failedTests": 0,
+          "pendingTests": 0,
+          "startTime": 1798095483492,
+          "exit": 0,
+          "timedOut": false
+        },
+        "correspondence": {
+          "allMatch": true,
+          "rows": {
+            "T1": "MATCH",
+            "T2": "MATCH",
+            "T3": "MATCH",
+            "T4": "MATCH"
+          },
+          "modelSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd",
+          "esrSha256": "027b2a18b3f4f24548710069a85c175f8dffb8abbaf816ac3facd001889e0790",
+          "hostSha256": "49469c5acebc70f176b386401f0d96a3bee9f483f2defe570433838444a85ed2",
+          "esrReportSha256": "b125d4b4b99cb0ada418f6e4135440d457d10f1887898950b7f97c32489ea0bd",
+          "hostReportSha256": "21de6e05ddd507338aa55880cbd7c983c5d84ea77dcd7f8e4f1ca106069bb67e",
+          "harnessSha256": "f3bccb9030845b32a424e693e7cece46b086c59bd03b492641c3e34cf45ca593",
+          "evidenceLabel": "SYNTHETIC_REAL"
+        }
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/host-report.json",
+          "sha256": "21de6e05ddd507338aa55880cbd7c983c5d84ea77dcd7f8e4f1ca106069bb67e"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/esr01-report.json",
+          "sha256": "b125d4b4b99cb0ada418f6e4135440d457d10f1887898950b7f97c32489ea0bd"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/esr01-vitest.log",
+          "sha256": "a08a6144313b2bd11910764587098028f1fd325b4af223df8b84ba6713cb283f"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/host-vitest.log",
+          "sha256": "cb44b068e082da38b516b4438946521328c65f5195ae9aa8079d3d37a606ad16"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/t-correspondence.log",
+          "sha256": "c2aa698cd83fc6c493762faefd32ec5db8f6058dafddf174f91f5383742a68bb"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F08_CORRESPONDENCE/t-correspondence.json",
+          "sha256": "8144c37a961f11ad9613aa2957bebdeca28682e478c243edf73e34ed1b026aa8"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "PARENT_ADVERSE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02.parent-mutants.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_ADVERSE/parent-mutants.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "modelSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+        "runnerSha256": "b98c76beeae76d39cbfff08107441e1242c97607cb140c6efc2e4c11a2c36efc",
+        "originalRunnerSha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab",
+        "ids": [
+          "M1-admit-unsupported-evidence",
+          "M2-duplicate-buys-credit",
+          "M3-unlimited-grace",
+          "M4-terminal-below-threshold-or-with-authority",
+          "M5-erase-admitted-evidence",
+          "M6-empty-history-guard-restored"
+        ],
+        "allFailedAsIntended": true,
+        "verificationErrorExit": 4
+      },
+      "actual": {
+        "mutants": [
+          {
+            "id": "M1-admit-unsupported-evidence",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F01_AuthoritySafety"
+            ],
+            "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+            "reason": "semantic failure at expected 'F01_AuthoritySafety'",
+            "summary": "verified=40 errors=3"
+          },
+          {
+            "id": "M2-duplicate-buys-credit",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F01_NoCreditWithoutEvidence"
+            ],
+            "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+            "reason": "semantic failure at expected 'F01_NoCreditWithoutEvidence'",
+            "summary": "verified=40 errors=3"
+          },
+          {
+            "id": "M3-unlimited-grace",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F04_SingleStepBounds"
+            ],
+            "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+            "reason": "semantic failure at expected 'F04_SingleStepBounds'",
+            "summary": "verified=40 errors=3"
+          },
+          {
+            "id": "M4-terminal-below-threshold-or-with-authority",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F08_TerminationRequiresThresholdAndExhaustion"
+            ],
+            "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+            "reason": "semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion'",
+            "summary": "verified=41 errors=2"
+          },
+          {
+            "id": "M5-erase-admitted-evidence",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F02_ObservationConservation"
+            ],
+            "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+            "reason": "semantic failure at expected 'F02_ObservationConservation'",
+            "summary": "verified=41 errors=2"
+          },
+          {
+            "id": "M6-empty-history-guard-restored",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "semanticFailures": [
+              "F05b_FirstObservationAdmitted"
+            ],
+            "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+            "reason": "semantic failure at expected 'F05b_FirstObservationAdmitted'",
+            "summary": "verified=40 errors=3"
+          }
+        ],
+        "allFailedAsIntended": true,
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_ADVERSE/parent-mutants.json",
+          "sha256": "a69cffa1646ec69195713c9581522e23073b0dd847c9ef516177b1a81b46c560"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_ADVERSE/parent-mutants.log",
+          "sha256": "5fa62e2b27be5ca2d62003b496d006952c1a38b29fcfde025c2210f26ea2cb53"
+        }
+      ],
+      "failureReasons": []
+    },
+    {
+      "phaseId": "CHILD_ADVERSE",
+      "required": true,
+      "status": "PASS",
+      "command": {
+        "argv": [
+          "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+          "tools/formal-verification/verification/espc02c1.mutants.ts",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/CHILD_ADVERSE/child-mutants.json"
+        ],
+        "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+        "exit": 0,
+        "signal": null
+      },
+      "executionCount": 1,
+      "expected": {
+        "ids": [
+          "F02-M1-omit-eviction",
+          "F08-M-T1-bypass-continuation-guards",
+          "F08-M-T2-dispatch-after-applied-terminal"
+        ],
+        "models": {
+          "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497",
+          "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd"
+        },
+        "runnerSha256": "d76b790fb8371e158721297c6606802e794ecd354082129093c6386826473392",
+        "effectiveDafny": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+        "allFailedAsIntended": true,
+        "verificationErrorExit": 4
+      },
+      "actual": {
+        "mutants": [
+          {
+            "id": "F02-M1-omit-eviction",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "originalSha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497",
+            "mutatedSha256": "d026f235687345bf03b62c3d6329b21bc7a6e947559d818fc4a70d0af22b082a"
+          },
+          {
+            "id": "F08-M-T1-bypass-continuation-guards",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "originalSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd",
+            "mutatedSha256": "4bd22549f70a2ced5ad12f102ac3d3415a6eb6fa7fff38d3f43b8672afe66a4d"
+          },
+          {
+            "id": "F08-M-T2-dispatch-after-applied-terminal",
+            "dafnyExit": 4,
+            "failedAsIntended": true,
+            "originalSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd",
+            "mutatedSha256": "494dfd7a1feffa540183ab4157081947674341fe05fe901b9c0552c93fbdc289"
+          }
+        ],
+        "allFailedAsIntended": true,
+        "exit": 0,
+        "timedOut": false
+      },
+      "artifacts": [
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/CHILD_ADVERSE/child-mutants.json",
+          "sha256": "d2d896a6cedce205ce7e0da93c53147da87c3bb7cf7d906ae7e7525425615c25"
+        },
+        {
+          "path": ".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/CHILD_ADVERSE/child-mutants.log",
+          "sha256": "57f06a58cf1aa0f5dacb39813bd69d9cb3e6e991b832998727772493d98c74d4"
+        }
+      ],
+      "failureReasons": []
+    }
+  ],
+  "finalComposedQualification": {
+    "phaseId": "FINAL_COMPOSED_QUALIFICATION",
+    "status": "PASS",
+    "suppliedByUser": false,
+    "derivedFrom": [
+      "PARENT_MODEL",
+      "F02_MODEL",
+      "F08_MODEL",
+      "PARENT_CORRESPONDENCE",
+      "F02_CORRESPONDENCE",
+      "SHARED_WITNESSES",
+      "F08_CORRESPONDENCE",
+      "PARENT_ADVERSE",
+      "CHILD_ADVERSE"
+    ],
+    "requiredPhases": [
+      "PARENT_MODEL",
+      "F02_MODEL",
+      "F08_MODEL",
+      "PARENT_CORRESPONDENCE",
+      "F02_CORRESPONDENCE",
+      "SHARED_WITNESSES",
+      "F08_CORRESPONDENCE",
+      "PARENT_ADVERSE",
+      "CHILD_ADVERSE"
+    ],
+    "includedPhases": [
+      "PARENT_MODEL",
+      "F02_MODEL",
+      "F08_MODEL",
+      "PARENT_CORRESPONDENCE",
+      "F02_CORRESPONDENCE",
+      "SHARED_WITNESSES",
+      "F08_CORRESPONDENCE",
+      "PARENT_ADVERSE",
+      "CHILD_ADVERSE"
+    ],
+    "reasons": []
+  },
+  "preflightFailures": [],
+  "verdict": "COMPOSED_PASS",
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "productionRuntimeDelta": "NONE",
+  "acceptedCurrentClaimed": false
+}

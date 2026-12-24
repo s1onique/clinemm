@@ -1,0 +1,4 @@
+F02 correspondence: H1=MATCH H2=MATCH H3=MATCH H4=MATCH H5=MATCH allMatch=true
+receipt=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/F02_CORRESPONDENCE/f02-correspondence.json
+production_sha256=b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b
+model_sha256=85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497

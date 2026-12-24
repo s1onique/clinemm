@@ -1,0 +1,8 @@
+M1-admit-unsupported-evidence: exit=4 failedAsIntended=true (semantic failure at expected 'F01_AuthoritySafety')
+M2-duplicate-buys-credit: exit=4 failedAsIntended=true (semantic failure at expected 'F01_NoCreditWithoutEvidence')
+M3-unlimited-grace: exit=4 failedAsIntended=true (semantic failure at expected 'F04_SingleStepBounds')
+M4-terminal-below-threshold-or-with-authority: exit=4 failedAsIntended=true (semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion')
+M5-erase-admitted-evidence: exit=4 failedAsIntended=true (semantic failure at expected 'F02_ObservationConservation')
+M6-empty-history-guard-restored: exit=4 failedAsIntended=true (semantic failure at expected 'F05b_FirstObservationAdmitted')
+denominator={"total":6,"failedAsIntended":6,"ids":["M1-admit-unsupported-evidence","M2-duplicate-buys-credit","M3-unlimited-grace","M4-terminal-below-threshold-or-with-authority","M5-erase-admitted-evidence","M6-empty-history-guard-restored"]}
+receipt=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01/campaign/phases/PARENT_ADVERSE/parent-mutants.json

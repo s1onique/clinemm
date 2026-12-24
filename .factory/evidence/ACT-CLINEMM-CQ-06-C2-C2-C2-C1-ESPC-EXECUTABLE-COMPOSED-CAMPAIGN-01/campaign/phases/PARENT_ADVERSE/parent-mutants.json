@@ -1,0 +1,185 @@
+{
+  "act": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "runner": {
+    "path": "tools/formal-verification/verification/espc02.parent-mutants.ts",
+    "sha256": "b98c76beeae76d39cbfff08107441e1242c97607cb140c6efc2e4c11a2c36efc"
+  },
+  "originalRunner": {
+    "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w3-dafny-mutants.ts",
+    "sha256": "b818f4ceb15f422471ecd66ede0ddcacd39f25c15311b5345beb5ffefee67aab"
+  },
+  "model": {
+    "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+    "sha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f"
+  },
+  "dafny": {
+    "path": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+    "version": "4.11.0"
+  },
+  "mutants": [
+    {
+      "id": "M1-admit-unsupported-evidence",
+      "intendedObligation": "F01 authority safety — unauthenticated/foreign evidence must not grant credit",
+      "from": "predicate Admissible(r: RawObservation) {\n  r.producerAuthenticated && r.scopeBound && r.outcomePositive && r.identities != {}\n}",
+      "to": "predicate Admissible(r: RawObservation) {\n  r.scopeBound && r.outcomePositive && r.identities != {}\n}",
+      "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+      "mutatedSha256": "6b9b0ba1a6f14ffca5d7d93d12dc379cc6baecc5bcec1cf412723301c1bae72b",
+      "expectedFailingLemmas": [
+        "F01_AuthoritySafety",
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=40 errors=3",
+      "semanticFailures": [
+        "F01_AuthoritySafety"
+      ],
+      "classifications": [
+        {
+          "expected": "F01_AuthoritySafety",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F01_AuthoritySafety'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F01_AuthoritySafety'"
+    },
+    {
+      "id": "M2-duplicate-buys-credit",
+      "intendedObligation": "F01/F02 — a duplicate observation must not buy additional novelty credit",
+      "from": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && r.identities * s.seen == {}\n}",
+      "to": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r)\n}",
+      "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+      "mutatedSha256": "603928165ca81e5661a559ab5f51479df5b047c1f5d68e0e0e97032dc93fda72",
+      "expectedFailingLemmas": [
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=40 errors=3",
+      "semanticFailures": [
+        "F01_NoCreditWithoutEvidence"
+      ],
+      "classifications": [
+        {
+          "expected": "F01_NoCreditWithoutEvidence",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F01_NoCreditWithoutEvidence'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F01_NoCreditWithoutEvidence'"
+    },
+    {
+      "id": "M3-unlimited-grace",
+      "intendedObligation": "F04 — never grant grace beyond the finite graceBound",
+      "from": "predicate ContinuationGranted(s: State, p: Policy) {\n  s.novel < p.graceBound\n}",
+      "to": "predicate ContinuationGranted(s: State, p: Policy) {\n  true\n}",
+      "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+      "mutatedSha256": "31815a255724a9080856ec0a0c59a9e2cbd8aec3cda133f93e8d9ba9d38a2e37",
+      "expectedFailingLemmas": [
+        "F04_SingleStepBounds"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=40 errors=3",
+      "semanticFailures": [
+        "F04_SingleStepBounds"
+      ],
+      "classifications": [
+        {
+          "expected": "F04_SingleStepBounds",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F04_SingleStepBounds'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F04_SingleStepBounds'"
+    },
+    {
+      "id": "M4-terminal-below-threshold-or-with-authority",
+      "intendedObligation": "F08 — termination requires threshold AND exhaustion of corrective authority",
+      "from": "predicate Terminates(s: State, k: RoundKind, p: Policy) {\n  p.enabled && !ProductiveKind(k) && s.streak >= p.threshold && !CorrectiveAvailable(s, p)\n}",
+      "to": "predicate Terminates(s: State, k: RoundKind, p: Policy) {\n  p.enabled && !ProductiveKind(k) && !CorrectiveAvailable(s, p)\n}",
+      "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+      "mutatedSha256": "7f6d32d804be3658706516349006d7f5dae1f8e5c44ae1c4d0e8f07313a7b119",
+      "expectedFailingLemmas": [
+        "F08_TerminationRequiresThresholdAndExhaustion"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=41 errors=2",
+      "semanticFailures": [
+        "F08_TerminationRequiresThresholdAndExhaustion"
+      ],
+      "classifications": [
+        {
+          "expected": "F08_TerminationRequiresThresholdAndExhaustion",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F08_TerminationRequiresThresholdAndExhaustion'"
+    },
+    {
+      "id": "M5-erase-admitted-evidence",
+      "intendedObligation": "F02 — an admitted observation's identities must be conserved into seen history",
+      "from": "function Advancing(s: State, r: RawObservation): State {\n  State(s.streak, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen + r.identities, s.terminated)\n}",
+      "to": "function Advancing(s: State, r: RawObservation): State {\n  State(s.streak, s.episodeCharges, s.runCharges, s.novel + 1,\n        s.seen, s.terminated)\n}",
+      "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+      "mutatedSha256": "0fcdcd4e151e267bfebd047877b2b7f136419d8d0cc00a3b0b8c6cf3b89b08a3",
+      "expectedFailingLemmas": [
+        "F02_ObservationConservation"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=41 errors=2",
+      "semanticFailures": [
+        "F02_ObservationConservation"
+      ],
+      "classifications": [
+        {
+          "expected": "F02_ObservationConservation",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F02_ObservationConservation'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F02_ObservationConservation'"
+    },
+    {
+      "id": "M6-empty-history-guard-restored",
+      "intendedObligation": "F05b — the ESPC-02 causal discriminator: the first observation of a run must not be charged",
+      "from": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  Admissible(r) && r.identities * s.seen == {}\n}",
+      "to": "predicate EstablishesNewEvidence(s: State, r: RawObservation) {\n  |s.seen| > 0 && Admissible(r) && r.identities * s.seen == {}\n}",
+      "originalSha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f",
+      "mutatedSha256": "c6d6f81fca40286e5cfc8bf9004bef195aa402cd81a062241772f0e882992661",
+      "expectedFailingLemmas": [
+        "F05b_FirstObservationAdmitted"
+      ],
+      "dafnyExit": 4,
+      "summary": "verified=40 errors=3",
+      "semanticFailures": [
+        "F05b_FirstObservationAdmitted"
+      ],
+      "classifications": [
+        {
+          "expected": "F05b_FirstObservationAdmitted",
+          "verdict": "EXPECTED_SEMANTIC_REJECTION",
+          "reason": "semantic failure at expected 'F05b_FirstObservationAdmitted'"
+        }
+      ],
+      "failedAsIntended": true,
+      "reason": "semantic failure at expected 'F05b_FirstObservationAdmitted'"
+    }
+  ],
+  "denominator": {
+    "total": 6,
+    "failedAsIntended": 6,
+    "ids": [
+      "M1-admit-unsupported-evidence",
+      "M2-duplicate-buys-credit",
+      "M3-unlimited-grace",
+      "M4-terminal-below-threshold-or-with-authority",
+      "M5-erase-admitted-evidence",
+      "M6-empty-history-guard-restored"
+    ]
+  },
+  "allFailedAsIntended": true
+}

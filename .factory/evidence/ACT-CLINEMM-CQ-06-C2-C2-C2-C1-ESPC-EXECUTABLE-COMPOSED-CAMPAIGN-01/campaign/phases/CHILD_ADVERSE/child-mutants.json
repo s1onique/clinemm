@@ -1,0 +1,65 @@
+{
+  "act": "ACT-CLINEMM-ESPC-02-C1-F02-F08-FORMAL-CORRESPONDENCE-CLOSURE-01",
+  "dafny": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+  "version": "4.11.0",
+  "mutants": [
+    {
+      "id": "F02-M1-omit-eviction",
+      "file": "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+      "originalSha256": "85bf34e126a4ad9a81ff9eff270b6fc712c25e592482e3517a43c03032cba497",
+      "mutatedSha256": "d026f235687345bf03b62c3d6329b21bc7a6e947559d818fc4a70d0af22b082a",
+      "mutation": {
+        "from": "if |s| <= cap then s else s[|s| - cap ..]",
+        "to": "s"
+      },
+      "expectedFailure": "F02a_MergeCapacity",
+      "expectedOutputMarkers": [
+        "TruncateTail",
+        "errors"
+      ],
+      "intendedReason": "removing tail truncation violates the retained capacity bound",
+      "dafnyExit": 4,
+      "failedAsIntended": true,
+      "outputTail": "329 |   ensures MergeHist(existing, incoming, cap) == Dedupe(existing + incoming)[|Dedupe(existing + incoming)| - cap ..]\n    |                                              ^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F02-M1-omit-eviction.dfy(435,2): Error: assertion might not hold\n    |\n435 |   assert TruncateTail([Identity(0), Identity(1)], 1) == [Identity(1)];\n    |   ^^^^^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F02-M1-omit-eviction.dfy(555,0): Error: a postcondition could not be proved on this return path\n    |\n555 | {\n    | ^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F02-M1-omit-eviction.dfy(552,45): Related location: this is the postcondition that could not be proved\n    |\n552 |   ensures MergeHist(existing, incoming, cap) == Dedupe(existing + incoming)[|Dedupe(existing + incoming)| - cap ..]\n    |                                              ^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F02-M1-omit-eviction.dfy(576,2): Error: assertion might not hold\n    |\n576 |   assert TruncateTail([Identity(0), Identity(1)], 1) == [Identity(1)];\n    |   ^^^^^^\n\n\nDafny program verifier finished with 49 verified, 5 errors"
+    },
+    {
+      "id": "F08-M-T1-bypass-continuation-guards",
+      "file": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+      "originalSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd",
+      "mutatedSha256": "4bd22549f70a2ced5ad12f102ac3d3415a6eb6fa7fff38d3f43b8672afe66a4d",
+      "mutation": {
+        "from": "if ContinuationPermitted(o, p) then Continue",
+        "to": "if false then Continue"
+      },
+      "expectedFailure": "F08a_",
+      "expectedOutputMarkers": [
+        "Decide(o, p) == Continue",
+        "errors"
+      ],
+      "intendedReason": "terminal decision preempts authorized intervention / permitted continuation",
+      "dafnyExit": 4,
+      "failedAsIntended": true,
+      "outputTail": "160 | {\n    | ^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T1-bypass-continuation-guards.dfy(159,23): Related location: this is the postcondition that could not be proved\n    |\n159 |   ensures Decide(o, p) == Continue\n    |                        ^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T1-bypass-continuation-guards.dfy(166,0): Error: a postcondition could not be proved on this return path\n    |\n166 | {\n    | ^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T1-bypass-continuation-guards.dfy(165,23): Related location: this is the postcondition that could not be proved\n    |\n165 |   ensures Decide(o, p) == Continue\n    |                        ^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T1-bypass-continuation-guards.dfy(191,2): Error: assertion might not hold\n    |\n191 |   assert Decide(o, p1) == Continue;\n    |   ^^^^^^\n\n\nDafny program verifier finished with 34 verified, 12 errors"
+    },
+    {
+      "id": "F08-M-T2-dispatch-after-applied-terminal",
+      "file": "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+      "originalSha256": "fe0d87f07ce4bae59395d652686dd25a4010b15b73a12ef3007c414aab8286dd",
+      "mutatedSha256": "494dfd7a1feffa540183ab4157081947674341fe05fe901b9c0552c93fbdc289",
+      "mutation": {
+        "from": "!s.stopLatch && s.queuedWork > 0",
+        "to": "s.queuedWork > 0"
+      },
+      "expectedFailure": "F08c_ApplicationStopsAutonomousDispatch",
+      "expectedOutputMarkers": [
+        "AutonomousDispatchAdmitted",
+        "errors"
+      ],
+      "intendedReason": "dropping the stop-latch premise admits autonomous dispatch after applied terminal",
+      "dafnyExit": 4,
+      "failedAsIntended": true,
+      "outputTail": "414 |   ensures !AutonomousDispatchAdmitted(ApplyTerminal(s, auth, evaluationSeq, d))\n    |           ^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T2-dispatch-after-applied-terminal.dfy(434,0): Error: a postcondition could not be proved on this return path\n    |\n434 | {\n    | ^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T2-dispatch-after-applied-terminal.dfy(430,89): Related location: this is the postcondition that could not be proved\n    |\n430 |   ensures AutonomousDispatchAttempt(ApplyTerminal(s, auth, evaluationSeq, d)).queuedWork ==\n    |                                                                                          ^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T2-dispatch-after-applied-terminal.dfy(497,6): Error: assertion might not hold\n    |\n497 |       assert !AutonomousDispatchAdmitted(s);\n    |       ^^^^^^\n\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jR5PiW/nix-shell.OipIbt/espc02c1-mutants-kmdsRk/F08-M-T2-dispatch-after-applied-terminal.dfy(564,2): Error: assertion might not hold\n    |\n564 |   assert !AutonomousDispatchAdmitted(s);\n    |   ^^^^^^\n\n\nDafny program verifier finished with 38 verified, 4 errors"
+    }
+  ],
+  "allFailedAsIntended": true
+}

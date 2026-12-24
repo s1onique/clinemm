@@ -1,0 +1,185 @@
+{
+  "kind": "ESPC02_COMPOSED_PARENT_CORRESPONDENCE",
+  "act": "ACT-CLINEMM-CQ-06-C2-C2-C2-C1-ESPC-EXECUTABLE-COMPOSED-CAMPAIGN-01",
+  "evidenceLabel": "SYNTHETIC_REAL",
+  "model": {
+    "path": "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+    "sha256": "7404175515bab3726bcff10018266f11c7e3dbbdb48f0d85e15167894529cb5f"
+  },
+  "harness": {
+    "path": "tools/formal-verification/verification/espc02.parent-correspondence.ts",
+    "sha256": "3ab6d3ebb967239d44fae3cec8ca6c40a0e91bd4693c8c406024025efe60fe8b"
+  },
+  "originalHarness": {
+    "path": ".factory/evidence/ACT-CLINEMM-ESPC-02-EPISTEMIC-PROGRESS-AUTHORITY-01/w4-correspondence.ts",
+    "sha256": "9b5f1eb4fc44199b1c7a71405a3223fc5b5afd80ede0e2f9fe413a424ffbbaa5"
+  },
+  "production": {
+    "path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+    "sha256": "b5e8914fb9a742ccc2695f2b9f700249edf867c4e486668dfd801b350022572b"
+  },
+  "policy": {
+    "unproductiveRoundThreshold": 5,
+    "maxRecoveryInstructions": 2,
+    "maxTotalRecoveryInstructions": 4,
+    "enabled": true
+  },
+  "graceBound": 150,
+  "rows": [
+    {
+      "row": "Q01",
+      "result": "MATCH",
+      "observed": {
+        "mismatchedIterations": [
+          6
+        ],
+        "charges": [
+          5,
+          17
+        ],
+        "terminal": "NONE",
+        "noveltyAdvances": 7
+      }
+    },
+    {
+      "row": "Q02",
+      "result": "MATCH",
+      "observed": {
+        "identities": 1,
+        "streakBefore": 0,
+        "streakAfter": 0,
+        "noveltyAdvances": 1,
+        "remainingEntitlement": 149,
+        "terminal": "continue"
+      }
+    },
+    {
+      "row": "Q03",
+      "result": "MATCH",
+      "observed": {
+        "streak": "0->1",
+        "novelty": "1->1"
+      }
+    },
+    {
+      "row": "Q04",
+      "result": "MATCH",
+      "observed": {
+        "streak": "0->1",
+        "novelty": "1->1"
+      }
+    },
+    {
+      "row": "Q05",
+      "result": "MATCH",
+      "observed": {
+        "malformed": 0,
+        "uppercase": 0,
+        "failed": 0,
+        "failedWithIdentity": "streak=1,novelty=0",
+        "idleWithIdentity": "streak=1,novelty=0"
+      }
+    },
+    {
+      "row": "Q06",
+      "result": "MATCH",
+      "observed": {
+        "mixed": 1,
+        "permuted": 1,
+        "noveltyA": 1
+      }
+    },
+    {
+      "row": "Q07",
+      "result": "MATCH",
+      "observed": {
+        "debtBefore": 3,
+        "edited": 0,
+        "awaiting": 0,
+        "executed": 0,
+        "poll": 1
+      }
+    },
+    {
+      "row": "Q08",
+      "result": "MATCH",
+      "observed": {
+        "atBound": "streak=0,novelty=150",
+        "remaining": 0,
+        "afterBound": "streak=1,novelty=150"
+      }
+    },
+    {
+      "row": "Q09",
+      "result": "MATCH",
+      "observed": {
+        "afterNovel": 3,
+        "runChargesConserved": "0->0",
+        "afterEdit": 1
+      }
+    },
+    {
+      "row": "Q10",
+      "result": "MATCH",
+      "observed": {
+        "charges": [
+          5,
+          10
+        ],
+        "terminal": {
+          "iteration": 15,
+          "reason": "execution_stagnation_recovery_exhausted"
+        }
+      }
+    },
+    {
+      "row": "Q11",
+      "result": "MATCH",
+      "observed": {
+        "permutationNovelty": "1/1",
+        "retainedSeen": 32,
+        "unique": 32
+      }
+    },
+    {
+      "row": "Q12",
+      "result": "MATCH",
+      "observed": {
+        "terminal": "NONE",
+        "streak": 0,
+        "runCharges": 0
+      }
+    },
+    {
+      "row": "Q13",
+      "result": "MATCH",
+      "observed": {
+        "trusted": true,
+        "deterministic": true,
+        "graceBound": 150
+      }
+    }
+  ],
+  "denominator": {
+    "total": 13,
+    "executed": 13,
+    "matched": 13,
+    "mismatched": 0,
+    "rowIds": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13"
+    ]
+  },
+  "ok": true
+}
