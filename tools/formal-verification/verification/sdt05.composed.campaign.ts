@@ -76,34 +76,89 @@ export const SDT05_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
  * historical receipt.
  */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID =
-	"ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01" as const;
+	"ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01" as const;
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01" as const;
 /** Env channel the incumbent selective transport uses to hand the fresh identity. */
 export const SDT05_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT05_EXECUTION_OWNER_ACT" as const;
 export const SDT05_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT05_EVIDENCE_ROOT" as const;
+
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2-C1 — HISTORICAL READ CONTEXTS (read-only).
+ *
+ * A previously authorized acceptance was EXECUTED and ACCEPTED under one exact
+ * (acceptanceId, executionOwnerAct, evidenceRoot, qualifying commit/tree) tuple.
+ * That tuple authorizes READING (validating) that exact incumbent receipt as a
+ * historical baseline — a stale baseline stays STALE instead of degrading into
+ * an owner/root refusal. A tuple NEVER authorizes a fresh write: new candidates
+ * and the new accepted receipt use ONLY the fresh execution identity above.
+ */
+export interface Sdt05AuthorizedHistoricalReadContext {
+	readonly acceptanceId: string;
+	readonly executionOwnerAct: string;
+	readonly evidenceRoot: string;
+	readonly qualifiedSubjectCommit: string;
+	readonly qualifiedSubjectTree: string;
+}
+
+export const SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS: readonly Sdt05AuthorizedHistoricalReadContext[] = [
+	{
+		acceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-436e17d5ebc5",
+		executionOwnerAct:
+			"ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
+		evidenceRoot:
+			".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
+		qualifiedSubjectCommit: "4dbbded18877b9bec7736694914fa7491f24d2ae",
+		qualifiedSubjectTree: "7bfcfd181b509d7a868d6d36076a430d640ccdbc",
+	},
+];
+
+/**
+ * SEALED SDT-05 execution roots: immutable historical custody. A fresh SDT-05
+ * campaign write is refused inside any of them (the predecessor source-closure
+ * root and the incumbent transport acceptance root), on top of the three frozen
+ * predecessor custody roots above.
+ */
+export const SDT05_SEALED_EXECUTION_ROOTS = [
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01",
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01",
+] as const;
 
 export interface Sdt05CampaignExecutionIdentity {
 	readonly executionOwnerAct: string;
 	readonly evidenceRoot: string;
 }
 
+export type Sdt05CampaignIdentityResolution =
+	| { readonly ok: true; readonly executionOwnerAct: string; readonly evidenceRoot: string }
+	| { readonly ok: false; readonly reasons: readonly string[] };
+
 /**
- * Resolve the effective execution identity of ONE campaign invocation. Absent
- * environment yields the HISTORICAL identity (unchanged default), so an
- * ordinary historical re-verification is unaffected; the incumbent selective
- * transport supplies THIS act's own identity explicitly.
+ * Resolve the effective execution identity of ONE campaign invocation.
+ *
+ * Fresh execution is authorized ONLY by the COMPLETE, EXACT authorized pair
+ * (this act's execution owner + this act's confined evidence root) supplied on
+ * the incumbent env channel. A missing, foreign, mixed or sealed-root pair
+ * cannot authorize a new write; a historical read keeps using its immutable
+ * committed bytes (never a fresh write destination).
  */
 export function resolveSdt05CampaignIdentity(
 	env: Readonly<Record<string, string | undefined>> = process.env,
-): Sdt05CampaignExecutionIdentity {
+): Sdt05CampaignIdentityResolution {
 	const owner = env[SDT05_TRANSPORT_EXECUTION_OWNER_ENV];
 	const root = env[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV];
-	return {
-		executionOwnerAct:
-			typeof owner === "string" && owner.length > 0 ? owner : SDT05_EXECUTION_OWNER_ACT_ID,
-		evidenceRoot: typeof root === "string" && root.length > 0 ? root : SDT05_COMPOSED_EVIDENCE_ROOT,
-	};
+	const reasons: string[] = [];
+	if (typeof owner !== "string" || owner.length === 0) reasons.push("SDT05_WRITE_IDENTITY_OWNER_ABSENT");
+	if (typeof root !== "string" || root.length === 0) reasons.push("SDT05_WRITE_IDENTITY_ROOT_ABSENT");
+	if (reasons.length > 0) return { ok: false, reasons };
+	if (owner !== SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID) {
+		reasons.push(`SDT05_WRITE_IDENTITY_OWNER_NOT_AUTHORIZED:${owner}`);
+	}
+	if (root !== SDT05_TRANSPORT_EVIDENCE_ROOT) {
+		reasons.push(`SDT05_WRITE_IDENTITY_ROOT_NOT_AUTHORIZED:${root}`);
+	}
+	if (reasons.length > 0) return { ok: false, reasons };
+	return { ok: true, executionOwnerAct: owner, evidenceRoot: root };
 }
 
 /** The FOUR required stages. Order is fixed; the final verdict is DERIVED. */
@@ -999,6 +1054,9 @@ export function resolveConfinedOutputDir(
 	if (!isInside(repoRoot, abs) || abs === repoRoot) reasons.push("OUT_DIR_OUTSIDE_REPOSITORY");
 	for (const root of SDT05_FROZEN_CUSTODY_ROOTS) {
 		if (isInside(join(repoRoot, root), abs)) reasons.push(`OUT_DIR_INSIDE_PROTECTED_ROOT:${root}`);
+	}
+	for (const root of SDT05_SEALED_EXECUTION_ROOTS) {
+		if (isInside(join(repoRoot, root), abs)) reasons.push(`OUT_DIR_INSIDE_SEALED_ROOT:${root}`);
 	}
 	const realRoot = canonicalPath(repoRoot);
 	if (realRoot === null) reasons.push("REPO_ROOT_UNRESOLVABLE");
@@ -2016,6 +2074,15 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 		};
 	}
 	const identity = resolveSdt05CampaignIdentity();
+	if (!identity.ok) {
+		return {
+			exitCode: 2,
+			receiptPath: null,
+			receipt: null,
+			stdout: "",
+			stderr: `SDT05 composed campaign: execution identity refused\n${identity.reasons.map((r) => `  ${r}`).join("\n")}\n`,
+		};
+	}
 	const confined = resolveConfinedOutputDir(repoRoot, parsed.outDir, identity.evidenceRoot);
 	if (!confined.ok) {
 		return {

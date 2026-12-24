@@ -32,6 +32,7 @@ import {
 	ESPC02_FINAL_PHASE_ID,
 } from "../verification/espc02.composed.campaign.ts";
 import {
+	SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	SDT05_COMPOSED_PHASE_ROSTER,
 	SDT05_COMPOSED_RECEIPT_FILENAME,
 	SDT05_COMPOSED_RECEIPT_SCHEMA,
@@ -112,6 +113,29 @@ export interface ComposedProofRegistrationView {
 	readonly declaredScope: string | null;
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2-C1 — the committed accepted-index selection the status
+ * authority is about to VALIDATE. Only trusted committed metadata is passed: the
+ * acceptance identity, the selected receipt path and the bound execution
+ * subject. The receipt's own asserted owner/root is never an input here.
+ */
+export interface ComposedAcceptedReadContextSelection {
+	readonly acceptanceId: string | null;
+	readonly receiptPath: string | null;
+	readonly qualifiedSubjectCommit: string | null;
+	readonly qualifiedSubjectTree: string | null;
+}
+
+/** Exact READ context (owner + confined root) an accepted receipt is read under. */
+export interface ComposedAcceptedReadContext {
+	readonly executionOwnerAct: string;
+	readonly confinedEvidenceRoot: string;
+}
+
+export type ComposedAcceptedReadContextResolution =
+	| { readonly ok: true; readonly context: ComposedAcceptedReadContext }
+	| { readonly ok: false; readonly reason: ComposedProofReason };
+
 export interface ComposedProofFamilyAdapter {
 	readonly bindingKind: string;
 	readonly subjectId: string;
@@ -132,6 +156,15 @@ export interface ComposedProofFamilyAdapter {
 	readonly executionOwnerAct: string;
 	/** Exact confined ACT-owned root the binding must declare (null: no field). */
 	readonly confinedEvidenceRoot: string | null;
+	/**
+	 * Resolve the exact READ context for an accepted-index selection. Present on
+	 * a family whose accepted baselines can outlive a re-bound fresh execution
+	 * identity: the incumbent acceptance is read under its EXACT previously
+	 * authorized owner/root tuple; everything else uses the fresh context.
+	 */
+	readonly resolveAcceptedReadContext?: (
+		selection: ComposedAcceptedReadContextSelection,
+	) => ComposedAcceptedReadContextResolution;
 	parseReceipt(text: string, options: ComposedProofParseOptions): ComposedProofParseOutcome;
 }
 
@@ -189,6 +222,67 @@ const SDT05_ADAPTER: ComposedProofFamilyAdapter = {
 	custodyCodePrefix: "SDT05",
 	executionOwnerAct: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	confinedEvidenceRoot: SDT05_TRANSPORT_EVIDENCE_ROOT,
+	resolveAcceptedReadContext: (selection) => {
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: { code: "SDT05_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId ?? "unknown" },
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root &&
+			receiptPath.startsWith(`${root}/`) &&
+			!receiptPath.split("/").includes("..");
+		const historical = SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS.filter(
+			(ctx) => ctx.acceptanceId === acceptanceId,
+		);
+		if (historical.length > 0) {
+			// An acceptance identity with a previously authorized tuple is read
+			// ONLY under that exact tuple: matching scope (receipt root) and the
+			// exact bound execution commit/tree. A mismatched or mixed context
+			// refuses; it never falls back to the fresh identity.
+			const exact = historical.filter(
+				(ctx) =>
+					confinedTo(ctx.evidenceRoot) &&
+					selection.qualifiedSubjectCommit === ctx.qualifiedSubjectCommit &&
+					selection.qualifiedSubjectTree === ctx.qualifiedSubjectTree,
+			);
+			if (exact.length !== 1) {
+				return {
+					ok: false,
+					reason: {
+						code:
+							exact.length === 0
+								? "SDT05_ACCEPTED_READ_CONTEXT_UNRESOLVED"
+								: "SDT05_ACCEPTED_READ_CONTEXT_AMBIGUOUS",
+						detail: acceptanceId,
+					},
+				};
+			}
+			const ctx = exact[0]!;
+			return {
+				ok: true,
+				context: { executionOwnerAct: ctx.executionOwnerAct, confinedEvidenceRoot: ctx.evidenceRoot },
+			};
+		}
+		// Fresh acceptance: the receipt must live strictly inside THIS act's own
+		// admitted root; the fresh context is the only identity it can be read as.
+		if (!confinedTo(SDT05_TRANSPORT_EVIDENCE_ROOT)) {
+			return {
+				ok: false,
+				reason: { code: "SDT05_ACCEPTED_READ_CONTEXT_UNRESOLVED", detail: acceptanceId },
+			};
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: SDT05_TRANSPORT_EVIDENCE_ROOT,
+			},
+		};
+	},
 	parseReceipt: (text, options) => {
 		const parsed = parseSdt05ComposedReceipt(text, {
 			evidence: options.evidence,

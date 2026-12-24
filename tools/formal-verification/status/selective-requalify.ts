@@ -76,6 +76,7 @@ import {
 	GATE_PINNED_SOLVER_VERSION,
 	GATE_QUALIFY_ENTRY,
 	SDT05_CANONICAL_SCOPE,
+	SDT05_COMPOSED_ENTRYPOINT,
 	SDT05_SUBJECT_ID,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
@@ -132,14 +133,15 @@ export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01";
 
 /**
- * ACT-CLINEMM-CQ-06-C3-C2 — the SDT-05 composed-proof ACT-owned evidence root.
- * Admitted as a SIXTH exact confined destination so this ACT's genuine
- * selective composed campaign + accepted-index publication writes into its OWN
- * newly created ACT root. Sealed historical roots are never written; adding the
- * root authorizes writing ONLY inside this root (never a wildcard).
+ * ACT-CLINEMM-CQ-06-C3-C2-C1 — the SDT-05 composed-proof ACT-owned evidence root.
+ * Admitted as the exact confined destination for THIS act's genuine selective
+ * composed campaign + accepted-index publication. The sealed historical SDT-05
+ * roots (the C3-C1-C1 source closure and the C3-C2 transport acceptance) are
+ * READ-ONLY custody: this act writes ONLY inside its own root, never inside an
+ * older one and never through a wildcard.
  */
 export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
-	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01";
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-C1-SDT05-POST-INTEGRATION-REQUALIFICATION-AND-SUPERSESSION-01";
 
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
@@ -2035,6 +2037,16 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 		if (!confined) {
 			throw new Error(`composed-proof out-dir is not confined to an ACT evidence root: ${outDir}`);
 		}
+		// ACT-CLINEMM-CQ-06-C3-C2-C1 — the SDT-05 route writes ONLY inside THIS
+		// act's own authorized root. A sealed historical SDT-05 root (the C3-C2
+		// transport acceptance, the C3-C1-C1 source closure) is read-only custody
+		// and never a fresh write destination, even though it is an ACT root.
+		if (
+			invocation.entrypoint === SDT05_COMPOSED_ENTRYPOINT &&
+			receiptDestinationReason(`${normalized}/receipt.json`, SDT05_TRANSPORT_EVIDENCE_ROOT) !== null
+		) {
+			throw new Error(`SDT-05 composed-proof out-dir is not confined to the authorized ACT root: ${outDir}`);
+		}
 		return;
 	}
 	if (invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT) {
@@ -2074,8 +2086,10 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 				? {
 						// Hand the fresh execution identity to the SDT-05 campaign so the
 						// receipt records THIS act as execution owner and confines its
-						// output root to THIS act's own evidence root. The historical
-						// identity constants stay intact inside the family module.
+						// output root to THIS act's own evidence root. The pair is the
+						// ONE authorized complete pair (owner + root) bound to the
+						// already-confined argv out-dir; a mismatched, mixed, foreign or
+						// sealed-root pair is refused by the runner itself.
 						[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 						[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
 					}

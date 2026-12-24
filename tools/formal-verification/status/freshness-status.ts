@@ -2456,12 +2456,37 @@ function parseBindingReceipt(
 			selected && selection.qualifiedSubjectCommit !== null && selection.qualifiedSubjectTree !== null
 				? { commit: selection.qualifiedSubjectCommit, tree: selection.qualifiedSubjectTree }
 				: null;
+		// ACT-CLINEMM-CQ-06-C3-C2-C1 — HISTORICAL READ context for an accepted
+		// baseline. The fresh execution identity is the only context a NEW candidate
+		// (and the new accepted receipt) may be recorded under; an incumbent
+		// accepted baseline is read under its EXACT previously authorized
+		// (owner, root) tuple selected from the trusted committed selection and the
+		// family's own metadata — never from the receipt's asserted owner/root.
+		let readContext: { executionOwnerAct: string; confinedEvidenceRoot: string } = {
+			executionOwnerAct: composed.executionOwnerAct,
+			confinedEvidenceRoot: composed.confinedEvidenceRoot ?? ".factory/evidence",
+		};
+		if (selected && family.resolveAcceptedReadContext !== undefined) {
+			const resolvedContext = family.resolveAcceptedReadContext({
+				acceptanceId: selection.acceptanceId,
+				receiptPath: selection.receiptPath,
+				qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
+				qualifiedSubjectTree: selection.qualifiedSubjectTree,
+			});
+			if (!resolvedContext.ok) {
+				return {
+					parsed: failedBaseline(resolvedContext.reason.code, resolvedContext.reason.detail),
+					receiptIdentity,
+				};
+			}
+			readContext = resolvedContext.context;
+		}
 		const parsed = family.parseReceipt(text, {
 			evidence: composedEvidenceView(snapshot),
 			provenance: composedProvenance(snapshot),
-			expectedExecutionOwnerAct: composed.executionOwnerAct,
+			expectedExecutionOwnerAct: readContext.executionOwnerAct,
 			expectedExecutionSubject,
-			confinedEvidenceRoot: composed.confinedEvidenceRoot ?? ".factory/evidence",
+			confinedEvidenceRoot: readContext.confinedEvidenceRoot,
 		});
 		return { parsed, receiptIdentity };
 	}
