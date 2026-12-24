@@ -41,6 +41,8 @@ import {
 	type TypedReason,
 } from "./freshness-status.ts";
 import {
+	SDT05_TRANSPORT_EVIDENCE_ROOT,
+	SDT05_TRANSPORT_EVIDENCE_ROOT_ENV,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
 	SDT05_TRANSPORT_EXECUTION_OWNER_ENV,
 } from "../verification/sdt05.composed.campaign.ts";
@@ -2075,6 +2077,7 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 						// output root to THIS act's own evidence root. The historical
 						// identity constants stay intact inside the family module.
 						[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+						[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV]: SDT05_TRANSPORT_EVIDENCE_ROOT,
 					}
 				: {};
 		const childEnv = composed
