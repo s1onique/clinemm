@@ -165,6 +165,18 @@ export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
 export const SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C2-SDT02-CQ-ENROLLMENT-AND-MANDATORY-ACTIVATION-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C1 — the VTK-03 dual-scope ACT-owned evidence root.
+ * Admitted as the FIFTH exact confined composed/gate-kernel destination so this
+ * act's genuine selective qualification + accepted-index publication for both
+ * VTK-03 scopes writes into its OWN newly created ACT root (classification/,
+ * decision/, conditional renewal-budget/). Every sealed historical root is
+ * READ-ONLY custody: this act writes ONLY inside its own root, never inside an
+ * older one and never through a wildcard.
+ */
+export const SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
@@ -173,6 +185,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
 	SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT,
 	SELECTIVE_SDT02_TRANSPORT_EVIDENCE_ROOT,
+	SELECTIVE_CQ06_C4_C1_EVIDENCE_ROOT,
 ] as const;
 
 /**
