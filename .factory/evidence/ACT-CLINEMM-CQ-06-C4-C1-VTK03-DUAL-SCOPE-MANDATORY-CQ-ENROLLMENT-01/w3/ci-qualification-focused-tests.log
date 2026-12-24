@@ -1,0 +1,42 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/ci-qualification.test.ts:
+[0m[32m✓[0m[0m[1m CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no false green); legacy prepare-candidate still REUSEs with zero invocations[0m [0m[2m[3.93ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI02 mandatory supported STALE -> required FAIL, one bounded candidate run, no committed-acceptance claim[0m [0m[2m[2.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI03 mandatory understood legacy UNKNOWN -> same bounded candidate behavior without mislabelling as STALE[0m [0m[2m[1.11ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing/ambiguous/scope-changed/unsupported mandatory policy fails closed[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI04 missing Git provenance / environment / shallow history fail closed with zero invocations[0m [0m[2m[0.54ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI05 candidate prepared but not committed -> preparation success distinct from required FAIL; evidence preserved[0m [0m[2m[1.10ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 candidate timeout and nonzero exit -> FAILED, no accepted receipt, required check fails[0m [0m[2m[0.81ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI06 drift and custody conflict -> no accepted receipt, prior evidence conserved[0m [0m[2m[1.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI07 result bound to evaluated commit/tree; unrelated evidence-only revision still reuses[0m [0m[2m[0.36ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate is run-owned, confined to staging, supersedes prior, preserves other entries[0m [0m[2m[1.07ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI08 candidate sink refuses escaping destinations and confines basenames[0m [0m[2m[0.45ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI09 mandatory scope exists in real registrations; no auto-enrollment; conservation control visible[0m [0m[2m[0.96ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI10 workflow contract: least privilege, trusted candidate context, bounded, no commit/push[0m [0m[2m[[1m14.77ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m CI11 committed successor is CURRENT with zero repeat invocations; candidate-only stays not CURRENT[0m [0m[2m[0.93ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exit 0, REUSE_CURRENT, 0 invocations/publications[0m [0m[2m[[0m[33m29524.49ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-02 RED discriminator: old single-renewal projection would PASS while the two-family cohort refuses (no single-subject green)[0m [0m[2m[[1m577.12ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-03 refusals: converse (ESPC CURRENT + renewal UNKNOWN) and both non-CURRENT are refused[0m [0m[2m[[1m375.54ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-04 policy refusals: missing/duplicate member registration, wrong scope, unsupported route -> BLOCKED non-zero[0m [0m[2m[[1m680.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory cohort[0m [0m[2m[[1m2152.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-10 SDT-05 source drift refuses the mandatory cohort (member STALE, no reuse)[0m [0m[2m[[1m190.12ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-11 SDT-05 policy refusals: missing/duplicate registration, wrong scope, unsupported route -> BLOCKED[0m [0m[2m[[1m458.61ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-05 guard is load-bearing: an unobservable census fails closed even with CURRENT observations[0m [0m[2m[[1m290.43ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-06 shallow history fails closed (no aggregate PASS)[0m [0m[2m[[1m178.90ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-07 the required check never invokes a runner and writes nothing[0m [0m[2m[[1m180.26ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-08 the top-level verdict/exit reflect the aggregate cohort, not the renewal singleton[0m [0m[2m[[1m349.47ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m WORKFLOW-01 the required qualification-freshness job runs the no-selector aggregate check and propagates exit[0m [0m[2m[3.60ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-12 the policy is exactly six subjects with the conserved prior four and the imported VTK-03 identities[0m [0m[2m[[1m181.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-13 the FOURTH member is load-bearing: missing / unsupported / STALE / non-CURRENT / unreadable refuses the cohort[0m [0m[2m[[0m[33m11141.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-14 a PRIOR member non-CURRENT still fails, and a selected subset never stands in for all six[0m [0m[2m[[1m321.39ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-15 the VTK-03 classification member is load-bearing: absent / STALE / missing / duplicate / wrong-scope / unsupported refuses the cohort[0m [0m[2m[[1m1098.51ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-16 the VTK-03 decision member is load-bearing: absent / STALE / missing / duplicate / wrong-scope / unsupported refuses the cohort[0m [0m[2m[[1m1146.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-17 a single VTK-03 receipt never stands in for both scopes (the shared overlay/harness does not collapse the two members)[0m [0m[2m[[1m572.69ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m COHORT-18 the six-member required check stays check-only: 0 invocations, 0 publications, accepted-index bytes conserved[0m [0m[2m[[1m181.19ms[0m[2m][0m
+
+[0m[32m 33 pass[0m
+[0m[2m 0 fail[0m
+ 414 expect() calls
+Ran 33 tests across 1 file. [0m[2m[[1m49.74s[0m[2m][0m
+EXIT=0

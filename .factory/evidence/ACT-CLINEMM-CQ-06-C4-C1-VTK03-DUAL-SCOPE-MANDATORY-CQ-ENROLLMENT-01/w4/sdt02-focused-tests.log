@@ -1,0 +1,17 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/selective-requalify.sdt02.test.ts:
+[0m[32m✓[0m[0m[1m SDT02-W1-01 the shared composed roster admits precisely the three composed families and conserves kernel/ESPC/SDT-05 routes[0m [0m[2m[1.00ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-02 the SDT-02 registration is a supported route with a closed typed binding[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-03 the derived route authority projects the SDT-02 family from its imported closure and the closure is complete[0m [0m[2m[[1m171.56ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-04 the historical standalone receipt is diagnostic-only while unindexed; the accepted CURRENT is explicitly indexed[0m [0m[2m[[0m[33m12263.55ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-05 the receipt tool mapping exposes the solver/lock identity in the incumbent shape from real validated bytes[0m [0m[2m[[1m438.80ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejected index entry cannot bootstrap[0m [0m[2m[[1m216.39ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-07 mandatory membership is the explicit frozen policy (six subjects); no auto-enrollment; duplicate/unknown/unaccepted members fail[0m [0m[2m[0.79ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-08 the fresh transport identity refuses missing/foreign/mixed/sealed/historical pairs[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m SDT02-W1-09 the spawn transport env passes exactly the SDT-02 fresh owner/root pair; unknown kinds get none[0m [0m[2m[0.04ms[0m[2m][0m
+
+[0m[32m 9 pass[0m
+[0m[2m 0 fail[0m
+ 87 expect() calls
+Ran 9 tests across 1 file. [0m[2m[[1m47.63s[0m[2m][0m
