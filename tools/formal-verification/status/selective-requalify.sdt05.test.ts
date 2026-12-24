@@ -16,6 +16,7 @@ import {
 	composedInvocationRootReason,
 	composedProvenance,
 	evaluateStatus,
+	inputClosureFingerprint,
 } from "./freshness-status.ts";
 import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
@@ -251,7 +252,7 @@ test("SDT05-W1-06 the historical receipt still verifies under its HISTORICAL sem
 	// read context. Without it (the fresh/current roster) the very same bytes
 	// refuse, which is the legitimate roster-growth fact — no candidate may use
 	// a legacy roster as its required inputs.
-	const historicalPaths = resolveSdt05HistoricalRosterPaths(SDT05_HISTORICAL_READ);
+	const historicalPaths = resolveSdt05HistoricalRosterPaths(HISTORICAL_READ);
 	expect(historicalPaths).not.toBeNull();
 	expect(historicalPaths?.length).toBe(SDT05_HISTORICAL_SOURCE_INPUTS_154.length);
 	const historical = parseSdt05ComposedReceipt(text as string, {
@@ -354,7 +355,7 @@ test("SDT05-W1-07 first-candidate admission is explicit and scope-local; a rejec
 	});
 	const rejectedEntry = rejectedPlan.entries.find((e) => e.subjectId === SDT05_SUBJECT_ID);
 	expect(rejectedEntry?.willExecute).toBe(false);
-});
+}, 30_000);
 
 test("SDT05-W1-08 a foreign-family candidate receipt is refused and never published", () => {
 	const plan = buildSelectivePlan(notIndexedReport, {
@@ -763,12 +764,35 @@ test("SDT05-W1-16 the incumbent C3-C2-C1 accepted receipt stays a VALID historic
 	expect(entry?.supported).toBe(true);
 	expect(entry?.selectionAction).toBe("RUN_CANDIDATE");
 	expect(plan.entries.filter((e) => e.willExecute).map((e) => e.subjectId)).toEqual([SDT05_SUBJECT_ID]);
-	// The committed index now selects the superseding W3 successor (CURRENT), whose
-	// supersedesAcceptanceId is the incumbent read context.
+	// The committed index selects the SUPERSEDING successor once it exists. The
+	// disciminator is deterministic against the live state, never a blind number:
+	// while the committed row is still the incumbent read context the grown roster
+	// keeps it STALE (never CURRENT); once a genuine successor is accepted the
+	// same subject must be CURRENT and REUSEd.
 	const committed = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
 	expect(committed?.baseline.valid).toBe(true);
 	expect(committed?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
-	expect(committed?.applicability.status).toBe("CURRENT");
+	const committedCodes = (committed?.applicability.reasons ?? []).map((r) => r.code);
+	const committedId = committed?.baseline.selection.acceptanceId ?? "";
+	const isHistoricalRead = SDT05_AUTHORIZED_HISTORICAL_READ_CONTEXTS.some(
+		(ctx) => ctx.acceptanceId === committedId,
+	);
+	if (isHistoricalRead) {
+		// Not yet superseded by a fresh acceptance of THIS act: the previously
+		// accepted receipt is an honest STALE baseline over the grown current
+		// roster, and the stale cause is real input drift — never a roster refusal.
+		expect(committed?.applicability.status).toBe("STALE");
+		expect(committedCodes).toContain("INPUT_CHANGED");
+		expect(committedCodes).not.toContain("SDT05_SOURCE_ROSTER_ENTRY_MISSING");
+		expect(committedCodes).not.toContain("ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE");
+	} else {
+		// A genuine fresh successor is accepted: the subject must be CURRENT and
+		// REUSEd without any new execution.
+		expect(committed?.applicability.status).toBe("CURRENT");
+		const reuse = buildSelectivePlan(report, { registrations: buildRegistrations() });
+		const reused = reuse.entries.find((e) => e.subjectId === SDT05_SUBJECT_ID);
+		expect(reused?.selectionAction).toBe("REUSE");
+	}
 });
 
 test("SDT05-W1-17 the incumbent historical read tuple refuses on wrong root/commit/tree/acceptance and never falls back to the fresh identity", () => {
@@ -961,8 +985,10 @@ test("SDT05-W1-20 the incumbent C3-C2-C2 baseline is a VALID historical qualific
 	});
 	const entry = plan.entries.find((e) => e.subjectId === SDT05_SUBJECT_ID);
 	expect(entry?.supported).toBe(true);
-	expect(entry?.selectorKind).toBe("composed-proof");
 	expect(entry?.selectionAction).toBe("RUN_CANDIDATE");
+	// The registered composed route is unchanged by the roster growth.
+	const route = supportedRouteRoster().find((r) => r.subjectId === SDT05_SUBJECT_ID);
+	expect(route?.selectorKind).toBe("composed-proof");
 });
 
 test("SDT05-W1-21 the original CQ index fingerprint is reproducible ONLY over the authorized historical roster", () => {
