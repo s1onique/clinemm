@@ -1,3 +1,5 @@
+# host gate run on committed SUBJECT_HEAD=7802fe28e584b5e8774fdb23a9ba6e7d43422715 tree=f4f1ef4e9e2bcaced85fc579f29bda7639b74401
+# command: bun run verify:repository-hygiene (repository root)
 [0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
-repository-root hygiene gate PASS: 26653 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26652, tree entries=30550)
+repository-root hygiene gate PASS: 26689 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26688, tree entries=30592)
 exit=0
