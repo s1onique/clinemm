@@ -13,6 +13,8 @@
  * Only the approval decision, the editor transport and the clock are fixtures.
  * The grant is NEVER minted below the wrapper. Evidence class: SYNTHETIC_REAL.
  */
+import * as fs from "node:fs"
+import * as os from "node:os"
 import * as path from "node:path"
 import type { ToolApprovalRequest, ToolApprovalResult } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
@@ -25,9 +27,6 @@ import { createVscodeExtraTools } from "./vscode-runtime-builder"
 const ROOT = path.resolve(__dirname, "../../../..")
 const REL = "apps/vscode/package.json"
 const ABS = path.resolve(ROOT, REL)
-// Lexically inside ROOT, canonically OUTSIDE (existing symlink -> /nix/store).
-const REL_OUT = "tools/formal-verification/node_modules/some-pkg/index.js"
-const ABS_OUT = path.resolve(ROOT, REL_OUT)
 
 const mcpHubStub = { getServers: () => [] as never[] } as never
 
@@ -110,10 +109,14 @@ function makeModule(editor: unknown, providerImpl?: () => Promise<unknown>) {
 async function registerTool(
 	grants: NativeFormatterApprovalGrantStore,
 	module: unknown,
-	over: { resolveWorkspaceTrust?: () => boolean; formatDocumentIsCancelled?: () => boolean } = {},
+	over: {
+		resolveWorkspaceTrust?: () => boolean
+		formatDocumentIsCancelled?: () => boolean
+		cwd?: string
+	} = {},
 ) {
 	const tools = await createVscodeExtraTools(mcpHubStub, {
-		cwd: ROOT,
+		cwd: over.cwd ?? ROOT,
 		resolveWorkspaceTrust: over.resolveWorkspaceTrust ?? (() => true),
 		formatDocumentIsOperationApproved: (operationId: string, requestPath: string) =>
 			grants.isApproved(operationId, requestPath),
@@ -292,15 +295,81 @@ describe("SDT-02 Q1 — production approval producer -> registered consumer", ()
 	})
 
 	it("SCOPE: an out-of-scope (symlink escape) target is refused BEFORE the provider is dispatched", async () => {
-		const grants = new NativeFormatterApprovalGrantStore()
-		await decideApproval(grants, true, "call-scope", REL_OUT)
-		const doc = makeDoc(["hello", "world"], ABS_OUT)
-		const editor = makeEditor(doc)
-		const { module, providerCalls } = makeModule(editor)
-		const tool = await registerTool(grants, module)
-		const r = await dispatch(tool, REL_OUT, "call-scope")
-		expect(providerCalls.length).toBe(0)
-		expect(editor.appliedCount()).toBe(0)
-		expect(r.outcome).toBe("rejected_refused")
+		// ACT-CLINEMM-CQ-06-C3-C3-C1-SDT02-DETERMINISTIC-SCOPE-WITNESS-AND-EXECUTABLE-CAMPAIGN-01
+		// Deterministic, test-owned physical symlink fixture. It makes NO
+		// assumption about the checkout's node_modules topology: it creates a
+		// unique temp root with a task workspace directory and a SIBLING outside
+		// directory, plus a real directory symlink inside the workspace that
+		// targets the outside sibling. `realpathSync` on the temp root accounts
+		// for macOS `/var` -> `/private/var` path symlinks.
+		const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "sdt02-scope-")))
+		try {
+			const workspace = path.join(root, "workspace")
+			const outside = path.join(root, "outside")
+			fs.mkdirSync(workspace, { recursive: true })
+			fs.mkdirSync(outside, { recursive: true })
+			const insideFile = path.join(workspace, "inside.js")
+			const escapeTarget = path.join(outside, "index.js")
+			fs.writeFileSync(insideFile, "const hello = 1\n")
+			fs.writeFileSync(escapeTarget, "const secret = 1\n")
+			// A REAL directory symlink inside the task workspace -> outside sibling.
+			fs.symlinkSync(outside, path.join(workspace, "escape"), "dir")
+
+			const ESCAPE_REL = "escape/index.js"
+			const INSIDE_REL = "inside.js"
+			const canonicalWorkspace = fs.realpathSync(workspace)
+			const canonicalOutside = fs.realpathSync(outside)
+
+			// Fixture premises, asserted against REAL filesystem resolution
+			// (canonical / component-aware checks, never string-prefix guesses).
+			const escapeLexical = path.resolve(workspace, ESCAPE_REL)
+			const escapeCanonical = fs.realpathSync(escapeLexical)
+			const insideCanonical = fs.realpathSync(insideFile)
+			// lexical escape target lies strictly INSIDE the task workspace
+			expect(path.relative(workspace, escapeLexical).startsWith("..")).toBe(false)
+			// canonical escape target lies OUTSIDE the task workspace...
+			expect(path.relative(canonicalWorkspace, escapeCanonical).startsWith("..")).toBe(true)
+			// ...and inside the sibling outside directory
+			expect(path.relative(canonicalOutside, escapeCanonical).startsWith("..")).toBe(false)
+			// ordinary control file resolves canonically INSIDE the task workspace
+			expect(path.relative(canonicalWorkspace, insideCanonical).startsWith("..")).toBe(false)
+
+			// --- NEGATIVE: escaping target refused BEFORE provider dispatch ---
+			const grantsNeg = new NativeFormatterApprovalGrantStore()
+			await decideApproval(grantsNeg, true, "call-scope", ESCAPE_REL)
+			expect(grantsNeg.isApproved("call-scope", ESCAPE_REL)).toBe(true)
+			const outsideBefore = fs.readFileSync(escapeTarget)
+			const docNeg = makeDoc(["hello", "world"], escapeLexical)
+			const editorNeg = makeEditor(docNeg)
+			const { module: moduleNeg, providerCalls: providerNeg } = makeModule(editorNeg)
+			const toolNeg = await registerTool(grantsNeg, moduleNeg, { cwd: workspace })
+			const rNeg = await dispatch(toolNeg, ESCAPE_REL, "call-scope")
+			expect(providerNeg.length).toBe(0)
+			expect(editorNeg.appliedCount()).toBe(0)
+			expect(rNeg.outcome).toBe("rejected_refused")
+			// document state and outside fixture bytes are unchanged
+			expect(docNeg.lines).toEqual(["hello", "world"])
+			expect(docNeg.version).toBe(1)
+			expect(fs.readFileSync(escapeTarget).equals(outsideBefore)).toBe(true)
+
+			// --- CAUSAL DISCRIMINATION: admitted inside comparator, same
+			// approval/registration configuration, distinct operation + fresh
+			// editor/registry; provider called once, guarded edit applied once ---
+			const grantsPos = new NativeFormatterApprovalGrantStore()
+			await decideApproval(grantsPos, true, "call-scope-ok", INSIDE_REL)
+			expect(grantsPos.isApproved("call-scope-ok", INSIDE_REL)).toBe(true)
+			const docPos = makeDoc(["hello", "world"], path.resolve(workspace, INSIDE_REL))
+			const editorPos = makeEditor(docPos)
+			const { module: modulePos, providerCalls: providerPos } = makeModule(editorPos)
+			const toolPos = await registerTool(grantsPos, modulePos, { cwd: workspace })
+			const rPos = await dispatch(toolPos, INSIDE_REL, "call-scope-ok")
+			expect(providerPos.length).toBe(1)
+			expect(editorPos.appliedCount()).toBe(1)
+			expect(rPos.outcome).toBe("committed")
+			// the on-disk in-scope fixture file is untouched (in-memory guarded edit only)
+			expect(fs.readFileSync(insideFile, "utf8")).toBe("const hello = 1\n")
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true })
+		}
 	})
 })
