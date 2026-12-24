@@ -143,6 +143,12 @@ export const STRUCTURED_COMMAND_JOIN_FEATURE_ID = "structured-command-join"
 export const CODE_INTELLIGENCE_FEATURE_ID = "code-intelligence"
 
 /**
+ * ACT-CLINEMM-SDT-02-C2 — the feature identity of the native single-document
+ * formatter tool (`format_document`).
+ */
+export const FORMAT_DOCUMENT_FEATURE_ID = "format-document"
+
+/**
  * ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01 — the feature identity
  * of the DELIVERED read-only, task-scoped evidence inspection view.
  *
@@ -308,6 +314,16 @@ export interface DogfoodFeatureActivationState {
 	 */
 	readonly codeIntelligence: boolean
 	/**
+	 * ACT-CLINEMM-SDT-02-C2 — the EFFECTIVE activation bit of the native
+	 * single-document formatter tool (`format_document`).
+	 *
+	 * REACHABILITY only: when true the host registers the explicit
+	 * `format_document` tool. It keeps its own qualified operating mode
+	 * (incumbent scope authority, per-operation approval, workspace trust,
+	 * immutable pre-provider baseline, guarded revision-conditional apply).
+	 */
+	readonly formatDocument: boolean
+	/**
 	 * ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01 — the EFFECTIVE
 	 * activation bit of the read-only task-scoped evidence view.
 	 *
@@ -458,6 +474,11 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// reachable with no environment variable of its own while the stable
 		// profile leaves it OFF and an explicit operator override wins either way.
 		codeIntelligence: isDogfoodFeatureEnabled(CODE_INTELLIGENCE_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-SDT-02-C2: the native single-document formatter tool is
+		// resolved through the SAME registry, so the dogfood profile makes it
+		// reachable with no environment variable of its own while the stable
+		// profile leaves it OFF and an explicit operator override wins either way.
+		formatDocument: isDogfoodFeatureEnabled(FORMAT_DOCUMENT_FEATURE_ID, env, profile),
 		// ACT-CLINEMM-AA-03-TASK-SCOPED-EVIDENCE-INSPECTION-01: the read-only
 		// task-scoped evidence view is resolved through the SAME registry. It is
 		// EXPLICIT_OPT_IN, so BOTH profiles leave it OFF unless the operator
@@ -565,6 +586,22 @@ export function resolveStructuredCommandJoinMode(effectiveTerminalExecutionMode:
  */
 export function resolveCodeIntelligenceEnabled(): boolean {
 	return activationState?.codeIntelligence === true
+}
+
+/**
+ * ACT-CLINEMM-SDT-02-C2 — the EFFECTIVE activation bit of the native
+ * single-document formatter tool (`format_document`), per the resolved
+ * registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state, and this returns `false` — the same answer the
+ * stable profile gives, so the disabled path leaves the incumbent tool set
+ * byte-for-byte unchanged and never calls the formatting provider or the
+ * mutation adapter. An explicit operator override still wins inside the
+ * registry.
+ */
+export function resolveFormatDocumentEnabled(): boolean {
+	return activationState?.formatDocument === true
 }
 
 /**

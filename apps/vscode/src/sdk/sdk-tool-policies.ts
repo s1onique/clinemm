@@ -94,6 +94,13 @@ export function buildToolPolicies(
 		"glob_workspace_files",
 	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
+	// ACT-CLINEMM-SDT-02-C2: the native single-document formatter is a
+	// WRITE-CLASS tool — it can change an editor buffer. Placing it here (not
+	// the read-class list) means the incumbent write approval path governs it:
+	// `autoApprove: false` forces the SDK to call `requestToolApproval`, and the
+	// host's per-operation approval + repository scope authority are still
+	// required before any guarded effect. The class label confers no authority.
+	set(["format_document"])
 	set(["run_commands", "execute_command", "cancel_command"])
 	set(["fetch_web_content", "web_fetch", "web_search"])
 

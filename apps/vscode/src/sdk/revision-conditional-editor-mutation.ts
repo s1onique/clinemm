@@ -301,8 +301,7 @@ export function planChangeFact(
 	if (baselineLines === undefined) return "unknown"
 	const result = computePlannedResultLines(baselineText, eol, edits)
 	if (result === undefined) return "unknown"
-	const identical =
-		result.length === baselineLines.length && result.every((line, index) => line === baselineLines[index])
+	const identical = result.length === baselineLines.length && result.every((line, index) => line === baselineLines[index])
 	return identical ? "proven_no_change" : "proven_change"
 }
 
@@ -524,9 +523,7 @@ export function classifyRevisionConditionalOutcome(
  * `await`, so a mutable caller array/object can never change the meaning of an
  * already-validated operation across an await.
  */
-export function freezeRevisionConditionalPlan(
-	edits: readonly RevisionConditionalEdit[],
-): readonly RevisionConditionalEdit[] {
+export function freezeRevisionConditionalPlan(edits: readonly RevisionConditionalEdit[]): readonly RevisionConditionalEdit[] {
 	return edits.map((edit) => ({
 		startLine: edit.startLine,
 		startCharacter: edit.startCharacter,
@@ -555,6 +552,23 @@ export interface RevisionConditionalPlanBinding {
  * confused with content (the predecessor concatenated `uri|incarnation|
  * version`, where a `|` in a URI made two different subjects collide).
  *
+ * ACT-CLINEMM-SDT-02-C2 W1 identity-encoding correction — EXACT UTF-16 code-unit
+ * encoding. The predecessor hashed the length-framed canonical string as UTF-8.
+ * A JavaScript string is a sequence of UTF-16 code units, and UTF-8 transcoding
+ * of an UNPAIRED surrogate replaces it with U+FFFD — so two distinct plans whose
+ * only difference is an unpaired surrogate (U+D800 vs U+D801) hashed to the SAME
+ * digest. That is ENCODING NON-INJECTIVITY, not a SHA-256 collision.
+ *
+ * This version encodes the same length-framed canonical string to UTF-16LE
+ * (two little-endian bytes per code unit), preserving EVERY code unit exactly —
+ * including unpaired surrogates and astral surrogate pairs — before hashing, and
+ * bumps the encoding domain to `sdt02c2.plan.v2` so a digest from the old lossy
+ * domain can never be confused with a new one.
+ *
+ * Shape validation: a plan whose coordinates are not finite integers, or whose
+ * replacement text is not a string, has NO establishable identity, so the
+ * binding fails closed (`bounded: false`) instead of admitting a lossy digest.
+ *
  * The encoding is hashed with SHA-256 only to bound registry retention: the
  * plan text can be up to the host caps, and a fixed 32-byte identity per
  * tracked operation keeps the registry storage bounded. COLLISION ASSUMPTION:
@@ -563,11 +577,23 @@ export interface RevisionConditionalPlanBinding {
  * claimed, and the digest is never treated as a proof of the plan's content).
  */
 export function planIdentityKey(edits: readonly RevisionConditionalEdit[]): RevisionConditionalPlanBinding {
-	const parts: string[] = [`sdt02c1c2.plan.v1`, `n${edits.length}`]
+	const parts: string[] = [`sdt02c2.plan.v2`, `n${edits.length}`]
 	let totalChars = 0
 	let bounded = edits.length <= REVISION_CONDITIONAL_LIMITS.maxEdits
 	for (const edit of edits) {
-		const text = typeof edit.newText === "string" ? edit.newText : ""
+		// Exact scalar/coordinate shape: a non-finite or non-integer coordinate,
+		// or a non-string replacement, cannot establish an exact plan identity.
+		if (
+			!Number.isInteger(edit.startLine) ||
+			!Number.isInteger(edit.startCharacter) ||
+			!Number.isInteger(edit.endLine) ||
+			!Number.isInteger(edit.endCharacter) ||
+			typeof edit.newText !== "string"
+		) {
+			bounded = false
+			break
+		}
+		const text = edit.newText
 		totalChars += text.length
 		if (totalChars > REVISION_CONDITIONAL_LIMITS.maxTotalNewTextChars) bounded = false
 		if (!bounded) break
@@ -578,7 +604,29 @@ export function planIdentityKey(edits: readonly RevisionConditionalEdit[]): Revi
 		)
 	}
 	if (!bounded) return { key: "unbounded", bounded: false }
-	return { key: createHash("sha256").update(parts.join(";"), "utf8").digest("hex"), bounded: true }
+	// EXACT UTF-16LE code-unit encoding (identity-encoding correction).
+	const canonical = parts.join(";")
+	return { key: createHash("sha256").update(Buffer.from(canonical, "utf16le")).digest("hex"), bounded: true }
+}
+
+/**
+ * ACT-CLINEMM-SDT-02-C2 W1 — freeze the ENTIRE operation envelope into a NEW
+ * object detached from the caller BEFORE any asynchronous boundary.
+ *
+ * A caller that later mutates its own proposal object (or its edits array)
+ * across the awaited provider / mutation boundary can no longer substitute the
+ * trusted operation id, document URI, incarnation or expected revision that a
+ * completed result and the registry record refer to. The frozen plan is already
+ * an immutable copy; the scalar identity fields are copied by value.
+ */
+export function freezeRevisionConditionalEnvelope(proposal: RevisionConditionalProposal): RevisionConditionalProposal {
+	return {
+		operationId: proposal.operationId,
+		documentUri: proposal.documentUri,
+		documentIncarnation: proposal.documentIncarnation,
+		expectedVersion: proposal.expectedVersion,
+		edits: freezeRevisionConditionalPlan(proposal.edits),
+	}
 }
 
 function signed(n: number): string {
@@ -888,9 +936,16 @@ function terminalResult(
 export async function applyRevisionConditionalEdit(
 	registry: RevisionConditionalOperationRegistry,
 	host: RevisionConditionalEditorHost,
-	proposal: RevisionConditionalProposal,
+	rawProposal: RevisionConditionalProposal,
 	authority: RevisionConditionalAuthority,
 ): Promise<RevisionConditionalResult> {
+	// ACT-CLINEMM-SDT-02-C2 W1 — freeze the ENTIRE operation envelope (trusted
+	// operation id, document URI/incarnation, expected revision and the plan)
+	// into a NEW object detached from the caller BEFORE any await. Every
+	// post-await registry completion and result field below refers to THIS
+	// captured identity, never to the caller's mutable proposal object.
+	const proposal = freezeRevisionConditionalEnvelope(rawProposal)
+
 	const baseline: RevisionConditionalBaseline = {
 		documentUri: proposal.documentUri,
 		documentIncarnation: proposal.documentIncarnation,
@@ -898,7 +953,7 @@ export async function applyRevisionConditionalEdit(
 	}
 
 	// --- the IMMUTABLE plan and its canonical identity --------------------
-	// Frozen from the caller's proposal before any await: a caller that mutates
+	// Frozen from the captured envelope before any await: a caller that mutates
 	// its array/objects later cannot change the meaning of this operation.
 	const frozenEdits = freezeRevisionConditionalPlan(proposal.edits)
 	const planBinding = planIdentityKey(frozenEdits)
@@ -1027,11 +1082,12 @@ function runGuardedDispatch(
 			acknowledgement = dispatchResult.acknowledgement
 			receivingGuardRejected = dispatchResult.receivingGuardRejected === true
 			localRefusal = dispatchResult.localRefusal ?? "none"
-			nativeInvoked = dispatchResult.nativeInvoked === true
-				? "invoked"
-				: dispatchResult.nativeInvoked === false
-					? "not_invoked"
-					: "unknown"
+			nativeInvoked =
+				dispatchResult.nativeInvoked === true
+					? "invoked"
+					: dispatchResult.nativeInvoked === false
+						? "not_invoked"
+						: "unknown"
 			receipt = dispatchResult.receipt
 		} catch {
 			// An exception AFTER dispatch is not proof that no effect happened.

@@ -965,6 +965,47 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			"ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01 — ENABLED AS THE DOGFOOD PROFILE DEFAULT BY EXPLICIT OPERATOR AUTHORITY, AS A QUALIFIED CAPABILITY. Basis: the C3 source qualification (ACT-CLINEMM-ALS-04-C3, RED/GREEN) closed F13/F14/F15/F16 at the production seam and left a REDUCED operation set only — `definition` and `references` are retained, while `hover` is refused (`unavailable` / `hover_not_authorized`) before any provider dispatch with zero dispatch and no payload. The operator explicitly authorizes dogfood activation of that reduced set so that the actual built-in TS/JS provider witness (S08) can be acquired under ordinary dogfood selection without a second environment variable; S08 remains NOT_EXECUTED until real evidence arrives, and this classification asserts no S08 qualification. The qualified operating mode is preserved verbatim and NOTHING in it is widened by the profile: `authorityImpact` stays SECURITY_OR_AUTHORITY; the tool still answers only inside an explicitly task/session-authorized workspace under the incumbent read/ignore/deny policy, under editor workspace trust, under realpath containment for the source and EVERY disclosed target, with bounded results, the 5 s deadline and the one in-flight lane; a missing read policy still fails closed (`read_authority_unavailable`, zero dispatch); the coherent dispatch/publication authority gate, session authority identity/revocation and cancellation are untouched; and the operator override still wins in either direction (`CLINEMM_CODE_INTELLIGENCE=0` is the immediate disable override during dogfood, `=1` the explicit enable). The stable profile remains OFF, so the public install gains no new tool and no new read capability.",
 	},
 	{
+		id: "format-document",
+		// ACT-CLINEMM-SDT-02-C2-NATIVE-FORMATTER-PROPOSAL-AND-REVISION-CONDITIONAL-COMPOSITION-01
+		// — the ONE model-facing native single-document formatter tool.
+		//
+		// REACHABILITY, not authority: when enabled the host registers the
+		// explicit `format_document` tool that requests the editor's own
+		// formatting provider for ONE already-open ordinary document and applies
+		// its proposal ONLY through the ALREADY QUALIFIED revision-conditional
+		// guarded editor-mutation adapter.
+		//
+		// CLASSIFICATION: `DOGFOOD_DEFAULT_ON_QUALIFIED`, behaviour CHANGES,
+		// authorityImpact SECURITY_OR_AUTHORITY. The capability is never
+		// `DOGFOOD_DEFAULT_ON` — it can change a buffer — so the profile makes it
+		// REACHABLE and does NOT widen its qualified operating mode: every
+		// formatting still requires the incumbent repository-scope authority
+		// (`evaluateEditMutationScope`), the incumbent per-operation approval, the
+		// editor workspace trust and the provider route; the immutable baseline is
+		// bound BEFORE the asynchronous provider call and applied with its ORIGINAL
+		// expected revision (a newer live revision is refused, never re-based); the
+		// proposal is validated against the frozen baseline's exact UTF-16 line
+		// lengths before any effect; and a provider no-result / empty edit list is
+		// NEVER reported as a committed change. It is a single-document EXPLICIT
+		// action: no format-on-save, no save, no workspace-wide formatting, no
+		// provider/executable/arguments/config selected by the model.
+		//
+		// STABLE DEFAULT OFF: the public install keeps its incumbent tool set
+		// byte-for-byte. DOGFOOD DEFAULT ON: `CLINEMM_RUNTIME_PROFILE=dogfood`
+		// alone reaches the tool. The operator override `CLINEMM_FORMAT_DOCUMENT`
+		// still wins in either direction.
+		label: "Native single-document formatter tool (behaviour-changing, revision-conditional, source-qualified)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_FORMAT_DOCUMENT",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-SDT-02-C2 — ENABLED AS THE DOGFOOD PROFILE DEFAULT BY DOGFOOD ACTIVATION POLICY, AS A QUALIFIED CAPABILITY. The delivered runtime capability composes an already-qualified guarded mutation adapter; the profile makes it REACHABLE and does NOT widen what it decides. The qualified operating mode is preserved verbatim: authorityImpact stays SECURITY_OR_AUTHORITY; the tool still requires the incumbent scope authority, per-operation approval, workspace trust and the provider route; it admits only ONE already-open ordinary file document; the baseline is captured BEFORE the provider await and applied with its ORIGINAL expected revision (no silent re-base); the proposal is validated against the frozen baseline before any effect; and a provider no-result/empty edit list is never reported as a formatted effect. The stable profile stays OFF. Native/LIVE provider-runtime observation remains NOT_EXECUTED; this classification asserts no native provider qualification.",
+	},
+	{
 		id: "twl-baseline-relative-admission",
 		label: "TWL host-owned baseline-relative obligation admission + settlement (authority-bearing, C3)",
 		// ACT-CLINEMM-VE-BRQ-04-C3-C2 — DOGFOOD-ONLY DEFAULT RESTORED AFTER THE

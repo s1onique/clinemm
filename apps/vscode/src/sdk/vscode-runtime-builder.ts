@@ -11,12 +11,16 @@ import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_M
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
 import {
 	resolveCodeIntelligenceEnabled,
+	resolveFormatDocumentEnabled,
 	resolveRepositoryInspectionEnabled,
 	resolveStructuredDataInspectionEnabled,
 	resolveTaskEvidenceViewEnabled,
 } from "./dogfood-feature-activation"
+import { createFormatDocumentTool } from "./format-document-tool"
+import { createVscodeNativeFormatterHost, type VscodeFormatterModule } from "./native-document-formatter-vscode-host"
 import type { RepositoryInspectionHost } from "./repository-inspection-tool"
 import { createGlobWorkspaceFilesTool, createInspectGitTool, createListRepositoryFilesTool } from "./repository-inspection-tool"
+import { RevisionConditionalOperationRegistry } from "./revision-conditional-editor-mutation"
 import type { ScopedIntegrityHost } from "./scoped-integrity-tool"
 import { createScopedIntegrityTool } from "./scoped-integrity-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
@@ -152,6 +156,29 @@ export interface VscodeExtraToolsOptions {
 	 * those are separate, independently supplied authorities.
 	 */
 	codeIntelligenceEditorModule?: VscodeCodeIntelligenceModule
+	/**
+	 * ACT-CLINEMM-SDT-02-C2 — the narrow EDITOR TRANSPORT injection seam for the
+	 * native single-document formatter. It substitutes ONLY the `vscode` module
+	 * the formatter reads (URI construction, visible editors and the ONE fixed
+	 * `vscode.executeFormatDocumentProvider` command). No policy, grant, approval
+	 * or workspace trust flows through it.
+	 */
+	formatDocumentEditorModule?: VscodeFormatterModule
+	/**
+	 * ACT-CLINEMM-SDT-02-C2 — the shared process-local operation registry owner.
+	 * When the host supplies one it is reused so duplicate operations stay denied
+	 * across calls; absent, the formatter keeps one bounded process-local
+	 * registry for the session tool set.
+	 */
+	formatDocumentRegistry?: RevisionConditionalOperationRegistry
+	/** ACT-CLINEMM-SDT-02-C2 — cancellation observed before any formatter effect. */
+	formatDocumentIsCancelled?: () => boolean
+	/**
+	 * ACT-CLINEMM-SDT-02-C2 — incumbent per-operation approval predicate. Bound to
+	 * the operation id by the host's approval path; absent leaves the guarded
+	 * adapter's per-operation approval unbound, so mutation is refused.
+	 */
+	formatDocumentIsOperationApproved?: (operationId: string) => boolean
 	/**
 	 * Lazy factory for the VscodeTerminalManager.
 	 * When provided, the custom `run_commands` tool replaces the SDK's
@@ -543,6 +570,34 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 			}),
 		)
 		Logger.log("[VscodeRuntimeTools] Added code_intelligence tool (read-only semantic navigation)")
+	}
+
+	// ACT-CLINEMM-SDT-02-C2 — the ONE explicit native single-document formatter
+	// tool. Registered ONLY when the resolved registry bit is ON (dogfood default
+	// ON via the qualified profile; stable profile OFF; the operator override
+	// `CLINEMM_FORMAT_DOCUMENT` still wins in either direction). The host injects
+	// the task-authorized workspace root and the editor trust read; the formatter
+	// keeps its own qualified operating mode (incumbent scope authority,
+	// per-operation approval, immutable pre-provider baseline, guarded
+	// revision-conditional apply). Disabled leaves the tool set byte-identical
+	// and never calls the provider or the mutation adapter.
+	if (resolveFormatDocumentEnabled()) {
+		const formatterRegistry = options?.formatDocumentRegistry ?? new RevisionConditionalOperationRegistry()
+		const formatterModule = options?.formatDocumentEditorModule
+		tools.push(
+			createFormatDocumentTool({
+				run: createVscodeNativeFormatterHost({
+					workspaceRoot: options?.cwd,
+					resolveWorkspaceTrust: options?.resolveWorkspaceTrust,
+					resolveActivationEnabled: () => resolveFormatDocumentEnabled(),
+					isCancelled: options?.formatDocumentIsCancelled,
+					registry: formatterRegistry,
+					isOperationApproved: options?.formatDocumentIsOperationApproved,
+					loadVscodeModule: formatterModule === undefined ? undefined : () => formatterModule,
+				}),
+			}),
+		)
+		Logger.log("[VscodeRuntimeTools] Added format_document tool (native single-document formatter)")
 	}
 
 	// ACT-CLINEMM-AA-05-02-C1: the bounded, typed, read-only scoped integrity
