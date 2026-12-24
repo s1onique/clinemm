@@ -666,22 +666,53 @@ test("SDT05-W1-15 the incumbent C3-C2-C1 tuple is the appended historical read c
 
 
 test("SDT05-W1-16 the incumbent C3-C2-C1 accepted receipt stays a VALID historical STALE baseline (not UNKNOWN) after the rebind", () => {
-	// The committed index selects the incumbent C3-C2-C1 acceptance (ef133c87c4c1)
-	// as the active SDT-05 row; read under ITS OWN exact tuple it is a valid
-	// historical baseline observed STALE on real input drift — never UNKNOWN due to
-	// the owner change and never an owner/root refusal.
-	const committed = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
-	expect(committed?.baseline.valid).toBe(true);
-	expect(committed?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
-	expect(committed?.baseline.selection.acceptanceId).toBe(INCUMBENT_READ.acceptanceId);
-	expect(committed?.applicability.status).toBe("STALE");
-	const codes = (committed?.applicability.reasons ?? []).map((r) => r.code);
+	// SYNTHETIC in-memory index: the committed index with ONLY the SDT-05 row
+	// replaced by the exact incumbent C3-C2-C1 acceptance tuple (now a historical
+	// read context). Its receipt bytes and local Git execution object are REAL.
+	// Read under ITS OWN exact tuple it is a valid historical baseline observed
+	// STALE on real input drift — never UNKNOWN due to the owner change and never
+	// an owner/root refusal.
+	const incumbentEntry = {
+		acceptanceId: INCUMBENT_READ.acceptanceId,
+		subjectId: SDT05_SUBJECT_ID,
+		qualificationScope: SDT05_CANONICAL_SCOPE,
+		requestedScope: SDT05_CANONICAL_SCOPE,
+		receiptPath: `${INCUMBENT_READ.evidenceRoot}/invocation-9fd173b2510f/campaign-receipt.json`,
+		receiptSha256: "5df9cc8e94d9007c760d2ee21487824bd09259ce4f647c03d7a2e3cbcdb73cb7",
+		requiredScopes: [...SDT05_REQUIRED_PHASE_SCOPES],
+		inputFingerprint: "502a371cc5651e30f51cfc1615c806b0ff6b8eb5de36cca2a4afa971b3b89dcf",
+		acceptanceState: "ACCEPTED",
+		acceptedByAct: "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+		qualifiedSubjectCommit: INCUMBENT_READ.qualifiedSubjectCommit,
+		qualifiedSubjectTree: INCUMBENT_READ.qualifiedSubjectTree,
+		supersedesAcceptanceId: "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-436e17d5ebc5",
+	};
+	const text = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	const parsed = JSON.parse(text as string) as { schema: string; entries: Record<string, unknown>[] };
+	const entries = [
+		...parsed.entries.filter((e) => e.subjectId !== SDT05_SUBJECT_ID),
+		incumbentEntry as unknown as Record<string, unknown>,
+	];
+	const incumbentReport = evaluateStatus(
+		new FixtureSnapshot(base, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: {
+				replaceText: `${JSON.stringify({ schema: parsed.schema, entries }, null, 2)}\n`,
+			},
+		}),
+		{ observer: SUPPRESSED_OBSERVER },
+	);
+	const incumbent = incumbentReport.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
+	expect(incumbent?.baseline.valid).toBe(true);
+	expect(incumbent?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(incumbent?.baseline.selection.acceptanceId).toBe(INCUMBENT_READ.acceptanceId);
+	expect(incumbent?.applicability.status).toBe("STALE");
+	const codes = (incumbent?.applicability.reasons ?? []).map((r) => r.code);
 	expect(codes).toContain("INPUT_CHANGED");
 	expect(codes).not.toContain("SDT05_EXECUTION_OWNER_ACT_MISMATCH");
 	expect(codes).not.toContain("SDT05_INVOCATION_ROOT_UNCONFINED");
 	expect(codes).not.toContain("SDT05_ACCEPTED_READ_CONTEXT_UNRESOLVED");
 	// The stale plan for the incumbent subject is RUN_CANDIDATE, never DIAGNOSE/UNKNOWN.
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(incumbentReport, {
 		selected: [SDT05_SUBJECT_ID],
 		execute: true,
 		limit: 1,
@@ -692,6 +723,12 @@ test("SDT05-W1-16 the incumbent C3-C2-C1 accepted receipt stays a VALID historic
 	expect(entry?.supported).toBe(true);
 	expect(entry?.selectionAction).toBe("RUN_CANDIDATE");
 	expect(plan.entries.filter((e) => e.willExecute).map((e) => e.subjectId)).toEqual([SDT05_SUBJECT_ID]);
+	// The committed index now selects the superseding W3 successor (CURRENT), whose
+	// supersedesAcceptanceId is the incumbent read context.
+	const committed = report.subjects.find((s) => s.subjectId === SDT05_SUBJECT_ID);
+	expect(committed?.baseline.valid).toBe(true);
+	expect(committed?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(committed?.applicability.status).toBe("CURRENT");
 });
 
 test("SDT05-W1-17 the incumbent historical read tuple refuses on wrong root/commit/tree/acceptance and never falls back to the fresh identity", () => {
