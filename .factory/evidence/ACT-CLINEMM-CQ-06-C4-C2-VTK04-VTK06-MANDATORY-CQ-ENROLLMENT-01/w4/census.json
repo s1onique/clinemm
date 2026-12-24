@@ -1,0 +1,126 @@
+{
+ "evaluatedCommit": "bffdebc40c77b740cd296d187d932dd357aacfb5",
+ "evaluatedTree": "f72ab85392d6de9d08b748d42b24395c2935b6d5",
+ "trackedDfy": 406,
+ "byRole": {
+  "ACTIVE_MODEL": 191,
+  "ACTIVE_SUPPORT": 0,
+  "NEGATIVE_CONTROL": 111,
+  "FROZEN_HISTORICAL": 104,
+  "UNCLASSIFIED": 0
+ },
+ "unclassified": 0,
+ "unroutedActive": 165,
+ "unenrolledActive": 165,
+ "pendingOutOfCohort": 165,
+ "gapCodes": [
+  "CQ_ENROLLMENT_MISSING",
+  "PROOF_ROUTE_MISSING",
+  "ROUTE_UNSUPPORTED"
+ ],
+ "supportedRoutes": 11,
+ "refusedRoutes": 14,
+ "consumingScopes": {
+  "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT": 1,
+  "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign": 3,
+  "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT": 1,
+  "LOCAL_RECEIPT_GATE_PROOF_RECEIPT": 1,
+  "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT": 1,
+  "RENEWAL_BUDGET_PROOF_RECEIPT": 1,
+  "RENEWAL_CLASSIFICATION_PROOF_RECEIPT": 1,
+  "RENEWAL_DECISION_PROOF_RECEIPT": 1,
+  "SDT-02 revision-safe formatter — composed formal-proof qualification campaign": 10,
+  "SDT-05 exact content search — composed formal-proof qualification campaign": 5,
+  "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION": 3
+ },
+ "cohortOk": true,
+ "cohortGaps": [],
+ "fullCensusOk": false,
+ "fullCensusGaps": [
+  "CQ_ENROLLMENT_MISSING",
+  "PROOF_ROUTE_MISSING",
+  "ROUTE_UNSUPPORTED"
+ ],
+ "members": [
+  {
+   "s": "vtk-kernel.renewal-budget",
+   "req": 2,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "espc02.epistemic-progress-authority",
+   "req": 3,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "sdt05.exact-content-search",
+   "req": 5,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "sdt02.revision-safe-formatter",
+   "req": 10,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "vtk-kernel.renewal-classification",
+   "req": 2,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "vtk-kernel.renewal-decision",
+   "req": 2,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "vtk-kernel.editor-auto-approval",
+   "req": 2,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "vtk-kernel.local-receipt-gate",
+   "req": 2,
+   "miss": 0,
+   "supported": true
+  },
+  {
+   "s": "vtk-kernel.local-observed-subject",
+   "req": 2,
+   "miss": 0,
+   "supported": true
+  }
+ ],
+ "mandatoryUniqueRequiredInputs": 22,
+ "mandatoryUniqueDfy": 22,
+ "mandatoryDfy": [
+  "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+  "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+  "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy",
+  "tools/formal-verification/verification/harness_editor_approval.dfy",
+  "tools/formal-verification/verification/harness_sweep.dfy",
+  "tools/formal-verification/verification/harness_vtk03.dfy",
+  "tools/formal-verification/verification/harness_vtk06.dfy",
+  "tools/formal-verification/verification/sdt02c1.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt02c1.revision-conditional-editor-mutation.dfy",
+  "tools/formal-verification/verification/sdt02c1c1.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy",
+  "tools/formal-verification/verification/sdt02c1c2.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt02c1c2.revision-conditional-source-closure.dfy",
+  "tools/formal-verification/verification/sdt02c2.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt02c2.native-formatter-composition.dfy",
+  "tools/formal-verification/verification/sdt02c2c1.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt02c2c1.registered-formatter-lifecycle.dfy",
+  "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+  "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+  "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy",
+  "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy"
+ ]
+}

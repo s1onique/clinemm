@@ -1,0 +1,403 @@
+{
+  "schema": "cq04-ci-qualification-v1",
+  "policyVersion": "cq04-ci-policy-v1",
+  "mode": "check",
+  "ref": "HEAD",
+  "evaluatedCommit": "d33236f08e758f7e692b4a3d18166046f30ede56",
+  "evaluatedTree": "7133a986685e06708f6f71a9572e5217821c3382",
+  "shallow": false,
+  "mandatory": {
+    "subjectId": "vtk-kernel.renewal-budget",
+    "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+    "resolved": true,
+    "reasons": []
+  },
+  "freshness": {
+    "verdict": "PASS",
+    "applicability": "CURRENT",
+    "observedScope": null,
+    "reasons": []
+  },
+  "reportOnly": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "applicability": "UNKNOWN",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": true
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "applicability": "STALE",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.opd01-canonical-adversarial-gate",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "opd01-canonical-adversarial-gate",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "applicability": "STALE",
+      "scope": "vtk-rid-recovery-attribution",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "applicability": "STALE",
+      "scope": "vtk-toca-terminal-authority",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "applicability": "STALE",
+      "scope": "toca.committed-handoff-settlement",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "applicability": "STALE",
+      "scope": "vtk-08-completion-admission",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "applicability": "STALE",
+      "scope": "vtk-09-publication-fencing",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "scope": "vtk-aa-01-auto-approval-authority",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "applicability": "UNKNOWN",
+      "scope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "espc02.epistemic-progress-authority",
+      "applicability": "CURRENT",
+      "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "sdt05.exact-content-search",
+      "applicability": "CURRENT",
+      "scope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "sdt02.revision-safe-formatter",
+      "applicability": "CURRENT",
+      "scope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "supported": true,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "conservationControl": false
+    }
+  ],
+  "candidate": null,
+  "stage": "REUSE_CURRENT",
+  "exit": 0,
+  "reasonCodes": [],
+  "committedAcceptance": false,
+  "cohort": {
+    "policyVersion": "cq06-six-subject-mandatory-cohort-v1",
+    "kind": "REQUIRED_MANDATORY_COHORT",
+    "denominator": 6,
+    "resolved": true,
+    "members": [
+      {
+        "subjectId": "vtk-kernel.renewal-budget",
+        "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "resolved": true,
+        "status": "CURRENT",
+        "observedScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+        "acceptanceId": "ACC-CQ03-RENEWAL-BUDGET-963bb58f0d3c",
+        "receiptIdentity": "8bff185aa3e22bf0ce1832dbf865351969eb63a1eb99a653c7ae3062a3abd65f",
+        "reasons": []
+      },
+      {
+        "subjectId": "espc02.epistemic-progress-authority",
+        "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+        "resolved": true,
+        "status": "CURRENT",
+        "observedScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+        "acceptanceId": "ACC-CQ03-ESPC02-EPISTEMIC-PROGRESS-AUTHORITY-54911181481b",
+        "receiptIdentity": "43b88ba844edf2837c5035ec7a3ddc1a2439a1311914200007790d262d6825c3",
+        "reasons": []
+      },
+      {
+        "subjectId": "sdt05.exact-content-search",
+        "scope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+        "resolved": true,
+        "status": "CURRENT",
+        "observedScope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+        "acceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-b8e6920eda8e",
+        "receiptIdentity": "33936111ffd130dfc0e4f85dea633ea0ea2a7b005b9760fd6c12bd5a429f2a64",
+        "reasons": []
+      },
+      {
+        "subjectId": "sdt02.revision-safe-formatter",
+        "scope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+        "resolved": true,
+        "status": "CURRENT",
+        "observedScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+        "acceptanceId": "ACC-CQ03-SDT02-REVISION-SAFE-FORMATTER-07411289433e",
+        "receiptIdentity": "c048040099ccd483e67fbf4c0dbf21a87631a5a805159fe624a683a2a177291e",
+        "reasons": []
+      },
+      {
+        "subjectId": "vtk-kernel.renewal-classification",
+        "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+        "resolved": true,
+        "status": "CURRENT",
+        "observedScope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+        "acceptanceId": "ACC-CQ03-RENEWAL-CLASSIFICATION-60c2792b97d8",
+        "receiptIdentity": "757ca0e2f8f890e7453f28d3a056b9077082188209796646caff9681c399b046",
+        "reasons": []
+      },
+      {
+        "subjectId": "vtk-kernel.renewal-decision",
+        "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+        "resolved": true,
+        "status": "CURRENT",
+        "observedScope": "RENEWAL_DECISION_PROOF_RECEIPT",
+        "acceptanceId": "ACC-CQ03-RENEWAL-DECISION-2f6a534d0803",
+        "receiptIdentity": "d77b4460d0780d6d5bff8179a6f37b6176d0a41d511c51be16b0ca5dca2d7523",
+        "reasons": []
+      }
+    ],
+    "guard": {
+      "ok": true,
+      "gaps": [],
+      "fullCensusOk": false,
+      "fullCensusGaps": [
+        "CQ_ENROLLMENT_MISSING",
+        "PROOF_ROUTE_MISSING",
+        "ROUTE_UNSUPPORTED"
+      ],
+      "pendingOutOfCohortTypes": [
+        "CQ_ENROLLMENT_MISSING",
+        "PROOF_ROUTE_MISSING",
+        "ROUTE_UNSUPPORTED"
+      ],
+      "members": [
+        {
+          "subjectId": "vtk-kernel.renewal-budget",
+          "declaredScope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+          "supported": true,
+          "requiredPhases": [
+            "BASE_PROOF_QUALIFICATION",
+            "EXECUTABLE_QUALIFICATION",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "requiredInputs": [
+            "tools/formal-verification/verification/harness_sweep.dfy",
+            "tools/formal-verification/verification/harness_sweep.dfy"
+          ],
+          "missingInputs": []
+        },
+        {
+          "subjectId": "espc02.epistemic-progress-authority",
+          "declaredScope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+          "supported": true,
+          "requiredPhases": [
+            "PARENT_MODEL",
+            "F02_MODEL",
+            "F08_MODEL",
+            "PARENT_CORRESPONDENCE",
+            "F02_CORRESPONDENCE",
+            "SHARED_WITNESSES",
+            "F08_CORRESPONDENCE",
+            "PARENT_ADVERSE",
+            "CHILD_ADVERSE",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "requiredInputs": [
+            "tools/formal-verification/verification/espc02.epistemic-progress-authority.dfy",
+            "tools/formal-verification/verification/espc02c1.bounded-observation-history.dfy",
+            "tools/formal-verification/verification/espc02c1.terminal-absorption.dfy"
+          ],
+          "missingInputs": []
+        },
+        {
+          "subjectId": "sdt05.exact-content-search",
+          "declaredScope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+          "supported": true,
+          "requiredPhases": [
+            "MODEL_VERIFY_AUDIT",
+            "ORACLE_GENERATION",
+            "CORRESPONDENCE_WITNESS",
+            "ADVERSE",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "requiredInputs": [
+            "tools/formal-verification/verification/sdt05.exact-content-search.dfy",
+            "tools/formal-verification/verification/sdt05c1.authority-read-budget-exact-content.dfy",
+            "tools/formal-verification/verification/sdt05c1.correspondence-harness.dfy",
+            "tools/formal-verification/verification/sdt05c2.native-read-and-publication-boundary.dfy",
+            "tools/formal-verification/verification/sdt05c2.correspondence-harness.dfy"
+          ],
+          "missingInputs": []
+        },
+        {
+          "subjectId": "sdt02.revision-safe-formatter",
+          "declaredScope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+          "supported": true,
+          "requiredPhases": [
+            "MODEL_VERIFY_AUDIT",
+            "ORACLE_GENERATION",
+            "CORRESPONDENCE_WITNESS",
+            "ADVERSE",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "requiredInputs": [
+            "tools/formal-verification/verification/sdt02c1.revision-conditional-editor-mutation.dfy",
+            "tools/formal-verification/verification/sdt02c1.correspondence-harness.dfy",
+            "tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy",
+            "tools/formal-verification/verification/sdt02c1c1.correspondence-harness.dfy",
+            "tools/formal-verification/verification/sdt02c1c2.revision-conditional-source-closure.dfy",
+            "tools/formal-verification/verification/sdt02c1c2.correspondence-harness.dfy",
+            "tools/formal-verification/verification/sdt02c2.native-formatter-composition.dfy",
+            "tools/formal-verification/verification/sdt02c2.correspondence-harness.dfy",
+            "tools/formal-verification/verification/sdt02c2c1.registered-formatter-lifecycle.dfy",
+            "tools/formal-verification/verification/sdt02c2c1.correspondence-harness.dfy"
+          ],
+          "missingInputs": []
+        },
+        {
+          "subjectId": "vtk-kernel.renewal-classification",
+          "declaredScope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+          "supported": true,
+          "requiredPhases": [
+            "BASE_PROOF_QUALIFICATION",
+            "EXECUTABLE_QUALIFICATION",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "requiredInputs": [
+            "tools/formal-verification/verification/harness_vtk03.dfy",
+            "tools/formal-verification/verification/harness_vtk03.dfy"
+          ],
+          "missingInputs": []
+        },
+        {
+          "subjectId": "vtk-kernel.renewal-decision",
+          "declaredScope": "RENEWAL_DECISION_PROOF_RECEIPT",
+          "supported": true,
+          "requiredPhases": [
+            "BASE_PROOF_QUALIFICATION",
+            "EXECUTABLE_QUALIFICATION",
+            "FINAL_COMPOSED_QUALIFICATION"
+          ],
+          "requiredInputs": [
+            "tools/formal-verification/verification/harness_vtk03.dfy",
+            "tools/formal-verification/verification/harness_vtk03.dfy"
+          ],
+          "missingInputs": []
+        }
+      ]
+    },
+    "proofInvocations": 0,
+    "publicationCount": 0
+  }
+}

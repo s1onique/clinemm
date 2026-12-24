@@ -1,0 +1,4 @@
+{
+  "stage": "INVALID_ARGUMENTS",
+  "error": "--execute requires --receipt-dir <act-owned-evidence-dir> for successor receipts"
+}

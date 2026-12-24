@@ -1,0 +1,832 @@
+{
+  "schema": "cq03-selective-requalification-v1",
+  "policyVersion": "cq03-selective-policy-v1",
+  "evaluatedCommit": "f0cf4518996f7e32ec1627ffab1cbd6437b57c6e",
+  "evaluatedTree": "f7c1aaa55c4a1858d6a4f3caaf21dfe360064ff1",
+  "execute": true,
+  "limit": 1,
+  "selected": [
+    "vtk-kernel.local-receipt-gate"
+  ],
+  "environment": {
+    "ok": true,
+    "selectedEnvironment": "pinned-nix-flake:tools/formal-verification/flake.lock",
+    "reasons": []
+  },
+  "entries": [
+    {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-budget",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-budget",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-budget"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-budget"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-classification",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-classification",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-classification",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-classification"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-classification"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.renewal-decision",
+      "applicability": "CURRENT",
+      "scope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.renewal-decision",
+        "selectorKind": "kernel",
+        "selectorValue": "renewal-decision",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "renewal-decision"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.renewal-decision"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.editor-auto-approval",
+      "applicability": "CURRENT",
+      "scope": "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.editor-auto-approval",
+        "selectorKind": "kernel",
+        "selectorValue": "editor-auto-approval",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "editor-auto-approval"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "vtk-kernel.editor-auto-approval"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.multi-target-aggregation",
+      "applicability": "STALE",
+      "scope": "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.multi-target-aggregation",
+        "selectorKind": "kernel",
+        "selectorValue": "multi-target-aggregation",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "multi-target-aggregation"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [
+        "vtk-kernel.editor-auto-approval"
+      ],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-kernel.multi-target-aggregation"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-receipt-gate",
+        "selectorKind": "kernel",
+        "selectorValue": "local-receipt-gate",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-receipt-gate"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": true,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.local-receipt-gate"
+        },
+        {
+          "code": "SELECTION_RUN_SELECTED_UNKNOWN_UNDERSTOOD",
+          "detail": "vtk-kernel.local-receipt-gate"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-kernel.local-observed-subject",
+      "applicability": "UNKNOWN",
+      "scope": "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk-kernel.local-observed-subject",
+        "selectorKind": "kernel",
+        "selectorValue": "local-observed-subject",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-observed-subject"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-kernel.local-observed-subject"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.opd01-canonical-adversarial-gate",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "opd01-canonical-adversarial-gate",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.opd01-canonical-adversarial-gate: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk-target.opd01-canonical-adversarial-gate"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-rid-recovery-attribution",
+      "applicability": "STALE",
+      "scope": "vtk-rid-recovery-attribution",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-rid-recovery-attribution: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-toca-terminal-authority",
+      "applicability": "STALE",
+      "scope": "vtk-toca-terminal-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-toca-terminal-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-toca-terminal-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.toca.committed-handoff-settlement",
+      "applicability": "STALE",
+      "scope": "toca.committed-handoff-settlement",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.toca.committed-handoff-settlement"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.toca.committed-handoff-settlement: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-08-completion-admission",
+      "applicability": "STALE",
+      "scope": "vtk-08-completion-admission",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-08-completion-admission"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-08-completion-admission: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-09-publication-fencing",
+      "applicability": "STALE",
+      "scope": "vtk-09-publication-fencing",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-09-publication-fencing"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-09-publication-fencing: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "scope": "vtk-aa-01-auto-approval-authority",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "RUN_CANDIDATE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_STALE_CANDIDATE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority"
+        },
+        {
+          "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+          "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk10.elm-obligation-eligibility",
+      "applicability": "UNKNOWN",
+      "scope": "VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION",
+      "supported": true,
+      "route": {
+        "subjectId": "vtk10.elm-obligation-eligibility",
+        "selectorKind": "canonical-artifact",
+        "selectorValue": "vtk10.elm-obligation-eligibility",
+        "entrypoint": "tools/formal-verification/verification/vtk10.canonical-artifact.campaign.ts",
+        "argv": [
+          "--emit-descriptor"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk10.elm-obligation-eligibility"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "espc02.epistemic-progress-authority",
+      "applicability": "CURRENT",
+      "scope": "ESPC-02 epistemic progress authority — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "espc02.epistemic-progress-authority",
+        "selectorKind": "composed-proof",
+        "selectorValue": "espc02.epistemic-progress-authority",
+        "entrypoint": "tools/formal-verification/verification/espc02.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "espc02.epistemic-progress-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "sdt05.exact-content-search",
+      "applicability": "CURRENT",
+      "scope": "SDT-05 exact content search — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "sdt05.exact-content-search",
+        "selectorKind": "composed-proof",
+        "selectorValue": "sdt05.exact-content-search",
+        "entrypoint": "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "sdt05.exact-content-search"
+        }
+      ]
+    },
+    {
+      "subjectId": "sdt02.revision-safe-formatter",
+      "applicability": "CURRENT",
+      "scope": "SDT-02 revision-safe formatter — composed formal-proof qualification campaign",
+      "supported": true,
+      "route": {
+        "subjectId": "sdt02.revision-safe-formatter",
+        "selectorKind": "composed-proof",
+        "selectorValue": "sdt02.revision-safe-formatter",
+        "entrypoint": "tools/formal-verification/verification/sdt02.composed.campaign.ts",
+        "argv": [
+          "--ref",
+          "<resolved-qualifying-head>",
+          "--out-dir",
+          "<act-invocation-dir>"
+        ]
+      },
+      "supportedReason": null,
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "REGISTERED",
+      "selectionAction": "REUSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REUSE_CURRENT",
+          "detail": "sdt02.revision-safe-formatter"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk05.background-delivery-authority",
+      "applicability": "NOT_QUALIFIED",
+      "scope": "NO_DECLARED_QUALIFICATION_SCOPE",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk05.background-delivery-authority: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "REPORT",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_REPORT_NOT_QUALIFIED",
+          "detail": "vtk05.background-delivery-authority"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk01.feasibility-closure",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk01.feasibility-closure"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk01.feasibility-closure: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.cfp",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.cfp"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.cfp: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.ca-token-accounting",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.ca-token-accounting"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.ca-token-accounting: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.bwa-structured-join",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.bwa-structured-join"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.bwa-structured-join: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04a-reclamation-kernel",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04a-reclamation-kernel"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04a-reclamation-kernel: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    },
+    {
+      "subjectId": "vtk-family.vcc04b-completion-intent-lifecycle",
+      "applicability": "UNKNOWN",
+      "scope": null,
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+        "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+      },
+      "dependencies": [],
+      "dependencyBlocker": null,
+      "readiness": "UNKNOWN",
+      "selectionAction": "DIAGNOSE",
+      "willExecute": false,
+      "reasons": [
+        {
+          "code": "SELECTION_DIAGNOSE_UNKNOWN",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle"
+        },
+        {
+          "code": "UNSUPPORTED_NON_GATE_SUBJECT",
+          "detail": "vtk-family.vcc04b-completion-intent-lifecycle: no freshness binding and no registered requalification route"
+        },
+        {
+          "code": "BLOCKED_ROUTE_NOT_READY",
+          "detail": "UNKNOWN"
+        },
+        {
+          "code": "BLOCKED_NOT_EXPLICITLY_SELECTED"
+        }
+      ]
+    }
+  ]
+}
+{
+  "schema": "cq03-selective-requalification-v1",
+  "evaluatedCommit": "f0cf4518996f7e32ec1627ffab1cbd6437b57c6e",
+  "evaluatedTree": "f7c1aaa55c4a1858d6a4f3caaf21dfe360064ff1",
+  "startedAt": "2026-12-24T22:07:59.996Z",
+  "finishedAt": "2026-12-24T22:09:05.105Z",
+  "invocationCount": 1,
+  "outcomes": [
+    {
+      "subjectId": "vtk-kernel.local-receipt-gate",
+      "invoked": true,
+      "invocation": {
+        "subjectId": "vtk-kernel.local-receipt-gate",
+        "entrypoint": "tools/formal-verification/qualify.sh",
+        "argv": [
+          "--kernel",
+          "local-receipt-gate"
+        ]
+      },
+      "run": {
+        "exitStatus": 0,
+        "signal": null,
+        "timedOut": false,
+        "stdout": "clinemm formal-verification shell\n  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)\n  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)\n  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)\n  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)\nVTK-03 qualification gate  mode=qualify\n  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review\n  PASS  [1.source] executable spans and declaration closure conserved (classifyLocalReceiptGate:32e7d1379e7ce1ca classifyObservedLocalSubject:c3780f46f3f95f49 TWLLocalObservedSubjectDecision:2bd9ddca02b62d26 TWLLocalObservedSubjectFacts:29b3366858b88cb5 TWLLocalReceiptGateDecision:60f9ec48b048a3ff TWLLocalReceiptGateFacts:2678ef8d981635ee)\n  PASS  [2.contract] complete frozen contract bound for classifyLocalReceiptGate, classifyObservedLocalSubject (reference tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt)\n  PASS  [3.regenerate] model regenerated deterministically for 'vtk06.local-receipt-consumption' (sha256 0326bdb6cee03a90)\n  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (classifyLocalReceiptGate, classifyObservedLocalSubject)\n  PASS  [5.coverage] target + proof declarations present (classifyLocalReceiptGate/classifyLocalReceiptGate_ensures, classifyObservedLocalSubject/classifyObservedLocalSubject_ensures)\n  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure\n  PASS  [7.verify] 4 verified / 0 errors, 0 timeouts; per-declaration classifyLocalReceiptGate_ensures=2 classifyObservedLocalSubject_ensures=2\n  PASS  [8.differential] #RECEIPT_GATE 16384/16384 (16384 unique keys, sha d5e26867db80); #OBSERVED_SUBJECT 64/64 (64 unique keys, sha 592d0fe72ab4)\n  PASS  [9.domain] 7 intended out-of-domain fixtures rejected by the executed guard\n  PASS  [10.authority] production authority witnessed: apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts(2 delegation(s), 1 consumer(s)) apps/vscode/src/sdk/editor-auto-approval-policy.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/editor-path-authority.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts(1 delegation(s), 2 consumer(s))\n  PASS  [11.conservation] CONSERVATION cases=9000 classifications=9000 mismatches=0\n  PASS  [11b.normalization] NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0\n  PASS  [14.correspondence] 12/12 cases compared (12 unique keys, outputs sha e19d4862127d); controls 8 verified; DM01–DM03 3 rejected; model 0f059ca89bff reference 8b95a0c4f641\n  PASS  [14.correspondence] 32/32 cases compared (32 unique keys, outputs sha 6e7c987ee2f0); controls 19 verified; DM01–DM03 7 rejected; model 2da75493dff1 reference bef24600eec6\n--- receipt BASE_PROOF_QUALIFICATION PASS ---\n--- receipt EXECUTABLE_QUALIFICATION PASS ---\n--- receipt FINAL_COMPOSED_QUALIFICATION PASS ---\n\nQUALIFICATION_VERDICT=PASS\nRESULT=PASS\n",
+        "stderr": "",
+        "receiptText": "[\n  {\n    \"scope\": \"BASE_PROOF_QUALIFICATION\",\n    \"verdict\": \"PASS\",\n    \"act_id\": \"ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01\",\n    \"production_source\": \"apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\",\n    \"production_source_sha256\": \"9723af5e07b9230d1887c6cf2bb95f60196ed97563631fa2e06e7a0d1b9b5f0e\",\n    \"production_sources\": {\n      \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\": \"fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d\",\n      \"apps/vscode/src/sdk/editor-path-authority.ts\": \"4604fb20c97a6ba3b66b144a13ea1e4e07b9db331a79eacd7542ad93f5bdd0fc\",\n      \"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts\": \"982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856\",\n      \"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\": \"320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2\"\n    },\n    \"generated_by\": \"tools/formal-verification/gate/vtk-qualify.ts\",\n    \"schema_version\": \"vtk-gate-receipt-v2\",\n    \"fingerprint_algorithm\": \"sha256-whole-file-v1\",\n    \"dafny\": \"4.11.0\",\n    \"z3_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n    \"node\": \"v22.22.3\",\n    \"bun\": \"1.4.4\",\n    \"lemmascript\": \"0.6.21\",\n    \"lockfile_sha256\": \"2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e\",\n    \"runner_identities\": {\n      \"tools/formal-verification/gate/vtk-qualify.ts\": \"7c10217668306bb59d45ee05adc4e5d87eb337a978a2f828cd24f3e178fa0ebf\",\n      \"tools/formal-verification/gate/kernels.ts\": \"66858b6ba8ffff1e7138a0b720e6bf6c1cf6bcb1394014eb226e4d8e59de7fb6\",\n      \"tools/formal-verification/verification/harness_sweep.dfy\": \"40020e6361052371bd9fc847f50f722f62a8e3353f02e4edd0edb62b55f9f153\",\n      \"tools/formal-verification/verification/differential.ts\": \"425aeda5267bff523a97aff67971208db37d6fee0b01627af6acceb99f5623c2\",\n      \"tools/formal-verification/verification/harness_vtk03.dfy\": \"b51381f2d3690c4f34e1afdc807e6970e8327ee2a6a5aabb2962463ada5b5823\",\n      \"tools/formal-verification/verification/vtk03.differential.ts\": \"b9d9bee7681040e08be363f859f5b26493c2c56280d137b2b56c28dcbfc9da33\",\n      \"tools/formal-verification/verification/harness_editor_approval.dfy\": \"69ede6f74f904c76e4ba0133cc74f11461ae1b6ecdc1a24c83e0d5c769495256\",\n      \"tools/formal-verification/verification/vtk04.differential.ts\": \"52cb9c5be8ab988f167ba22272ebfddb2e380923c30952b1fb6b62d88454e7de\",\n      \"tools/formal-verification/verification/harness_vtk07.dfy\": \"79c6bcfa26a463b613da723c50a7072898ebb9aa920322c99c8e7def8b32bd60\",\n      \"tools/formal-verification/verification/vtk07.differential.ts\": \"049899f02b1f702848342ea23e1a6638c5c74e1ed71979f96f76d374f2b1bb97\",\n      \"tools/formal-verification/verification/harness_vtk06.dfy\": \"7544227a79f1293de4b1e20d244639e659c8a10f7d49ebd7eb3fa65a24eb9c7e\",\n      \"tools/formal-verification/verification/vtk06.differential.ts\": \"0145234e6c538beb3ef943f4b8e3cd596f5424a5589fea34b809799104141eb1\"\n    },\n    \"declaration_closure_identities\": {\n      \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\": \"fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d\"\n    },\n    \"effective_tool_identities\": {\n      \"dafny\": \"4.11.0\",\n      \"z3_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n      \"z3_version\": \"4.16.0\",\n      \"node\": \"v22.22.3\",\n      \"bun\": \"1.4.4\",\n      \"lemmascript\": \"0.6.21\",\n      \"solver\": {\n        \"kind\": \"z3\",\n        \"path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n        \"version\": \"4.16.0\",\n        \"observation\": \"executed-candidate\",\n        \"declared_env_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n        \"declared_env_version_context_only\": \"Z3 version 4.16.0 - 64 bit\"\n      },\n      \"environment\": {\n        \"nixpkgs_rev\": \"8c91a71d13451abc40eb9dae8910f972f979852f\",\n        \"flake_lock_sha256\": \"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8\"\n      }\n    },\n    \"input_classes\": {\n      \"committed_source\": [\n        \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\",\n        \"apps/vscode/src/sdk/editor-path-authority.ts\",\n        \"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts\",\n        \"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\"\n      ],\n      \"build_artifact\": []\n    },\n    \"kernels\": {\n      \"vtk06.local-receipt-consumption\": {\n        \"overlay_sha256\": \"81ee8446a007e8463a449b68002a80ce72463767341011341ab9f62861e59723\",\n        \"formal_model_sha256\": \"0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757\",\n        \"frozen_contract\": \"tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt\",\n        \"frozen_contract_sha256\": \"ff42202a8c41f49ecf5ea375968a428a571f99aeb0aac4c06f9fbf7a623eda2f\",\n        \"verified_declarations\": 4,\n        \"verification_errors\": 0,\n        \"verification_timeouts\": 0,\n        \"per_declaration\": [\n          {\n            \"symbol\": \"classifyLocalReceiptGate\",\n            \"lemma\": \"classifyLocalReceiptGate_ensures\",\n            \"verified\": 2\n          },\n          {\n            \"symbol\": \"classifyObservedLocalSubject\",\n            \"lemma\": \"classifyObservedLocalSubject_ensures\",\n            \"verified\": 2\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scope\": \"EXECUTABLE_QUALIFICATION\",\n    \"verdict\": \"PASS\",\n    \"act_id\": \"ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01\",\n    \"production_source\": \"apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\",\n    \"production_source_sha256\": \"9723af5e07b9230d1887c6cf2bb95f60196ed97563631fa2e06e7a0d1b9b5f0e\",\n    \"production_sources\": {\n      \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\": \"fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d\",\n      \"apps/vscode/src/sdk/editor-path-authority.ts\": \"4604fb20c97a6ba3b66b144a13ea1e4e07b9db331a79eacd7542ad93f5bdd0fc\",\n      \"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts\": \"982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856\",\n      \"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\": \"320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2\"\n    },\n    \"generated_by\": \"tools/formal-verification/gate/vtk-qualify.ts\",\n    \"schema_version\": \"vtk-gate-receipt-v2\",\n    \"fingerprint_algorithm\": \"sha256-whole-file-v1\",\n    \"dafny\": \"4.11.0\",\n    \"z3_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n    \"node\": \"v22.22.3\",\n    \"bun\": \"1.4.4\",\n    \"lemmascript\": \"0.6.21\",\n    \"lockfile_sha256\": \"2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e\",\n    \"runner_identities\": {\n      \"tools/formal-verification/gate/vtk-qualify.ts\": \"7c10217668306bb59d45ee05adc4e5d87eb337a978a2f828cd24f3e178fa0ebf\",\n      \"tools/formal-verification/gate/kernels.ts\": \"66858b6ba8ffff1e7138a0b720e6bf6c1cf6bcb1394014eb226e4d8e59de7fb6\",\n      \"tools/formal-verification/verification/harness_sweep.dfy\": \"40020e6361052371bd9fc847f50f722f62a8e3353f02e4edd0edb62b55f9f153\",\n      \"tools/formal-verification/verification/differential.ts\": \"425aeda5267bff523a97aff67971208db37d6fee0b01627af6acceb99f5623c2\",\n      \"tools/formal-verification/verification/harness_vtk03.dfy\": \"b51381f2d3690c4f34e1afdc807e6970e8327ee2a6a5aabb2962463ada5b5823\",\n      \"tools/formal-verification/verification/vtk03.differential.ts\": \"b9d9bee7681040e08be363f859f5b26493c2c56280d137b2b56c28dcbfc9da33\",\n      \"tools/formal-verification/verification/harness_editor_approval.dfy\": \"69ede6f74f904c76e4ba0133cc74f11461ae1b6ecdc1a24c83e0d5c769495256\",\n      \"tools/formal-verification/verification/vtk04.differential.ts\": \"52cb9c5be8ab988f167ba22272ebfddb2e380923c30952b1fb6b62d88454e7de\",\n      \"tools/formal-verification/verification/harness_vtk07.dfy\": \"79c6bcfa26a463b613da723c50a7072898ebb9aa920322c99c8e7def8b32bd60\",\n      \"tools/formal-verification/verification/vtk07.differential.ts\": \"049899f02b1f702848342ea23e1a6638c5c74e1ed71979f96f76d374f2b1bb97\",\n      \"tools/formal-verification/verification/harness_vtk06.dfy\": \"7544227a79f1293de4b1e20d244639e659c8a10f7d49ebd7eb3fa65a24eb9c7e\",\n      \"tools/formal-verification/verification/vtk06.differential.ts\": \"0145234e6c538beb3ef943f4b8e3cd596f5424a5589fea34b809799104141eb1\"\n    },\n    \"declaration_closure_identities\": {\n      \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\": \"fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d\"\n    },\n    \"effective_tool_identities\": {\n      \"dafny\": \"4.11.0\",\n      \"z3_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n      \"z3_version\": \"4.16.0\",\n      \"node\": \"v22.22.3\",\n      \"bun\": \"1.4.4\",\n      \"lemmascript\": \"0.6.21\",\n      \"solver\": {\n        \"kind\": \"z3\",\n        \"path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n        \"version\": \"4.16.0\",\n        \"observation\": \"executed-candidate\",\n        \"declared_env_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n        \"declared_env_version_context_only\": \"Z3 version 4.16.0 - 64 bit\"\n      },\n      \"environment\": {\n        \"nixpkgs_rev\": \"8c91a71d13451abc40eb9dae8910f972f979852f\",\n        \"flake_lock_sha256\": \"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8\"\n      }\n    },\n    \"input_classes\": {\n      \"committed_source\": [\n        \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\",\n        \"apps/vscode/src/sdk/editor-path-authority.ts\",\n        \"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts\",\n        \"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\"\n      ],\n      \"build_artifact\": []\n    },\n    \"executables\": {\n      \"differential:vtk06.local-receipt-consumption\": {\n        \"sections\": [\n          {\n            \"section\": \"#RECEIPT_GATE\",\n            \"cases\": 16384,\n            \"keys\": 16384,\n            \"sha\": \"d5e26867db80847094b0f9b4dd98a3dff17650da39b693d7012e1c804ebfc3aa\"\n          },\n          {\n            \"section\": \"#OBSERVED_SUBJECT\",\n            \"cases\": 64,\n            \"keys\": 64,\n            \"sha\": \"592d0fe72ab46507e15059502a98d8263e7552fe41e189bfa5d3ca31980156f0\"\n          }\n        ],\n        \"identities\": {\n          \"#RECEIPT_GATE:expected\": \"95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b\",\n          \"#RECEIPT_GATE:model\": \"95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b\",\n          \"#RECEIPT_GATE:production\": \"95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b\",\n          \"#OBSERVED_SUBJECT:expected\": \"7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13\",\n          \"#OBSERVED_SUBJECT:model\": \"7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13\",\n          \"#OBSERVED_SUBJECT:production\": \"7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13\"\n        },\n        \"compiledInputSha\": \"0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757\",\n        \"compiledArtifactSha\": \"70a61041e380c29b976a451c47f105ece87391d113ff034c5eee2a721eb06811\"\n      },\n      \"domain_rejections\": 7,\n      \"conservation\": \"CONSERVATION cases=9000 classifications=9000 mismatches=0\",\n      \"normalization_campaign\": \"NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0\",\n      \"correspondence\": {\n        \"id\": \"vtk05.containment-authority\",\n        \"cases\": 12,\n        \"keys\": 12,\n        \"outputsSha\": \"e19d4862127d5949c659ca72f0a798cfaf143f759179168f1261ac07b9188355\",\n        \"controls\": {\n          \"ObservationSettlementPreservesContainment\": 1,\n          \"ObservationSettlementAloneIsNotCompletion\": 1,\n          \"MatchingRecoveryResolves\": 2,\n          \"StaleRecoveryIsRejected\": 2,\n          \"InsufficientEvidenceIsRejected\": 2,\n          \"DuplicateRecoveryIsNoop\": 2,\n          \"ResolvedRequiresMatchingIdentity\": 2,\n          \"CompletionRequiresResolvedContainment\": 1\n        },\n        \"decisionControls\": [\n          {\n            \"id\": \"DM01-SETTLEMENT-ERASES-CONTAINMENT\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"DM02-STALE-EVIDENCE-RESOLVES\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"DM03-COMPLETION-IGNORES-CONTAINMENT\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          }\n        ],\n        \"modelSha256\": \"0f059ca89bff025329135717391eee272c0726a506b1df5ad1c82d1ace658507\",\n        \"referenceSha256\": \"8b95a0c4f641d677827f617cb51ebae029187c332dbc88237b21c334c847db78\",\n        \"productionSources\": {\n          \"apps/vscode/src/sdk/background-notify-coordinator.ts\": \"6aae7a4a315c946a82fe4740cddfe91848ff55a95664fa7f67a3b75ec08133ce\",\n          \"apps/vscode/src/sdk/command-job-manager.ts\": \"9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171\",\n          \"apps/vscode/src/sdk/SdkController.ts\": \"df80086f3a8907aaea06612a59039a58fa41da7ff7401309f19c70015f87d7f4\",\n          \"apps/vscode/src/sdk/sdk-session-event-coordinator.ts\": \"d931e528689bfa25964ef773c183148500aeb7cf16b61f4ba1b0a4563eda89bb\"\n        },\n        \"dafny\": \"4.11.0\"\n      },\n      \"bwa_correspondence\": {\n        \"id\": \"bwa02.structured-join-authority\",\n        \"cases\": 32,\n        \"keys\": 32,\n        \"outputsSha\": \"6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf\",\n        \"controls\": {\n          \"SJ01_ModeAndIdentityConserved\": 1,\n          \"SJ01_TraceConserved\": 1,\n          \"SJ02_PendingExcludesContinuation\": 1,\n          \"SJ03_SoftThresholdNoDetach\": 1,\n          \"SJ03_NonOkAwaitNoDetach\": 1,\n          \"SJ04_DetachRequiresGuard\": 1,\n          \"SJ04_YieldPathConserved\": 1,\n          \"SJ05_ForeignIdentityInert\": 1,\n          \"SJ06_PublicationSingular\": 1,\n          \"SJ06_ContinuationSingular\": 1,\n          \"SJ06_TerminalAbsorptionRequiresIdentity\": 1,\n          \"SJ07_DeadlineNonExtension\": 1,\n          \"SJ07_TruthfulDispositionSplit\": 1,\n          \"SJ08_UnrelatedAuthorityConserved\": 1,\n          \"SJ08_CompactionPreservesIdentityAndMode\": 1,\n          \"SJ09_TerminalEnablesContinuation\": 1,\n          \"SJ09_InterruptionEnablesContinuation\": 1,\n          \"StepPreservesInvariant\": 1,\n          \"TracesPreserveInvariant\": 1\n        },\n        \"decisionControls\": [\n          {\n            \"id\": \"BWA-DM01-IMPLICIT-YIELD\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM02-NONOK-DETACH\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM03-PREMATURE-CONTINUATION\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM04-WRONG-IDENTITY\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM05-DEADLINE-RENEWAL\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM06-CROSS-INVOCATION-SUPPRESSION\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM07-DOUBLE-PUBLICATION\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          }\n        ],\n        \"modelSha256\": \"2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304\",\n        \"referenceSha256\": \"bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5\",\n        \"productionSources\": {\n          \"apps/vscode/src/sdk/structured-command-join-policy.ts\": \"29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080\",\n          \"apps/vscode/src/sdk/vscode-run-commands-tool.ts\": \"615f8739d1e42b82ae06d55c7b0a9eb247a1aec70af946f6c8b505b610e89b8a\"\n        },\n        \"dafny\": \"4.11.0\"\n      },\n      \"composition\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'local-receipt-gate' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run\",\n        \"missing_members\": [\n          \"vtk04.editor-auto-approval\",\n          \"vtk07.multi-target-authorization\"\n        ]\n      },\n      \"composition_campaigns\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'local-receipt-gate' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run\"\n      },\n      \"executable_evidence\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'local-receipt-gate' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run\"\n      },\n      \"rid_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_RID:local-receipt-gate\"\n      },\n      \"toca_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA:local-receipt-gate\"\n      },\n      \"toca_committed_handoff_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA_HANDOFF:local-receipt-gate\"\n      },\n      \"opd_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_OPD:local-receipt-gate\"\n      }\n    }\n  },\n  {\n    \"scope\": \"FINAL_COMPOSED_QUALIFICATION\",\n    \"verdict\": \"PASS\",\n    \"act_id\": \"ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01\",\n    \"production_source\": \"apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\",\n    \"production_source_sha256\": \"9723af5e07b9230d1887c6cf2bb95f60196ed97563631fa2e06e7a0d1b9b5f0e\",\n    \"production_sources\": {\n      \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\": \"fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d\",\n      \"apps/vscode/src/sdk/editor-path-authority.ts\": \"4604fb20c97a6ba3b66b144a13ea1e4e07b9db331a79eacd7542ad93f5bdd0fc\",\n      \"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts\": \"982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856\",\n      \"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\": \"320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2\"\n    },\n    \"generated_by\": \"tools/formal-verification/gate/vtk-qualify.ts\",\n    \"schema_version\": \"vtk-gate-receipt-v2\",\n    \"fingerprint_algorithm\": \"sha256-whole-file-v1\",\n    \"dafny\": \"4.11.0\",\n    \"z3_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n    \"node\": \"v22.22.3\",\n    \"bun\": \"1.4.4\",\n    \"lemmascript\": \"0.6.21\",\n    \"lockfile_sha256\": \"2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e\",\n    \"runner_identities\": {\n      \"tools/formal-verification/gate/vtk-qualify.ts\": \"7c10217668306bb59d45ee05adc4e5d87eb337a978a2f828cd24f3e178fa0ebf\",\n      \"tools/formal-verification/gate/kernels.ts\": \"66858b6ba8ffff1e7138a0b720e6bf6c1cf6bcb1394014eb226e4d8e59de7fb6\",\n      \"tools/formal-verification/verification/harness_sweep.dfy\": \"40020e6361052371bd9fc847f50f722f62a8e3353f02e4edd0edb62b55f9f153\",\n      \"tools/formal-verification/verification/differential.ts\": \"425aeda5267bff523a97aff67971208db37d6fee0b01627af6acceb99f5623c2\",\n      \"tools/formal-verification/verification/harness_vtk03.dfy\": \"b51381f2d3690c4f34e1afdc807e6970e8327ee2a6a5aabb2962463ada5b5823\",\n      \"tools/formal-verification/verification/vtk03.differential.ts\": \"b9d9bee7681040e08be363f859f5b26493c2c56280d137b2b56c28dcbfc9da33\",\n      \"tools/formal-verification/verification/harness_editor_approval.dfy\": \"69ede6f74f904c76e4ba0133cc74f11461ae1b6ecdc1a24c83e0d5c769495256\",\n      \"tools/formal-verification/verification/vtk04.differential.ts\": \"52cb9c5be8ab988f167ba22272ebfddb2e380923c30952b1fb6b62d88454e7de\",\n      \"tools/formal-verification/verification/harness_vtk07.dfy\": \"79c6bcfa26a463b613da723c50a7072898ebb9aa920322c99c8e7def8b32bd60\",\n      \"tools/formal-verification/verification/vtk07.differential.ts\": \"049899f02b1f702848342ea23e1a6638c5c74e1ed71979f96f76d374f2b1bb97\",\n      \"tools/formal-verification/verification/harness_vtk06.dfy\": \"7544227a79f1293de4b1e20d244639e659c8a10f7d49ebd7eb3fa65a24eb9c7e\",\n      \"tools/formal-verification/verification/vtk06.differential.ts\": \"0145234e6c538beb3ef943f4b8e3cd596f5424a5589fea34b809799104141eb1\"\n    },\n    \"declaration_closure_identities\": {\n      \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\": \"fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d\"\n    },\n    \"effective_tool_identities\": {\n      \"dafny\": \"4.11.0\",\n      \"z3_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n      \"z3_version\": \"4.16.0\",\n      \"node\": \"v22.22.3\",\n      \"bun\": \"1.4.4\",\n      \"lemmascript\": \"0.6.21\",\n      \"solver\": {\n        \"kind\": \"z3\",\n        \"path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n        \"version\": \"4.16.0\",\n        \"observation\": \"executed-candidate\",\n        \"declared_env_path\": \"/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3\",\n        \"declared_env_version_context_only\": \"Z3 version 4.16.0 - 64 bit\"\n      },\n      \"environment\": {\n        \"nixpkgs_rev\": \"8c91a71d13451abc40eb9dae8910f972f979852f\",\n        \"flake_lock_sha256\": \"28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8\"\n      }\n    },\n    \"input_classes\": {\n      \"committed_source\": [\n        \"apps/vscode/src/sdk/editor-auto-approval-policy.ts\",\n        \"apps/vscode/src/sdk/editor-path-authority.ts\",\n        \"apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts\",\n        \"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts\"\n      ],\n      \"build_artifact\": []\n    },\n    \"kernels\": {\n      \"vtk06.local-receipt-consumption\": {\n        \"overlay_sha256\": \"81ee8446a007e8463a449b68002a80ce72463767341011341ab9f62861e59723\",\n        \"formal_model_sha256\": \"0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757\",\n        \"frozen_contract\": \"tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt\",\n        \"frozen_contract_sha256\": \"ff42202a8c41f49ecf5ea375968a428a571f99aeb0aac4c06f9fbf7a623eda2f\",\n        \"verified_declarations\": 4,\n        \"verification_errors\": 0,\n        \"verification_timeouts\": 0,\n        \"per_declaration\": [\n          {\n            \"symbol\": \"classifyLocalReceiptGate\",\n            \"lemma\": \"classifyLocalReceiptGate_ensures\",\n            \"verified\": 2\n          },\n          {\n            \"symbol\": \"classifyObservedLocalSubject\",\n            \"lemma\": \"classifyObservedLocalSubject_ensures\",\n            \"verified\": 2\n          }\n        ]\n      }\n    },\n    \"executables\": {\n      \"differential:vtk06.local-receipt-consumption\": {\n        \"sections\": [\n          {\n            \"section\": \"#RECEIPT_GATE\",\n            \"cases\": 16384,\n            \"keys\": 16384,\n            \"sha\": \"d5e26867db80847094b0f9b4dd98a3dff17650da39b693d7012e1c804ebfc3aa\"\n          },\n          {\n            \"section\": \"#OBSERVED_SUBJECT\",\n            \"cases\": 64,\n            \"keys\": 64,\n            \"sha\": \"592d0fe72ab46507e15059502a98d8263e7552fe41e189bfa5d3ca31980156f0\"\n          }\n        ],\n        \"identities\": {\n          \"#RECEIPT_GATE:expected\": \"95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b\",\n          \"#RECEIPT_GATE:model\": \"95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b\",\n          \"#RECEIPT_GATE:production\": \"95481cd287094224937f6123dca76366dec4ed66cbc8b2aba0d49e854b35990b\",\n          \"#OBSERVED_SUBJECT:expected\": \"7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13\",\n          \"#OBSERVED_SUBJECT:model\": \"7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13\",\n          \"#OBSERVED_SUBJECT:production\": \"7c96eaeac129a6b582a2b150c4560ec748cc0e8b189b527a00ab6686483e8d13\"\n        },\n        \"compiledInputSha\": \"0326bdb6cee03a90fd9599466f813fa7daf86675d5851feb2641ad1e13e6d757\",\n        \"compiledArtifactSha\": \"70a61041e380c29b976a451c47f105ece87391d113ff034c5eee2a721eb06811\"\n      },\n      \"domain_rejections\": 7,\n      \"conservation\": \"CONSERVATION cases=9000 classifications=9000 mismatches=0\",\n      \"normalization_campaign\": \"NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0\",\n      \"correspondence\": {\n        \"id\": \"vtk05.containment-authority\",\n        \"cases\": 12,\n        \"keys\": 12,\n        \"outputsSha\": \"e19d4862127d5949c659ca72f0a798cfaf143f759179168f1261ac07b9188355\",\n        \"controls\": {\n          \"ObservationSettlementPreservesContainment\": 1,\n          \"ObservationSettlementAloneIsNotCompletion\": 1,\n          \"MatchingRecoveryResolves\": 2,\n          \"StaleRecoveryIsRejected\": 2,\n          \"InsufficientEvidenceIsRejected\": 2,\n          \"DuplicateRecoveryIsNoop\": 2,\n          \"ResolvedRequiresMatchingIdentity\": 2,\n          \"CompletionRequiresResolvedContainment\": 1\n        },\n        \"decisionControls\": [\n          {\n            \"id\": \"DM01-SETTLEMENT-ERASES-CONTAINMENT\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"DM02-STALE-EVIDENCE-RESOLVES\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"DM03-COMPLETION-IGNORES-CONTAINMENT\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          }\n        ],\n        \"modelSha256\": \"0f059ca89bff025329135717391eee272c0726a506b1df5ad1c82d1ace658507\",\n        \"referenceSha256\": \"8b95a0c4f641d677827f617cb51ebae029187c332dbc88237b21c334c847db78\",\n        \"productionSources\": {\n          \"apps/vscode/src/sdk/background-notify-coordinator.ts\": \"6aae7a4a315c946a82fe4740cddfe91848ff55a95664fa7f67a3b75ec08133ce\",\n          \"apps/vscode/src/sdk/command-job-manager.ts\": \"9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171\",\n          \"apps/vscode/src/sdk/SdkController.ts\": \"df80086f3a8907aaea06612a59039a58fa41da7ff7401309f19c70015f87d7f4\",\n          \"apps/vscode/src/sdk/sdk-session-event-coordinator.ts\": \"d931e528689bfa25964ef773c183148500aeb7cf16b61f4ba1b0a4563eda89bb\"\n        },\n        \"dafny\": \"4.11.0\"\n      },\n      \"bwa_correspondence\": {\n        \"id\": \"bwa02.structured-join-authority\",\n        \"cases\": 32,\n        \"keys\": 32,\n        \"outputsSha\": \"6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf\",\n        \"controls\": {\n          \"SJ01_ModeAndIdentityConserved\": 1,\n          \"SJ01_TraceConserved\": 1,\n          \"SJ02_PendingExcludesContinuation\": 1,\n          \"SJ03_SoftThresholdNoDetach\": 1,\n          \"SJ03_NonOkAwaitNoDetach\": 1,\n          \"SJ04_DetachRequiresGuard\": 1,\n          \"SJ04_YieldPathConserved\": 1,\n          \"SJ05_ForeignIdentityInert\": 1,\n          \"SJ06_PublicationSingular\": 1,\n          \"SJ06_ContinuationSingular\": 1,\n          \"SJ06_TerminalAbsorptionRequiresIdentity\": 1,\n          \"SJ07_DeadlineNonExtension\": 1,\n          \"SJ07_TruthfulDispositionSplit\": 1,\n          \"SJ08_UnrelatedAuthorityConserved\": 1,\n          \"SJ08_CompactionPreservesIdentityAndMode\": 1,\n          \"SJ09_TerminalEnablesContinuation\": 1,\n          \"SJ09_InterruptionEnablesContinuation\": 1,\n          \"StepPreservesInvariant\": 1,\n          \"TracesPreserveInvariant\": 1\n        },\n        \"decisionControls\": [\n          {\n            \"id\": \"BWA-DM01-IMPLICIT-YIELD\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM02-NONOK-DETACH\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM03-PREMATURE-CONTINUATION\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM04-WRONG-IDENTITY\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM05-DEADLINE-RENEWAL\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM06-CROSS-INVOCATION-SUPPRESSION\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          },\n          {\n            \"id\": \"BWA-DM07-DOUBLE-PUBLICATION\",\n            \"disposition\": \"REJECTED\",\n            \"detail\": \"Error: a postcondition could not be proved on this return path\"\n          }\n        ],\n        \"modelSha256\": \"2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304\",\n        \"referenceSha256\": \"bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5\",\n        \"productionSources\": {\n          \"apps/vscode/src/sdk/structured-command-join-policy.ts\": \"29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080\",\n          \"apps/vscode/src/sdk/vscode-run-commands-tool.ts\": \"615f8739d1e42b82ae06d55c7b0a9eb247a1aec70af946f6c8b505b610e89b8a\"\n        },\n        \"dafny\": \"4.11.0\"\n      },\n      \"composition\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'local-receipt-gate' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run\",\n        \"missing_members\": [\n          \"vtk04.editor-auto-approval\",\n          \"vtk07.multi-target-authorization\"\n        ]\n      },\n      \"composition_campaigns\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'local-receipt-gate' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run\"\n      },\n      \"executable_evidence\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'local-receipt-gate' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run\"\n      },\n      \"rid_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_RID:local-receipt-gate\"\n      },\n      \"toca_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA:local-receipt-gate\"\n      },\n      \"toca_committed_handoff_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA_HANDOFF:local-receipt-gate\"\n      },\n      \"opd_target\": {\n        \"qualified\": false,\n        \"skipped\": true,\n        \"reason\": \"SCOPED_KERNEL_SELECTION_EXCLUDES_OPD:local-receipt-gate\"\n      }\n    },\n    \"adversarial_settled\": false,\n    \"scope_note\": \"base mode: the mandatory adversarial campaign was NOT executed, so no adversarial qualification is claimed\"\n  }\n]"
+      },
+      "acceptance": "ACCEPTED",
+      "acceptanceReasons": [],
+      "successor": {
+        "acceptanceId": "ACC-CQ03-LOCAL-RECEIPT-GATE-301b27e8fd26",
+        "subjectId": "vtk-kernel.local-receipt-gate",
+        "qualificationScope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+        "requestedScope": "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+        "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C2-VTK04-VTK06-MANDATORY-CQ-ENROLLMENT-01/local-receipt-gate/vtk-kernel.local-receipt-gate.301b27e8fd26.qualify-receipt.json",
+        "receiptSha256": "3c79e03101891ff666c6e17d1beb6a7524f8908c4bed858b8aa63b03759adf87",
+        "requiredScopes": [
+          "BASE_PROOF_QUALIFICATION",
+          "EXECUTABLE_QUALIFICATION",
+          "FINAL_COMPOSED_QUALIFICATION"
+        ],
+        "inputFingerprint": "e4d0fbe076830380c00452e3cd5e9b6cad28d07f2ff8dcb05f6034cc5b0ec95f",
+        "acceptanceState": "ACCEPTED",
+        "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+        "qualifiedSubjectCommit": "f0cf4518996f7e32ec1627ffab1cbd6437b57c6e",
+        "qualifiedSubjectTree": "f7c1aaa55c4a1858d6a4f3caaf21dfe360064ff1",
+        "supersedesAcceptanceId": null
+      },
+      "candidateValidated": true,
+      "candidateFilesPrepared": true,
+      "published": true,
+      "acceptanceStage": "INDEX_PUBLISHED",
+      "postRunConservation": {
+        "ok": true,
+        "reasons": []
+      }
+    }
+  ]
+}
+{
+  "stage": "CANDIDATE_PREPARED",
+  "executed": true,
+  "subjectId": "vtk-kernel.local-receipt-gate",
+  "invocations": 1,
+  "acceptanceId": "ACC-CQ03-LOCAL-RECEIPT-GATE-301b27e8fd26",
+  "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C2-VTK04-VTK06-MANDATORY-CQ-ENROLLMENT-01/local-receipt-gate/vtk-kernel.local-receipt-gate.301b27e8fd26.qualify-receipt.json",
+  "committedAcceptance": false,
+  "note": "candidate receipt and accepted index prepared in the working tree; CURRENT requires a re-evaluation of the COMMITTED snapshot"
+}
+EXIT=0

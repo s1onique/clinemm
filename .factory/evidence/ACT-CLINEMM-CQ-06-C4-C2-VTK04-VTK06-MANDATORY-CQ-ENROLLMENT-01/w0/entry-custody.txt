@@ -1,0 +1,11 @@
+root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+entry_head=d33236f08e758f7e692b4a3d18166046f30ede56
+entry_tree=7133a986685e06708f6f71a9572e5217821c3382
+entry_index_sha=58d4b9664098b0291ce828fcb9479e045493adbaeca3b4d05e4705ecab705f54
+stashes=0
+worktrees=1
+cat_file_56ed9747=fatal: git cat-file: could not get object info
+exit=128
+old_receipt_sha=b66afb3e1ee0a1d99701f0427df5bcacd8ba372c6bd15d0c60f8b8c7234d43ef

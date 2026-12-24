@@ -1,0 +1,17 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/selective-requalify.vtk04.admission.test.ts:
+[0m[32m✓[0m[0m[1m VTK04-ADM-01 real legacy-partial refusal: only the absent historical object blocks selection[0m [0m[2m[[1m130.83ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-02 exact tuple + only missing historical object admits ONE fresh candidate[0m [0m[2m[0.82ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-03 any audited-tuple deviation refuses (identity/path/hash/fingerprint/scope/commit/tree)[0m [0m[2m[[1m12.68ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-04 conflicting/duplicate/malformed/rejected index context refuses[0m [0m[2m[0.58ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-05 missing/corrupt receipt and unrelated input drift refuse[0m [0m[2m[0.53ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-06 the admission is subject/scope-local: a foreign subject with the same shape refuses[0m [0m[2m[1.13ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-07 exact destination: only the new ACT root is admitted for writes[0m [0m[2m[0.25ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-08 the supported roster stays 11 and all three new subjects bind the 8-path closure[0m [0m[2m[0.50ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m VTK04-ADM-09 a changed shared VTK-06 harness is surfaced for BOTH scopes (never CURRENT)[0m [0m[2m[[1m308.20ms[0m[2m][0m
+
+[0m[32m 9 pass[0m
+[0m[2m 0 fail[0m
+ 111 expect() calls
+Ran 9 tests across 1 file. [0m[2m[[1m532.00ms[0m[2m][0m
