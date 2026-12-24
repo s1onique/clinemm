@@ -3039,6 +3039,11 @@ function evaluateOwn(
 	// Bootstrap (no accepted entry) is exactly unqualified/UNKNOWN; a present or
 	// historical receipt can never by itself establish CURRENT.
 	if (isEspcBinding && selection.source !== "ACCEPTED_INDEX_ENTRY") {
+		// The not-indexed refusal is APPENDED, never substituted: an ACCEPTED
+		// index entry that was refused (conflict / scope / ambiguity / custody)
+		// keeps its typed reasons so the first-candidate admission can tell a
+		// genuinely absent baseline apart from a rejected acceptance.
+		const priorReasons = selection.source === "REFUSED" ? selection.reasons : [];
 		selection = {
 			source: "REFUSED",
 			acceptanceId: selection.acceptanceId,
@@ -3047,7 +3052,10 @@ function evaluateOwn(
 			qualifiedSubjectCommit: selection.qualifiedSubjectCommit,
 			qualifiedSubjectTree: selection.qualifiedSubjectTree,
 			inputFingerprint: selection.inputFingerprint,
-			reasons: [{ code: "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId }],
+			reasons: [
+				...priorReasons,
+				{ code: "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId },
+			],
 		};
 	}
 	const inputs = evaluateInputs(snapshot, reg, parsed, options);
