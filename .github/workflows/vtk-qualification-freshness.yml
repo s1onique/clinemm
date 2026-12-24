@@ -1,11 +1,21 @@
 name: vtk-qualification-freshness
 # Factory ACT: ACT-CLINEMM-VTK-CQ-04-FAIL-CLOSED-CONTINUOUS-QUALIFICATION-CI-INTEGRATION
+# Factory ACT: ACT-CLINEMM-CQ-06-C2-C2-C3-TWO-FAMILY-MANDATORY-COHORT-ACTIVATION-01
 #
-# Purpose: automatically detect qualification freshness for the FROZEN mandatory
-# scope (vtk-kernel.renewal-budget / RENEWAL_BUDGET_PROOF_RECEIPT) on the actual
-# revision this workflow evaluates, reuse CURRENT evidence WITHOUT rerunning
-# proofs, and give a truthful FAIL-CLOSED CI verdict. CI never turns a candidate
-# artifact into committed acceptance by implication.
+# Purpose: automatically detect qualification freshness for the FROZEN BOUNDED
+# TWO-FAMILY MANDATORY COHORT on the actual revision this workflow evaluates,
+# reuse CURRENT evidence WITHOUT rerunning proofs, and give a truthful
+# FAIL-CLOSED CI verdict. CI never turns a candidate artifact into committed
+# acceptance by implication.
+#
+# BOUNDED TWO-FAMILY MANDATORY COHORT (CQ-06 C2-C2-C3). The REQUIRED check
+# enforces EXACTLY these two already-qualified subjects/scopes:
+#   - vtk-kernel.renewal-budget / RENEWAL_BUDGET_PROOF_RECEIPT
+#   - espc02.epistemic-progress-authority / ESPC-02 composed qualification campaign
+# It passes ONLY when the status authority reports committed CURRENT for BOTH
+# exact scopes AND the bounded-cohort coverage guard passes. A single-subject
+# renewal CURRENT is NEVER a whole-cohort PASS. Out-of-cohort canonical families
+# remain classified PENDING (full census RED) without failing the bounded cohort.
 #
 # The freshness decision is NOT re-implemented here: it is delegated to the
 # incumbent development-only status authority + CI decision entrypoint
@@ -16,7 +26,8 @@ name: vtk-qualification-freshness
 #
 # Two DISTINCT outcomes:
 #   1. qualification-freshness  -> REQUIRED check. It exits 0 ONLY when the status
-#      authority establishes committed CURRENT for the mandatory exact scope.
+#      authority establishes committed CURRENT for BOTH mandatory exact scopes
+#      AND the bounded-cohort coverage guard passes.
 #   2. qualification-candidate  -> BOUNDED single-subject candidate preparation,
 #      TRUSTED CONTEXT ONLY. It emits reviewable candidate evidence as a
 #      workflow artifact (transport, never proof acceptance). It performs NO
@@ -34,9 +45,10 @@ name: vtk-qualification-freshness
 #
 # ACT-CLINEMM-VTK-CQ-06 — UNATTENDED CONTINUOUS QUALIFICATION ACTIVATION
 #
-# The CQ-04 required check and its frozen mandatory scope (vtk-kernel.renewal-budget
-# / RENEWAL_BUDGET_PROOF_RECEIPT) are UNCHANGED. CQ-06 adds the ONE enrolled
-# automation scope (vtk10.elm-obligation-eligibility /
+# The CQ-04 required check now enforces the BOUNDED TWO-FAMILY MANDATORY COHORT
+# (vtk-kernel.renewal-budget / RENEWAL_BUDGET_PROOF_RECEIPT AND
+# espc02.epistemic-progress-authority / ESPC-02 composed campaign). CQ-06 adds the
+# ONE enrolled automation scope (vtk10.elm-obligation-eligibility /
 # VTK10_CANONICAL_COMPILED_ARTIFACT_QUALIFICATION) with the deterministic action
 # table implemented in tools/formal-verification/status/ci-unattended-qualification.ts:
 #
@@ -133,8 +145,10 @@ jobs:
                   echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
                   echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
-            # The required check: fails closed (non-zero) unless the mandatory
-            # exact scope is committed CURRENT on this evaluated revision.
+            # The required check: fails closed (non-zero) unless BOTH members of
+            # the bounded two-family mandatory cohort are committed CURRENT (exact
+            # scopes) AND the bounded-cohort coverage guard passes on this
+            # evaluated revision. A single-subject renewal CURRENT is not a PASS.
             - name: Run fail-closed qualification freshness check
               run: |
                   bun tools/formal-verification/status/ci-qualification.ts \

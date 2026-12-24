@@ -35,7 +35,18 @@ import {
 	type StatusReport,
 	type TypedReason,
 } from "./freshness-status.ts";
-import { ACCEPTED_RECEIPT_INDEX_PATH, buildRegistrations, type Registration } from "./registrations.ts";
+import {
+	ACCEPTED_RECEIPT_INDEX_PATH,
+	ESPC02_CANONICAL_SCOPE,
+	ESPC02_SUBJECT_ID,
+	buildRegistrations,
+	type Registration,
+} from "./registrations.ts";
+import {
+	evaluateCohortCoverage,
+	type CohortCoverageResult,
+	type ProofCoverageSnapshot,
+} from "./proof-coverage.ts";
 import {
 	SELECTIVE_EXIT_BLOCKED,
 	SELECTIVE_EXIT_INVALID_ARGUMENTS,
@@ -86,6 +97,31 @@ export const CI_POLICY_VERSION = "cq04-ci-policy-v1";
 /** Frozen minimal mandatory CI scope (the demonstrated supported subject). */
 export const CI_MANDATORY_SUBJECT_ID = "vtk-kernel.renewal-budget";
 export const CI_MANDATORY_QUALIFICATION_SCOPE = "RENEWAL_BUDGET_PROOF_RECEIPT";
+
+/**
+ * CQ-06 C2-C2-C3 — the FROZEN two-family MANDATORY COHORT policy.
+ *
+ * The single renewal-budget constants above remain the legacy bounded
+ * CANDIDATE target (`prepare-candidate` / enrolled authorization) — they are no
+ * longer the required-check verdict. The REQUIRED check (`--mode check` with no
+ * `--subject`) enforces EXACTLY this immutable two-member cohort: an explicit
+ * closed pair of subject/scope identities that is resolved UNIQUELY against the
+ * incumbent registration authority. The renewal subject/scope are the incumbent
+ * singleton identity constants; the ESPC-02 subject/scope are the incumbent
+ * registry identity constants (never a duplicated roster, input list or phase
+ * list). No subject is auto-enrolled here: membership is fixed and explicit.
+ */
+export interface CiMandatoryCohortMember {
+	readonly subjectId: string;
+	readonly scope: string;
+}
+
+export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-two-family-mandatory-cohort-v1";
+
+export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
+	{ subjectId: CI_MANDATORY_SUBJECT_ID, scope: CI_MANDATORY_QUALIFICATION_SCOPE },
+	{ subjectId: ESPC02_SUBJECT_ID, scope: ESPC02_CANONICAL_SCOPE },
+];
 
 /** Conservation / read-only reuse control reported alongside (does not gate). */
 export const CI_CONSERVATION_CONTROL_SUBJECT_ID = "vtk-kernel.editor-auto-approval";
@@ -182,6 +218,75 @@ export function resolveMandatoryPolicy(
 	};
 }
 
+/** One mandatory cohort member resolved against the incumbent registration authority. */
+export interface MandatoryCohortMemberResolution {
+	readonly subjectId: string;
+	readonly scope: string;
+	readonly ok: boolean;
+	readonly registration: Registration | null;
+	readonly reasons: readonly TypedReason[];
+}
+
+export interface MandatoryCohortPolicyResolution {
+	readonly ok: boolean;
+	readonly version: typeof CI_MANDATORY_COHORT_POLICY_VERSION;
+	readonly members: readonly MandatoryCohortMemberResolution[];
+	readonly reasons: readonly TypedReason[];
+}
+
+/**
+ * Resolve the FROZEN two-member mandatory cohort against the incumbent
+ * registration authority. Each member is resolved UNIQUELY by exact
+ * subject/scope: a missing, ambiguous or wrong-scope registration, or a member
+ * whose incumbent executable route is unsupported, is fail-closed. Membership is
+ * exactly the frozen policy — no discovered/CURRENT subject is auto-enrolled.
+ */
+export function resolveMandatoryCohortPolicy(
+	registrations: readonly Registration[] = buildRegistrations(),
+): MandatoryCohortPolicyResolution {
+	const roster = supportedRouteRoster(registrations);
+	const members: MandatoryCohortMemberResolution[] = CI_MANDATORY_COHORT_POLICY.map((member) => {
+		const matches = registrations.filter((r) => r.subjectId === member.subjectId);
+		if (matches.length === 0) {
+			return {
+				subjectId: member.subjectId,
+				scope: member.scope,
+				ok: false,
+				registration: null,
+				reasons: [{ code: "CI_COHORT_REGISTRATION_MISSING", detail: member.subjectId }],
+			};
+		}
+		if (matches.length > 1) {
+			return {
+				subjectId: member.subjectId,
+				scope: member.scope,
+				ok: false,
+				registration: null,
+				reasons: [{ code: "CI_COHORT_REGISTRATION_AMBIGUOUS", detail: `${member.subjectId}:${matches.length}` }],
+			};
+		}
+		const reg = matches[0] as Registration;
+		const reasons: TypedReason[] = [];
+		if (reg.declaredScope !== member.scope) {
+			reasons.push({
+				code: "CI_COHORT_SCOPE_CHANGED",
+				detail: `${String(reg.declaredScope)}!=${member.scope}`,
+			});
+		}
+		const route = roster.find((r) => r.subjectId === member.subjectId);
+		if (route === undefined) {
+			reasons.push({ code: "CI_COHORT_ROUTE_UNSUPPORTED", detail: member.subjectId });
+		}
+		if (reasons.length > 0) {
+			return { subjectId: member.subjectId, scope: member.scope, ok: false, registration: null, reasons };
+		}
+		return { subjectId: member.subjectId, scope: member.scope, ok: true, registration: reg, reasons: [] };
+	});
+	const ok = members.every((m) => m.ok);
+	const reasons = members.flatMap((m) => m.reasons);
+	return { ok, version: CI_MANDATORY_COHORT_POLICY_VERSION, members, reasons };
+}
+
 /** Derive the CI-owned run identity from trusted policy + actual run metadata. */
 export interface CiRunIdentity {
 	/** github-actions | local — where the producing occurrence ran. */
@@ -276,6 +381,14 @@ export interface CiOutcome {
 	 * artifact). The incumbent CQ-04 verdict fields stay untouched.
 	 */
 	readonly enrolled?: CiEnrolledOutcome;
+	/**
+	 * CQ-06 C2-C2-C3 — REQUIRED mandatory-cohort aggregate observation (additive).
+	 * Present when `--mode check` runs WITHOUT `--subject` (the actual required
+	 * command). It differentiates the two-family aggregate from the legacy
+	 * renewal-only singleton projection in `freshness`/`mandatory`, so a consumer
+	 * can never mistake renewal CURRENT for a whole-cohort PASS.
+	 */
+	readonly cohort?: CiCohortOutcome;
 }
 
 /** CQ-06 — enrolled-scope observation + deterministic action-table decision. */
@@ -331,6 +444,183 @@ export function evaluateCiFreshness(input: {
 	}
 	const pass = reasons.length === 0 && status === "CURRENT";
 	return { verdict: pass ? "PASS" : "FAIL", applicability: status, observedScope, reasons };
+}
+
+/** One ordered member outcome of the REQUIRED two-family mandatory cohort check. */
+export interface CiCohortMemberOutcome {
+	readonly subjectId: string;
+	readonly scope: string;
+	readonly resolved: boolean;
+	readonly status: string | null;
+	readonly observedScope: string | null;
+	readonly acceptanceId: string | null;
+	readonly receiptIdentity: string | null;
+	readonly reasons: readonly TypedReason[];
+}
+
+/** Load-bearing bounded-cohort guard observation (fatal vs classified-pending). */
+export interface CiCohortGuardObservation {
+	readonly ok: boolean;
+	readonly gaps: readonly { readonly code: string; readonly detail: string }[];
+	readonly fullCensusOk: boolean;
+	readonly fullCensusGaps: readonly string[];
+	/** Out-of-cohort census codes reported as classified PENDING (never fatal). */
+	readonly pendingOutOfCohortTypes: readonly string[];
+	readonly members: readonly {
+		readonly subjectId: string;
+		readonly declaredScope: string;
+		readonly supported: boolean;
+		readonly requiredPhases: readonly string[];
+		readonly requiredInputs: readonly string[];
+		readonly missingInputs: readonly string[];
+	}[];
+}
+
+/** The REQUIRED mandatory cohort aggregate observation (additive). */
+export interface CiCohortOutcome {
+	readonly policyVersion: typeof CI_MANDATORY_COHORT_POLICY_VERSION;
+	readonly kind: "REQUIRED_MANDATORY_COHORT";
+	/** Explicit cohort denominator — always the frozen policy size (2). */
+	readonly denominator: number;
+	readonly resolved: boolean;
+	readonly members: readonly CiCohortMemberOutcome[];
+	readonly guard: CiCohortGuardObservation;
+	/** Check-only never invokes a runner and never publishes. */
+	readonly proofInvocations: number;
+	readonly publicationCount: number;
+}
+
+/** Censused out-of-cohort codes that stay PENDING (never fail the bounded cohort). */
+const PENDING_OUT_OF_COHORT_CODES = new Set<string>([
+	"CQ_ENROLLMENT_MISSING",
+	"PROOF_ROUTE_MISSING",
+	"ROUTE_UNSUPPORTED",
+	"ROUTE_INPUT_ABSENT",
+]);
+
+function projectCohortGuard(guard: CohortCoverageResult): CiCohortGuardObservation {
+	return {
+		ok: guard.ok,
+		gaps: guard.gaps.map((g) => ({ code: g.code, detail: g.detail })),
+		fullCensusOk: guard.fullCensusOk,
+		fullCensusGaps: guard.fullCensusGaps,
+		pendingOutOfCohortTypes: guard.fullCensusGaps.filter((c) => PENDING_OUT_OF_COHORT_CODES.has(c)),
+		members: guard.members.map((m) => ({
+			subjectId: m.subjectId,
+			declaredScope: m.declaredScope,
+			supported: m.supported,
+			requiredPhases: m.requiredPhases,
+			requiredInputs: m.requiredInputs,
+			missingInputs: m.missingInputs,
+		})),
+	};
+}
+
+/**
+ * Evaluate the REQUIRED two-family mandatory cohort aggregate from an incumbent
+ * StatusReport + the resolved cohort policy + the load-bearing bounded-cohort
+ * guard. PASS requires: every member resolves uniquely by exact subject/scope; a
+ * single exact observation per member reporting committed CURRENT with the EXACT
+ * mandatory scope through an accepted-index whole-file-complete binding (verified
+ * provenance implicit in CURRENT); the guard PASSES; and a resolved non-shallow
+ * history. Any other observation is an explicit FAIL (never silently green).
+ * Classified out-of-cohort pending census gaps are reported truthfully without
+ * failing the bounded cohort.
+ */
+export function evaluateCiMandatoryCohort(input: {
+	readonly report: StatusReport;
+	readonly cohort: MandatoryCohortPolicyResolution;
+	readonly guard: CohortCoverageResult;
+	readonly shallow: boolean;
+}): { readonly verdict: CiFreshnessVerdict; readonly cohort: CiCohortOutcome } {
+	const reasons: TypedReason[] = [...input.cohort.reasons];
+	if (input.shallow) {
+		reasons.push({ code: "CI_SHALLOW_HISTORY_INCOMPLETE", detail: "shallow git history cannot establish CURRENT" });
+	}
+	if (!input.guard.ok) {
+		for (const g of input.guard.gaps) {
+			reasons.push({ code: "CI_COHORT_GUARD_FAILED", detail: `${g.code}:${g.detail}` });
+		}
+	}
+
+	const members: CiCohortMemberOutcome[] = CI_MANDATORY_COHORT_POLICY.map((policyMember, index) => {
+		const resolved = input.cohort.members[index] as MandatoryCohortMemberResolution | undefined;
+		const memberReasons: TypedReason[] = [...(resolved?.reasons ?? [])];
+		const obs = input.report.subjects.filter((s) => s.subjectId === policyMember.subjectId);
+		if (obs.length === 0) {
+			memberReasons.push({ code: "CI_COHORT_OBSERVATION_MISSING", detail: policyMember.subjectId });
+			return {
+				subjectId: policyMember.subjectId,
+				scope: policyMember.scope,
+				resolved: resolved?.ok ?? false,
+				status: null,
+				observedScope: null,
+				acceptanceId: null,
+				receiptIdentity: null,
+				reasons: memberReasons,
+			};
+		}
+		if (obs.length > 1) {
+			memberReasons.push({
+				code: "CI_COHORT_OBSERVATION_DUPLICATE",
+				detail: `${policyMember.subjectId}:${obs.length}`,
+			});
+		}
+		const o = obs[0] as SubjectObservation;
+		const status = o.applicability.status;
+		const observedScope = o.applicability.scope ?? null;
+		const acceptanceId = o.baseline.selection.acceptanceId ?? null;
+		const receiptIdentity = o.baseline.receiptIdentity ?? null;
+		if (status !== "CURRENT") {
+			memberReasons.push({ code: "CI_COHORT_NOT_CURRENT", detail: `${policyMember.subjectId}:${status}` });
+			memberReasons.push(...o.applicability.reasons);
+		}
+		if (observedScope !== policyMember.scope) {
+			memberReasons.push({
+				code: "CI_COHORT_SCOPE_MISMATCH",
+				detail: `${String(observedScope)}!=${policyMember.scope}`,
+			});
+		}
+		if (o.baseline.selection.source !== "ACCEPTED_INDEX_ENTRY" || acceptanceId === null) {
+			memberReasons.push({
+				code: "CI_COHORT_ACCEPTANCE_NOT_INDEXED",
+				detail: `${policyMember.subjectId}:${o.baseline.selection.source}`,
+			});
+		}
+		return {
+			subjectId: policyMember.subjectId,
+			scope: policyMember.scope,
+			resolved: resolved?.ok ?? false,
+			status,
+			observedScope,
+			acceptanceId,
+			receiptIdentity,
+			reasons: memberReasons,
+		};
+	});
+
+	for (const m of members) reasons.push(...m.reasons);
+
+	const guard = projectCohortGuard(input.guard);
+	const pass = reasons.length === 0 && members.every((m) => m.resolved && m.status === "CURRENT");
+
+	const verdict: CiFreshnessVerdict = {
+		verdict: pass ? "PASS" : "FAIL",
+		applicability: pass ? "CURRENT" : null,
+		observedScope: null,
+		reasons: pass ? [] : reasons,
+	};
+	const cohort: CiCohortOutcome = {
+		policyVersion: CI_MANDATORY_COHORT_POLICY_VERSION,
+		kind: "REQUIRED_MANDATORY_COHORT",
+		denominator: CI_MANDATORY_COHORT_POLICY.length,
+		resolved: input.cohort.ok,
+		members,
+		guard,
+		proofInvocations: 0,
+		publicationCount: 0,
+	};
+	return { verdict, cohort };
 }
 
 /** Project the whole discovered roster as report-only (never alters the verdict). */
@@ -587,11 +877,19 @@ export function runCiCli(argv: readonly string[], io: CiCliIo = {}): number {
 	});
 	const resolution = resolveMandatoryPolicy(registrations);
 	const shallow = io.shallow ?? detectShallowHistory(repoRoot);
-	const freshness = evaluateCiFreshness({ report, resolution, shallow });
 	const reportOnly = buildReportOnlyRoster(report, registrations);
-	const baseReasonCodes = [...new Set([...resolution.reasons, ...freshness.reasons].map((r) => r.code))];
 
-	if (parsed.mode === "check" || freshness.verdict === "PASS") {
+	// The ACTUAL required check (`--mode check`, no selector) enforces the frozen
+	// two-family mandatory cohort aggregate (guard is load-bearing). The legacy
+	// renewal-only singleton projection below is preserved but is NO LONGER the
+	// required-check verdict.
+	if (parsed.mode === "check") {
+		return runMandatoryCohortCheck({ parsed, snapshot, registrations, report, shallow, reportOnly, emit });
+	}
+
+	const freshness = evaluateCiFreshness({ report, resolution, shallow });
+	const baseReasonCodes = [...new Set([...resolution.reasons, ...freshness.reasons].map((r) => r.code))];
+	if (freshness.verdict === "PASS") {
 		const pass = freshness.verdict === "PASS";
 		const stage: CiStage = !resolution.ok ? "BLOCKED" : pass ? "REUSE_CURRENT" : "FAILED";
 		const exit = !resolution.ok
@@ -625,6 +923,65 @@ export function runCiCli(argv: readonly string[], io: CiCliIo = {}): number {
 		return out.exit;
 	}
 	return runPrepareCandidate({ parsed, io, repoRoot, snapshot, registrations, report, resolution, shallow, freshness, reportOnly, baseReasonCodes, emit });
+}
+
+/**
+ * CQ-06 C2-C2-C3 — REQUIRED two-family mandatory cohort check (`--mode check`,
+ * no `--subject`). Read-only: it never invokes a runner, prepares a candidate,
+ * publishes or mutates the accepted index. The bounded-cohort guard is
+ * load-bearing (not diagnostic-only); a fatal census / route / required-input /
+ * phase condition fails closed, while classified out-of-cohort pending census
+ * gaps are reported truthfully without failing the bounded cohort.
+ */
+function runMandatoryCohortCheck(input: {
+	readonly parsed: ParsedCiArgs;
+	readonly snapshot: Snapshot;
+	readonly registrations: readonly Registration[];
+	readonly report: StatusReport;
+	readonly shallow: boolean;
+	readonly reportOnly: readonly CiReportOnlyRow[];
+	readonly emit: (outcome: CiOutcome) => void;
+}): number {
+	const { parsed, snapshot, registrations, report, shallow, reportOnly, emit } = input;
+	const cohortPolicy = resolveMandatoryCohortPolicy(registrations);
+	const guard = evaluateCohortCoverage(
+		{ snapshot, registrations },
+		CI_MANDATORY_COHORT_POLICY.map((m) => ({ subjectId: m.subjectId, declaredScope: m.scope })),
+	);
+	const { verdict, cohort } = evaluateCiMandatoryCohort({ report, cohort: cohortPolicy, guard, shallow });
+	const pass = verdict.verdict === "PASS";
+	const stage: CiStage = !cohortPolicy.ok ? "BLOCKED" : pass ? "REUSE_CURRENT" : "FAILED";
+	const exit = !cohortPolicy.ok
+		? SELECTIVE_EXIT_BLOCKED
+		: pass
+			? SELECTIVE_EXIT_OK
+			: SELECTIVE_EXIT_QUALIFICATION_FAILURE;
+	const legacyRenewal = resolveMandatoryPolicy(registrations);
+	const out: CiOutcome = {
+		schema: CI_OUTCOME_SCHEMA,
+		policyVersion: CI_POLICY_VERSION,
+		mode: parsed.mode,
+		ref: parsed.ref,
+		evaluatedCommit: snapshot.commit,
+		evaluatedTree: snapshot.tree,
+		shallow,
+		mandatory: {
+			subjectId: CI_MANDATORY_SUBJECT_ID,
+			scope: CI_MANDATORY_QUALIFICATION_SCOPE,
+			resolved: legacyRenewal.ok,
+			reasons: legacyRenewal.reasons,
+		},
+		freshness: verdict,
+		reportOnly,
+		candidate: null,
+		stage,
+		exit,
+		reasonCodes: [...new Set(verdict.reasons.map((r) => r.code))],
+		committedAcceptance: false,
+		cohort,
+	};
+	emit(out);
+	return out.exit;
 }
 
 function runPrepareCandidate(input: {
@@ -736,6 +1093,18 @@ export function formatCiHuman(outcome: CiOutcome): string {
 	lines.push(
 		`required=${outcome.mandatory.subjectId} scope=${outcome.mandatory.scope} freshness=${outcome.freshness.verdict} stage=${outcome.stage} exit=${outcome.exit}`,
 	);
+	if (outcome.cohort !== undefined) {
+		const c = outcome.cohort;
+		lines.push(
+			`cohort policy=${c.policyVersion} members=${c.members.length}/${c.denominator} resolved=${c.resolved} guard=${c.guard.ok ? "PASS" : "FAIL"} fullCensus=${c.guard.fullCensusOk ? "GREEN" : "RED"} pending=${c.guard.pendingOutOfCohortTypes.join(",") || "none"}`,
+		);
+		for (const m of c.members) {
+			lines.push(
+				`  * ${m.subjectId} scope=${m.scope} resolved=${m.resolved} status=${m.status ?? "MISSING"} acceptance=${m.acceptanceId ?? "none"}${m.reasons.length > 0 ? ` reasons=${m.reasons.map((r) => r.code).join(",")}` : ""}`,
+			);
+		}
+		lines.push(`cohort proofInvocations=${c.proofInvocations} publicationCount=${c.publicationCount}`);
+	}
 	if (outcome.candidate !== null) {
 		lines.push(
 			`candidate stage=${outcome.candidate.stage} invoked=${outcome.candidate.invokedCount} accepted=${outcome.candidate.candidateAccepted} committedAcceptance=false`,

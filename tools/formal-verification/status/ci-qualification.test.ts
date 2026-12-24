@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import {
+	FixtureSnapshot,
+	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
 	inputClosureFingerprint,
@@ -16,6 +18,7 @@ import {
 import {
 	ACCEPTED_RECEIPT_INDEX_PATH,
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
+	ESPC02_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_LOCKFILE_PATH,
 	GATE_PACKAGE_JSON_PATH,
@@ -28,6 +31,7 @@ import {
 import {
 	CI_CANDIDATE_STAGING_ROOT,
 	CI_CONSERVATION_CONTROL_SUBJECT_ID,
+	CI_MANDATORY_COHORT_POLICY,
 	CI_MANDATORY_QUALIFICATION_SCOPE,
 	CI_MANDATORY_SUBJECT_ID,
 	CI_OUTCOME_SCHEMA,
@@ -393,20 +397,32 @@ function ciStaleWithPriorAcceptance() {
 // CI01 — mandatory committed CURRENT reuses with zero invocations, no writes
 // ---------------------------------------------------------------------------
 
-test("CI01 mandatory committed CURRENT -> freshness PASS, zero gate invocations, no receipt/index writes", () => {
+test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no false green); legacy prepare-candidate still REUSEs with zero invocations", () => {
 	const fx = ciCurrent();
 	expect(ciSubject(fx.report).applicability.status).toBe("CURRENT");
 	const outDir = tmpOutDir();
 	try {
+		// CQ-06 C2-C2-C3: the ACTUAL required check is the two-family mandatory
+		// cohort. A renewal-only registration fixture can NEVER be a whole-cohort
+		// PASS — the ESPC member is unresolved — so the required check fails closed
+		// (BLOCKED, non-zero). This is the "no single-subject false green" rule.
 		const h = ciCli({ snapshot: fx.snapshot, registrations: [fx.registration], candidateOutDir: outDir });
 		const code = runCiCli(["--mode", "check"], h.io);
 		const o = h.outcome();
-		expect(code).toBe(SELECTIVE_EXIT_OK);
+		expect(code).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(o.schema).toBe(CI_OUTCOME_SCHEMA);
-		expect(o.freshness.verdict).toBe("PASS");
-		expect(o.stage).toBe("REUSE_CURRENT");
-		expect(o.exit).toBe(SELECTIVE_EXIT_OK);
+		expect(o.freshness.verdict).toBe("FAIL");
+		expect(o.stage).toBe("BLOCKED");
+		expect(o.exit).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(o.committedAcceptance).toBe(false);
+		// the cohort aggregate is explicit: denominator 2, renewal CURRENT, ESPC missing
+		expect(o.cohort?.denominator).toBe(2);
+		expect(o.cohort?.members.length).toBe(2);
+		expect(o.cohort?.members[0]?.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
+		expect(o.cohort?.members[0]?.status).toBe("CURRENT");
+		expect(o.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
+		expect(o.cohort?.members[1]?.status).toBeNull();
+		expect(o.reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
 		expect(h.calls.length).toBe(0);
 		// no artifact / receipt / index bytes were produced
 		expect(existsSync(join(outDir, "accepted-receipts.index.candidate.json"))).toBe(false);
@@ -433,11 +449,13 @@ test("CI02 mandatory supported STALE -> required FAIL, one bounded candidate run
 	expect(ciSubject(fx.report).applicability.status).toBe("STALE");
 	const outDir = tmpOutDir();
 	try {
-		// required freshness check fails (non-zero) on the committed snapshot
+		// required freshness check fails (non-zero) on the committed snapshot: the
+		// two-family cohort refuses (renewal STALE, ESPC member unresolved).
 		const check = ciCli({ snapshot: fx.snapshot, registrations: [fx.registration] });
 		const checkCode = runCiCli(["--mode", "check"], check.io);
-		expect(checkCode).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+		expect(checkCode).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(check.outcome().freshness.verdict).toBe("FAIL");
+		expect(check.outcome().cohort?.members[0]?.status).toBe("STALE");
 		expect(check.calls.length).toBe(0);
 
 		// bounded candidate: exactly one bounded run, preparation success, NOT CURRENT
@@ -608,8 +626,9 @@ test("CI05 candidate prepared but not committed -> preparation success distinct 
 		// a fresh required check on the SAME committed snapshot is still FAIL (not CURRENT)
 		const recheck = ciCli({ snapshot: fx.snapshot, registrations: [fx.registration] });
 		const recheckCode = runCiCli(["--mode", "check"], recheck.io);
-		expect(recheckCode).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+		expect(recheckCode).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(recheck.outcome().freshness.verdict).toBe("FAIL");
+		expect(recheck.outcome().cohort?.members[0]?.status).toBe("STALE");
 	} finally {
 		rmSync(outDir, { recursive: true, force: true });
 	}
@@ -733,20 +752,23 @@ test("CI07 result bound to evaluated commit/tree; unrelated evidence-only revisi
 	const h = ciCli({ snapshot: fx.snapshot, registrations: [fx.registration] });
 	const code = runCiCli(["--mode", "check", "--ref", COMMIT], h.io);
 	const o = h.outcome();
-	expect(code).toBe(SELECTIVE_EXIT_OK);
+	// the cohort refuses a renewal-only fixture, but the outcome still records the
+	// ACTUAL evaluated commit/tree (never a substitute)
+	expect(code).toBe(SELECTIVE_EXIT_BLOCKED);
 	expect(o.evaluatedCommit).toBe(COMMIT);
 	expect(o.evaluatedTree).toBe(TREE);
 	expect(o.ref).toBe(COMMIT);
 
-	// (b) an unrelated (non-closure) file change keeps the closure agreeing -> REUSE
+	// (b) an unrelated (non-closure) file change keeps the closure agreeing, and the
+	// cohort still refuses the incomplete membership (no single-subject green)
 	const files = { ...fx.files, "docs/unrelated-note.md": "changed in an unrelated revision" };
 	const snap = new CiSnapshot(files, { subjects: { [COMMIT]: { tree: TREE, files: { ...files } } } });
 	const h2 = ciCli({ snapshot: snap, registrations: [fx.registration] });
 	const code2 = runCiCli(["--mode", "check"], h2.io);
 	const o2 = h2.outcome();
-	expect(code2).toBe(SELECTIVE_EXIT_OK);
-	expect(o2.freshness.verdict).toBe("PASS");
-	expect(o2.stage).toBe("REUSE_CURRENT");
+	expect(code2).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(o2.freshness.verdict).toBe("FAIL");
+	expect(o2.cohort?.members[0]?.status).toBe("CURRENT");
 	expect(h2.calls.length).toBe(0);
 });
 
@@ -961,12 +983,15 @@ test("CI11 committed successor is CURRENT with zero repeat invocations; candidat
 	const report = evaluateStatus(snap, { observer: SUPPRESSED_OBSERVER, registrations: [registration] });
 	expect(ciSubject(report).applicability.status).toBe("CURRENT");
 
-	// repeat check: PASS with ZERO proof invocations
+	// repeat check: the two-family cohort refuses the renewal-only membership (no
+	// single-subject green) with ZERO proof invocations; the renewal member itself
+	// is CURRENT via the committed successor (0 invocations, no runner).
 	const h = ciCli({ snapshot: snap, registrations: [registration] });
 	const code = runCiCli(["--mode", "check"], h.io);
 	const o = h.outcome();
-	expect(code).toBe(SELECTIVE_EXIT_OK);
-	expect(o.freshness.verdict).toBe("PASS");
+	expect(code).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.cohort?.members[0]?.status).toBe("CURRENT");
 	expect(h.calls.length).toBe(0);
 	// repeat prepare-candidate is REUSE, zero invocations
 	const h2 = ciCli({ snapshot: snap, registrations: [registration] });
@@ -980,6 +1005,261 @@ test("CI11 committed successor is CURRENT with zero repeat invocations; candidat
 	expect(ciSubject(staleOnly.report).applicability.status).not.toBe("CURRENT");
 	const h3 = ciCli({ snapshot: staleOnly.snapshot, registrations: [staleOnly.registration] });
 	const code3 = runCiCli(["--mode", "check"], h3.io);
-	expect(code3).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(code3).toBe(SELECTIVE_EXIT_BLOCKED);
 	expect(h3.outcome().freshness.verdict).toBe("FAIL");
 });
+
+// ===========================================================================
+// CQ-06 C2-C2-C3 — two-family mandatory cohort REQUIRED-check discriminators.
+//
+// These exercise the ACTUAL required-check boundary (`--mode check`, no
+// `--subject`) through `runCiCli`. Snapshots are the REAL committed HEAD
+// snapshot layered with in-memory overrides; synthetic fixtures are not genuine
+// proof evidence. The bounded-cohort guard runs on real read/list snapshot data.
+// ===========================================================================
+
+const COHORT_REPO_ROOT = resolve(import.meta.dir, "../../..");
+const cohortBase = new GitSnapshot(COHORT_REPO_ROOT, "HEAD");
+const cohortRegs = buildRegistrations();
+
+function cohortIndexWithout(remove: readonly string[]) {
+	const text = cohortBase.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	if (text === null) throw new Error("accepted index absent at HEAD");
+	const parsed = JSON.parse(text) as { schema: string; entries: Array<{ subjectId?: unknown }> };
+	const kept = parsed.entries.filter((e) => !remove.includes(String(e.subjectId)));
+	return { replaceText: `${JSON.stringify({ schema: parsed.schema, entries: kept }, null, 2)}\n` };
+}
+
+function cohortCli(snapshot: Snapshot, registrations: readonly Registration[] = cohortRegs) {
+	return ciCli({ snapshot, registrations, shallow: false });
+}
+
+test("COHORT-01 GREEN: both exact members CURRENT + guard PASS -> aggregate PASS, exit 0, REUSE_CURRENT, 0 invocations/publications", () => {
+	const h = cohortCli(cohortBase);
+	const code = runCiCli(["--mode", "check", "--ref", "HEAD"], h.io);
+	const o = h.outcome();
+	expect(code).toBe(SELECTIVE_EXIT_OK);
+	expect(o.stage).toBe("REUSE_CURRENT");
+	expect(o.exit).toBe(SELECTIVE_EXIT_OK);
+	expect(o.freshness.verdict).toBe("PASS");
+	expect(o.cohort?.kind).toBe("REQUIRED_MANDATORY_COHORT");
+	expect(o.cohort?.denominator).toBe(2);
+	expect(o.cohort?.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
+	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
+		CI_MANDATORY_SUBJECT_ID,
+		ESPC02_SUBJECT_ID,
+	]);
+	expect(o.cohort?.members.every((m) => m.status === "CURRENT" && m.resolved)).toBe(true);
+	expect(o.cohort?.members.every((m) => (m.acceptanceId ?? "").startsWith("ACC-CQ03-"))).toBe(true);
+	// the guard PASSES on the bounded cohort while the full census stays RED with
+	// classified pending out-of-cohort families (never a fatal census)
+	expect(o.cohort?.guard.ok).toBe(true);
+	expect(o.cohort?.guard.gaps).toEqual([]);
+	expect(o.cohort?.guard.fullCensusOk).toBe(false);
+	expect(o.cohort?.guard.pendingOutOfCohortTypes).toContain("CQ_ENROLLMENT_MISSING");
+	expect(o.cohort?.proofInvocations).toBe(0);
+	expect(o.cohort?.publicationCount).toBe(0);
+	expect(h.calls.length).toBe(0);
+	expect(o.committedAcceptance).toBe(false);
+}, 120_000);
+
+test("COHORT-02 RED discriminator: old single-renewal projection would PASS while the two-family cohort refuses (no single-subject green)", () => {
+	// Remove ONLY the ESPC accepted-index entry in memory: renewal stays CURRENT.
+	const snap = new FixtureSnapshot(cohortBase, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([ESPC02_SUBJECT_ID]),
+	});
+	const report = evaluateStatus(snap, { observer: SUPPRESSED_OBSERVER, registrations: cohortRegs });
+	// OLD single-subject projection: renewal-only CURRENT would have passed.
+	const legacy = evaluateCiFreshness({
+		report,
+		resolution: resolveMandatoryPolicy(cohortRegs),
+		shallow: false,
+	});
+	expect(legacy.verdict).toBe("PASS");
+	// NEW required check: renewal CURRENT + ESPC failure is REFUSED.
+	const h = cohortCli(snap);
+	const code = runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	expect(code).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(o.stage).toBe("FAILED");
+	expect(o.exit).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.cohort?.members[0]?.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
+	expect(o.cohort?.members[0]?.status).toBe("CURRENT");
+	expect(o.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
+	expect(o.cohort?.members[1]?.status).toBe("UNKNOWN");
+	expect(h.calls.length).toBe(0);
+});
+
+
+test("COHORT-03 refusals: converse (ESPC CURRENT + renewal UNKNOWN) and both non-CURRENT are refused", () => {
+	const converse = new FixtureSnapshot(cohortBase, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([CI_MANDATORY_SUBJECT_ID]),
+	});
+	const h = cohortCli(converse);
+	expect(runCiCli(["--mode", "check"], h.io)).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(h.outcome().cohort?.members[0]?.status).toBe("UNKNOWN");
+	expect(h.outcome().cohort?.members[1]?.status).toBe("CURRENT");
+
+	const both = new FixtureSnapshot(cohortBase, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([CI_MANDATORY_SUBJECT_ID, ESPC02_SUBJECT_ID]),
+	});
+	const h2 = cohortCli(both);
+	expect(runCiCli(["--mode", "check"], h2.io)).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(h2.outcome().cohort?.members.map((m) => m.status)).toEqual(["UNKNOWN", "UNKNOWN"]);
+}, 120_000);
+
+test("COHORT-04 policy refusals: missing/duplicate member registration, wrong scope, unsupported route -> BLOCKED non-zero", () => {
+	const espcReg = cohortRegs.find((r) => r.subjectId === ESPC02_SUBJECT_ID) as Registration;
+	const cases: Array<{ label: string; regs: readonly Registration[] }> = [
+		{
+			label: "CI_COHORT_REGISTRATION_MISSING",
+			regs: cohortRegs.filter((r) => r.subjectId !== ESPC02_SUBJECT_ID),
+		},
+		{ label: "CI_COHORT_REGISTRATION_AMBIGUOUS", regs: [...cohortRegs, espcReg] },
+		{
+			label: "CI_COHORT_SCOPE_CHANGED",
+			regs: cohortRegs.map((r) =>
+				r.subjectId === ESPC02_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r,
+			),
+		},
+		{
+			label: "CI_COHORT_ROUTE_UNSUPPORTED",
+			regs: cohortRegs.map((r) => (r.subjectId === ESPC02_SUBJECT_ID ? { ...r, binding: null } : r)),
+		},
+	];
+	for (const c of cases) {
+		const h = cohortCli(cohortBase, c.regs);
+		const code = runCiCli(["--mode", "check"], h.io);
+		const o = h.outcome();
+		expect(code).toBe(SELECTIVE_EXIT_BLOCKED);
+		expect(o.stage).toBe("BLOCKED");
+		expect(o.cohort?.resolved).toBe(false);
+		expect(o.reasonCodes).toContain(c.label);
+		expect(h.calls.length).toBe(0);
+	}
+}, 120_000);
+
+
+test("COHORT-05 guard is load-bearing: an unobservable census fails closed even with CURRENT observations", () => {
+	// A snapshot that can read values but CANNOT list the tracked proof population.
+	class CensusBlindSnapshot implements Snapshot {
+		readonly ref = cohortBase.ref;
+		readonly commit = cohortBase.commit;
+		readonly tree = cohortBase.tree;
+		read = (p: string) => cohortBase.read(p);
+		readText = (p: string) => cohortBase.readText(p);
+		subjectProvenance = (c: string) => cohortBase.subjectProvenance(c);
+		subSnapshot = (c: string) => cohortBase.subSnapshot(c);
+	}
+	const blind = new CensusBlindSnapshot();
+	// the observations are still CURRENT — the guard, not the observations, refuses
+	const report = evaluateStatus(blind, { observer: SUPPRESSED_OBSERVER, registrations: cohortRegs });
+	const memberStatuses = report.subjects
+		.filter((s) => s.subjectId === CI_MANDATORY_SUBJECT_ID || s.subjectId === ESPC02_SUBJECT_ID)
+		.map((s) => s.applicability.status);
+	expect(memberStatuses).toEqual(["CURRENT", "CURRENT"]);
+
+	const h = cohortCli(blind);
+	const code = runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	expect(code).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.cohort?.guard.ok).toBe(false);
+	expect(o.cohort?.guard.gaps.map((g) => g.code)).toContain("COHORT_CENSUS_FATAL");
+	expect(o.reasonCodes).toContain("CI_COHORT_GUARD_FAILED");
+	expect(h.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-06 shallow history fails closed (no aggregate PASS)", () => {
+	const h = ciCli({ snapshot: cohortBase, registrations: cohortRegs, shallow: true });
+	const code = runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	expect(code).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.reasonCodes).toContain("CI_SHALLOW_HISTORY_INCOMPLETE");
+	expect(h.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-07 the required check never invokes a runner and writes nothing", () => {
+	const outDir = tmpOutDir();
+	try {
+		let invoked = false;
+		const h = ciCli({
+			snapshot: cohortBase,
+			registrations: cohortRegs,
+			candidateOutDir: outDir,
+			runner: () => {
+				invoked = true;
+				throw new Error("runner must not be invoked by the required check");
+			},
+		});
+		const code = runCiCli(["--mode", "check", "--ref", "HEAD", "--candidate-out", outDir], h.io);
+		expect(code).toBe(SELECTIVE_EXIT_OK);
+		expect(invoked).toBe(false);
+		expect(h.calls.length).toBe(0);
+		expect(existsSync(join(outDir, "accepted-receipts.index.candidate.json"))).toBe(false);
+		expect(h.outcome().cohort?.proofInvocations).toBe(0);
+		expect(h.outcome().cohort?.publicationCount).toBe(0);
+	} finally {
+		rmSync(outDir, { recursive: true, force: true });
+	}
+}, 120_000);
+
+test("COHORT-08 the top-level verdict/exit reflect the aggregate cohort, not the renewal singleton", () => {
+	// renewal CURRENT + ESPC UNKNOWN: the legacy renewal projection is PASS, but the
+	// aggregate top-level verdict/exit MUST be the cohort's FAIL/non-zero.
+	const snap = new FixtureSnapshot(cohortBase, {
+		[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([ESPC02_SUBJECT_ID]),
+	});
+	const h = cohortCli(snap);
+	const code = runCiCli(["--mode", "check"], h.io);
+	const o = h.outcome();
+	const report = evaluateStatus(snap, { observer: SUPPRESSED_OBSERVER, registrations: cohortRegs });
+	const legacy = evaluateCiFreshness({
+		report,
+		resolution: resolveMandatoryPolicy(cohortRegs),
+		shallow: false,
+	});
+	expect(legacy.verdict).toBe("PASS");
+	expect(o.freshness.verdict).toBe("FAIL");
+	expect(o.exit).not.toBe(SELECTIVE_EXIT_OK);
+	expect(code).not.toBe(SELECTIVE_EXIT_OK);
+}, 120_000);
+
+
+// ---------------------------------------------------------------------------
+// CQ-06 C2-C2-C3 — the ACTUAL required CI job runs the no-selector aggregate
+// command and propagates its exit; a report-only check would be insufficient.
+// ---------------------------------------------------------------------------
+
+test("WORKFLOW-01 the required qualification-freshness job runs the no-selector aggregate check and propagates exit", () => {
+	const workflowPath = fileURLToPath(
+		new URL("../../../.github/workflows/vtk-qualification-freshness.yml", import.meta.url),
+	);
+	const raw = readFileSync(workflowPath, "utf8");
+	const wf = parseYaml(raw) as {
+		jobs: Record<
+			string,
+			{ name?: string; steps: Array<{ name?: string; run?: string; "continue-on-error"?: unknown }> }
+		>;
+	};
+	const job = wf.jobs["qualification-freshness"];
+	expect(job).toBeDefined();
+	// legacy display context intentionally preserved (possible required check name)
+	expect(job?.name).toBe("Required qualification freshness (vtk-kernel.renewal-budget)");
+
+	const steps = job?.steps ?? [];
+	const checkSteps = steps.filter((s) => (s.run ?? "").includes("ci-qualification.ts"));
+	expect(checkSteps.length).toBe(1);
+	const run = checkSteps[0]?.run ?? "";
+	// the actual required command: --mode check with NO --subject selector
+	expect(run).toContain("--mode check");
+	expect(run).not.toMatch(/--subject/);
+	expect(run).toContain("--ref HEAD");
+	// exit is propagated: no step-level continue-on-error and no ignored exit
+	expect(steps.every((s) => s["continue-on-error"] === undefined)).toBe(true);
+	expect(run).not.toMatch(/\|\|\s*true/);
+	expect(raw).not.toMatch(/continue-on-error:\s*true/);
+});
+
