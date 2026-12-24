@@ -1964,8 +1964,13 @@ function assertAllowlistedInvocation(invocation: QualificationInvocation): void 
 		if (normalized === null || normalized !== outDir) {
 			throw new Error(`unlisted composed-proof out-dir: ${outDir}`);
 		}
-		if (receiptDestinationReason(`${normalized}/receipt.json`, normalized.split("/").slice(0, 3).join("/")) === null) {
-			throw new Error(`composed-proof out-dir must be a descendant of the ACT evidence root: ${outDir}`);
+		// The invocation root must be STRICTLY INSIDE one of the exact ACT-owned
+		// evidence roots (never the root itself, never another ACT's root).
+		const confined = SELECTIVE_ALLOWED_EVIDENCE_ROOTS.some(
+			(root) => receiptDestinationReason(`${normalized}/receipt.json`, root) === null,
+		);
+		if (!confined) {
+			throw new Error(`composed-proof out-dir is not confined to an ACT evidence root: ${outDir}`);
 		}
 		return;
 	}
