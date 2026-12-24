@@ -1,0 +1,151 @@
+{
+  "phaseId": "ADVERSE",
+  "controls": [
+    {
+      "id": "c1-correspondence-mismatch",
+      "script": "apps/vscode/src/sdk/sdt02c1.correspondence-mismatch.mutation.ts",
+      "scriptSha256": "4d26d1c8c3ef4d36016f376e0748ee1e9dd98f39a3278dd1c05f5840b99fc22b",
+      "lineage": "TRACKED_SDT02_C1_ADVERSE",
+      "exit": 1,
+      "marker": "CORRESPONDENCE_MISMATCH_DETECTED",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c1c1-temporal-readback",
+      "script": "apps/vscode/src/sdk/sdt02c1c1.temporal-readback-mutation.mutation.ts",
+      "scriptSha256": "b7153f486ccafd9f693aac8f27526fcdc63714060bbdf6bfe2d6388ce6120a9c",
+      "lineage": "TRACKED_SDT02_C1C1_ADVERSE",
+      "exit": 1,
+      "marker": "TEMPORAL_BOUNDARY_MISMATCH_DETECTED",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c1c1-lifecycle-cardinality",
+      "script": "apps/vscode/src/sdk/sdt02c1c1.lifecycle-cardinality-mutation.mutation.ts",
+      "scriptSha256": "b1b383e6d1278011c1eca543c2d4eb19d2865b0f4af416c1cffa14de626416d1",
+      "lineage": "TRACKED_SDT02_C1C1_ADVERSE",
+      "exit": 1,
+      "marker": "LIFECYCLE_CARDINALITY_MISMATCH_DETECTED",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "r1-authority",
+      "script": "apps/vscode/src/sdk/sdt02c2c1c1.r1-authority-mutation.mutation.ts",
+      "scriptSha256": "98ba7932297a8e104a3e1260b354a551893a518d7549111edf3231be4fd162a2",
+      "lineage": "TRACKED_SDT02_C2C1C1_ADVERSE",
+      "exit": 1,
+      "marker": "AUTHORITY_BINDING_MISMATCH_DETECTED",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "r2-default-registry-disconnect",
+      "script": "apps/vscode/src/sdk/sdt02c2c1c1.r2-default-registry-disconnect.mutation.ts",
+      "scriptSha256": "078ee187332828206c99a1c4fae19175bfef9f6288756006463e0db20f566303",
+      "lineage": "TRACKED_SDT02_C2C1C1_ADVERSE",
+      "exit": 1,
+      "marker": "DEFAULT_REGISTRY_DISCONNECT_MISMATCH_DETECTED",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "r3-replay",
+      "script": "apps/vscode/src/sdk/sdt02c2c1c1.r3-replay-mutation.mutation.ts",
+      "scriptSha256": "36b2b5c195b6e33459d53408b582a7f729422a57da915dec8045fa62e35e02b1",
+      "lineage": "TRACKED_SDT02_C2C1C1_ADVERSE",
+      "exit": 1,
+      "marker": "REPLAY_RECAPTURE_MISMATCH_DETECTED",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c1c2-nc1-plan-identity-omitted",
+      "script": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C2-ADAPTER-FINAL-SOURCE-CLOSURE-AND-DOGFOOD-HANDOFF-01/w3/nc1-plan-identity-omitted.mutation.ts",
+      "scriptSha256": "ac17f8d0087412daf2d5877061426125b7be5717fe21664488640d22b26e6770",
+      "lineage": "FROZEN_HISTORICAL_COPY_C1C2",
+      "exit": 1,
+      "marker": "NEGATIVE_CONTROL_DISCRIMINATED: mutant fails the C2-F1 property",
+      "markerStream": "stdout",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c1c2-nc2-local-refusal-as-guard",
+      "script": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C2-ADAPTER-FINAL-SOURCE-CLOSURE-AND-DOGFOOD-HANDOFF-01/w3/nc2-local-refusal-as-guard.mutation.ts",
+      "scriptSha256": "a61fa7510d41e930841d9821e5f469b5b37e21581187a0530cb57e7e1363a7f7",
+      "lineage": "FROZEN_HISTORICAL_COPY_C1C2",
+      "exit": 1,
+      "marker": "NEGATIVE_CONTROL_DISCRIMINATED: the mutant claims a receiving-side guard observation it never made",
+      "markerStream": "stdout",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c1c2-nc3-unknown-as-known-change",
+      "script": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C2-ADAPTER-FINAL-SOURCE-CLOSURE-AND-DOGFOOD-HANDOFF-01/w3/nc3-unknown-as-known-change.mutation.ts",
+      "scriptSha256": "fc47849efcfd748fb29ca898d9ae54e059fd137a86144b08d2ddf281e038d550",
+      "lineage": "FROZEN_HISTORICAL_COPY_C1C2",
+      "exit": 1,
+      "marker": "NEGATIVE_CONTROL_DISCRIMINATED: the mutant reports a proved changing effect for an unestablished fact",
+      "markerStream": "stdout",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c2-nc1-encoding-utf8",
+      "script": ".factory/evidence/ACT-CLINEMM-SDT-02-C2-NATIVE-FORMATTER-PROPOSAL-AND-REVISION-CONDITIONAL-COMPOSITION-01/w4/nc1-encoding-utf8.mutant.ts",
+      "scriptSha256": "dcd9599578eee3711c1f698bf543d1264cf13560917869d2bae41302ddda1f83",
+      "lineage": "FROZEN_HISTORICAL_COPY_C2",
+      "exit": 1,
+      "marker": "NEGATIVE_CONTROL_1_FAILED_AS_EXPECTED (mutation detected)",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c2-nc2-baseline-recapture",
+      "script": ".factory/evidence/ACT-CLINEMM-SDT-02-C2-NATIVE-FORMATTER-PROPOSAL-AND-REVISION-CONDITIONAL-COMPOSITION-01/w4/nc2-baseline-recapture.mutant.ts",
+      "scriptSha256": "4dca4bdf2783e5e4b86c7b9a355fea6e032a9c2aabd1fd8b766e15a926f9cbdd",
+      "lineage": "FROZEN_HISTORICAL_COPY_C2",
+      "exit": 1,
+      "marker": "NEGATIVE_CONTROL_2_FAILED_AS_EXPECTED (mutation detected)",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    },
+    {
+      "id": "c2-nc3-false-success-promotion",
+      "script": ".factory/evidence/ACT-CLINEMM-SDT-02-C2-NATIVE-FORMATTER-PROPOSAL-AND-REVISION-CONDITIONAL-COMPOSITION-01/w4/nc3-false-success-promotion.mutant.ts",
+      "scriptSha256": "48796b74897ef5ddf763c78b76bdae9a303a591ad2b775ac9669a9e183deb575",
+      "lineage": "FROZEN_HISTORICAL_COPY_C2",
+      "exit": 1,
+      "marker": "NEGATIVE_CONTROL_3_FAILED_AS_EXPECTED (mutation detected)",
+      "markerStream": "stderr",
+      "markerPresent": true,
+      "timedOut": false,
+      "spawnFailed": false
+    }
+  ],
+  "failures": [],
+  "status": "PASS"
+}

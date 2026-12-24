@@ -1,0 +1,129 @@
+{
+  "phaseId": "ORACLE_GENERATION",
+  "groups": {
+    "c1": {
+      "rowPrefix": "SDT02",
+      "rows": 98,
+      "rowsSha256": "ef3f3ad1b52df8f4e7d94dd9d9b97795410b1b16bb5fbfc3c350750dedb48025",
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-REVISION-CONDITIONAL-EDITOR-MUTATION-AUTHORITY-01/w2/oracle-rows.txt",
+      "anchorSha256": "ef3f3ad1b52df8f4e7d94dd9d9b97795410b1b16bb5fbfc3c350750dedb48025",
+      "anchorRows": 98,
+      "lineageDisposition": "HISTORICAL_LAYER_CONSERVED_REQUALIFIED",
+      "missing": 0,
+      "extra": 0,
+      "duplicate": 0,
+      "mismatches": 0,
+      "exit": 0
+    },
+    "c1c1": {
+      "rowPrefix": "SDT02",
+      "rows": 117,
+      "rowsSha256": "24409464963df91cebe3591ac9c68ebb683b89a168ef9b7adc6690a65747c41a",
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/w3/oracle-rows.txt",
+      "anchorSha256": "56d55f2769db6d01a4947895c83ff94ba39cfc4e352ffe876f15a3f3cbfffeaa",
+      "anchorRows": 117,
+      "lineageDisposition": "HISTORICAL_LAYER_CONSERVED_REQUALIFIED",
+      "missing": 0,
+      "extra": 0,
+      "duplicate": 0,
+      "mismatches": 0,
+      "exit": 0
+    },
+    "c1c2": {
+      "rowPrefix": "SDT02",
+      "rows": 24,
+      "rowsSha256": "403525f3a2a7ce032b46f455716f76f52b1221659265957b082ecce8265f63a4",
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C2-ADAPTER-FINAL-SOURCE-CLOSURE-AND-DOGFOOD-HANDOFF-01/w3/oracle-rows-c2.txt",
+      "anchorSha256": "37a4b1cac5ab40a67fe73d2d2ed7f7ad31fb99f8dc7350fffb01dff345257441",
+      "anchorRows": 24,
+      "lineageDisposition": "HISTORICAL_LAYER_CONSERVED_REQUALIFIED",
+      "missing": 0,
+      "extra": 0,
+      "duplicate": 0,
+      "mismatches": 0,
+      "exit": 0
+    },
+    "c2": {
+      "rowPrefix": "SDT02",
+      "rows": 22,
+      "rowsSha256": "14ec4258f5523f130d4e6cf3915dcbf16152bb83b994abb2e9d541f4dcc4ed14",
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C2-NATIVE-FORMATTER-PROPOSAL-AND-REVISION-CONDITIONAL-COMPOSITION-01/w4/oracle-only.txt",
+      "anchorSha256": "14ec4258f5523f130d4e6cf3915dcbf16152bb83b994abb2e9d541f4dcc4ed14",
+      "anchorRows": 22,
+      "lineageDisposition": "CURRENT_C2_LAYER_NORMATIVE",
+      "missing": 0,
+      "extra": 0,
+      "duplicate": 0,
+      "mismatches": 0,
+      "exit": 0
+    },
+    "final": {
+      "rowPrefix": "SDT02",
+      "rows": 32,
+      "rowsSha256": "638cb78c90d314387c4c1e736f872048985a4d32689c6fb6ea2fc17a02e47fff",
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-FINAL-BOUNDED-QUALIFICATION-CLOSURE-01/raw/q3-dafny-harness-oracle.log",
+      "anchorSha256": "813ac1aac39e38ca66af8c09a1377695acc78412cfe8895fc7fe6c13eafcd1f6",
+      "anchorRows": 32,
+      "lineageDisposition": "CURRENT_FINAL_NORMATIVE_CORRESPONDENCE",
+      "missing": 0,
+      "extra": 0,
+      "duplicate": 0,
+      "mismatches": 0,
+      "exit": 0
+    }
+  },
+  "expected": {
+    "c1": {
+      "main": "tools/formal-verification/verification/sdt02c1.correspondence-harness.dfy",
+      "rowPrefix": "SDT02",
+      "rowCount": 98,
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-REVISION-CONDITIONAL-EDITOR-MUTATION-AUTHORITY-01/w2/oracle-rows.txt",
+      "anchorSha256": "ef3f3ad1b52df8f4e7d94dd9d9b97795410b1b16bb5fbfc3c350750dedb48025",
+      "anchorRows": 98,
+      "anchorNormalizedSha256": "ef3f3ad1b52df8f4e7d94dd9d9b97795410b1b16bb5fbfc3c350750dedb48025",
+      "lineageDisposition": "HISTORICAL_LAYER_CONSERVED_REQUALIFIED"
+    },
+    "c1c1": {
+      "main": "tools/formal-verification/verification/sdt02c1c1.correspondence-harness.dfy",
+      "rowPrefix": "SDT02",
+      "rowCount": 117,
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C1-CONCRETE-NATIVE-ADAPTER-AND-TEMPORAL-CORRESPONDENCE-CLOSURE-01/w3/oracle-rows.txt",
+      "anchorSha256": "56d55f2769db6d01a4947895c83ff94ba39cfc4e352ffe876f15a3f3cbfffeaa",
+      "anchorRows": 117,
+      "anchorNormalizedSha256": "24409464963df91cebe3591ac9c68ebb683b89a168ef9b7adc6690a65747c41a",
+      "lineageDisposition": "HISTORICAL_LAYER_CONSERVED_REQUALIFIED"
+    },
+    "c1c2": {
+      "main": "tools/formal-verification/verification/sdt02c1c2.correspondence-harness.dfy",
+      "rowPrefix": "SDT02",
+      "rowCount": 24,
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C1-C2-ADAPTER-FINAL-SOURCE-CLOSURE-AND-DOGFOOD-HANDOFF-01/w3/oracle-rows-c2.txt",
+      "anchorSha256": "37a4b1cac5ab40a67fe73d2d2ed7f7ad31fb99f8dc7350fffb01dff345257441",
+      "anchorRows": 24,
+      "anchorNormalizedSha256": "403525f3a2a7ce032b46f455716f76f52b1221659265957b082ecce8265f63a4",
+      "lineageDisposition": "HISTORICAL_LAYER_CONSERVED_REQUALIFIED"
+    },
+    "c2": {
+      "main": "tools/formal-verification/verification/sdt02c2.correspondence-harness.dfy",
+      "rowPrefix": "SDT02",
+      "rowCount": 22,
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-C2-NATIVE-FORMATTER-PROPOSAL-AND-REVISION-CONDITIONAL-COMPOSITION-01/w4/oracle-only.txt",
+      "anchorSha256": "14ec4258f5523f130d4e6cf3915dcbf16152bb83b994abb2e9d541f4dcc4ed14",
+      "anchorRows": 22,
+      "anchorNormalizedSha256": "14ec4258f5523f130d4e6cf3915dcbf16152bb83b994abb2e9d541f4dcc4ed14",
+      "lineageDisposition": "CURRENT_C2_LAYER_NORMATIVE"
+    },
+    "final": {
+      "main": "tools/formal-verification/verification/sdt02c2c1.correspondence-harness.dfy",
+      "rowPrefix": "SDT02",
+      "rowCount": 32,
+      "anchor": ".factory/evidence/ACT-CLINEMM-SDT-02-FINAL-BOUNDED-QUALIFICATION-CLOSURE-01/raw/q3-dafny-harness-oracle.log",
+      "anchorSha256": "813ac1aac39e38ca66af8c09a1377695acc78412cfe8895fc7fe6c13eafcd1f6",
+      "anchorRows": 32,
+      "anchorNormalizedSha256": "638cb78c90d314387c4c1e736f872048985a4d32689c6fb6ea2fc17a02e47fff",
+      "lineageDisposition": "CURRENT_FINAL_NORMATIVE_CORRESPONDENCE"
+    }
+  },
+  "failures": [],
+  "status": "PASS"
+}
