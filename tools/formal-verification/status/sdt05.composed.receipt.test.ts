@@ -266,6 +266,40 @@ function recordedOf(result: ReturnType<typeof parseSdt05ComposedReceipt>) {
 	return result.recordedInputs;
 }
 
+describe("SDT-05 typed composed receipt validator — recorded toolchain identity", () => {
+	it("records the effective solver identity and derives the pinned-environment rev from the execution subject flake.lock", () => {
+		const result = validate(buildFixture());
+		expect(result.acceptanceValid).toBe(true);
+		expect(result.recordedTools.solver_version).toBe("4.16.0");
+		expect(result.recordedTools.solver_kind).toBe("z3");
+		expect(result.recordedTools.z3_path).toBe("/nix/store/y/bin/z3");
+		expect(result.recordedPinnedEnv.nixpkgs_rev).toBe("8c91a71d13451abc40eb9dae8910f972f979852f");
+	});
+
+	it("refuses when the execution subject flake.lock resolves no nixpkgs rev", () => {
+		const fixture = buildFixture();
+		const evidence: Sdt05ComposedEvidenceView = {
+			readText: (p) => fixture.files[p] ?? null,
+			sha256: (p) => (p in fixture.files ? sha(fixture.files[p]!) : null),
+		};
+		const noRev: Sdt05ComposedProvenance = {
+			...provenance,
+			readBlobText: (commit, path) =>
+				path === "tools/formal-verification/flake.lock"
+					? JSON.stringify({ nodes: {} })
+					: provenance.readBlobText(commit, path),
+		};
+		const result = parseSdt05ComposedReceipt(JSON.stringify(fixture.receipt), {
+			evidence,
+			provenance: noRev,
+		});
+		expect(result.acceptanceValid).toBe(false);
+		expect(result.acceptanceReasons.map((r) => r.code)).toContain(
+			"SDT05_EXECUTION_NIXPKGS_REV_ABSENT",
+		);
+	});
+});
+
 describe("SDT-05 typed composed receipt validator — refusal discriminators", () => {
 	const refusalCases: Array<[string, (f: Fixture) => Record<string, unknown>, string]> = [
 		[

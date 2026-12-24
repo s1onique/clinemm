@@ -68,6 +68,33 @@ const asObj = (v: unknown): Json | null => (v !== null && typeof v === "object" 
 const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
 const isSha = (v: unknown): v is string => typeof v === "string" && SHA256_RE.test(v);
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — the pinned-environment identity recorded from the
+ * EXECUTION subject's flake.lock bytes: the locked nixpkgs rev. Mirrors the
+ * incumbent status authority's own resolution (nodes.nixpkgs.locked.rev, with a
+ * locked.repo === "nixpkgs" fallback) so the recorded identity is comparable.
+ */
+function parseFlakeLockNixpkgsRev(text: string): string | null {
+	try {
+		const json = JSON.parse(text) as {
+			nodes?: Record<string, { locked?: { repo?: string; rev?: string } }>;
+		};
+		const nodes = json.nodes ?? {};
+		const direct = nodes["nixpkgs"];
+		if (typeof direct?.locked?.rev === "string" && direct.locked.rev.length > 0) {
+			return direct.locked.rev;
+		}
+		for (const [, node] of Object.entries(nodes)) {
+			if (node?.locked?.repo === "nixpkgs" && typeof node.locked.rev === "string") {
+				return node.locked.rev;
+			}
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
 /** Expected artifact files per required phase (relative to invocation root). */
 export const SDT05_PHASE_ARTIFACT_FILES: Readonly<Record<Sdt05ComposedPhaseId, readonly string[]>> = {
 	MODEL_VERIFY_AUDIT: [
@@ -310,7 +337,19 @@ export function parseSdt05ComposedReceipt(
 	if (!isSha(flakeLockSha)) push("SDT05_TOOLCHAIN_FLAKE_LOCK_MISSING");
 	else if (flakeLockSha !== PINNED_FLAKE_LOCK_SHA256) push("SDT05_TOOLCHAIN_FLAKE_LOCK_MISMATCH", flakeLockSha);
 	if (dafnyVersion !== null) recordedTools.dafny = dafnyVersion;
-	if (z3Version !== null) recordedTools.z3 = z3Version;
+	if (z3Version !== null) {
+		// ACT-CLINEMM-CQ-06-C3-C2 — record the effective SOLVER IDENTITY in the
+		// shape the incumbent status authority reads (normalized version + kind,
+		// the historical path is informational only). The raw recorded value is
+		// conserved under `z3`. No check is weakened: the receipt's z3 identity
+		// was already validated above; this only stops the identity hiding from
+		// the toolchain completeness observation.
+		recordedTools.z3 = z3Version;
+		const v = /(\d+\.\d+\.\d+)/.exec(z3Version);
+		if (v !== null) recordedTools.solver_version = v[1]!;
+		recordedTools.solver_kind = "z3";
+		if (typeof z3?.path === "string") recordedTools.z3_path = z3.path;
+	}
 	if (nodeVersion !== null) recordedTools.node = nodeVersion;
 	if (bunVersion !== null) recordedTools.bun = bunVersion;
 	recordedPinnedEnv.flake_lock_sha256 = typeof flakeLockSha === "string" ? flakeLockSha : "";
@@ -318,6 +357,16 @@ export function parseSdt05ComposedReceipt(
 		const lockSha = options.provenance.readBlobSha256(executionCommit, "tools/formal-verification/flake.lock");
 		if (lockSha === null) push("SDT05_EXECUTION_FLAKE_LOCK_UNRESOLVABLE");
 		else if (lockSha !== flakeLockSha) push("SDT05_EXECUTION_FLAKE_LOCK_DIGEST_MISMATCH", lockSha);
+		// ACT-CLINEMM-CQ-06-C3-C2 — derive the pinned-environment identity (the
+		// flake.lock nixpkgs rev) from the EXECUTION subject's flake.lock blob
+		// through independent Git-object resolution, never from a mutable view.
+		const lockText = options.provenance.readBlobText(executionCommit, "tools/formal-verification/flake.lock");
+		if (lockText === null) push("SDT05_EXECUTION_FLAKE_LOCK_UNRESOLVABLE");
+		else {
+			const rev = parseFlakeLockNixpkgsRev(lockText);
+			if (rev === null) push("SDT05_EXECUTION_NIXPKGS_REV_ABSENT");
+			else recordedPinnedEnv.nixpkgs_rev = rev;
+		}
 	}
 
 	// ---- 5. Source-input closure before/after -------------------------------
