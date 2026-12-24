@@ -1,0 +1,6 @@
+SUBJECT_HEAD=badb2bae414db6848a6ca3bcb5711245f055c38f
+SUBJECT_TREE=f02c54190b44326af98c1ff60369fbbaa394a228
+GATE_RECEIPTS_ON_COMMITTED_SUBJECT=w5/repository-hygiene-committed.log (exit 0, PASS), w5/extension-typecheck-committed.log (exit 0, 0 diagnostics)
+FOCUSED_SUITE_ON_COMMITTED_SUBJECT=57/57 passed (w5/focused-tests.log: 16 new formatter + 41 predecessor adapter)
+FINAL_HEAD/TREE=take from `git rev-parse HEAD HEAD^{tree}` at the evidence-closure commit (a commit cannot embed its own object id)
+
