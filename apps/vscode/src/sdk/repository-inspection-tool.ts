@@ -37,6 +37,7 @@ import { z } from "zod"
 import {
 	DEFAULT_EXACT_CONTENT_SEARCH_LIMITS,
 	EXACT_CONTENT_SEARCH_MIN_MODEL_OUTPUT_BYTES,
+	type ExactContentSearchAuthority,
 	type ExactContentSearchLimits,
 	type ExactContentSearchRequest,
 	type ExactContentSearchResult,
@@ -315,6 +316,40 @@ function refusedInspectGit(
 		},
 		unavailableFields: [],
 		authorityApplied: false,
+	}
+}
+
+/**
+ * ACT-CLINEMM-SDT-05-C1 (C1-F1): bind the INCUMBENT host authority seam to the
+ * ONE admitted operation. `revalidateAuthority` re-asks the host about the SAME
+ * captured identity (root / task / owner / grant / decision epoch) — it can
+ * answer `true` only while that binding is still live, valid and current; it
+ * never recaptures or adopts a different authority. A model-supplied
+ * `operationId` is correlation only.
+ */
+function bindSearchAuthority(
+	host: RepositoryInspectionHost,
+	authority: RepositoryInspectionAuthority,
+): ExactContentSearchAuthority {
+	return {
+		...authority,
+		revalidateAuthority: () => {
+			try {
+				const revision = host.resolveAuthorityRevision()
+				if (revision === undefined || revision !== authority.decisionEpoch) return false
+				const current = host.resolveAuthority(authority.decisionEpoch)
+				if (current === undefined) return false
+				if (current.valid !== true) return false
+				if (current.authorizedRoot !== authority.authorizedRoot) return false
+				if (current.taskId !== authority.taskId) return false
+				if (current.ownerId !== authority.ownerId) return false
+				if (current.grantEpoch !== authority.grantEpoch) return false
+				if (current.decisionEpoch !== authority.decisionEpoch) return false
+				return true
+			} catch {
+				return false
+			}
+		},
 	}
 }
 
@@ -686,7 +721,13 @@ export async function runSearchWorkspaceTextToolRequest(
 		...(data.limit === undefined ? {} : { limit: data.limit }),
 	}
 	return finalize(
-		await runExactContentSearch(request, resolved.authority, limits, () => context.signal?.aborted === true, runtime),
+		await runExactContentSearch(
+			request,
+			bindSearchAuthority(host, resolved.authority),
+			limits,
+			() => context.signal?.aborted === true,
+			runtime,
+		),
 	)
 }
 

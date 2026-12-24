@@ -137,6 +137,13 @@ export type SearchDiscoveryEvent =
 	| { readonly kind: "file_size_exceeded" }
 	/** An eligible file could not be read. */
 	| { readonly kind: "read_error" }
+	/**
+	 * ACT-CLINEMM-SDT-05-C1 (C1-F2): the remaining AGGREGATE read allowance
+	 * (rather than the per-file ceiling) was the binding ceiling for this
+	 * eligible file — it could not be covered completely inside what remained.
+	 * Distinct from `file_size_exceeded` (the per-file ceiling bound).
+	 */
+	| { readonly kind: "read_byte_budget_cut" }
 	| { readonly kind: "enumeration_error" }
 	| { readonly kind: "authority_loss" }
 	| { readonly kind: "cancelled" }
@@ -218,6 +225,8 @@ export function stepSearchDiscovery(
 			return { state, admitted: false }
 		case "file_size_exceeded":
 			return { state: { ...state, truncatedBy: "file_size_budget" }, admitted: false, cause: "file_size_budget" }
+		case "read_byte_budget_cut":
+			return { state: { ...state, truncatedBy: "read_byte_budget" }, admitted: false, cause: "read_byte_budget" }
 		case "read_error":
 			return { state: { ...state, truncatedBy: "read_error" }, admitted: false, cause: "read_error" }
 		case "enumeration_error":

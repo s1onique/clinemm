@@ -197,11 +197,15 @@ export function decodeTextDomain(bytes: Uint8Array): DecodedText {
 	}
 	let text: string
 	try {
+		// ACT-CLINEMM-SDT-05-C1 (C1-F5): the STRICT decoder's BOM-removal policy is
+		// the SINGLE policy — `ignoreBOM: false` strips exactly ONE leading
+		// byte-order mark and preserves every subsequent code unit. There is
+		// deliberately NO manual second slice: a doubled BOM keeps its second
+		// U+FEFF as content (earliest occurrence is then at UTF-16 column 2).
 		text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes)
 	} catch {
 		return { kind: "non_text" }
 	}
-	if (text.length > 0 && text.charCodeAt(0) === 0xfeff) text = text.slice(1)
 	return { kind: "text", text }
 }
 
@@ -376,17 +380,47 @@ export function finalizeExactContentSearchResult(
 // still authorized per-path through `authority.resolvePathAuthority`.
 // ---------------------------------------------------------------------------
 
-/** Outcome of a bounded file read. */
+/**
+ * Outcome of a bounded file read.
+ *
+ * ACT-CLINEMM-SDT-05-C1 (C1-F2/C1-F3): every outcome reports the PHYSICAL bytes
+ * the native boundary actually returned (`chargedBytes`) — including on a
+ * failed or over-allowance read — so admission and accounting cannot diverge.
+ * `too_large` / `error` report the bytes transferred before the boundary
+ * stopped (0 when only descriptor metadata established the oversize condition).
+ */
 export type ExactSearchFileRead =
-	| { readonly kind: "ok"; readonly bytes: Uint8Array }
-	| { readonly kind: "too_large" }
-	| { readonly kind: "error" }
+	| { readonly kind: "ok"; readonly bytes: Uint8Array; readonly chargedBytes?: number }
+	| { readonly kind: "too_large"; readonly chargedBytes?: number }
+	| { readonly kind: "error"; readonly chargedBytes?: number }
+
+/**
+ * ACT-CLINEMM-SDT-05-C1 (C1-F1): the host-bound authority reference for ONE
+ * search operation. `revalidateAuthority` re-asks the incumbent host seam about
+ * the SAME captured binding (never recapturing a new authority) and answers
+ * `true` only while that bound identity is still current and valid.
+ */
+export interface ExactContentSearchAuthority extends RepositoryInspectionAuthority {
+	/**
+	 * REQUIRED current-authority check produced by the incumbent host: `true`
+	 * only while the SAME bound identity (root/task/owner/grant/decision epoch,
+	 * live + valid) is still current. Never a literal true.
+	 */
+	readonly revalidateAuthority: () => boolean
+}
 
 export interface ExactContentSearchRuntime {
 	now(): number
 	openDirectory(absolutePath: string): Promise<GlobDirectoryHandle>
-	/** Read at most `maxBytes` of a regular file; `too_large` when it exceeds the cap. */
-	readFileBounded(absolutePath: string, maxBytes: number): Promise<ExactSearchFileRead>
+	/**
+	 * Read at most `maxBytes` of a regular file; `too_large` when it exceeds the
+	 * cap. `maxBytes` is the ADMITTED allowance = min(remaining per-file,
+	 * remaining aggregate) — the native boundary must never be asked for more.
+	 * `guard` (ACT-CLINEMM-SDT-05-C1) is an optional read-admission predicate
+	 * the reader re-consults before starting ANOTHER awaited chunk read; a false
+	 * answer stops the read and reports the bytes actually transferred.
+	 */
+	readFileBounded(absolutePath: string, maxBytes: number, guard?: () => boolean): Promise<ExactSearchFileRead>
 }
 
 const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
@@ -400,24 +434,63 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 			},
 		}
 	},
-	readFileBounded: async (absolutePath: string, maxBytes: number): Promise<ExactSearchFileRead> => {
+	/**
+	 * ACT-CLINEMM-SDT-05-C1 (C1-F4): the RECEIVING-side native open/descriptor
+	 * seam. A prior Dirent classification is NOT trusted: the final component is
+	 * opened with O_NOFOLLOW (so a path replaced by a symbolic link is refused,
+	 * not followed), the DESCRIPTOR type must be a regular file, and the
+	 * descriptor identity (dev/ino) must match the pre-open lstat identity. The
+	 * bounded read loop never allocates or reads beyond the admitted `maxBytes`
+	 * and reports the PHYSICAL bytes actually transferred.
+	 */
+	readFileBounded: async (absolutePath: string, maxBytes: number, guard?: () => boolean): Promise<ExactSearchFileRead> => {
+		const cap = Number.isFinite(maxBytes) ? Math.max(0, Math.floor(maxBytes)) : 0
+		const admit = (): boolean => {
+			if (guard === undefined) return true
+			try {
+				return guard() === true
+			} catch {
+				return false
+			}
+		}
+		if (!admit()) return { kind: "error", chargedBytes: 0 }
+		// Pre-open identity observation. Rejects a link or non-regular entry
+		// without opening it at all.
+		let before: fs.Stats
+		try {
+			before = await fs.promises.lstat(absolutePath)
+		} catch {
+			return { kind: "error", chargedBytes: 0 }
+		}
+		if (before.isSymbolicLink() || !before.isFile()) return { kind: "error", chargedBytes: 0 }
+
 		let handle: fs.promises.FileHandle
 		try {
-			handle = await fs.promises.open(absolutePath, "r")
+			const noFollow = typeof fs.constants.O_NOFOLLOW === "number" ? fs.constants.O_NOFOLLOW : 0
+			handle = await fs.promises.open(absolutePath, fs.constants.O_RDONLY | noFollow)
 		} catch {
-			return { kind: "error" }
+			return { kind: "error", chargedBytes: 0 }
 		}
 		try {
 			let size: number
+			let dev: number
+			let ino: number
 			try {
 				const st = await handle.stat()
-				if (!st.isFile()) return { kind: "error" }
+				if (!st.isFile()) return { kind: "error", chargedBytes: 0 }
+				// Observed identity drift between lstat and the descriptor: the path
+				// was replaced. Refuse rather than read an unverified regular file.
+				if (st.dev !== before.dev || st.ino !== before.ino) return { kind: "error", chargedBytes: 0 }
 				size = st.size
+				dev = st.dev
+				ino = st.ino
 			} catch {
-				return { kind: "error" }
+				return { kind: "error", chargedBytes: 0 }
 			}
-			if (size > maxBytes) return { kind: "too_large" }
-			// Bounded read loop: never allocate more than the admitted size.
+			// Metadata-only oversize determination: no content byte is consumed.
+			if (size > cap) return { kind: "too_large", chargedBytes: 0 }
+			if (size === 0) return { kind: "ok", bytes: Buffer.alloc(0), chargedBytes: 0 }
+			// Bounded read loop: never allocate or read beyond the admitted size.
 			const out = Buffer.allocUnsafe(size)
 			let offset = 0
 			try {
@@ -427,9 +500,21 @@ const DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME: ExactContentSearchRuntime = {
 					offset += bytesRead
 				}
 			} catch {
-				return { kind: "error" }
+				// Any bytes transferred before the failure are still charged.
+				return { kind: "error", chargedBytes: offset }
 			}
-			return { kind: "ok", bytes: out.subarray(0, offset) }
+			// A SHORT read (EOF before the observed size) is NOT complete coverage.
+			if (offset !== size) return { kind: "error", chargedBytes: offset }
+			// Re-observe descriptor identity after the read: drift is incomplete.
+			try {
+				const after = await handle.stat()
+				if (after.dev !== dev || after.ino !== ino || after.size !== size) {
+					return { kind: "error", chargedBytes: offset }
+				}
+			} catch {
+				return { kind: "error", chargedBytes: offset }
+			}
+			return { kind: "ok", bytes: out.subarray(0, offset), chargedBytes: offset }
 		} finally {
 			try {
 				await handle.close()
@@ -520,7 +605,7 @@ function computeSearchEnvelopeReserve(
  */
 export async function runExactContentSearch(
 	request: ExactContentSearchRequest,
-	authority: RepositoryInspectionAuthority,
+	authority: ExactContentSearchAuthority,
 	limits: ExactContentSearchLimits = DEFAULT_EXACT_CONTENT_SEARCH_LIMITS,
 	isCancelled?: () => boolean,
 	runtime: ExactContentSearchRuntime = DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME,
@@ -650,7 +735,11 @@ function* iterateMatchingLines(
 		const nl = text.indexOf("\n", start)
 		const rawEnd = nl === -1 ? length : nl
 		let contentEnd = rawEnd
-		if (contentEnd > start && text.charCodeAt(contentEnd - 1) === 0x0d) contentEnd -= 1 // CRLF terminator
+		// ACT-CLINEMM-SDT-05-C1 (C1-F5): ONLY a CR that immediately precedes the
+		// LF forming a CRLF terminator is removed. A lone CR (interior, or the
+		// last code unit at EOF with no LF) is ordinary TEXT and is retained —
+		// including in the preview.
+		if (nl !== -1 && contentEnd > start && text.charCodeAt(contentEnd - 1) === 0x0d) contentEnd -= 1
 		const line = text.slice(start, contentEnd)
 		lineNo += 1
 		const idx = line.indexOf(literal)
@@ -679,7 +768,7 @@ async function searchDirectoryBounded(
 	startAbs: string,
 	authorizedRoot: string,
 	limit: number,
-	authority: RepositoryInspectionAuthority,
+	authority: ExactContentSearchAuthority,
 	limits: ExactContentSearchLimits,
 	isCancelled?: () => boolean,
 	runtime: ExactContentSearchRuntime = DEFAULT_EXACT_CONTENT_SEARCH_RUNTIME,
@@ -724,17 +813,79 @@ async function searchDirectoryBounded(
 			authorityApplied: true,
 			...globField,
 		})
+	const refusedResult = (): ExactContentSearchResult =>
+		emptySearchResult(operationId, "refused", literal, rootDirLabel, {
+			reason: "authority_unavailable",
+			...globField,
+		})
+
+	// ---------------------------------------------------------------------
+	// ACT-CLINEMM-SDT-05-C1 (C1-F1): the bound authority is CONSUMED at each
+	// actual USE and at the PUBLICATION boundary — not only at discovery.
+	// `authorityIsCurrent` re-asks the incumbent host seam about the SAME
+	// captured binding; `pathUsable` re-asks the live per-path policy.
+	// ---------------------------------------------------------------------
+	let authorityLostInFlight = false
+	const authorityIsCurrent = (): boolean => {
+		try {
+			return authority.revalidateAuthority() === true
+		} catch {
+			return false
+		}
+	}
+	const pathUsable = (abs: string): boolean => {
+		try {
+			return authority.resolvePathAuthority(abs) === true
+		} catch {
+			return false
+		}
+	}
+	/** Record an observed authority loss AND remember it beyond the relation. */
+	const markAuthorityLoss = (): void => {
+		authorityLostInFlight = true
+		apply({ kind: "authority_loss" })
+	}
+	/**
+	 * FINAL DISCLOSURE DECISION — subordinate to CURRENT authority and
+	 * INDEPENDENT of the terminal scan state. A complete/no_matches/truncated/
+	 * cancelled scan state absorbs a later `authority_loss` event, so disclosure
+	 * cannot be decided through the relation. Every retained row path and the
+	 * traversed root are re-authorized under the ORIGINAL bound identity; a
+	 * failure suppresses ALL rows, paths and previews.
+	 */
+	const disclosurePermitted = (): boolean => {
+		if (authorityLostInFlight) return false
+		if (!authorityIsCurrent()) return false
+		if (!pathUsable(authorizedRoot)) return false
+		if (!pathUsable(startAbs)) return false
+		for (const match of matches) {
+			if (!pathUsable(path.join(authorizedRoot, ...match.path.split("/")))) return false
+		}
+		return true
+	}
+	const gate = (candidate: ExactContentSearchResult): ExactContentSearchResult =>
+		disclosurePermitted() ? candidate : refusedResult()
 
 	try {
 		while (queue.length > 0 && !isSearchTerminal(state)) {
-			if (isCancelled?.() === true) return cancelledResult()
+			if (isCancelled?.() === true) return gate(cancelledResult())
 			if (deadlineExceeded()) {
 				apply({ kind: "time_budget_cut" })
+				break
+			}
+			if (!authorityIsCurrent()) {
+				markAuthorityLoss()
 				break
 			}
 			const dirAdmission = apply({ kind: "directory_attempted" })
 			if (!dirAdmission.admitted) break
 			const current = queue.shift() as { abs: string; states: Set<number> | undefined }
+			// C1-F1 (use boundary): a QUEUED directory is revalidated BEFORE it
+			// is opened — a directory authorized when queued may be denied now.
+			if (!authorityIsCurrent() || !pathUsable(current.abs)) {
+				markAuthorityLoss()
+				break
+			}
 
 			let handle: GlobDirectoryHandle
 			try {
@@ -748,9 +899,14 @@ async function searchDirectoryBounded(
 			lastDirectoryEofObserved = false
 			try {
 				while (true) {
-					if (isCancelled?.() === true) return cancelledResult()
+					if (isCancelled?.() === true) return gate(cancelledResult())
 					if (deadlineExceeded()) {
 						apply({ kind: "time_budget_cut" })
+						break
+					}
+					// C1-F1: authority is re-consulted before each awaited entry read.
+					if (!authorityIsCurrent() || !pathUsable(current.abs)) {
+						markAuthorityLoss()
 						break
 					}
 					let entry: GlobDirectoryEntry | null
@@ -760,10 +916,14 @@ async function searchDirectoryBounded(
 						apply({ kind: "enumeration_error" })
 						break
 					}
-					// OBSERVE clock/cancellation AFTER the await and BEFORE admitting
-					// any further entry — and before treating a returned EOF as an
-					// unconditional complete state.
-					if (isCancelled?.() === true) return cancelledResult()
+					// OBSERVE clock/cancellation/authority AFTER the await and BEFORE
+					// admitting any further entry — and before treating a returned EOF
+					// as an unconditional complete state.
+					if (!authorityIsCurrent() || !pathUsable(current.abs)) {
+						markAuthorityLoss()
+						break
+					}
+					if (isCancelled?.() === true) return gate(cancelledResult())
 					if (deadlineExceeded()) {
 						apply({ kind: "time_budget_cut" })
 						break
@@ -783,20 +943,30 @@ async function searchDirectoryBounded(
 					/* ancillary cleanup failure: conserve the terminal outcome */
 				}
 			}
-			if (isCancelled?.() === true) return cancelledResult()
+			// C1-F1: after cleanup, and before any buffered entry is consumed.
+			if (!authorityIsCurrent() || !pathUsable(current.abs)) {
+				markAuthorityLoss()
+				break
+			}
+			if (isCancelled?.() === true) return gate(cancelledResult())
 			if (deadlineExceeded()) {
 				apply({ kind: "time_budget_cut" })
 				break
 			}
 			if (isSearchTerminal(state)) break
+			if (authorityLostInFlight) break
 
 			// Deterministic byte-order over the bounded admitted buffer.
 			buffer.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 
 			for (const entry of buffer) {
-				if (isCancelled?.() === true) return cancelledResult()
+				if (isCancelled?.() === true) return gate(cancelledResult())
 				if (deadlineExceeded()) {
 					apply({ kind: "time_budget_cut" })
+					break
+				}
+				if (!authorityIsCurrent()) {
+					markAuthorityLoss()
 					break
 				}
 				const childAbs = path.join(current.abs, entry.name)
@@ -810,10 +980,12 @@ async function searchDirectoryBounded(
 
 				const childAuthority = authority.resolvePathAuthority(childAbs)
 				if (childAuthority === "unavailable") {
-					apply({ kind: "authority_loss" })
+					markAuthorityLoss()
 					break
 				}
 				if (childAuthority === false) {
+					// An INITIAL discovery-time policy exclusion is intentional and
+					// stays excluded (never re-entered as a use-boundary refusal).
 					filteredProtected += 1
 					continue
 				}
@@ -852,11 +1024,15 @@ async function searchDirectoryBounded(
 					isCancelled,
 					deadlineExceeded,
 					runtime,
+					authorityIsCurrent,
+					pathUsable,
+					markAuthorityLoss,
 				)
 				state = fileOutcome.state
 				if (fileOutcome.skippedNonText) skippedNonText += 1
 				if (fileOutcome.completed) completedFiles += 1
 				if (fileOutcome.stop) break
+				if (authorityLostInFlight) break
 			}
 		}
 	} catch {
@@ -864,7 +1040,13 @@ async function searchDirectoryBounded(
 		apply({ kind: "enumeration_error" })
 	}
 
-	// Cancellation observed at the final boundary wins (no partial disclosure).
+	// ---------------------------------------------------------------------
+	// EGRESS — the FINAL DISCLOSURE DECISION (C1-F1/C1-F2). It is subordinate to
+	// CURRENT authority and independent of the terminal scan state: authority
+	// loss here overrides any otherwise complete/partial/truncated/cancelled
+	// candidate and suppresses EVERY retained row, path and preview.
+	// ---------------------------------------------------------------------
+	if (!disclosurePermitted()) return refusedResult()
 
 	// Cancellation observed at the final boundary wins (no partial disclosure).
 	if (isCancelled?.() === true) return cancelledResult()
@@ -878,12 +1060,7 @@ async function searchDirectoryBounded(
 	if (frontierObservedExhausted) apply({ kind: "exhausted" })
 
 	const classification = classifySearchDiscovery(state)
-	if (classification.status === "refused") {
-		return emptySearchResult(operationId, "refused", literal, rootDirLabel, {
-			reason: "authority_unavailable",
-			...globField,
-		})
-	}
+	if (classification.status === "refused") return refusedResult()
 	if (classification.status === "cancelled") return cancelledResult()
 
 	const truncationCause = classification.truncatedBy
@@ -937,6 +1114,9 @@ async function searchOneFile(
 	isCancelled: (() => boolean) | undefined,
 	deadlineExceeded: () => boolean,
 	runtime: ExactContentSearchRuntime,
+	authorityIsCurrent: () => boolean,
+	pathUsable: (abs: string) => boolean,
+	markAuthorityLoss: () => void,
 ): Promise<OneFileOutcome> {
 	let state = initialState
 	const applyTracked = (event: SearchDiscoveryEvent): ReturnType<typeof stepSearchDiscovery> => {
@@ -945,9 +1125,19 @@ async function searchOneFile(
 		return result
 	}
 	const stopOutcome = (): OneFileOutcome => ({ state, skippedNonText: false, completed: false, stop: true })
+	const loseAuthority = (): OneFileOutcome => {
+		state = applyTracked({ kind: "authority_loss" }).state
+		markAuthorityLoss()
+		return stopOutcome()
+	}
 
 	const opened = applyTracked({ kind: "file_opened" })
 	if (!opened.admitted) return stopOutcome()
+
+	// C1-F1 — USE boundary: the bound authority is re-consulted immediately
+	// BEFORE the awaited native read is dispatched.
+	if (!authorityIsCurrent() || !pathUsable(absPath)) return loseAuthority()
+
 	if (isCancelled?.() === true) {
 		state = applyTracked({ kind: "cancelled" }).state
 		return stopOutcome()
@@ -957,15 +1147,45 @@ async function searchOneFile(
 		return stopOutcome()
 	}
 
+	// C1-F2 — PHYSICAL ADMISSION. The native boundary is never asked for more
+	// than min(remaining per-file allowance, remaining aggregate allowance).
+	// Both allowances are PRECONDITIONS of the read, not acceptance checks on
+	// the data it returns.
+	const remainingAggregate = Math.max(0, limits.maxTotalReadBytes - state.readBytes)
+	const aggregateBinding = remainingAggregate < limits.maxFileBytes
+	const allowance = Math.max(0, Math.min(limits.maxFileBytes, remainingAggregate))
+	// Re-consulted by the native reader before starting ANOTHER awaited chunk.
+	const guard = (): boolean => !(isCancelled?.() === true) && !deadlineExceeded() && authorityIsCurrent() && pathUsable(absPath)
+
 	let read: ExactSearchFileRead
 	try {
-		read = await runtime.readFileBounded(absPath, limits.maxFileBytes)
+		read = await runtime.readFileBounded(absPath, allowance, guard)
 	} catch {
 		state = applyTracked({ kind: "read_error" }).state
 		return stopOutcome()
 	}
-	// Observe stop AFTER the await and BEFORE admitting anything from the value
-	// just returned (including a successful read).
+
+	// C1-F2 — HONEST PHYSICAL ACCOUNTING. Bytes actually transferred by the
+	// native boundary are charged on EVERY outcome (ok / too_large / error),
+	// before any acceptance, stop observation or exclusion is decided.
+	const rawCharge = read.kind === "ok" ? (read.chargedBytes ?? read.bytes.length) : (read.chargedBytes ?? 0)
+	let invalidObservation = !Number.isInteger(rawCharge) || rawCharge < 0
+	let observedCharge = invalidObservation ? 0 : rawCharge
+	if (read.kind === "ok" && read.bytes.length > allowance) invalidObservation = true
+	if (observedCharge > allowance) {
+		// An over-allowance report cannot be trusted: fail closed on the
+		// allowance rather than on the inflated claim.
+		invalidObservation = true
+		observedCharge = allowance
+	}
+	if (observedCharge > 0) {
+		const charged = applyTracked({ kind: "bytes_charged", cost: observedCharge })
+		if (!charged.admitted) return stopOutcome()
+	}
+
+	// C1-F1 — AFTER the awaited I/O and BEFORE accepting the value (or treating
+	// an EOF as complete): changed/revoked/unknown authority admits no row.
+	if (!authorityIsCurrent() || !pathUsable(absPath)) return loseAuthority()
 	if (isCancelled?.() === true) {
 		state = applyTracked({ kind: "cancelled" }).state
 		return stopOutcome()
@@ -974,17 +1194,20 @@ async function searchOneFile(
 		state = applyTracked({ kind: "time_budget_cut" }).state
 		return stopOutcome()
 	}
+	if (invalidObservation) {
+		state = applyTracked({ kind: "read_error" }).state
+		return stopOutcome()
+	}
 	if (read.kind === "too_large") {
-		state = applyTracked({ kind: "file_size_exceeded" }).state
+		// The BINDING ceiling names the cause. Deterministic tie rule: the
+		// per-file ceiling binds when it is <= the remaining aggregate allowance.
+		state = applyTracked({ kind: aggregateBinding ? "read_byte_budget_cut" : "file_size_exceeded" }).state
 		return stopOutcome()
 	}
 	if (read.kind === "error") {
 		state = applyTracked({ kind: "read_error" }).state
 		return stopOutcome()
 	}
-
-	const charged = applyTracked({ kind: "bytes_charged", cost: read.bytes.length })
-	if (!charged.admitted) return stopOutcome()
 
 	const decoded = decodeTextDomain(read.bytes)
 	if (decoded.kind === "non_text") {
@@ -994,6 +1217,7 @@ async function searchOneFile(
 
 	const relPath = path.relative(authorizedRoot, absPath).split(path.sep).join("/")
 	for (const row of iterateMatchingLines(decoded.text, literal, limits.maxPreviewChars)) {
+		if (!authorityIsCurrent() || !pathUsable(absPath)) return loseAuthority()
 		if (isCancelled?.() === true) {
 			state = applyTracked({ kind: "cancelled" }).state
 			return stopOutcome()
