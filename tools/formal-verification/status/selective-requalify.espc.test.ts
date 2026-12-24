@@ -53,6 +53,26 @@ const base = new GitSnapshot(REPO_ROOT, "HEAD");
 const HEADER = base.commit as string;
 const TREE = base.tree as string;
 
+/**
+ * POST-ACCEPTANCE baseline: the live committed index now carries a GENUINE
+ * accepted ESPC entry, so the ESPC subject is CURRENT. The pre-acceptance RED
+ * (absent baseline) is reproduced by removing ONLY the ESPC entry from the
+ * EVALUATED index in memory — the committed index is read, never mutated.
+ */
+const ESPC_INDEX_OVERRIDE = (() => {
+	const text = base.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	if (text === null) return {};
+	const parsed = JSON.parse(text) as { schema: string; entries: Array<{ subjectId?: unknown }> };
+	const kept = parsed.entries.filter((e) => e.subjectId !== ESPC02_SUBJECT_ID);
+	return { replaceText: `${JSON.stringify({ schema: parsed.schema, entries: kept }, null, 2)}\n` };
+})();
+
+const preAcceptanceReport = evaluateStatus(
+	new FixtureSnapshot(base, { [ACCEPTED_RECEIPT_INDEX_PATH]: ESPC_INDEX_OVERRIDE }),
+	{ observer: SUPPRESSED_OBSERVER },
+);
+const acceptedReport = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
+
 const ENV_OK: EnvironmentPreflight = {
 	ok: true,
 	selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
@@ -103,12 +123,11 @@ test("W3b-02 the derived route authority conserves the executable roster exactly
 });
 
 test("W3b-03 the live baseline RED becomes a supported route (never a promoted pass)", () => {
-	const report = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
-	const espc = report.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
+	const espc = preAcceptanceReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
 	expect(espc?.applicability.status).toBe("UNKNOWN");
 	// The legacy refusal is gone: the route is now supported.
 	expect(unsupportedClassReason(espcRegistration())).toBeNull();
-	const plan = buildSelectivePlan(report, { registrations: buildRegistrations() });
+	const plan = buildSelectivePlan(preAcceptanceReport, { registrations: buildRegistrations() });
 	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
 	expect(entry?.supported).toBe(true);
 	expect(entry?.supportedReason).toBeNull();
@@ -120,8 +139,7 @@ test("W3b-03 the live baseline RED becomes a supported route (never a promoted p
 });
 
 test("W3b-04 explicit first fresh candidate is admitted for the exact subject only", () => {
-	const report = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(preAcceptanceReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
@@ -221,8 +239,7 @@ test("W3b-06 the composed argv is fixed-shape, resolved and confined", () => {
 });
 
 test("W3b-07 a non-composed candidate receipt is refused and never published", () => {
-	const report = evaluateStatus(base, { observer: SUPPRESSED_OBSERVER });
-	const plan = buildSelectivePlan(report, {
+	const plan = buildSelectivePlan(preAcceptanceReport, {
 		selected: [ESPC02_SUBJECT_ID],
 		execute: true,
 		limit: 1,
@@ -286,5 +303,26 @@ test("W3b-08 an incomplete composed closure is refused as unsupported", () => {
 	expect(
 		supportedRouteRoster([trimmed]).some((r) => r.subjectId === ESPC02_SUBJECT_ID),
 	).toBe(false);
+});
+
+test("W3b-09 the committed accepted ESPC entry yields CURRENT and is reused", () => {
+	const espc = acceptedReport.subjects.find((s) => s.subjectId === ESPC02_SUBJECT_ID);
+	expect(espc?.applicability.status).toBe("CURRENT");
+	expect(espc?.applicability.scope).toBe(ESPC02_CANONICAL_SCOPE);
+	expect(espc?.sourceFreshness.status).toBe("MATCHED");
+	expect(espc?.sourceFreshness.completeness).toBe("COMPLETE_WHOLE_FILE");
+	expect(espc?.sourceFreshness.changed).toEqual([]);
+	expect(espc?.baseline.selection.source).toBe("ACCEPTED_INDEX_ENTRY");
+	expect(espc?.action.class).toBe("REUSE");
+	const plan = buildSelectivePlan(acceptedReport, {
+		selected: [ESPC02_SUBJECT_ID],
+		execute: true,
+		limit: 1,
+		environment: ENV_OK,
+		registrations: buildRegistrations(),
+	});
+	const entry = plan.entries.find((e) => e.subjectId === ESPC02_SUBJECT_ID);
+	expect(entry?.selectionAction).toBe("REUSE");
+	expect(entry?.willExecute).toBe(false);
 });
 
