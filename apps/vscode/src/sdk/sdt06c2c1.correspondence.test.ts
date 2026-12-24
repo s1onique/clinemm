@@ -941,6 +941,36 @@ describe("SDT-06-C2-C1 W2 (R2) — corrected executable correspondence", () => {
 		})
 		expect(oracle).toHaveLength(28)
 		expect(observed).toHaveLength(28)
+		// ACT-CLINEMM-SDT-06-C2-C1 ... -CONTINUATION-01 (Q4) — OPT-IN, TEST-ONLY
+		// CAPTURE of the rows the comparator above ACTUALLY consumed. These are the
+		// rows produced by the independent production observations, not regenerated
+		// from the expected oracle and not inferred from the fact that the
+		// comparison succeeded. When the env vars are unset (the default suite)
+		// nothing is written and every assertion above is unchanged.
+		const captureReceipt = process.env.SDT06C2C1_CONTINUATION_CAPTURE
+		if (captureReceipt !== undefined && captureReceipt.length > 0) {
+			fs.writeFileSync(
+				captureReceipt,
+				`${JSON.stringify(
+					{
+						schema: "family|id|status|reason|rows|head|complete|actual|reported",
+						oracleRowCount: oracle.length,
+						observedRowCount: observed.length,
+						comparatorOk: result.ok,
+						comparatorProblems: result.problems,
+						familyDenominators: result.familyDenominators,
+						observed,
+					},
+					null,
+					2,
+				)}\n`,
+				"utf8",
+			)
+			const captureRows = process.env.SDT06C2C1_CONTINUATION_CAPTURE_ROWS
+			if (captureRows !== undefined && captureRows.length > 0) {
+				fs.writeFileSync(captureRows, `${observed.join("\n")}\n`, "utf8")
+			}
+		}
 	})
 })
 
