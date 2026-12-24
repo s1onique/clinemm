@@ -124,6 +124,25 @@
       "qualifiedSubjectCommit": "29e92e0981f6fc8454f87f2ab1226da217f2da50",
       "qualifiedSubjectTree": "13cb233de8665836b9686dc8302ebb1be248bc0e",
       "supersedesAcceptanceId": "ACC-CQ03-SDT05-EXACT-CONTENT-SEARCH-7ef732059c02"
+    },
+    {
+      "acceptanceId": "ACC-CQ03-RENEWAL-CLASSIFICATION-60c2792b97d8",
+      "subjectId": "vtk-kernel.renewal-classification",
+      "qualificationScope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "requestedScope": "RENEWAL_CLASSIFICATION_PROOF_RECEIPT",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01/classification/vtk-kernel.renewal-classification.60c2792b97d8.qualify-receipt.json",
+      "receiptSha256": "757ca0e2f8f890e7453f28d3a056b9077082188209796646caff9681c399b046",
+      "requiredScopes": [
+        "BASE_PROOF_QUALIFICATION",
+        "EXECUTABLE_QUALIFICATION",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "338ad8b996f652fb1e8bfad65e30bf8c6c58ce247897e3a2a36acb7db1889d4f",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "bf981f2a1759cc7942b09f4686c3b86ef21447a9",
+      "qualifiedSubjectTree": "6faaac146e5473d61991a67a4c4d1913102922a5",
+      "supersedesAcceptanceId": null
     }
   ]
 }

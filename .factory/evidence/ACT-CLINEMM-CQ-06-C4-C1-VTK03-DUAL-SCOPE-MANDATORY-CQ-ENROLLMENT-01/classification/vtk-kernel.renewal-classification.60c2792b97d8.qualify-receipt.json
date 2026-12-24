@@ -1,0 +1,638 @@
+[
+  {
+    "scope": "BASE_PROOF_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "9723af5e07b9230d1887c6cf2bb95f60196ed97563631fa2e06e7a0d1b9b5f0e",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "4604fb20c97a6ba3b66b144a13ea1e4e07b9db331a79eacd7542ad93f5bdd0fc",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "7c10217668306bb59d45ee05adc4e5d87eb337a978a2f828cd24f3e178fa0ebf",
+      "tools/formal-verification/gate/kernels.ts": "66858b6ba8ffff1e7138a0b720e6bf6c1cf6bcb1394014eb226e4d8e59de7fb6",
+      "tools/formal-verification/verification/harness_sweep.dfy": "40020e6361052371bd9fc847f50f722f62a8e3353f02e4edd0edb62b55f9f153",
+      "tools/formal-verification/verification/differential.ts": "425aeda5267bff523a97aff67971208db37d6fee0b01627af6acceb99f5623c2",
+      "tools/formal-verification/verification/harness_vtk03.dfy": "b51381f2d3690c4f34e1afdc807e6970e8327ee2a6a5aabb2962463ada5b5823",
+      "tools/formal-verification/verification/vtk03.differential.ts": "b9d9bee7681040e08be363f859f5b26493c2c56280d137b2b56c28dcbfc9da33",
+      "tools/formal-verification/verification/harness_editor_approval.dfy": "69ede6f74f904c76e4ba0133cc74f11461ae1b6ecdc1a24c83e0d5c769495256",
+      "tools/formal-verification/verification/vtk04.differential.ts": "52cb9c5be8ab988f167ba22272ebfddb2e380923c30952b1fb6b62d88454e7de",
+      "tools/formal-verification/verification/harness_vtk07.dfy": "79c6bcfa26a463b613da723c50a7072898ebb9aa920322c99c8e7def8b32bd60",
+      "tools/formal-verification/verification/vtk07.differential.ts": "049899f02b1f702848342ea23e1a6638c5c74e1ed71979f96f76d374f2b1bb97",
+      "tools/formal-verification/verification/harness_vtk06.dfy": "7544227a79f1293de4b1e20d244639e659c8a10f7d49ebd7eb3fa65a24eb9c7e",
+      "tools/formal-verification/verification/vtk06.differential.ts": "0145234e6c538beb3ef943f4b8e3cd596f5424a5589fea34b809799104141eb1"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "z3_version": "4.16.0",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+        "version": "4.16.0",
+        "observation": "executed-candidate",
+        "declared_env_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+        "declared_env_version_context_only": "Z3 version 4.16.0 - 64 bit"
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "kernels": {
+      "vtk03.renewal-decision-core": {
+        "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+        "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+        "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+        "verified_declarations": 2,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "classifyRenewalProgressCore",
+            "lemma": "classifyRenewalProgressCore_ensures",
+            "verified": 1
+          },
+          {
+            "symbol": "decideRenewalCore",
+            "lemma": "decideRenewalCore_ensures",
+            "verified": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "scope": "EXECUTABLE_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "9723af5e07b9230d1887c6cf2bb95f60196ed97563631fa2e06e7a0d1b9b5f0e",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "4604fb20c97a6ba3b66b144a13ea1e4e07b9db331a79eacd7542ad93f5bdd0fc",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "7c10217668306bb59d45ee05adc4e5d87eb337a978a2f828cd24f3e178fa0ebf",
+      "tools/formal-verification/gate/kernels.ts": "66858b6ba8ffff1e7138a0b720e6bf6c1cf6bcb1394014eb226e4d8e59de7fb6",
+      "tools/formal-verification/verification/harness_sweep.dfy": "40020e6361052371bd9fc847f50f722f62a8e3353f02e4edd0edb62b55f9f153",
+      "tools/formal-verification/verification/differential.ts": "425aeda5267bff523a97aff67971208db37d6fee0b01627af6acceb99f5623c2",
+      "tools/formal-verification/verification/harness_vtk03.dfy": "b51381f2d3690c4f34e1afdc807e6970e8327ee2a6a5aabb2962463ada5b5823",
+      "tools/formal-verification/verification/vtk03.differential.ts": "b9d9bee7681040e08be363f859f5b26493c2c56280d137b2b56c28dcbfc9da33",
+      "tools/formal-verification/verification/harness_editor_approval.dfy": "69ede6f74f904c76e4ba0133cc74f11461ae1b6ecdc1a24c83e0d5c769495256",
+      "tools/formal-verification/verification/vtk04.differential.ts": "52cb9c5be8ab988f167ba22272ebfddb2e380923c30952b1fb6b62d88454e7de",
+      "tools/formal-verification/verification/harness_vtk07.dfy": "79c6bcfa26a463b613da723c50a7072898ebb9aa920322c99c8e7def8b32bd60",
+      "tools/formal-verification/verification/vtk07.differential.ts": "049899f02b1f702848342ea23e1a6638c5c74e1ed71979f96f76d374f2b1bb97",
+      "tools/formal-verification/verification/harness_vtk06.dfy": "7544227a79f1293de4b1e20d244639e659c8a10f7d49ebd7eb3fa65a24eb9c7e",
+      "tools/formal-verification/verification/vtk06.differential.ts": "0145234e6c538beb3ef943f4b8e3cd596f5424a5589fea34b809799104141eb1"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "z3_version": "4.16.0",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+        "version": "4.16.0",
+        "observation": "executed-candidate",
+        "declared_env_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+        "declared_env_version_context_only": "Z3 version 4.16.0 - 64 bit"
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "executables": {
+      "differential:vtk03.renewal-decision-core": {
+        "sections": [
+          {
+            "section": "#CLASSIFY",
+            "cases": 32,
+            "keys": 32,
+            "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+          },
+          {
+            "section": "#DECISION",
+            "cases": 40,
+            "keys": 40,
+            "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+          },
+          {
+            "section": "#COMPOSE",
+            "cases": 256,
+            "keys": 256,
+            "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+          }
+        ],
+        "identities": {
+          "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+        },
+        "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+      },
+      "domain_rejections": 7,
+      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+      "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+      "correspondence": {
+        "id": "vtk05.containment-authority",
+        "cases": 12,
+        "keys": 12,
+        "outputsSha": "e19d4862127d5949c659ca72f0a798cfaf143f759179168f1261ac07b9188355",
+        "controls": {
+          "ObservationSettlementPreservesContainment": 1,
+          "ObservationSettlementAloneIsNotCompletion": 1,
+          "MatchingRecoveryResolves": 2,
+          "StaleRecoveryIsRejected": 2,
+          "InsufficientEvidenceIsRejected": 2,
+          "DuplicateRecoveryIsNoop": 2,
+          "ResolvedRequiresMatchingIdentity": 2,
+          "CompletionRequiresResolvedContainment": 1
+        },
+        "decisionControls": [
+          {
+            "id": "DM01-SETTLEMENT-ERASES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM02-STALE-EVIDENCE-RESOLVES",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM03-COMPLETION-IGNORES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "0f059ca89bff025329135717391eee272c0726a506b1df5ad1c82d1ace658507",
+        "referenceSha256": "8b95a0c4f641d677827f617cb51ebae029187c332dbc88237b21c334c847db78",
+        "productionSources": {
+          "apps/vscode/src/sdk/background-notify-coordinator.ts": "6aae7a4a315c946a82fe4740cddfe91848ff55a95664fa7f67a3b75ec08133ce",
+          "apps/vscode/src/sdk/command-job-manager.ts": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171",
+          "apps/vscode/src/sdk/SdkController.ts": "df80086f3a8907aaea06612a59039a58fa41da7ff7401309f19c70015f87d7f4",
+          "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": "d931e528689bfa25964ef773c183148500aeb7cf16b61f4ba1b0a4563eda89bb"
+        },
+        "dafny": "4.11.0"
+      },
+      "bwa_correspondence": {
+        "id": "bwa02.structured-join-authority",
+        "cases": 32,
+        "keys": 32,
+        "outputsSha": "6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf",
+        "controls": {
+          "SJ01_ModeAndIdentityConserved": 1,
+          "SJ01_TraceConserved": 1,
+          "SJ02_PendingExcludesContinuation": 1,
+          "SJ03_SoftThresholdNoDetach": 1,
+          "SJ03_NonOkAwaitNoDetach": 1,
+          "SJ04_DetachRequiresGuard": 1,
+          "SJ04_YieldPathConserved": 1,
+          "SJ05_ForeignIdentityInert": 1,
+          "SJ06_PublicationSingular": 1,
+          "SJ06_ContinuationSingular": 1,
+          "SJ06_TerminalAbsorptionRequiresIdentity": 1,
+          "SJ07_DeadlineNonExtension": 1,
+          "SJ07_TruthfulDispositionSplit": 1,
+          "SJ08_UnrelatedAuthorityConserved": 1,
+          "SJ08_CompactionPreservesIdentityAndMode": 1,
+          "SJ09_TerminalEnablesContinuation": 1,
+          "SJ09_InterruptionEnablesContinuation": 1,
+          "StepPreservesInvariant": 1,
+          "TracesPreserveInvariant": 1
+        },
+        "decisionControls": [
+          {
+            "id": "BWA-DM01-IMPLICIT-YIELD",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM02-NONOK-DETACH",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM03-PREMATURE-CONTINUATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM04-WRONG-IDENTITY",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM05-DEADLINE-RENEWAL",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM06-CROSS-INVOCATION-SUPPRESSION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM07-DOUBLE-PUBLICATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304",
+        "referenceSha256": "bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5",
+        "productionSources": {
+          "apps/vscode/src/sdk/structured-command-join-policy.ts": "29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080",
+          "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "615f8739d1e42b82ae06d55c7b0a9eb247a1aec70af946f6c8b505b610e89b8a"
+        },
+        "dafny": "4.11.0"
+      },
+      "composition": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'renewal-classification' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run",
+        "missing_members": [
+          "vtk04.editor-auto-approval",
+          "vtk07.multi-target-authorization"
+        ]
+      },
+      "composition_campaigns": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'renewal-classification' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run"
+      },
+      "executable_evidence": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'renewal-classification' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run"
+      },
+      "rid_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_RID:renewal-classification"
+      },
+      "toca_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA:renewal-classification"
+      },
+      "toca_committed_handoff_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA_HANDOFF:renewal-classification"
+      },
+      "opd_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_OPD:renewal-classification"
+      }
+    }
+  },
+  {
+    "scope": "FINAL_COMPOSED_QUALIFICATION",
+    "verdict": "PASS",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "9723af5e07b9230d1887c6cf2bb95f60196ed97563631fa2e06e7a0d1b9b5f0e",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "4604fb20c97a6ba3b66b144a13ea1e4e07b9db331a79eacd7542ad93f5bdd0fc",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "schema_version": "vtk-gate-receipt-v2",
+    "fingerprint_algorithm": "sha256-whole-file-v1",
+    "dafny": "4.11.0",
+    "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+    "node": "v22.22.3",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "runner_identities": {
+      "tools/formal-verification/gate/vtk-qualify.ts": "7c10217668306bb59d45ee05adc4e5d87eb337a978a2f828cd24f3e178fa0ebf",
+      "tools/formal-verification/gate/kernels.ts": "66858b6ba8ffff1e7138a0b720e6bf6c1cf6bcb1394014eb226e4d8e59de7fb6",
+      "tools/formal-verification/verification/harness_sweep.dfy": "40020e6361052371bd9fc847f50f722f62a8e3353f02e4edd0edb62b55f9f153",
+      "tools/formal-verification/verification/differential.ts": "425aeda5267bff523a97aff67971208db37d6fee0b01627af6acceb99f5623c2",
+      "tools/formal-verification/verification/harness_vtk03.dfy": "b51381f2d3690c4f34e1afdc807e6970e8327ee2a6a5aabb2962463ada5b5823",
+      "tools/formal-verification/verification/vtk03.differential.ts": "b9d9bee7681040e08be363f859f5b26493c2c56280d137b2b56c28dcbfc9da33",
+      "tools/formal-verification/verification/harness_editor_approval.dfy": "69ede6f74f904c76e4ba0133cc74f11461ae1b6ecdc1a24c83e0d5c769495256",
+      "tools/formal-verification/verification/vtk04.differential.ts": "52cb9c5be8ab988f167ba22272ebfddb2e380923c30952b1fb6b62d88454e7de",
+      "tools/formal-verification/verification/harness_vtk07.dfy": "79c6bcfa26a463b613da723c50a7072898ebb9aa920322c99c8e7def8b32bd60",
+      "tools/formal-verification/verification/vtk07.differential.ts": "049899f02b1f702848342ea23e1a6638c5c74e1ed71979f96f76d374f2b1bb97",
+      "tools/formal-verification/verification/harness_vtk06.dfy": "7544227a79f1293de4b1e20d244639e659c8a10f7d49ebd7eb3fa65a24eb9c7e",
+      "tools/formal-verification/verification/vtk06.differential.ts": "0145234e6c538beb3ef943f4b8e3cd596f5424a5589fea34b809799104141eb1"
+    },
+    "declaration_closure_identities": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d"
+    },
+    "effective_tool_identities": {
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "z3_version": "4.16.0",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "solver": {
+        "kind": "z3",
+        "path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+        "version": "4.16.0",
+        "observation": "executed-candidate",
+        "declared_env_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+        "declared_env_version_context_only": "Z3 version 4.16.0 - 64 bit"
+      },
+      "environment": {
+        "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+        "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+      }
+    },
+    "input_classes": {
+      "committed_source": [
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+        "apps/vscode/src/sdk/editor-path-authority.ts",
+        "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts"
+      ],
+      "build_artifact": []
+    },
+    "kernels": {
+      "vtk03.renewal-decision-core": {
+        "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+        "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+        "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+        "verified_declarations": 2,
+        "verification_errors": 0,
+        "verification_timeouts": 0,
+        "per_declaration": [
+          {
+            "symbol": "classifyRenewalProgressCore",
+            "lemma": "classifyRenewalProgressCore_ensures",
+            "verified": 1
+          },
+          {
+            "symbol": "decideRenewalCore",
+            "lemma": "decideRenewalCore_ensures",
+            "verified": 1
+          }
+        ]
+      }
+    },
+    "executables": {
+      "differential:vtk03.renewal-decision-core": {
+        "sections": [
+          {
+            "section": "#CLASSIFY",
+            "cases": 32,
+            "keys": 32,
+            "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+          },
+          {
+            "section": "#DECISION",
+            "cases": 40,
+            "keys": 40,
+            "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+          },
+          {
+            "section": "#COMPOSE",
+            "cases": 256,
+            "keys": 256,
+            "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+          }
+        ],
+        "identities": {
+          "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+          "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+          "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+          "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+        },
+        "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+        "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+      },
+      "domain_rejections": 7,
+      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+      "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+      "correspondence": {
+        "id": "vtk05.containment-authority",
+        "cases": 12,
+        "keys": 12,
+        "outputsSha": "e19d4862127d5949c659ca72f0a798cfaf143f759179168f1261ac07b9188355",
+        "controls": {
+          "ObservationSettlementPreservesContainment": 1,
+          "ObservationSettlementAloneIsNotCompletion": 1,
+          "MatchingRecoveryResolves": 2,
+          "StaleRecoveryIsRejected": 2,
+          "InsufficientEvidenceIsRejected": 2,
+          "DuplicateRecoveryIsNoop": 2,
+          "ResolvedRequiresMatchingIdentity": 2,
+          "CompletionRequiresResolvedContainment": 1
+        },
+        "decisionControls": [
+          {
+            "id": "DM01-SETTLEMENT-ERASES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM02-STALE-EVIDENCE-RESOLVES",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "DM03-COMPLETION-IGNORES-CONTAINMENT",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "0f059ca89bff025329135717391eee272c0726a506b1df5ad1c82d1ace658507",
+        "referenceSha256": "8b95a0c4f641d677827f617cb51ebae029187c332dbc88237b21c334c847db78",
+        "productionSources": {
+          "apps/vscode/src/sdk/background-notify-coordinator.ts": "6aae7a4a315c946a82fe4740cddfe91848ff55a95664fa7f67a3b75ec08133ce",
+          "apps/vscode/src/sdk/command-job-manager.ts": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171",
+          "apps/vscode/src/sdk/SdkController.ts": "df80086f3a8907aaea06612a59039a58fa41da7ff7401309f19c70015f87d7f4",
+          "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": "d931e528689bfa25964ef773c183148500aeb7cf16b61f4ba1b0a4563eda89bb"
+        },
+        "dafny": "4.11.0"
+      },
+      "bwa_correspondence": {
+        "id": "bwa02.structured-join-authority",
+        "cases": 32,
+        "keys": 32,
+        "outputsSha": "6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf",
+        "controls": {
+          "SJ01_ModeAndIdentityConserved": 1,
+          "SJ01_TraceConserved": 1,
+          "SJ02_PendingExcludesContinuation": 1,
+          "SJ03_SoftThresholdNoDetach": 1,
+          "SJ03_NonOkAwaitNoDetach": 1,
+          "SJ04_DetachRequiresGuard": 1,
+          "SJ04_YieldPathConserved": 1,
+          "SJ05_ForeignIdentityInert": 1,
+          "SJ06_PublicationSingular": 1,
+          "SJ06_ContinuationSingular": 1,
+          "SJ06_TerminalAbsorptionRequiresIdentity": 1,
+          "SJ07_DeadlineNonExtension": 1,
+          "SJ07_TruthfulDispositionSplit": 1,
+          "SJ08_UnrelatedAuthorityConserved": 1,
+          "SJ08_CompactionPreservesIdentityAndMode": 1,
+          "SJ09_TerminalEnablesContinuation": 1,
+          "SJ09_InterruptionEnablesContinuation": 1,
+          "StepPreservesInvariant": 1,
+          "TracesPreserveInvariant": 1
+        },
+        "decisionControls": [
+          {
+            "id": "BWA-DM01-IMPLICIT-YIELD",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM02-NONOK-DETACH",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM03-PREMATURE-CONTINUATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM04-WRONG-IDENTITY",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM05-DEADLINE-RENEWAL",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM06-CROSS-INVOCATION-SUPPRESSION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          },
+          {
+            "id": "BWA-DM07-DOUBLE-PUBLICATION",
+            "disposition": "REJECTED",
+            "detail": "Error: a postcondition could not be proved on this return path"
+          }
+        ],
+        "modelSha256": "2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304",
+        "referenceSha256": "bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5",
+        "productionSources": {
+          "apps/vscode/src/sdk/structured-command-join-policy.ts": "29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080",
+          "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "615f8739d1e42b82ae06d55c7b0a9eb247a1aec70af946f6c8b505b610e89b8a"
+        },
+        "dafny": "4.11.0"
+      },
+      "composition": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'renewal-classification' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run",
+        "missing_members": [
+          "vtk04.editor-auto-approval",
+          "vtk07.multi-target-authorization"
+        ]
+      },
+      "composition_campaigns": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'renewal-classification' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run"
+      },
+      "executable_evidence": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel 'renewal-classification' does not include vtk04.editor-auto-approval, vtk07.multi-target-authorization; composition is NOT QUALIFIED by this scoped run"
+      },
+      "rid_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_RID:renewal-classification"
+      },
+      "toca_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA:renewal-classification"
+      },
+      "toca_committed_handoff_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA_HANDOFF:renewal-classification"
+      },
+      "opd_target": {
+        "qualified": false,
+        "skipped": true,
+        "reason": "SCOPED_KERNEL_SELECTION_EXCLUDES_OPD:renewal-classification"
+      }
+    },
+    "adversarial_settled": false,
+    "scope_note": "base mode: the mandatory adversarial campaign was NOT executed, so no adversarial qualification is claimed"
+  }
+]
