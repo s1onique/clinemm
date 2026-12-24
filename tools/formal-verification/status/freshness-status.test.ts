@@ -47,6 +47,7 @@ import {
 	ACCEPTED_RECEIPT_INDEX_SCHEMA,
 	buildRegistrations,
 	ESPC02_SUBJECT_ID,
+	SDT05_SUBJECT_ID,
 	OPD_TARGET_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_KERNEL_RECEIPT,
@@ -967,11 +968,23 @@ test("IT3 legacy manifest registration: real VTK-10-02 manifest + accepted quali
  */
 const OPD_ADDED = OPD_TARGET_SUBJECT_ID;
 const ESPC02_ADDED = ESPC02_SUBJECT_ID;
-const EXPECTED_ADDED: readonly string[] = [OPD_ADDED, ESPC02_ADDED].sort();
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 fixture adjustment (documented).
+ *
+ * The incumbent registration now ALSO enrolls the SDT-05 composed subject
+ * (`sdt05.exact-content-search`) with its own typed composed binding; its
+ * historical disposition is PARTIAL (a real source-qualified predecessor exists
+ * but it is DIAGNOSTIC ONLY and is never accepted CURRENT). The 21-subject
+ * CQ-01 census stays frozen; the third `added` reconciliation entry is the SDT-05
+ * subject, and counts move 23→24 with PARTIAL 3→4. The added list is asserted as
+ * an exact set (no order sensitivity). Assertion strength is unchanged.
+ */
+const SDT05_ADDED = SDT05_SUBJECT_ID;
+const EXPECTED_ADDED: readonly string[] = [OPD_ADDED, ESPC02_ADDED, SDT05_ADDED].sort();
 
-test("IT4 live inventory reconciles the 21-subject CQ-01 census (+OPD +ESPC discovery subjects)", () => {
-	expect(baseReport.summary.subjectCount).toBe(23);
-	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 3, NOT_QUALIFIED: 2, UNKNOWN: 4 });
+test("IT4 live inventory reconciles the 21-subject CQ-01 census (+OPD +ESPC +SDT05 discovery subjects)", () => {
+	expect(baseReport.summary.subjectCount).toBe(24);
+	expect(baseReport.summary.historical).toEqual({ QUALIFIED: 14, PARTIAL: 4, NOT_QUALIFIED: 2, UNKNOWN: 4 });
 	expect(baseReport.baselineReconciliation).not.toBeNull();
 	expect(baseReport.baselineReconciliation?.censusSubjectCount).toBe(21);
 	expect([...(baseReport.baselineReconciliation?.added ?? [])].sort()).toEqual([...EXPECTED_ADDED]);

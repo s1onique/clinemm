@@ -85,9 +85,11 @@ function espcRegistration(): Registration {
 	return reg;
 }
 
-test("W3b-01 the executable roster grows 8 -> 9 with the ESPC composed-proof selector", () => {
+test("W3b-01 the executable roster grows 8 -> 9 with the ESPC composed-proof selector (ACT-CQ-06-C3-C2: 9 -> 10 with the SDT-05 composed family)", () => {
 	const roster = supportedRouteRoster();
-	expect(roster.length).toBe(9);
+	// ACT-CLINEMM-CQ-06-C3-C2: the SAME shared composed dispatch admits the
+	// SDT-05 family as a second composed-proof route; the ESPC route is conserved.
+	expect(roster.length).toBe(10);
 	const espc = roster.find((r) => r.subjectId === ESPC02_SUBJECT_ID);
 	expect(espc).toBeDefined();
 	expect(espc?.selectorKind).toBe("composed-proof");

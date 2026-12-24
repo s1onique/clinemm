@@ -1,0 +1,263 @@
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — the ONE narrow shared typed COMPOSED-PROOF family
+ * dispatch for the incumbent composed CQ transport.
+ *
+ * Exactly TWO known families are dispatched, keyed by the REGISTERED BINDING
+ * DISCRIMINATOR:
+ *
+ *   - `espc-composed-proof-receipt` (ESPC-02) — the incumbent family;
+ *   - `sdt05-composed-proof-receipt` (SDT-05) — the second composed family.
+ *
+ * Family semantic validators stay DISTINCT and authoritative: this module only
+ * dispatches to each family's own imported typed parser. Every canonical
+ * immutable identity (subject, declared scope, schema, schema version, ordered
+ * phase roster, derived final phase, whole-file required inputs, fixed
+ * entrypoint, receipt filename) is IMPORTED from that family's working module —
+ * there is no second roster, no copied input list, no parallel registry, no
+ * dynamic parser selected from receipt content.
+ *
+ * DEVELOPMENT-ONLY, READ-ONLY. No mutation, no scheduler, no runtime dependency.
+ */
+import { ESPC02_COMPOSED_BINDING_KIND, parseEspcComposedReceipt } from "./espc02.composed.receipt.ts";
+import { SDT05_COMPOSED_BINDING_KIND, parseSdt05ComposedReceipt } from "./sdt05.composed.receipt.ts";
+import {
+	ESPC02_COMPOSED_PHASE_ROSTER,
+	ESPC02_COMPOSED_RECEIPT_FILENAME,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA,
+	ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	ESPC02_COMPOSED_SCOPE,
+	ESPC02_COMPOSED_SOURCE_INPUTS,
+	ESPC02_COMPOSED_SUBJECT_ID,
+	ESPC02_FINAL_PHASE_ID,
+} from "../verification/espc02.composed.campaign.ts";
+import {
+	SDT05_COMPOSED_PHASE_ROSTER,
+	SDT05_COMPOSED_RECEIPT_FILENAME,
+	SDT05_COMPOSED_RECEIPT_SCHEMA,
+	SDT05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	SDT05_COMPOSED_SCOPE,
+	SDT05_COMPOSED_SOURCE_INPUTS,
+	SDT05_COMPOSED_SUBJECT_ID,
+	SDT05_FINAL_PHASE_ID,
+} from "../verification/sdt05.composed.campaign.ts";
+
+/** Evidence view shared by both composed families (identical shape). */
+export interface ComposedProofEvidenceView {
+	readText(relPath: string): string | null;
+	sha256(relPath: string): string | null;
+}
+
+/** Independent Git-object provenance shared by both composed families. */
+export interface ComposedProofProvenance {
+	resolveTree(commit: string): string | null;
+	readBlobSha256(commit: string, path: string): string | null;
+	readBlobText(commit: string, path: string): string | null;
+}
+
+export interface ComposedProofReason {
+	readonly code: string;
+	readonly detail?: string;
+}
+
+export interface ComposedProofParseOptions {
+	readonly evidence: ComposedProofEvidenceView;
+	readonly provenance: ComposedProofProvenance;
+	/** Exact execution-owner ACT the fresh invocation must record. */
+	readonly expectedExecutionOwnerAct: string;
+	readonly expectedExecutionSubject: { readonly commit: string; readonly tree: string } | null;
+	/** Exact ACT-owned evidence root the recorded invocation root is confined to. */
+	readonly confinedEvidenceRoot: string;
+}
+
+/**
+ * Typed parse outcome: the incumbent `ParsedBaseline` fields (the status
+ * authority's only baseline surface) plus the recorded invocation root that the
+ * ACT-ownership custody check needs.
+ */
+export interface ComposedProofParseOutcome {
+	readonly parseError: string | null;
+	readonly acceptanceValid: boolean;
+	readonly acceptanceReasons: readonly ComposedProofReason[];
+	readonly recordedInputs: Readonly<Record<string, string>>;
+	readonly recordedTools: Readonly<Record<string, string>>;
+	readonly recordedPinnedEnv: Readonly<Record<string, string>>;
+	readonly recordedSchemaVersion: string | null;
+	readonly recordedToolPath: string | null;
+	readonly scopeExclusions: readonly string[];
+	readonly invocationRoot: string | null;
+}
+
+/** Minimal binding view the closure check reads (either composed binding kind). */
+export interface ComposedProofBindingView {
+	readonly kind: string;
+	readonly subjectId: string;
+	readonly qualificationScope: string;
+	readonly schema: string;
+	readonly schemaVersion: string;
+	readonly requiredPhases: readonly string[];
+	readonly finalPhaseId: string;
+	readonly requiredScopes: readonly string[];
+	readonly requiredInputs: readonly { readonly path: string; readonly role: string }[];
+	readonly executionOwnerAct: string;
+	readonly confinedEvidenceRoot: string;
+}
+
+export interface ComposedProofRegistrationView {
+	readonly subjectId: string;
+	readonly kind: string;
+	readonly declaredScope: string | null;
+}
+
+export interface ComposedProofFamilyAdapter {
+	readonly bindingKind: string;
+	readonly subjectId: string;
+	readonly scope: string;
+	readonly schema: string;
+	readonly schemaVersion: string;
+	readonly phaseRoster: readonly string[];
+	readonly finalPhaseId: string;
+	readonly requiredPhaseScopes: readonly string[];
+	readonly requiredInputs: readonly { readonly path: string; readonly role: string }[];
+	readonly entrypoint: string;
+	readonly receiptFilename: string;
+	/** Narrow typed reason code emitted when no accepted index entry exists. */
+	readonly notIndexedReasonCode: string;
+	/** Prefix of the invocation-root custody reason codes for this family. */
+	readonly custodyCodePrefix: string;
+	parseReceipt(text: string, options: ComposedProofParseOptions): ComposedProofParseOutcome;
+}
+
+const ESPC02_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: ESPC02_COMPOSED_BINDING_KIND,
+	subjectId: ESPC02_COMPOSED_SUBJECT_ID,
+	scope: ESPC02_COMPOSED_SCOPE,
+	schema: ESPC02_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: ESPC02_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: ESPC02_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...ESPC02_COMPOSED_PHASE_ROSTER, ESPC02_FINAL_PHASE_ID],
+	requiredInputs: ESPC02_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role })),
+	entrypoint: "tools/formal-verification/verification/espc02.composed.campaign.ts",
+	receiptFilename: ESPC02_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "ESPC",
+	parseReceipt: (text, options) => {
+		const parsed = parseEspcComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: parsed.recordedSchemaVersion,
+			recordedToolPath: parsed.recordedToolPath,
+			scopeExclusions: parsed.scopeExclusions,
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+const SDT05_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: SDT05_COMPOSED_BINDING_KIND,
+	subjectId: SDT05_COMPOSED_SUBJECT_ID,
+	scope: SDT05_COMPOSED_SCOPE,
+	schema: SDT05_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: SDT05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: SDT05_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: SDT05_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...SDT05_COMPOSED_PHASE_ROSTER, SDT05_FINAL_PHASE_ID],
+	requiredInputs: SDT05_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role })),
+	entrypoint: "tools/formal-verification/verification/sdt05.composed.campaign.ts",
+	receiptFilename: SDT05_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "SDT05_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "SDT05",
+	parseReceipt: (text, options) => {
+		const parsed = parseSdt05ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: null,
+			recordedToolPath: null,
+			scopeExclusions: [],
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (two, never more). */
+export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] = [
+	ESPC02_ADAPTER,
+	SDT05_ADAPTER,
+];
+
+/** Dispatch by the registered binding discriminator; unknown kind -> null. */
+export function composedProofFamilyFor(bindingKind: string): ComposedProofFamilyAdapter | null {
+	const found = COMPOSED_PROOF_FAMILY_ADAPTERS.filter((a) => a.bindingKind === bindingKind);
+	if (found.length !== 1) return null;
+	return found[0] as ComposedProofFamilyAdapter;
+}
+
+/** True when the discriminator is one of the two known composed binding kinds. */
+export function isComposedProofBindingKind(kind: string | null | undefined): boolean {
+	return typeof kind === "string" && composedProofFamilyFor(kind) !== null;
+}
+
+function sameStringSet(a: readonly string[], b: readonly string[]): boolean {
+	if (a.length !== b.length) return false;
+	const set = new Set(a);
+	return b.every((v) => set.has(v)) && set.size === b.length;
+}
+
+/**
+ * The composed-proof closure must match the family's IMPORTED canonical
+ * identities EXACTLY: exact subject, exact declared/qualification scope, exact
+ * schema and schema version, exact ordered phase roster + derived final, exact
+ * phase-scope set and the complete imported whole-file source-input closure.
+ * A duplicate path with an omission at the same count refuses.
+ */
+export function composedProofClosureMatches(
+	reg: ComposedProofRegistrationView,
+	binding: ComposedProofBindingView,
+): boolean {
+	if (reg.kind !== "ACT_LOCAL_QUALIFICATION") return false;
+	const adapter = composedProofFamilyFor(binding.kind);
+	if (adapter === null) return false;
+	if (reg.subjectId !== adapter.subjectId) return false;
+	if (binding.subjectId !== adapter.subjectId) return false;
+	if (reg.declaredScope !== adapter.scope) return false;
+	if (binding.qualificationScope !== adapter.scope) return false;
+	if (binding.schema !== adapter.schema) return false;
+	if (binding.schemaVersion !== adapter.schemaVersion) return false;
+	// Ordered phase roster (order is part of the contract) + derived final.
+	if (binding.requiredPhases.length !== adapter.phaseRoster.length) return false;
+	for (let i = 0; i < adapter.phaseRoster.length; i++) {
+		if (binding.requiredPhases[i] !== adapter.phaseRoster[i]) return false;
+	}
+	if (binding.finalPhaseId !== adapter.finalPhaseId) return false;
+	if (!sameStringSet(binding.requiredScopes, adapter.requiredPhaseScopes)) return false;
+	if (binding.requiredInputs.length !== adapter.requiredInputs.length) return false;
+	const expected = new Map(adapter.requiredInputs.map((i) => [i.path, i.role] as const));
+	const seen = new Set<string>();
+	for (const input of binding.requiredInputs) {
+		if (seen.has(input.path)) return false;
+		seen.add(input.path);
+		if (expected.get(input.path) !== input.role) return false;
+	}
+	return expected.size === binding.requiredInputs.length;
+}

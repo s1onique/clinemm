@@ -64,6 +64,48 @@ export const SDT05_COMPOSED_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C1-C1-SDT05-SOURCE-CLOSURE-AND-EXECUTABLE-QUALIFICATION-01" as const;
 export const SDT05_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — FRESH TRANSPORT EXECUTION IDENTITY.
+ *
+ * The DEFINITION act (`SDT05_COMPOSED_ACT_ID`) and the historical execution
+ * identity above stay conserved verbatim so the original predecessor receipt
+ * keeps verifying under its historical qualifying source semantics. A fresh
+ * selective invocation is executed and owned by THIS act: it records THIS act
+ * as its execution owner and confines its output to THIS act's own evidence
+ * root. The new owner/root is never retroactively substituted into the
+ * historical receipt.
+ */
+export const SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01" as const;
+export const SDT05_TRANSPORT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01" as const;
+/** Env channel the incumbent selective transport uses to hand the fresh identity. */
+export const SDT05_TRANSPORT_EXECUTION_OWNER_ENV = "CLINEMM_SDT05_EXECUTION_OWNER_ACT" as const;
+export const SDT05_TRANSPORT_EVIDENCE_ROOT_ENV = "CLINEMM_SDT05_EVIDENCE_ROOT" as const;
+
+export interface Sdt05CampaignExecutionIdentity {
+	readonly executionOwnerAct: string;
+	readonly evidenceRoot: string;
+}
+
+/**
+ * Resolve the effective execution identity of ONE campaign invocation. Absent
+ * environment yields the HISTORICAL identity (unchanged default), so an
+ * ordinary historical re-verification is unaffected; the incumbent selective
+ * transport supplies THIS act's own identity explicitly.
+ */
+export function resolveSdt05CampaignIdentity(
+	env: Readonly<Record<string, string | undefined>> = process.env,
+): Sdt05CampaignExecutionIdentity {
+	const owner = env[SDT05_TRANSPORT_EXECUTION_OWNER_ENV];
+	const root = env[SDT05_TRANSPORT_EVIDENCE_ROOT_ENV];
+	return {
+		executionOwnerAct:
+			typeof owner === "string" && owner.length > 0 ? owner : SDT05_EXECUTION_OWNER_ACT_ID,
+		evidenceRoot: typeof root === "string" && root.length > 0 ? root : SDT05_COMPOSED_EVIDENCE_ROOT,
+	};
+}
+
 /** The FOUR required stages. Order is fixed; the final verdict is DERIVED. */
 export const SDT05_COMPOSED_PHASE_ROSTER = [
 	"MODEL_VERIFY_AUDIT",
@@ -946,12 +988,13 @@ export function parseCampaignArgs(argv: readonly string[]): ParsedCampaignCli {
 export function resolveConfinedOutputDir(
 	repoRoot: string,
 	outDirRaw: string,
+	evidenceRoot: string = SDT05_COMPOSED_EVIDENCE_ROOT,
 ): { readonly ok: true; readonly abs: string; readonly rel: string } | { readonly ok: false; readonly reasons: readonly string[] } {
 	const reasons: string[] = [];
 	const normalizedRaw = outDirRaw.split(sep).join("/");
 	if (normalizedRaw.split("/").includes("..")) reasons.push("OUT_DIR_CONTAINS_TRAVERSAL");
 	const abs = isAbsolute(outDirRaw) ? resolve(outDirRaw) : resolve(repoRoot, outDirRaw);
-	const rootAbs = join(repoRoot, SDT05_COMPOSED_EVIDENCE_ROOT);
+	const rootAbs = join(repoRoot, evidenceRoot);
 	if (!isInside(rootAbs, abs) || abs === rootAbs) reasons.push("OUT_DIR_OUTSIDE_ACT_OWNED_ROOT");
 	if (!isInside(repoRoot, abs) || abs === repoRoot) reasons.push("OUT_DIR_OUTSIDE_REPOSITORY");
 	for (const root of SDT05_FROZEN_CUSTODY_ROOTS) {
@@ -1972,7 +2015,8 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 			stderr: `SDT05 composed campaign: invalid invocation\n${parsed.errors.map((e) => `  ${e}`).join("\n")}\n`,
 		};
 	}
-	const confined = resolveConfinedOutputDir(repoRoot, parsed.outDir);
+	const identity = resolveSdt05CampaignIdentity();
+	const confined = resolveConfinedOutputDir(repoRoot, parsed.outDir, identity.evidenceRoot);
 	if (!confined.ok) {
 		return {
 			exitCode: 2,
@@ -2059,7 +2103,7 @@ export function runCampaign(argv: readonly string[], options: { repoRoot?: strin
 		schemaVersion: SDT05_COMPOSED_RECEIPT_SCHEMA_VERSION,
 		act: SDT05_COMPOSED_ACT_ID,
 		campaignDefinitionAct: SDT05_COMPOSED_ACT_ID,
-		executionOwnerAct: SDT05_EXECUTION_OWNER_ACT_ID,
+		executionOwnerAct: identity.executionOwnerAct,
 		subject: { id: SDT05_COMPOSED_SUBJECT_ID, scope: SDT05_COMPOSED_SCOPE },
 		invocation: {
 			id: invocationId,

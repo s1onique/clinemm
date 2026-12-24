@@ -132,6 +132,14 @@ export interface Sdt05ReceiptValidationOptions {
 	readonly provenance: Sdt05ComposedProvenance;
 	readonly expectedExecutionOwnerAct?: string;
 	readonly expectedExecutionSubject?: { readonly commit: string; readonly tree: string } | null;
+	/**
+	 * ACT-CLINEMM-CQ-06-C3-C2 — the ACT-owned evidence root the recorded
+	 * invocation root is confined to. Defaults to the HISTORICAL source-closure
+	 * root so the original receipt keeps verifying under its historical
+	 * qualifying source semantics; a fresh execution owner supplies ITS OWN root
+	 * and the new root is never substituted into the historical receipt.
+	 */
+	readonly confinedEvidenceRoot?: string;
 }
 
 function closureFingerprintOf(entries: readonly Json[]): string | null {
@@ -221,7 +229,10 @@ export function parseSdt05ComposedReceipt(
 			push("SDT05_INVOCATION_ARGV_UNBOUNDED");
 		} else {
 			const rawOut = argv[3] as string;
-			if (rawOut.split("/").includes("..") || !isConfinedRepoPath(SDT05_COMPOSED_EVIDENCE_ROOT, rawOut)) {
+			if (
+				rawOut.split("/").includes("..") ||
+				!isConfinedRepoPath(options.confinedEvidenceRoot ?? SDT05_COMPOSED_EVIDENCE_ROOT, rawOut)
+			) {
 				push("SDT05_INVOCATION_ROOT_UNCONFINED", rawOut);
 			} else invocationRoot = rawOut;
 		}

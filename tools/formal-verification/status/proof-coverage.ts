@@ -35,14 +35,14 @@
 import { createHash } from "node:crypto";
 import { KERNELS, OVERLAYS } from "../gate/kernels.ts";
 import {
-	ESPC02_CANONICAL_SCOPE,
-	ESPC02_COMPOSED_REQUIRED_INPUTS,
-	ESPC02_REQUIRED_PHASE_SCOPES,
 	buildRegistrations,
-	type EspcComposedProofReceiptBinding,
 	type Registration,
 } from "./registrations.ts";
-import { ESPC02_COMPOSED_BINDING_KIND } from "./espc02.composed.receipt.ts";
+import {
+	composedProofClosureMatches,
+	composedProofFamilyFor,
+	isComposedProofBindingKind,
+} from "./composed-proof-family.ts";
 import { supportedRouteRoster } from "./selective-requalify.ts";
 
 /** Canonical proof tree (revision-tracked). */
@@ -298,36 +298,25 @@ export function deriveRouteAuthority(
 		// nine fixed stages + derived final and the complete whole-file input
 		// closure; it is supported ONLY when the executable roster admits it and
 		// the closure equals the imported campaign roster EXACTLY.
-		if (binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
-			const espc = binding as EspcComposedProofReceiptBinding;
-			if (espc.qualificationScope !== reg.declaredScope) {
+		// ACT-CLINEMM-CQ-06-C3-C2 — the SAME canonical projection now covers BOTH
+		// known composed families, dispatched by the registered binding
+		// discriminator: each family contributes ITS OWN imported declared scope,
+		// phase roster and whole-file input closure. Shared support never creates
+		// false ambiguity (each route keeps its exact declared scope).
+		if (isComposedProofBindingKind(binding.kind)) {
+			const family = composedProofFamilyFor(binding.kind);
+			if (family === null) {
 				refused.push({
 					subjectId: reg.subjectId,
-					reason: "composed-proof qualification scope disagrees with the declared scope",
+					reason: "composed-proof binding discriminator is not a known family",
 				});
 				continue;
 			}
-			if (reg.declaredScope !== ESPC02_CANONICAL_SCOPE) {
+			if (!composedProofClosureMatches(reg, binding as unknown as Parameters<typeof composedProofClosureMatches>[1])) {
 				refused.push({
 					subjectId: reg.subjectId,
-					reason: "composed-proof declared scope is not the incumbent ESPC declared scope",
-				});
-				continue;
-			}
-			if (
-				espc.requiredScopes.length !== ESPC02_REQUIRED_PHASE_SCOPES.length ||
-				!ESPC02_REQUIRED_PHASE_SCOPES.every((s) => espc.requiredScopes.includes(s))
-			) {
-				refused.push({
-					subjectId: reg.subjectId,
-					reason: "composed-proof required phase roster is not the exact nine-stage + derived-final set",
-				});
-				continue;
-			}
-			if (espc.requiredInputs.length !== ESPC02_COMPOSED_REQUIRED_INPUTS.length) {
-				refused.push({
-					subjectId: reg.subjectId,
-					reason: "composed-proof required-input closure is not the complete imported campaign roster",
+					reason:
+						"composed-proof registered closure does not equal the family's imported subject/scope/schema/phase/input roster",
 				});
 				continue;
 			}
@@ -344,8 +333,8 @@ export function deriveRouteAuthority(
 				declaredScope: reg.declaredScope,
 				selectorKind: "composed-proof",
 				selectorValue: reg.subjectId,
-				requiredPhases: [...espc.requiredScopes],
-				proofInputs: espc.requiredInputs.map((i) => ({ path: i.path, role: i.role })),
+				requiredPhases: [...family.requiredPhaseScopes],
+				proofInputs: family.requiredInputs.map((i) => ({ path: i.path, role: i.role })),
 			});
 			continue;
 		}

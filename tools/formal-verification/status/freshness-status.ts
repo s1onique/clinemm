@@ -73,11 +73,14 @@ import {
 	verifyResolverCorrespondence,
 } from "./external-dependency-commitment.ts";
 import {
-	ESPC02_COMPOSED_BINDING_KIND,
-	parseEspcComposedReceipt,
 	type EspcComposedEvidenceView,
 	type EspcComposedProvenance,
 } from "./espc02.composed.receipt.ts";
+import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
+import {
+	composedProofFamilyFor,
+	isComposedProofBindingKind,
+} from "./composed-proof-family.ts";
 
 import {
 	buildCanonicalObservation,
@@ -2059,7 +2062,7 @@ const HISTORICAL_SELECTION = (reg: Registration): ReceiptSelection => {
 		b !== null &&
 		(b.kind === "gate-canonical-receipt-json" ||
 			b.kind === "canonical-compiled-artifact" ||
-			b.kind === ESPC02_COMPOSED_BINDING_KIND)
+			isComposedProofBindingKind(b.kind))
 			? b.requiredScopes
 			: null;
 	return {
@@ -2120,7 +2123,7 @@ function selectAcceptedReceipt(
 		binding === null ||
 		(binding.kind !== "gate-canonical-receipt-json" &&
 			binding.kind !== "canonical-compiled-artifact" &&
-			binding.kind !== ESPC02_COMPOSED_BINDING_KIND)
+			!isComposedProofBindingKind(binding.kind))
 	) {
 		return refuse([{ code: "ACCEPTED_RECEIPT_SUBJECT_NOT_BINDABLE", detail: reg.subjectId }]);
 	}
@@ -2249,10 +2252,14 @@ function canonicalExecutionObservationView(snapshot: Snapshot, selection: Receip
 }
 
 /**
- * ESPC-02 typed evidence view: reads the committed artifact bytes from the
+ * ACT-CLINEMM-CQ-06-C3-C2 — SHARED composed evidence view for BOTH known
+ * composed families: reads the committed artifact bytes from the
  * PUBLICATION/evaluated snapshot (never the local mutable filesystem).
  */
-export function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
+export function composedEvidenceView(snapshot: Snapshot): {
+	readText(relPath: string): string | null;
+	sha256(relPath: string): string | null;
+} {
 	return {
 		readText: (relPath: string) => snapshot.readText(relPath),
 		sha256: (relPath: string) => {
@@ -2263,11 +2270,16 @@ export function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
 }
 
 /**
- * ESPC-02 independent execution-subject provenance from actual resolved local
- * Git objects. Never falls back to the evaluated HEAD: an unresolvable commit
- * or missing blob yields null so the typed parser refuses the receipt.
+ * ACT-CLINEMM-CQ-06-C3-C2 — SHARED independent execution-subject provenance for
+ * BOTH known composed families, from actual resolved local Git objects. Never
+ * falls back to the evaluated HEAD: an unresolvable commit or missing blob
+ * yields null so the family's typed parser refuses the receipt.
  */
-export function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
+export function composedProvenance(snapshot: Snapshot): {
+	resolveTree(commit: string): string | null;
+	readBlobSha256(commit: string, path: string): string | null;
+	readBlobText(commit: string, path: string): string | null;
+} {
 	return {
 		resolveTree: (commit: string) => {
 			const p = snapshot.subjectProvenance ? snapshot.subjectProvenance(commit) : null;
@@ -2288,6 +2300,22 @@ export function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
 }
 
 /**
+ * ESPC-02 typed evidence view: the shared composed evidence view (conserved
+ * export for the incumbent ESPC callers).
+ */
+export function espcEvidenceView(snapshot: Snapshot): EspcComposedEvidenceView {
+	return composedEvidenceView(snapshot);
+}
+
+/**
+ * ESPC-02 independent execution-subject provenance: the shared composed
+ * provenance (conserved export for the incumbent ESPC callers).
+ */
+export function espcProvenance(snapshot: Snapshot): EspcComposedProvenance {
+	return composedProvenance(snapshot);
+}
+
+/**
  * ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — ESPC-02 invocation-root CUSTODY.
  *
  * The typed W2 parser confines the recorded invocation root broadly to a
@@ -2302,18 +2330,33 @@ export function espcInvocationRootReason(
 	receiptPath: string,
 	invocationRoot: string | null,
 ): TypedReason | null {
+	return composedInvocationRootReason("ESPC", receiptPath, invocationRoot);
+}
+
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — SHARED composed invocation-root CUSTODY for BOTH
+ * known composed families. The committed receipt's recorded invocation root must
+ * be strictly INSIDE the ACT-owned evidence root that owns the receipt path
+ * (derived from `.factory/evidence/<ACT-ID>`). The typed reason codes are
+ * prefixed with the family's own code prefix so a refusal stays attributable.
+ */
+export function composedInvocationRootReason(
+	prefix: string,
+	receiptPath: string,
+	invocationRoot: string | null,
+): TypedReason | null {
 	const parts = receiptPath.split("/");
 	if (parts.length < 4 || parts[0] !== ".factory" || parts[1] !== "evidence") {
-		return { code: "ESPC_RECEIPT_NOT_IN_ACT_EVIDENCE_ROOT", detail: receiptPath };
+		return { code: `${prefix}_RECEIPT_NOT_IN_ACT_EVIDENCE_ROOT`, detail: receiptPath };
 	}
 	const actRoot = `${parts[0]}/${parts[1]}/${parts[2]}`;
-	if (invocationRoot === null) return { code: "ESPC_INVOCATION_ROOT_UNCONFINED" };
+	if (invocationRoot === null) return { code: `${prefix}_INVOCATION_ROOT_UNCONFINED` };
 	if (invocationRoot === actRoot) {
-		return { code: "ESPC_INVOCATION_ROOT_NOT_UNDER_ACT_ROOT", detail: invocationRoot };
+		return { code: `${prefix}_INVOCATION_ROOT_NOT_UNDER_ACT_ROOT`, detail: invocationRoot };
 	}
 	if (!invocationRoot.startsWith(`${actRoot}/`) || invocationRoot.split("/").includes("..")) {
 		return {
-			code: "ESPC_INVOCATION_ROOT_OUTSIDE_ACT_EVIDENCE_ROOT",
+			code: `${prefix}_INVOCATION_ROOT_OUTSIDE_ACT_EVIDENCE_ROOT`,
 			detail: `${invocationRoot} !< ${actRoot}`,
 		};
 	}
@@ -2342,7 +2385,7 @@ function parseBindingReceipt(
 		};
 	} else if (selected && binding.kind === "canonical-compiled-artifact") {
 		effective = { ...binding, receiptPath: selection.receiptPath as string };
-	} else if (selected && binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
+	} else if (selected && isComposedProofBindingKind(binding.kind)) {
 		effective = { ...binding, receiptPath: selection.receiptPath as string };
 	}
 	if (effective.kind === "canonical-compiled-artifact") {
@@ -2379,12 +2422,28 @@ function parseBindingReceipt(
 			receiptIdentity: cReceiptIdentity,
 		};
 	}
-	if (effective.kind === ESPC02_COMPOSED_BINDING_KIND) {
-		const entry = snapshot.read(effective.receiptPath);
+	if (isComposedProofBindingKind(effective.kind)) {
+		// ACT-CLINEMM-CQ-06-C3-C2 — ONE shared composed dispatch for BOTH known
+		// families (ESPC-02 incumbent, SDT-05). Each family's own typed parser
+		// stays authoritative; the status authority only dispatches by the
+		// registered binding discriminator.
+		const family = composedProofFamilyFor(effective.kind);
+		if (family === null) {
+			return {
+				parsed: emptyBaseline({ code: "COMPOSED_BINDING_FAMILY_UNKNOWN", detail: reg.subjectId }),
+				receiptIdentity: null,
+			};
+		}
+		const composed = effective as unknown as {
+			readonly receiptPath: string;
+			readonly executionOwnerAct: string;
+			readonly confinedEvidenceRoot?: string;
+		};
+		const entry = snapshot.read(composed.receiptPath);
 		const receiptIdentity = entry.objectType === "blob" ? entry.sha256 : null;
-		const text = snapshot.readText(effective.receiptPath);
+		const text = snapshot.readText(composed.receiptPath);
 		if (text === null) {
-			return { parsed: failedBaseline("RECEIPT_MISSING", effective.receiptPath), receiptIdentity };
+			return { parsed: failedBaseline("RECEIPT_MISSING", composed.receiptPath), receiptIdentity };
 		}
 		// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — EXECUTION vs PUBLICATION snapshot.
 		// The invocation's recorded execution subject/toolchain/source-input
@@ -2397,11 +2456,12 @@ function parseBindingReceipt(
 			selected && selection.qualifiedSubjectCommit !== null && selection.qualifiedSubjectTree !== null
 				? { commit: selection.qualifiedSubjectCommit, tree: selection.qualifiedSubjectTree }
 				: null;
-		const parsed = parseEspcComposedReceipt(text, {
-			evidence: espcEvidenceView(snapshot),
-			provenance: espcProvenance(snapshot),
-			expectedExecutionOwnerAct: effective.executionOwnerAct,
+		const parsed = family.parseReceipt(text, {
+			evidence: composedEvidenceView(snapshot),
+			provenance: composedProvenance(snapshot),
+			expectedExecutionOwnerAct: composed.executionOwnerAct,
 			expectedExecutionSubject,
+			confinedEvidenceRoot: composed.confinedEvidenceRoot ?? ".factory/evidence",
 		});
 		return { parsed, receiptIdentity };
 	}
@@ -2961,10 +3021,10 @@ function evaluateOwn(
 	// F5: the selected acceptance must bind the EXACT input closure it qualified.
 	let selection = initialSelection;
 	const isCanonicalBinding = reg.binding?.kind === "canonical-compiled-artifact";
-	const isEspcBinding = reg.binding?.kind === ESPC02_COMPOSED_BINDING_KIND;
+	const isComposedBinding = isComposedProofBindingKind(reg.binding?.kind);
 	if (
 		selection.source === "ACCEPTED_INDEX_ENTRY" &&
-		(reg.binding?.kind === "gate-canonical-receipt-json" || isCanonicalBinding || isEspcBinding)
+		(reg.binding?.kind === "gate-canonical-receipt-json" || isCanonicalBinding || isComposedBinding)
 	) {
 		const requiredPaths = reg.binding.requiredInputs.map((r) => r.path);
 		const fingerprint = inputClosureFingerprint(parsed.recordedInputs, requiredPaths);
@@ -3034,11 +3094,14 @@ function evaluateOwn(
 			reasons: [{ code: "CANONICAL_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId }],
 		};
 	}
-	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — a genuinely executed ESPC-02 composed
-	// receipt becomes CURRENT ONLY through the incumbent ACCEPTED INDEX entry.
-	// Bootstrap (no accepted entry) is exactly unqualified/UNKNOWN; a present or
-	// historical receipt can never by itself establish CURRENT.
-	if (isEspcBinding && selection.source !== "ACCEPTED_INDEX_ENTRY") {
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1 — a genuinely executed composed receipt
+	// becomes CURRENT ONLY through the incumbent ACCEPTED INDEX entry. Bootstrap
+	// (no accepted entry) is exactly unqualified/UNKNOWN; a present or historical
+	// receipt can never by itself establish CURRENT.
+	// ACT-CLINEMM-CQ-06-C3-C2 — the same guard now applies identically to BOTH
+	// known composed families, dispatched by the registered binding discriminator.
+	const composedFamily = composedProofFamilyFor(reg.binding?.kind ?? "");
+	if (composedFamily !== null && selection.source !== "ACCEPTED_INDEX_ENTRY") {
 		// The not-indexed refusal is APPENDED, never substituted: an ACCEPTED
 		// index entry that was refused (conflict / scope / ambiguity / custody)
 		// keeps its typed reasons so the first-candidate admission can tell a
@@ -3054,7 +3117,7 @@ function evaluateOwn(
 			inputFingerprint: selection.inputFingerprint,
 			reasons: [
 				...priorReasons,
-				{ code: "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED", detail: reg.subjectId },
+				{ code: composedFamily.notIndexedReasonCode, detail: reg.subjectId },
 			],
 		};
 	}

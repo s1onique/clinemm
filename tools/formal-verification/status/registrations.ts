@@ -32,6 +32,19 @@ import {
 	ESPC02_FINAL_PHASE_ID,
 	ESPC02_PREDECESSOR_EVIDENCE_ROOT,
 } from "../verification/espc02.composed.campaign.ts";
+import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
+import {
+	SDT05_COMPOSED_EVIDENCE_ROOT,
+	SDT05_COMPOSED_PHASE_ROSTER,
+	SDT05_COMPOSED_RECEIPT_SCHEMA,
+	SDT05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	SDT05_COMPOSED_SCOPE,
+	SDT05_COMPOSED_SOURCE_INPUTS,
+	SDT05_COMPOSED_SUBJECT_ID,
+	SDT05_FINAL_PHASE_ID,
+	SDT05_TRANSPORT_EVIDENCE_ROOT,
+	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+} from "../verification/sdt05.composed.campaign.ts";
 
 export type HistoricalDisposition = "QUALIFIED" | "PARTIAL" | "NOT_QUALIFIED" | "UNKNOWN";
 
@@ -172,6 +185,46 @@ export interface EspcComposedProofReceiptBinding {
 	readonly executionOwnerAct: string;
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — typed SDT-05 composed proof receipt binding.
+ *
+ * A SECOND discriminated composed binding, DISTINCT from the incumbent ESPC
+ * binding kind. It keeps the exact SDT-05 subject, exact declared scope, the
+ * four-phase required scope roster (+ derived final) and the complete imported
+ * whole-file source-input closure — all IMPORTED from the working SDT-05 family
+ * module. The schema identity is a schema, never a scope.
+ *
+ * The historical DEFINITION act is conserved verbatim; the FRESH execution
+ * owner act and the confined evidence root are rebound to THIS act so a fresh
+ * selective invocation / accepted successor binds THIS act's own evidence, never
+ * the sealed historical one.
+ */
+export interface Sdt05ComposedProofReceiptBinding {
+	readonly kind: typeof SDT05_COMPOSED_BINDING_KIND;
+	/** Committed receipt path (historically the diagnostic predecessor receipt;
+	 * overridden by the accepted-index entry for a genuinely executed successor). */
+	readonly receiptPath: string;
+	/** Exact declared qualification scope the binding qualifies. */
+	readonly qualificationScope: string;
+	/** Exact required phase-scope set the accepted index entry must conserve. */
+	readonly requiredScopes: readonly string[];
+	/** Complete committed whole-file source-input closure. */
+	readonly requiredInputs: readonly RequiredInput[];
+	/** Exact receipt subject identity. */
+	readonly subjectId: string;
+	/** Receipt schema identity the authority understands. */
+	readonly schema: string;
+	readonly schemaVersion: string;
+	/** Four fixed required phase ids (order is part of the contract). */
+	readonly requiredPhases: readonly string[];
+	/** Derived final phase id (never supplied by a receipt). */
+	readonly finalPhaseId: string;
+	/** Exact fresh execution-owner ACT the invocation must record. */
+	readonly executionOwnerAct: string;
+	/** ACT-owned evidence root the recorded invocation root is confined to. */
+	readonly confinedEvidenceRoot: string;
+}
+
 export interface NoneBinding {
 	readonly kind: "none";
 }
@@ -182,6 +235,7 @@ export type Binding =
 	| ManifestBinding
 	| CanonicalCompiledArtifactBinding
 	| EspcComposedProofReceiptBinding
+	| Sdt05ComposedProofReceiptBinding
 	| NoneBinding;
 
 export interface HistoricalAssuranceRegistration {
@@ -880,6 +934,84 @@ function buildEspcRegistrations(): Registration[] {
 	];
 }
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — ONE canonical SDT-05 composed-proof subject.
+ *
+ * The identity constants, four-phase required roster, final phase id and the
+ * complete source-input closure are IMPORTED from the working SDT-05 family
+ * module — there is no second hand-written roster. The scope is the campaign's
+ * declared scope; the schema (`SDT05_COMPOSED_PROOF_RECEIPT`, v1.0.0) is a
+ * SCHEMA, not a scope. The historical DEFINITION act is conserved; the FRESH
+ * execution owner and confined evidence root are rebound to THIS act.
+ */
+export const SDT05_SUBJECT_ID = SDT05_COMPOSED_SUBJECT_ID;
+export const SDT05_CANONICAL_SCOPE = SDT05_COMPOSED_SCOPE;
+/**
+ * Historical source-qualified predecessor receipt path — DIAGNOSTIC ONLY. It is
+ * never accepted CURRENT on its own: the accepted index must select a valid
+ * fresh successor whose invocation root is confined to THIS act's own root.
+ */
+export const SDT05_PREDECESSOR_RECEIPT_PATH = `${SDT05_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the four fixed stage ids + the derived final. */
+export const SDT05_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...SDT05_COMPOSED_PHASE_ROSTER,
+	SDT05_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const SDT05_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] = SDT05_COMPOSED_SOURCE_INPUTS.map(
+	(s) => ({ path: s.path, role: s.role }),
+);
+export const SDT05_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/sdt05.composed.campaign.ts";
+/** The fresh execution owner act and confined evidence root for THIS act. */
+export const SDT05_COMPOSED_EXECUTION_OWNER_ACT = SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID;
+export const SDT05_COMPOSED_CONFINED_ROOT = SDT05_TRANSPORT_EVIDENCE_ROOT;
+
+function buildSdt05Registrations(): Registration[] {
+	return [
+		{
+			subjectId: SDT05_SUBJECT_ID,
+			family: "SDT-05",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: SDT05_CANONICAL_SCOPE,
+			historical: {
+				// Real source-qualified predecessor execution exists, but it is NOT
+				// accepted CURRENT: only an accepted index entry for a fresh successor
+				// can award CURRENT.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: SDT05_CANONICAL_SCOPE,
+				evidenceRoot: SDT05_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: SDT05_COMPOSED_BINDING_KIND,
+				receiptPath: SDT05_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: SDT05_CANONICAL_SCOPE,
+				requiredScopes: SDT05_REQUIRED_PHASE_SCOPES,
+				requiredInputs: SDT05_COMPOSED_REQUIRED_INPUTS,
+				subjectId: SDT05_COMPOSED_SUBJECT_ID,
+				schema: SDT05_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: SDT05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...SDT05_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: SDT05_FINAL_PHASE_ID,
+				executionOwnerAct: SDT05_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: SDT05_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${SDT05_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				SDT05_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 interface NonGateMeta {
 	readonly kind: SubjectKind;
 	readonly family: string;
@@ -974,6 +1106,7 @@ export function buildRegistrations(): Registration[] {
 		...buildGateTargetRegistrations(),
 		...buildActLocalRegistrations(),
 		...buildEspcRegistrations(),
+		...buildSdt05Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }

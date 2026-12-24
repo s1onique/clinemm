@@ -26,9 +26,9 @@ import {
 	GitSnapshot,
 	SUPPRESSED_OBSERVER,
 	evaluateStatus,
-	espcEvidenceView,
-	espcInvocationRootReason,
-	espcProvenance,
+	composedEvidenceView,
+	composedInvocationRootReason,
+	composedProvenance,
 	parseCanonicalArtifactReceipt,
 	parseGateKernelReceipt,
 	sha256Hex,
@@ -41,19 +41,17 @@ import {
 	type TypedReason,
 } from "./freshness-status.ts";
 import {
-	ESPC02_COMPOSED_BINDING_KIND,
-	parseEspcComposedReceipt,
-	type EspcComposedParseResult,
-} from "./espc02.composed.receipt.ts";
+	SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+	SDT05_TRANSPORT_EXECUTION_OWNER_ENV,
+} from "../verification/sdt05.composed.campaign.ts";
 import {
-	ESPC02_COMPOSED_PHASE_ROSTER,
-	ESPC02_COMPOSED_RECEIPT_FILENAME,
-	ESPC02_COMPOSED_RECEIPT_SCHEMA,
-	ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION,
-	ESPC02_COMPOSED_SCOPE,
-	ESPC02_COMPOSED_SUBJECT_ID,
-	ESPC02_FINAL_PHASE_ID,
-} from "../verification/espc02.composed.campaign.ts";
+	COMPOSED_PROOF_FAMILY_ADAPTERS,
+	composedProofClosureMatches,
+	composedProofFamilyFor,
+	isComposedProofBindingKind,
+	type ComposedProofParseOutcome,
+} from "./composed-proof-family.ts";
+import { SDT05_COMPOSED_BINDING_KIND } from "./sdt05.composed.receipt.ts";
 import { KERNELS } from "../gate/kernels.ts";
 import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
@@ -75,6 +73,8 @@ import {
 	GATE_PINNED_NODE_MAJOR,
 	GATE_PINNED_SOLVER_VERSION,
 	GATE_QUALIFY_ENTRY,
+	SDT05_CANONICAL_SCOPE,
+	SDT05_SUBJECT_ID,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	VTK10_CANONICAL_REPOSITORY_ENTRYPOINT,
 	buildRegistrations,
@@ -129,12 +129,23 @@ export const SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT =
 export const SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1-ESPC-SELECTIVE-ROUTE-AND-ACCEPTED-CURRENT-CLOSURE-01";
 
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — the SDT-05 composed-proof ACT-owned evidence root.
+ * Admitted as a SIXTH exact confined destination so this ACT's genuine
+ * selective composed campaign + accepted-index publication writes into its OWN
+ * newly created ACT root. Sealed historical roots are never written; adding the
+ * root authorizes writing ONLY inside this root (never a wildcard).
+ */
+export const SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CQ-06-C3-C2-REUSABLE-COMPOSED-CQ-TRANSPORT-AND-SDT05-ACCEPTED-CURRENT-01";
+
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
 	VTK10_CANONICAL_EVIDENCE_ROOT,
 	SELECTIVE_CQ05_C6_EVIDENCE_ROOT,
 	SELECTIVE_CQ06_C2_C1_EVIDENCE_ROOT,
 	SELECTIVE_ESPC_COMPOSED_EVIDENCE_ROOT,
+	SELECTIVE_SDT05_TRANSPORT_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -258,21 +269,27 @@ export function supportedRouteRoster(
 			argv: ["--emit-descriptor"],
 		});
 	}
-	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — ONE allowlisted COMPOSED-PROOF route:
-	// the single ESPC-02 subject whose registration carries the typed incumbent
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — ONE allowlisted COMPOSED-PROOF route
+	// family: the ESPC-02 subject whose registration carries the typed incumbent
 	// binding, the EXACT subject/scope/schema, the complete nine-phase roster and
 	// the complete imported whole-file source-input closure. The entrypoint and
 	// the argv SHAPE are repository-owned; only the resolved qualifying commit and
 	// the fresh ACT-owned invocation subdir are dynamic.
+	// ACT-CLINEMM-CQ-06-C3-C2 — the SAME dispatch now also admits the SDT-05
+	// composed family, keyed by its own registered binding discriminator. The
+	// entrypoint comes from the family adapter (imported constant), never from a
+	// receipt.
 	for (const reg of registrations) {
 		const binding = reg.binding;
-		if (binding === null || binding.kind !== ESPC02_COMPOSED_BINDING_KIND) continue;
-		if (!hasCompleteEspcComposedClosure(reg, binding)) continue;
+		if (binding === null || !isComposedProofBindingKind(binding.kind)) continue;
+		if (!hasCompleteComposedClosure(reg, binding)) continue;
+		const family = composedProofFamilyFor(binding.kind);
+		if (family === null) continue;
 		out.push({
 			subjectId: reg.subjectId,
 			selectorKind: "composed-proof",
 			selectorValue: reg.subjectId,
-			entrypoint: ESPC02_COMPOSED_ENTRYPOINT,
+			entrypoint: family.entrypoint,
 			argv: [
 				"--ref",
 				ESPC02_COMPOSED_ARGV_HEAD_TOKEN,
@@ -284,39 +301,19 @@ export function supportedRouteRoster(
 	return out;
 }
 
-function sameStringSet(a: readonly string[], b: readonly string[]): boolean {
-	if (a.length !== b.length) return false;
-	const set = new Set(a);
-	return b.every((v) => set.has(v)) && set.size === b.length;
-}
-
 /**
- * The composed-proof closure must match the incumbently registered ESPC binding
- * EXACTLY: exact subject, exact declared/qualification scope, exact schema and
- * schema version, exact nine-phase roster + derived final, exact phase-scope set
- * and the complete imported source-input closure. No partial closure, no second
- * roster.
+ * The composed-proof closure must match the family's IMPORTED canonical
+ * identities EXACTLY (subject, declared/qualification scope, schema + version,
+ * ordered phase roster + derived final, phase-scope set, complete whole-file
+ * source-input closure). Dispatched by the registered binding discriminator;
+ * both known families are checked by the same shared contract.
  */
-function hasCompleteEspcComposedClosure(
+function hasCompleteComposedClosure(
 	reg: Registration,
-	binding: EspcComposedProofReceiptBinding,
+	binding: NonNullable<Registration["binding"]>,
 ): boolean {
-	if (reg.kind !== "ACT_LOCAL_QUALIFICATION") return false;
-	if (reg.subjectId !== ESPC02_SUBJECT_ID) return false;
-	if (binding.subjectId !== ESPC02_SUBJECT_ID) return false;
-	if (reg.declaredScope !== ESPC02_CANONICAL_SCOPE) return false;
-	if (binding.qualificationScope !== ESPC02_CANONICAL_SCOPE) return false;
-	if (binding.schema !== ESPC02_COMPOSED_RECEIPT_SCHEMA) return false;
-	if (binding.schemaVersion !== ESPC02_COMPOSED_RECEIPT_SCHEMA_VERSION) return false;
-	if (!sameStringSet(binding.requiredPhases, ESPC02_COMPOSED_PHASE_ROSTER)) return false;
-	if (binding.finalPhaseId !== ESPC02_FINAL_PHASE_ID) return false;
-	if (!sameStringSet(binding.requiredScopes, ESPC02_REQUIRED_PHASE_SCOPES)) return false;
-	if (binding.requiredInputs.length !== ESPC02_COMPOSED_REQUIRED_INPUTS.length) return false;
-	const expected = new Map(ESPC02_COMPOSED_REQUIRED_INPUTS.map((i) => [i.path, i.role] as const));
-	for (const input of binding.requiredInputs) {
-		if (expected.get(input.path) !== input.role) return false;
-	}
-	return expected.size === binding.requiredInputs.length;
+	if (!isComposedProofBindingKind(binding.kind)) return false;
+	return composedProofClosureMatches(reg, binding as unknown as Parameters<typeof composedProofClosureMatches>[1]);
 }
 
 /** The closure must declare the lockfile, both runners and the proof subjects. */
@@ -361,8 +358,10 @@ export function unsupportedClassReason(reg: Registration): TypedReason | null {
 			}
 			return null;
 		}
-		if (b !== null && b.kind === ESPC02_COMPOSED_BINDING_KIND) {
-			if (!hasCompleteEspcComposedClosure(reg, b)) {
+		if (b !== null && isComposedProofBindingKind(b.kind)) {
+			// ACT-CLINEMM-CQ-06-C3-C2 — the SAME closure contract for BOTH known
+			// composed families, dispatched by the registered binding discriminator.
+			if (!hasCompleteComposedClosure(reg, b)) {
 				return { code: "UNSUPPORTED_REQUIRED_INPUT_CLOSURE_INCOMPLETE", detail: reg.subjectId };
 			}
 			return null;
@@ -531,23 +530,61 @@ const ESPC_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
 ]);
 
-function admitsFirstEspcComposedCandidate(
+/**
+ * ACT-CLINEMM-CQ-06-C3-C2 — SCOPE-LOCAL first-candidate admission for the SDT-05
+ * composed-proof subject, the exact analogue of the ESPC admission above.
+ *
+ * The SDT-05 baseline is deliberately UNKNOWN: the historical source-qualified
+ * predecessor receipt is DIAGNOSTIC ONLY (its recorded execution owner / confined
+ * root belong to the historical act, so it is refused under THIS act's fresh
+ * execution identity) and the accepted index has ZERO SDT-05 entries. For THIS
+ * EXACT typed subject AND declared scope ONLY, that absent baseline is understood:
+ * the registered composed-proof route is about to acquire a FRESH accepted receipt
+ * for the ACTUAL committed subject.
+ *
+ * It is admitted ONLY while no accepted index entry exists for the subject: the
+ * baseline selection must be the bare not-indexed refusal and nothing else. A
+ * conflicting, malformed, ambiguous or already-accepted index entry NEVER reaches
+ * this admission (its refusal reasons are not in the allowed set), and no other
+ * subject, scope, registration class or binding kind ever receives it.
+ */
+const SDT05_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: SDT05_SUBJECT_ID,
+	scope: SDT05_CANONICAL_SCOPE,
+} as const;
+
+const SDT05_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"SDT05_BINDING_ACCEPTANCE_NOT_INDEXED",
+	// The historical predecessor receipt records the HISTORICAL execution owner
+	// and a historical invocation root; under THIS act's fresh execution identity
+	// it is refused for exactly those reasons (diagnostic, never accepted).
+	"SDT05_EXECUTION_OWNER_ACT_MISMATCH",
+	"SDT05_INVOCATION_ROOT_UNCONFINED",
+	"SDT05_SOURCE_ROSTER_ENTRY_MISSING",
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
+	"INPUT_CHANGED",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+]);
+
+function admitsFirstComposedCandidate(
 	observation: SubjectObservation,
 	reg: Registration | null,
 ): boolean {
-	if (observation.subjectId !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
-	if (observation.applicability.scope !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope) return false;
 	if (reg === null) return false;
-	if (reg.subjectId !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) return false;
-	if (reg.declaredScope !== ESPC_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope) return false;
 	const binding = reg.binding;
-	if (binding === null || binding.kind !== ESPC02_COMPOSED_BINDING_KIND) return false;
-	if (!hasCompleteEspcComposedClosure(reg, binding)) return false;
+	if (binding === null || !isComposedProofBindingKind(binding.kind)) return false;
+	const family = composedProofFamilyFor(binding.kind);
+	if (family === null) return false;
+	if (observation.subjectId !== family.subjectId) return false;
+	if (observation.applicability.scope !== family.scope) return false;
+	if (reg.subjectId !== family.subjectId) return false;
+	if (reg.declaredScope !== family.scope) return false;
+	if (!hasCompleteComposedClosure(reg, binding)) return false;
 	// NO accepted index entry: the selection must be the bare "not indexed" refusal.
 	const selection = observation.baseline.selection;
 	if (selection.source !== "REFUSED") return false;
 	return (
-		selection.reasons.length === 1 && selection.reasons[0]?.code === "ESPC_BINDING_ACCEPTANCE_NOT_INDEXED"
+		selection.reasons.length === 1 && selection.reasons[0]?.code === family.notIndexedReasonCode
 	);
 }
 
@@ -561,8 +598,11 @@ function diagnosisUnderstood(observation: SubjectObservation, reg: Registration 
 	if (admitsUnavailableHistoricalSubject(observation, reg)) {
 		for (const c of RENEWAL_BUDGET_FRESH_CANDIDATE_CODES) allowed.add(c);
 	}
-	if (admitsFirstEspcComposedCandidate(observation, reg)) {
+	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		if (observation.subjectId === SDT05_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId) {
+			for (const c of SDT05_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		}
 	}
 	return reasons.every((r) => allowed.has(r.code));
 }
@@ -1013,6 +1053,7 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 					},
 				})
 			: null;
+	const composedFamily = composedProofFamilyFor(input.binding.kind);
 	const parsed =
 		input.binding.kind === "canonical-compiled-artifact"
 			? parseCanonicalArtifactReceipt(
@@ -1021,11 +1062,11 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 					input.subjectId,
 					canonicalObservation,
 				)
-			: input.binding.kind === ESPC02_COMPOSED_BINDING_KIND
-				? parseEspcComposedReceipt(input.receiptText, {
-						evidence: espcEvidenceView(evidenceObservedSnapshot),
-						provenance: espcProvenance(input.snapshot),
-						expectedExecutionOwnerAct: (binding as EspcComposedProofReceiptBinding)
+			: composedFamily !== null
+				? composedFamily.parseReceipt(input.receiptText, {
+						evidence: composedEvidenceView(evidenceObservedSnapshot),
+						provenance: composedProvenance(input.snapshot),
+						expectedExecutionOwnerAct: (binding as unknown as { executionOwnerAct: string })
 							.executionOwnerAct,
 						expectedExecutionSubject:
 							input.snapshot.commit === null || input.snapshot.tree === null
@@ -1034,18 +1075,23 @@ function validateCandidate(input: CandidateInput): CandidateResult {
 										commit: input.snapshot.commit,
 										tree: input.snapshot.tree,
 									},
+						confinedEvidenceRoot: (binding as unknown as { confinedEvidenceRoot?: string })
+							.confinedEvidenceRoot ?? ".factory/evidence",
 					})
 				: parseGateKernelReceipt(input.receiptText, binding as GateKernelBinding);
 	if (!parsed.acceptanceValid) {
 		return { validated: false, reasons: parsed.acceptanceReasons, successor: null, indexText: null };
 	}
-	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — composed-proof invitation-root CUSTODY.
+	// ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — composed-proof invocation-root CUSTODY.
 	// The committed receipt is only accepted when its recorded invocation root is
 	// strictly INSIDE the ACT-owned evidence root that owns the receipt path.
-	if (input.binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
-		const rootReason = espcInvocationRootReason(
+	// ACT-CLINEMM-CQ-06-C3-C2 — the same custody guard now applies to BOTH known
+	// composed families, dispatched by the registered binding discriminator.
+	if (composedFamily !== null) {
+		const rootReason = composedInvocationRootReason(
+			composedFamily.custodyCodePrefix,
 			input.receiptPath,
-			(parsed as EspcComposedParseResult).invocationRoot,
+			(parsed as ComposedProofParseOutcome).invocationRoot,
 		);
 		if (rootReason !== null) {
 			return { validated: false, reasons: [rootReason], successor: null, indexText: null };
@@ -1356,7 +1402,7 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 		if (
 			reg.binding.kind !== "gate-canonical-receipt-json" &&
 			reg.binding.kind !== "canonical-compiled-artifact" &&
-			reg.binding.kind !== ESPC02_COMPOSED_BINDING_KIND
+			!isComposedProofBindingKind(reg.binding.kind)
 		) {
 			outcomes.push(
 				refusedOutcome({
@@ -1393,21 +1439,27 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 					});
 		const probeReceiptPath =
 			evidenceToken === null ? reg.binding.receiptPath : deps.receiptPathFor(entry.subjectId, evidenceToken);
+		const probeFamily = composedProofFamilyFor(reg.binding.kind);
 		const probeRecordedInputs: Readonly<Record<string, string>> =
 			reg.binding.kind === "gate-canonical-receipt-json"
 				? parseGateKernelReceipt(run.receiptText, {
 						...(reg.binding as GateKernelBinding),
 						receiptPath: probeReceiptPath,
 					}).recordedInputs
-				: reg.binding.kind === ESPC02_COMPOSED_BINDING_KIND
-					? parseEspcComposedReceipt(run.receiptText, {
+				: probeFamily !== null
+					? probeFamily.parseReceipt(run.receiptText, {
 							// The post-run conservation probe only needs the candidate's
 							// RECORDED inputs; the artifact/provenance verdict is the status
 							// authority's, evaluated below from committed bytes.
-							evidence: espcEvidenceView(deps.snapshot),
-							provenance: espcProvenance(deps.snapshot),
-							expectedExecutionOwnerAct: (reg.binding as EspcComposedProofReceiptBinding)
-								.executionOwnerAct,
+							evidence: composedEvidenceView(deps.snapshot),
+							provenance: composedProvenance(deps.snapshot),
+							expectedExecutionOwnerAct: (
+								reg.binding as unknown as { executionOwnerAct: string }
+							).executionOwnerAct,
+							expectedExecutionSubject: null,
+							confinedEvidenceRoot:
+								(reg.binding as unknown as { confinedEvidenceRoot?: string })
+									.confinedEvidenceRoot ?? ".factory/evidence",
 						}).recordedInputs
 					: parseCanonicalArtifactReceipt(
 							run.receiptText,
@@ -1484,7 +1536,10 @@ export function executeSelectivePlan(plan: SelectivePlan, deps: ExecuteDeps): Se
 				// unparseable candidate receipt is refused by the status authority below
 			}
 		}
-		if (reg.binding.kind === ESPC02_COMPOSED_BINDING_KIND) {
+		if (isComposedProofBindingKind(reg.binding.kind)) {
+			// ACT-CLINEMM-CQ-06-C3-C2 — BOTH composed families record their phase
+			// artifacts in the same `phases[].artifacts[].path` shape; the paths are
+			// normalized and confined by each family's own typed parser below.
 			try {
 				const parsedReceipt = JSON.parse(run.receiptText) as {
 					phases?: { artifacts?: { path?: unknown }[] }[];
@@ -1946,9 +2001,14 @@ export interface SpawnRunnerOptions {
 	readonly env?: Readonly<Record<string, string>>;
 }
 
+/** The exact composed-proof entrypoints (one per known family, never more). */
+const COMPOSED_PROOF_ENTRYPOINTS: readonly string[] = COMPOSED_PROOF_FAMILY_ADAPTERS.map(
+	(a) => a.entrypoint,
+);
+
 /** Reject anything that is not an allowlisted kernel/canonical invocation. */
 function assertAllowlistedInvocation(invocation: QualificationInvocation): void {
-	if (invocation.entrypoint === ESPC02_COMPOSED_ENTRYPOINT) {
+	if (COMPOSED_PROOF_ENTRYPOINTS.includes(invocation.entrypoint)) {
 		// Fixed shape: --ref <40-hex> --out-dir <normalized ACT-owned subdir>.
 		if (
 			invocation.argv.length !== 4 ||
@@ -2001,10 +2061,23 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 	const timeoutMs = options.timeoutMs ?? 1_800_000;
 	return (invocation: QualificationInvocation): QualificationRunResult => {
 		assertAllowlistedInvocation(invocation);
-		const composed = invocation.entrypoint === ESPC02_COMPOSED_ENTRYPOINT;
+		const composedFamily = COMPOSED_PROOF_FAMILY_ADAPTERS.find(
+			(a) => a.entrypoint === invocation.entrypoint,
+		);
+		const composed = composedFamily !== undefined;
 		const receiptPath = join(tmpdir(), `cq03-qualify-${process.pid}-${Date.now()}.receipt.json`);
+		const composedEnv: Record<string, string> =
+			composedFamily?.bindingKind === SDT05_COMPOSED_BINDING_KIND
+				? {
+						// Hand the fresh execution identity to the SDT-05 campaign so the
+						// receipt records THIS act as execution owner and confines its
+						// output root to THIS act's own evidence root. The historical
+						// identity constants stay intact inside the family module.
+						[SDT05_TRANSPORT_EXECUTION_OWNER_ENV]: SDT05_TRANSPORT_EXECUTION_OWNER_ACT_ID,
+					}
+				: {};
 		const childEnv = composed
-			? { ...process.env, ...(options.env ?? {}) }
+			? { ...process.env, ...composedEnv, ...(options.env ?? {}) }
 			: { ...process.env, ...(options.env ?? {}), RECEIPT_OUT: receiptPath };
 		const canonical = invocation.entrypoint === VTK10_CANONICAL_REPOSITORY_ENTRYPOINT;
 		const r = canonical
@@ -2057,7 +2130,11 @@ export function spawnQualificationRunner(options: SpawnRunnerOptions): Qualifica
 		// The composed-proof campaign writes its OWN receipt inside its recorded
 		// invocation root; the kernel/canonical routes keep the isolated temp file.
 		const receiptReadPath = composed
-			? resolve(options.repoRoot, invocation.argv[3] as string, ESPC02_COMPOSED_RECEIPT_FILENAME)
+			? resolve(
+					options.repoRoot,
+					invocation.argv[3] as string,
+					(composedFamily as (typeof COMPOSED_PROOF_FAMILY_ADAPTERS)[number]).receiptFilename,
+				)
 			: receiptPath;
 		let receiptText: string | null = null;
 		try {
@@ -2268,12 +2345,18 @@ export function runCli(argv: readonly string[], io: CliIo = {}): number {
 		selectedRoute?.selectorKind === "composed-proof"
 			? composedProofInvocationOutDir(evidenceRoot, snapshot.commit)
 			: null;
+	const composedFamilyForRoute =
+		selectedRoute?.selectorKind === "composed-proof"
+			? (COMPOSED_PROOF_FAMILY_ADAPTERS.find((a) => a.entrypoint === selectedRoute.entrypoint) ?? null)
+			: null;
 	const receiptPathFor = (subjectId: string, evidenceToken: string): string =>
 		composedOutDir !== null
 			? // ACT-CLINEMM-CQ-06-C2-C2-C2-C2-C1-C1 — the composed-proof campaign writes
 				// its OWN receipt inside its recorded ACT-owned invocation root; that exact
 				// committed file IS the accepted receipt (no duplicate receipt bytes).
-				`${composedOutDir}/${ESPC02_COMPOSED_RECEIPT_FILENAME}`
+				// ACT-CLINEMM-CQ-06-C3-C2 — the receipt FILENAME comes from the selected
+				// family's own adapter (imported constant), never from a caller.
+				`${composedOutDir}/${(composedFamilyForRoute ?? (COMPOSED_PROOF_FAMILY_ADAPTERS[0] as (typeof COMPOSED_PROOF_FAMILY_ADAPTERS)[number])).receiptFilename}`
 			: `${receiptDirRel}/${subjectId}.${evidenceToken}.qualify-receipt.json`;
 	const driftProbe =
 		io.driftProbe ?? (() => gitDriftProbe(repoRoot, snapshot.commit as string, snapshot.tree ?? ""));
