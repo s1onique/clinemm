@@ -207,6 +207,7 @@ function main(): void {
 					...(worktree.readText(`${ROOT_REL}/phases/ORACLE_GENERATION/c1.rows.txt`) ?? "").trimEnd().split("\n").slice(1),
 				].join("\n")}\n`,
 				file: "c-oracle-semantic.json",
+				substituteBytes: true,
 			},
 		];
 		for (const tc of tamperCases) {

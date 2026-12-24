@@ -1,0 +1,38 @@
+{
+  "strictFreshness": {
+    "exit": 0,
+    "required": [
+      "vtk-kernel.renewal-budget",
+      "espc02.epistemic-progress-authority",
+      "sdt05.exact-content-search"
+    ],
+    "statuses": {
+      "vtk-kernel.renewal-budget": "CURRENT",
+      "espc02.epistemic-progress-authority": "CURRENT",
+      "sdt05.exact-content-search": "CURRENT"
+    },
+    "subjectsObserved": 24
+  },
+  "ciQualification": {
+    "exit": 0,
+    "mode": "check",
+    "ref": "HEAD",
+    "evaluatedCommit": "016d2906037dd38b4ea00bd439c709855b95825f",
+    "evaluatedTree": "bced2ca094674fe4ffedce1d59b64a626ce9471b",
+    "reasonCodes": [],
+    "mandatory": {
+      "subjectId": "vtk-kernel.renewal-budget",
+      "scope": "RENEWAL_BUDGET_PROOF_RECEIPT",
+      "resolved": true,
+      "reasons": []
+    }
+  },
+  "repositoryHygiene": {
+    "exit": 0,
+    "detail": "repository-root hygiene gate PASS: 26913 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=26912, tree entries=30859)"
+  },
+  "extensionTypecheck": {
+    "exit": 0,
+    "command": "apps/vscode: bun x tsc --noEmit"
+  }
+}

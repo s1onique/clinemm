@@ -1,0 +1,57 @@
+{
+  "commit": "5779dddc94ccf2922e70e5481509572543a26bf3",
+  "tree": "107dd17517f610ad8bc94f67693fdbeea55494b7",
+  "results": [
+    {
+      "label": "WORKTREE_REAL_RECEIPT",
+      "acceptanceValid": true,
+      "reasonCodes": [],
+      "artifacts": 49,
+      "commit": "5779dddc94ccf2922e70e5481509572543a26bf3",
+      "tree": "107dd17517f610ad8bc94f67693fdbeea55494b7",
+      "invocationRoot": ".factory/evidence/ACT-CLINEMM-CQ-06-C3-C3-C1-C1-SDT02-EXECUTABLE-CAMPAIGN-RUNNER-AND-VALIDATOR-01/campaign",
+      "receiptSha256": "2ee91bea98f1708aa3cb05ffcd1f1f70624be2f330eb5b6be19b12517a43eb6d"
+    },
+    {
+      "label": "COMMITTED_REAL_RECEIPT",
+      "acceptanceValid": true,
+      "reasonCodes": [],
+      "artifacts": 49,
+      "commit": "5779dddc94ccf2922e70e5481509572543a26bf3",
+      "tree": "107dd17517f610ad8bc94f67693fdbeea55494b7",
+      "receiptSha256": "2ee91bea98f1708aa3cb05ffcd1f1f70624be2f330eb5b6be19b12517a43eb6d"
+    },
+    {
+      "label": "TAMPER_CHANGED_DIGEST",
+      "acceptanceValid": false,
+      "reasonCodes": [
+        "ARTIFACT_DIGEST_MISMATCH"
+      ],
+      "expectRefusal": true
+    },
+    {
+      "label": "TAMPER_SELF_CONSISTENT_SEMANTIC_VERIFY_COUNT",
+      "acceptanceValid": false,
+      "reasonCodes": [
+        "VERIFY_COUNT_MISMATCH"
+      ],
+      "expectRefusal": true
+    },
+    {
+      "label": "TAMPER_SELF_CONSISTENT_SEMANTIC_ORACLE",
+      "acceptanceValid": false,
+      "reasonCodes": [
+        "ORACLE_NORMALIZED_DIGEST"
+      ],
+      "expectRefusal": true
+    },
+    {
+      "label": "TAMPER_SELF_CONSISTENT_SEMANTIC_WITNESS",
+      "acceptanceValid": false,
+      "reasonCodes": [
+        "WITNESS_TEST_NOT_PASSED"
+      ],
+      "expectRefusal": true
+    }
+  ]
+}
