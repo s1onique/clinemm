@@ -462,6 +462,20 @@ export class NativeFormatterInvocationRegistry {
 	}
 }
 
+/**
+ * ACT-CLINEMM-SDT-02-C2-C1-C1 (R4) — the default monotonic clock. `performance.now`
+ * is the incumbent monotonic elapsed clock; the receiver is preserved so it works
+ * detached. A wall-clock jump can never extend or shorten the frozen budget.
+ */
+function defaultMonotonicNow(): number {
+	const perf = (globalThis as { performance?: { now?: () => number } }).performance
+	if (perf !== undefined && typeof perf.now === "function") {
+		return perf.now.call(perf)
+	}
+	// Node exposes `performance` globally; the fallback only guards exotic hosts.
+	return Date.now()
+}
+
 /** A typed, closed result of awaiting the provider within the bounded budget. */
 type ProviderAwait =
 	| { readonly kind: "settled"; readonly observation: NativeFormatterProviderObservation }
@@ -544,7 +558,7 @@ export async function executeNativeFormatter(
 		expectedVersion,
 	})
 	const registry = deps.invocationRegistry
-	const now = deps.now ?? (() => Date.now())
+	const now = deps.now ?? defaultMonotonicNow
 	const budgetMs = Math.min(
 		deps.providerWaitMs ?? NATIVE_FORMATTER_LIMITS.providerWaitMs,
 		NATIVE_FORMATTER_LIMITS.providerWaitMs,
@@ -560,30 +574,43 @@ export async function executeNativeFormatter(
 	if (deps.approvalBound !== undefined && !deps.approvalBound()) {
 		return refuse("authority_unavailable", -1)
 	}
+	// R4: an exhausted/invalid budget refuses BEFORE the provider is called (no
+	// opaque provider work is started for a request that can never be admitted).
+	if (!Number.isFinite(budgetMs) || budgetMs <= 0) {
+		return refuse("provider_timeout", -1)
+	}
 	const target = deps.resolveTarget(invocation.request)
 	if (target === undefined) {
 		return refuse("subject_unavailable", -1)
 	}
-	// Capture the immutable baseline BEFORE the asynchronous provider call.
-	const baseline = deps.captureBaseline(target)
-	if (baseline === undefined) {
-		return refuse("subject_unavailable", -1)
-	}
 
-	// Reserve the trusted operation identity BEFORE the provider is dispatched.
-	const bindingKey = [
+	// R3: determine replay BEFORE capturing a fresh mutable baseline. The
+	// binding key is the LOGICAL request identity (path, document URI,
+	// incarnation, captured options/authority identity) and deliberately does
+	// NOT include the mutable document version: a version that moved because the
+	// ORIGINAL accepted effect committed is still the same logical request.
+	// A changed request/target/authority identity is a conflict.
+	const preBindingKey = [
 		invocation.request.path,
-		baseline.documentUri,
-		baseline.documentIncarnation,
-		String(baseline.version),
+		target.documentUri,
 		deps.bindingIdentity?.() ?? "",
 	].join("\u0000")
 	if (registry !== undefined) {
-		const reservation = registry.reserve(invocation.operationId, bindingKey)
-		if (reservation.kind === "duplicate_terminal") return reservation.result
-		if (reservation.kind === "duplicate_pending") return refuse("duplicate_pending", baseline.version)
-		if (reservation.kind === "identity_conflict") return refuse("operation_conflict", baseline.version)
-		if (reservation.kind === "limit_reached") return refuse("capacity_reached", baseline.version)
+		const preReservation = registry.reserve(invocation.operationId, preBindingKey)
+		if (preReservation.kind === "duplicate_terminal") return preReservation.result
+		if (preReservation.kind === "duplicate_pending") return refuse("duplicate_pending", -1)
+		if (preReservation.kind === "identity_conflict") return refuse("operation_conflict", -1)
+		if (preReservation.kind === "limit_reached") return refuse("capacity_reached", -1)
+	}
+
+	// Capture the immutable baseline BEFORE the asynchronous provider call.
+	const baseline = deps.captureBaseline(target)
+	if (baseline === undefined) {
+		// The reservation (if any) stays OPEN with no result — never a false
+		// terminal. Complete it as a bounded refusal so the record cannot hang.
+		const result = refuse("subject_unavailable", -1)
+		if (registry !== undefined) registry.complete(invocation.operationId, result)
+		return result
 	}
 
 	const run = async (): Promise<NativeFormatterResult> => {

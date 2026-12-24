@@ -147,6 +147,8 @@ import {
 	type ToolchainVerificationResult,
 } from "./toolchain-verification-producer"
 import { resolveToolchainConfigurationRevision, resolveToolchainVerificationContext } from "./vscode-run-commands-tool"
+import { NativeFormatterApprovalGrantStore } from "./native-formatter-approval-grants"
+import { FORMAT_DOCUMENT_TOOL_NAME } from "./native-document-formatter"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 import { createVscodeSubmitExecutor } from "./vscode-submit-executor"
 import { getEffectiveTerminalExecutionMode } from "./vscode-terminal-execution-mode"
@@ -625,6 +627,12 @@ export class VscodeSessionHost implements SdkSessionHost {
 			token: number
 			workspaceRoot?: string
 		} = { token: 0 }
+
+		// ACT-CLINEMM-SDT-02-C2-C1-C1 (R1): the host-owned approval-grant store
+		// bridging the INCUMBENT per-invocation approval decision to the native
+		// formatter route. Bound to the runtime `toolCallId` + exact path,
+		// fail-closed, bounded and per host instance.
+		const formatterApprovalGrants = new NativeFormatterApprovalGrantStore()
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -1189,6 +1197,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// ACT-CLINEMM-ALS-04-C3 (F15): forward the narrow editor-transport
 				// seam (absent in production -> default lazy require("vscode")).
 				codeIntelligenceEditorModule: options.codeIntelligenceEditorModule,
+				// ACT-CLINEMM-SDT-02-C2-C1-C1 (R1): the real approval CONSUMER. It
+				// answers ONLY for the exact runtime trusted call id AND exact
+				// requested path that the incumbent approval producer approved.
+				formatDocumentIsOperationApproved: (operationId: string, requestPath: string) =>
+					formatterApprovalGrants.isApproved(operationId, requestPath),
 			})
 			// ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: install the Round C
 			// `LatencyTraceSink` for THIS session.
@@ -1436,9 +1449,31 @@ export class VscodeSessionHost implements SdkSessionHost {
 		const inner = await ClineCore.create({
 			backendMode: "local",
 			capabilities: {
-				requestToolApproval: options.requestToolApproval as
-					| ((request: ToolApprovalRequest) => Promise<ToolApprovalResult>)
-					| undefined,
+				requestToolApproval: (() => {
+					const rawApproval = options.requestToolApproval as
+						| ((request: ToolApprovalRequest) => Promise<ToolApprovalResult>)
+						| undefined
+					if (rawApproval === undefined) return undefined
+					// ACT-CLINEMM-SDT-02-C2-C1-C1 (R1): the incumbent approval
+					// PRODUCER wrapper. On an approved `format_document` decision
+					// it records a grant bound to the runtime `toolCallId` AND the
+					// exact requested path; a denied/malformed decision revokes any
+					// prior grant for that call. It adds NO auto-approval: the
+					// decision is exactly the incumbent callback's own result.
+					return async (request: ToolApprovalRequest): Promise<ToolApprovalResult> => {
+						const result = await rawApproval(request)
+						if (request.toolName === FORMAT_DOCUMENT_TOOL_NAME) {
+							const input = request.input as { path?: unknown } | undefined
+							const requestedPath = typeof input?.path === "string" ? input.path : undefined
+							if (result.approved === true && requestedPath !== undefined) {
+								formatterApprovalGrants.grant(request.toolCallId, requestedPath)
+							} else {
+								formatterApprovalGrants.revoke(request.toolCallId)
+							}
+						}
+						return result
+					}
+				})(),
 				toolExecutors: Object.keys(toolExecutors).length > 0 ? toolExecutors : undefined,
 			},
 			toolPolicies: options.toolPolicies,

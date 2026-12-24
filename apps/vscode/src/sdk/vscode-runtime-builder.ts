@@ -174,11 +174,14 @@ export interface VscodeExtraToolsOptions {
 	/** ACT-CLINEMM-SDT-02-C2 — cancellation observed before any formatter effect. */
 	formatDocumentIsCancelled?: () => boolean
 	/**
-	 * ACT-CLINEMM-SDT-02-C2 — incumbent per-operation approval predicate. Bound to
-	 * the operation id by the host's approval path; absent leaves the guarded
-	 * adapter's per-operation approval unbound, so mutation is refused.
+	 * ACT-CLINEMM-SDT-02-C2-C1-C1 (R1) — incumbent per-operation approval
+	 * predicate, bound to the RUNTIME trusted call id AND the exact requested
+	 * path. Supplied by the host's real approval producer
+	 * (`NativeFormatterApprovalGrantStore`, recorded at the incumbent
+	 * `requestToolApproval` decision). Absent leaves the guarded adapter's
+	 * per-operation approval unbound, so mutation is refused.
 	 */
-	formatDocumentIsOperationApproved?: (operationId: string) => boolean
+	formatDocumentIsOperationApproved?: (operationId: string, requestPath: string) => boolean
 	/**
 	 * Lazy factory for the VscodeTerminalManager.
 	 * When provided, the custom `run_commands` tool replaces the SDK's

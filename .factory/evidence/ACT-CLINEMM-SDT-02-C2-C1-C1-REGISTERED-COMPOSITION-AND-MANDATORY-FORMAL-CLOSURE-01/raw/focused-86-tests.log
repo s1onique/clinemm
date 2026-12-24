@@ -1,0 +1,26 @@
+(node:62619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:62657) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/revision-conditional-editor-mutation.test.ts (41 tests) 8ms
+ ✓ src/sdk/native-document-formatter.test.ts (16 tests) 6ms
+ ✓ src/sdk/sdt02c2c1c1.registered-composition.witness.test.ts (9 tests) 6ms
+ ✓ src/sdk/sdt02c2c1.registered-formatter-lifecycle.test.ts (20 tests) 66ms
+
+ Test Files  4 passed (4)
+      Tests  86 passed (86)
+   Start at  09:27:42
+   Duration  3.12s (transform 7.59s, setup 11.53s, import 185ms, tests 86ms, environment 0ms)
+

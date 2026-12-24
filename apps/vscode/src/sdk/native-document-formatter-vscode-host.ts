@@ -111,11 +111,14 @@ export interface VscodeNativeFormatterHostOptions {
 	 */
 	invocationRegistry?: NativeFormatterInvocationRegistry
 	/**
-	 * Incumbent approval observation for a specific operation id. Supplied by the
-	 * host's approval path; an absent/refusing predicate leaves the guarded
-	 * adapter's per-operation approval unbound, so mutation is refused.
+	 * ACT-CLINEMM-SDT-02-C2-C1-C1 (R1) — the incumbent approval observation for
+	 * THIS exact trusted call identity AND the exact requested path. Supplied by
+	 * the host's real approval producer (`NativeFormatterApprovalGrantStore`,
+	 * bound to the runtime `toolCallId` + path at the incumbent
+	 * `requestToolApproval` decision). An absent/refusing predicate leaves the
+	 * guarded adapter's per-operation approval unbound, so mutation is refused.
 	 */
-	isOperationApproved?: (operationId: string) => boolean
+	isOperationApproved?: (operationId: string, requestPath: string) => boolean
 	/** Optional monotonic clock (ms) for the bounded provider-wait budget. */
 	now?: () => number
 	/** Optional narrowing of the provider-wait budget (never widened). */
@@ -263,6 +266,16 @@ function resolveAuthorizedWorkspaceRoot(candidate: string | undefined): string |
 	return trimmed
 }
 
+/**
+ * ACT-CLINEMM-SDT-02-C2-C1-C1 (R2) — the ONE bounded invocation-lifecycle owner
+ * of this host instance. It is allocated ONCE and closed over by `depsFor`, so
+ * the registry the host allocates is the registry the formatter invocation
+ * consumes (the previous code stored it in `effectiveOptions` while `depsFor`
+ * read the raw `options.invocationRegistry`, so a default-registered host had
+ * NO lifecycle owner and a duplicate could dispatch the provider twice).
+ */
+type InvocationLifecycleOwner = NativeFormatterInvocationRegistry
+
 /** A bounded `unavailable` adapter result when no editor remains to compose. */
 function unavailableResult(operationId: string, expectedVersion: number) {
 	return {
@@ -287,7 +300,11 @@ function unavailableResult(operationId: string, expectedVersion: number) {
  */
 export function createVscodeNativeFormatterHost(
 	options: VscodeNativeFormatterHostOptions,
-): (request: NativeFormatterRequest, operationId: string) => Promise<NativeFormatterResult> {
+): (
+	request: NativeFormatterRequest,
+	operationId: string,
+	invocation?: { readonly isCancelled?: () => boolean; readonly trustedCallId?: string },
+) => Promise<NativeFormatterResult> {
 	const workspaceRoot = resolveAuthorizedWorkspaceRoot(options.workspaceRoot)
 	const loadModule =
 		options.loadVscodeModule ??
@@ -307,11 +324,16 @@ export function createVscodeNativeFormatterHost(
 		return absolute
 	}
 
+	// R2: the ONE bounded lifecycle owner allocated for this host instance.
+	const invocationLifecycle: InvocationLifecycleOwner =
+		options.invocationRegistry ?? new NativeFormatterInvocationRegistry()
+
 	const depsFor = (
 		absolutePath: string,
 		invocationIsCancelled?: () => boolean,
 		trustedCallId?: string,
 		operationId?: string,
+		requestPath?: string,
 	): NativeFormatterHostDeps => {
 		const editorFor = (): VscodeFormatterEditor | undefined =>
 			findVisibleEditorForPath(loadModule(), absolutePath) as VscodeFormatterEditor | undefined
@@ -320,7 +342,11 @@ export function createVscodeNativeFormatterHost(
 		// editor BEFORE the provider is awaited, then bound into the invocation
 		// identity and forwarded verbatim. Unresolved options fail closed.
 		let capturedOptions: { readonly tabSize: number; readonly insertSpaces: boolean } | undefined
-		const approvalKey = trustedCallId ?? operationId ?? ""
+		// R5: the approval key is ONLY the trusted runtime call identity. There is
+		// NO fallback to the operation id (which can be locally minted), so a
+		// missing trusted identity yields an empty key and the pre-provider
+		// approval gate refuses (fail closed).
+		const approvalKey = trustedCallId ?? ""
 
 		return {
 			activationEnabled: () => options.resolveActivationEnabled?.() === true,
@@ -328,13 +354,19 @@ export function createVscodeNativeFormatterHost(
 			// F1: the incumbent approval observation for THIS exact trusted
 			// operation identity. Absent predicate or false => refuse BEFORE the
 			// provider (an unadmitted request never invokes the opaque provider).
-			approvalBound: () => approvalKey.length > 0 && options.isOperationApproved?.(approvalKey) === true,
+			approvalBound: () =>
+				approvalKey.length > 0 &&
+				typeof requestPath === "string" &&
+				requestPath.length > 0 &&
+				options.isOperationApproved?.(approvalKey, requestPath) === true,
 			// F1: cancellation is the REAL invocation cancellation composed with
 			// any host-supplied predicate — never a model value.
 			isCancelled: () => options.isCancelled?.() === true || invocationIsCancelled?.() === true,
 			now: options.now,
 			...(options.providerWaitMs !== undefined ? { providerWaitMs: options.providerWaitMs } : {}),
-			...(options.invocationRegistry !== undefined ? { invocationRegistry: options.invocationRegistry } : {}),
+			// R2: ALWAYS the host-owned lifecycle owner (allocated once per host
+			// instance), never the raw option that a default-registered host omits.
+			invocationRegistry: invocationLifecycle,
 			resolveTarget: (): NativeFormatterTarget | undefined => {
 				const editor = editorFor()
 				if (editor === undefined) return undefined
@@ -399,7 +431,10 @@ export function createVscodeNativeFormatterHost(
 					expectedVersion: baseline.version,
 					edits,
 				}
-				const approved = options.isOperationApproved?.(operationId) === true
+				const approved =
+					typeof requestPath === "string" &&
+					requestPath.length > 0 &&
+					options.isOperationApproved?.(operationId, requestPath) === true
 				return await applyRevisionConditionalVscodeEdit(
 					{
 						editor: editor as never,
@@ -414,16 +449,10 @@ export function createVscodeNativeFormatterHost(
 		}
 	}
 
-	const defaultInvocationRegistry = options.invocationRegistry ?? new NativeFormatterInvocationRegistry()
-	const effectiveOptions: VscodeNativeFormatterHostOptions = {
-		...options,
-		invocationRegistry: defaultInvocationRegistry,
-	}
-
 	return async (
 		request: NativeFormatterRequest,
 		operationId: string,
-		invocation?: { readonly isCancelled?: () => boolean },
+		invocation?: { readonly isCancelled?: () => boolean; readonly trustedCallId?: string },
 	): Promise<NativeFormatterResult> => {
 		const absolutePath = resolveAbsolutePath(request.path)
 		if (absolutePath === undefined) {
@@ -435,10 +464,18 @@ export function createVscodeNativeFormatterHost(
 				expectedVersion: -1,
 			}
 		}
-		const trustedCallId = effectiveOptions.trustedOperationIdentity?.()
-		return await executeNativeFormatter(depsFor(absolutePath, invocation?.isCancelled, trustedCallId, operationId), {
-			operationId,
-			request,
-		})
+		// R5: the runtime-trusted call identity travels on the invocation binding
+		// (`invocation.trustedCallId`, stamped by the tool from
+		// `AgentToolContext.toolCallId`). A direct host option is retained only
+		// for the standalone adapter seam; the operation id is NEVER used as a
+		// substitute for the trusted identity.
+		const trustedCallId = invocation?.trustedCallId ?? options.trustedOperationIdentity?.()
+		return await executeNativeFormatter(
+			depsFor(absolutePath, invocation?.isCancelled, trustedCallId, operationId, request.path),
+			{
+				operationId,
+				request,
+			},
+		)
 	}
 }

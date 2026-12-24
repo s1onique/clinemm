@@ -40,6 +40,13 @@ export type FormatDocumentInput = z.infer<typeof FormatDocumentInputSchema>
  */
 export interface FormatDocumentInvocation {
 	readonly isCancelled?: () => boolean
+	/**
+	 * ACT-CLINEMM-SDT-02-C2-C1-C1 (R5) — the runtime-owned trusted call identity.
+	 * This is the ONLY namespace an approval grant may be bound to; a call with
+	 * no trusted identity is refused BEFORE the host runner (no minted
+	 * substitute, no approval consumption, no provider dispatch).
+	 */
+	readonly trustedCallId?: string
 }
 
 /** The host-side runner the tool delegates to (binds the VS Code host adapter). */
@@ -52,18 +59,30 @@ export type FormatDocumentRunner = (
 export interface FormatDocumentToolOptions {
 	/** The production host runner (createVscodeNativeFormatterHost(...) in the VS Code host). */
 	run: FormatDocumentRunner
-	/** Operation-id minter; host-owned, monotonic, never model-supplied. */
+	/**
+	 * Retired (R5). A locally minted operation id is NOT a trusted runtime call
+	 * identity and can never be bound to an approval grant, so there is no
+	 * minting fallback any more. Preserved only as an inert option so existing
+	 * call sites type-check; it is never consulted.
+	 */
 	mintOperationId?: () => string
 }
 
-let fallbackOperationCounter = 0
-function defaultMintOperationId(): string {
-	fallbackOperationCounter += 1
-	return `format-document-${Date.now()}-${fallbackOperationCounter}`
+/**
+ * ACT-CLINEMM-SDT-02-C2-C1-C1 (R5) — extract the ONLY trusted call identity the
+ * runtime supplies. A missing, empty or non-string `context.toolCallId` yields
+ * `undefined`, and the caller MUST refuse (fail closed). Never derived from
+ * model input, a minted counter, a feature flag or workspace trust.
+ */
+function trustedCallIdentityOf(context: AgentToolContext | undefined): string | undefined {
+	const candidate = context?.toolCallId
+	if (typeof candidate !== "string") return undefined
+	const trimmed = candidate.trim()
+	if (trimmed.length === 0) return undefined
+	return trimmed
 }
 
 export function createFormatDocumentTool(options: FormatDocumentToolOptions): AgentTool {
-	const mintOperationId = options.mintOperationId ?? defaultMintOperationId
 	const tool: AgentTool = createTool({
 		name: FORMAT_DOCUMENT_TOOL_NAME,
 		description: FORMAT_DOCUMENT_TOOL_DESCRIPTION,
@@ -88,18 +107,26 @@ export function createFormatDocumentTool(options: FormatDocumentToolOptions): Ag
 				}
 			}
 			const request: NativeFormatterRequest = { path: parsed.data.path }
-			// ACT-CLINEMM-SDT-02-C2-C1 (F1): the trusted runtime call identity is
+			// ACT-CLINEMM-SDT-02-C2-C1-C1 (R5): the trusted runtime call identity is
 			// the runtime-minted `context.toolCallId` — never a model field and
-			// never a bare minted counter when the runtime supplies one. The real
-			// invocation cancellation is the runtime `context.signal`.
-			const trustedCallId =
-				typeof context?.toolCallId === "string" && context.toolCallId.length > 0 ? context.toolCallId : undefined
-			const operationId = trustedCallId ?? mintOperationId()
+			// never a locally minted substitute. A call with NO trusted identity
+			// cannot be bound to an approval grant, so it is REFUSED here, BEFORE
+			// the host runner: no approval consumption and no provider dispatch.
+			const trustedCallId = trustedCallIdentityOf(context)
+			if (trustedCallId === undefined) {
+				return {
+					operationId: "",
+					outcome: "authority_unavailable" as const,
+					expectedVersion: -1,
+					note: "refused: no runtime-trusted call identity for this invocation",
+				}
+			}
 			const signal = context?.signal
 			const invocation: FormatDocumentInvocation = {
 				isCancelled: () => signal?.aborted === true,
+				trustedCallId,
 			}
-			return await options.run(request, operationId, invocation)
+			return await options.run(request, trustedCallId, invocation)
 		},
 	})
 	tool.validateInput = (input: unknown) => {
