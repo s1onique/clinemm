@@ -1,0 +1,33 @@
+{
+ "act_id": "ACT-CLINEMM-CQ-06-C1-FORMAL-PROOF-MANDATORY-GATE-AND-CQ-ENROLLMENT-01",
+ "repository_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+ "origin": "git@github.com:s1onique/clinemm.git",
+ "branch": "main",
+ "entry_head": "70e08d6210213a5df286e4a6ed747a45dbb6ac8b",
+ "entry_tree": "b3902d3ac4fb28f4d2d7b88185b03a81b7879f25",
+ "utc_entry": "2026-12-24T00:01:09Z",
+ "parent_recon_entry_head": "f181581e154c5c39cfc193e78f22e23bf6129090",
+ "parent_is_ancestor": true,
+ "parent_evidence_manifest": "13/13 OK (shasum -a 256 -c SHA256SUMS)",
+ "status_porcelain_entries_at_entry": 0,
+ "worktrees": 1,
+ "stashes": 0,
+ "active_merge_rebase_cherrypick_bisect": "none (AUTO_MERGE ref is inert residue, no MERGE_HEAD)",
+ "predicted_vs_observed_head": "ENTRY_HEAD is not the sponsor-supplied parent ENTRY_HEAD: 2 external commits landed since (f13a3aa8c ESPC-02-C1 F02/F08; 70e08d621 parent recon evidence). Recorded as drift, not custody P0.",
+ "tools": {
+  "dafny": "4.11.0 (/run/current-system/sw/bin/dafny)",
+  "bun": "1.4.4 (~/.bun/bin/bun, not on PATH)",
+  "node": "not on PATH",
+  "z3": "not on PATH (Dafny 4.11 bundles solver)",
+  "nix": "present; pinned tools/formal-verification/flake.nix"
+ },
+ "baseline_tests": {
+  "ci-qualification.test.ts": "14 pass / 0 fail",
+  "freshness-status.test.ts": "39 pass / 3 fail (C03, C05, IT3)"
+ },
+ "baseline_status": {
+  "freshness-status": "exit 0; 22 subjects; 0 CURRENT",
+  "ci-qualification --mode check": "exit 1; reasons CI_MANDATORY_NOT_CURRENT, ACCEPTED_RECEIPT_SUBJECT_PROVENANCE_UNAVAILABLE, LEGACY_UNRECORDED_REQUIRED_INPUTS, TOOLCHAIN_IDENTITY_INCOMPLETE"
+ },
+ "evidence_kind": "EXECUTED (read-only observations + scoped tests); no proof reexecution"
+}

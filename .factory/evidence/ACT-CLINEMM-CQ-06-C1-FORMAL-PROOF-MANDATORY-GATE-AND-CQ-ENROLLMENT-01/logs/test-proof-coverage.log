@@ -1,0 +1,18 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/status/proof-coverage.test.ts:
+[0m[32m✓[0m[0m[1m W1-01 an empty proof population can never pass[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-02 an unobservable listing is a refusal, never an empty population[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-03 RED: a newly added canonical proof with no route/enrollment is refused[0m [0m[2m[0.24ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-04 GREEN: after enrollment the same seam passes[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-05 a tracked .dfy outside every known proof root is UNCLASSIFIED (fail closed)[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-06 a designated negative fixture stays a control and is never positive coverage[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-07 frozen historical evidence is conserved and never active coverage[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-08 family identity is stable and aliases are reported, never double-counted[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-09 CQ coverage is derived from the incumbent registration authority[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m[0m[1m W1-10 real repository census is measured and the guard does not silently pass[0m [0m[2m[[1m89.35ms[0m[2m][0m
+
+[0m[32m 10 pass[0m
+[0m[2m 0 fail[0m
+ 33 expect() calls
+Ran 10 tests across 1 file. [0m[2m[[1m139.00ms[0m[2m][0m

@@ -1,0 +1,20 @@
+{
+ "subject": "440649ec45cbcec0826828dc2991f5dcf265f09d",
+ "tree": "283f4b4b94e0aed813881cc1bec51c370dbede2b",
+ "trackedDfy": 389,
+ "byRole": {
+  "ACTIVE_MODEL": 174,
+  "NEGATIVE_CONTROL": 111,
+  "FROZEN_HISTORICAL": 104,
+  "UNCLASSIFIED": 0
+ },
+ "unclassified": 0,
+ "unroutedActive": 152,
+ "unenrolledActive": 163,
+ "duplicateFamilyIds": 64,
+ "ok": false,
+ "gapCodes": [
+  "PROOF_ROUTE_MISSING",
+  "CQ_ENROLLMENT_MISSING"
+ ]
+}
