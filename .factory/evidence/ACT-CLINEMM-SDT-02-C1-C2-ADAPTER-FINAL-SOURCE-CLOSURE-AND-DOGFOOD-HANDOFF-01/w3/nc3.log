@@ -1,0 +1,6 @@
+PRODUCTION planChangeFact for an unappliable plan = unknown
+PRODUCTION isPlanNoOp boolean view = undefined (undefined, NOT false)
+MUTANT outcome (unknown coerced to known change) = committed
+CORRECTED production outcome = accepted_change_unknown
+REQUIRED (C2-F4): an unestablished plan fact is accepted_change_unknown, never a proved changing effect
+NEGATIVE_CONTROL_DISCRIMINATED: the mutant reports a proved changing effect for an unestablished fact

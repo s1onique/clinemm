@@ -1,0 +1,44 @@
+=== R1.a: same ID + same baseline + DIFFERENT plan, AFTER terminal outcome ===
+first: outcome=committed committed=true dispatches=1
+buffer_after_first="ALPHA\nbeta" version_now=2
+second(DIFFERENT PLAN, same id+baseline): outcome=committed duplicateObservation=true dispatches=1
+EXPECTED: identity_conflict / rejected_refused (a different plan must never inherit the prior receipt)
+=== R1.b: same ID + same plan replay (POSITIVE CONTROL) ===
+first=committed replay=committed duplicateObservation=true dispatches=1
+EXPECTED: replay of the SAME plan returns its own correlated result (duplicateObservation=true), 1 dispatch
+=== R1.c: same ID + same baseline + DIFFERENT plan, while PENDING ===
+while_pending(DIFFERENT PLAN) outcome=committed duplicateObservation=true dispatches=1
+EXPECTED: identity_conflict while the first plan is still in flight
+pending_plan_settled outcome=committed dispatches=1
+=== R1.d: independent operation identity remains independent (POSITIVE CONTROL) ===
+op-A=committed op-B=no_op dispatches=2
+=== R1.e: registry reservation shape (source-observable) ===
+reserve(uri=u, inc=i, v=1) => {"kind":"new"} (reserve has no plan parameter at all)
+=== R2: concrete VS Code binding — local pre-native version check ===
+baseline_version=1 live_version=2
+applyEdits result={"acknowledgement":"rejected","receivingGuardRejected":true} native_edit_invocations=0
+EXPECTED: a LOCAL pre-dispatch refusal is NOT a receiving-side guard observation
+OBSERVED: native_edit_invocations===0 yet receivingGuardRejected===true
+--- R2.b: bare false acknowledgement control (no cause established) ---
+native_called_then_false result={"acknowledgement":"rejected"} native_edit_invocations=1
+EXPECTED: bare false => rejected_unknown (cause not established)
+--- R2.c: classifier projection of the two ---
+guardFlagged=rejected_stale bareFalse=rejected_unknown
+=== R3.a: CRLF baseline, identity replacement via a normalized newline ===
+validate(crlf, identityViaNewline)={"ok":true}
+isPlanNoOp(crlfText, identityViaNewline)=false
+baselineLines_seen_by_LF_split=["alpha\r","beta"]
+resultLines_seen_by_LF_split=["alpha","beta"]
+host_normalized_reference: a host that normalizes inserted line endings to the document EOL leaves the text unchanged (NO-OP)
+EXPECTED: the plan is a proven NO-OP under the host's normalized replacement semantics
+=== R3.b: CRLF baseline, genuine change (POSITIVE CONTROL) ===
+isPlanNoOp(crlfText, crlfChange)=false EXPECTED false
+=== R3.c: LF baseline identity + change (POSITIVE CONTROLS) ===
+isPlanNoOp(lf, identity)=true EXPECTED true
+isPlanNoOp(lf, change)=false EXPECTED false
+=== R3.d: unestablished plan fact collapses to a known-changing effect ===
+isPlanNoOp(lf, out_of_range)=undefined
+classifier(accepted, planIsNoOp=false) => committed  (an UNKNOWN plan fact is reported as a known changing effect)
+=== R3.e: CRLF line-length witness excludes EOL bytes ===
+crlf lineLengths=[5,4] while LF-split line[0]="alpha\r" (length 6)
+

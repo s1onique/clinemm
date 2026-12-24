@@ -26,7 +26,8 @@ const ACCEPTED_OBSERVATION: RevisionConditionalEffectObservation = {
 	dispatched: true,
 	acknowledgement: "accepted",
 	receivingGuardRejected: false,
-	planIsNoOp: false,
+	localRefusal: "none",
+	planChange: "proven_change",
 }
 
 // The ordinary post-await readback: the accepted effect advanced the version

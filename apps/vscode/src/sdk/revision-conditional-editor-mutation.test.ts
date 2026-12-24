@@ -18,9 +18,13 @@ import {
 	applyRevisionConditionalEdit,
 	classifyRevisionConditionalOutcome,
 	decideRevisionConditionalAdmission,
+	freezeRevisionConditionalPlan,
 	isPlanNoOp,
+	planChangeFact,
+	planIdentityKey,
 	REVISION_CONDITIONAL_LIMITS,
 	type RevisionConditionalBaseline,
+	type RevisionConditionalDocumentEol,
 	type RevisionConditionalDocumentSnapshot,
 	type RevisionConditionalEdit,
 	type RevisionConditionalEditorHost,
@@ -46,6 +50,8 @@ class Fixture {
 	applyGate: Promise<void> | undefined
 	/** The fixture models the installed guard, so a rejection cause IS known. */
 	exposeGuardCause = true
+	/** The host-observed EOL of the fixture buffer (declared, not inferred). */
+	eol: RevisionConditionalDocumentEol = "lf"
 
 	constructor(text: string) {
 		this.lines = text.split("\n")
@@ -71,6 +77,7 @@ class Fixture {
 			version: this.version,
 			lineLengths: this.lineLengths(),
 			text: this.text(),
+			eol: this.eol,
 		}
 	}
 
@@ -97,8 +104,8 @@ class Fixture {
 				// one, and the baseline must still be the frozen one.
 				if (this.version !== capturedVersion || this.version !== baseline.version) {
 					return this.exposeGuardCause
-						? { acknowledgement: "rejected", receivingGuardRejected: true }
-						: { acknowledgement: "rejected" }
+						? { acknowledgement: "rejected", receivingGuardRejected: true, nativeInvoked: true }
+						: { acknowledgement: "rejected", nativeInvoked: true }
 				}
 				for (const edit of edits) {
 					applyEditToLines(this.lines, edit)
@@ -109,7 +116,7 @@ class Fixture {
 					this.afterAck = undefined
 					fn()
 				}
-				return { acknowledgement: "accepted" }
+				return { acknowledgement: "accepted", nativeInvoked: true }
 			},
 			...overrides,
 		}
@@ -343,7 +350,8 @@ describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgeme
 				dispatched: true,
 				acknowledgement: "accepted",
 				receivingGuardRejected: false,
-				planIsNoOp: false,
+				localRefusal: "none",
+				planChange: "proven_change",
 			}),
 		).toBe("committed")
 		expect(
@@ -353,7 +361,8 @@ describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgeme
 				dispatched: true,
 				acknowledgement: "accepted",
 				receivingGuardRejected: false,
-				planIsNoOp: true,
+				localRefusal: "none",
+				planChange: "proven_no_change",
 			}),
 		).toBe("no_op")
 		expect(
@@ -363,7 +372,8 @@ describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgeme
 				dispatched: true,
 				acknowledgement: "rejected",
 				receivingGuardRejected: true,
-				planIsNoOp: false,
+				localRefusal: "none",
+				planChange: "proven_change",
 			}),
 		).toBe("rejected_stale")
 		expect(
@@ -373,7 +383,8 @@ describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgeme
 				dispatched: true,
 				acknowledgement: "rejected",
 				receivingGuardRejected: false,
-				planIsNoOp: false,
+				localRefusal: "none",
+				planChange: "proven_change",
 			}),
 		).toBe("rejected_unknown")
 		expect(
@@ -383,7 +394,8 @@ describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgeme
 				dispatched: true,
 				acknowledgement: "ambiguous",
 				receivingGuardRejected: false,
-				planIsNoOp: false,
+				localRefusal: "none",
+				planChange: "proven_change",
 			}),
 		).toBe("indeterminate")
 		expect(
@@ -393,7 +405,8 @@ describe("SDT-02-C1-C1 — W1 temporal contract (capture / guard / acknowledgeme
 				dispatched: false,
 				acknowledgement: "none",
 				receivingGuardRejected: false,
-				planIsNoOp: false,
+				localRefusal: "none",
+				planChange: "proven_change",
 			}),
 		).toBe("unavailable")
 	})
@@ -626,3 +639,269 @@ describe("SDT-02-C1-C1 — W2-C exact proposal validation against frozen line le
 		expect(doc.dispatchCount).toBe(1)
 	})
 })
+
+describe("SDT-02-C1-C2 — W1 immutable plan identity bound to the operation", () => {
+	it("same id + same baseline + DIFFERENT plan after a terminal outcome is an identity conflict", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const registry = newRegistry()
+		const first = await applyRevisionConditionalEdit(registry, doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(first.outcome).toBe("committed")
+		expect(doc.dispatchCount).toBe(1)
+
+		// Same operation id, SAME frozen baseline, DIFFERENT plan.
+		const second = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			{ ...proposal(doc, [{ ...MUTATE_ALPHA[0]!, newText: "BRAVO" }]), expectedVersion: first.expectedVersion },
+			AUTHORIZED,
+		)
+		expect(second.outcome).toBe("rejected_refused")
+		expect(second.refusal).toBe("operation_identity_reused")
+		expect(second.duplicateObservation).toBe(false)
+		expect(second.receipt).toBeUndefined()
+		expect(doc.dispatchCount).toBe(1)
+	})
+
+	it("same id + same plan replay returns its own correlated result with ONE dispatch", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const registry = newRegistry()
+		const first = await applyRevisionConditionalEdit(registry, doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		const replay = await applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			{ ...proposal(doc, MUTATE_ALPHA), expectedVersion: first.expectedVersion },
+			AUTHORIZED,
+		)
+		expect(replay.outcome).toBe(first.outcome)
+		expect(replay.duplicateObservation).toBe(true)
+		expect(doc.dispatchCount).toBe(1)
+	})
+
+	it("same id + DIFFERENT plan while the first plan is still pending is an identity conflict", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		let open: () => void = () => {}
+		doc.applyGate = new Promise<void>((resolve) => {
+			open = resolve
+		})
+		const registry = newRegistry()
+		const pending = applyRevisionConditionalEdit(registry, doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		const conflict = applyRevisionConditionalEdit(
+			registry,
+			doc.host(),
+			proposal(doc, [{ ...MUTATE_ALPHA[0]!, newText: "BRAVO" }]),
+			AUTHORIZED,
+		)
+		open()
+		const [settled, conflicted] = await Promise.all([pending, conflict])
+		expect(settled.outcome).toBe("committed")
+		expect(conflicted.outcome).toBe("rejected_refused")
+		expect(conflicted.refusal).toBe("operation_identity_reused")
+		expect(doc.dispatchCount).toBe(1)
+	})
+
+	it("a caller that mutates its own plan across the await cannot change the bound operation", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		let open: () => void = () => {}
+		doc.applyGate = new Promise<void>((resolve) => {
+			open = resolve
+		})
+		const registry = newRegistry()
+		const borrowed = [{ ...MUTATE_ALPHA[0]! }]
+		const pending = applyRevisionConditionalEdit(registry, doc.host(), proposal(doc, borrowed), AUTHORIZED)
+		// The caller rewrites its own array and edit object while the operation runs.
+		borrowed[0]!.newText = "ZZZZZ"
+		borrowed.push({ startLine: 1, startCharacter: 0, endLine: 1, endCharacter: 4, newText: "XXXX" })
+		open()
+		const settled = await pending
+		expect(settled.outcome).toBe("committed")
+		expect(doc.text()).toBe("ALPHA\nbeta")
+		expect(doc.dispatchCount).toBe(1)
+	})
+
+	it("frozen plan identity is canonical and independent of the borrowed object", () => {
+		const frozen = freezeRevisionConditionalPlan(MUTATE_ALPHA)
+		expect(planIdentityKey(frozen)).toEqual(planIdentityKey([{ ...MUTATE_ALPHA[0]! }]))
+		const different: readonly RevisionConditionalEdit[] = [{ ...MUTATE_ALPHA[0]!, newText: "ALPHX" }]
+		expect(planIdentityKey(different).key).not.toBe(planIdentityKey(frozen).key)
+		expect(planIdentityKey(frozen).bounded).toBe(true)
+	})
+})
+
+
+describe("SDT-02-C1-C2 — W2-A local pre-native refusal is not a receiving-side guard observation", () => {
+	it("a host local refusal surfaces its own typed cause with NO native invocation", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const registry = newRegistry()
+		const localRefusingHost: RevisionConditionalEditorHost = {
+			subjectAvailable: true,
+			snapshot: () => doc.snapshot(),
+			isCancelled: () => false,
+			applyEdits: async () => ({
+				acknowledgement: "rejected",
+				localRefusal: "stale_before_native",
+				nativeInvoked: false,
+			}),
+		}
+		const result = await applyRevisionConditionalEdit(
+			registry,
+			localRefusingHost,
+			proposal(doc, MUTATE_ALPHA),
+			AUTHORIZED,
+		)
+		expect(result.outcome).toBe("rejected_stale")
+		expect(result.receivingGuardRejected).toBe(false)
+		expect(result.localRefusal).toBe("stale_before_native")
+		expect(result.nativeInvoked).toBe("not_invoked")
+		expect(result.dispatched).toBe(true)
+		expect(doc.dispatchCount).toBe(0)
+	})
+
+	it("a host that cannot observe the native invocation reports unknown, never invoked", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		const registry = newRegistry()
+		const unobservableHost: RevisionConditionalEditorHost = {
+			subjectAvailable: true,
+			snapshot: () => doc.snapshot(),
+			isCancelled: () => false,
+			applyEdits: async () => ({ acknowledgement: "accepted" }),
+		}
+		const result = await applyRevisionConditionalEdit(
+			registry,
+			unobservableHost,
+			proposal(doc, MUTATE_ALPHA),
+			AUTHORIZED,
+		)
+		expect(result.outcome).toBe("committed")
+		expect(result.nativeInvoked).toBe("unknown")
+	})
+
+	it("the bare false acknowledgement stays rejected_unknown and late readback cannot supply the cause", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		doc.exposeGuardCause = false
+		doc.beforeApply = () => doc.operatorEdit(1, "beta-newer")
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(result.outcome).toBe("rejected_unknown")
+		expect(result.receivingGuardRejected).toBe(false)
+		expect(result.localRefusal).toBe("none")
+		expect(result.nativeInvoked).toBe("invoked")
+		// The later readback observes the CONCURRENT operator version (2); the
+		// guarded rejection itself does not advance it. The readback supplies no
+		// cause: the outcome stayed rejected_unknown.
+		expect(result.laterReadback?.version).toBe(2)
+	})
+
+	it("pure classifier keeps the local refusal and the receiving guard distinct", () => {
+		const base = {
+			admitted: true,
+			cancelledBeforeEffect: false,
+			dispatched: true,
+			acknowledgement: "rejected" as const,
+			planChange: "proven_change" as const,
+		}
+		expect(
+			classifyRevisionConditionalOutcome({ ...base, receivingGuardRejected: false, localRefusal: "stale_before_native" }),
+		).toBe("rejected_stale")
+		expect(
+			classifyRevisionConditionalOutcome({ ...base, receivingGuardRejected: false, localRefusal: "subject_changed" }),
+		).toBe("rejected_refused")
+		expect(classifyRevisionConditionalOutcome({ ...base, receivingGuardRejected: true, localRefusal: "none" })).toBe(
+			"rejected_stale",
+		)
+		expect(classifyRevisionConditionalOutcome({ ...base, receivingGuardRejected: false, localRefusal: "none" })).toBe(
+			"rejected_unknown",
+		)
+	})
+})
+
+
+describe("SDT-02-C1-C2 — W2-B exact LF/CRLF plan change facts (proven / unknown)", () => {
+	const identityOverNewline: readonly RevisionConditionalEdit[] = [
+		{ startLine: 0, startCharacter: 0, endLine: 1, endCharacter: 4, newText: "alpha\nbeta" },
+	]
+
+	it("LF: identity plan is proven_no_change, changing plan is proven_change", () => {
+		expect(planChangeFact("alpha\nbeta", "lf", identityOverNewline)).toBe("proven_no_change")
+		expect(planChangeFact("alpha\nbeta", "lf", MUTATE_ALPHA)).toBe("proven_change")
+		expect(isPlanNoOp("alpha\nbeta", identityOverNewline, "lf")).toBe(true)
+		expect(isPlanNoOp("alpha\nbeta", MUTATE_ALPHA, "lf")).toBe(false)
+	})
+
+	it("CRLF: the host-normalized identity plan is proven_no_change (the LF-split fact was false)", () => {
+		// The frozen text really uses CRLF; the host line model excludes the EOL.
+		expect(planChangeFact("alpha\r\nbeta", "crlf", identityOverNewline)).toBe("proven_no_change")
+		expect(planChangeFact("alpha\r\nbeta", "crlf", MUTATE_ALPHA)).toBe("proven_change")
+		// The same text under the WRONG line model is what the predecessor produced.
+		expect("alpha\r\nbeta".split("\n")[0]).toBe("alpha\r")
+	})
+
+	it("an unestablished EOL or a mixed document yields an explicit unknown fact", () => {
+		expect(planChangeFact("alpha\nbeta", "unsupported", MUTATE_ALPHA)).toBe("unknown")
+		expect(planChangeFact("alpha\r\nbeta", "lf", MUTATE_ALPHA)).toBe("unknown")
+		expect(planChangeFact("alpha\r\nbeta", "crlf", identityOverNewline)).toBe("proven_no_change")
+	})
+
+	it("an unestablished plan fact is never projected to a known changing effect", async () => {
+		const doc = new Fixture("alpha\nbeta")
+		doc.eol = "unsupported"
+		const result = await applyRevisionConditionalEdit(newRegistry(), doc.host(), proposal(doc, MUTATE_ALPHA), AUTHORIZED)
+		expect(result.outcome).toBe("accepted_change_unknown")
+		expect(result.committed).toBe(false)
+		expect(result.acknowledgement).toBe("accepted")
+	})
+
+	it("pure classifier separates accepted+unknown from accepted+proven change", () => {
+		const accepted = {
+			admitted: true,
+			cancelledBeforeEffect: false,
+			dispatched: true,
+			acknowledgement: "accepted" as const,
+			receivingGuardRejected: false,
+			localRefusal: "none" as const,
+		}
+		expect(classifyRevisionConditionalOutcome({ ...accepted, planChange: "unknown" })).toBe("accepted_change_unknown")
+		expect(classifyRevisionConditionalOutcome({ ...accepted, planChange: "proven_change" })).toBe("committed")
+		expect(classifyRevisionConditionalOutcome({ ...accepted, planChange: "proven_no_change" })).toBe("no_op")
+	})
+
+	it("a CRLF buffer with an identity plan resolves as no_op through the real adapter", async () => {
+		const crlfDoc = {
+			version: 1,
+			text: "alpha\r\nbeta",
+			lineLengths: [5, 4],
+			dispatchCount: 0,
+		}
+		const host: RevisionConditionalEditorHost = {
+			subjectAvailable: true,
+			isCancelled: () => false,
+			snapshot: () => ({
+				documentUri: "file:///w/a.ts",
+				documentIncarnation: "inc-1",
+				version: crlfDoc.version,
+				lineLengths: crlfDoc.lineLengths,
+				text: crlfDoc.text,
+				eol: "crlf",
+			}),
+			applyEdits: async () => {
+				crlfDoc.dispatchCount += 1
+				crlfDoc.version += 1
+				return { acknowledgement: "accepted", nativeInvoked: true }
+			},
+		}
+		const result = await applyRevisionConditionalEdit(
+			newRegistry(),
+			host,
+			{
+				operationId: "op-crlf",
+				documentUri: "file:///w/a.ts",
+				documentIncarnation: "inc-1",
+				expectedVersion: 1,
+				edits: identityOverNewline,
+			},
+			AUTHORIZED,
+		)
+		expect(result.outcome).toBe("no_op")
+		expect(result.committed).toBe(false)
+		expect(crlfDoc.dispatchCount).toBe(1)
+	})
+})
+

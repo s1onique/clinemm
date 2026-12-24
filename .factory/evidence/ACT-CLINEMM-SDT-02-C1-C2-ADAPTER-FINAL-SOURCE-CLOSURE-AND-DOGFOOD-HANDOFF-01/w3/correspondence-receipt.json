@@ -1,0 +1,11 @@
+{
+  "act_id": "ACT-CLINEMM-SDT-02-C1-C2-ADAPTER-FINAL-SOURCE-CLOSURE-AND-DOGFOOD-HANDOFF-01",
+  "frozen_c1c1_oracle_rows": 117,
+  "inherited_matched": 117,
+  "inherited_observed_rows": 117,
+  "problems": [],
+  "successor_delta_matched": 24,
+  "successor_delta_observed_rows": 24,
+  "successor_delta_oracle_rows": 24,
+  "total_rows": 141
+}

@@ -31,6 +31,7 @@ const SNAPSHOT: RevisionConditionalDocumentSnapshot = {
 	version: 3,
 	lineLengths: [5, 4],
 	text: "alpha\nbeta",
+	eol: "lf",
 }
 
 const PROPOSAL: RevisionConditionalProposal = {

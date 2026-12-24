@@ -43,8 +43,12 @@
  *
  * The pure decision relation mirrors, case for case, the executable Dafny
  * successor model
- * `tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy`.
+ * `tools/formal-verification/verification/sdt02c1c1.revision-conditional-lifecycle.dfy`
+ * and, for the C1-C2 source-closure delta, the narrow successor
+ * `tools/formal-verification/verification/sdt02c1c2.revision-conditional-source-closure.dfy`.
  */
+
+import { createHash } from "node:crypto"
 
 // ============================================================================
 // W1 — frozen logical transaction
@@ -80,12 +84,26 @@ export interface RevisionConditionalBaseline {
 	readonly version: number
 }
 
+/**
+ * The document EOL observed from the host. `unsupported` means the host could
+ * not establish an exact EOL at the admitted boundary: the validated plan
+ * change fact then stays UNKNOWN, and an accepted edit is never reported as a
+ * known changing effect.
+ */
+export type RevisionConditionalDocumentEol = "lf" | "crlf" | "unsupported"
+
 /** One atomic observation of the live editor buffer at a named boundary. */
 export interface RevisionConditionalDocumentSnapshot extends RevisionConditionalBaseline {
 	/** 0-based UTF-16 length of each line, in document order. */
 	readonly lineLengths: readonly number[]
 	/** The frozen buffer text of the same observation. */
 	readonly text: string
+	/**
+	 * The host-observed EOL of the same observation. The host line model
+	 * excludes EOL bytes, so the frozen text must be split by THIS sequence,
+	 * never by a hard-coded "\n".
+	 */
+	readonly eol: RevisionConditionalDocumentEol
 }
 
 /** Host-owned frozen limits. The proposal author cannot raise them. */
@@ -199,19 +217,57 @@ export function validateRevisionConditionalProposal(
 }
 
 // ---------------------------------------------------------------------------
-// Exact plan/snapshot no-op fact (W2-C, C1-F6)
+// W2-B — exact line/EOL model and the validated plan change fact (C1-F6, C2-F4)
 // ---------------------------------------------------------------------------
 
+/** The host EOL sequence, or `undefined` when it cannot be established. */
+function eolSequence(eol: RevisionConditionalDocumentEol): string | undefined {
+	if (eol === "lf") return "\n"
+	if (eol === "crlf") return "\r\n"
+	return undefined
+}
+
 /**
- * Apply a VALIDATED (non-overlapping, in-bounds) plan to a copy of the frozen
- * baseline lines, from last edit to first so earlier coordinates stay valid.
- * Returns `undefined` when the plan cannot be applied exactly to the snapshot.
+ * Split the frozen baseline text by the EXACT host EOL sequence. `undefined`
+ * when the text is not EOL-consistent (a lone LF inside a CRLF document, or a
+ * CR inside an LF document): the host line model then cannot be matched
+ * exactly and the plan change fact stays UNKNOWN.
+ */
+function splitByEol(text: string, eol: RevisionConditionalDocumentEol): string[] | undefined {
+	const sequence = eolSequence(eol)
+	if (sequence === undefined) return undefined
+	const lines = text.split(sequence)
+	if (sequence === "\r\n" && lines.some((line) => line.includes("\n") || line.includes("\r"))) return undefined
+	if (sequence === "\n" && lines.some((line) => line.includes("\r"))) return undefined
+	return lines
+}
+
+/**
+ * The text the installed host actually inserts. The installed bundle
+ * (`workbench.desktop.main.js`) normalizes inserted line endings to the
+ * document EOL: `insertText.replace(/\r\n|\r|\n/g, eol)`. Validation already
+ * refuses a `\r` in `newText`, so only LF needs normalizing here.
+ */
+function normalizeInsertedText(newText: string, eol: RevisionConditionalDocumentEol): string | undefined {
+	const sequence = eolSequence(eol)
+	if (sequence === undefined) return undefined
+	return newText.replace(/\r\n|\r|\n/g, sequence)
+}
+
+/**
+ * Apply a VALIDATED (non-overlapping, in-bounds) plan to the frozen baseline
+ * text under the host's exact line/EOL semantics, from last edit to first so
+ * earlier coordinates stay valid. Returns `undefined` when the plan cannot be
+ * applied exactly — an UNESTABLISHED fact, never a guess.
  */
 export function computePlannedResultLines(
-	baselineLines: readonly string[],
+	baselineText: string,
+	eol: RevisionConditionalDocumentEol,
 	edits: readonly RevisionConditionalEdit[],
 ): string[] | undefined {
-	const lines = [...baselineLines]
+	const sequence = eolSequence(eol)
+	const lines = splitByEol(baselineText, eol)
+	if (sequence === undefined || lines === undefined) return undefined
 	const ordered = [...edits].sort(compareStart)
 	for (let i = ordered.length - 1; i >= 0; i--) {
 		const edit = ordered[i] as RevisionConditionalEdit
@@ -219,23 +275,51 @@ export function computePlannedResultLines(
 		const endLine = lines[edit.endLine]
 		if (startLine === undefined || endLine === undefined) return undefined
 		if (edit.startCharacter > startLine.length || edit.endCharacter > endLine.length) return undefined
-		const replaced = startLine.slice(0, edit.startCharacter) + edit.newText + endLine.slice(edit.endCharacter)
-		lines.splice(edit.startLine, edit.endLine - edit.startLine + 1, ...replaced.split("\n"))
+		const inserted = normalizeInsertedText(edit.newText, eol)
+		if (inserted === undefined) return undefined
+		const replaced = startLine.slice(0, edit.startCharacter) + inserted + endLine.slice(edit.endCharacter)
+		lines.splice(edit.startLine, edit.endLine - edit.startLine + 1, ...replaced.split(sequence))
 	}
 	return lines
 }
 
+/** The three distinct validated plan change facts (C2-F4). */
+export type RevisionConditionalPlanChange = "proven_no_change" | "proven_change" | "unknown"
+
 /**
- * The exact validated plan/snapshot no-op fact. `true` only when the bounded
- * intended result is byte-for-byte the frozen baseline under "\n" buffer edit
- * semantics; `undefined` when equivalence cannot be established. A later
- * readback whose text happens to equal the preimage is NOT a no-op fact.
+ * The exact validated plan change fact against the frozen snapshot under the
+ * observed EOL. `proven_no_change` and `proven_change` are PROVEN facts;
+ * `unknown` is unestablished and must never be projected to a known changing
+ * effect just because the host accepted the edit.
  */
-export function isPlanNoOp(baselineText: string, edits: readonly RevisionConditionalEdit[]): boolean | undefined {
-	const baselineLines = baselineText.split("\n")
-	const result = computePlannedResultLines(baselineLines, edits)
-	if (result === undefined) return undefined
-	return result.length === baselineLines.length && result.every((line, index) => line === baselineLines[index])
+export function planChangeFact(
+	baselineText: string,
+	eol: RevisionConditionalDocumentEol,
+	edits: readonly RevisionConditionalEdit[],
+): RevisionConditionalPlanChange {
+	const baselineLines = splitByEol(baselineText, eol)
+	if (baselineLines === undefined) return "unknown"
+	const result = computePlannedResultLines(baselineText, eol, edits)
+	if (result === undefined) return "unknown"
+	const identical =
+		result.length === baselineLines.length && result.every((line, index) => line === baselineLines[index])
+	return identical ? "proven_no_change" : "proven_change"
+}
+
+/**
+ * Boolean view of the same fact under the given EOL (default LF for the
+ * incumbent one-argument callers). `undefined` when the fact is not
+ * established; the adapter uses `planChangeFact` directly so an unestablished
+ * fact can never be read as "changing".
+ */
+export function isPlanNoOp(
+	baselineText: string,
+	edits: readonly RevisionConditionalEdit[],
+	eol: RevisionConditionalDocumentEol = "lf",
+): boolean | undefined {
+	const fact = planChangeFact(baselineText, eol, edits)
+	if (fact === "unknown") return undefined
+	return fact === "proven_no_change"
 }
 
 // ---------------------------------------------------------------------------
@@ -309,12 +393,28 @@ export function decideRevisionConditionalAdmission(
 export type RevisionConditionalOutcome =
 	| "committed"
 	| "no_op"
+	| "accepted_change_unknown"
 	| "rejected_stale"
 	| "rejected_refused"
 	| "rejected_unknown"
 	| "cancelled"
 	| "indeterminate"
 	| "unavailable"
+
+/**
+ * A refusal the HOST made locally, BEFORE it invoked the native editor
+ * primitive. It is an exact host observation of its own pre-dispatch check —
+ * it is NOT a receiving-side guard observation and must never be reported as
+ * one.
+ */
+export type RevisionConditionalLocalRefusal = "none" | "stale_before_native" | "subject_changed"
+
+/**
+ * Whether the native editor primitive was actually invoked. `unknown` when the
+ * binding cannot observe it: a consumed adapter dispatch slot is not evidence
+ * that the native call occurred.
+ */
+export type RevisionConditionalNativeInvocation = "invoked" | "not_invoked" | "unknown"
 
 /**
  * The correlated result of the DISPATCHED host operation.
@@ -345,22 +445,33 @@ export interface RevisionConditionalEffectObservation {
 	/**
 	 * True ONLY when the selected host contract establishes that the
 	 * RECEIVING-SIDE version guard rejected the apply. A bare `false` from the
-	 * host does NOT establish this, and neither does a newer later readback.
+	 * host does NOT establish this, neither does a newer later readback, and a
+	 * LOCAL pre-native refusal of the host binding is a different observation.
 	 */
 	readonly receivingGuardRejected: boolean
-	/** The exact validated plan/snapshot no-op fact (`isPlanNoOp(...) === true`). */
-	readonly planIsNoOp: boolean
+	/**
+	 * The host's own LOCAL pre-native refusal, when it made one. `none`
+	 * otherwise (including when the native call was made and rejected).
+	 */
+	readonly localRefusal: RevisionConditionalLocalRefusal
+	/** The validated plan change fact: proven no-change, proven change, unknown. */
+	readonly planChange: RevisionConditionalPlanChange
 }
 
 /**
  * The single pure result classifier (C1-F5 nonmutation of pre-effect
- * rejection, C1-F6 terminal epistemic truth). Frozen precedence:
+ * rejection, C1-F6 / C2-F3 / C2-F4 terminal epistemic truth). Frozen
+ * precedence:
  *
  *   not-admitted                       -> rejected_stale | rejected_refused
  *   cancelledBeforeEffect              -> cancelled
  *   !dispatched                        -> unavailable
+ *   localRefusal === stale_before_native -> rejected_stale  (typed pre-native)
+ *   localRefusal === subject_changed     -> rejected_refused (typed pre-native)
  *   acknowledgement === "ambiguous"    -> indeterminate
- *   acknowledgement === "accepted"     -> planIsNoOp ? no_op : committed
+ *   acknowledgement === "accepted"     -> proven_no_change  ? no_op
+ *                                         proven_change     ? committed
+ *                                         unknown           ? accepted_change_unknown
  *   acknowledgement === "rejected"     -> receivingGuardRejected
  *                                          ? rejected_stale : rejected_unknown
  *   acknowledgement === "none"         -> indeterminate  (defensive: dispatched
@@ -368,7 +479,9 @@ export interface RevisionConditionalEffectObservation {
  *
  * A confirmed acceptance is NOT relabelled by a late cancellation, a later
  * readback change, or a missing later readback. A bare false acknowledgement
- * is NOT relabelled stale by a newer readback.
+ * is NOT relabelled stale by a newer readback. A LOCAL pre-native refusal is
+ * NOT a receiving-side guard rejection. An UNKNOWN plan change fact is NOT a
+ * known changing effect.
  */
 export function classifyRevisionConditionalOutcome(
 	observation: RevisionConditionalEffectObservation,
@@ -382,16 +495,99 @@ export function classifyRevisionConditionalOutcome(
 	if (!observation.dispatched) {
 		return "unavailable"
 	}
+	if (observation.localRefusal === "stale_before_native") {
+		return "rejected_stale"
+	}
+	if (observation.localRefusal === "subject_changed") {
+		return "rejected_refused"
+	}
 	if (observation.acknowledgement === "ambiguous") {
 		return "indeterminate"
 	}
 	if (observation.acknowledgement === "accepted") {
-		return observation.planIsNoOp ? "no_op" : "committed"
+		if (observation.planChange === "proven_no_change") return "no_op"
+		if (observation.planChange === "proven_change") return "committed"
+		return "accepted_change_unknown"
 	}
 	if (observation.acknowledgement === "rejected") {
 		return observation.receivingGuardRejected ? "rejected_stale" : "rejected_unknown"
 	}
 	return "indeterminate"
+}
+
+// ============================================================================
+// W1 (C2-F1) — immutable plan identity bound to the operation
+// ============================================================================
+
+/**
+ * The immutable bounded plan. Frozen from the caller's proposal BEFORE any
+ * `await`, so a mutable caller array/object can never change the meaning of an
+ * already-validated operation across an await.
+ */
+export function freezeRevisionConditionalPlan(
+	edits: readonly RevisionConditionalEdit[],
+): readonly RevisionConditionalEdit[] {
+	return edits.map((edit) => ({
+		startLine: edit.startLine,
+		startCharacter: edit.startCharacter,
+		endLine: edit.endLine,
+		endCharacter: edit.endCharacter,
+		newText: edit.newText,
+	}))
+}
+
+/** The identity of one submitted plan, as the registry binds it. */
+export interface RevisionConditionalPlanBinding {
+	/** Canonical, bounded identity of the exact plan (see `planIdentityKey`). */
+	readonly key: string
+	/**
+	 * False when the plan exceeded the bounded hashing caps: its identity then
+	 * cannot be established, and a second submission for the same operation id
+	 * is refused (fail-closed) rather than treated as the same plan.
+	 */
+	readonly bounded: boolean
+}
+
+/**
+ * The canonical, UNAMBIGUOUS identity encoding of a bounded plan.
+ *
+ * Every field is length-prefixed or a decimal integer, so no delimiter can be
+ * confused with content (the predecessor concatenated `uri|incarnation|
+ * version`, where a `|` in a URI made two different subjects collide).
+ *
+ * The encoding is hashed with SHA-256 only to bound registry retention: the
+ * plan text can be up to the host caps, and a fixed 32-byte identity per
+ * tracked operation keeps the registry storage bounded. COLLISION ASSUMPTION:
+ * identity is plain string equality of the hex digest; SHA-256 is assumed
+ * collision-resistant (no cryptographic-uniqueness theorem of plan equality is
+ * claimed, and the digest is never treated as a proof of the plan's content).
+ */
+export function planIdentityKey(edits: readonly RevisionConditionalEdit[]): RevisionConditionalPlanBinding {
+	const parts: string[] = [`sdt02c1c2.plan.v1`, `n${edits.length}`]
+	let totalChars = 0
+	let bounded = edits.length <= REVISION_CONDITIONAL_LIMITS.maxEdits
+	for (const edit of edits) {
+		const text = typeof edit.newText === "string" ? edit.newText : ""
+		totalChars += text.length
+		if (totalChars > REVISION_CONDITIONAL_LIMITS.maxTotalNewTextChars) bounded = false
+		if (!bounded) break
+		parts.push(
+			`e${signed(edit.startLine)}:${signed(edit.startCharacter)}:${signed(edit.endLine)}:${signed(
+				edit.endCharacter,
+			)}:t${text.length}:${text}`,
+		)
+	}
+	if (!bounded) return { key: "unbounded", bounded: false }
+	return { key: createHash("sha256").update(parts.join(";"), "utf8").digest("hex"), bounded: true }
+}
+
+function signed(n: number): string {
+	return Number.isFinite(n) ? String(n) : "nan"
+}
+
+/** The canonical, unambiguous identity of one frozen baseline. */
+function baselineIdentityKey(baseline: RevisionConditionalBaseline): string {
+	return JSON.stringify([baseline.documentUri, baseline.documentIncarnation, baseline.version])
 }
 
 // ============================================================================
@@ -414,6 +610,14 @@ export interface RevisionConditionalResult {
 	readonly dispatched: boolean
 	readonly acknowledgement: RevisionConditionalAcknowledgement
 	readonly receivingGuardRejected: boolean
+	/** The host's own local pre-native refusal, `none` when it made none. */
+	readonly localRefusal: RevisionConditionalLocalRefusal
+	/**
+	 * Whether the native editor primitive was invoked. `not_invoked` after a
+	 * pre-dispatch refusal; `unknown` whenever it cannot be observed — a
+	 * consumed adapter dispatch slot is never promoted to a native invocation.
+	 */
+	readonly nativeInvoked: RevisionConditionalNativeInvocation
 	/** Host-owned correlated receipt when the host supplies one. */
 	readonly receipt?: string
 	/**
@@ -438,6 +642,10 @@ export interface RevisionConditionalLaterReadback {
 interface OperationRecord {
 	readonly operationId: string
 	readonly baselineKey: string
+	/** Canonical identity of the EXACT validated plan this operation bound. */
+	readonly planKey: string
+	/** False when the bound plan's identity could not be established exactly. */
+	readonly planBounded: boolean
 	state: RevisionConditionalOperationState
 	dispatchCount: number
 	inflight?: Promise<RevisionConditionalResult>
@@ -492,12 +700,27 @@ export class RevisionConditionalOperationRegistry {
 	/**
 	 * Reserve the single admitted identity. Synchronous by construction: no
 	 * await may occur between reservation and dispatch.
+	 *
+	 * The operation id is bound to the EXACT frozen baseline AND the immutable
+	 * validated plan identity. A same-id submission with a DIFFERENT plan is
+	 * `identity_conflict` — whether the original operation is pending, terminal,
+	 * rejected, indeterminate or cancelled — so a different plan can never
+	 * dispatch again or inherit the original plan's receipt.
 	 */
-	reserve(operationId: string, baseline: RevisionConditionalBaseline): RevisionConditionalReservation {
-		const baselineKey = `${baseline.documentUri}|${baseline.documentIncarnation}|${baseline.version}`
+	reserve(
+		operationId: string,
+		baseline: RevisionConditionalBaseline,
+		plan: RevisionConditionalPlanBinding,
+	): RevisionConditionalReservation {
+		const baselineKey = baselineIdentityKey(baseline)
 		const existing = this.records.get(operationId)
 		if (existing !== undefined) {
-			if (existing.baselineKey !== baselineKey) {
+			// A plan whose identity could not be established is never treated as
+			// the same plan: fail closed instead of replaying an unrelated receipt.
+			if (!plan.bounded || !existing.planBounded) {
+				return { kind: "identity_conflict" }
+			}
+			if (existing.baselineKey !== baselineKey || existing.planKey !== plan.key) {
 				return { kind: "identity_conflict" }
 			}
 			if (existing.result !== undefined) {
@@ -514,6 +737,8 @@ export class RevisionConditionalOperationRegistry {
 		this.records.set(operationId, {
 			operationId,
 			baselineKey,
+			planKey: plan.key,
+			planBounded: plan.bounded,
 			state: "open",
 			dispatchCount: 0,
 		})
@@ -566,7 +791,24 @@ export class RevisionConditionalOperationRegistry {
  */
 export interface RevisionConditionalHostDispatchResult {
 	readonly acknowledgement: "accepted" | "rejected"
+	/**
+	 * True ONLY when the host contract POSITIVELY establishes that its
+	 * receiving-side guard rejected the apply. A host's own LOCAL pre-native
+	 * refusal is reported through `localRefusal` instead, and a bare `false`
+	 * acknowledgement leaves this absent.
+	 */
 	readonly receivingGuardRejected?: boolean
+	/**
+	 * The host's own local refusal made BEFORE the native primitive was
+	 * invoked. Absent or `"none"` means no local refusal was made.
+	 */
+	readonly localRefusal?: RevisionConditionalLocalRefusal
+	/**
+	 * Whether the host actually invoked its native editor primitive. Absent
+	 * means the host cannot observe it — the adapter then reports `unknown`
+	 * rather than promoting a consumed dispatch slot to a native invocation.
+	 */
+	readonly nativeInvoked?: boolean
 	/** Host-owned correlated receipt, when the host supplies one. */
 	readonly receipt?: string
 }
@@ -621,6 +863,8 @@ function terminalResult(
 		dispatched: false,
 		acknowledgement: "none",
 		receivingGuardRejected: false,
+		localRefusal: "none",
+		nativeInvoked: "not_invoked",
 		duplicateObservation: false,
 		...extra,
 	}
@@ -653,8 +897,14 @@ export async function applyRevisionConditionalEdit(
 		version: proposal.expectedVersion,
 	}
 
+	// --- the IMMUTABLE plan and its canonical identity --------------------
+	// Frozen from the caller's proposal before any await: a caller that mutates
+	// its array/objects later cannot change the meaning of this operation.
+	const frozenEdits = freezeRevisionConditionalPlan(proposal.edits)
+	const planBinding = planIdentityKey(frozenEdits)
+
 	// --- reservation BEFORE any asynchronous dispatch ---------------------
-	const reservation = registry.reserve(proposal.operationId, baseline)
+	const reservation = registry.reserve(proposal.operationId, baseline, planBinding)
 	if (reservation.kind === "duplicate_terminal") {
 		return { ...reservation.result, duplicateObservation: true }
 	}
@@ -672,7 +922,9 @@ export async function applyRevisionConditionalEdit(
 	// --- ONE atomic baseline observation, same synchronous turn ----------
 	const snapshot = host.subjectAvailable ? host.snapshot() : undefined
 	const versionAtDispatch = snapshot !== undefined ? snapshot.version : -1
-	const proposalValid = snapshot !== undefined && validateRevisionConditionalProposal(proposal, snapshot.lineLengths).ok
+	const proposalValid =
+		snapshot !== undefined &&
+		validateRevisionConditionalProposal({ ...proposal, edits: frozenEdits }, snapshot.lineLengths).ok
 	const subjectMatches =
 		snapshot !== undefined &&
 		snapshot.documentUri === proposal.documentUri &&
@@ -694,7 +946,8 @@ export async function applyRevisionConditionalEdit(
 			dispatched: false,
 			acknowledgement: "none",
 			receivingGuardRejected: false,
-			planIsNoOp: false,
+			localRefusal: "none",
+			planChange: "unknown",
 		})
 		const result = terminalResult(proposal, versionAtDispatch, outcome, { refusal: admission.refusal })
 		registry.complete(proposal.operationId, result)
@@ -708,16 +961,21 @@ export async function applyRevisionConditionalEdit(
 			dispatched: false,
 			acknowledgement: "none",
 			receivingGuardRejected: false,
-			planIsNoOp: false,
+			localRefusal: "none",
+			planChange: "unknown",
 		})
 		const result = terminalResult(proposal, versionAtDispatch, outcome)
 		registry.complete(proposal.operationId, result)
 		return result
 	}
 
-	// --- exact validated plan/snapshot no-op fact -------------------------
+	// --- exact validated plan change fact under the OBSERVED EOL ----------
+	// The fact is proven no-change / proven change / unknown. `unknown` is kept
+	// as `unknown`: an accepted edit with an unestablished fact is never
+	// reported as a known changing effect.
 	const frozenText = snapshot !== undefined ? snapshot.text : ""
-	const planIsNoOp = snapshot !== undefined && isPlanNoOp(frozenText, proposal.edits) === true
+	const planChange: RevisionConditionalPlanChange =
+		snapshot === undefined ? "unknown" : planChangeFact(frozenText, snapshot.eol, frozenEdits)
 
 	// --- consume the SINGLE dispatch slot ---------------------------------
 	if (!registry.consumeDispatch(proposal.operationId)) {
@@ -728,7 +986,16 @@ export async function applyRevisionConditionalEdit(
 		return result
 	}
 
-	const dispatch = runGuardedDispatch(registry, host, proposal, baseline, versionAtDispatch, frozenText, planIsNoOp)
+	const dispatch = runGuardedDispatch(
+		registry,
+		host,
+		proposal,
+		baseline,
+		frozenEdits,
+		versionAtDispatch,
+		frozenText,
+		planChange,
+	)
 	registry.trackInflight(proposal.operationId, dispatch)
 	return dispatch
 }
@@ -742,23 +1009,36 @@ function runGuardedDispatch(
 	host: RevisionConditionalEditorHost,
 	proposal: RevisionConditionalProposal,
 	baseline: RevisionConditionalBaseline,
+	frozenEdits: readonly RevisionConditionalEdit[],
 	versionAtDispatch: number,
 	frozenText: string,
-	planIsNoOp: boolean,
+	planChange: RevisionConditionalPlanChange,
 ): Promise<RevisionConditionalResult> {
 	return (async (): Promise<RevisionConditionalResult> => {
 		let acknowledgement: RevisionConditionalAcknowledgement = "none"
 		let receivingGuardRejected = false
+		let localRefusal: RevisionConditionalLocalRefusal = "none"
+		let nativeInvoked: RevisionConditionalNativeInvocation = "unknown"
 		let receipt: string | undefined
 		try {
-			const dispatchResult = await host.applyEdits(baseline, proposal.edits)
+			// The SAME captured, validated, immutable plan that was bound to the
+			// operation is dispatched — never a later mutable copy.
+			const dispatchResult = await host.applyEdits(baseline, frozenEdits)
 			acknowledgement = dispatchResult.acknowledgement
 			receivingGuardRejected = dispatchResult.receivingGuardRejected === true
+			localRefusal = dispatchResult.localRefusal ?? "none"
+			nativeInvoked = dispatchResult.nativeInvoked === true
+				? "invoked"
+				: dispatchResult.nativeInvoked === false
+					? "not_invoked"
+					: "unknown"
 			receipt = dispatchResult.receipt
 		} catch {
 			// An exception AFTER dispatch is not proof that no effect happened.
 			acknowledgement = "ambiguous"
 			receivingGuardRejected = false
+			localRefusal = "none"
+			nativeInvoked = "unknown"
 		}
 
 		const outcome = classifyRevisionConditionalOutcome({
@@ -767,7 +1047,8 @@ function runGuardedDispatch(
 			dispatched: true,
 			acknowledgement,
 			receivingGuardRejected,
-			planIsNoOp,
+			localRefusal,
+			planChange,
 		})
 
 		// A SEPARATE later readback observation. It never changes the outcome and
@@ -797,6 +1078,8 @@ function runGuardedDispatch(
 			dispatched: true,
 			acknowledgement,
 			receivingGuardRejected,
+			localRefusal,
+			nativeInvoked,
 			...(receipt !== undefined ? { receipt } : {}),
 			...(laterReadback !== undefined ? { laterReadback } : {}),
 			duplicateObservation: false,

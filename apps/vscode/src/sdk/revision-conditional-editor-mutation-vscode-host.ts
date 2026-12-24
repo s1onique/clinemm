@@ -44,6 +44,7 @@ import { evaluateEditMutationScope } from "./editor-mutation-scope"
 import {
 	applyRevisionConditionalEdit,
 	type RevisionConditionalBaseline,
+	type RevisionConditionalDocumentEol,
 	type RevisionConditionalDocumentSnapshot,
 	type RevisionConditionalEdit,
 	type RevisionConditionalEditorHost,
@@ -84,6 +85,15 @@ export function isOrdinaryOpenWorkspaceDocument(document: vscode.TextDocument): 
 	return document.uri.scheme === "file"
 }
 
+function eolOf(document: vscode.TextDocument): RevisionConditionalDocumentEol {
+	// `vscode.EndOfLine.LF === 1`, `CRLF === 2`. The installed host always
+	// reports one of the two for a file text model; anything else is not
+	// established exactly, so the plan change fact stays UNKNOWN.
+	if (document.eol === 1) return "lf"
+	if (document.eol === 2) return "crlf"
+	return "unsupported"
+}
+
 function snapshotOf(document: vscode.TextDocument): RevisionConditionalDocumentSnapshot {
 	const lineLengths: number[] = []
 	for (let line = 0; line < document.lineCount; line++) {
@@ -95,6 +105,7 @@ function snapshotOf(document: vscode.TextDocument): RevisionConditionalDocumentS
 		version: document.version,
 		lineLengths,
 		text: document.getText(),
+		eol: eolOf(document),
 	}
 }
 
@@ -132,6 +143,9 @@ export function createVscodeRevisionConditionalEditorHost(
 			// The editor and document identity must still be the bound ones, the
 			// incarnation must still be the baseline incarnation, and the URI must
 			// still be the baseline URI (a rename after admission is refused).
+			// A refusal HERE is a LOCAL pre-native refusal of this binding: the
+			// native editor primitive is never invoked, and the receiving-side
+			// guard has made no observation at all.
 			const document = boundEditor.document
 			if (
 				document !== boundDocument ||
@@ -139,13 +153,22 @@ export function createVscodeRevisionConditionalEditorHost(
 				documentIncarnationOf(document) !== baseline.documentIncarnation ||
 				document.uri.toString() !== baseline.documentUri
 			) {
-				return { acknowledgement: "rejected" }
+				return {
+					acknowledgement: "rejected",
+					localRefusal: "subject_changed",
+					nativeInvoked: false,
+				}
 			}
 			// Exact pre-dispatch baseline comparison. The adapter already made this
 			// comparison in the same synchronous turn, so this is a second exact
-			// check, not a newer-version recapture.
+			// check, not a newer-version recapture — and it is still LOCAL: it
+			// produces a typed pre-native stale refusal, NOT `receivingGuardRejected`.
 			if (document.version !== baseline.version) {
-				return { acknowledgement: "rejected", receivingGuardRejected: true }
+				return {
+					acknowledgement: "rejected",
+					localRefusal: "stale_before_native",
+					nativeInvoked: false,
+				}
 			}
 			// The qualified public native edit route: `TextEditor.edit` captures
 			// document.version synchronously. `WorkspaceEdit` is never used here —
@@ -161,7 +184,13 @@ export function createVscodeRevisionConditionalEditorHost(
 					)
 				}
 			})
-			return accepted ? { acknowledgement: "accepted" } : { acknowledgement: "rejected" }
+			// The native call WAS invoked. The public API returns only a boolean
+			// and does NOT expose the rejection cause, so neither
+			// `receivingGuardRejected` nor a stale cause is claimed here: a bare
+			// `false` surfaces as `rejected_unknown`.
+			return accepted
+				? { acknowledgement: "accepted", nativeInvoked: true }
+				: { acknowledgement: "rejected", nativeInvoked: true }
 		},
 		isCancelled: () => options.isCancelled?.() === true,
 	}
