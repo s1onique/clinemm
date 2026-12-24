@@ -143,6 +143,25 @@
       "qualifiedSubjectCommit": "bf981f2a1759cc7942b09f4686c3b86ef21447a9",
       "qualifiedSubjectTree": "6faaac146e5473d61991a67a4c4d1913102922a5",
       "supersedesAcceptanceId": null
+    },
+    {
+      "acceptanceId": "ACC-CQ03-RENEWAL-DECISION-2f6a534d0803",
+      "subjectId": "vtk-kernel.renewal-decision",
+      "qualificationScope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "requestedScope": "RENEWAL_DECISION_PROOF_RECEIPT",
+      "receiptPath": ".factory/evidence/ACT-CLINEMM-CQ-06-C4-C1-VTK03-DUAL-SCOPE-MANDATORY-CQ-ENROLLMENT-01/decision/vtk-kernel.renewal-decision.2f6a534d0803.qualify-receipt.json",
+      "receiptSha256": "d77b4460d0780d6d5bff8179a6f37b6176d0a41d511c51be16b0ca5dca2d7523",
+      "requiredScopes": [
+        "BASE_PROOF_QUALIFICATION",
+        "EXECUTABLE_QUALIFICATION",
+        "FINAL_COMPOSED_QUALIFICATION"
+      ],
+      "inputFingerprint": "338ad8b996f652fb1e8bfad65e30bf8c6c58ce247897e3a2a36acb7db1889d4f",
+      "acceptanceState": "ACCEPTED",
+      "acceptedByAct": "ACT-CLINEMM-VTK-CQ-03-SELECTIVE-AUTOMATIC-REQUALIFICATION",
+      "qualifiedSubjectCommit": "9754debdc8b6943b9c4d4387410a2b7f546d1db2",
+      "qualifiedSubjectTree": "4d0d8f6fd24b6440c5d741bdcd6bb4f0fd887e7a",
+      "supersedesAcceptanceId": null
     }
   ]
 }
