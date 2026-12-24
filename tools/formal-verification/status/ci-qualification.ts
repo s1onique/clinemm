@@ -43,6 +43,10 @@ import {
 	SDT02_SUBJECT_ID,
 	SDT05_CANONICAL_SCOPE,
 	SDT05_SUBJECT_ID,
+	VTK03_CLASSIFICATION_CANONICAL_SCOPE,
+	VTK03_CLASSIFICATION_SUBJECT_ID,
+	VTK03_DECISION_CANONICAL_SCOPE,
+	VTK03_DECISION_SUBJECT_ID,
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
@@ -132,13 +136,21 @@ export interface CiMandatoryCohortMember {
 	readonly scope: string;
 }
 
-export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-four-family-mandatory-cohort-v1";
+export const CI_MANDATORY_COHORT_POLICY_VERSION = "cq06-six-subject-mandatory-cohort-v1";
 
 export const CI_MANDATORY_COHORT_POLICY: readonly CiMandatoryCohortMember[] = [
 	{ subjectId: CI_MANDATORY_SUBJECT_ID, scope: CI_MANDATORY_QUALIFICATION_SCOPE },
 	{ subjectId: ESPC02_SUBJECT_ID, scope: ESPC02_CANONICAL_SCOPE },
 	{ subjectId: SDT05_SUBJECT_ID, scope: SDT05_CANONICAL_SCOPE },
 	{ subjectId: SDT02_SUBJECT_ID, scope: SDT02_CANONICAL_SCOPE },
+	// ACT-CLINEMM-CQ-06-C4-C1 — the two VTK-03 scopes appended ONLY after both
+	// committed accepted CURRENT existed (ACC-CQ03-RENEWAL-CLASSIFICATION-60c2792b97d8,
+	// ACC-CQ03-RENEWAL-DECISION-2f6a534d0803). They share one underlying VTK-03
+	// family and the shared `harness_vtk03.dfy` support, so the six-subject
+	// denominator covers five distinct proof families; the identities are the
+	// incumbent KERNELS-derived subject/scope pairs (no duplicated roster).
+	{ subjectId: VTK03_CLASSIFICATION_SUBJECT_ID, scope: VTK03_CLASSIFICATION_CANONICAL_SCOPE },
+	{ subjectId: VTK03_DECISION_SUBJECT_ID, scope: VTK03_DECISION_CANONICAL_SCOPE },
 ];
 
 /** Conservation / read-only reuse control reported alongside (does not gate). */

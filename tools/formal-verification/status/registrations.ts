@@ -360,6 +360,31 @@ export const GATE_KERNEL_REQUIRED_SCOPES = [
 ] as const;
 export const GATE_KERNEL_SUBJECT_MARKER = "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE";
 
+/**
+ * ACT-CLINEMM-CQ-06-C4-C1 — incumbent-authoritative VTK-03 enrollment identities.
+ *
+ * The two enrollment subjects (`vtk-kernel.renewal-classification`,
+ * `vtk-kernel.renewal-decision`) derive their subject id and declared scope from
+ * the LIVE incumbent `KERNELS` roster — the exact derivation
+ * `buildGateKernelRegistrations` uses (`vtk-kernel.<kernelId>` + `kernel.scope`).
+ * No duplicated roster or hand-copied subject/scope table is introduced here.
+ */
+function incumbentGateKernelIdentity(kernelId: string): { subjectId: string; scope: string } {
+	const kernel = KERNELS.find((k) => k.kernelId === kernelId);
+	if (kernel === undefined) {
+		throw new Error(`incumbent gate kernel identity missing: ${kernelId}`);
+	}
+	return { subjectId: `vtk-kernel.${kernel.kernelId}`, scope: kernel.scope };
+}
+
+const VTK03_CLASSIFICATION_KERNEL = incumbentGateKernelIdentity("renewal-classification");
+const VTK03_DECISION_KERNEL = incumbentGateKernelIdentity("renewal-decision");
+
+export const VTK03_CLASSIFICATION_SUBJECT_ID = VTK03_CLASSIFICATION_KERNEL.subjectId;
+export const VTK03_CLASSIFICATION_CANONICAL_SCOPE = VTK03_CLASSIFICATION_KERNEL.scope;
+export const VTK03_DECISION_SUBJECT_ID = VTK03_DECISION_KERNEL.subjectId;
+export const VTK03_DECISION_CANONICAL_SCOPE = VTK03_DECISION_KERNEL.scope;
+
 function dedupeInputs(inputs: readonly RequiredInput[]): RequiredInput[] {
 	const seen = new Map<string, RequiredInput>();
 	for (const i of inputs) if (!seen.has(i.path)) seen.set(i.path, i);

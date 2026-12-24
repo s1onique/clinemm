@@ -31,6 +31,10 @@ import {
 	SDT02_SUBJECT_ID,
 	SDT05_CANONICAL_SCOPE,
 	SDT05_SUBJECT_ID,
+	VTK03_CLASSIFICATION_CANONICAL_SCOPE,
+	VTK03_CLASSIFICATION_SUBJECT_ID,
+	VTK03_DECISION_CANONICAL_SCOPE,
+	VTK03_DECISION_SUBJECT_ID,
 	buildRegistrations,
 	type Registration,
 } from "./registrations.ts";
@@ -336,15 +340,17 @@ test("SDT02-W1-06 first-candidate admission is explicit and scope-local; a rejec
 }, 120_000);
 
 
-test("SDT02-W1-07 mandatory membership is the explicit frozen policy (four members); no auto-enrollment; duplicate/unknown/unaccepted members fail", () => {
+test("SDT02-W1-07 mandatory membership is the explicit frozen policy (six subjects); no auto-enrollment; duplicate/unknown/unaccepted members fail", () => {
 	// 1. The explicit, frozen authorized member set (an independent membership
 	// contract, never a list compared only with itself).
-	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(4);
+	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(6);
 	expect(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
 		SDT02_SUBJECT_ID,
+		VTK03_CLASSIFICATION_SUBJECT_ID,
+		VTK03_DECISION_SUBJECT_ID,
 	]);
 	// Exact prior scopes retained; SDT-02 uses the imported registry identity.
 	expect(
@@ -359,6 +365,14 @@ test("SDT02-W1-07 mandatory membership is the explicit frozen policy (four membe
 	expect(CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === SDT02_SUBJECT_ID)?.scope).toBe(
 		SDT02_CANONICAL_SCOPE,
 	);
+	// The two VTK-03 members carry the incumbent KERNELS-derived scopes (distinct
+	// scopes on one shared overlay/family; never one relabelled row for two scopes).
+	expect(
+		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === VTK03_CLASSIFICATION_SUBJECT_ID)?.scope,
+	).toBe(VTK03_CLASSIFICATION_CANONICAL_SCOPE);
+	expect(
+		CI_MANDATORY_COHORT_POLICY.find((m) => m.subjectId === VTK03_DECISION_SUBJECT_ID)?.scope,
+	).toBe(VTK03_DECISION_CANONICAL_SCOPE);
 	// No duplicate member identity.
 	const ids = CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId);
 	expect(new Set(ids).size).toBe(ids.length);

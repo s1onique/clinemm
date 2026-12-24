@@ -22,6 +22,10 @@ import {
 	SDT02_CANONICAL_SCOPE,
 	SDT02_SUBJECT_ID,
 	SDT05_SUBJECT_ID,
+	VTK03_CLASSIFICATION_CANONICAL_SCOPE,
+	VTK03_CLASSIFICATION_SUBJECT_ID,
+	VTK03_DECISION_CANONICAL_SCOPE,
+	VTK03_DECISION_SUBJECT_ID,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_LOCKFILE_PATH,
 	GATE_PACKAGE_JSON_PATH,
@@ -419,11 +423,12 @@ test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no fals
 		expect(o.stage).toBe("BLOCKED");
 		expect(o.exit).toBe(SELECTIVE_EXIT_BLOCKED);
 		expect(o.committedAcceptance).toBe(false);
-		// CQ-06 C3-C3-C2-C1: the cohort aggregate is explicit: denominator 4
-		// (renewal, ESPC, SDT-05, SDT-02), renewal CURRENT, the rest registration
-		// missing. A single-subject registration never stands in for all four.
-		expect(o.cohort?.denominator).toBe(4);
-		expect(o.cohort?.members.length).toBe(4);
+		// CQ-06 C4-C1: the cohort aggregate is explicit: denominator 6
+		// (renewal, ESPC, SDT-05, SDT-02, VTK-03 classification + decision),
+		// renewal CURRENT, the rest registration missing. A single-subject
+		// registration never stands in for all six.
+		expect(o.cohort?.denominator).toBe(6);
+		expect(o.cohort?.members.length).toBe(6);
 		expect(o.cohort?.members[0]?.subjectId).toBe(CI_MANDATORY_SUBJECT_ID);
 		expect(o.cohort?.members[0]?.status).toBe("CURRENT");
 		expect(o.cohort?.members[1]?.subjectId).toBe(ESPC02_SUBJECT_ID);
@@ -432,6 +437,10 @@ test("CI01 renewal-only committed CURRENT is NOT a cohort PASS (BLOCKED, no fals
 		expect(o.cohort?.members[2]?.status).toBeNull();
 		expect(o.cohort?.members[3]?.subjectId).toBe(SDT02_SUBJECT_ID);
 		expect(o.cohort?.members[3]?.status).toBeNull();
+		expect(o.cohort?.members[4]?.subjectId).toBe(VTK03_CLASSIFICATION_SUBJECT_ID);
+		expect(o.cohort?.members[4]?.status).toBeNull();
+		expect(o.cohort?.members[5]?.subjectId).toBe(VTK03_DECISION_SUBJECT_ID);
+		expect(o.cohort?.members[5]?.status).toBeNull();
 		expect(o.reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
 		expect(h.calls.length).toBe(0);
 		// no artifact / receipt / index bytes were produced
@@ -1053,13 +1062,15 @@ test("COHORT-01 GREEN: exact members CURRENT + guard PASS -> aggregate PASS, exi
 	expect(o.exit).toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("PASS");
 	expect(o.cohort?.kind).toBe("REQUIRED_MANDATORY_COHORT");
-	expect(o.cohort?.denominator).toBe(4);
+	expect(o.cohort?.denominator).toBe(6);
 	expect(o.cohort?.members.length).toBe(CI_MANDATORY_COHORT_POLICY.length);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
 		SDT02_SUBJECT_ID,
+		VTK03_CLASSIFICATION_SUBJECT_ID,
+		VTK03_DECISION_SUBJECT_ID,
 	]);
 	expect(o.cohort?.members.every((m) => m.status === "CURRENT" && m.resolved)).toBe(true);
 	expect(o.cohort?.members.every((m) => (m.acceptanceId ?? "").startsWith("ACC-CQ03-"))).toBe(true);
@@ -1118,11 +1129,14 @@ test("COHORT-03 refusals: converse (ESPC CURRENT + renewal UNKNOWN) and both non
 	});
 	const h2 = cohortCli(both);
 	expect(runCiCli(["--mode", "check"], h2.io)).toBe(SELECTIVE_EXIT_QUALIFICATION_FAILURE);
-	// CQ-06 C3-C2: renewal + ESPC UNKNOWN while the SDT-05 member stays CURRENT —
-	// the 3-member cohort still refuses (no partial green).
+	// CQ-06 C4-C1: renewal + ESPC UNKNOWN while the SDT-05, SDT-02 and both VTK-03
+	// members stay CURRENT — the 6-member cohort still refuses (no partial green).
 	expect(h2.outcome().cohort?.members.map((m) => m.status)).toEqual([
 		"UNKNOWN",
 		"UNKNOWN",
+		"CURRENT",
+		"CURRENT",
+		"CURRENT",
 		"CURRENT",
 	]);
 }, 120_000);
@@ -1174,14 +1188,23 @@ test("COHORT-09 SDT-05 missing accepted-index entry refuses the mandatory cohort
 	const o = h.outcome();
 	expect(code).not.toBe(SELECTIVE_EXIT_OK);
 	expect(o.freshness.verdict).toBe("FAIL");
-	expect(o.cohort?.denominator).toBe(4);
+	expect(o.cohort?.denominator).toBe(6);
 	expect(o.cohort?.members.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
 		SDT02_SUBJECT_ID,
+		VTK03_CLASSIFICATION_SUBJECT_ID,
+		VTK03_DECISION_SUBJECT_ID,
 	]);
-	expect(o.cohort?.members.map((m) => m.status)).toEqual(["CURRENT", "CURRENT", "UNKNOWN", "CURRENT"]);
+	expect(o.cohort?.members.map((m) => m.status)).toEqual([
+		"CURRENT",
+		"CURRENT",
+		"UNKNOWN",
+		"CURRENT",
+		"CURRENT",
+		"CURRENT",
+	]);
 	expect(o.cohort?.members[2]?.reasons.map((r) => r.code)).toContain("CI_COHORT_NOT_CURRENT");
 	expect(h.calls.length).toBe(0);
 }, 120_000);
@@ -1370,16 +1393,23 @@ test("WORKFLOW-01 the required qualification-freshness job runs the no-selector 
 // auto-enrolled. A selected subset never stands in for all four.
 // ============================================================================
 
-test("COHORT-12 the policy is exactly four members with the conserved prior three and the imported SDT-02 identity", () => {
-	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(4);
+test("COHORT-12 the policy is exactly six subjects with the conserved prior four and the imported VTK-03 identities", () => {
+	expect(CI_MANDATORY_COHORT_POLICY.length).toBe(6);
 	expect(CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId)).toEqual([
 		CI_MANDATORY_SUBJECT_ID,
 		ESPC02_SUBJECT_ID,
 		SDT05_SUBJECT_ID,
 		SDT02_SUBJECT_ID,
+		VTK03_CLASSIFICATION_SUBJECT_ID,
+		VTK03_DECISION_SUBJECT_ID,
 	]);
 	// The fourth scope is the incumbent registry identity, never a literal copy.
 	expect(CI_MANDATORY_COHORT_POLICY[3]?.scope).toBe(SDT02_CANONICAL_SCOPE);
+	// The two VTK-03 scopes are distinct incumbent identities on one shared
+	// family/overlay — each member carries its own declared scope.
+	expect(CI_MANDATORY_COHORT_POLICY[4]?.scope).toBe(VTK03_CLASSIFICATION_CANONICAL_SCOPE);
+	expect(CI_MANDATORY_COHORT_POLICY[5]?.scope).toBe(VTK03_DECISION_CANONICAL_SCOPE);
+	expect(VTK03_CLASSIFICATION_CANONICAL_SCOPE).not.toBe(VTK03_DECISION_CANONICAL_SCOPE);
 	// No duplicate / malformed member.
 	const ids = CI_MANDATORY_COHORT_POLICY.map((m) => m.subjectId);
 	expect(new Set(ids).size).toBe(ids.length);
@@ -1388,8 +1418,8 @@ test("COHORT-12 the policy is exactly four members with the conserved prior thre
 	const h = cohortCli(cohortBase);
 	runCiCli(["--mode", "check"], h.io);
 	const o = h.outcome();
-	expect(o.cohort?.denominator).toBe(4);
-	expect(o.cohort?.members.length).toBe(4);
+	expect(o.cohort?.denominator).toBe(6);
+	expect(o.cohort?.members.length).toBe(6);
 	expect(o.cohort?.resolved).toBe(true);
 	expect(o.cohort?.policyVersion).toBe(CI_MANDATORY_COHORT_POLICY_VERSION);
 }, 120_000);
@@ -1437,9 +1467,11 @@ test("COHORT-13 the FOURTH member is load-bearing: missing / unsupported / STALE
 	expect(unsupported.outcome().reasonCodes).toContain("CI_COHORT_ROUTE_UNSUPPORTED");
 
 	// 6. genuine source drift on a recorded SDT-02 input -> fourth member STALE.
+	// (The drift target is a real SDT-02 required-input roster member; a
+	// never-tracked path would be a no-op control.)
 	const drifted = cohortCli(
 		new FixtureSnapshot(cohortBase, {
-			"apps/vscode/src/sdk/revision-safe-formatter.ts": {
+			"apps/vscode/src/sdk/native-document-formatter.ts": {
 				transformText: (t) => `${t}\n// ACT-CLINEMM-CQ-06-C3-C3-C2-C1 synthetic drift control\n`,
 			},
 		}),
@@ -1452,7 +1484,7 @@ test("COHORT-13 the FOURTH member is load-bearing: missing / unsupported / STALE
 	expect(drifted.calls.length).toBe(0);
 }, 120_000);
 
-test("COHORT-14 a PRIOR member non-CURRENT still fails, and a selected subset never stands in for all four", () => {
+test("COHORT-14 a PRIOR member non-CURRENT still fails, and a selected subset never stands in for all six", () => {
 	// Prior member still load-bearing: remove ONLY the ESPC entry.
 	const prior = cohortCli(
 		new FixtureSnapshot(cohortBase, {
@@ -1466,16 +1498,218 @@ test("COHORT-14 a PRIOR member non-CURRENT still fails, and a selected subset ne
 	expect(oPrior.cohort?.members[1]?.status).toBe("UNKNOWN");
 
 	// A --subject subset selection can never produce the aggregate cohort green:
-	// the required check is the whole four-member cohort.
+	// the required check is the whole six-member cohort.
 	const subset = cohortCli(cohortBase);
 	const codeSubset = runCiCli(["--mode", "check", "--subject", SDT02_SUBJECT_ID], subset.io);
 	const oSubset = subset.outcome();
-	// Either the selector is rejected or the outcome carries no four-member PASS.
+	// Either the selector is rejected or the outcome carries no six-member PASS.
 	if (codeSubset === SELECTIVE_EXIT_OK) {
-		expect(oSubset.cohort?.denominator).toBe(4);
-		expect(oSubset.cohort?.members.length).toBe(4);
+		expect(oSubset.cohort?.denominator).toBe(6);
+		expect(oSubset.cohort?.members.length).toBe(6);
 	} else {
 		expect(oSubset.freshness.verdict).not.toBe("PASS");
 	}
 	expect(subset.calls.length).toBe(0);
+}, 120_000);
+
+// ============================================================================
+// ACT-CLINEMM-CQ-06-C4-C1 — VTK-03 DUAL-SCOPE MANDATORY MEMBERSHIP.
+// Both VTK-03 scopes were enrolled ONLY after their committed accepted CURRENT
+// existed. They share one overlay/family and the canonical `harness_vtk03.dfy`,
+// so the shared support is legitimate — but a single VTK-03 receipt never stands
+// in for both scopes, and neither member is auto-enrolled.
+// ============================================================================
+
+test("COHORT-15 the VTK-03 classification member is load-bearing: absent / STALE / missing / duplicate / wrong-scope / unsupported refuses the cohort", () => {
+	// 1. accepted-index entry removed -> classification member UNKNOWN (FAIL).
+	const missingEntry = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK03_CLASSIFICATION_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], missingEntry.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oMissingEntry = missingEntry.outcome();
+	expect(oMissingEntry.freshness.verdict).toBe("FAIL");
+	expect(oMissingEntry.cohort?.members[4]?.subjectId).toBe(VTK03_CLASSIFICATION_SUBJECT_ID);
+	expect(oMissingEntry.cohort?.members[4]?.status).toBe("UNKNOWN");
+	// The OTHER VTK-03 scope stays CURRENT (a shared family does not co-fail).
+	expect(oMissingEntry.cohort?.members[5]?.subjectId).toBe(VTK03_DECISION_SUBJECT_ID);
+	expect(oMissingEntry.cohort?.members[5]?.status).toBe("CURRENT");
+	expect(missingEntry.calls.length).toBe(0);
+
+	// 2. registration removed -> policy cannot resolve the member (BLOCKED).
+	const noReg = cohortCli(
+		cohortBase,
+		cohortRegs.filter((r) => r.subjectId !== VTK03_CLASSIFICATION_SUBJECT_ID),
+	);
+	expect(runCiCli(["--mode", "check"], noReg.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(noReg.outcome().reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
+
+	// 3. duplicated / ambiguous registration -> BLOCKED.
+	const reg = cohortRegs.find((r) => r.subjectId === VTK03_CLASSIFICATION_SUBJECT_ID) as Registration;
+	expect(reg).toBeDefined();
+	const dup = cohortCli(cohortBase, [...cohortRegs, reg]);
+	expect(runCiCli(["--mode", "check"], dup.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(dup.outcome().reasonCodes).toContain("CI_COHORT_REGISTRATION_AMBIGUOUS");
+
+	// 4. wrong declared scope -> BLOCKED.
+	const wrongScope = cohortCli(
+		cohortBase,
+		cohortRegs.map((r) =>
+			r.subjectId === VTK03_CLASSIFICATION_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r,
+		),
+	);
+	expect(runCiCli(["--mode", "check"], wrongScope.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(wrongScope.outcome().reasonCodes).toContain("CI_COHORT_SCOPE_CHANGED");
+
+	// 5. unsupported route -> BLOCKED.
+	const unsupported = cohortCli(
+		cohortBase,
+		cohortRegs.map((r) => (r.subjectId === VTK03_CLASSIFICATION_SUBJECT_ID ? { ...r, binding: null } : r)),
+	);
+	expect(runCiCli(["--mode", "check"], unsupported.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(unsupported.outcome().reasonCodes).toContain("CI_COHORT_ROUTE_UNSUPPORTED");
+
+	// 6. genuine source drift on a recorded shared input -> member STALE.
+	const drifted = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": {
+				transformText: (t) => `${t}\n// ACT-CLINEMM-CQ-06-C4-C1 synthetic drift control\n`,
+			},
+		}),
+	);
+	const codeDrift = runCiCli(["--mode", "check"], drifted.io);
+	const oDrift = drifted.outcome();
+	expect(codeDrift).not.toBe(SELECTIVE_EXIT_OK);
+	expect(oDrift.cohort?.members[4]?.subjectId).toBe(VTK03_CLASSIFICATION_SUBJECT_ID);
+	expect(oDrift.cohort?.members[4]?.status).toBe("STALE");
+	expect(drifted.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-16 the VTK-03 decision member is load-bearing: absent / STALE / missing / duplicate / wrong-scope / unsupported refuses the cohort", () => {
+	// 1. accepted-index entry removed -> decision member UNKNOWN (FAIL).
+	const missingEntry = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK03_DECISION_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], missingEntry.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oMissingEntry = missingEntry.outcome();
+	expect(oMissingEntry.freshness.verdict).toBe("FAIL");
+	expect(oMissingEntry.cohort?.members[5]?.subjectId).toBe(VTK03_DECISION_SUBJECT_ID);
+	expect(oMissingEntry.cohort?.members[5]?.status).toBe("UNKNOWN");
+	expect(oMissingEntry.cohort?.members[4]?.subjectId).toBe(VTK03_CLASSIFICATION_SUBJECT_ID);
+	expect(oMissingEntry.cohort?.members[4]?.status).toBe("CURRENT");
+	expect(missingEntry.calls.length).toBe(0);
+
+	// 2. registration removed -> BLOCKED.
+	const noReg = cohortCli(
+		cohortBase,
+		cohortRegs.filter((r) => r.subjectId !== VTK03_DECISION_SUBJECT_ID),
+	);
+	expect(runCiCli(["--mode", "check"], noReg.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(noReg.outcome().reasonCodes).toContain("CI_COHORT_REGISTRATION_MISSING");
+
+	// 3. duplicated / ambiguous registration -> BLOCKED.
+	const reg = cohortRegs.find((r) => r.subjectId === VTK03_DECISION_SUBJECT_ID) as Registration;
+	expect(reg).toBeDefined();
+	const dup = cohortCli(cohortBase, [...cohortRegs, reg]);
+	expect(runCiCli(["--mode", "check"], dup.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(dup.outcome().reasonCodes).toContain("CI_COHORT_REGISTRATION_AMBIGUOUS");
+
+	// 4. wrong declared scope -> BLOCKED.
+	const wrongScope = cohortCli(
+		cohortBase,
+		cohortRegs.map((r) =>
+			r.subjectId === VTK03_DECISION_SUBJECT_ID ? { ...r, declaredScope: "WRONG_SCOPE" } : r,
+		),
+	);
+	expect(runCiCli(["--mode", "check"], wrongScope.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(wrongScope.outcome().reasonCodes).toContain("CI_COHORT_SCOPE_CHANGED");
+
+	// 5. unsupported route -> BLOCKED.
+	const unsupported = cohortCli(
+		cohortBase,
+		cohortRegs.map((r) => (r.subjectId === VTK03_DECISION_SUBJECT_ID ? { ...r, binding: null } : r)),
+	);
+	expect(runCiCli(["--mode", "check"], unsupported.io)).toBe(SELECTIVE_EXIT_BLOCKED);
+	expect(unsupported.outcome().reasonCodes).toContain("CI_COHORT_ROUTE_UNSUPPORTED");
+
+	// 6. genuine source drift on a recorded shared input -> member STALE.
+	const drifted = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			"apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": {
+				transformText: (t) => `${t}\n// ACT-CLINEMM-CQ-06-C4-C1 synthetic drift control\n`,
+			},
+		}),
+	);
+	const codeDrift = runCiCli(["--mode", "check"], drifted.io);
+	const oDrift = drifted.outcome();
+	expect(codeDrift).not.toBe(SELECTIVE_EXIT_OK);
+	expect(oDrift.cohort?.members[5]?.subjectId).toBe(VTK03_DECISION_SUBJECT_ID);
+	expect(oDrift.cohort?.members[5]?.status).toBe("STALE");
+	expect(drifted.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-17 a single VTK-03 receipt never stands in for both scopes (the shared overlay/harness does not collapse the two members)", () => {
+	// Remove ONLY the decision row: classification stays CURRENT; decision UNKNOWN.
+	const classificationOnly = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK03_DECISION_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], classificationOnly.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oClassOnly = classificationOnly.outcome();
+	expect(oClassOnly.cohort?.members[4]?.status).toBe("CURRENT");
+	expect(oClassOnly.cohort?.members[5]?.status).toBe("UNKNOWN");
+
+	// Remove ONLY the classification row: decision stays CURRENT; classification UNKNOWN.
+	const decisionOnly = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([VTK03_CLASSIFICATION_SUBJECT_ID]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], decisionOnly.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oDecOnly = decisionOnly.outcome();
+	expect(oDecOnly.cohort?.members[4]?.status).toBe("UNKNOWN");
+	expect(oDecOnly.cohort?.members[5]?.status).toBe("CURRENT");
+
+	// Both VTK-03 rows removed: both UNKNOWN, still a six-member denominator.
+	const bothMissing = cohortCli(
+		new FixtureSnapshot(cohortBase, {
+			[ACCEPTED_RECEIPT_INDEX_PATH]: cohortIndexWithout([
+				VTK03_CLASSIFICATION_SUBJECT_ID,
+				VTK03_DECISION_SUBJECT_ID,
+			]),
+		}),
+	);
+	expect(runCiCli(["--mode", "check"], bothMissing.io)).not.toBe(SELECTIVE_EXIT_OK);
+	const oBoth = bothMissing.outcome();
+	expect(oBoth.cohort?.denominator).toBe(6);
+	expect(oBoth.cohort?.members[4]?.status).toBe("UNKNOWN");
+	expect(oBoth.cohort?.members[5]?.status).toBe("UNKNOWN");
+	// The shared support remains valid — the four prior members stay CURRENT.
+	expect(oBoth.cohort?.members.slice(0, 4).every((m) => m.status === "CURRENT")).toBe(true);
+	expect(classificationOnly.calls.length).toBe(0);
+	expect(decisionOnly.calls.length).toBe(0);
+	expect(bothMissing.calls.length).toBe(0);
+}, 120_000);
+
+test("COHORT-18 the six-member required check stays check-only: 0 invocations, 0 publications, accepted-index bytes conserved", () => {
+	const indexBefore = cohortBase.readText(ACCEPTED_RECEIPT_INDEX_PATH);
+	const h = cohortCli(cohortBase);
+	const code = runCiCli(["--mode", "check", "--ref", "HEAD"], h.io);
+	expect(code).toBe(SELECTIVE_EXIT_OK);
+	const o = h.outcome();
+	expect(o.cohort?.denominator).toBe(6);
+	expect(o.cohort?.proofInvocations).toBe(0);
+	expect(o.cohort?.publicationCount).toBe(0);
+	expect(h.calls.length).toBe(0);
+	// The accepted index bytes are not rewritten by a check-only run.
+	expect(cohortBase.readText(ACCEPTED_RECEIPT_INDEX_PATH)).toBe(indexBefore);
+	// Out-of-cohort classified pending gaps remain pending; the full census stays
+	// RED (never excluded to turn the guard green).
+	expect(o.cohort?.guard.ok).toBe(true);
+	expect(o.cohort?.guard.fullCensusOk).toBe(false);
+	expect(o.cohort?.guard.pendingOutOfCohortTypes).toContain("CQ_ENROLLMENT_MISSING");
 }, 120_000);
