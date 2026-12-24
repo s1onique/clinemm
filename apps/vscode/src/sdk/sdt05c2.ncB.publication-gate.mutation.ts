@@ -31,8 +31,12 @@ import {
 
 const ID = "fb-revoked-post-kernel"
 
+// The publication gate is formatted multi-line in the production tool now, so
+// the anchor is the current source text of the SAME gate. The mutation still
+// omits `publicationAuthorized` (→ `if (false)`): the intended semantics and
+// predicted mismatch are UNCHANGED.
 const OMIT_PUBLICATION_GATE: readonly [string, string] = [
-	"\tif (!publicationAuthorized(boundAuthority, request, candidate.matches.map((match) => match.path))) {",
+	"\tif (\n\t\t!publicationAuthorized(\n\t\t\tboundAuthority,\n\t\t\trequest,\n\t\t\tcandidate.matches.map((match) => match.path),\n\t\t)\n\t) {",
 	"\tif (false) {",
 ]
 

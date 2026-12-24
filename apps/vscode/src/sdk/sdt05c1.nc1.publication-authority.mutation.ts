@@ -37,9 +37,19 @@ async function main(): Promise<void> {
 	const result = await withMutableKernel(
 		"ncA",
 		[
+			// The bare `authorityIsCurrent` literal is no longer unique in the
+			// kernel (a second gate lives in the exported
+			// `searchDisclosurePermitted` helper), so each anchor is qualified by
+			// its own unique surrounding context. The SAME two gates are
+			// neutralised (`authorityIsCurrent` → constant true): the control's
+			// intended semantics and predicted mismatch are UNCHANGED.
 			[
-				`\tconst authorityIsCurrent = (): boolean => {\n\t\ttry {\n\t\t\treturn authority.revalidateAuthority() === true\n\t\t} catch {\n\t\t\treturn false\n\t\t}\n\t}`,
-				"\tconst authorityIsCurrent = (): boolean => true",
+				`\tlet authorityLostInFlight = false\n\tconst authorityIsCurrent = (): boolean => {\n\t\ttry {\n\t\t\treturn authority.revalidateAuthority() === true\n\t\t} catch {\n\t\t\treturn false\n\t\t}\n\t}`,
+				"\tlet authorityLostInFlight = false\n\tconst authorityIsCurrent = (): boolean => true",
+			],
+			[
+				`): boolean {\n\tconst authorityIsCurrent = (): boolean => {\n\t\ttry {\n\t\t\treturn authority.revalidateAuthority() === true\n\t\t} catch {\n\t\t\treturn false\n\t\t}\n\t}`,
+				"): boolean {\n\tconst authorityIsCurrent = (): boolean => true",
 			],
 		],
 		(kernel) =>
