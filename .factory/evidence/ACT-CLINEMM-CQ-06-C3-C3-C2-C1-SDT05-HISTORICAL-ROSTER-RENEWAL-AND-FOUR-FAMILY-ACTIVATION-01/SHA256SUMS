@@ -1,0 +1,8 @@
+047831e07dbb2e4858a4a9915e7899f198d4fad4dde59c8124cb27b8ec9af162  ./REPORT.md
+7cb960eda86898b01950068770ae4a0947fb37f23410c09453e45ead3bda672e  ./w1/w1-green-sdt05-focused-tests.txt
+4e2032bc5f036eb0ecde89771c51fcfefc203df83010379ad0db95bf0511969b  ./w1/w1b-red-freshness-sdt05.json
+e98677a94dc0b01eec66d2fd1c09069efb3b5a9f2a9b6292f503024518a07048  ./w2/post-renewal-read-only-plan.json
+5851cc1ef1c0b153883524f1ab94843062ae26fd72728d1a98925f107692b05b  ./w3/final-ci-4-member.json
+1f3ee6bb2a986d6ce0a715f1ca6f7a23b62f1e7102250e0cc9b25aa94e7d1921  ./w3/final-strict-4-of-4.json
+cbd449b91fe5192a08e8d3abdcc0b0f21f94dc7d59ce2afc1f5772438debb874  ./w3/preactivation-ci-3-member.json
+57e57292da20e70bb9cddb184ddc2e2700c7cb24f34611fc2cefcb7a64835963  ./w3/preactivation-strict-4-of-4.json
